@@ -1482,15 +1482,21 @@ test("K3 ValueExpr propagates unknownDependencies, performs Supervaluation on if
       op: "min",
       label: "min(5%, ord)",
       args: [
-        { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
+        { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW", label: "임대료" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
         {
           op: "divFloor",
-          numerator: { op: "mul", args: [{ op: "factNum", key: "rent", unit: "KRW" }, { op: "factNum", key: "localOrdinanceCapBps", unit: "RATIO_BPS" }] },
+          numerator: {
+            op: "mul",
+            args: [
+              { op: "factNum", key: "rent", unit: "KRW", label: "임대료" },
+              { op: "factNum", key: "localOrdinanceCapBps", unit: "RATIO_BPS", label: "조례상한" },
+            ],
+          },
           denominator: { op: "const", value: 10000, unit: "SCALAR" },
         },
       ],
     },
-    elseExpr: { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
+    elseExpr: { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW", label: "임대료" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
   };
 
   // 0 bps freeze ordinance -> cap MUST be 0 (not 5%!)
