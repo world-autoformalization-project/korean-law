@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Law-agnostic `GlobalConstraintSpec` (`proRataAggregateCap` with exact `BigInt` floor pro-rata, `exclusivityMutex`) in `evaluateMultiRelationCase`, declared for Decree Art. 10(2) multi-tenant 1/2 cap.
+- Orthogonal Plane 2 `SourceTier` × `ReasoningAuthority`, fail-closed `ExecutionMode` (`strict` | `interpretive` | `exploratory`), and transitive `heuristicDependent` taint propagation.
 - 3-valued Van Gelder WFS over `(A, P, C, E)` with 5 typed `NormDependency` modes, parity-exact `ConvergenceStatus`, and interval-monotonic `preActivation` parameter/guard modification.
 - Independent mathematical semantic specifications under `docs/semantics/` (`normative-semantics.md`, `epistemic-semantics.md`, `burden-of-proof.md`, `well-founded-semantics.md`, `backend-conformance.md`).
 - Lean 4 Core `Truth3` / `NullableInt` / `Option Int` K3 evaluator semantics, projected `evalActive_*` per-rule evaluators, and 6 end-to-end activation invariant theorems (Theorems 16–21).

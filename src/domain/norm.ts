@@ -4,11 +4,24 @@
  * `derivedFrom` (Mutatis Mutandis provenance), `coupledArticleJustification`, and `BiTemporalTable`s.
  */
 
-import type { ConditionExpr } from "./condition.ts";
+import {
+  collectConditionTableRefs,
+  collectRuleEffectiveRefs,
+  collectSlotIds,
+  type ConditionExpr,
+} from "./condition.ts";
 import type { HohfeldPosition } from "./hohfeld.ts";
 import type { LegalValidity, StatutorySlot } from "./non_boolean.ts";
 import type { TemporalEffect } from "./temporal_calc.ts";
-import type { BiTemporalTable, ValueExpr, ValueUnit } from "./value_expr.ts";
+import {
+  collectValueExprRuleEffectiveRefs,
+  collectValueExprSlotIds,
+  collectValueExprTableRefs,
+  type BiTemporalTable,
+  type TableReferenceUsage,
+  type ValueExpr,
+  type ValueUnit,
+} from "./value_expr.ts";
 import type {
   ActionTermModification,
   DerivedRuleProvenance,
@@ -132,6 +145,39 @@ export interface StatutoryRule {
   readonly interpretiveCommitments?: ReadonlyArray<InterpretiveCommitment>;
 }
 
+/**
+ * v0.6 (P1-5): Law-agnostic cross-relation global constraint declarations evaluated inside
+ * `evaluateMultiRelationCase` across all instantiated effects sharing `scopeObjectRole`.
+ */
+export type GlobalConstraintSpec =
+  | {
+      readonly kind: "proRataAggregateCap";
+      readonly constraintId: string;
+      readonly label: string;
+      readonly sourceRecordId?: string;
+      /** Object binding role scoping the shared resource (e.g., `"house"`, `"estate"`, `"bankruptcyPool"`) */
+      readonly scopeObjectRole: string;
+      /** Target rule IDs whose `amountOutputKey` allocations compete under the aggregate cap */
+      readonly targetRuleIds: ReadonlyArray<string>;
+      readonly amountOutputKey: string;
+      /** Cap source: supply one of `capOutputKey`, `capExpr`, or `capConstant` */
+      readonly capOutputKey?: string;
+      readonly capExpr?: ValueExpr;
+      readonly capConstant?: number;
+      /** Policy when participating relations report differing caps on the same shared object (default: `"requireEqual"`) */
+      readonly capAggregation?: "requireEqual" | "min";
+      readonly rounding: "floor";
+    }
+  | {
+      readonly kind: "exclusivityMutex";
+      readonly constraintId: string;
+      readonly label: string;
+      readonly sourceRecordId?: string;
+      readonly scopeObjectRole: string;
+      readonly targetRuleIds: ReadonlyArray<string>;
+      readonly maxActive: number;
+    };
+
 export interface StatutePackage {
   readonly lawSlug: string;
   readonly statuteId: string;
@@ -143,4 +189,100 @@ export interface StatutePackage {
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   /** v0.5 (P0-2): Declarative input normalization & contradiction constraints */
   readonly inputConstraints?: ReadonlyArray<InputConstraint>;
+  /** v0.6 (P1-5): Law-agnostic cross-relation global constraints (e.g., aggregate pro-rata caps, mutual exclusion) */
+  readonly globalConstraints?: ReadonlyArray<GlobalConstraintSpec>;
+}
+
+/**
+ * Canonical AST reference inventory for a single `StatutoryRule`.
+ * Single Source of Truth shared by Gate 2 static validation (`validator.ts`) and
+ * runtime authority taint propagation (`evaluator.ts`), guaranteeing that new AST
+ * fields (e.g., `overrides[*].modification`) cannot be silently skipped in any consumer.
+ */
+export interface RuleAstReferences {
+  /** Slots referenced in the rule's own `preconditions`, `exceptions`, `parameters`, `quantitativeOutputs` */
+  readonly ownSlots: ReadonlySet<string>;
+  /** `ruleEffective` targets referenced in the rule's own `preconditions`, `exceptions`, `parameters`, `quantitativeOutputs` */
+  readonly ownRuleRefs: ReadonlySet<string>;
+  /** Slots referenced inside `overrides[*].modification` (preActivation & postActivation), grouped by `targetRuleId` */
+  readonly modSlotsByTarget: ReadonlyMap<string, ReadonlySet<string>>;
+  /** `ruleEffective` targets referenced inside `overrides[*].modification`, grouped by `targetRuleId` */
+  readonly modRuleRefsByTarget: ReadonlyMap<string, ReadonlySet<string>>;
+  /** All Bi-Temporal table references across both own AST and override modification payloads */
+  readonly tableRefs: ReadonlyArray<TableReferenceUsage>;
+}
+
+export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences {
+  const ownSlots = collectSlotIds(rule.preconditions);
+  collectSlotIds(rule.exceptions, ownSlots);
+  const ownRuleRefs = collectRuleEffectiveRefs(rule.preconditions);
+  collectRuleEffectiveRefs(rule.exceptions, ownRuleRefs);
+  const tableRefs: TableReferenceUsage[] = [
+    ...collectConditionTableRefs(rule.preconditions),
+    ...collectConditionTableRefs(rule.exceptions),
+  ];
+
+  if (rule.parameters) {
+    for (const pExpr of Object.values(rule.parameters)) {
+      collectValueExprSlotIds(pExpr, ownSlots);
+      collectValueExprRuleEffectiveRefs(pExpr, ownRuleRefs);
+      collectValueExprTableRefs(pExpr, tableRefs);
+    }
+  }
+  if (rule.quantitativeOutputs) {
+    for (const spec of Object.values(rule.quantitativeOutputs)) {
+      collectValueExprSlotIds(spec.expr, ownSlots);
+      collectValueExprRuleEffectiveRefs(spec.expr, ownRuleRefs);
+      collectValueExprTableRefs(spec.expr, tableRefs);
+    }
+  }
+
+  const modSlotsByTarget = new Map<string, Set<string>>();
+  const modRuleRefsByTarget = new Map<string, Set<string>>();
+  const addTargetSet = (map: Map<string, Set<string>>, targetId: string, values: ReadonlySet<string>): void => {
+    if (values.size === 0) return;
+    let bucket = map.get(targetId);
+    if (!bucket) {
+      bucket = new Set<string>();
+      map.set(targetId, bucket);
+    }
+    for (const v of values) bucket.add(v);
+  };
+
+  for (const ov of rule.overrides) {
+    const mod = ov.modification;
+    if (!mod) continue;
+    const mSlots = new Set<string>();
+    const mRefs = new Set<string>();
+    if (mod.preActivation?.additionalPreconditions) {
+      collectSlotIds(mod.preActivation.additionalPreconditions, mSlots);
+      collectRuleEffectiveRefs(mod.preActivation.additionalPreconditions, mRefs);
+      tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalPreconditions));
+    }
+    if (mod.preActivation?.additionalExceptions) {
+      collectSlotIds(mod.preActivation.additionalExceptions, mSlots);
+      collectRuleEffectiveRefs(mod.preActivation.additionalExceptions, mRefs);
+      tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalExceptions));
+    }
+    for (const pm of mod.preActivation?.parameterMods ?? []) {
+      collectValueExprSlotIds(pm.expr, mSlots);
+      collectValueExprRuleEffectiveRefs(pm.expr, mRefs);
+      collectValueExprTableRefs(pm.expr, tableRefs);
+    }
+    for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+      collectValueExprSlotIds(qm.expr, mSlots);
+      collectValueExprRuleEffectiveRefs(qm.expr, mRefs);
+      collectValueExprTableRefs(qm.expr, tableRefs);
+    }
+    addTargetSet(modSlotsByTarget, ov.targetRuleId, mSlots);
+    addTargetSet(modRuleRefsByTarget, ov.targetRuleId, mRefs);
+  }
+
+  return Object.freeze({
+    ownSlots,
+    ownRuleRefs,
+    modSlotsByTarget,
+    modRuleRefsByTarget,
+    tableRefs: Object.freeze(tableRefs),
+  });
 }

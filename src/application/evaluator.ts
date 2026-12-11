@@ -14,6 +14,7 @@ import {
   canonicalActionKey,
   checkHohfeldContradiction,
   collectMissingFactKeys,
+  collectRuleAstReferences,
   collectSlotIds,
   collectValueExprSlotIds,
   createEventTimeline,
@@ -65,12 +66,16 @@ import {
   type ValueEvalStatus,
   type ValueUnit,
 } from "../domain/index.ts";
-import type {
-  AggregationMethod,
-  InterpretiveAuthorityLevel,
-  InterpretivePlugin,
-  ReasoningAuthority,
-  SlotResolution,
+import {
+  REASONING_AUTHORITY_RANK,
+  isSourceTierAuthorityCompatible,
+  minReasoningAuthority,
+  type AggregationMethod,
+  type ExecutionMode,
+  type InterpretivePlugin,
+  type ReasoningAuthority,
+  type SlotResolution,
+  type SourceTier,
 } from "../ports/index.ts";
 import {
   describeValidityIncompatibility,
@@ -79,6 +84,13 @@ import {
   type NormativeConflictType,
 } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
+import {
+  evaluateGlobalConstraints,
+  type GlobalConstraintAdjustment,
+  type GlobalConstraintResult,
+  type GlobalConstraintViolation,
+  type RelationCapEvalContext,
+} from "./global_constraints.ts";
 import {
   applyQuantitativeModificationsToMap,
   areValiditiesStructurallyEqual,
@@ -182,6 +194,10 @@ export interface RuleEvaluationResult {
   readonly temporalOutcome: TemporalEffectOutcome | null;
   /** v0.3: Provenance when this rule was derived via MutatisMutandisExpander */
   readonly derivedFrom?: DerivedRuleProvenance;
+  /** v0.6 (P1-6): Lowest reasoning authority transitively influencing this rule when evaluated with a Plane 2 plugin */
+  readonly effectiveAuthorityCeiling?: ReasoningAuthority;
+  /** v0.6 (P1-6): True iff `effectiveAuthorityCeiling <= modelingAssumption` (direct or transitive heuristic taint) */
+  readonly heuristicDependent?: boolean;
 }
 
 export interface PackageEvaluationReport {
@@ -197,6 +213,8 @@ export interface PackageEvaluationReport {
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedRuleIds: ReadonlyArray<string>;
   readonly iterations: number;
+  /** v0.6: Per-rule 5-mode `NormDependency` truth map computed by 3-valued Van Gelder WFS */
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -215,6 +233,8 @@ export interface LegalSystemEvaluationReport {
   readonly evenNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly undecidedRuleIds: ReadonlyArray<string>;
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -951,6 +971,27 @@ export function validateCaseInputs(
 }
 
 /**
+ * Canonical rule-resolution pipeline shared by `evaluatePackageDetailed` and `evaluatePackageWithPlugin`:
+ * expands `mutatisMutandis` (when enabled) and applies Bi-Temporal `isDateEffectiveOn` filtering
+ * against each rule's `temporalAnchorKey`, ensuring Plane 1 and Plane 2 evaluation can never drift.
+ */
+function resolveEffectiveRules(
+  pkg: StatutePackage,
+  timeline: EventTimeline,
+  options: EvaluatePackageOptions = {},
+): ReadonlyArray<StatutoryRule> {
+  const shouldExpand = options.expandMutatisMutandis ?? true;
+  const candidateRules = shouldExpand
+    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
+    : pkg.rules;
+
+  return candidateRules.filter((r) => {
+    const anchorDate = resolveAnchorDate(timeline, r.temporalAnchorKey);
+    return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
+  });
+}
+
+/**
  * v0.5: Evaluates a `StatutePackage` via Van Gelder Alternating Fixed-Point (Well-Founded Semantics)
  * + Tarjan SCC stratification and returns both per-rule results and formal convergence metadata.
  */
@@ -972,16 +1013,7 @@ export function evaluatePackageDetailed(
     }
   }
   const allTables = [...(pkg.tables ?? []), ...(options.tables ?? [])];
-  const shouldExpand = options.expandMutatisMutandis ?? true;
-
-  const candidateRules = shouldExpand
-    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
-    : pkg.rules;
-
-  const effectiveRules = candidateRules.filter((r) => {
-    const anchorDate = resolveAnchorDate(timeline, r.temporalAnchorKey);
-    return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
-  });
+  const effectiveRules = resolveEffectiveRules(pkg, timeline, options);
 
   const baseEvalOpts: EvaluateRuleOptions = {
     timeline,
@@ -1149,6 +1181,7 @@ export function evaluatePackageDetailed(
     undecidedCycles: wfs.undecidedCycles,
     undecidedRuleIds: [...wfs.undecidedSet],
     iterations: wfs.iterations,
+    ruleDependencyTruths: wfs.ruleDependencyTruths,
     inputContradictions,
   };
 }
@@ -1237,6 +1270,8 @@ export function evaluateLegalSystem(
     evenNegativeCycles: pkgReport.evenNegativeCycles,
     oscillatingCycles: pkgReport.oscillatingCycles,
     undecidedCycles: pkgReport.undecidedCycles,
+    undecidedRuleIds: pkgReport.undecidedRuleIds,
+    ruleDependencyTruths: pkgReport.ruleDependencyTruths,
     inputContradictions: pkgReport.inputContradictions,
   };
 }
@@ -1279,13 +1314,28 @@ export interface CrossRelationConflict {
   readonly detail: string;
 }
 
+export type {
+  GlobalConstraintAdjustment,
+  GlobalConstraintResult,
+  GlobalConstraintViolation,
+} from "./global_constraints.ts";
+
 export interface MultiRelationEvaluationReport {
   readonly entities: ReadonlyArray<LegalEntity>;
+  /**
+   * Per-relation individual WFS evaluation reports **prior to** cross-relation `GlobalConstraintSpec`
+   * adjustments. Post-constraint adjusted `computedValues` live on `instantiatedEffects`,
+   * `effectsByEntity`, and `effectsByObject`.
+   */
   readonly perRelationReports: Readonly<Record<string, LegalSystemEvaluationReport>>;
   readonly instantiatedEffects: ReadonlyArray<InstantiatedRuleEffect>;
   readonly effectsByEntity: Readonly<Record<EntityId, ReadonlyArray<InstantiatedRuleEffect>>>;
   readonly effectsByObject: Readonly<Record<EntityId, ReadonlyArray<InstantiatedRuleEffect>>>;
   readonly crossRelationConflicts: ReadonlyArray<CrossRelationConflict>;
+  /** v0.6 (P1-5): Cross-relation global constraint evaluation outcomes (e.g., pro-rata caps, mutexes) */
+  readonly globalConstraintResults: ReadonlyArray<GlobalConstraintResult>;
+  /** v0.6 (P1-5): Cross-relation global constraint violations (cap disagreement, unknown deps, mutex breach, errors) */
+  readonly globalConstraintViolations: ReadonlyArray<GlobalConstraintViolation>;
 }
 
 function getSharedObjectScope(
@@ -1329,28 +1379,46 @@ export function evaluateMultiRelationCase(
   const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
 
   const perRelationReports: Record<string, LegalSystemEvaluationReport> = {};
-  const instantiatedEffects: InstantiatedRuleEffect[] = [];
-  const effectsByEntityMap = new Map<EntityId, InstantiatedRuleEffect[]>();
-  const effectsByObjectMap = new Map<EntityId, InstantiatedRuleEffect[]>();
-
-  const pushMap = (map: Map<EntityId, InstantiatedRuleEffect[]>, id: EntityId, eff: InstantiatedRuleEffect): void => {
-    const list = map.get(id);
-    if (list) list.push(eff);
-    else map.set(id, [eff]);
-  };
+  const relationContexts = new Map<string, RelationCapEvalContext>();
+  const allTables = packages.flatMap((p) => p.tables ?? []);
+  const allSlotsById = new Map<string, StatutorySlot>();
+  for (const r of expansion.expandedRules) {
+    for (const s of r.slots) {
+      if (!allSlotsById.has(s.slotId)) allSlotsById.set(s.slotId, s);
+    }
+  }
+  const baselineEffects: InstantiatedRuleEffect[] = [];
 
   for (const rel of caseInput.relations) {
+    const relTimeline = normalizeTimeline(rel.timeline ?? defaultTl);
+    const relSlotInputs = rel.slotInputs ?? {};
     const report = evaluateLegalSystem(
       packages,
-      rel.timeline ?? defaultTl,
+      relTimeline,
       rel.facts,
-      rel.slotInputs ?? {},
+      relSlotInputs,
       {
         expandMutatisMutandis: shouldExpand,
         isHoliday: caseInput.isHoliday,
       },
     );
     perRelationReports[rel.binding.relationId] = report;
+
+    // Build complete relation-scoped evaluation context for `capExpr` (slotAssignment + WFS rule states)
+    const slotAssignment: Record<string, Truth3> = {};
+    for (const [slotId, slot] of allSlotsById.entries()) {
+      const inp = relSlotInputs[slotId] ?? "undecided";
+      slotAssignment[slotId] = inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
+    }
+    relationContexts.set(rel.binding.relationId, {
+      facts: rel.facts,
+      timeline: relTimeline,
+      slotAssignment,
+      effectiveRuleIds: new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId)),
+      undecidedRuleIds: new Set(report.undecidedRuleIds),
+      ruleDependencyTruths: report.ruleDependencyTruths,
+    });
+
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
     for (const res of report.results) {
@@ -1374,16 +1442,40 @@ export function evaluateMultiRelationCase(
         computedValues: res.computedValues,
         temporalOutcome: res.temporalOutcome,
       });
-      instantiatedEffects.push(eff);
+      baselineEffects.push(eff);
+    }
+  }
 
-      const actors = getPositionActors(boundEffect);
-      pushMap(effectsByEntityMap, actors.primary, eff);
-      if (actors.counterparty !== actors.primary) {
-        pushMap(effectsByEntityMap, actors.counterparty, eff);
-      }
-      for (const objId of Object.values(objBindings)) {
-        pushMap(effectsByObjectMap, objId, eff);
-      }
+  // v0.6 (P1-5): Evaluate law-agnostic GlobalConstraintSpecs over baseline snapshot via join-semilattice
+  const allGlobalConstraints = packages.flatMap((p) => p.globalConstraints ?? []);
+  const {
+    effects: instantiatedEffects,
+    results: globalConstraintResults,
+    violations: globalConstraintViolations,
+  } = evaluateGlobalConstraints({
+    specs: allGlobalConstraints,
+    baselineEffects,
+    relationContexts,
+    tables: allTables,
+    isHoliday: caseInput.isHoliday,
+  });
+
+  // Index post-constraint effects into effectsByEntity & effectsByObject so every view stays 100% synchronized!
+  const effectsByEntityMap = new Map<EntityId, InstantiatedRuleEffect[]>();
+  const effectsByObjectMap = new Map<EntityId, InstantiatedRuleEffect[]>();
+  const pushMap = (map: Map<EntityId, InstantiatedRuleEffect[]>, id: EntityId, eff: InstantiatedRuleEffect): void => {
+    const list = map.get(id);
+    if (list) list.push(eff);
+    else map.set(id, [eff]);
+  };
+  for (const eff of instantiatedEffects) {
+    const actors = getPositionActors(eff.boundEffect);
+    pushMap(effectsByEntityMap, actors.primary, eff);
+    if (actors.counterparty !== actors.primary) {
+      pushMap(effectsByEntityMap, actors.counterparty, eff);
+    }
+    for (const objId of Object.values(eff.objectBindings)) {
+      pushMap(effectsByObjectMap, objId, eff);
     }
   }
 
@@ -1460,14 +1552,23 @@ export function evaluateMultiRelationCase(
     effectsByEntity: Object.freeze(effectsByEntity),
     effectsByObject: Object.freeze(effectsByObject),
     crossRelationConflicts: Object.freeze(crossRelationConflicts),
+    globalConstraintResults: Object.freeze(globalConstraintResults),
+    globalConstraintViolations: Object.freeze(globalConstraintViolations),
   });
 }
 
-const JUDICIAL_AUTHORITY_LEVELS: ReadonlySet<InterpretiveAuthorityLevel> = new Set([
+const JUDICIAL_SOURCE_TIERS: ReadonlySet<SourceTier> = new Set([
   "supremeCourtEnBanc",
-  "supremeCourtPanel",
   "constitutionalCourt",
+  "supremeCourtPanel",
   "lowerCourt",
+]);
+
+const STRICT_SOURCE_TIERS: ReadonlySet<SourceTier> = new Set([
+  "statute",
+  "supremeCourtEnBanc",
+  "constitutionalCourt",
+  "supremeCourtPanel",
 ]);
 
 const JUDICIAL_REASONING_AUTHORITIES: ReadonlySet<ReasoningAuthority> = new Set([
@@ -1481,6 +1582,11 @@ const HEURISTIC_AGGREGATION_METHODS: ReadonlySet<AggregationMethod> = new Set([
   "deterministicThreshold",
 ]);
 
+const HEURISTIC_ALLOWED_SOURCE_TIERS: ReadonlySet<SourceTier> = new Set([
+  "pluginInternal",
+  "scholarlyCommentary",
+]);
+
 /** Recognizes Korean court case numbers (e.g., 2022다279795, 2020헌바123, 98도1234, 2023전합12). */
 const KOREAN_CASE_NUMBER_PATTERN =
   /\d{2,4}(?:다|도|두|누|나|가합|가단|가소|헌바|헌마|헌가|헌라|헌사|스|마|자|재다|재도|전합)\d+/;
@@ -1490,15 +1596,15 @@ function hasCourtCaseCitation(citations: ReadonlyArray<string>): boolean {
 }
 
 /**
- * v0.5 (P0-3): Anti-authority-laundering validator for Plane 2 `SlotResolution`s and static
- * `PluginSlotDeclaration`s. Guarantees that heuristic aggregation rules (e.g., factor counting
- * or arbitrary numeric thresholds) cannot borrow judicial or statutory authority.
+ * v0.5/v0.6 (P0-3, P1-6): Anti-authority-laundering validator over the two non-overlapping axes
+ * `SourceTier` (WHO) × `ReasoningAuthority` (HOW) for Plane 2 `SlotResolution`s and `PluginSlotDeclaration`s.
  */
 export function validateSlotResolution(resolution: {
   readonly slotId: string;
-  readonly authority: InterpretiveAuthorityLevel;
+  readonly sourceTier: SourceTier;
   readonly factorAuthority: ReasoningAuthority;
   readonly aggregationAuthority: ReasoningAuthority;
+  readonly effectiveAuthority: ReasoningAuthority;
   readonly aggregationMethod: AggregationMethod;
   readonly citations: ReadonlyArray<string>;
   readonly evaluatedFactors?: ReadonlyArray<{
@@ -1509,53 +1615,78 @@ export function validateSlotResolution(resolution: {
 }): ReadonlyArray<string> {
   const violations: string[] = [];
 
-  // 1) Heuristic aggregation methods cannot claim judicialHolding or statutoryText as aggregationAuthority
-  if (
-    HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod) &&
-    (resolution.aggregationAuthority === "judicialHolding" ||
-      resolution.aggregationAuthority === "statutoryText")
-  ) {
+  // 1) Per-factor ceiling invariant: factorAuthority <= min(f.factorAuthority for f in evaluatedFactors)
+  let boundedFactorAuthority: ReasoningAuthority = resolution.factorAuthority;
+  if (resolution.evaluatedFactors && resolution.evaluatedFactors.length > 0) {
+    let minEvaluatedFactorAuth: ReasoningAuthority = "statutoryText";
+    for (const f of resolution.evaluatedFactors) {
+      minEvaluatedFactorAuth = minReasoningAuthority(minEvaluatedFactorAuth, f.factorAuthority);
+    }
+    if (REASONING_AUTHORITY_RANK[resolution.factorAuthority] > REASONING_AUTHORITY_RANK[minEvaluatedFactorAuth]) {
+      violations.push(
+        `Slot ${resolution.slotId}: factorAuthority('${resolution.factorAuthority}')가 ` +
+          `평가된 개별 요소(evaluatedFactors)의 최저 권위('${minEvaluatedFactorAuth}')를 초과합니다(Authority Laundering 금지).`,
+      );
+    }
+    boundedFactorAuthority = minReasoningAuthority(boundedFactorAuthority, minEvaluatedFactorAuth);
+  }
+
+  // 2) Top-level ceiling invariant: effectiveAuthority <= min(boundedFactorAuthority, aggregationAuthority)
+  const expectedCeiling = minReasoningAuthority(
+    boundedFactorAuthority,
+    resolution.aggregationAuthority,
+  );
+  if (REASONING_AUTHORITY_RANK[resolution.effectiveAuthority] > REASONING_AUTHORITY_RANK[expectedCeiling]) {
     violations.push(
-      `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
-        `'${resolution.aggregationAuthority}' 권위를 부여할 수 없습니다(Authority Laundering 금지).`,
+      `Slot ${resolution.slotId}: effectiveAuthority('${resolution.effectiveAuthority}')가 ` +
+        `허용 상한 min(factorAuthority='${boundedFactorAuthority}', aggregationAuthority='${resolution.aggregationAuthority}')='${expectedCeiling}'를 초과합니다(Authority Laundering 금지).`,
     );
   }
 
-  // 2) Top-level `authority` cannot claim judicial/statutory authority if aggregation is heuristic or modeling assumption
-  if (
-    (resolution.aggregationAuthority === "experimentalHeuristic" ||
-      resolution.aggregationAuthority === "modelingAssumption") &&
-    (JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority) || resolution.authority === "statutoryText")
-  ) {
+  // 3) Canonical cross-axis matrix: SourceTier (WHO) must be compatible with aggregationAuthority & effectiveAuthority (HOW)
+  if (!isSourceTierAuthorityCompatible(resolution.sourceTier, resolution.aggregationAuthority)) {
     violations.push(
-      `Slot ${resolution.slotId}: 집계 권위(${resolution.aggregationAuthority})가 사법·성문법 권위 미만인데 ` +
-        `최종 authority를 '${resolution.authority}'로 격상할 수 없습니다(Authority Laundering 금지).`,
+      `Slot ${resolution.slotId}: 출처 등급 '${resolution.sourceTier}'와 집계 권위 '${resolution.aggregationAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
+    );
+  }
+  if (!isSourceTierAuthorityCompatible(resolution.sourceTier, resolution.effectiveAuthority)) {
+    violations.push(
+      `Slot ${resolution.slotId}: 출처 등급 '${resolution.sourceTier}'와 유효 권위 '${resolution.effectiveAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
     );
   }
 
-  // 3) Heuristic aggregation methods cannot claim judicial top-level authority
-  if (
-    HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod) &&
-    JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority)
-  ) {
-    violations.push(
-      `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
-        `사법부 판례 권위('${resolution.authority}')를 부여할 수 없습니다.`,
-    );
+  // 4) Heuristic aggregation methods MUST use modelingAssumption/experimentalHeuristic and pluginInternal/scholarlyCommentary sourceTier
+  if (HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod)) {
+    if (
+      resolution.aggregationAuthority !== "modelingAssumption" &&
+      resolution.aggregationAuthority !== "experimentalHeuristic"
+    ) {
+      violations.push(
+        `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
+          `'${resolution.aggregationAuthority}' 권위를 부여할 수 없습니다(Authority Laundering 금지).`,
+      );
+    }
+    if (!HEURISTIC_ALLOWED_SOURCE_TIERS.has(resolution.sourceTier)) {
+      violations.push(
+        `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
+          `출처 등급 '${resolution.sourceTier}'를 부여할 수 없습니다(pluginInternal/scholarlyCommentary만 허용; Authority Laundering 금지).`,
+      );
+    }
   }
 
-  // 4) Any claim of judicial authority must cite an actual Korean court case number
+  // 5) Any claim of judicial SourceTier or judicial ReasoningAuthority must cite a Korean court case number
   const claimsJudicial =
-    JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority) ||
+    JUDICIAL_SOURCE_TIERS.has(resolution.sourceTier) ||
     JUDICIAL_REASONING_AUTHORITIES.has(resolution.factorAuthority) ||
-    JUDICIAL_REASONING_AUTHORITIES.has(resolution.aggregationAuthority);
+    JUDICIAL_REASONING_AUTHORITIES.has(resolution.aggregationAuthority) ||
+    JUDICIAL_REASONING_AUTHORITIES.has(resolution.effectiveAuthority);
   if (claimsJudicial && !hasCourtCaseCitation(resolution.citations)) {
     violations.push(
       `Slot ${resolution.slotId}: 사법 판례 권위를 표기했으나 citations에 구체적 판결 사건번호가 없습니다.`,
     );
   }
 
-  // 5) Per-factor citation check when individual factors claim judicial authority
+  // 6) Per-factor citation check when individual factors claim judicial authority
   if (resolution.evaluatedFactors) {
     for (const f of resolution.evaluatedFactors) {
       if (
@@ -1596,12 +1727,17 @@ export function validatePlane2PluginCompatibility(
         `Overlay ${ov.overlayId}: 예시열거(illustrative) 규칙 ${rule.id}에 반대해석(eContrario) 시도`,
       );
     }
+    if (!isSourceTierAuthorityCompatible(ov.sourceTier, ov.reasoningAuthority)) {
+      violations.push(
+        `Overlay ${ov.overlayId}: 출처 등급 '${ov.sourceTier}'와 추론 권위 '${ov.reasoningAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
+      );
+    }
     const overlayClaimsJudicial =
-      JUDICIAL_AUTHORITY_LEVELS.has(ov.authority) ||
-      (ov.reasoningAuthority !== undefined && JUDICIAL_REASONING_AUTHORITIES.has(ov.reasoningAuthority));
+      JUDICIAL_SOURCE_TIERS.has(ov.sourceTier) ||
+      JUDICIAL_REASONING_AUTHORITIES.has(ov.reasoningAuthority);
     if (overlayClaimsJudicial && !KOREAN_CASE_NUMBER_PATTERN.test(ov.citation)) {
       violations.push(
-        `Overlay ${ov.overlayId}: 사법 판례 권위(${ov.authority})를 표기했으나 citation에 구체적 판결 사건번호가 없습니다.`,
+        `Overlay ${ov.overlayId}: 사법 판례 권위(${ov.sourceTier}/${ov.reasoningAuthority})를 표기했으나 citation에 구체적 판결 사건번호가 없습니다.`,
       );
     }
   }
@@ -1615,22 +1751,164 @@ export function validatePlane2PluginCompatibility(
   return violations;
 }
 
+export interface DowngradedSlotRecord {
+  readonly slotId: string;
+  readonly executionMode: ExecutionMode;
+  readonly sourceTier: SourceTier;
+  readonly effectiveAuthority: ReasoningAuthority;
+  readonly aggregationMethod: AggregationMethod;
+  readonly reason: string;
+}
+
 export interface PluginEvaluationReport {
   readonly pluginId: string;
   readonly pluginVersion: string;
+  readonly executionMode: ExecutionMode;
   readonly compatibilityViolations: ReadonlyArray<string>;
   readonly slotResolutions: ReadonlyArray<SlotResolution>;
+  /** v0.6 (P1-6): Plugin resolutions downgraded to `"undecided"` under the active `executionMode` */
+  readonly downgradedSlots: ReadonlyArray<DowngradedSlotRecord>;
+  readonly downgradedSlotIds: ReadonlyArray<string>;
   readonly results: ReadonlyArray<RuleEvaluationResult>;
 }
 
 /**
- * v0.4/v0.5: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
+ * Checks whether a validated Plane 2 `SlotResolution` is admissible under `executionMode`
+ * per `docs/semantics/burden-of-proof.md` Section 3.
+ */
+export function isSlotResolutionAdmissible(
+  resolution: SlotResolution,
+  mode: ExecutionMode,
+): { readonly admissible: boolean; readonly reason?: string } {
+  if (mode === "exploratory") {
+    return { admissible: true };
+  }
+  if (
+    resolution.aggregationMethod !== "directRule" &&
+    resolution.aggregationMethod !== "manualAdjudication"
+  ) {
+    return {
+      admissible: false,
+      reason: `${mode} 모드에서는 집계 방식 '${resolution.aggregationMethod}'을 허용하지 않습니다(directRule/manualAdjudication만 허용).`,
+    };
+  }
+  if (mode === "strict") {
+    if (
+      resolution.effectiveAuthority !== "statutoryText" &&
+      resolution.effectiveAuthority !== "judicialHolding"
+    ) {
+      return {
+        admissible: false,
+        reason: `strict 모드에서는 effectiveAuthority '${resolution.effectiveAuthority}'를 허용하지 않습니다(statutoryText/judicialHolding만 허용).`,
+      };
+    }
+    if (!STRICT_SOURCE_TIERS.has(resolution.sourceTier)) {
+      return {
+        admissible: false,
+        reason: `strict 모드에서는 sourceTier '${resolution.sourceTier}'를 허용하지 않습니다.`,
+      };
+    }
+    return { admissible: true };
+  }
+  // mode === "interpretive"
+  if (REASONING_AUTHORITY_RANK[resolution.effectiveAuthority] < REASONING_AUTHORITY_RANK.scholarlyDoctrine) {
+    return {
+      admissible: false,
+      reason: `interpretive 모드에서는 effectiveAuthority '${resolution.effectiveAuthority}'를 허용하지 않습니다(scholarlyDoctrine 이상만 허용).`,
+    };
+  }
+  if (resolution.sourceTier === "pluginInternal") {
+    return {
+      admissible: false,
+      reason: "interpretive 모드에서는 pluginInternal 출처를 허용하지 않습니다.",
+    };
+  }
+  return { admissible: true };
+}
+
+/**
+ * Computes transitive authority taint propagation (`effectiveAuthorityCeiling` & `heuristicDependent`)
+ * across ALL AST slot usages, `ruleEffective` dependencies, `override`/`modify` edges, and
+ * `overrides[*].modification` (`preActivation` & `postActivation`) payloads using the canonical
+ * domain `collectRuleAstReferences` extractor (Single Source of Truth with Gate 2).
+ */
+function propagateAuthorityCeilings(
+  rules: ReadonlyArray<StatutoryRule>,
+  acceptedSlotAuthority: ReadonlyMap<string, ReasoningAuthority>,
+): ReadonlyMap<string, ReasoningAuthority> {
+  const ceilingByRule = new Map<string, ReasoningAuthority>();
+  const ruleIds = new Set(rules.map((r) => r.id));
+  const astRefsByRule = new Map(rules.map((r) => [r.id, collectRuleAstReferences(r)]));
+
+  for (const rule of rules) {
+    ceilingByRule.set(rule.id, "statutoryText");
+  }
+
+  const taintRule = (ruleId: string, auth: ReasoningAuthority): void => {
+    const cur = ceilingByRule.get(ruleId);
+    if (!cur) return;
+    ceilingByRule.set(ruleId, minReasoningAuthority(cur, auth));
+  };
+
+  // Seed direct slot taint from both own AST and `overrides[*].modification` payloads onto targets
+  const edges: Array<{ readonly from: string; readonly to: string }> = [];
+  for (const rule of rules) {
+    const astRefs = astRefsByRule.get(rule.id)!;
+    for (const sid of astRefs.ownSlots) {
+      const slotAuth = acceptedSlotAuthority.get(sid);
+      if (slotAuth) taintRule(rule.id, slotAuth);
+    }
+    for (const [targetId, modSlots] of astRefs.modSlotsByTarget.entries()) {
+      if (!ruleIds.has(targetId)) continue;
+      for (const sid of modSlots) {
+        const slotAuth = acceptedSlotAuthority.get(sid);
+        if (slotAuth) taintRule(targetId, slotAuth);
+      }
+    }
+    for (const srcId of astRefs.ownRuleRefs) {
+      if (ruleIds.has(srcId)) edges.push({ from: srcId, to: rule.id });
+    }
+    for (const [targetId, modRefs] of astRefs.modRuleRefsByTarget.entries()) {
+      if (!ruleIds.has(targetId)) continue;
+      for (const srcId of modRefs) {
+        if (ruleIds.has(srcId)) edges.push({ from: srcId, to: targetId });
+      }
+    }
+    for (const ov of rule.overrides) {
+      if (ruleIds.has(ov.targetRuleId)) {
+        edges.push({ from: rule.id, to: ov.targetRuleId });
+      }
+    }
+  }
+
+  // Fixed-point least-authority propagation (finite monotone lattice of height 6 -> converges in <= |R| passes)
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const e of edges) {
+      const srcAuth = ceilingByRule.get(e.from)!;
+      const dstAuth = ceilingByRule.get(e.to)!;
+      const next = minReasoningAuthority(dstAuth, srcAuth);
+      if (next !== dstAuth) {
+        ceilingByRule.set(e.to, next);
+        changed = true;
+      }
+    }
+  }
+
+  return ceilingByRule;
+}
+
+/**
+ * v0.4/v0.5/v0.6: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
  * 1) Validates Plane 1 regime, listNature & static anti-authority-laundering guardrails.
- * 2) Resolves open `StatutorySlot`s via `plugin.resolveSlot(slot, facts)` unless overridden by `manualSlotInputs`,
- *    validating each runtime `SlotResolution` against anti-authority-laundering rules.
- * 3) Runs pure `evaluatePackage` with full Plane 2 resolution provenance.
- *
- * Throws if `compatibilityViolations.length > 0` unless `allowIncompatiblePlugin: true` is passed.
+ * 2) Resolves open `StatutorySlot`s on Bi-Temporally effective rules (via canonical `resolveEffectiveRules`)
+ *    unless overridden by `manualSlotInputs`, validating each runtime `SlotResolution` against
+ *    anti-authority-laundering rules and slot-ID binding (`resolved.slotId === slot.slotId`).
+ * 3) Enforces `executionMode` (default `"strict"`, fail-closed): inadmissible resolutions are downgraded
+ *    to `"undecided"` (remaining `"unknown"` in Layer 1 & Layer 2) and recorded in `downgradedSlots`.
+ * 4) Propagates `effectiveAuthorityCeiling` & `heuristicDependent` transitively across `ruleEffective`,
+ *    `override`/`modify` edges, and `ov.modification` payloads onto every `RuleEvaluationResult`.
  */
 export function evaluatePackageWithPlugin(
   pkg: StatutePackage,
@@ -1638,8 +1916,12 @@ export function evaluatePackageWithPlugin(
   facts: FactMap,
   plugin: InterpretivePlugin,
   manualSlotInputs: SlotInputMap = {},
-  options: EvaluatePackageOptions & { readonly allowIncompatiblePlugin?: boolean } = {},
+  options: EvaluatePackageOptions & {
+    readonly allowIncompatiblePlugin?: boolean;
+    readonly executionMode?: ExecutionMode;
+  } = {},
 ): PluginEvaluationReport {
+  const executionMode: ExecutionMode = options.executionMode ?? "strict";
   const compatibilityViolations = [...validatePlane2PluginCompatibility(pkg, plugin)];
   if (compatibilityViolations.length > 0 && !options.allowIncompatiblePlugin) {
     throw new Error(
@@ -1647,18 +1929,28 @@ export function evaluatePackageWithPlugin(
     );
   }
 
+  const timeline = normalizeTimeline(asOfOrTimeline);
+  const effectiveRules = resolveEffectiveRules(pkg, timeline, options);
+
   const mergedSlots: Record<string, EpistemicStatus | "undecided"> = { ...manualSlotInputs };
   const slotResolutions: SlotResolution[] = [];
+  const downgradedSlots: DowngradedSlotRecord[] = [];
+  const acceptedSlotAuthority = new Map<string, ReasoningAuthority>();
   const seenSlots = new Set<string>();
 
-  for (const rule of pkg.rules) {
+  for (const rule of effectiveRules) {
     for (const slot of rule.slots) {
       if (seenSlots.has(slot.slotId)) continue;
       seenSlots.add(slot.slotId);
       if (manualSlotInputs[slot.slotId] !== undefined) continue;
       const resolved = plugin.resolveSlot(slot, facts);
       if (resolved) {
-        const resViolations = validateSlotResolution(resolved);
+        const resViolations = [...validateSlotResolution(resolved)];
+        if (resolved.slotId !== slot.slotId) {
+          resViolations.push(
+            `Slot ${slot.slotId}: 플러그인이 요청된 슬롯 ID('${slot.slotId}')와 다른 slotId('${resolved.slotId}')를 반환했습니다(Slot Spoofing 금지).`,
+          );
+        }
         if (resViolations.length > 0) {
           compatibilityViolations.push(...resViolations);
           if (!options.allowIncompatiblePlugin) {
@@ -1667,18 +1959,49 @@ export function evaluatePackageWithPlugin(
             );
           }
         }
-        mergedSlots[slot.slotId] = resolved.resolvedStatus;
         slotResolutions.push(resolved);
+        const adm = isSlotResolutionAdmissible(resolved, executionMode);
+        if (adm.admissible) {
+          mergedSlots[slot.slotId] = resolved.resolvedStatus;
+          acceptedSlotAuthority.set(slot.slotId, resolved.effectiveAuthority);
+        } else {
+          // Fail-closed downgrade: keep slot `"undecided"` (stays `"unknown"` in L1/L2), keyed by canonical `slot.slotId`
+          mergedSlots[slot.slotId] = "undecided";
+          downgradedSlots.push(
+            Object.freeze({
+              slotId: slot.slotId,
+              executionMode,
+              sourceTier: resolved.sourceTier,
+              effectiveAuthority: resolved.effectiveAuthority,
+              aggregationMethod: resolved.aggregationMethod,
+              reason: adm.reason ?? `${executionMode} 모드에서 허용되지 않는 슬롯 해소 결과`,
+            }),
+          );
+        }
       }
     }
   }
 
-  const results = evaluatePackage(pkg, asOfOrTimeline, facts, mergedSlots, options);
+  const rawResults = evaluatePackage(pkg, timeline, facts, mergedSlots, options);
+  const ceilingByRule = propagateAuthorityCeilings(effectiveRules, acceptedSlotAuthority);
+  const results = rawResults.map((r) => {
+    const ceiling = ceilingByRule.get(r.ruleId) ?? "statutoryText";
+    return Object.freeze({
+      ...r,
+      effectiveAuthorityCeiling: ceiling,
+      heuristicDependent:
+        REASONING_AUTHORITY_RANK[ceiling] <= REASONING_AUTHORITY_RANK.modelingAssumption,
+    });
+  });
+
   return Object.freeze({
     pluginId: plugin.pluginId,
     pluginVersion: plugin.version,
+    executionMode,
     compatibilityViolations: Object.freeze(compatibilityViolations),
     slotResolutions: Object.freeze(slotResolutions),
-    results,
+    downgradedSlots: Object.freeze(downgradedSlots),
+    downgradedSlotIds: Object.freeze(downgradedSlots.map((d) => d.slotId)),
+    results: Object.freeze(results),
   });
 }
