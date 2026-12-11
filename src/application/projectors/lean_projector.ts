@@ -135,6 +135,7 @@ function collectValueExprParams(
   strKeys: Set<string>,
   boolKeys: Set<string>,
   needsDate: { value: boolean },
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): void {
   switch (expr.op) {
     case "const":
@@ -142,30 +143,41 @@ function collectValueExprParams(
     case "factNum":
       numKeys.add(expr.key);
       return;
+    case "param": {
+      const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
+      if (bound) {
+        collectValueExprParams(bound, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      } else {
+        numKeys.add(`param_${expr.key}`);
+      }
+      return;
+    }
     case "add":
     case "mul":
     case "min":
     case "max":
-      for (const a of expr.args) collectValueExprParams(a, numKeys, strKeys, boolKeys, needsDate);
+      for (const a of expr.args) {
+        collectValueExprParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      }
       return;
     case "sub":
-      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate);
+      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "divFloor":
     case "divRatio":
-      collectValueExprParams(expr.numerator, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.denominator, numKeys, strKeys, boolKeys, needsDate);
+      collectValueExprParams(expr.numerator, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.denominator, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "clamp":
-      collectValueExprParams(expr.value, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.minVal, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.maxVal, numKeys, strKeys, boolKeys, needsDate);
+      collectValueExprParams(expr.value, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.minVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.maxVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "if":
-      collectCondParams(expr.condition, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.thenExpr, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.elseExpr, numKeys, strKeys, boolKeys, needsDate);
+      collectCondParams(expr.condition, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.thenExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.elseExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "tableLookup":
       needsDate.value = true;
@@ -182,6 +194,7 @@ function collectCondParams(
   strKeys: Set<string>,
   boolKeys: Set<string>,
   needsDate: { value: boolean },
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): void {
   switch (expr.op) {
     case "fact":
@@ -199,26 +212,29 @@ function collectCondParams(
       else boolKeys.add(expr.key);
       return;
     case "cmpExpr":
-      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate);
-      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate);
+      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "temporal":
       boolKeys.add("temporalCheckPassed");
       return;
     case "not":
-      collectCondParams(expr.arg, numKeys, strKeys, boolKeys, needsDate);
+      collectCondParams(expr.arg, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "and":
     case "or":
-      for (const a of expr.args) collectCondParams(a, numKeys, strKeys, boolKeys, needsDate);
+      for (const a of expr.args) collectCondParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
     case "guardedFallback":
-      collectCondParams(expr.primary, numKeys, strKeys, boolKeys, needsDate);
+      collectCondParams(expr.primary, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
       return;
   }
 }
 
-function emitLeanCondition(expr: ConditionExpr): string {
+function emitLeanCondition(
+  expr: ConditionExpr,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): string {
   switch (expr.op) {
     case "fact":
       return toLeanIdent(expr.key);
@@ -243,48 +259,63 @@ function emitLeanCondition(expr: ConditionExpr): string {
     }
     case "cmpExpr": {
       const op = expr.comparator === "==" ? "==" : expr.comparator === "!=" ? "!=" : expr.comparator;
-      return `(${emitLeanValueExpr(expr.left)} ${op} ${emitLeanValueExpr(expr.right)})`;
+      return `(${emitLeanValueExpr(expr.left, ruleParameters)} ${op} ${emitLeanValueExpr(expr.right, ruleParameters)})`;
     }
     case "temporal":
       return "temporalCheckPassed";
     case "not":
-      return `(!${emitLeanCondition(expr.arg)})`;
+      return `(!${emitLeanCondition(expr.arg, ruleParameters)})`;
     case "and":
-      return expr.args.length === 0 ? "true" : `(${expr.args.map(emitLeanCondition).join(" && ")})`;
+      return expr.args.length === 0
+        ? "true"
+        : `(${expr.args.map((a) => emitLeanCondition(a, ruleParameters)).join(" && ")})`;
     case "or":
-      return expr.args.length === 0 ? "false" : `(${expr.args.map(emitLeanCondition).join(" || ")})`;
+      return expr.args.length === 0
+        ? "false"
+        : `(${expr.args.map((a) => emitLeanCondition(a, ruleParameters)).join(" || ")})`;
     case "guardedFallback":
-      return emitLeanCondition(expr.primary);
+      return emitLeanCondition(expr.primary, ruleParameters);
   }
 }
 
-function emitLeanValueExpr(expr: ValueExpr): string {
+function emitLeanValueExpr(
+  expr: ValueExpr,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): string {
   switch (expr.op) {
     case "const":
       return `(${Math.trunc(expr.value)} : Int)`;
     case "factNum":
       return toLeanIdent(expr.key);
+    case "param": {
+      const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
+      return bound ? emitLeanValueExpr(bound, ruleParameters) : `param_${toLeanIdent(expr.key)}`;
+    }
     case "add":
-      return expr.args.length === 0 ? "(0 : Int)" : `(${expr.args.map(emitLeanValueExpr).join(" + ")})`;
+      return expr.args.length === 0
+        ? "(0 : Int)"
+        : `(${expr.args.map((a) => emitLeanValueExpr(a, ruleParameters)).join(" + ")})`;
     case "sub":
-      return `(${emitLeanValueExpr(expr.left)} - ${emitLeanValueExpr(expr.right)})`;
+      return `(${emitLeanValueExpr(expr.left, ruleParameters)} - ${emitLeanValueExpr(expr.right, ruleParameters)})`;
     case "mul":
-      return expr.args.length === 0 ? "(1 : Int)" : `(${expr.args.map(emitLeanValueExpr).join(" * ")})`;
+      return expr.args.length === 0
+        ? "(1 : Int)"
+        : `(${expr.args.map((a) => emitLeanValueExpr(a, ruleParameters)).join(" * ")})`;
     case "divFloor":
     case "divRatio":
-      return `(intFloorDiv ${emitLeanValueExpr(expr.numerator)} ${emitLeanValueExpr(expr.denominator)})`;
+      return `(intFloorDiv ${emitLeanValueExpr(expr.numerator, ruleParameters)} ${emitLeanValueExpr(expr.denominator, ruleParameters)})`;
     case "min":
       return expr.args.reduce((acc, cur, idx) =>
-        idx === 0 ? emitLeanValueExpr(cur) : `(intMin ${acc} ${emitLeanValueExpr(cur)})`,
+        idx === 0 ? emitLeanValueExpr(cur, ruleParameters) : `(intMin ${acc} ${emitLeanValueExpr(cur, ruleParameters)})`,
       "(0 : Int)");
     case "max":
       return expr.args.reduce((acc, cur, idx) =>
-        idx === 0 ? emitLeanValueExpr(cur) : `(intMax ${acc} ${emitLeanValueExpr(cur)})`,
+        idx === 0 ? emitLeanValueExpr(cur, ruleParameters) : `(intMax ${acc} ${emitLeanValueExpr(cur, ruleParameters)})`,
       "(0 : Int)");
     case "clamp":
-      return `(intMin ${emitLeanValueExpr(expr.maxVal)} (intMax ${emitLeanValueExpr(expr.minVal)} ${emitLeanValueExpr(expr.value)}))`;
+      return `(intMin ${emitLeanValueExpr(expr.maxVal, ruleParameters)} (intMax ${emitLeanValueExpr(expr.minVal, ruleParameters)} ${emitLeanValueExpr(expr.value, ruleParameters)}))`;
     case "if":
-      return `(if ${emitLeanCondition(expr.condition)} then ${emitLeanValueExpr(expr.thenExpr)} else ${emitLeanValueExpr(expr.elseExpr)})`;
+      return `(if ${emitLeanCondition(expr.condition, ruleParameters)} then ${emitLeanValueExpr(expr.thenExpr, ruleParameters)} else ${emitLeanValueExpr(expr.elseExpr, ruleParameters)})`;
     case "tableLookup": {
       const tblIdent = `table_${toLeanIdent(expr.tableId)}`;
       const keysList = Object.entries(expr.matchFactKeys)
@@ -330,37 +361,50 @@ function temporalFieldName(check: TemporalConditionCheck): string {
   }
 }
 
-function collectK3ValueExprFields(expr: ValueExpr, fields: Map<string, K3FieldKind>): void {
+function collectK3ValueExprFields(
+  expr: ValueExpr,
+  fields: Map<string, K3FieldKind>,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): void {
   switch (expr.op) {
     case "const":
       return;
     case "factNum":
       setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
       return;
+    case "param": {
+      const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
+      if (bound) {
+        collectK3ValueExprFields(bound, fields, ruleParameters);
+      } else {
+        setK3Field(fields, `param_${toLeanIdent(expr.key)}`, "nullableInt");
+      }
+      return;
+    }
     case "add":
     case "mul":
     case "min":
     case "max":
-      for (const a of expr.args) collectK3ValueExprFields(a, fields);
+      for (const a of expr.args) collectK3ValueExprFields(a, fields, ruleParameters);
       return;
     case "sub":
-      collectK3ValueExprFields(expr.left, fields);
-      collectK3ValueExprFields(expr.right, fields);
+      collectK3ValueExprFields(expr.left, fields, ruleParameters);
+      collectK3ValueExprFields(expr.right, fields, ruleParameters);
       return;
     case "divFloor":
     case "divRatio":
-      collectK3ValueExprFields(expr.numerator, fields);
-      collectK3ValueExprFields(expr.denominator, fields);
+      collectK3ValueExprFields(expr.numerator, fields, ruleParameters);
+      collectK3ValueExprFields(expr.denominator, fields, ruleParameters);
       return;
     case "clamp":
-      collectK3ValueExprFields(expr.value, fields);
-      collectK3ValueExprFields(expr.minVal, fields);
-      collectK3ValueExprFields(expr.maxVal, fields);
+      collectK3ValueExprFields(expr.value, fields, ruleParameters);
+      collectK3ValueExprFields(expr.minVal, fields, ruleParameters);
+      collectK3ValueExprFields(expr.maxVal, fields, ruleParameters);
       return;
     case "if":
-      collectK3ConditionFields(expr.condition, fields);
-      collectK3ValueExprFields(expr.thenExpr, fields);
-      collectK3ValueExprFields(expr.elseExpr, fields);
+      collectK3ConditionFields(expr.condition, fields, ruleParameters);
+      collectK3ValueExprFields(expr.thenExpr, fields, ruleParameters);
+      collectK3ValueExprFields(expr.elseExpr, fields, ruleParameters);
       return;
     case "tableLookup":
       setK3Field(fields, "anchorDate", "date");
@@ -371,7 +415,11 @@ function collectK3ValueExprFields(expr: ValueExpr, fields: Map<string, K3FieldKi
   }
 }
 
-function collectK3ConditionFields(expr: ConditionExpr | undefined, fields: Map<string, K3FieldKind>): void {
+function collectK3ConditionFields(
+  expr: ConditionExpr | undefined,
+  fields: Map<string, K3FieldKind>,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): void {
   if (!expr) return;
   switch (expr.op) {
     case "fact":
@@ -393,22 +441,22 @@ function collectK3ConditionFields(expr: ConditionExpr | undefined, fields: Map<s
       }
       return;
     case "cmpExpr":
-      collectK3ValueExprFields(expr.left, fields);
-      collectK3ValueExprFields(expr.right, fields);
+      collectK3ValueExprFields(expr.left, fields, ruleParameters);
+      collectK3ValueExprFields(expr.right, fields, ruleParameters);
       return;
     case "temporal":
       setK3Field(fields, temporalFieldName(expr.check), "optBool");
       return;
     case "guardedFallback":
-      collectK3ConditionFields(expr.primary, fields);
-      collectK3ConditionFields(expr.fallback, fields);
+      collectK3ConditionFields(expr.primary, fields, ruleParameters);
+      collectK3ConditionFields(expr.fallback, fields, ruleParameters);
       return;
     case "not":
-      collectK3ConditionFields(expr.arg, fields);
+      collectK3ConditionFields(expr.arg, fields, ruleParameters);
       return;
     case "and":
     case "or":
-      for (const a of expr.args) collectK3ConditionFields(a, fields);
+      for (const a of expr.args) collectK3ConditionFields(a, fields, ruleParameters);
       return;
   }
 }
@@ -441,45 +489,63 @@ function ensureGuardedFallbackEventFlags(
   }
 }
 
-function emitK3ValueExprLean(expr: ValueExpr, fields: ReadonlyMap<string, K3FieldKind>): string {
+function emitK3ValueExprLean(
+  expr: ValueExpr,
+  fields: ReadonlyMap<string, K3FieldKind>,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): string {
   switch (expr.op) {
     case "const":
       return `(some (${Math.trunc(expr.value)} : Int))`;
     case "factNum":
       return `inp.${toLeanIdent(expr.key)}.toOptionInt`;
+    case "param": {
+      const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
+      return bound
+        ? emitK3ValueExprLean(bound, fields, ruleParameters)
+        : `inp.param_${toLeanIdent(expr.key)}.toOptionInt`;
+    }
     case "add":
       return expr.args.reduce(
         (acc, cur, idx) =>
-          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optAdd ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+          idx === 0
+            ? emitK3ValueExprLean(cur, fields, ruleParameters)
+            : `(optAdd ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
         "(some (0 : Int))",
       );
     case "sub":
-      return `(optSub ${emitK3ValueExprLean(expr.left, fields)} ${emitK3ValueExprLean(expr.right, fields)})`;
+      return `(optSub ${emitK3ValueExprLean(expr.left, fields, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, ruleParameters)})`;
     case "mul":
       return expr.args.reduce(
         (acc, cur, idx) =>
-          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMul ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+          idx === 0
+            ? emitK3ValueExprLean(cur, fields, ruleParameters)
+            : `(optMul ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
         "(some (1 : Int))",
       );
     case "divFloor":
     case "divRatio":
-      return `(optFloorDiv ${emitK3ValueExprLean(expr.numerator, fields)} ${emitK3ValueExprLean(expr.denominator, fields)})`;
+      return `(optFloorDiv ${emitK3ValueExprLean(expr.numerator, fields, ruleParameters)} ${emitK3ValueExprLean(expr.denominator, fields, ruleParameters)})`;
     case "min":
       return expr.args.reduce(
         (acc, cur, idx) =>
-          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMin ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+          idx === 0
+            ? emitK3ValueExprLean(cur, fields, ruleParameters)
+            : `(optMin ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
         "none",
       );
     case "max":
       return expr.args.reduce(
         (acc, cur, idx) =>
-          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMax ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+          idx === 0
+            ? emitK3ValueExprLean(cur, fields, ruleParameters)
+            : `(optMax ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
         "none",
       );
     case "clamp":
-      return `(optMin ${emitK3ValueExprLean(expr.maxVal, fields)} (optMax ${emitK3ValueExprLean(expr.minVal, fields)} ${emitK3ValueExprLean(expr.value, fields)}))`;
+      return `(optMin ${emitK3ValueExprLean(expr.maxVal, fields, ruleParameters)} (optMax ${emitK3ValueExprLean(expr.minVal, fields, ruleParameters)} ${emitK3ValueExprLean(expr.value, fields, ruleParameters)}))`;
     case "if":
-      return `(optIf ${emitK3ConditionLean(expr.condition, fields)} ${emitK3ValueExprLean(expr.thenExpr, fields)} ${emitK3ValueExprLean(expr.elseExpr, fields)})`;
+      return `(optIf ${emitK3ConditionLean(expr.condition, fields, ruleParameters)} ${emitK3ValueExprLean(expr.thenExpr, fields, ruleParameters)} ${emitK3ValueExprLean(expr.elseExpr, fields, ruleParameters)})`;
     case "tableLookup": {
       const tblIdent = `table_${toLeanIdent(expr.tableId)}`;
       const keysList = Object.entries(expr.matchFactKeys)
@@ -509,7 +575,11 @@ function intCmpFn(op: string): string {
   }
 }
 
-function emitK3ConditionLean(expr: ConditionExpr, fields: ReadonlyMap<string, K3FieldKind>): string {
+function emitK3ConditionLean(
+  expr: ConditionExpr,
+  fields: ReadonlyMap<string, K3FieldKind>,
+  ruleParameters?: Readonly<Record<string, ValueExpr>>,
+): string {
   switch (expr.op) {
     case "fact":
       return `(optBoolToTruth3 inp.${toLeanIdent(expr.key)})`;
@@ -535,7 +605,7 @@ function emitK3ConditionLean(expr: ConditionExpr, fields: ReadonlyMap<string, K3
       return `(${fn} inp.${field} (some ${expr.value ? "true" : "false"}))`;
     }
     case "cmpExpr":
-      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields)} ${emitK3ValueExprLean(expr.right, fields)})`;
+      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, ruleParameters)})`;
     case "temporal":
       return `(optBoolToTruth3 inp.${temporalFieldName(expr.check)})`;
     case "guardedFallback": {
@@ -548,18 +618,18 @@ function emitK3ConditionLean(expr: ConditionExpr, fields: ReadonlyMap<string, K3
         return `inp.hasEvent_${ident}`;
       });
       const guardExpr = checks.length === 0 ? "false" : `(${checks.join(joiner)})`;
-      return `(evalGuardedFallback ${guardExpr} ${emitK3ConditionLean(expr.primary, fields)} ${emitK3ConditionLean(expr.fallback, fields)})`;
+      return `(evalGuardedFallback ${guardExpr} ${emitK3ConditionLean(expr.primary, fields, ruleParameters)} ${emitK3ConditionLean(expr.fallback, fields, ruleParameters)})`;
     }
     case "not":
-      return `(k3Not ${emitK3ConditionLean(expr.arg, fields)})`;
+      return `(k3Not ${emitK3ConditionLean(expr.arg, fields, ruleParameters)})`;
     case "and":
       return expr.args.length === 0
         ? ".tTrue"
-        : `(k3And [${expr.args.map((a) => emitK3ConditionLean(a, fields)).join(", ")}])`;
+        : `(k3And [${expr.args.map((a) => emitK3ConditionLean(a, fields, ruleParameters)).join(", ")}])`;
     case "or":
       return expr.args.length === 0
         ? ".tFalse"
-        : `(k3Or [${expr.args.map((a) => emitK3ConditionLean(a, fields)).join(", ")}])`;
+        : `(k3Or [${expr.args.map((a) => emitK3ConditionLean(a, fields, ruleParameters)).join(", ")}])`;
   }
 }
 
@@ -583,8 +653,8 @@ function fieldTypeAndDefault(kind: K3FieldKind): string {
 function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
   const rIdent = toLeanIdent(rule.id);
   const fields = new Map<string, K3FieldKind>();
-  collectK3ConditionFields(rule.preconditions, fields);
-  collectK3ConditionFields(rule.exceptions, fields);
+  collectK3ConditionFields(rule.preconditions, fields, rule.parameters);
+  collectK3ConditionFields(rule.exceptions, fields, rule.parameters);
   ensureGuardedFallbackEventFlags(rule.preconditions, fields);
   ensureGuardedFallbackEventFlags(rule.exceptions, fields);
 
@@ -599,7 +669,7 @@ function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
   lines.push("  deriving Repr, DecidableEq", "");
 
   lines.push(`def evalPreconditions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
-  lines.push(`  ${emitK3ConditionLean(rule.preconditions, fields)}`, "");
+  lines.push(`  ${emitK3ConditionLean(rule.preconditions, fields, rule.parameters)}`, "");
 
   lines.push(
     rule.exceptions
@@ -607,7 +677,7 @@ function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
       : `def evalExceptions_${rIdent} (_ : Input_${rIdent}) : Truth3 :=`,
   );
   lines.push(
-    rule.exceptions ? `  ${emitK3ConditionLean(rule.exceptions, fields)}` : "  .tFalse",
+    rule.exceptions ? `  ${emitK3ConditionLean(rule.exceptions, fields, rule.parameters)}` : "  .tFalse",
     "",
   );
 
@@ -824,7 +894,7 @@ export function projectToLean4(
       const strKeys = new Set<string>();
       const boolKeys = new Set<string>();
       const needsDate = { value: false };
-      collectValueExprParams(spec.expr, numKeys, strKeys, boolKeys, needsDate);
+      collectValueExprParams(spec.expr, numKeys, strKeys, boolKeys, needsDate, rule.parameters);
 
       const params: string[] = [];
       if (needsDate.value) params.push("(anchorDate : Date)");
@@ -835,7 +905,7 @@ export function projectToLean4(
       const fnName = `calc_${toLeanIdent(rule.id)}_${toLeanIdent(outKey)}`;
       quantLines.push(`/-- ${rule.id} (${rule.source.articlePath}): ${spec.label} [${spec.unit}] -/`);
       quantLines.push(`def ${fnName} ${params.join(" ")} : Int :=`);
-      quantLines.push(`  ${emitLeanValueExpr(spec.expr)}`);
+      quantLines.push(`  ${emitLeanValueExpr(spec.expr, rule.parameters)}`);
       quantLines.push("");
     }
   }

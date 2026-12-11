@@ -33,6 +33,7 @@ import {
   normalizeTimeline,
   resolveAnchorDate,
   resolveEpistemic3Val,
+  withReplacedPositionAction,
   type ActionSpec,
   type BiTemporalTable,
   type BurdenResolutionStep,
@@ -48,6 +49,7 @@ import {
   type IsoDate,
   type LegalEntity,
   type LegalValidity,
+  type NormDependency,
   type ProceduralBurdenContext,
   type RelationBinding,
   type SlotAssignment3,
@@ -57,6 +59,7 @@ import {
   type StatutorySlot,
   type TemporalEffectOutcome,
   type Truth3,
+  type ValueEvalResult,
   type ValueEvalStatus,
   type ValueUnit,
 } from "../domain/index.ts";
@@ -108,6 +111,10 @@ export interface EvaluateRuleOptions {
   readonly effectiveRuleIds?: ReadonlySet<string>;
   /** v0.5: Upstream WFS `UNDECIDED` rule IDs (evaluate `ruleEffective` to `"unknown"`) */
   readonly undecidedRuleIds?: ReadonlySet<string>;
+  /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.6 (P0-3): Pre-resolved rule parameters (incorporating `preActivation.parameterMods`) */
+  readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
 }
 
 export interface EvaluatePackageOptions {
@@ -124,6 +131,7 @@ export type GroundedOverrideStatus =
   | "ACCEPTED"
   | "OVERRIDDEN"
   | "INVALIDATED"
+  | "EPISTEMICALLY_UNDECIDED"
   | "CYCLE_UNDECIDED"
   | "INACTIVE";
 
@@ -146,13 +154,15 @@ export interface RuleEvaluationResult {
   readonly ruleId: string;
   readonly articlePath: string;
   readonly title: string;
-  /** v0.4: Pure Kleene K3 epistemic truth preserving missing facts & `unproven` as `"unknown"` */
+  /** v0.4: Layer 1 — Pure Kleene K3 epistemic truth preserving missing facts & `unproven` as `"unknown"` */
   readonly epistemicTruth: Truth3;
+  /** v0.6: Layer 2 — Per-occurrence adjudicative K3 truth resolving explicit `unproven` while keeping omitted inputs `"unknown"` */
+  readonly adjudicativeTruth: Truth3;
   /** v0.4: Fact keys referenced in preconditions that were omitted (`undefined`) in `facts` */
   readonly missingPreconditionFacts: ReadonlyArray<string>;
   /** v0.4/v0.5: Procedural Non Liquet per-occurrence burden resolution audit trail */
   readonly burdenResolutionTrace: ReadonlyArray<BurdenResolutionStep>;
-  /** Procedural activation after resolving explicit `unproven` (Non Liquet) per occurrence */
+  /** Layer 3 — Civil pleading closure (`preAdj === "true" && excAdj !== "true"`) */
   readonly burdenResolvedActive: boolean;
   readonly statusUnderOpenSlots: "DETERMINED_ACTIVE" | "DETERMINED_INACTIVE" | "CONTINGENT_ON_SLOTS";
   readonly criticalSlots: ReadonlyArray<SlotSensitivity>;
@@ -166,7 +176,7 @@ export interface RuleEvaluationResult {
   readonly modificationConflicts?: ReadonlyArray<ModificationConflict>;
   /** v0.5 (P1): Invalidation scope(s) when defeated by `kind === "invalidate"` */
   readonly invalidationScopes?: ReadonlyArray<InvalidationScope>;
-  /** v0.4: Dung Grounded Extension status for defeasible override resolution */
+  /** v0.4/v0.6: Well-Founded Semantics override/epistemic status */
   readonly overrideStatus: GroundedOverrideStatus;
   readonly finalEffective: boolean;
   /** v0.3: Temporal anchor key & resolved date used for this rule's Bi-Temporal evaluation */
@@ -184,6 +194,11 @@ export interface PackageEvaluationReport {
   readonly results: ReadonlyArray<RuleEvaluationResult>;
   readonly isStratified: boolean;
   readonly convergenceStatus: ConvergenceStatus;
+  /** v0.6: Minimal odd-parity negative cycles (admit 0 stable models) */
+  readonly oddNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
+  /** v0.6: Minimal even-parity negative cycles (e.g. mutual override `A <-> B`) */
+  readonly evenNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
+  /** Backward-compatible aliases pointing to `oddNegativeCycles` / `evenNegativeCycles` */
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedRuleIds: ReadonlyArray<string>;
@@ -197,11 +212,13 @@ export interface LegalSystemEvaluationReport {
   readonly results: ReadonlyArray<RuleEvaluationResult>;
   readonly derivedRuleIds: ReadonlyArray<string>;
   readonly runtimeConflicts: ReadonlyArray<NormativeConflict>;
-  /** v0.4: Active rules caught in an ungrounded override / feedback cycle */
+  /** v0.4/v0.6: Active rules caught in an ungrounded negative cycle (excludes purely epistemic missing-fact rules) */
   readonly overrideCycleRuleIds: ReadonlyArray<string>;
-  /** v0.5: Van Gelder WFS + Tarjan SCC convergence metadata */
+  /** v0.5/v0.6: 3-valued Van Gelder WFS + Tarjan SCC convergence metadata */
   readonly isStratified: boolean;
   readonly convergenceStatus: ConvergenceStatus;
+  readonly oddNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly evenNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
@@ -226,13 +243,12 @@ function evalRuleK3(
 }
 
 /**
- * v0.5 (P1): Per-occurrence non-mutating procedural rule evaluation under civil pleading
- * & burden-of-proof semantics:
- * - Preconditions require `evalConditionExprProcedural(preconditions) === "true"` (omitted facts stay `"unknown"`).
- * - Affirmative exceptions (단서 배제사유) only defeat the rule when established (`evalConditionExprProcedural(exceptions) === "true"`).
- * - Never mutates `facts` globally, so `X ∨ ¬X` under `unproven` resolves each occurrence independently.
+ * v0.5/v0.6: Per-occurrence non-mutating adjudicative & procedural rule evaluation.
+ * - Computes BOTH Layer 2 `adjudicativeTruth = k3And([preAdj, k3Not(excAdj)])` (never hides
+ *   `excAdj === "true"` behind early return when `preAdj === "unknown"`!)
+ *   AND Layer 3 `burdenResolvedActive = (preAdj === "true" && excAdj !== "true")`.
  */
-function evalRuleProceduralPerOccurrence(
+function evalRuleAdjudicativePerOccurrence(
   rule: StatutoryRule,
   facts: FactMap,
   slotAssignmentForValueExpr: SlotAssignment3,
@@ -242,7 +258,7 @@ function evalRuleProceduralPerOccurrence(
   options: EvaluateRuleOptions,
   slotOverride?: Readonly<Record<string, boolean>>,
   trace?: BurdenResolutionStep[],
-): boolean {
+): { readonly adjudicativeTruth: Truth3; readonly burdenResolvedActive: boolean } {
   const preCtx: ProceduralBurdenContext = {
     branch: "preconditions",
     proponentActor,
@@ -251,15 +267,19 @@ function evalRuleProceduralPerOccurrence(
     slotOverride,
     trace,
   };
-  const pre3 = evalConditionExprProcedural(
+  const preAdj = evalConditionExprProcedural(
     rule.preconditions,
     facts,
     slotAssignmentForValueExpr,
     preCtx,
     options,
   );
-  if (pre3 !== "true") return false;
-  if (!rule.exceptions) return true;
+  if (!rule.exceptions) {
+    return {
+      adjudicativeTruth: preAdj,
+      burdenResolvedActive: preAdj === "true",
+    };
+  }
   const excCtx: ProceduralBurdenContext = {
     branch: "exceptions",
     proponentActor,
@@ -268,14 +288,17 @@ function evalRuleProceduralPerOccurrence(
     slotOverride,
     trace,
   };
-  const exc3 = evalConditionExprProcedural(
+  const excAdj = evalConditionExprProcedural(
     rule.exceptions,
     facts,
     slotAssignmentForValueExpr,
     excCtx,
     options,
   );
-  return exc3 !== "true";
+  return {
+    adjudicativeTruth: k3And([preAdj, k3Not(excAdj)]),
+    burdenResolvedActive: preAdj === "true" && excAdj !== "true",
+  };
 }
 
 export function evaluateRule(
@@ -285,15 +308,36 @@ export function evaluateRule(
   options: EvaluateRuleOptions = {},
 ): RuleEvaluationResult {
   const timeline = options.timeline ?? createEventTimeline("1970-01-01");
+
+  // Resolve default rule parameters if caller did not supply WFS-modified `resolvedParameters`
+  let resolvedParameters = options.resolvedParameters;
+  if (!resolvedParameters && rule.parameters) {
+    const baseParams: Record<string, ValueEvalResult> = {};
+    for (const [k, expr] of Object.entries(rule.parameters)) {
+      baseParams[k] = evalValueExpr(expr, {
+        facts,
+        timeline,
+        tables: options.tables ?? [],
+        isHoliday: options.isHoliday,
+        effectiveRuleIds: options.effectiveRuleIds,
+        undecidedRuleIds: options.undecidedRuleIds,
+        ruleDependencyTruths: options.ruleDependencyTruths,
+      });
+    }
+    resolvedParameters = Object.freeze(baseParams);
+  }
+
   const evalOpts: EvaluateRuleOptions = {
     timeline,
     tables: options.tables ?? [],
     isHoliday: options.isHoliday,
     effectiveRuleIds: options.effectiveRuleIds,
     undecidedRuleIds: options.undecidedRuleIds,
+    ruleDependencyTruths: options.ruleDependencyTruths,
+    resolvedParameters,
   };
 
-  // v0.5 (P1): Explicit `proponentParty` overrides `getPositionBeneficiary(rule.effect)` (e.g., court order requested by tenant)
+  // v0.5 (P1): Explicit `proponentParty` overrides `getPositionBeneficiary(rule.effect)`
   const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
 
   const usedSlotIds = collectSlotIds(rule.preconditions);
@@ -328,9 +372,9 @@ export function evaluateRule(
   }
   const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, evalOpts);
 
-  // 2) Per-occurrence non-mutating procedural evaluation + burden audit trail
+  // 2) Per-occurrence non-mutating adjudicative (L2) + procedural closure (L3) evaluation
   const burdenTrace: BurdenResolutionStep[] = [];
-  const burdenResolvedActive = evalRuleProceduralPerOccurrence(
+  const adjRes = evalRuleAdjudicativePerOccurrence(
     rule,
     facts,
     pureK3Slots,
@@ -341,6 +385,8 @@ export function evaluateRule(
     undefined,
     burdenTrace,
   );
+  const adjudicativeTruth = adjRes.adjudicativeTruth;
+  const burdenResolvedActive = adjRes.burdenResolvedActive;
 
   // 3) Dispositive Cut-Set sensitivity over open slots
   const totalCombos = 1 << openSlotIds.length;
@@ -358,7 +404,7 @@ export function evaluateRule(
     for (let i = 0; i < openSlotIds.length; i++) {
       assign[openSlotIds[i]!] = Boolean((mask >> i) & 1);
     }
-    const outcome = evalRuleProceduralPerOccurrence(
+    const outcome = evalRuleAdjudicativePerOccurrence(
       rule,
       facts,
       assign,
@@ -367,7 +413,7 @@ export function evaluateRule(
       slotInputs,
       evalOpts,
       assign,
-    );
+    ).burdenResolvedActive;
     if (outcome) sawTrue = true;
     else sawFalse = true;
     assignments.push({ assign, outcome });
@@ -394,7 +440,7 @@ export function evaluateRule(
           [slot.slotId]: !row.assign[slot.slotId],
         };
         if (
-          evalRuleProceduralPerOccurrence(
+          evalRuleAdjudicativePerOccurrence(
             rule,
             facts,
             flipped,
@@ -403,7 +449,7 @@ export function evaluateRule(
             slotInputs,
             evalOpts,
             flipped,
-          ) !== row.outcome
+          ).burdenResolvedActive !== row.outcome
         ) {
           isCritical = true;
           break;
@@ -432,6 +478,8 @@ export function evaluateRule(
         isHoliday: evalOpts.isHoliday,
         effectiveRuleIds: evalOpts.effectiveRuleIds,
         undecidedRuleIds: evalOpts.undecidedRuleIds,
+        ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+        resolvedParameters,
       });
       computedValues[key] = Object.freeze({
         label: spec.label,
@@ -457,6 +505,7 @@ export function evaluateRule(
     articlePath: rule.source.articlePath,
     title: rule.title,
     epistemicTruth,
+    adjudicativeTruth,
     missingPreconditionFacts: Object.freeze(missingPreconditionFacts),
     burdenResolutionTrace: Object.freeze(burdenTrace),
     burdenResolvedActive,
@@ -484,110 +533,38 @@ export interface GroundedOverrideResolution {
 }
 
 /**
- * Dung Grounded Extension Fixed-Point Solver for Defeasible Overrides (v0.4).
+ * Backward-compatible Dung Grounded Extension adapter delegating directly to the sole
+ * canonical fixed-point solver `solveWellFoundedPackage` (zero duplicate solver logic).
  *
- * - `exclude` (default) / `rebut`: defeating attacks (supports `C -> B -> A` reinstatement).
- * - `invalidate`: defeating attack marking the target as `INVALIDATED` rather than merely excluded.
- * - `modify`: non-destructive modification (target stays `finalEffective`, annotated via `modifiedBy`).
- * - Mutual override cycles (`A <-> B`) are explicitly flagged as `CYCLE_UNDECIDED`.
+ * @deprecated Prefer `solveWellFoundedPackage` / `evaluatePackageDetailed`.
  */
 export function resolveGroundedOverrides(
   effectiveRules: ReadonlyArray<StatutoryRule>,
   activeSet: ReadonlySet<string>,
 ): GroundedOverrideResolution {
-  const attackersOf = new Map<
-    string,
-    Array<{ readonly attackerId: string; readonly label: string; readonly kind: "exclude" | "rebut" | "invalidate" }>
-  >();
-  const modifiersOf = new Map<
-    string,
-    Array<{ readonly modifierId: string; readonly label: string }>
-  >();
-
-  for (const id of activeSet) {
-    attackersOf.set(id, []);
-    modifiersOf.set(id, []);
-  }
-
-  for (const rule of effectiveRules) {
-    if (!activeSet.has(rule.id)) continue;
-    for (const ov of rule.overrides) {
-      if (!activeSet.has(ov.targetRuleId)) continue;
-      const kind = ov.kind ?? "exclude";
-      if (kind === "modify") {
-        modifiersOf.get(ov.targetRuleId)!.push({
-          modifierId: rule.id,
-          label: `${rule.id}(${ov.reason}:modify)`,
-        });
-      } else {
-        attackersOf.get(ov.targetRuleId)!.push({
-          attackerId: rule.id,
-          label: `${rule.id}(${ov.reason}${ov.kind ? `:${ov.kind}` : ""})`,
-          kind,
-        });
-      }
-    }
-  }
-
-  const inSet = new Set<string>();
-  const outSet = new Set<string>();
-  const defeatedBy = new Map<string, string[]>();
-  const invalidatedIds = new Set<string>();
-
-  let changed = true;
-  while (changed) {
-    changed = false;
-
-    for (const id of activeSet) {
-      if (inSet.has(id) || outSet.has(id)) continue;
-      const attackers = attackersOf.get(id) ?? [];
-      if (attackers.every((a) => outSet.has(a.attackerId))) {
-        inSet.add(id);
-        changed = true;
-      }
-    }
-
-    for (const id of activeSet) {
-      if (inSet.has(id) || outSet.has(id)) continue;
-      const attackers = attackersOf.get(id) ?? [];
-      const winningAttackers = attackers.filter((a) => inSet.has(a.attackerId));
-      if (winningAttackers.length > 0) {
-        outSet.add(id);
-        defeatedBy.set(
-          id,
-          winningAttackers.map((a) => a.label),
-        );
-        if (winningAttackers.some((a) => a.kind === "invalidate")) {
-          invalidatedIds.add(id);
-        }
-        changed = true;
-      }
-    }
-  }
-
-  const modifiedBy = new Map<string, string[]>();
-  for (const id of inSet) {
-    const activeMods = (modifiersOf.get(id) ?? [])
-      .filter((m) => inSet.has(m.modifierId))
-      .map((m) => m.label);
-    if (activeMods.length > 0) {
-      modifiedBy.set(id, activeMods);
-    }
-  }
-
-  const cycleUndecidedIds = new Set<string>();
-  for (const id of activeSet) {
-    if (!inSet.has(id) && !outSet.has(id)) {
-      cycleUndecidedIds.add(id);
-    }
-  }
-
+  const prepared: PreparedRuleContext[] = effectiveRules.map((rule) => {
+    const isActive = activeSet.has(rule.id);
+    const syntheticRule: StatutoryRule = {
+      ...rule,
+      preconditions: { op: "fact", key: "__active", label: "synthetic active" },
+      exceptions: undefined,
+    };
+    return {
+      rule: syntheticRule,
+      rawFacts: { __active: isActive },
+      rawSlotInputs: {},
+      proponentActor: rule.proponentParty ?? getPositionBeneficiary(rule.effect),
+      slotsById: new Map(),
+      burdenAssignment: {},
+    };
+  });
+  const wfs = solveWellFoundedPackage(prepared, {});
   return {
-    acceptedIds: inSet,
-    defeatedBy,
-    invalidatedIds,
-    modifiedBy,
-    cycleUndecidedIds,
+    acceptedIds: wfs.inSet,
+    defeatedBy: wfs.defeatedBy,
+    invalidatedIds: wfs.invalidatedIds,
+    modifiedBy: wfs.modifiedBy,
+    cycleUndecidedIds: wfs.undecidedSet,
   };
 }
 
@@ -635,10 +612,39 @@ function sameModifierPriority(a: ActiveModifierAttachment, b: ActiveModifierAtta
   );
 }
 
+function areValiditiesEqual(a: LegalValidity | null, b: LegalValidity | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  if (a.kind !== b.kind) return false;
+  switch (a.kind) {
+    case "valid":
+      return true;
+    case "notInvalidated":
+      return b.kind === "notInvalidated" && a.byRuleId === b.byRuleId && a.note === b.note;
+    case "void":
+      return b.kind === "void" && a.reason === b.reason;
+    case "voidable":
+      return b.kind === "voidable" && a.holder === b.holder && a.deadlineRule === b.deadlineRule;
+    case "pendingVoid":
+      return b.kind === "pendingVoid" && a.cureCondition === b.cureCondition;
+    case "relativeValid":
+      return (
+        b.kind === "relativeValid" &&
+        a.interPartesValid === b.interPartesValid &&
+        a.opposableToThirdParty === b.opposableToThirdParty
+      );
+    case "unenforceable":
+      return b.kind === "unenforceable" && a.reason === b.reason;
+  }
+}
+
 /**
- * v0.5 (P1): Deterministically applies executable `RuleModification` payloads from active
- * `kind === "modify"` edges onto a target rule's `ActionSpec`, `computedValues`, and `LegalValidity`.
- * Detects equal-priority conflicting `replace` / `qualifiersPatch` modifications explicitly.
+ * v0.5/v0.6 (P1-4): Deterministically applies executable `postActivation` (and legacy top-level)
+ * `RuleModification` payloads from active `kind === "modify"` edges onto a target rule's
+ * `ActionSpec`, `computedValues`, and `LegalValidity`.
+ * Enforces UNIFIED highest-priority-wins + equal-priority conflict detection across ALL
+ * `ActionTermModification` fields (`actionId`, `polarity`, `verb`, `object`, `label`, `qualifiersPatch`),
+ * `validityOverride`, and `replace` quantitative mods.
  */
 function applyRuleModifications(
   rule: StatutoryRule,
@@ -646,23 +652,59 @@ function applyRuleModifications(
   attachments: ReadonlyArray<ActiveModifierAttachment>,
   facts: FactMap,
   evalOpts: EvaluateRuleOptions,
+  preActivationConflicts: ReadonlyArray<ModificationConflict> = [],
 ): {
   readonly computedValues: Readonly<Record<string, ComputedValueResult>>;
   readonly effectiveModification?: AppliedModificationSummary;
   readonly modificationConflicts?: ReadonlyArray<ModificationConflict>;
 } {
   const withPayloads = attachments.filter((a) => a.edge.modification !== undefined);
-  if (withPayloads.length === 0) {
+  if (withPayloads.length === 0 && preActivationConflicts.length === 0) {
     return { computedValues: baseResult.computedValues };
   }
 
   const sorted = [...withPayloads].sort(compareModifierPriority);
-  const conflicts: ModificationConflict[] = [];
+  const conflicts: ModificationConflict[] = [...preActivationConflicts];
   const notes: string[] = [];
 
-  // 1) ActionTerm modification
-  let effectiveActionSpec: ActionSpec = getPositionAction(rule.effect);
+  // 1) ActionTerm modification with UNIFIED highest-priority-wins across ALL fields
+  const baseNorm = normalizeActionTerm(getPositionAction(rule.effect));
+  let effActionId = baseNorm.actionId;
+  let effPolarity = baseNorm.polarity;
+  let effVerb = baseNorm.verb;
+  let effObject = baseNorm.object;
+  let effLabel = baseNorm.label;
+  const nextQualifiers: Record<string, string | number | boolean> = { ...(baseNorm.qualifiers ?? {}) };
+
+  const scalarFieldWriters = new Map<string, { att: ActiveModifierAttachment; value: string }>();
   const qualifierWriters = new Map<string, { att: ActiveModifierAttachment; value: string | number | boolean }>();
+
+  const applyScalarActionField = <T extends string>(
+    fieldName: string,
+    incoming: T | undefined,
+    att: ActiveModifierAttachment,
+    assign: (v: T) => void,
+  ): void => {
+    if (incoming === undefined) return;
+    const prev = scalarFieldWriters.get(fieldName);
+    if (prev) {
+      if (sameModifierPriority(prev.att, att) && prev.value !== incoming) {
+        conflicts.push(
+          Object.freeze({
+            targetRuleId: rule.id,
+            field: `action.${fieldName}`,
+            modifierAId: prev.att.modifierRule.id,
+            modifierBId: att.modifierRule.id,
+            detail: `동일 우선순위 수정 규범 간 action.${fieldName} 충돌 (${prev.value} vs ${incoming})`,
+          }),
+        );
+      }
+      // Higher-priority writer already won -> lower-priority writer MUST NOT overwrite!
+      return;
+    }
+    assign(incoming);
+    scalarFieldWriters.set(fieldName, { att, value: incoming });
+  };
 
   // 2) Validity modification
   let effectiveValidity: LegalValidity | null = rule.validityEffect;
@@ -676,11 +718,26 @@ function applyRuleModifications(
     const mod = att.edge.modification!;
     if (mod.note) notes.push(`${att.modifierRule.id}: ${mod.note}`);
 
-    if (mod.actionPatch) {
-      const norm = normalizeActionTerm(effectiveActionSpec);
-      const nextQualifiers: Record<string, string | number | boolean> = { ...(norm.qualifiers ?? {}) };
-      if (mod.actionPatch.qualifiersPatch) {
-        for (const [k, v] of Object.entries(mod.actionPatch.qualifiersPatch)) {
+    const actionPatch = mod.postActivation?.actionPatch ?? mod.actionPatch;
+    if (actionPatch) {
+      applyScalarActionField("actionId", actionPatch.actionId, att, (v) => {
+        effActionId = v;
+      });
+      applyScalarActionField("polarity", actionPatch.polarity, att, (v) => {
+        effPolarity = v;
+      });
+      applyScalarActionField("verb", actionPatch.verb, att, (v) => {
+        effVerb = v;
+      });
+      applyScalarActionField("object", actionPatch.object, att, (v) => {
+        effObject = v;
+      });
+      applyScalarActionField("label", actionPatch.label, att, (v) => {
+        effLabel = v;
+      });
+
+      if (actionPatch.qualifiersPatch) {
+        for (const [k, v] of Object.entries(actionPatch.qualifiersPatch)) {
           const prev = qualifierWriters.get(k);
           if (prev && sameModifierPriority(prev.att, att) && prev.value !== v) {
             conflicts.push(
@@ -698,20 +755,17 @@ function applyRuleModifications(
           }
         }
       }
-      effectiveActionSpec = Object.freeze({
-        ...norm,
-        actionId: mod.actionPatch.actionId ?? norm.actionId,
-        polarity: mod.actionPatch.polarity ?? norm.polarity,
-        label: mod.actionPatch.label ?? norm.label,
-        ...(Object.keys(nextQualifiers).length > 0 ? { qualifiers: Object.freeze(nextQualifiers) } : {}),
-      });
     }
 
-    if (mod.validityOverride !== undefined) {
+    const validityOverride =
+      mod.postActivation?.validityOverride !== undefined
+        ? mod.postActivation.validityOverride
+        : mod.validityOverride;
+    if (validityOverride !== undefined) {
       if (
         validityWriter &&
         sameModifierPriority(validityWriter, att) &&
-        JSON.stringify(effectiveValidity) !== JSON.stringify(mod.validityOverride)
+        !areValiditiesEqual(effectiveValidity, validityOverride)
       ) {
         conflicts.push(
           Object.freeze({
@@ -723,13 +777,14 @@ function applyRuleModifications(
           }),
         );
       } else if (!validityWriter) {
-        effectiveValidity = mod.validityOverride;
+        effectiveValidity = validityOverride;
         validityWriter = att;
       }
     }
 
-    if (mod.quantitativeMods) {
-      for (const qm of mod.quantitativeMods) {
+    const quantitativeMods = mod.postActivation?.quantitativeMods ?? mod.quantitativeMods;
+    if (quantitativeMods) {
+      for (const qm of quantitativeMods) {
         const cur = nextComputed[qm.outputKey];
         if (!cur) continue;
         let modVal: number | null = null;
@@ -745,6 +800,8 @@ function applyRuleModifications(
             isHoliday: evalOpts.isHoliday,
             effectiveRuleIds: evalOpts.effectiveRuleIds,
             undecidedRuleIds: evalOpts.undecidedRuleIds,
+            ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+            resolvedParameters: evalOpts.resolvedParameters,
           });
           modVal = res.value;
           modStatus = res.status;
@@ -797,6 +854,15 @@ function applyRuleModifications(
       }
     }
   }
+
+  const effectiveActionSpec: ActionSpec = Object.freeze({
+    actionId: effActionId,
+    polarity: effPolarity,
+    ...(effVerb !== undefined ? { verb: effVerb } : {}),
+    ...(effObject !== undefined ? { object: effObject } : {}),
+    ...(effLabel !== undefined ? { label: effLabel } : {}),
+    ...(Object.keys(nextQualifiers).length > 0 ? { qualifiers: Object.freeze(nextQualifiers) } : {}),
+  });
 
   return {
     computedValues: Object.freeze(nextComputed),
@@ -931,18 +997,41 @@ export function evaluatePackageDetailed(
   const prepared = effectiveRules.map((r) => prepareRuleContextForWfs(r, facts, slotInputs));
   const wfs = solveWellFoundedPackage(prepared, baseEvalOpts);
 
-  const finalEvalOpts: EvaluateRuleOptions = {
+  const finalEvalOptsBase: EvaluateRuleOptions = {
     ...baseEvalOpts,
     effectiveRuleIds: wfs.inSet,
     undecidedRuleIds: wfs.undecidedSet,
+    ruleDependencyTruths: wfs.ruleDependencyTruths,
   };
 
   const results = effectiveRules.map((rule) => {
-    const r = evaluateRule(rule, facts, slotInputs, finalEvalOpts);
+    const ruleEvalOpts: EvaluateRuleOptions = {
+      ...finalEvalOptsBase,
+      resolvedParameters: wfs.resolvedParametersByRule.get(rule.id),
+    };
+    const r = evaluateRule(rule, facts, slotInputs, ruleEvalOpts);
+    const preConflicts: ModificationConflict[] = (
+      wfs.preActivationConflictsByRule.get(rule.id) ?? []
+    ).map((c) =>
+      Object.freeze({
+        targetRuleId: c.targetRuleId,
+        field: `parameters.${c.paramKey}`,
+        modifierAId: c.modifierAId,
+        modifierBId: c.modifierBId,
+        detail: c.detail,
+      }),
+    );
 
     if (wfs.inSet.has(rule.id)) {
       const attachments = wfs.activeModifiers.get(rule.id) ?? [];
-      const modApplied = applyRuleModifications(rule, r, attachments, facts, finalEvalOpts);
+      const modApplied = applyRuleModifications(
+        rule,
+        r,
+        attachments,
+        facts,
+        ruleEvalOpts,
+        preConflicts,
+      );
       return {
         ...r,
         burdenResolvedActive: true,
@@ -961,14 +1050,25 @@ export function evaluatePackageDetailed(
     }
 
     if (wfs.undecidedSet.has(rule.id)) {
+      if (!wfs.cycleAffectedRuleIds.has(rule.id)) {
+        return {
+          ...r,
+          overriddenBy: [],
+          modifiedBy: [],
+          ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
+          overrideStatus: "EPISTEMICALLY_UNDECIDED" as const,
+          finalEffective: false,
+        };
+      }
       const label =
-        wfs.convergenceStatus === "OSCILLATION_DETECTED"
-          ? "WFS_OSCILLATION_UNDECIDED"
+        wfs.convergenceStatus === "ODD_CYCLE_UNDECIDED"
+          ? "WFS_ODD_CYCLE_UNDECIDED"
           : "OVERRIDE_CYCLE_UNDECIDED";
       return {
         ...r,
         overriddenBy: [label],
         modifiedBy: [],
+        ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
         overrideStatus: "CYCLE_UNDECIDED" as const,
         finalEffective: false,
       };
@@ -993,6 +1093,7 @@ export function evaluatePackageDetailed(
       ...r,
       overriddenBy: [],
       modifiedBy: [],
+      ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
       overrideStatus: "INACTIVE" as const,
       finalEffective: false,
     };
@@ -1002,6 +1103,8 @@ export function evaluatePackageDetailed(
     results,
     isStratified: wfs.isStratified,
     convergenceStatus: wfs.convergenceStatus,
+    oddNegativeCycles: wfs.oddNegativeCycles,
+    evenNegativeCycles: wfs.evenNegativeCycles,
     oscillatingCycles: wfs.oscillatingCycles,
     undecidedCycles: wfs.undecidedCycles,
     undecidedRuleIds: [...wfs.undecidedSet],
@@ -1062,13 +1165,25 @@ export function evaluateLegalSystem(
   const results = pkgReport.results;
 
   const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
+  // v0.6 (P1-4): Run runtime conflict detection on POST-MODIFICATION effective effects & validities!
   const finalEffectiveRules = results
     .filter((r) => r.finalEffective)
-    .map((r) => ruleById.get(r.ruleId)!)
-    .filter(Boolean);
+    .map((r) => {
+      const base = ruleById.get(r.ruleId);
+      if (!base) return null;
+      if (!r.effectiveModification) return base;
+      return {
+        ...base,
+        effect: withReplacedPositionAction(base.effect, r.effectiveModification.effectiveActionSpec),
+        validityEffect: r.effectiveModification.effectiveValidity,
+      };
+    })
+    .filter((r): r is StatutoryRule => r !== null);
 
   const runtimeConflicts = detectRuntimeConflicts(finalEffectiveRules);
-  const overrideCycleRuleIds = pkgReport.undecidedRuleIds;
+  const overrideCycleRuleIds = results
+    .filter((r) => r.overrideStatus === "CYCLE_UNDECIDED")
+    .map((r) => r.ruleId);
 
   return {
     timeline,
@@ -1078,6 +1193,8 @@ export function evaluateLegalSystem(
     overrideCycleRuleIds,
     isStratified: pkgReport.isStratified,
     convergenceStatus: pkgReport.convergenceStatus,
+    oddNegativeCycles: pkgReport.oddNegativeCycles,
+    evenNegativeCycles: pkgReport.evenNegativeCycles,
     oscillatingCycles: pkgReport.oscillatingCycles,
     undecidedCycles: pkgReport.undecidedCycles,
     inputContradictions: pkgReport.inputContradictions,
@@ -1200,15 +1317,19 @@ export function evaluateMultiRelationCase(
       if (!res.finalEffective) continue;
       const rule = ruleById.get(res.ruleId);
       if (!rule) continue;
-      const boundEffect = bindHohfeldPosition(rule.effect, rel.binding);
+      // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
+      const effectiveAbstractEffect = res.effectiveModification
+        ? withReplacedPositionAction(rule.effect, res.effectiveModification.effectiveActionSpec)
+        : rule.effect;
+      const boundEffect = bindHohfeldPosition(effectiveAbstractEffect, rel.binding);
       const eff: InstantiatedRuleEffect = Object.freeze({
         relationId: rel.binding.relationId,
         ruleId: res.ruleId,
         articlePath: res.articlePath,
         title: res.title,
-        abstractEffect: rule.effect,
+        abstractEffect: effectiveAbstractEffect,
         boundEffect,
-        validityEffect: res.effectiveModification?.effectiveValidity ?? rule.validityEffect,
+        validityEffect: res.effectiveModification ? res.effectiveModification.effectiveValidity : rule.validityEffect,
         objectBindings: objBindings,
         computedValues: res.computedValues,
         temporalOutcome: res.temporalOutcome,

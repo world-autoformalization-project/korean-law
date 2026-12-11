@@ -21,6 +21,7 @@ test("Plane 2 InterpretivePlugin resolves Art. 6-3(1) item 8 actual residence vi
     renewalUsedCount: 0,
     tenantDemandedRenewal: true,
     overdueRentMonths: 0,
+    renewedByDemand: false,
   };
 
   // Case 1: Concrete plan + objective need, no contradictory factors -> actualResidence PROVED -> renewal refused!

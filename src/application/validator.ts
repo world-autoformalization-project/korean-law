@@ -10,6 +10,7 @@
 import {
   NORM_RANK_LEVEL,
   areHohfeldPositionsEquivalent,
+  canonicalActionKey,
   checkHohfeldContradiction,
   collectConditionLabels,
   collectConditionTableRefs,
@@ -21,18 +22,22 @@ import {
   collectValueExprSlotIds,
   collectValueExprTableRefs,
   getPositionAction,
+  getPositionActors,
+  getPositionBeneficiary,
   hohfeldCorrelative,
   hohfeldOpposite,
   isActionTerm,
   type BiTemporalTable,
+  type ConditionExpr,
   type NormRank,
   type SourceTextRecord,
   type StatutePackage,
   type StatutoryRule,
   type TableReferenceUsage,
+  type ValueExpr,
 } from "../domain/index.ts";
 import type { LeanHashBinding, SourceRepositoryPort } from "../ports/index.ts";
-import { detectImplicitConflicts } from "./conflict_detector.ts";
+import { describeValidityIncompatibility, detectImplicitConflicts } from "./conflict_detector.ts";
 import { detectMutatisMutandisCycles, findUnmatchedExcludedClauses } from "./expander.ts";
 
 export interface Diagnostic {
@@ -118,6 +123,13 @@ function collectRulePlane1Texts(rule: StatutoryRule): ReadonlyArray<{ readonly f
       texts.push({ field: `quantitativeOutputs.${k}.label`, text: spec.label });
       for (const vl of collectValueExprLabels(spec.expr)) {
         texts.push({ field: `quantitativeOutputs.${k}.expr`, text: vl });
+      }
+    }
+  }
+  if (rule.parameters) {
+    for (const [k, expr] of Object.entries(rule.parameters)) {
+      for (const vl of collectValueExprLabels(expr)) {
+        texts.push({ field: `parameters.${k}`, text: vl });
       }
     }
   }
@@ -460,6 +472,154 @@ export function lintStatutePackage(
     checkFallbackSafety(rule.preconditions);
     checkFallbackSafety(rule.exceptions);
 
+    // v0.6 Gate 2: ProofStandard consistency, BurdenOfProof bearer/role consistency, and undeclared param references
+    const slotById = new Map(rule.slots.map((s) => [s.slotId, s]));
+    const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
+    const declaredParams = new Set(Object.keys(rule.parameters ?? {}));
+
+    const checkValueExprParamsAndConds = (expr: ValueExpr): void => {
+      switch (expr.op) {
+        case "param":
+          if (!declaredParams.has(expr.key) && !expr.defaultExpr) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "UNDECLARED_PARAM_REFERENCE",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 ValueExpr이 미선언 파라미터('${expr.key}')를 기본값 없이 참조합니다.`,
+              fixHint: `rule.parameters.${expr.key}를 선언하거나 defaultExpr을 지정하세요.`,
+            });
+          }
+          if (expr.defaultExpr) checkValueExprParamsAndConds(expr.defaultExpr);
+          return;
+        case "add":
+        case "mul":
+        case "min":
+        case "max":
+          for (const a of expr.args) checkValueExprParamsAndConds(a);
+          return;
+        case "sub":
+          checkValueExprParamsAndConds(expr.left);
+          checkValueExprParamsAndConds(expr.right);
+          return;
+        case "divFloor":
+        case "divRatio":
+          checkValueExprParamsAndConds(expr.numerator);
+          checkValueExprParamsAndConds(expr.denominator);
+          return;
+        case "clamp":
+          checkValueExprParamsAndConds(expr.value);
+          checkValueExprParamsAndConds(expr.minVal);
+          checkValueExprParamsAndConds(expr.maxVal);
+          return;
+        case "if":
+          checkCondInvariants(expr.condition);
+          checkValueExprParamsAndConds(expr.thenExpr);
+          checkValueExprParamsAndConds(expr.elseExpr);
+          return;
+        default:
+          return;
+      }
+    };
+
+    const checkCondInvariants = (expr: ConditionExpr | undefined): void => {
+      if (!expr) return;
+      if (expr.op === "fact") {
+        if (
+          expr.requiredProofStandard &&
+          expr.burdenOfProof?.standard &&
+          expr.requiredProofStandard !== expr.burdenOfProof.standard
+        ) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "CONFLICTING_PROOF_STANDARD",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 fact('${expr.key}')에서 requiredProofStandard('${expr.requiredProofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
+            fixHint: "두 증명도 선언을 일치시키거나 burdenOfProof.standard 하나로 통합하세요.",
+          });
+        }
+      }
+      if (expr.op === "slot") {
+        const slot = slotById.get(expr.slotId);
+        if (
+          slot?.proofStandard &&
+          expr.burdenOfProof?.standard &&
+          slot.proofStandard !== expr.burdenOfProof.standard
+        ) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "CONFLICTING_PROOF_STANDARD",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 slot('${expr.slotId}')에서 slot.proofStandard('${slot.proofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
+          });
+        }
+      }
+      if (expr.op === "fact" || expr.op === "cmp" || expr.op === "slot") {
+        const bop = expr.burdenOfProof;
+        if (bop && bop.bearer && bop.bearer !== "unknown" && bop.role) {
+          const roleIsProponent = bop.role === "constitutive";
+          const bearerIsProponent = bop.bearer === proponentActor;
+          if (roleIsProponent !== bearerIsProponent) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INCONSISTENT_BURDEN_OF_PROOF_SPEC",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}(proponent=${proponentActor})의 burdenOfProof에서 bearer('${bop.bearer}')와 role('${bop.role}')가 모순됩니다.`,
+              fixHint:
+                "constitutive 사실은 proponentActor가, impeditive/extinctive/inhibitive 사실은 상대방이 부담하도록 일치시키세요.",
+            });
+          }
+        }
+      }
+      if (expr.op === "cmpExpr") {
+        checkValueExprParamsAndConds(expr.left);
+        checkValueExprParamsAndConds(expr.right);
+      } else if (expr.op === "not") {
+        checkCondInvariants(expr.arg);
+      } else if (expr.op === "and" || expr.op === "or") {
+        for (const a of expr.args) checkCondInvariants(a);
+      } else if (expr.op === "guardedFallback") {
+        checkCondInvariants(expr.primary);
+        checkCondInvariants(expr.fallback);
+      }
+    };
+    checkCondInvariants(rule.preconditions);
+    checkCondInvariants(rule.exceptions);
+    if (rule.parameters) {
+      for (const pExpr of Object.values(rule.parameters)) {
+        checkValueExprParamsAndConds(pExpr);
+      }
+    }
+    if (rule.quantitativeOutputs) {
+      for (const spec of Object.values(rule.quantitativeOutputs)) {
+        checkValueExprParamsAndConds(spec.expr);
+      }
+    }
+
+    // Disallow a rule from both defeating (exclude/rebut/invalidate) and modifying the same targetRuleId
+    const overrideKindsByTarget = new Map<string, { defeating: boolean; modify: boolean }>();
+    for (const ov of rule.overrides) {
+      const entry = overrideKindsByTarget.get(ov.targetRuleId) ?? { defeating: false, modify: false };
+      if (ov.kind === "modify") entry.modify = true;
+      else entry.defeating = true;
+      overrideKindsByTarget.set(ov.targetRuleId, entry);
+    }
+    for (const [targetId, flags] of overrideKindsByTarget.entries()) {
+      if (flags.defeating && flags.modify) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "CONFLICTING_OVERRIDE_KINDS",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}가 동일 대상(${targetId})에 배제/무효화(exclude/rebut/invalidate)와 수정(modify)을 동시에 선언했습니다.`,
+          fixHint: "배제·무효화와 파라미터/효과 수정 중 하나의 의미론만 선택하세요.",
+        });
+      }
+    }
+
     for (const ov of rule.overrides) {
       const target = ruleById.get(ov.targetRuleId);
       if (!target) {
@@ -500,18 +660,58 @@ export function lintStatutePackage(
         });
       }
 
-      if (ov.kind === "rebut" && !checkHohfeldContradiction(rule.effect, target.effect)) {
-        diagnostics.push({
-          gate: "GATE_2_LINTER",
-          severity: "warning",
-          code: "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE",
-          ruleId: rule.id,
-          message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
-        });
+      if (ov.kind === "rebut") {
+        const hasHohfeldConflict = Boolean(checkHohfeldContradiction(rule.effect, target.effect));
+        const actorsA = getPositionActors(rule.effect);
+        const actorsB = getPositionActors(target.effect);
+        const sameActorPair =
+          (actorsA.primary === actorsB.primary && actorsA.counterparty === actorsB.counterparty) ||
+          (actorsA.primary === actorsB.counterparty && actorsA.counterparty === actorsB.primary);
+        const sameBaseAction =
+          canonicalActionKey(getPositionAction(rule.effect), false) ===
+          canonicalActionKey(getPositionAction(target.effect), false);
+        const hasValidityConflict =
+          sameActorPair &&
+          sameBaseAction &&
+          describeValidityIncompatibility(rule.validityEffect, target.validityEffect) !== null;
+        if (!hasHohfeldConflict && !hasValidityConflict) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "warning",
+            code: "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과 또는 효력 격자 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
+          });
+        }
       }
 
-      if (ov.kind === "modify" && ov.modification?.quantitativeMods) {
-        for (const qm of ov.modification.quantitativeMods) {
+      if (ov.kind === "modify" && ov.modification) {
+        for (const pm of ov.modification.preActivation?.parameterMods ?? []) {
+          if (!target.parameters || !(pm.outputKey in target.parameters)) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INVALID_MODIFICATION_TARGET",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 preActivation modify payload가 대상 규칙 ${target.id}에 존재하지 않는 parameters 키('${pm.outputKey}')를 수정하려 합니다.`,
+            });
+          }
+          if (pm.constantValue === undefined && pm.expr === undefined) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INVALID_MODIFICATION_TARGET",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 preActivation modify payload('${pm.outputKey}')에 constantValue 또는 expr이 모두 누락되었습니다.`,
+            });
+          }
+        }
+
+        const postQuantMods = [
+          ...(ov.modification.postActivation?.quantitativeMods ?? []),
+          ...(ov.modification.quantitativeMods ?? []),
+        ];
+        for (const qm of postQuantMods) {
           if (!target.quantitativeOutputs || !(qm.outputKey in target.quantitativeOutputs)) {
             diagnostics.push({
               gate: "GATE_2_LINTER",
@@ -646,6 +846,11 @@ export function lintStatutePackage(
         collectValueExprSlotIds(spec.expr, usedSlots);
       }
     }
+    if (rule.parameters) {
+      for (const pExpr of Object.values(rule.parameters)) {
+        collectValueExprSlotIds(pExpr, usedSlots);
+      }
+    }
 
     for (const used of usedSlots) {
       if (!declaredSlots.has(used)) {
@@ -699,6 +904,11 @@ export function lintStatutePackage(
     if (rule.quantitativeOutputs) {
       for (const spec of Object.values(rule.quantitativeOutputs)) {
         collectValueExprTableRefs(spec.expr, tableRefs);
+      }
+    }
+    if (rule.parameters) {
+      for (const pExpr of Object.values(rule.parameters)) {
+        collectValueExprTableRefs(pExpr, tableRefs);
       }
     }
     for (const ref of tableRefs) {

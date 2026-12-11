@@ -27,12 +27,14 @@ import {
 } from "./temporal_calc.ts";
 import {
   collectValueExprLabels,
+  collectValueExprParamKeys,
   collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   collectValueExprTableRefs,
   evalValueExpr,
   type BiTemporalTable,
   type TableReferenceUsage,
+  type ValueEvalResult,
   type ValueExpr,
 } from "./value_expr.ts";
 import {
@@ -105,6 +107,18 @@ export type TemporalConditionCheck =
       readonly rightEventKey: string;
     };
 
+/**
+ * v0.6 (P0-2): Explicit semantic dimension queried by `op: "ruleEffective"`.
+ * Distinguishes Kelsenian norm validity, pure K3 condition satisfaction, procedural
+ * establishment, WFS norm acceptance (default), and post-modification legal effect.
+ */
+export type NormDependency =
+  | "normValid"
+  | "conditionsSatisfied"
+  | "procedurallyEstablished"
+  | "normAccepted"
+  | "legalEffectObtained";
+
 export type ConditionExpr =
   | {
       readonly op: "fact";
@@ -127,6 +141,8 @@ export type ConditionExpr =
   | {
       readonly op: "ruleEffective";
       readonly ruleId: string;
+      /** v0.6 (P0-2): Explicit semantic dependency dimension (defaults to `"normAccepted"`) */
+      readonly dependency?: NormDependency;
       readonly label: string;
       readonly clauseId?: string;
     }
@@ -179,6 +195,10 @@ export interface EvalConditionOptions {
   readonly effectiveRuleIds?: ReadonlySet<string>;
   /** v0.5: Set of upstream rule IDs in WFS `UNDECIDED` (evaluate `ruleEffective` to `"unknown"`) */
   readonly undecidedRuleIds?: ReadonlySet<string>;
+  /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
+  readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
 }
 
 export interface LiteralOccurrence {
@@ -220,6 +240,7 @@ export function collectLiteralOccurrences(
 
 export interface RuleEffectiveOccurrence {
   readonly ruleId: string;
+  readonly dependency: NormDependency;
   readonly negated: boolean;
 }
 
@@ -231,7 +252,7 @@ export function collectRuleEffectiveOccurrences(
   if (!expr) return acc;
   switch (expr.op) {
     case "ruleEffective":
-      acc.push({ ruleId: expr.ruleId, negated });
+      acc.push({ ruleId: expr.ruleId, dependency: expr.dependency ?? "normAccepted", negated });
       return acc;
     case "not":
       return collectRuleEffectiveOccurrences(expr.arg, !negated, acc);
@@ -248,6 +269,35 @@ export function collectRuleEffectiveOccurrences(
     case "cmp":
     case "cmpExpr":
     case "temporal":
+      return acc;
+  }
+}
+
+export function collectConditionParamKeys(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "cmpExpr":
+      collectValueExprParamKeys(expr.left, acc);
+      collectValueExprParamKeys(expr.right, acc);
+      return acc;
+    case "not":
+      return collectConditionParamKeys(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectConditionParamKeys(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectConditionParamKeys(expr.primary, acc);
+      collectConditionParamKeys(expr.fallback, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
@@ -616,72 +666,350 @@ function dedupeStrings(items: ReadonlyArray<string>): ReadonlyArray<string> {
 }
 
 /**
- * Detailed Kleene 3-valued (K3) Condition Expression Evaluator.
- * - Preserves full K3 `SlotAssignment3` into `ValueExpr` (no `toSlotAssignmentBool` collapse).
- * - Tracks `unknownDependencies` across missing facts, undecided/unproven slots, undecided rules, and `ValueExpr`s.
- * - `undecidedRuleIds` causes `ruleEffective` to return `"unknown"` (never collapsing `UNDECIDED` to `"false"`).
+ * v0.6: Single canonical ProofStandard precedence across Epistemic K3, Adjudicative K3, and Lean 4.
+ * Guarantees `evalEpistemic ⊑_info evalAdjudicative` unconditionally.
  */
-export function evalConditionExpr3ValDetailed(
+export function getEffectiveProofStandard(
+  expr: Extract<ConditionExpr, { readonly op: "fact" | "slot" | "cmp" }>,
+  slot?: StatutorySlot,
+): ProofStandard | undefined {
+  if (expr.op === "fact") {
+    return expr.burdenOfProof?.standard ?? expr.requiredProofStandard;
+  }
+  if (expr.op === "cmp") {
+    return expr.burdenOfProof?.standard;
+  }
+  return expr.burdenOfProof?.standard ?? slot?.proofStandard;
+}
+
+function normalizeBearer(b: string | null | undefined): string | null {
+  return b && b.trim().length > 0 ? b : null;
+}
+
+/**
+ * v0.6: Canonical Non-Overlapping Burden Bearer Precedence (Static Statute > Caller Input):
+ *   Tier 1 (Occurrence Spec): `expr.burdenOfProof.bearer`
+ *   Tier 2 (Statutory Slot Definition): `slot.slotKind.burdenBearer` (for `normativeSlot`)
+ *   Tier 3 (Caller Input Fallback): `inputBearer` ONLY when Tiers 1 & 2 are unspecified
+ */
+export function resolveCanonicalBurdenBearer(
+  expr: Extract<ConditionExpr, { readonly op: "fact" | "slot" | "cmp" }>,
+  slot: StatutorySlot | undefined,
+  inputBearer?: string | null,
+): string | null {
+  const tier1 = normalizeBearer(expr.burdenOfProof?.bearer);
+  if (tier1) return tier1;
+  if (expr.op === "slot" && slot) {
+    const tier2 = normalizeBearer(getSlotBurdenBearer(slot));
+    if (tier2) return tier2;
+  }
+  return normalizeBearer(inputBearer);
+}
+
+/**
+ * v0.5/v0.6: Non-mutating per-occurrence procedural burden-of-proof context.
+ * Resolves explicit `unproven` facts/comparisons and `unproven`/under-proved slots
+ * at the exact AST occurrence (`negatedInBranch`, `occurrencePath`) without mutating `FactMap`.
+ * Omitted facts (`undefined`) and `"undecided"` slots ALWAYS stay `"unknown"` in Layer 1 & Layer 2.
+ */
+export interface ProceduralBurdenContext {
+  readonly branch: "preconditions" | "exceptions";
+  readonly proponentActor: string;
+  readonly slotsById: ReadonlyMap<string, StatutorySlot>;
+  readonly rawSlotInputs: SlotInputMap;
+  /** Optional explicit boolean overrides for Cut-Set sensitivity sweeps */
+  readonly slotOverride?: Readonly<Record<string, boolean>>;
+  /** Optional audit trace collector */
+  readonly trace?: BurdenResolutionStep[];
+}
+
+export type RuleEffectiveResolver = (
+  ruleId: string,
+  dependency: NormDependency,
+  negContext: boolean,
+) => ConditionEvalDetailedResult;
+
+interface UnifiedEvalConfig {
+  readonly mode: "epistemic" | "procedural";
+  readonly proceduralCtx?: ProceduralBurdenContext;
+  readonly resolveRuleEffective?: RuleEffectiveResolver;
+  readonly shortCircuit: boolean;
+}
+
+function defaultRuleEffectiveResolver(
+  ruleId: string,
+  dependency: NormDependency,
+  options: EvalConditionOptions,
+): ConditionEvalDetailedResult {
+  const mapped = options.ruleDependencyTruths?.get(ruleId)?.[dependency];
+  if (mapped !== undefined) {
+    return mapped === "unknown"
+      ? { truth: "unknown", unknownDependencies: [`rule:${ruleId}:${dependency}`] }
+      : { truth: mapped, unknownDependencies: [] };
+  }
+  if (dependency === "normAccepted" || dependency === "legalEffectObtained") {
+    if (options.undecidedRuleIds?.has(ruleId)) {
+      return { truth: "unknown", unknownDependencies: [`rule:${ruleId}`] };
+    }
+    if (!options.effectiveRuleIds) {
+      return { truth: "unknown", unknownDependencies: [`rule:${ruleId}`] };
+    }
+    return {
+      truth: options.effectiveRuleIds.has(ruleId) ? "true" : "false",
+      unknownDependencies: [],
+    };
+  }
+  if (options.effectiveRuleIds?.has(ruleId)) {
+    return { truth: "true", unknownDependencies: [] };
+  }
+  return { truth: "unknown", unknownDependencies: [`rule:${ruleId}:${dependency}`] };
+}
+
+function evalLeafUnified(
+  expr: Extract<ConditionExpr, { readonly op: "fact" | "slot" | "cmp" }>,
+  negatedInBranch: boolean,
+  path: string,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  config: UnifiedEvalConfig,
+): ConditionEvalDetailedResult {
+  const pCtx = config.mode === "procedural" ? config.proceduralCtx : undefined;
+
+  if (expr.op === "fact") {
+    const raw = facts[expr.key];
+    if (raw === undefined) {
+      return { truth: "unknown", unknownDependencies: [expr.key] };
+    }
+    if (isEpistemicStatus(raw)) {
+      const reqStd = getEffectiveProofStandard(expr);
+      const t3 = resolveEpistemic3Val(raw, reqStd);
+      if (t3 !== "unknown") {
+        return { truth: t3, unknownDependencies: [] };
+      }
+      if (!pCtx) {
+        return { truth: "unknown", unknownDependencies: [expr.key] };
+      }
+      const effectiveBearer = resolveCanonicalBurdenBearer(
+        expr,
+        undefined,
+        raw.kind === "unproven" ? raw.burdenBearer : null,
+      );
+      const explicitRole = expr.burdenOfProof
+        ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
+        : undefined;
+      const resolvedTo = resolveUnprovenUnderBurden(
+        effectiveBearer,
+        pCtx.proponentActor,
+        pCtx.branch,
+        negatedInBranch,
+        explicitRole,
+      );
+      if (pCtx.trace) {
+        pCtx.trace.push(
+          Object.freeze({
+            targetId: expr.key,
+            targetKind: "fact",
+            burdenBearer: effectiveBearer,
+            beneficiaryActor: pCtx.proponentActor,
+            branch: pCtx.branch,
+            negatedInBranch,
+            resolvedTo,
+            ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
+            occurrencePath: path,
+            rationale:
+              `Non Liquet on fact '${expr.key}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
+              `vs proponent='${pCtx.proponentActor}' (${pCtx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
+          }),
+        );
+      }
+      return { truth: resolvedTo ? "true" : "false", unknownDependencies: [] };
+    }
+    return { truth: Boolean(raw) ? "true" : "false", unknownDependencies: [] };
+  }
+
+  if (expr.op === "cmp") {
+    const actual = facts[expr.key];
+    if (actual === undefined) {
+      return { truth: "unknown", unknownDependencies: [expr.key] };
+    }
+    if (isEpistemicStatus(actual)) {
+      const reqStd = getEffectiveProofStandard(expr);
+      const t3 = resolveEpistemic3Val(actual, reqStd);
+      if (t3 === "unknown") {
+        if (!pCtx) {
+          return { truth: "unknown", unknownDependencies: [expr.key] };
+        }
+        const effectiveBearer = resolveCanonicalBurdenBearer(
+          expr,
+          undefined,
+          actual.kind === "unproven" ? actual.burdenBearer : null,
+        );
+        const explicitRole = expr.burdenOfProof
+          ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
+          : undefined;
+        const resolvedTo = resolveUnprovenUnderBurden(
+          effectiveBearer,
+          pCtx.proponentActor,
+          pCtx.branch,
+          negatedInBranch,
+          explicitRole,
+        );
+        if (pCtx.trace) {
+          pCtx.trace.push(
+            Object.freeze({
+              targetId: expr.key,
+              targetKind: "cmp",
+              burdenBearer: effectiveBearer,
+              beneficiaryActor: pCtx.proponentActor,
+              branch: pCtx.branch,
+              negatedInBranch,
+              resolvedTo,
+              ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
+              occurrencePath: path,
+              rationale:
+                `Non Liquet on cmp '${expr.key}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
+                `vs proponent='${pCtx.proponentActor}' (${pCtx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
+            }),
+          );
+        }
+        return { truth: resolvedTo ? "true" : "false", unknownDependencies: [] };
+      }
+      const cmpBool = compareValues(t3 === "true", expr.comparator, expr.value);
+      if (cmpBool === null) {
+        return {
+          truth: "unknown",
+          unknownDependencies: [expr.key],
+          error: `INCOMPATIBLE_COMPARISON:${expr.key}`,
+        };
+      }
+      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+    }
+    const cmpBool = compareValues(actual, expr.comparator, expr.value);
+    if (cmpBool === null) {
+      return {
+        truth: "unknown",
+        unknownDependencies: [expr.key],
+        error: `INCOMPATIBLE_COMPARISON:${expr.key}`,
+      };
+    }
+    return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+  }
+
+  // expr.op === "slot"
+  if (pCtx) {
+    if (pCtx.slotOverride && pCtx.slotOverride[expr.slotId] !== undefined) {
+      return { truth: pCtx.slotOverride[expr.slotId] ? "true" : "false", unknownDependencies: [] };
+    }
+    const slot = pCtx.slotsById.get(expr.slotId);
+    const inp = pCtx.rawSlotInputs[expr.slotId] ?? "undecided";
+    // v0.6: `"undecided"` slots ALWAYS remain `"unknown"` in both Epistemic (L1) and Adjudicative (L2),
+    // matching omitted facts and ensuring ExecutionMode downgrades cannot silently resolve via burdenBearer!
+    if (inp === "undecided") {
+      return { truth: "unknown", unknownDependencies: [expr.slotId] };
+    }
+    const reqStd = getEffectiveProofStandard(expr, slot);
+    const explicitRole = expr.burdenOfProof
+      ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
+      : undefined;
+
+    if (inp.kind === "unproven") {
+      const effectiveBearer = resolveCanonicalBurdenBearer(expr, slot, inp.burdenBearer);
+      const resolvedTo = resolveUnprovenUnderBurden(
+        effectiveBearer,
+        pCtx.proponentActor,
+        pCtx.branch,
+        negatedInBranch,
+        explicitRole,
+      );
+      if (pCtx.trace) {
+        pCtx.trace.push(
+          Object.freeze({
+            targetId: expr.slotId,
+            targetKind: "slot",
+            burdenBearer: effectiveBearer,
+            beneficiaryActor: pCtx.proponentActor,
+            branch: pCtx.branch,
+            negatedInBranch,
+            resolvedTo,
+            ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
+            occurrencePath: path,
+            rationale:
+              `Non Liquet on slot '${expr.slotId}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
+              `vs proponent='${pCtx.proponentActor}' (${pCtx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
+          }),
+        );
+      }
+      return { truth: resolvedTo ? "true" : "false", unknownDependencies: [] };
+    }
+
+    const k3Val = resolveEpistemic3Val(inp, reqStd);
+    if (k3Val === "unknown") {
+      const effectiveBearer = resolveCanonicalBurdenBearer(expr, slot, null);
+      const resolvedTo = resolveUnprovenUnderBurden(
+        effectiveBearer,
+        pCtx.proponentActor,
+        pCtx.branch,
+        negatedInBranch,
+        explicitRole,
+      );
+      if (pCtx.trace) {
+        pCtx.trace.push(
+          Object.freeze({
+            targetId: expr.slotId,
+            targetKind: "slot",
+            burdenBearer: effectiveBearer,
+            beneficiaryActor: pCtx.proponentActor,
+            branch: pCtx.branch,
+            negatedInBranch,
+            resolvedTo,
+            ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
+            occurrencePath: path,
+            rationale:
+              `Insufficient ProofStandard on slot '${expr.slotId}'@${path} (required=${reqStd}) -> Non Liquet (${resolvedTo})`,
+          }),
+        );
+      }
+      return { truth: resolvedTo ? "true" : "false", unknownDependencies: [] };
+    }
+    return { truth: k3Val, unknownDependencies: [] };
+  }
+
+  // Epistemic mode slot lookup
+  const s = slotAssignment[expr.slotId];
+  if (s === undefined || s === "unknown") {
+    return { truth: "unknown", unknownDependencies: [expr.slotId] };
+  }
+  const truth: Truth3 = typeof s === "boolean" ? (s ? "true" : "false") : s;
+  return { truth, unknownDependencies: [] };
+}
+
+/**
+ * v0.6: Single unified AST evaluator driving Epistemic (L1), Adjudicative (L2),
+ * and Split-Polarity WFS (L3) evaluation with zero semantic drift across code paths.
+ */
+export function evalConditionCore(
   expr: ConditionExpr,
   facts: FactMap,
   slotAssignment: SlotAssignment3,
-  options: EvalConditionOptions = {},
+  options: EvalConditionOptions,
+  config: UnifiedEvalConfig,
+  negContext: boolean = false,
+  path: string = "$",
 ): ConditionEvalDetailedResult {
   switch (expr.op) {
-    case "fact": {
-      const raw = facts[expr.key];
-      if (raw === undefined) {
-        return { truth: "unknown", unknownDependencies: [expr.key] };
-      }
-      if (isEpistemicStatus(raw)) {
-        const t3 = resolveEpistemic3Val(raw, expr.requiredProofStandard);
-        return t3 === "unknown"
-          ? { truth: "unknown", unknownDependencies: [expr.key] }
-          : { truth: t3, unknownDependencies: [] };
-      }
-      return { truth: Boolean(raw) ? "true" : "false", unknownDependencies: [] };
-    }
+    case "fact":
+    case "cmp":
     case "slot": {
-      const s = slotAssignment[expr.slotId];
-      if (s === undefined || s === "unknown") {
-        return { truth: "unknown", unknownDependencies: [expr.slotId] };
-      }
-      const truth: Truth3 = typeof s === "boolean" ? (s ? "true" : "false") : s;
-      return { truth, unknownDependencies: [] };
+      const negatedInBranch =
+        config.proceduralCtx?.branch === "exceptions" ? !negContext : negContext;
+      return evalLeafUnified(expr, negatedInBranch, path, facts, slotAssignment, config);
     }
     case "ruleEffective": {
-      if (options.undecidedRuleIds?.has(expr.ruleId)) {
-        return { truth: "unknown", unknownDependencies: [`rule:${expr.ruleId}`] };
+      const dep = expr.dependency ?? "normAccepted";
+      if (config.resolveRuleEffective) {
+        return config.resolveRuleEffective(expr.ruleId, dep, negContext);
       }
-      if (!options.effectiveRuleIds) {
-        return { truth: "unknown", unknownDependencies: [`rule:${expr.ruleId}`] };
-      }
-      return {
-        truth: options.effectiveRuleIds.has(expr.ruleId) ? "true" : "false",
-        unknownDependencies: [],
-      };
-    }
-    case "cmp": {
-      const actual = facts[expr.key];
-      if (actual === undefined) {
-        return { truth: "unknown", unknownDependencies: [expr.key] };
-      }
-      if (isEpistemicStatus(actual)) {
-        const t3 = resolveEpistemic3Val(actual);
-        if (t3 === "unknown") {
-          return { truth: "unknown", unknownDependencies: [expr.key] };
-        }
-        const cmpBool = compareValues(t3 === "true", expr.comparator, expr.value);
-        if (cmpBool === null) {
-          return { truth: "unknown", unknownDependencies: [expr.key], error: `INCOMPATIBLE_COMPARISON:${expr.key}` };
-        }
-        return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
-      }
-      const cmpBool = compareValues(actual, expr.comparator, expr.value);
-      if (cmpBool === null) {
-        return { truth: "unknown", unknownDependencies: [expr.key], error: `INCOMPATIBLE_COMPARISON:${expr.key}` };
-      }
-      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+      return defaultRuleEffectiveResolver(expr.ruleId, dep, options);
     }
     case "cmpExpr": {
       const evalCtx = {
@@ -692,13 +1020,18 @@ export function evalConditionExpr3ValDetailed(
         isHoliday: options.isHoliday,
         effectiveRuleIds: options.effectiveRuleIds,
         undecidedRuleIds: options.undecidedRuleIds,
+        ruleDependencyTruths: options.ruleDependencyTruths,
+        resolvedParameters: options.resolvedParameters,
       };
       const leftRes = evalValueExpr(expr.left, evalCtx);
       const rightRes = evalValueExpr(expr.right, evalCtx);
       if (leftRes.status === "error" || rightRes.status === "error") {
         return {
           truth: "unknown",
-          unknownDependencies: dedupeStrings([...leftRes.unknownDependencies, ...rightRes.unknownDependencies]),
+          unknownDependencies: dedupeStrings([
+            ...leftRes.unknownDependencies,
+            ...rightRes.unknownDependencies,
+          ]),
           error: leftRes.error ?? rightRes.error,
         };
       }
@@ -710,7 +1043,10 @@ export function evalConditionExpr3ValDetailed(
       ) {
         return {
           truth: "unknown",
-          unknownDependencies: dedupeStrings([...leftRes.unknownDependencies, ...rightRes.unknownDependencies]),
+          unknownDependencies: dedupeStrings([
+            ...leftRes.unknownDependencies,
+            ...rightRes.unknownDependencies,
+          ]),
         };
       }
       const cmpBool = compareValues(leftRes.value, expr.comparator, rightRes.value);
@@ -728,15 +1064,26 @@ export function evalConditionExpr3ValDetailed(
     }
     case "guardedFallback": {
       const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, options.timeline);
-      return evalConditionExpr3ValDetailed(
+      return evalConditionCore(
         usePrimary ? expr.primary : expr.fallback,
         facts,
         slotAssignment,
         options,
+        config,
+        negContext,
+        `${path}.${usePrimary ? "primary" : "fallback"}`,
       );
     }
     case "not": {
-      const inner = evalConditionExpr3ValDetailed(expr.arg, facts, slotAssignment, options);
+      const inner = evalConditionCore(
+        expr.arg,
+        facts,
+        slotAssignment,
+        options,
+        config,
+        !negContext,
+        `${path}.not`,
+      );
       return {
         truth: k3Not(inner.truth),
         unknownDependencies: inner.unknownDependencies,
@@ -745,19 +1092,29 @@ export function evalConditionExpr3ValDetailed(
     }
     case "and": {
       const deps: string[] = [];
+      let hasFalse = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
-      for (const a of expr.args) {
-        const res = evalConditionExpr3ValDetailed(a, facts, slotAssignment, options);
+      for (let idx = 0; idx < expr.args.length; idx++) {
+        const res = evalConditionCore(
+          expr.args[idx]!,
+          facts,
+          slotAssignment,
+          options,
+          config,
+          negContext,
+          `${path}.and[${idx}]`,
+        );
         if (res.truth === "false") {
-          return { truth: "false", unknownDependencies: [] };
-        }
-        if (res.truth === "unknown") {
+          if (config.shortCircuit) return { truth: "false", unknownDependencies: [] };
+          hasFalse = true;
+        } else if (res.truth === "unknown") {
           hasUnknown = true;
           deps.push(...res.unknownDependencies);
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
+      if (hasFalse) return { truth: "false", unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "true",
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
@@ -766,19 +1123,29 @@ export function evalConditionExpr3ValDetailed(
     }
     case "or": {
       const deps: string[] = [];
+      let hasTrue = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
-      for (const a of expr.args) {
-        const res = evalConditionExpr3ValDetailed(a, facts, slotAssignment, options);
+      for (let idx = 0; idx < expr.args.length; idx++) {
+        const res = evalConditionCore(
+          expr.args[idx]!,
+          facts,
+          slotAssignment,
+          options,
+          config,
+          negContext,
+          `${path}.or[${idx}]`,
+        );
         if (res.truth === "true") {
-          return { truth: "true", unknownDependencies: [] };
-        }
-        if (res.truth === "unknown") {
+          if (config.shortCircuit) return { truth: "true", unknownDependencies: [] };
+          hasTrue = true;
+        } else if (res.truth === "unknown") {
           hasUnknown = true;
           deps.push(...res.unknownDependencies);
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
+      if (hasTrue) return { truth: "true", unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "false",
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
@@ -789,207 +1156,24 @@ export function evalConditionExpr3ValDetailed(
 }
 
 /**
- * v0.5 (P1): Non-mutating per-occurrence procedural burden-of-proof context.
- * Resolves explicit `unproven` facts/comparisons and undecided/unproven/under-proved slots
- * at the exact AST occurrence (`negatedInBranch`, `occurrencePath`) without mutating global
- * `FactMap`, preventing tautological `X ∨ ¬X` collapse and `boolean < number` type errors.
+ * Detailed Kleene 3-valued (K3) Epistemic Condition Expression Evaluator (Layer 1).
  */
-export interface ProceduralBurdenContext {
-  readonly branch: "preconditions" | "exceptions";
-  readonly proponentActor: string;
-  readonly slotsById: ReadonlyMap<string, StatutorySlot>;
-  readonly rawSlotInputs: SlotInputMap;
-  /** Optional explicit boolean overrides for Cut-Set sensitivity sweeps */
-  readonly slotOverride?: Readonly<Record<string, boolean>>;
-  /** Optional audit trace collector */
-  readonly trace?: BurdenResolutionStep[];
-}
-
-function evalLeafProcedural(
-  expr: Extract<ConditionExpr, { readonly op: "fact" | "slot" | "cmp" }>,
-  negatedInBranch: boolean,
-  path: string,
+export function evalConditionExpr3ValDetailed(
+  expr: ConditionExpr,
   facts: FactMap,
-  ctx: ProceduralBurdenContext,
-): Truth3 {
-  if (expr.op === "fact") {
-    const raw = facts[expr.key];
-    if (raw === undefined) return "unknown";
-    if (isEpistemicStatus(raw)) {
-      const reqStd = expr.burdenOfProof?.standard ?? expr.requiredProofStandard;
-      const t3 = resolveEpistemic3Val(raw, reqStd);
-      if (t3 !== "unknown") return t3;
-      const effectiveBearer =
-        expr.burdenOfProof?.bearer ?? (raw.kind === "unproven" ? raw.burdenBearer : null);
-      const explicitRole = expr.burdenOfProof
-        ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
-        : undefined;
-      const resolvedTo = resolveUnprovenUnderBurden(
-        effectiveBearer,
-        ctx.proponentActor,
-        ctx.branch,
-        negatedInBranch,
-        explicitRole,
-      );
-      if (ctx.trace) {
-        ctx.trace.push(
-          Object.freeze({
-            targetId: expr.key,
-            targetKind: "fact",
-            burdenBearer: effectiveBearer,
-            beneficiaryActor: ctx.proponentActor,
-            branch: ctx.branch,
-            negatedInBranch,
-            resolvedTo,
-            ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
-            occurrencePath: path,
-            rationale:
-              `Non Liquet on fact '${expr.key}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
-              `vs proponent='${ctx.proponentActor}' (${ctx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
-          }),
-        );
-      }
-      return resolvedTo ? "true" : "false";
-    }
-    return Boolean(raw) ? "true" : "false";
-  }
-
-  if (expr.op === "cmp") {
-    const actual = facts[expr.key];
-    if (actual === undefined) return "unknown";
-    if (isEpistemicStatus(actual)) {
-      const t3 = resolveEpistemic3Val(actual, expr.burdenOfProof?.standard);
-      if (t3 === "unknown") {
-        const effectiveBearer =
-          expr.burdenOfProof?.bearer ?? (actual.kind === "unproven" ? actual.burdenBearer : null);
-        const explicitRole = expr.burdenOfProof
-          ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
-          : undefined;
-        const resolvedTo = resolveUnprovenUnderBurden(
-          effectiveBearer,
-          ctx.proponentActor,
-          ctx.branch,
-          negatedInBranch,
-          explicitRole,
-        );
-        if (ctx.trace) {
-          ctx.trace.push(
-            Object.freeze({
-              targetId: expr.key,
-              targetKind: "cmp",
-              burdenBearer: effectiveBearer,
-              beneficiaryActor: ctx.proponentActor,
-              branch: ctx.branch,
-              negatedInBranch,
-              resolvedTo,
-              ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
-              occurrencePath: path,
-              rationale:
-                `Non Liquet on cmp '${expr.key}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
-                `vs proponent='${ctx.proponentActor}' (${ctx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
-            }),
-          );
-        }
-        return resolvedTo ? "true" : "false";
-      }
-      const cmpBool = compareValues(t3 === "true", expr.comparator, expr.value);
-      return cmpBool === null ? "unknown" : cmpBool ? "true" : "false";
-    }
-    const cmpBool = compareValues(actual, expr.comparator, expr.value);
-    return cmpBool === null ? "unknown" : cmpBool ? "true" : "false";
-  }
-
-  // expr.op === "slot"
-  if (ctx.slotOverride && ctx.slotOverride[expr.slotId] !== undefined) {
-    return ctx.slotOverride[expr.slotId] ? "true" : "false";
-  }
-  const slot = ctx.slotsById.get(expr.slotId);
-  const inp = ctx.rawSlotInputs[expr.slotId] ?? "undecided";
-  const reqStd = expr.burdenOfProof?.standard ?? slot?.proofStandard;
-  const explicitRole = expr.burdenOfProof
-    ? resolveBurdenRoleFromProposition(expr.burdenOfProof.role)
-    : undefined;
-
-  if (inp === "undecided") {
-    const slotBearer = expr.burdenOfProof?.bearer ?? (slot ? getSlotBurdenBearer(slot) : null);
-    const resolvedTo = resolveUnprovenUnderBurden(
-      slotBearer,
-      ctx.proponentActor,
-      ctx.branch,
-      negatedInBranch,
-      explicitRole,
-    );
-    return resolvedTo ? "true" : "false";
-  }
-
-  if (inp.kind === "unproven") {
-    const effectiveBearer =
-      expr.burdenOfProof?.bearer ?? (inp.burdenBearer || (slot ? getSlotBurdenBearer(slot) : null));
-    const resolvedTo = resolveUnprovenUnderBurden(
-      effectiveBearer,
-      ctx.proponentActor,
-      ctx.branch,
-      negatedInBranch,
-      explicitRole,
-    );
-    if (ctx.trace) {
-      ctx.trace.push(
-        Object.freeze({
-          targetId: expr.slotId,
-          targetKind: "slot",
-          burdenBearer: effectiveBearer,
-          beneficiaryActor: ctx.proponentActor,
-          branch: ctx.branch,
-          negatedInBranch,
-          resolvedTo,
-          ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
-          occurrencePath: path,
-          rationale:
-            `Non Liquet on slot '${expr.slotId}'@${path}: burdenBearer='${effectiveBearer ?? "default"}' ` +
-            `vs proponent='${ctx.proponentActor}' (${ctx.branch}, negated=${negatedInBranch}) -> ${resolvedTo}`,
-        }),
-      );
-    }
-    return resolvedTo ? "true" : "false";
-  }
-
-  const k3Val = resolveEpistemic3Val(inp, reqStd);
-  if (k3Val === "unknown") {
-    const slotBearer = expr.burdenOfProof?.bearer ?? (slot ? getSlotBurdenBearer(slot) : null);
-    const resolvedTo = resolveUnprovenUnderBurden(
-      slotBearer,
-      ctx.proponentActor,
-      ctx.branch,
-      negatedInBranch,
-      explicitRole,
-    );
-    if (ctx.trace) {
-      ctx.trace.push(
-        Object.freeze({
-          targetId: expr.slotId,
-          targetKind: "slot",
-          burdenBearer: slotBearer,
-          beneficiaryActor: ctx.proponentActor,
-          branch: ctx.branch,
-          negatedInBranch,
-          resolvedTo,
-          ...(expr.burdenOfProof ? { propositionRole: expr.burdenOfProof.role } : {}),
-          occurrencePath: path,
-          rationale:
-            `Insufficient ProofStandard on slot '${expr.slotId}'@${path} (required=${reqStd}) -> Non Liquet (${resolvedTo})`,
-        }),
-      );
-    }
-    return resolvedTo ? "true" : "false";
-  }
-
-  return k3Val;
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+): ConditionEvalDetailedResult {
+  return evalConditionCore(expr, facts, slotAssignment, options, {
+    mode: "epistemic",
+    shortCircuit: true,
+  });
 }
 
 /**
- * Evaluates a `ConditionExpr` with per-occurrence non-mutating procedural burden resolution.
- * Never mutates `facts`, preserves omitted (`undefined`) facts as `"unknown"`, and resolves
- * each `unproven` occurrence against its exact negation polarity.
+ * Evaluates a `ConditionExpr` with per-occurrence non-mutating procedural burden resolution (Layer 2 Adjudicative).
+ * Never mutates `facts`, preserves omitted (`undefined`) facts & `"undecided"` slots as `"unknown"`,
+ * and resolves each `unproven` occurrence against its exact negation polarity.
  */
 export function evalConditionExprProcedural(
   expr: ConditionExpr,
@@ -1000,68 +1184,21 @@ export function evalConditionExprProcedural(
   negatedInBranch: boolean = false,
   path: string = "$",
 ): Truth3 {
-  switch (expr.op) {
-    case "fact":
-    case "cmp":
-    case "slot":
-      return evalLeafProcedural(expr, negatedInBranch, path, facts, proceduralCtx);
-    case "not":
-      return k3Not(
-        evalConditionExprProcedural(
-          expr.arg,
-          facts,
-          slotAssignmentForValueExpr,
-          proceduralCtx,
-          options,
-          !negatedInBranch,
-          `${path}.not`,
-        ),
-      );
-    case "and":
-      return k3And(
-        expr.args.map((a, idx) =>
-          evalConditionExprProcedural(
-            a,
-            facts,
-            slotAssignmentForValueExpr,
-            proceduralCtx,
-            options,
-            negatedInBranch,
-            `${path}.and[${idx}]`,
-          ),
-        ),
-      );
-    case "or":
-      return k3Or(
-        expr.args.map((a, idx) =>
-          evalConditionExprProcedural(
-            a,
-            facts,
-            slotAssignmentForValueExpr,
-            proceduralCtx,
-            options,
-            negatedInBranch,
-            `${path}.or[${idx}]`,
-          ),
-        ),
-      );
-    case "guardedFallback": {
-      const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, options.timeline);
-      return evalConditionExprProcedural(
-        usePrimary ? expr.primary : expr.fallback,
-        facts,
-        slotAssignmentForValueExpr,
-        proceduralCtx,
-        options,
-        negatedInBranch,
-        `${path}.${usePrimary ? "primary" : "fallback"}`,
-      );
-    }
-    case "ruleEffective":
-    case "cmpExpr":
-    case "temporal":
-      return evalConditionExpr3ValDetailed(expr, facts, slotAssignmentForValueExpr, options).truth;
-  }
+  const initialNegContext =
+    proceduralCtx.branch === "exceptions" ? !negatedInBranch : negatedInBranch;
+  return evalConditionCore(
+    expr,
+    facts,
+    slotAssignmentForValueExpr,
+    options,
+    {
+      mode: "procedural",
+      proceduralCtx,
+      shortCircuit: false,
+    },
+    initialNegContext,
+    path,
+  ).truth;
 }
 
 /**
@@ -1079,82 +1216,28 @@ export function evalConditionExprSplitPolarity(
   options: EvalConditionOptions = {},
   proceduralCtx?: ProceduralBurdenContext,
   path: string = "$",
+  customRuleResolver?: RuleEffectiveResolver,
 ): Truth3 {
-  switch (expr.op) {
-    case "ruleEffective":
-      return (negContext ? negSet.has(expr.ruleId) : posSet.has(expr.ruleId)) ? "true" : "false";
-    case "not":
-      return k3Not(
-        evalConditionExprSplitPolarity(
-          expr.arg,
-          !negContext,
-          posSet,
-          negSet,
-          facts,
-          slotAssignment,
-          options,
-          proceduralCtx,
-          `${path}.not`,
-        ),
-      );
-    case "and":
-      return k3And(
-        expr.args.map((a, idx) =>
-          evalConditionExprSplitPolarity(
-            a,
-            negContext,
-            posSet,
-            negSet,
-            facts,
-            slotAssignment,
-            options,
-            proceduralCtx,
-            `${path}.and[${idx}]`,
-          ),
-        ),
-      );
-    case "or":
-      return k3Or(
-        expr.args.map((a, idx) =>
-          evalConditionExprSplitPolarity(
-            a,
-            negContext,
-            posSet,
-            negSet,
-            facts,
-            slotAssignment,
-            options,
-            proceduralCtx,
-            `${path}.or[${idx}]`,
-          ),
-        ),
-      );
-    case "guardedFallback": {
-      const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, options.timeline);
-      return evalConditionExprSplitPolarity(
-        usePrimary ? expr.primary : expr.fallback,
-        negContext,
-        posSet,
-        negSet,
-        facts,
-        slotAssignment,
-        options,
-        proceduralCtx,
-        `${path}.${usePrimary ? "primary" : "fallback"}`,
-      );
-    }
-    case "fact":
-    case "slot":
-    case "cmp":
-      if (proceduralCtx) {
-        const negatedInBranch = proceduralCtx.branch === "exceptions" ? !negContext : negContext;
-        return evalLeafProcedural(expr, negatedInBranch, path, facts, proceduralCtx);
-      }
-      return evalConditionExpr3ValDetailed(expr, facts, slotAssignment, options).truth;
-    case "cmpExpr":
-    case "temporal":
-      return evalConditionExpr3ValDetailed(expr, facts, slotAssignment, options).truth;
-  }
+  const resolveRuleEffective: RuleEffectiveResolver =
+    customRuleResolver ??
+    ((ruleId, _dep, isNeg) => ({
+      truth: (isNeg ? negSet.has(ruleId) : posSet.has(ruleId)) ? "true" : "false",
+      unknownDependencies: [],
+    }));
+  return evalConditionCore(
+    expr,
+    facts,
+    slotAssignment,
+    options,
+    {
+      mode: proceduralCtx ? "procedural" : "epistemic",
+      proceduralCtx,
+      resolveRuleEffective,
+      shortCircuit: false,
+    },
+    negContext,
+    path,
+  ).truth;
 }
 
 /**

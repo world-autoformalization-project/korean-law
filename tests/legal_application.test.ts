@@ -563,6 +563,7 @@ test("2.3 Bi-Temporal multi-anchor coexistence in a SINGLE legal case (2021 decr
       renewalUsedCount: 0,
       tenantDemandedRenewal: true,
       overdueRentMonths: 0,
+      renewedByDemand: false,
     },
     {
       [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "disproved", std: "highProbability" },
@@ -1252,6 +1253,7 @@ test("7.4 Cross-rule notwithstandingClause transitions: Art. 6-2 overrides Art. 
       renewalUsedCount: 0,
       tenantDemandedRenewal: true,
       overdueRentMonths: 0,
+      renewedByDemand: false,
     },
     {
       [SLOTS.materialBreachArt6.slotId]: { kind: "disproved", std: "highProbability" },

@@ -93,8 +93,11 @@ export function formatConditionKo(expr: ConditionExpr): string {
         : `[사실: ${expr.label}]`;
     case "slot":
       return `[빈 슬롯(${expr.slotId}): ${expr.label}]`;
-    case "ruleEffective":
-      return `[선행 규범 발동(\`${expr.ruleId}\`): ${expr.label}]`;
+    case "ruleEffective": {
+      const depTag =
+        expr.dependency && expr.dependency !== "normAccepted" ? `:${expr.dependency}` : "";
+      return `[선행 규범 발동(\`${expr.ruleId}\`${depTag}): ${expr.label}]`;
+    }
     case "cmp":
       return `[수치/조건: ${expr.label} (${expr.key} ${expr.comparator} ${String(expr.value)})]`;
     case "cmpExpr":
