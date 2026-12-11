@@ -193,7 +193,7 @@ function collectCondParams(
       boolKeys.add(`eff_${toLeanIdent(expr.ruleId)}`);
       return;
     case "cmp":
-      if (typeof expr.value === "number") numKeys.add(expr.key);
+      if (typeof expr.value === "number" || expr.value === null) numKeys.add(expr.key);
       else if (typeof expr.value === "string") strKeys.add(expr.key);
       else boolKeys.add(expr.key);
       return;
@@ -224,6 +224,10 @@ function emitLeanCondition(expr: ConditionExpr): string {
       return `eff_${toLeanIdent(expr.ruleId)}`;
     case "cmp": {
       const lhs = toLeanIdent(expr.key);
+      if (expr.value === null) {
+        // In legacy Int calc projections, `>= 0` encodes present non-negative value (incl. 0 freeze), `< 0` encodes null/absent
+        return expr.comparator === "!=" ? `(${lhs} >= (0 : Int))` : `(${lhs} < (0 : Int))`;
+      }
       const rhs =
         typeof expr.value === "string"
           ? leanStr(expr.value)

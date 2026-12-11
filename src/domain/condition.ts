@@ -20,6 +20,7 @@ import {
 } from "./temporal_calc.ts";
 import {
   collectValueExprLabels,
+  collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   collectValueExprTableRefs,
   evalValueExpr,
@@ -34,7 +35,7 @@ import {
   type IsoDate,
 } from "./value_objects.ts";
 
-export type FactValue = boolean | number | string | EpistemicStatus;
+export type FactValue = boolean | number | string | null | EpistemicStatus;
 export type FactMap = Readonly<Record<string, FactValue>>;
 
 export function k3Not(v: Truth3): Truth3 {
@@ -117,7 +118,7 @@ export type ConditionExpr =
       readonly op: "cmp";
       readonly key: string;
       readonly comparator: Comparator;
-      readonly value: number | string | boolean;
+      readonly value: number | string | boolean | null;
       readonly label: string;
       readonly clauseId?: string;
     }
@@ -143,8 +144,10 @@ export interface EvalConditionOptions {
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
-  /** v0.4: Set of upstream rule IDs currently `finalEffective` for generalized rule chaining (`op: "ruleEffective"`) */
+  /** v0.4: Set of upstream rule IDs currently `finalEffective` (WFS `IN`) for `op: "ruleEffective"` */
   readonly effectiveRuleIds?: ReadonlySet<string>;
+  /** v0.5: Set of upstream rule IDs in WFS `UNDECIDED` (evaluate `ruleEffective` to `"unknown"`) */
+  readonly undecidedRuleIds?: ReadonlySet<string>;
 }
 
 export interface LiteralOccurrence {
@@ -180,6 +183,36 @@ export function collectLiteralOccurrences(
   }
 }
 
+export interface RuleEffectiveOccurrence {
+  readonly ruleId: string;
+  readonly negated: boolean;
+}
+
+export function collectRuleEffectiveOccurrences(
+  expr: ConditionExpr | undefined,
+  negated: boolean = false,
+  acc: RuleEffectiveOccurrence[] = [],
+): RuleEffectiveOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "ruleEffective":
+      acc.push({ ruleId: expr.ruleId, negated });
+      return acc;
+    case "not":
+      return collectRuleEffectiveOccurrences(expr.arg, !negated, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectRuleEffectiveOccurrences(a, negated, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+      return acc;
+  }
+}
+
 export function collectRuleEffectiveRefs(
   expr: ConditionExpr | undefined,
   acc: Set<string> = new Set(),
@@ -195,10 +228,13 @@ export function collectRuleEffectiveRefs(
     case "or":
       for (const a of expr.args) collectRuleEffectiveRefs(a, acc);
       return acc;
+    case "cmpExpr":
+      collectValueExprRuleEffectiveRefs(expr.left, acc);
+      collectValueExprRuleEffectiveRefs(expr.right, acc);
+      return acc;
     case "fact":
     case "slot":
     case "cmp":
-    case "cmpExpr":
     case "temporal":
       return acc;
   }
@@ -339,10 +375,15 @@ export function collectConditionClauseTokens(
 }
 
 function compareValues(
-  left: number | string | boolean,
+  left: number | string | boolean | null,
   comparator: Comparator,
-  right: number | string | boolean,
-): boolean {
+  right: number | string | boolean | null,
+): boolean | null {
+  if (comparator === "==") return left === right;
+  if (comparator === "!=") return left !== right;
+  // Prevent JavaScript's implicit `null -> 0` coercion in relational comparisons
+  if (left === null || right === null) return null;
+  if (typeof left !== typeof right) return null;
   switch (comparator) {
     case "<":
       return left < right;
@@ -352,10 +393,6 @@ function compareValues(
       return left > right;
     case ">=":
       return left >= right;
-    case "==":
-      return left === right;
-    case "!=":
-      return left !== right;
   }
 }
 
@@ -456,19 +493,224 @@ function evalTemporalCheck3Val(
 
 export type SlotAssignment3 = Readonly<Record<string, Truth3 | boolean>>;
 
-function toSlotAssignmentBool(slotAssignment: SlotAssignment3): Readonly<Record<string, boolean>> {
-  const out: Record<string, boolean> = {};
-  for (const [k, v] of Object.entries(slotAssignment)) {
-    out[k] = v === true || v === "true";
+export interface ConditionEvalDetailedResult {
+  readonly truth: Truth3;
+  readonly unknownDependencies: ReadonlyArray<string>;
+  readonly error?: string;
+}
+
+function dedupeStrings(items: ReadonlyArray<string>): ReadonlyArray<string> {
+  return items.length <= 1 ? items : [...new Set(items)];
+}
+
+/**
+ * Detailed Kleene 3-valued (K3) Condition Expression Evaluator.
+ * - Preserves full K3 `SlotAssignment3` into `ValueExpr` (no `toSlotAssignmentBool` collapse).
+ * - Tracks `unknownDependencies` across missing facts, undecided/unproven slots, undecided rules, and `ValueExpr`s.
+ * - `undecidedRuleIds` causes `ruleEffective` to return `"unknown"` (never collapsing `UNDECIDED` to `"false"`).
+ */
+export function evalConditionExpr3ValDetailed(
+  expr: ConditionExpr,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+): ConditionEvalDetailedResult {
+  switch (expr.op) {
+    case "fact": {
+      const raw = facts[expr.key];
+      if (raw === undefined) {
+        return { truth: "unknown", unknownDependencies: [expr.key] };
+      }
+      if (isEpistemicStatus(raw)) {
+        const t3 = resolveEpistemic3Val(raw, expr.requiredProofStandard);
+        return t3 === "unknown"
+          ? { truth: "unknown", unknownDependencies: [expr.key] }
+          : { truth: t3, unknownDependencies: [] };
+      }
+      return { truth: Boolean(raw) ? "true" : "false", unknownDependencies: [] };
+    }
+    case "slot": {
+      const s = slotAssignment[expr.slotId];
+      if (s === undefined || s === "unknown") {
+        return { truth: "unknown", unknownDependencies: [expr.slotId] };
+      }
+      const truth: Truth3 = typeof s === "boolean" ? (s ? "true" : "false") : s;
+      return { truth, unknownDependencies: [] };
+    }
+    case "ruleEffective": {
+      if (options.undecidedRuleIds?.has(expr.ruleId)) {
+        return { truth: "unknown", unknownDependencies: [`rule:${expr.ruleId}`] };
+      }
+      if (!options.effectiveRuleIds) {
+        return { truth: "unknown", unknownDependencies: [`rule:${expr.ruleId}`] };
+      }
+      return {
+        truth: options.effectiveRuleIds.has(expr.ruleId) ? "true" : "false",
+        unknownDependencies: [],
+      };
+    }
+    case "cmp": {
+      const actual = facts[expr.key];
+      if (actual === undefined) {
+        return { truth: "unknown", unknownDependencies: [expr.key] };
+      }
+      if (isEpistemicStatus(actual)) {
+        const t3 = resolveEpistemic3Val(actual);
+        if (t3 === "unknown") {
+          return { truth: "unknown", unknownDependencies: [expr.key] };
+        }
+        const cmpBool = compareValues(t3 === "true", expr.comparator, expr.value);
+        if (cmpBool === null) {
+          return { truth: "unknown", unknownDependencies: [expr.key], error: `INCOMPATIBLE_COMPARISON:${expr.key}` };
+        }
+        return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+      }
+      const cmpBool = compareValues(actual, expr.comparator, expr.value);
+      if (cmpBool === null) {
+        return { truth: "unknown", unknownDependencies: [expr.key], error: `INCOMPATIBLE_COMPARISON:${expr.key}` };
+      }
+      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+    }
+    case "cmpExpr": {
+      const evalCtx = {
+        facts,
+        timeline: options.timeline,
+        tables: options.tables,
+        slotAssignment,
+        isHoliday: options.isHoliday,
+        effectiveRuleIds: options.effectiveRuleIds,
+        undecidedRuleIds: options.undecidedRuleIds,
+      };
+      const leftRes = evalValueExpr(expr.left, evalCtx);
+      const rightRes = evalValueExpr(expr.right, evalCtx);
+      if (leftRes.status === "error" || rightRes.status === "error") {
+        return {
+          truth: "unknown",
+          unknownDependencies: dedupeStrings([...leftRes.unknownDependencies, ...rightRes.unknownDependencies]),
+          error: leftRes.error ?? rightRes.error,
+        };
+      }
+      if (
+        leftRes.status !== "known" ||
+        leftRes.value === null ||
+        rightRes.status !== "known" ||
+        rightRes.value === null
+      ) {
+        return {
+          truth: "unknown",
+          unknownDependencies: dedupeStrings([...leftRes.unknownDependencies, ...rightRes.unknownDependencies]),
+        };
+      }
+      const cmpBool = compareValues(leftRes.value, expr.comparator, rightRes.value);
+      if (cmpBool === null) {
+        return { truth: "unknown", unknownDependencies: [], error: "INCOMPATIBLE_EXPR_COMPARISON" };
+      }
+      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+    }
+    case "temporal": {
+      const t3 = evalTemporalCheck3Val(expr.check, facts, options);
+      return {
+        truth: t3,
+        unknownDependencies: t3 === "unknown" ? [`temporal:${expr.check.kind}`] : [],
+      };
+    }
+    case "not": {
+      const inner = evalConditionExpr3ValDetailed(expr.arg, facts, slotAssignment, options);
+      return {
+        truth: k3Not(inner.truth),
+        unknownDependencies: inner.unknownDependencies,
+        ...(inner.error ? { error: inner.error } : {}),
+      };
+    }
+    case "and": {
+      const deps: string[] = [];
+      let hasUnknown = false;
+      let firstErr: string | undefined;
+      for (const a of expr.args) {
+        const res = evalConditionExpr3ValDetailed(a, facts, slotAssignment, options);
+        if (res.truth === "false") {
+          return { truth: "false", unknownDependencies: [] };
+        }
+        if (res.truth === "unknown") {
+          hasUnknown = true;
+          deps.push(...res.unknownDependencies);
+          if (!firstErr && res.error) firstErr = res.error;
+        }
+      }
+      return {
+        truth: hasUnknown ? "unknown" : "true",
+        unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
+        ...(hasUnknown && firstErr ? { error: firstErr } : {}),
+      };
+    }
+    case "or": {
+      const deps: string[] = [];
+      let hasUnknown = false;
+      let firstErr: string | undefined;
+      for (const a of expr.args) {
+        const res = evalConditionExpr3ValDetailed(a, facts, slotAssignment, options);
+        if (res.truth === "true") {
+          return { truth: "true", unknownDependencies: [] };
+        }
+        if (res.truth === "unknown") {
+          hasUnknown = true;
+          deps.push(...res.unknownDependencies);
+          if (!firstErr && res.error) firstErr = res.error;
+        }
+      }
+      return {
+        truth: hasUnknown ? "unknown" : "false",
+        unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
+        ...(hasUnknown && firstErr ? { error: firstErr } : {}),
+      };
+    }
   }
-  return out;
+}
+
+/**
+ * Split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics).
+ * Positive `ruleEffective` occurrences read from `posSet` (monotonic in `posSet`),
+ * negative `ruleEffective` occurrences read from `negSet` (anti-monotonic in `negSet`).
+ */
+export function evalConditionExprSplitPolarity(
+  expr: ConditionExpr,
+  negContext: boolean,
+  posSet: ReadonlySet<string>,
+  negSet: ReadonlySet<string>,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+): Truth3 {
+  switch (expr.op) {
+    case "ruleEffective":
+      return (negContext ? negSet.has(expr.ruleId) : posSet.has(expr.ruleId)) ? "true" : "false";
+    case "not":
+      return k3Not(
+        evalConditionExprSplitPolarity(expr.arg, !negContext, posSet, negSet, facts, slotAssignment, options),
+      );
+    case "and":
+      return k3And(
+        expr.args.map((a) =>
+          evalConditionExprSplitPolarity(a, negContext, posSet, negSet, facts, slotAssignment, options),
+        ),
+      );
+    case "or":
+      return k3Or(
+        expr.args.map((a) =>
+          evalConditionExprSplitPolarity(a, negContext, posSet, negSet, facts, slotAssignment, options),
+        ),
+      );
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+      return evalConditionExpr3ValDetailed(expr, facts, slotAssignment, options).truth;
+  }
 }
 
 /**
  * Kleene 3-valued (K3) Condition Expression Evaluator.
- * - Missing facts (`facts[key] === undefined`) evaluate to `"unknown"` (never silently `false`).
- * - `EpistemicStatus` facts with `kind: "unproven"` evaluate to `"unknown"`.
- * - `NOT("unknown") === "unknown"` (prevents spurious rule activation on omitted facts).
  */
 export function evalConditionExpr3Val(
   expr: ConditionExpr,
@@ -476,57 +718,7 @@ export function evalConditionExpr3Val(
   slotAssignment: SlotAssignment3,
   options: EvalConditionOptions = {},
 ): Truth3 {
-  switch (expr.op) {
-    case "fact": {
-      const raw = facts[expr.key];
-      if (raw === undefined) return "unknown";
-      if (isEpistemicStatus(raw)) return resolveEpistemic3Val(raw, expr.requiredProofStandard);
-      return Boolean(raw) ? "true" : "false";
-    }
-    case "slot": {
-      const s = slotAssignment[expr.slotId];
-      if (s === undefined) return "unknown";
-      if (typeof s === "boolean") return s ? "true" : "false";
-      return s;
-    }
-    case "ruleEffective": {
-      if (!options.effectiveRuleIds) return "unknown";
-      return options.effectiveRuleIds.has(expr.ruleId) ? "true" : "false";
-    }
-    case "cmp": {
-      const actual = facts[expr.key];
-      if (actual === undefined) return "unknown";
-      if (isEpistemicStatus(actual)) {
-        const t3 = resolveEpistemic3Val(actual);
-        if (t3 === "unknown") return "unknown";
-        return compareValues(t3 === "true", expr.comparator, expr.value) ? "true" : "false";
-      }
-      return compareValues(actual, expr.comparator, expr.value) ? "true" : "false";
-    }
-    case "cmpExpr": {
-      const evalCtx = {
-        facts,
-        timeline: options.timeline,
-        tables: options.tables,
-        slotAssignment: toSlotAssignmentBool(slotAssignment),
-        isHoliday: options.isHoliday,
-      };
-      const leftRes = evalValueExpr(expr.left, evalCtx);
-      const rightRes = evalValueExpr(expr.right, evalCtx);
-      if (!leftRes.ok || leftRes.value === null || !rightRes.ok || rightRes.value === null) {
-        return "unknown";
-      }
-      return compareValues(leftRes.value, expr.comparator, rightRes.value) ? "true" : "false";
-    }
-    case "temporal":
-      return evalTemporalCheck3Val(expr.check, facts, options);
-    case "not":
-      return k3Not(evalConditionExpr3Val(expr.arg, facts, slotAssignment, options));
-    case "and":
-      return k3And(expr.args.map((a) => evalConditionExpr3Val(a, facts, slotAssignment, options)));
-    case "or":
-      return k3Or(expr.args.map((a) => evalConditionExpr3Val(a, facts, slotAssignment, options)));
-  }
+  return evalConditionExpr3ValDetailed(expr, facts, slotAssignment, options).truth;
 }
 
 export function evalConditionExpr(

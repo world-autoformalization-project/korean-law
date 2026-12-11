@@ -15,6 +15,7 @@ import {
   collectRuleEffectiveRefs,
   collectSlotIds,
   collectValueExprLabels,
+  collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   collectValueExprTableRefs,
   getPositionAction,
@@ -375,6 +376,32 @@ export function lintStatutePackage(
         });
       }
     }
+
+    // Disallow non-monotonic `ruleEffective` inside `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions
+    const checkCmpExprRuleEffective = (expr: StatutoryRule["preconditions"] | undefined): void => {
+      if (!expr) return;
+      if (expr.op === "cmpExpr") {
+        const innerRefs = new Set<string>();
+        collectValueExprRuleEffectiveRefs(expr.left, innerRefs);
+        collectValueExprRuleEffectiveRefs(expr.right, innerRefs);
+        if (innerRefs.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 preconditions/exceptions 내 cmpExpr에 ruleEffective(${[...innerRefs].join(", ")})가 사용되었습니다.`,
+            fixHint: "WFS 극성 단조성을 보장하려면 ruleEffective를 최상위 ConditionExpr로 올리세요.",
+          });
+        }
+      } else if (expr.op === "not") {
+        checkCmpExprRuleEffective(expr.arg);
+      } else if (expr.op === "and" || expr.op === "or") {
+        for (const a of expr.args) checkCmpExprRuleEffective(a);
+      }
+    };
+    checkCmpExprRuleEffective(rule.preconditions);
+    checkCmpExprRuleEffective(rule.exceptions);
 
     for (const ov of rule.overrides) {
       const target = ruleById.get(ov.targetRuleId);

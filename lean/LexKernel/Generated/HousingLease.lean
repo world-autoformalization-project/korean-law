@@ -566,11 +566,11 @@ def calc_RULE_HL_6_3_5_statutoryDamagesWon (actualDamagesWon : Int) (monthlyConv
 
 /-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 최대 증액 가능액 (법정 5% 및 시·도 조례 상한 중 최소, 원단위 절사) [KRW] -/
 def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
-  (if (localOrdinanceCapBps > (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int)))
+  (if (localOrdinanceCapBps >= (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int)))
 
 /-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 증액 후 최대 차임·보증금 (원단위 절사) [KRW] -/
 def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
-  (currentRentWon + (if (localOrdinanceCapBps > (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
+  (currentRentWon + (if (localOrdinanceCapBps >= (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

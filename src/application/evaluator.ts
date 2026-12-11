@@ -43,11 +43,17 @@ import {
   type StatutorySlot,
   type TemporalEffectOutcome,
   type Truth3,
+  type ValueEvalStatus,
   type ValueUnit,
 } from "../domain/index.ts";
 import type { InterpretivePlugin, SlotResolution } from "../ports/index.ts";
 import { detectRuntimeConflicts, type NormativeConflict } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
+import {
+  solveWellFoundedPackage,
+  type ConvergenceStatus,
+  type PreparedRuleContext,
+} from "./wfs_solver.ts";
 
 export type SlotInputMap = Readonly<Record<string, EpistemicStatus | "undecided">>;
 
@@ -61,8 +67,10 @@ export interface SlotSensitivity {
 export interface ComputedValueResult {
   readonly label: string;
   readonly unit: ValueUnit;
+  readonly status: ValueEvalStatus;
   readonly value: number | null;
   readonly matchedTableRecordIds: ReadonlyArray<string>;
+  readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
 }
 
@@ -70,8 +78,10 @@ export interface EvaluateRuleOptions {
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
-  /** v0.4: Upstream `finalEffective` rule IDs for `ruleEffective` chaining */
+  /** v0.4: Upstream `finalEffective` rule IDs (WFS `IN`) for `ruleEffective` chaining */
   readonly effectiveRuleIds?: ReadonlySet<string>;
+  /** v0.5: Upstream WFS `UNDECIDED` rule IDs (evaluate `ruleEffective` to `"unknown"`) */
+  readonly undecidedRuleIds?: ReadonlySet<string>;
 }
 
 export interface EvaluatePackageOptions {
@@ -121,13 +131,28 @@ export interface RuleEvaluationResult {
   readonly derivedFrom?: DerivedRuleProvenance;
 }
 
+export interface PackageEvaluationReport {
+  readonly results: ReadonlyArray<RuleEvaluationResult>;
+  readonly isStratified: boolean;
+  readonly convergenceStatus: ConvergenceStatus;
+  readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly undecidedRuleIds: ReadonlyArray<string>;
+  readonly iterations: number;
+}
+
 export interface LegalSystemEvaluationReport {
   readonly timeline: EventTimeline;
   readonly results: ReadonlyArray<RuleEvaluationResult>;
   readonly derivedRuleIds: ReadonlyArray<string>;
   readonly runtimeConflicts: ReadonlyArray<NormativeConflict>;
-  /** v0.4: Active rules caught in an ungrounded override cycle */
+  /** v0.4: Active rules caught in an ungrounded override / feedback cycle */
   readonly overrideCycleRuleIds: ReadonlyArray<string>;
+  /** v0.5: Van Gelder WFS + Tarjan SCC convergence metadata */
+  readonly isStratified: boolean;
+  readonly convergenceStatus: ConvergenceStatus;
+  readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
 }
 
 /**
@@ -189,6 +214,7 @@ export function evaluateRule(
     tables: options.tables ?? [],
     isHoliday: options.isHoliday,
     effectiveRuleIds: options.effectiveRuleIds,
+    undecidedRuleIds: options.undecidedRuleIds,
   };
 
   const beneficiaryActor = getPositionBeneficiary(rule.effect);
@@ -384,12 +410,16 @@ export function evaluateRule(
         tables: evalOpts.tables,
         slotAssignment: burdenAssignment,
         isHoliday: evalOpts.isHoliday,
+        effectiveRuleIds: evalOpts.effectiveRuleIds,
+        undecidedRuleIds: evalOpts.undecidedRuleIds,
       });
       computedValues[key] = Object.freeze({
         label: spec.label,
         unit: spec.unit,
+        status: res.status,
         value: res.value,
         matchedTableRecordIds: res.matchedTableRecordIds,
+        unknownDependencies: res.unknownDependencies,
         ...(res.error ? { error: res.error } : {}),
       });
     }
@@ -541,18 +571,75 @@ export function resolveGroundedOverrides(
   };
 }
 
+function prepareRuleContextForWfs(
+  rule: StatutoryRule,
+  facts: FactMap,
+  slotInputs: SlotInputMap,
+): PreparedRuleContext {
+  const beneficiaryActor = getPositionBeneficiary(rule.effect);
+  const usedSlotIds = collectSlotIds(rule.preconditions);
+  collectSlotIds(rule.exceptions, usedSlotIds);
+  const usedSlots = rule.slots.filter((s) => usedSlotIds.has(s.slotId));
+
+  const proceduralFacts: Record<string, FactValue> = { ...facts };
+  for (const [key, val] of Object.entries(facts)) {
+    if (isEpistemicStatus(val) && val.kind === "unproven") {
+      const loc = findLiteralBranchInfo(rule, "fact", key);
+      proceduralFacts[key] = resolveUnprovenUnderBurden(
+        val.burdenBearer,
+        beneficiaryActor,
+        loc.branch,
+        loc.negated,
+      );
+    }
+  }
+
+  const burdenAssignment: Record<string, boolean> = {};
+  for (const slot of usedSlots) {
+    const inp = slotInputs[slot.slotId] ?? "undecided";
+    const loc = findLiteralBranchInfo(rule, "slot", slot.slotId);
+    if (inp === "undecided") {
+      burdenAssignment[slot.slotId] = resolveUnprovenUnderBurden(
+        getSlotBurdenBearer(slot),
+        beneficiaryActor,
+        loc.branch,
+        loc.negated,
+      );
+    } else if (inp.kind === "unproven") {
+      burdenAssignment[slot.slotId] = resolveUnprovenUnderBurden(
+        inp.burdenBearer || getSlotBurdenBearer(slot),
+        beneficiaryActor,
+        loc.branch,
+        loc.negated,
+      );
+    } else {
+      const k3Val = resolveEpistemic3Val(inp, slot.proofStandard);
+      burdenAssignment[slot.slotId] =
+        k3Val === "unknown"
+          ? resolveUnprovenUnderBurden(
+              getSlotBurdenBearer(slot),
+              beneficiaryActor,
+              loc.branch,
+              loc.negated,
+            )
+          : k3Val === "true";
+    }
+  }
+
+  return { rule, proceduralFacts, burdenAssignment };
+}
+
 /**
- * Evaluates a `StatutePackage` against either a single `IsoDate` (legacy compatible)
- * or a multi-event `EventTimeline`, running bounded fixed-point propagation for
- * `ruleEffective` chaining + Dung Grounded Extension override resolution.
+ * v0.5: Evaluates a `StatutePackage` via Van Gelder Alternating Fixed-Point (Well-Founded Semantics)
+ * + Tarjan SCC stratification and returns both per-rule results and formal convergence metadata.
  */
-export function evaluatePackage(
+export function evaluatePackageDetailed(
   pkg: StatutePackage,
   asOfOrTimeline: IsoDate | EventTimeline,
   facts: FactMap,
   slotInputs: SlotInputMap = {},
   options: EvaluatePackageOptions = {},
-): ReadonlyArray<RuleEvaluationResult> {
+): PackageEvaluationReport {
   const timeline = normalizeTimeline(asOfOrTimeline);
   const allTables = [...(pkg.tables ?? []), ...(options.tables ?? [])];
   const shouldExpand = options.expandMutatisMutandis ?? true;
@@ -566,82 +653,100 @@ export function evaluatePackage(
     return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
   });
 
-  // Bounded fixed-point propagation for cross-rule `{ op: "ruleEffective" }` dependencies
-  let prevEffectiveIds = new Set<string>();
-  let finalResults: ReadonlyArray<RuleEvaluationResult> = [];
-  const maxPasses = Math.max(1, effectiveRules.length + 1);
+  const baseEvalOpts: EvaluateRuleOptions = {
+    timeline,
+    tables: allTables,
+    isHoliday: options.isHoliday,
+  };
 
-  for (let pass = 0; pass < maxPasses; pass++) {
-    const evalOpts: EvaluateRuleOptions = {
-      timeline,
-      tables: allTables,
-      isHoliday: options.isHoliday,
-      effectiveRuleIds: prevEffectiveIds,
-    };
+  const prepared = effectiveRules.map((r) => prepareRuleContextForWfs(r, facts, slotInputs));
+  const wfs = solveWellFoundedPackage(prepared, baseEvalOpts);
 
-    const initialResults = effectiveRules.map((r) => evaluateRule(r, facts, slotInputs, evalOpts));
-    const activeSet = new Set(
-      initialResults.filter((r) => r.burdenResolvedActive).map((r) => r.ruleId),
-    );
+  const finalEvalOpts: EvaluateRuleOptions = {
+    ...baseEvalOpts,
+    effectiveRuleIds: wfs.inSet,
+    undecidedRuleIds: wfs.undecidedSet,
+  };
 
-    const grounded = resolveGroundedOverrides(effectiveRules, activeSet);
+  const results = effectiveRules.map((rule) => {
+    const r = evaluateRule(rule, facts, slotInputs, finalEvalOpts);
 
-    finalResults = initialResults.map((r) => {
-      if (!r.burdenResolvedActive) {
-        return {
-          ...r,
-          overriddenBy: [],
-          modifiedBy: [],
-          overrideStatus: "INACTIVE" as const,
-          finalEffective: false,
-        };
-      }
-      if (grounded.acceptedIds.has(r.ruleId)) {
-        return {
-          ...r,
-          overriddenBy: [],
-          modifiedBy: grounded.modifiedBy.get(r.ruleId) ?? [],
-          overrideStatus: "ACCEPTED" as const,
-          finalEffective: true,
-        };
-      }
-      if (grounded.cycleUndecidedIds.has(r.ruleId)) {
-        return {
-          ...r,
-          overriddenBy: ["OVERRIDE_CYCLE_UNDECIDED"],
-          modifiedBy: [],
-          overrideStatus: "CYCLE_UNDECIDED" as const,
-          finalEffective: false,
-        };
-      }
-      const overriddenBy = grounded.defeatedBy.get(r.ruleId) ?? [];
+    if (wfs.inSet.has(rule.id)) {
       return {
         ...r,
-        overriddenBy,
+        burdenResolvedActive: true,
+        overriddenBy: [],
+        modifiedBy: wfs.modifiedBy.get(rule.id) ?? [],
+        overrideStatus: "ACCEPTED" as const,
+        finalEffective: true,
+      };
+    }
+
+    if (wfs.undecidedSet.has(rule.id)) {
+      const label =
+        wfs.convergenceStatus === "OSCILLATION_DETECTED"
+          ? "WFS_OSCILLATION_UNDECIDED"
+          : "OVERRIDE_CYCLE_UNDECIDED";
+      return {
+        ...r,
+        overriddenBy: [label],
         modifiedBy: [],
-        overrideStatus: grounded.invalidatedIds.has(r.ruleId)
+        overrideStatus: "CYCLE_UNDECIDED" as const,
+        finalEffective: false,
+      };
+    }
+
+    const defeatedBy = wfs.defeatedBy.get(rule.id);
+    if (defeatedBy && defeatedBy.length > 0) {
+      return {
+        ...r,
+        overriddenBy: defeatedBy,
+        modifiedBy: [],
+        overrideStatus: wfs.invalidatedIds.has(rule.id)
           ? ("INVALIDATED" as const)
           : ("OVERRIDDEN" as const),
         finalEffective: false,
       };
-    });
+    }
 
-    const nextEffectiveIds = new Set(
-      finalResults.filter((r) => r.finalEffective).map((r) => r.ruleId),
-    );
-    const sameSize = nextEffectiveIds.size === prevEffectiveIds.size;
-    const sameElements = sameSize && [...nextEffectiveIds].every((id) => prevEffectiveIds.has(id));
-    if (sameElements) break;
-    prevEffectiveIds = nextEffectiveIds;
-  }
+    return {
+      ...r,
+      overriddenBy: [],
+      modifiedBy: [],
+      overrideStatus: "INACTIVE" as const,
+      finalEffective: false,
+    };
+  });
 
-  return finalResults;
+  return {
+    results,
+    isStratified: wfs.isStratified,
+    convergenceStatus: wfs.convergenceStatus,
+    oscillatingCycles: wfs.oscillatingCycles,
+    undecidedCycles: wfs.undecidedCycles,
+    undecidedRuleIds: [...wfs.undecidedSet],
+    iterations: wfs.iterations,
+  };
+}
+
+/**
+ * Evaluates a `StatutePackage` against either a single `IsoDate` (legacy compatible)
+ * or a multi-event `EventTimeline` using Van Gelder Well-Founded Semantics.
+ */
+export function evaluatePackage(
+  pkg: StatutePackage,
+  asOfOrTimeline: IsoDate | EventTimeline,
+  facts: FactMap,
+  slotInputs: SlotInputMap = {},
+  options: EvaluatePackageOptions = {},
+): ReadonlyArray<RuleEvaluationResult> {
+  return evaluatePackageDetailed(pkg, asOfOrTimeline, facts, slotInputs, options).results;
 }
 
 /**
  * Evaluates multiple Korean legal hierarchy tiers simultaneously (e.g., Civil Code + Housing Lease Act + Decree)
  * with unified Bi-Temporal `EventTimeline`, cross-statute `MutatisMutandis` expansion, cross-statute
- * Grounded Extension overrides, and dynamic runtime Hohfeldian conflict detection.
+ * Well-Founded Semantics override/chaining resolution, and dynamic runtime Hohfeldian conflict detection.
  */
 export function evaluateLegalSystem(
   packages: ReadonlyArray<StatutePackage>,
@@ -668,10 +773,11 @@ export function evaluateLegalSystem(
     tables: allTables,
   };
 
-  const results = evaluatePackage(syntheticPkg, timeline, facts, slotInputs, {
+  const pkgReport = evaluatePackageDetailed(syntheticPkg, timeline, facts, slotInputs, {
     expandMutatisMutandis: false,
     isHoliday: options.isHoliday,
   });
+  const results = pkgReport.results;
 
   const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
   const finalEffectiveRules = results
@@ -680,9 +786,7 @@ export function evaluateLegalSystem(
     .filter(Boolean);
 
   const runtimeConflicts = detectRuntimeConflicts(finalEffectiveRules);
-  const overrideCycleRuleIds = results
-    .filter((r) => r.overrideStatus === "CYCLE_UNDECIDED")
-    .map((r) => r.ruleId);
+  const overrideCycleRuleIds = pkgReport.undecidedRuleIds;
 
   return {
     timeline,
@@ -690,6 +794,10 @@ export function evaluateLegalSystem(
     derivedRuleIds: expansion.derivedRules.map((r) => r.id),
     runtimeConflicts,
     overrideCycleRuleIds,
+    isStratified: pkgReport.isStratified,
+    convergenceStatus: pkgReport.convergenceStatus,
+    oscillatingCycles: pkgReport.oscillatingCycles,
+    undecidedCycles: pkgReport.undecidedCycles,
   };
 }
 
