@@ -3007,4 +3007,24 @@ test("5.13 v0.7 S1A Adversarial Round 2 Regressions (HIGH-1..3, LOW-1): transiti
   const effMustP3 = p3Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.amt!;
   assert.deepEqual(effMustP3.interval, { lo: 0n, hi: 30n });
   assert.equal(effMustP3.canErr, true);
+
+  // Round 3 HIGH: non-exact capInterval [40n, 50n] with exact must allocation (30 <= 40) MUST NOT crash BigInt(undefined)!
+  const r3NonExactCap = evaluateMultiRelationCase([p3Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, capModOn: false, amt: 30, cap: 50 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { capModOn: false, amt: 5, cap: 40 }, // ok omitted (may), cap=40 -> capInterval = [40n, 50n], must alloc exact 30!
+      },
+    ],
+  });
+  const r3Gc = r3NonExactCap.globalConstraintResults.find((g) => g.constraintId === "P3-MIN")!;
+  assert.equal(r3Gc.status, "INTERVAL_BOUNDED");
+  assert.equal(r3NonExactCap.effectsByEntity["ENT-T1"]![0]!.computedValues.amt?.status, "known");
+  assert.equal(r3NonExactCap.effectsByEntity["ENT-T1"]![0]!.computedValues.amt?.value, 30);
 });

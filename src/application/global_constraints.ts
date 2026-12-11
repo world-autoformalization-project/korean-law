@@ -920,11 +920,12 @@ export function evaluateGlobalConstraints(
       const capRequiredWhenEmpty = indices.length > 0 || spec.capConstant !== undefined;
       const intervalOutcome = evalProRataInterval(proRataInputs, capApprox, openWorld, capRequiredWhenEmpty);
 
-      // Check whether ANY uncertainty (non-exact interval or `canErr` or `may` participants/openWorld affecting bounds)
+      // Check whether ANY uncertainty (non-exact interval, non-exact/unbounded cap, or `canErr`)
       const mustBounds = intervalOutcome.bounds.slice(0, indices.length);
       const hasIntervalUncertainty =
         indices.length === 0 ||
         !allMustAmountsExact ||
+        effectiveCapNum === undefined ||
         mustBounds.some(
           (b) => b.allocation.val === null || !approxIntIsExact(b.allocation.val) || b.allocation.canErr,
         );
