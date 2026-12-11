@@ -17,6 +17,7 @@ import {
   collectMissingFactKeys,
   collectRuleAstReferences,
   collectSlotIds,
+  collectValueExprParamKeys,
   collectValueExprSlotIds,
   createEventTimeline,
   evalConditionExpr3Val,
@@ -1454,52 +1455,6 @@ export function evaluateMultiRelationCase(
 
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
-    const condUsesAnyParam = (c: ConditionExpr, keys: ReadonlySet<string>): boolean => {
-      switch (c.op) {
-        case "and":
-        case "or":
-          return c.args.some((a) => condUsesAnyParam(a, keys));
-        case "not":
-          return condUsesAnyParam(c.arg, keys);
-        case "guardedFallback":
-          return condUsesAnyParam(c.primary, keys) || condUsesAnyParam(c.fallback, keys);
-        case "cmpExpr":
-          return exprUsesAnyParam(c.left, keys) || exprUsesAnyParam(c.right, keys);
-        default:
-          return false;
-      }
-    };
-    const exprUsesAnyParam = (expr: import("../domain/index.ts").ValueExpr, keys: ReadonlySet<string>): boolean => {
-      switch (expr.op) {
-        case "param":
-          return keys.has(expr.key);
-        case "add":
-        case "sub":
-        case "mul":
-        case "min":
-        case "max":
-          return expr.args.some((a) => exprUsesAnyParam(a, keys));
-        case "divFloor":
-          return exprUsesAnyParam(expr.numerator, keys) || exprUsesAnyParam(expr.denominator, keys);
-        case "clampMin":
-          return exprUsesAnyParam(expr.expr, keys) || exprUsesAnyParam(expr.minValue, keys);
-        case "clampMax":
-          return exprUsesAnyParam(expr.expr, keys) || exprUsesAnyParam(expr.maxValue, keys);
-        case "if":
-          return (
-            condUsesAnyParam(expr.condition, keys) ||
-            exprUsesAnyParam(expr.thenExpr, keys) ||
-            exprUsesAnyParam(expr.elseExpr, keys)
-          );
-        case "const":
-        case "factNum":
-        case "tableLookup":
-        case "dateDiffMonths":
-        case "dateDiffDays":
-          return false;
-      }
-    };
-
     const widenForUndecidedModifiers = (
       rule: StatutoryRule,
       baseComputed: Readonly<Record<string, ComputedValueResult>>,
@@ -1528,8 +1483,12 @@ export function evaluateMultiRelationCase(
       }
       if (undecidedParamKeys.size > 0 && rule.quantitativeOutputs) {
         for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
-          if (exprUsesAnyParam(spec.expr, undecidedParamKeys)) {
-            affectedKeys.add(k);
+          const usedParams = collectValueExprParamKeys(spec.expr);
+          for (const pk of usedParams) {
+            if (undecidedParamKeys.has(pk)) {
+              affectedKeys.add(k);
+              break;
+            }
           }
         }
       }

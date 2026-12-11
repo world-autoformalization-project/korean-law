@@ -263,8 +263,7 @@ private theorem combine_tf_mono {t1 f1 t2 f2 : Bool}
         ApproxBool.le v1 v2 := by
   intro v2 hv2
   cases t1 <;> cases f1 <;> cases t2 <;> cases f2 <;>
-    simp_all only [Bool.and_self, Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
-      ite_true, ite_false, Option.some.injEq, reduceCtorEq, forall_true_left, exists_eq_left'] <;>
+    simp_all <;>
     first | contradiction | (try subst hv2; rfl)
 
 theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
@@ -290,8 +289,13 @@ theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       · exact Or.inl (htA h)
       · exact Or.inr (ha.1 h)
   · intro v2 hv2
-    dsimp only [abAnd] at hv2 ⊢
+    unfold abAnd at hv2 ⊢
+    dsimp only at hv2 ⊢
     exact combine_tf_mono
+      (t1 := approxBoolHasTrue a1.val && approxBoolHasTrue b1.val)
+      (f1 := approxBoolHasFalse a1.val || approxBoolHasFalse b1.val)
+      (t2 := approxBoolHasTrue a2.val && approxBoolHasTrue b2.val)
+      (f2 := approxBoolHasFalse a2.val || approxBoolHasFalse b2.val)
       (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨htA h.1, htB h.2⟩)
       (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (hfA x)) (fun x => Or.inr (hfB x)))
       v2 hv2
@@ -353,8 +357,13 @@ theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       · exact Or.inl (hfA h)
       · exact Or.inr (ha.1 h)
   · intro v2 hv2
-    dsimp only [abOr] at hv2 ⊢
+    unfold abOr at hv2 ⊢
+    dsimp only at hv2 ⊢
     exact combine_tf_mono
+      (t1 := approxBoolHasTrue a1.val || approxBoolHasTrue b1.val)
+      (f1 := approxBoolHasFalse a1.val && approxBoolHasFalse b1.val)
+      (t2 := approxBoolHasTrue a2.val || approxBoolHasTrue b2.val)
+      (f2 := approxBoolHasFalse a2.val && approxBoolHasFalse b2.val)
       (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (htA x)) (fun x => Or.inr (htB x)))
       (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨hfA h.1, hfB h.2⟩)
       v2 hv2
@@ -832,12 +841,12 @@ theorem aiSub_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
         · rcases va1 with ⟨la1, _⟩; rcases va2 with ⟨la2, _⟩
           rcases vb1 with ⟨_, hb1⟩; rcases vb2 with ⟨_, hb2⟩
           cases la1 <;> cases la2 <;> cases hb1 <;> cases hb2 <;>
-            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAdd, optNeg, optLoLe, optHiLe] at hla hhb ⊢ <;>
+            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAddLo, optAddHi, optNeg, optLoLe, optHiLe] at hla hhb ⊢ <;>
             first | trivial | omega | cases hla | cases hhb
         · rcases va1 with ⟨_, ha1⟩; rcases va2 with ⟨_, ha2⟩
           rcases vb1 with ⟨lb1, _⟩; rcases vb2 with ⟨lb2, _⟩
           cases ha1 <;> cases ha2 <;> cases lb1 <;> cases lb2 <;>
-            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAdd, optNeg, optLoLe, optHiLe] at hha hlb ⊢ <;>
+            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAddLo, optAddHi, optNeg, optLoLe, optHiLe] at hha hlb ⊢ <;>
             first | trivial | omega | cases hha | cases hlb
 
 theorem aiMin_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
@@ -997,20 +1006,28 @@ theorem aiMul_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
             rcases vb1 with ⟨lb1, hb1⟩; rcases vb2 with ⟨lb2, hb2⟩
             cases la1 <;> cases ha1 <;> cases lb1 <;> cases hb1
             all_goals try exact ⟨trivial, trivial⟩
-            cases la2 <;> try (cases hla)
-            cases ha2 <;> try (cases hha)
-            cases lb2 <;> try (cases hlb)
-            cases hb2 <;> try (cases hhb)
-            have hwfA := hwa2 _ hA2
-            have hwfB := hwb2 _ hB2
-            dsimp only [optLoLe, optHiLe, ApproxInt.wf] at hla hha hlb hhb hwfA hwfB ⊢
-            have h1 := int_mul_bounds hla (Int.le_trans hwfA hha) hlb (Int.le_trans hwfB hhb)
-            have h2 := int_mul_bounds hla (Int.le_trans hwfA hha) (Int.le_trans hlb hwfB) hhb
-            have h3 := int_mul_bounds (Int.le_trans hla hwfA) hha hlb (Int.le_trans hwfB hhb)
-            have h4 := int_mul_bounds (Int.le_trans hla hwfA) hha (Int.le_trans hlb hwfB) hhb
-            constructor
-            · unfold intMin4 intMin; split <;> split <;> split <;> omega
-            · unfold intMax4 intMax; split <;> split <;> split <;> omega
+            cases la2 with
+            | none => cases hla
+            | some x2l =>
+              cases ha2 with
+              | none => cases hha
+              | some x2h =>
+                cases lb2 with
+                | none => cases hlb
+                | some y2l =>
+                  cases hb2 with
+                  | none => cases hhb
+                  | some y2h =>
+                    have hwfA := hwa2 _ hA2
+                    have hwfB := hwb2 _ hB2
+                    dsimp only [optLoLe, optHiLe, ApproxInt.wf] at hla hha hlb hhb hwfA hwfB ⊢
+                    have ⟨h1L, h1H⟩ := int_mul_bounds hla (Int.le_trans hwfA hha) hlb (Int.le_trans hwfB hhb)
+                    have ⟨h2L, h2H⟩ := int_mul_bounds hla (Int.le_trans hwfA hha) (Int.le_trans hlb hwfB) hhb
+                    have ⟨h3L, h3H⟩ := int_mul_bounds (Int.le_trans hla hwfA) hha hlb (Int.le_trans hwfB hhb)
+                    have ⟨h4L, h4H⟩ := int_mul_bounds (Int.le_trans hla hwfA) hha (Int.le_trans hlb hwfB) hhb
+                    constructor
+                    · unfold intMin4 intMin; split <;> split <;> split <;> omega
+                    · unfold intMax4 intMax; split <;> split <;> split <;> omega
 
 /-! ### Exact `Int.fdiv` Characterization & `aiFdiv` Soundness / Monotonicity -/
 
@@ -1024,21 +1041,32 @@ private theorem fdiv_spec_pos {a b : Int} (hb : 0 < b) :
     | succ k =>
       cases a with
       | ofNat m =>
-        have hdm := Nat.div_add_mod m (k + 1)
-        have hlt := Nat.mod_lt m (Nat.succ_pos k)
-        change Int.ofNat (k + 1) * Int.ofNat (m / (k + 1)) ≤ Int.ofNat m ∧
-               Int.ofNat m < Int.ofNat (k + 1) * (Int.ofNat (m / (k + 1)) + 1)
+        let q := m / (k + 1)
+        have hdm : (k + 1) * q + m % (k + 1) = m := Nat.div_add_mod m (k + 1)
+        have hlt : m % (k + 1) < k + 1 := Nat.mod_lt m (Nat.succ_pos k)
+        have hsucc : (k + 1) * (q + 1) = (k + 1) * q + (k + 1) := Nat.mul_succ (k + 1) q
+        change Int.ofNat (k + 1) * Int.ofNat q ≤ Int.ofNat m ∧
+               Int.ofNat m < Int.ofNat (k + 1) * (Int.ofNat q + 1)
+        have hL : Int.ofNat (k + 1) * Int.ofNat q = Int.ofNat ((k + 1) * q) := (Int.ofNat_mul _ _).symm
+        have hR : Int.ofNat (k + 1) * (Int.ofNat q + 1) = Int.ofNat ((k + 1) * (q + 1)) := by
+          have : Int.ofNat q + 1 = Int.ofNat (q + 1) := rfl
+          rw [this, ← Int.ofNat_mul]
+        rw [hL, hR]
         omega
       | negSucc m =>
-        have hdm := Nat.div_add_mod m (k + 1)
-        have hlt := Nat.mod_lt m (Nat.succ_pos k)
-        change Int.ofNat (k + 1) * Int.negSucc (m / (k + 1)) ≤ Int.negSucc m ∧
-               Int.negSucc m < Int.ofNat (k + 1) * (Int.negSucc (m / (k + 1)) + 1)
-        have h1 : Int.ofNat (k + 1) * Int.negSucc (m / (k + 1)) = -Int.ofNat ((k + 1) * (m / (k + 1) + 1)) := by
-          omega
-        have h2 : Int.ofNat (k + 1) * (Int.negSucc (m / (k + 1)) + 1) = -Int.ofNat ((k + 1) * (m / (k + 1))) := by
-          omega
-        have hMul : (k + 1) * (m / (k + 1) + 1) = (k + 1) * (m / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+        let q := m / (k + 1)
+        have hdm : (k + 1) * q + m % (k + 1) = m := Nat.div_add_mod m (k + 1)
+        have hlt : m % (k + 1) < k + 1 := Nat.mod_lt m (Nat.succ_pos k)
+        have hsucc : (k + 1) * (q + 1) = (k + 1) * q + (k + 1) := Nat.mul_succ (k + 1) q
+        change Int.ofNat (k + 1) * Int.negSucc q ≤ Int.negSucc m ∧
+               Int.negSucc m < Int.ofNat (k + 1) * (Int.negSucc q + 1)
+        have hNegQ : Int.negSucc q = -Int.ofNat (q + 1) := rfl
+        have hNegQ1 : Int.negSucc q + 1 = -Int.ofNat q := by omega
+        have hL : Int.ofNat (k + 1) * Int.negSucc q = -Int.ofNat ((k + 1) * (q + 1)) := by
+          rw [hNegQ, Int.mul_neg, ← Int.ofNat_mul]
+        have hR : Int.ofNat (k + 1) * (Int.negSucc q + 1) = -Int.ofNat ((k + 1) * q) := by
+          rw [hNegQ1, Int.mul_neg, ← Int.ofNat_mul]
+        rw [hL, hR]
         omega
 
 private theorem fdiv_spec_neg {a b : Int} (hb : b < 0) :
@@ -1046,36 +1074,42 @@ private theorem fdiv_spec_neg {a b : Int} (hb : b < 0) :
   cases b with
   | ofNat _ => omega
   | negSucc k =>
+    have hNegK : Int.negSucc k = -Int.ofNat (k + 1) := rfl
     cases a with
     | ofNat m =>
       cases m with
       | zero =>
         change (0 : Int) ≤ Int.negSucc k * 0 ∧ Int.negSucc k * (0 + 1) < 0
+        rw [Int.mul_zero, Int.zero_add, Int.mul_one]
         omega
       | succ m' =>
-        have hdm := Nat.div_add_mod m' (k + 1)
-        have hlt := Nat.mod_lt m' (Nat.succ_pos k)
-        change Int.ofNat (m' + 1) ≤ Int.negSucc k * Int.negSucc (m' / (k + 1)) ∧
-               Int.negSucc k * (Int.negSucc (m' / (k + 1)) + 1) < Int.ofNat (m' + 1)
-        have h1 : Int.negSucc k * Int.negSucc (m' / (k + 1)) = Int.ofNat ((k + 1) * (m' / (k + 1) + 1)) := by
-          rfl
-        have h2 : Int.negSucc k * (Int.negSucc (m' / (k + 1)) + 1) = Int.ofNat ((k + 1) * (m' / (k + 1))) := by
-          have : Int.negSucc (m' / (k + 1)) + 1 = -Int.ofNat (m' / (k + 1)) := by omega
-          rw [this, Int.mul_neg]
-          have h3 : Int.negSucc k * Int.ofNat (m' / (k + 1)) = -Int.ofNat ((k + 1) * (m' / (k + 1))) := by omega
-          omega
-        have hMul : (k + 1) * (m' / (k + 1) + 1) = (k + 1) * (m' / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+        let q := m' / (k + 1)
+        have hdm : (k + 1) * q + m' % (k + 1) = m' := Nat.div_add_mod m' (k + 1)
+        have hlt : m' % (k + 1) < k + 1 := Nat.mod_lt m' (Nat.succ_pos k)
+        have hsucc : (k + 1) * (q + 1) = (k + 1) * q + (k + 1) := Nat.mul_succ (k + 1) q
+        change Int.ofNat (m' + 1) ≤ Int.negSucc k * Int.negSucc q ∧
+               Int.negSucc k * (Int.negSucc q + 1) < Int.ofNat (m' + 1)
+        have hNegQ : Int.negSucc q = -Int.ofNat (q + 1) := rfl
+        have hNegQ1 : Int.negSucc q + 1 = -Int.ofNat q := by omega
+        have hL : Int.negSucc k * Int.negSucc q = Int.ofNat ((k + 1) * (q + 1)) := by
+          rw [hNegK, hNegQ, Int.neg_mul_neg, ← Int.ofNat_mul]
+        have hR : Int.negSucc k * (Int.negSucc q + 1) = Int.ofNat ((k + 1) * q) := by
+          rw [hNegK, hNegQ1, Int.neg_mul_neg, ← Int.ofNat_mul]
+        rw [hL, hR]
         omega
     | negSucc m =>
-      have hdm := Nat.div_add_mod (m + 1) (k + 1)
-      have hlt := Nat.mod_lt (m + 1) (Nat.succ_pos k)
-      change Int.negSucc m ≤ Int.negSucc k * Int.ofNat ((m + 1) / (k + 1)) ∧
-             Int.negSucc k * (Int.ofNat ((m + 1) / (k + 1)) + 1) < Int.negSucc m
-      have h1 : Int.negSucc k * Int.ofNat ((m + 1) / (k + 1)) = -Int.ofNat ((k + 1) * ((m + 1) / (k + 1))) := by omega
-      have h2 : Int.negSucc k * (Int.ofNat ((m + 1) / (k + 1)) + 1) = -Int.ofNat ((k + 1) * ((m + 1) / (k + 1) + 1)) := by
-        have hMul : (k + 1) * ((m + 1) / (k + 1) + 1) = (k + 1) * ((m + 1) / (k + 1)) + (k + 1) := Nat.mul_succ _ _
-        omega
-      have hMul : (k + 1) * ((m + 1) / (k + 1) + 1) = (k + 1) * ((m + 1) / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+      let q := (m + 1) / (k + 1)
+      have hdm : (k + 1) * q + (m + 1) % (k + 1) = m + 1 := Nat.div_add_mod (m + 1) (k + 1)
+      have hlt : (m + 1) % (k + 1) < k + 1 := Nat.mod_lt (m + 1) (Nat.succ_pos k)
+      have hsucc : (k + 1) * (q + 1) = (k + 1) * q + (k + 1) := Nat.mul_succ (k + 1) q
+      change Int.negSucc m ≤ Int.negSucc k * Int.ofNat q ∧
+             Int.negSucc k * (Int.ofNat q + 1) < Int.negSucc m
+      have hL : Int.negSucc k * Int.ofNat q = -Int.ofNat ((k + 1) * q) := by
+        rw [hNegK, Int.neg_mul, ← Int.ofNat_mul]
+      have hR : Int.negSucc k * (Int.ofNat q + 1) = -Int.ofNat ((k + 1) * (q + 1)) := by
+        have : Int.ofNat q + 1 = Int.ofNat (q + 1) := rfl
+        rw [hNegK, this, Int.neg_mul, ← Int.ofNat_mul]
+      rw [hL, hR]
       omega
 
 private theorem fdiv_le_of_mul_pos {a b k : Int} (hb : 0 < b) (h : a < b * (k + 1)) :
@@ -1192,6 +1226,14 @@ private theorem fdiv_bounds_neg {al ah bl bh x y : Int}
   exact ⟨Int.le_trans (intMin_le_right _ _) (Int.le_trans (hDen ah).1 hL1),
          Int.le_trans hH1 (Int.le_trans (hDen al).2 (intMax_le_left _ _))⟩
 
+private theorem int_le_intMin4 {m a b c d : Int}
+    (h1 : m ≤ a) (h2 : m ≤ b) (h3 : m ≤ c) (h4 : m ≤ d) : m ≤ intMin4 a b c d := by
+  unfold intMin4 intMin; split <;> split <;> split <;> omega
+
+private theorem intMax4_le {m a b c d : Int}
+    (h1 : a ≤ m) (h2 : b ≤ m) (h3 : c ≤ m) (h4 : d ≤ m) : intMax4 a b c d ≤ m := by
+  unfold intMax4 intMax; split <;> split <;> split <;> omega
+
 private theorem aiFdiv_canErr_of_left (a b : ApproxResult ApproxInt) (h : a.canErr = true) :
     (aiFdiv a b).canErr = true := by
   unfold aiFdiv
@@ -1201,9 +1243,14 @@ private theorem aiFdiv_canErr_of_left (a b : ApproxResult ApproxInt) (h : a.canE
     cases b.val with
     | none => simp [h]
     | some y =>
-      split
-      · rfl
-      · cases y.lo <;> cases y.hi <;> try (split <;> try (cases x.lo <;> cases x.hi <;> simp [h]) <;> simp [h]) <;> simp [h]
+      dsimp only
+      by_cases hZ : (y == ApproxInt.exact 0) = true
+      · simp [hZ]
+      · simp only [if_neg hZ]
+        cases y.lo <;> cases y.hi <;> dsimp only <;>
+          first
+          | rfl
+          | (split <;> first | rfl | simp [h] | (cases x.lo <;> cases x.hi <;> simp [h]))
 
 private theorem aiFdiv_canErr_of_right (a b : ApproxResult ApproxInt) (h : b.canErr = true) :
     (aiFdiv a b).canErr = true := by
@@ -1214,9 +1261,14 @@ private theorem aiFdiv_canErr_of_right (a b : ApproxResult ApproxInt) (h : b.can
     cases b.val with
     | none => simp [h]
     | some y =>
-      split
-      · rfl
-      · cases y.lo <;> cases y.hi <;> try (split <;> try (cases x.lo <;> cases x.hi <;> simp [h]) <;> simp [h]) <;> simp [h]
+      dsimp only
+      by_cases hZ : (y == ApproxInt.exact 0) = true
+      · simp [hZ]
+      · simp only [if_neg hZ]
+        cases y.lo <;> cases y.hi <;> dsimp only <;>
+          first
+          | rfl
+          | (split <;> first | rfl | simp [h] | (cases x.lo <;> cases x.hi <;> simp [h]))
 
 theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
     (hx : a.inGamma ApproxInt.mem x) (hy : b.inGamma ApproxInt.mem y) :
@@ -1231,11 +1283,14 @@ theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
       rcases hy with ⟨vb, hvb, hloB, hhiB⟩
       by_cases hdy0 : dy = 0
       · subst hdy0
-        dsimp only [cIntFdiv, beq_self_eq_true, ite_true, ApproxResult.inGamma, aiFdiv]
+        dsimp only [cIntFdiv, beq_self_eq_true, ite_true, ApproxResult.inGamma]
+        unfold aiFdiv
         rw [hva, hvb]
-        split
-        · rfl
-        · cases hBL : vb.lo with
+        dsimp only
+        by_cases hZ : (vb == ApproxInt.exact 0) = true
+        · simp [hZ]
+        · simp only [if_neg hZ]
+          cases hBL : vb.lo with
           | none =>
             cases hBH : vb.hi with
             | none => rfl
@@ -1252,13 +1307,16 @@ theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
             | some yh =>
               rw [hBL] at hloB; rw [hBH] at hhiB; dsimp only [leLo, leHi] at hloB hhiB
               have hN : ¬ (yh < 0 || yl > 0) = true := by simp; omega
+              dsimp only
               rw [if_neg hN]
               cases va.lo <;> cases va.hi <;> rfl
       · have hNe : (dy == 0) = false := beq_false_of_ne hdy0
         dsimp only [cIntFdiv]
         rw [hNe]
-        dsimp only [ApproxResult.inGamma, aiFdiv]
+        dsimp only [ApproxResult.inGamma]
+        unfold aiFdiv
         rw [hva, hvb]
+        dsimp only
         by_cases hZ : (vb == ApproxInt.exact 0) = true
         · simp only [beq_iff_eq] at hZ
           subst hZ
@@ -1269,12 +1327,13 @@ theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
           | none =>
             cases hBH : vb.hi with
             | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
-            | some yh => split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+            | some yh => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
           | some yl =>
             cases hBH : vb.hi with
-            | none => split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+            | none => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
             | some yh =>
               rw [hBL] at hloB; rw [hBH] at hhiB; dsimp only [leLo, leHi] at hloB hhiB
+              dsimp only
               by_cases hNoZero : (yh < 0 || yl > 0) = true
               · rw [if_pos hNoZero]
                 cases hAL : va.lo with
@@ -1299,10 +1358,11 @@ theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
                     rw [hAL] at hloA; rw [hAH] at hhiA; dsimp only [leLo, leHi] at hloA hhiA
                     by_cases hdyNeg : dy < 0
                     · have hylNeg : yl < 0 := by omega
-                      have hBnd := fdiv_bounds_neg hloA hhiA hloB (by omega : dy ≤ -1) (by omega)
+                      have ⟨hBndL, hBndH⟩ := fdiv_bounds_neg hloA hhiA hloB (by omega : dy ≤ -1) (by omega)
+                      dsimp only
                       simp only [if_pos hylNeg]
-                      split
-                      · rename_i hyhPos
+                      by_cases hyhPos : yh > 0
+                      · simp only [if_pos hyhPos, joinApproxInt]
                         refine ⟨{ lo := optMinLo (fdivRangeNoZero xl xh yl (-1)).lo (fdivRangeNoZero xl xh 1 yh).lo
                                 , hi := optMaxHi (fdivRangeNoZero xl xh yl (-1)).hi (fdivRangeNoZero xl xh 1 yh).hi },
                                 rfl, ?_, ?_⟩
@@ -1310,46 +1370,44 @@ theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
                           split <;> omega
                         · dsimp only [fdivRangeNoZero, optMaxHi, leHi, intMax]
                           split <;> omega
-                      · exact ⟨fdivRangeNoZero xl xh yl (-1), rfl, hBnd⟩
+                      · simp only [if_neg hyhPos, joinApproxInt]
+                        exact ⟨fdivRangeNoZero xl xh yl (-1), rfl, hBndL, hBndH⟩
                     · have hdyPos : 0 < dy := by omega
                       have hyhPos : yh > 0 := by omega
-                      have hBnd := fdiv_bounds_pos hloA hhiA (by omega : 1 ≤ dy) hhiB (by omega)
+                      have ⟨hBndL, hBndH⟩ := fdiv_bounds_pos hloA hhiA (by omega : 1 ≤ dy) hhiB (by omega)
+                      dsimp only
                       simp only [if_pos hyhPos]
-                      split
-                      · refine ⟨{ lo := optMinLo (fdivRangeNoZero xl xh yl (-1)).lo (fdivRangeNoZero xl xh 1 yh).lo
+                      by_cases hylNeg : yl < 0
+                      · simp only [if_pos hylNeg, joinApproxInt]
+                        refine ⟨{ lo := optMinLo (fdivRangeNoZero xl xh yl (-1)).lo (fdivRangeNoZero xl xh 1 yh).lo
                                 , hi := optMaxHi (fdivRangeNoZero xl xh yl (-1)).hi (fdivRangeNoZero xl xh 1 yh).hi },
                                 rfl, ?_, ?_⟩
                         · dsimp only [fdivRangeNoZero, optMinLo, leLo, intMin]
                           split <;> omega
                         · dsimp only [fdivRangeNoZero, optMaxHi, leHi, intMax]
                           split <;> omega
-                      · exact ⟨fdivRangeNoZero xl xh 1 yh, rfl, hBnd⟩
+                      · simp only [if_neg hylNeg, joinApproxInt]
+                        exact ⟨fdivRangeNoZero xl xh 1 yh, rfl, hBndL, hBndH⟩
 
 private theorem fdivRangeNoZero_mono_pos {al1 ah1 bl1 bh1 al2 ah2 bl2 bh2 : Int}
     (hal : al1 ≤ al2) (hah : ah2 ≤ ah1) (hbl : bl1 ≤ bl2) (hbh : bh2 ≤ bh1)
     (hwA2 : al2 ≤ ah2) (hwB2 : bl2 ≤ bh2) (hPos1 : 0 < bl1) :
     ApproxInt.le (fdivRangeNoZero al1 ah1 bl1 bh1) (fdivRangeNoZero al2 ah2 bl2 bh2) := by
-  have h1 := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hPos1
-  have h2 := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hPos1
-  have h3 := fdiv_bounds_pos (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hPos1
-  have h4 := fdiv_bounds_pos (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hPos1
-  dsimp only [ApproxInt.le, fdivRangeNoZero, optLoLe, optHiLe]
-  constructor
-  · unfold intMin4 intMin; split <;> split <;> split <;> omega
-  · unfold intMax4 intMax; split <;> split <;> split <;> omega
+  have ⟨h1L, h1H⟩ := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hPos1
+  have ⟨h2L, h2H⟩ := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hPos1
+  have ⟨h3L, h3H⟩ := fdiv_bounds_pos (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hPos1
+  have ⟨h4L, h4H⟩ := fdiv_bounds_pos (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hPos1
+  exact ⟨int_le_intMin4 h1L h2L h3L h4L, intMax4_le h1H h2H h3H h4H⟩
 
 private theorem fdivRangeNoZero_mono_neg {al1 ah1 bl1 bh1 al2 ah2 bl2 bh2 : Int}
     (hal : al1 ≤ al2) (hah : ah2 ≤ ah1) (hbl : bl1 ≤ bl2) (hbh : bh2 ≤ bh1)
     (hwA2 : al2 ≤ ah2) (hwB2 : bl2 ≤ bh2) (hNeg1 : bh1 < 0) :
     ApproxInt.le (fdivRangeNoZero al1 ah1 bl1 bh1) (fdivRangeNoZero al2 ah2 bl2 bh2) := by
-  have h1 := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hNeg1
-  have h2 := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hNeg1
-  have h3 := fdiv_bounds_neg (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hNeg1
-  have h4 := fdiv_bounds_neg (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hNeg1
-  dsimp only [ApproxInt.le, fdivRangeNoZero, optLoLe, optHiLe]
-  constructor
-  · unfold intMin4 intMin; split <;> split <;> split <;> omega
-  · unfold intMax4 intMax; split <;> split <;> split <;> omega
+  have ⟨h1L, h1H⟩ := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hNeg1
+  have ⟨h2L, h2H⟩ := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hNeg1
+  have ⟨h3L, h3H⟩ := fdiv_bounds_neg (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hNeg1
+  have ⟨h4L, h4H⟩ := fdiv_bounds_neg (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hNeg1
+  exact ⟨int_le_intMin4 h1L h2L h3L h4L, intMax4_le h1H h2H h3H h4H⟩
 
 private theorem joinApproxInt_le_left (x : ApproxInt) (y : Option ApproxInt) :
     ∃ vj, joinApproxInt (some x) y = some vj ∧ ApproxInt.le vj x := by
@@ -1381,7 +1439,8 @@ private theorem approxInt_le_trans {a b c : ApproxInt} (h1 : ApproxInt.le a b) (
   · cases la <;> cases lb <;> cases lc <;> simp only [optLoLe] at hl1 hl2 ⊢ <;> first | trivial | omega | cases hl1 | cases hl2
   · cases ha <;> cases hb <;> cases hc <;> simp only [optHiLe] at hh1 hh2 ⊢ <;> first | trivial | omega | cases hh1 | cases hh2
 
-private theorem approxInt_top_le (v : ApproxInt) : ApproxInt.le ApproxInt.top v := ⟨trivial, trivial⟩
+private theorem approxInt_top_le (v : ApproxInt) : ApproxInt.le ApproxInt.top v :=
+  ⟨trivial, by cases v.hi <;> trivial⟩
 
 private theorem joinApproxInt_mono_both {a1 b1 a2 b2 : Option ApproxInt}
     (ha : ∀ v2, a2 = some v2 → ∃ v1, a1 = some v1 ∧ ApproxInt.le v1 v2)
@@ -1442,28 +1501,31 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
         · exact hErrAB.elim (fun h => aiFdiv_canErr_of_left a1 b1 (ha.1 h)) (fun h => aiFdiv_canErr_of_right a1 b1 (hb.1 h))
         · -- Neither `a2` nor `b2` has `canErr = true`, so `aiFdiv a2 b2` errored ONLY because `0 ∈ γ(vb2) ⊆ γ(vb1)`!
           have h0Mem2 : ApproxInt.mem 0 vb2 := by
-            dsimp only [aiFdiv] at hErr
+            unfold aiFdiv at hErr
             rw [hA2, hB2] at hErr
+            dsimp only at hErr
             by_cases hZ2 : (vb2 == ApproxInt.exact 0) = true
             · simp only [beq_iff_eq] at hZ2; subst hZ2; exact ⟨by simp [ApproxInt.exact, leLo], by simp [ApproxInt.exact, leHi]⟩
             · rw [if_neg hZ2] at hErr
-              have hwfB := hwb2 vb2 hB2
               rcases vb2 with ⟨lb2, hb2⟩
               cases lb2 with
               | none =>
                 cases hb2 with
                 | none => exact ⟨trivial, trivial⟩
                 | some yh2 =>
+                  dsimp only at hErr
                   by_cases hNeg : yh2 < 0
                   · simp only [if_pos hNeg, Bool.or_eq_true] at hErr; exact False.elim (hErrAB hErr)
                   · exact ⟨trivial, by dsimp [leHi]; omega⟩
               | some yl2 =>
                 cases hb2 with
                 | none =>
+                  dsimp only at hErr
                   by_cases hPos : yl2 > 0
                   · simp only [if_pos hPos, Bool.or_eq_true] at hErr; exact False.elim (hErrAB hErr)
                   · exact ⟨by dsimp [leLo]; omega, trivial⟩
                 | some yh2 =>
+                  dsimp only at hErr
                   by_cases hNZ : (yh2 < 0 || yl2 > 0) = true
                   · simp only [if_pos hNZ] at hErr
                     cases va2.lo <;> cases va2.hi <;> simp only [Bool.or_eq_true] at hErr <;> exact False.elim (hErrAB hErr)
@@ -1476,11 +1538,13 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
             · cases lb1 <;> cases lb2 <;> simp only [optLoLe, leLo] at hlb hl2 ⊢ <;> first | trivial | omega | cases hlb
             · cases hb1 <;> cases hb2 <;> simp only [optHiLe, leHi] at hhb hh2 ⊢ <;> first | trivial | omega | cases hhb
           -- Since `0 ∈ γ(vb1)`, `aiFdiv a1 b1` MUST have `canErr = true`!
-          dsimp only [aiFdiv]
+          unfold aiFdiv
           rw [hA1, hB1]
-          split
-          · rfl
-          · rcases h0Mem1 with ⟨h0l, h0h⟩
+          dsimp only
+          by_cases hZ1 : (vb1 == ApproxInt.exact 0) = true
+          · simp [hZ1]
+          · simp only [if_neg hZ1]
+            rcases h0Mem1 with ⟨h0l, h0h⟩
             cases hBL1 : vb1.lo with
             | none =>
               cases hBH1 : vb1.hi with
@@ -1498,6 +1562,7 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
               | some yh1 =>
                 rw [hBL1] at h0l; rw [hBH1] at h0h; dsimp only [leLo, leHi] at h0l h0h
                 have hN : ¬ (yh1 < 0 || yl1 > 0) = true := by simp; omega
+                dsimp only
                 rw [if_neg hN]
                 cases va1.lo <;> cases va1.hi <;> rfl
   · intro v2 hv2
@@ -1511,9 +1576,10 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
         rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
         have hwfA2 := hwa2 va2 hA2
         have hwfB2 := hwb2 vb2 hB2
-        dsimp only [aiFdiv] at hv2 ⊢
+        unfold aiFdiv at hv2 ⊢
         rw [hA2, hB2] at hv2
         rw [hA1, hB1]
+        dsimp only at hv2 ⊢
         by_cases hZ2 : (vb2 == ApproxInt.exact 0) = true
         · simp [hZ2] at hv2
         · rw [if_neg hZ2] at hv2
@@ -1527,10 +1593,10 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
             | none =>
               cases hBH1 : vb1.hi with
               | none => exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
-              | some yh1 => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+              | some yh1 => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
             | some yl1 =>
               cases hBH1 : vb1.hi with
-              | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+              | none => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
               | some yh1 =>
                 rw [hBL1] at hlb; rw [hBH1] at hhb
                 cases hBL2 : vb2.lo with
@@ -1543,10 +1609,10 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
                     dsimp only [optLoLe, optHiLe] at hlb hhb
                     dsimp only [ApproxInt.wf] at hwfB2; rw [hBL2, hBH2] at hwfB2
                     cases hAL1 : va1.lo with
-                    | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+                    | none => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
                     | some xl1 =>
                       cases hAH1 : va1.hi with
-                      | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+                      | none => dsimp only; split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
                       | some xh1 =>
                         rw [hAL1] at hla; rw [hAH1] at hha
                         cases hAL2 : va2.lo with
@@ -1558,6 +1624,7 @@ theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
                             rw [hAL2] at hla hv2; rw [hAH2] at hha hv2
                             dsimp only [optLoLe, optHiLe] at hla hha
                             dsimp only [ApproxInt.wf] at hwfA2; rw [hAL2, hAH2] at hwfA2
+                            dsimp only at hv2 ⊢
                             by_cases hNZ1 : (yh1 < 0 || yl1 > 0) = true
                             · rw [if_pos hNZ1]
                               simp only [Bool.or_eq_true, decide_eq_true_eq] at hNZ1
@@ -1648,7 +1715,7 @@ theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
             simp only [hAH, hBL, decide_eq_true_eq] at hT
             rw [hAH] at hhiA; rw [hBL] at hloB
             dsimp only [leHi, leLo] at hhiA hloB
-            dsimp only [ApproxBool.mem]
+            simp only [ApproxBool.mem, decide_eq_true_eq]
             omega
       · split
         · rename_i _ hF
@@ -1661,7 +1728,7 @@ theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
               simp only [hAL, hBH, decide_eq_true_eq] at hF
               rw [hAL] at hloA; rw [hBH] at hhiB
               dsimp only [leLo, leHi] at hloA hhiB
-              dsimp only [ApproxBool.mem]
+              simp only [ApproxBool.mem, decide_eq_false_iff_not]
               omega
         · trivial
 
@@ -1817,7 +1884,7 @@ theorem aiLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
                       rw [hAL2, hAH2] at hwfA
                       rw [hBL2, hBH2] at hwfB
                       omega
-            · rw [if_pos hF2]; rfl
+            · simp only [if_pos hF2]; rfl
           · rfl
 
 theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
@@ -2445,11 +2512,9 @@ theorem evalParticipantProRataBound_info_monotone
         | some c2 =>
           cases claimHi2 with
           | none =>
-            dsimp [proRataExt]
-            cases c1 <;> cases c2 <;> dsimp <;> omega
+            cases c1 <;> cases c2 <;> simp only [proRataExt] <;> omega
           | some h2 =>
-            dsimp [proRataExt]
-            cases c1 <;> cases h2 <;> cases c2 <;> dsimp
+            cases c1 <;> cases h2 <;> cases c2 <;> simp only [proRataExt]
             all_goals try exact Nat.zero_le _
             all_goals try omega
             exact Nat.le_trans (proRataNat_le_cap _ _ _) hCapHi
@@ -2468,16 +2533,16 @@ theorem evalParticipantProRataBound_info_monotone
             cases capHi2 with
             | none =>
               cases h2 with
-              | zero => exact Nat.zero_le _
-              | succ n2 => dsimp [proRataExt]; exact hCHi
+              | zero => simp [proRataExt]
+              | succ n2 => simp only [proRataExt]; exact hCHi
             | some c2 =>
               cases h2 with
-              | zero => exact Nat.zero_le _
+              | zero => simp [proRataExt]
               | succ n2 =>
                 cases c2 with
-                | zero => exact Nat.zero_le _
+                | zero => simp [proRataExt]
                 | succ m2 =>
-                  dsimp [proRataExt]
+                  simp only [proRataExt]
                   exact Nat.le_trans (proRataNat_le_claim _ _ _) hCHi
         | some c1 =>
           cases capHi2 with
@@ -2495,12 +2560,12 @@ theorem evalParticipantProRataBound_info_monotone
                 cases h2 <;> simp [proRataExt]
               | succ m1 =>
                 cases h2 with
-                | zero => exact Nat.zero_le _
+                | zero => simp [proRataExt]
                 | succ n2 =>
                   cases c2 with
-                  | zero => exact Nat.zero_le _
+                  | zero => simp [proRataExt]
                   | succ m2 =>
-                    dsimp [proRataExt]
+                    simp only [proRataExt]
                     exact proRataNat_mono hCHi hSMin hCapHi
 
 /-- Universal Kernel Theorem (`allocation_cap_soundness` — Must Lower-Bound Sum ≤ `capLo` with `may` / Open World):
