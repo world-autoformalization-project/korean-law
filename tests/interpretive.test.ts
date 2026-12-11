@@ -459,7 +459,7 @@ test("v0.6 P1-6 Adversarial Regression (C1/C2/H1/M1/M2): evaluatedFactors ceilin
             kind: "modify" as const,
             modification: {
               preActivation: {
-                additionalPreconditions: { op: "slot" as const, slotId: "SLOT-MOD-H" },
+                additionalPreconditions: { op: "slot" as const, slotId: "SLOT-MOD-H", label: "수정 슬롯" },
               },
             },
           },
@@ -470,7 +470,7 @@ test("v0.6 P1-6 Adversarial Regression (C1/C2/H1/M1/M2): evaluatedFactors ceilin
         id: "R-EXPIRED",
         source: { ...baseRule.source, effectiveFrom: "2020-01-01", effectiveTo: "2022-01-01" },
         slots: [expiredSlot],
-        preconditions: { op: "slot" as const, slotId: "SLOT-EXPIRED-H" },
+        preconditions: { op: "slot" as const, slotId: "SLOT-EXPIRED-H", label: "만료 슬롯" },
         exceptions: undefined,
         overrides: [{ targetRuleId: "R-VICTIM", reason: "lexSpecialis" as const, kind: "exclude" as const }],
       },

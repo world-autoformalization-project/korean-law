@@ -2047,7 +2047,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
       op: "and" as const,
       args: [
         { op: "fact" as const, key: "ok", label: "ok" },
-        { op: "or" as const, args: [{ op: "slot" as const, slotId: "SLOT-CAP-BOOST" }, { op: "fact" as const, key: "ok", label: "ok" }] },
+        { op: "or" as const, args: [{ op: "slot" as const, slotId: "SLOT-CAP-BOOST", label: "상한 가중 사유" }, { op: "fact" as const, key: "ok", label: "ok" }] },
       ],
     },
   };
@@ -2068,7 +2068,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
             op: "and" as const,
             args: [
               { op: "ruleEffective" as const, ruleId: "R-A", label: "R-A 활성" },
-              { op: "slot" as const, slotId: "SLOT-CAP-BOOST" },
+              { op: "slot" as const, slotId: "SLOT-CAP-BOOST", label: "상한 가중 사유" },
             ],
           },
           thenExpr: { op: "const" as const, value: 25, unit: "KRW" as const, label: "25" },
@@ -2119,10 +2119,9 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
           elseExpr: {
             op: "tableLookup" as const,
             tableId: decMod.pkg.tables![0]!.tableId,
-            anchorKey: "earliestMortgageDate" as const,
-            matchFacts: { region: "region" },
+            temporalAnchorKey: "earliestMortgageDate" as const,
+            matchFactKeys: { region: "region" },
             valueColumn: "NO_SUCH_COLUMN",
-            unit: "KRW" as const,
             label: "대법원 2022다279795 판결",
           },
         },
