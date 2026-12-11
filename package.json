@@ -1,0 +1,21 @@
+{
+  "name": "lexkernel",
+  "version": "0.3.0",
+  "description": "LexKernel v0.3 — Hexagonal/DDD 2-Plane Pure Statutory Formalization Engine with ValueExpr, Bi-Temporal EventTimeline, Civil Code Art. 157-161 TemporalCalc, MutatisMutandisExpander, ActionTerm Conflict Detector & Zero-Drift Lean 4 / TLA+ Projectors",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "test:arch": "node --test tests/architecture.test.ts",
+    "harness": "node src/harness/runner.ts",
+    "harness:strict": "node src/harness/runner.ts --strict",
+    "port-law": "node src/harness/port_law.ts",
+    "sync-projections": "node src/harness/port_law.ts --sync-projections",
+    "lean:build": "lake --dir=lean build",
+    "tla:check-current": "java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseProtocol.cfg tla/generated/HousingLeaseProtocol.tla",
+    "tla:check-amendment": "java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseAmendment.cfg tla/generated/HousingLeaseAmendment.tla",
+    "tla:check-lifecycle": "java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseRenewalLifecycle.cfg tla/generated/HousingLeaseRenewalLifecycle.tla"
+  }
+}

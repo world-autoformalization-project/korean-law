@@ -1,0 +1,151 @@
+/**
+ * Domain Value Objects — Dates, Provenance Spans, Kelsenian Ranks, Priority Reasons, Mutatis Mutandis.
+ * Pure module: ZERO I/O, ZERO external side effects.
+ */
+
+export type IsoDate = `${number}-${number}-${number}`;
+
+export type NormRank =
+  | "constitution"
+  | "statute"
+  | "presidentialDecree"
+  | "ministerialRule"
+  | "contract";
+
+export const NORM_RANK_LEVEL: Readonly<Record<NormRank, number>> = Object.freeze({
+  constitution: 5,
+  statute: 4,
+  presidentialDecree: 3,
+  ministerialRule: 2,
+  contract: 1,
+});
+
+export type OverrideReason =
+  | "lexSuperior"
+  | "lexSpecialis"
+  | "lexPosterior"
+  | "mandatoryProvision"
+  | "notwithstandingClause";
+
+export type InterpretationRegime =
+  | "criminalStrict"
+  | "taxStrict"
+  | "civilFlexible"
+  | "protectiveTeleological";
+
+export type ListNature = "exhaustive" | "illustrative";
+
+export interface SourceTextRecord {
+  readonly id: string;
+  readonly statuteId: string;
+  readonly statuteTitle: string;
+  readonly articlePath: string;
+  readonly rank: NormRank;
+  readonly effectiveFrom: IsoDate;
+  readonly effectiveTo: IsoDate | null;
+  readonly verbatimText: string;
+  readonly verbatimHash: string;
+}
+
+export interface SourceSpan {
+  readonly sourceRecordId: string;
+  readonly statuteId: string;
+  readonly articlePath: string;
+  readonly effectiveFrom: IsoDate;
+  readonly effectiveTo: IsoDate | null;
+  readonly verbatimHash: string;
+}
+
+export type TemporalAnchorKey =
+  | "asOf"
+  | "contractDate"
+  | "deliveryDate"
+  | "residentRegistrationDate"
+  | "fixedDate"
+  | "earliestMortgageDate"
+  | "auctionRegistrationDate"
+  | "leaseExpiryDate"
+  | "noticeReachedDate"
+  | "renewalRequestDate"
+  | "amendmentEffectiveDate"
+  | (string & {});
+
+export interface EventTimeline {
+  readonly asOf: IsoDate;
+  readonly events: Readonly<Record<string, IsoDate>>;
+}
+
+export interface MutatisMutandis {
+  readonly targetRuleId: string;
+  readonly termSubstitutions: ReadonlyArray<{ readonly from: string; readonly to: string }>;
+  readonly factKeySubstitutions?: ReadonlyArray<{ readonly from: string; readonly to: string }>;
+  readonly overrideTargetSubstitutions?: ReadonlyArray<{ readonly from: string; readonly to: string }>;
+  readonly excludedClauses: ReadonlyArray<string>;
+  readonly derivedRuleId?: string;
+}
+
+export interface DerivedRuleProvenance {
+  readonly kind: "mutatisMutandis";
+  readonly invokingRuleId: string;
+  readonly targetRuleId: string;
+  readonly appliedSubstitutions: ReadonlyArray<{ readonly from: string; readonly to: string }>;
+  readonly excludedClauses: ReadonlyArray<string>;
+}
+
+export interface OverrideEdge {
+  readonly targetRuleId: string;
+  readonly reason: OverrideReason;
+}
+
+export function isDateEffectiveOn(
+  effectiveFrom: IsoDate,
+  effectiveTo: IsoDate | null,
+  asOf: IsoDate,
+): boolean {
+  if (asOf < effectiveFrom) return false;
+  if (effectiveTo !== null && asOf >= effectiveTo) return false;
+  return true;
+}
+
+export function doDateRangesOverlap(
+  fromA: IsoDate,
+  toA: IsoDate | null,
+  fromB: IsoDate,
+  toB: IsoDate | null,
+): boolean {
+  if (toA !== null && toA <= fromB) return false;
+  if (toB !== null && toB <= fromA) return false;
+  return true;
+}
+
+export function createEventTimeline(
+  asOf: IsoDate,
+  events: Readonly<Record<string, IsoDate>> = {},
+): EventTimeline {
+  return Object.freeze({ asOf, events: Object.freeze({ ...events }) });
+}
+
+export function normalizeTimeline(asOfOrTimeline: IsoDate | EventTimeline): EventTimeline {
+  return typeof asOfOrTimeline === "string"
+    ? createEventTimeline(asOfOrTimeline)
+    : asOfOrTimeline;
+}
+
+export function resolveAnchorDate(
+  timeline: EventTimeline,
+  anchorKey?: string | null,
+): IsoDate {
+  if (!anchorKey || anchorKey === "asOf") return timeline.asOf;
+  return timeline.events[anchorKey] ?? timeline.asOf;
+}
+
+export function createSourceSpan(rec: SourceTextRecord): SourceSpan {
+  return Object.freeze({
+    sourceRecordId: rec.id,
+    statuteId: rec.statuteId,
+    articlePath: rec.articlePath,
+    effectiveFrom: rec.effectiveFrom,
+    effectiveTo: rec.effectiveTo,
+    verbatimHash: rec.verbatimHash,
+  });
+}

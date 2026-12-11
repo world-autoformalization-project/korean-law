@@ -1,0 +1,542 @@
+import LexKernel.Core
+
+/-!
+# LexKernel.Generated.HousingLease — AUTO-GENERATED FROM PLANE 1 NORMATIVE IR
+
+Statute: 주택임대차보호법 (`KR-LAW-HOUSING-LEASE`, slug: `housing_lease`)
+DO NOT EDIT MANUALLY. Regenerate via LexKernel Codegen Projector (`projectToLean4`).
+-/
+
+namespace LexKernel.Generated.HousingLease
+
+open LexKernel
+
+private def intMin (a b : Int) : Int := if a <= b then a else b
+private def intMax (a b : Int) : Int := if a >= b then a else b
+private def intFloorDiv (a b : Int) : Int := if b == 0 then 0 else Int.ediv a b
+
+structure BiTemporalRow where
+  sourceRecordId : String
+  effectiveFrom  : Date
+  effectiveTo    : Option Date
+  matchKeys      : List (String × String)
+  values         : List (String × Int)
+  deriving Repr, DecidableEq
+
+private def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool :=
+  keys.all fun (k, v) =>
+    match row.matchKeys.find? (fun p => p.1 == k) with
+    | some (_, rv) => rv == v
+    | none => false
+
+def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
+  let matched := rows.find? fun r =>
+    Date.le r.effectiveFrom asOf &&
+    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+    rowMatchesKeys r keys
+  match matched with
+  | none => fallback
+  | some r =>
+    match r.values.find? (fun p => p.1 == col) with
+    | some (_, v) => v
+    | none => fallback
+
+/-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
+
+def src_HL_ART_3_1 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조 제1항"
+  effectiveFrom := { year := 2008, month := 3, day := 21 }
+  effectiveTo   := none
+  verbatimHash  := "92f0d69730fc45acc5b5e3f69b17bada54adf3223e5694331ddfeabd683f1495"
+}
+
+def src_HL_ART_3_4 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조 제4항"
+  effectiveFrom := { year := 2013, month := 8, day := 13 }
+  effectiveTo   := none
+  verbatimHash  := "d01353ed5f2dceaafb5adfacd4be622745dcee25d62f6f412693b0c3755afaf8"
+}
+
+def src_HL_ART_3_2_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조의2 제2항"
+  effectiveFrom := { year := 2013, month := 8, day := 13 }
+  effectiveTo   := none
+  verbatimHash  := "019df6f673a08a05989ebaead9e821602c9c5b1d9736197fc91624dd4dc2b67f"
+}
+
+def src_HL_ART_3_3_1_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조의3 제1항·제2항"
+  effectiveFrom := { year := 2013, month := 8, day := 13 }
+  effectiveTo   := none
+  verbatimHash  := "78066690b326de90b693d1c6169d4f2c5abbb73a4074a16fce2c44d625713fbf"
+}
+
+def src_HL_ART_3_3_5 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조의3 제5항"
+  effectiveFrom := { year := 2013, month := 8, day := 13 }
+  effectiveTo   := none
+  verbatimHash  := "87d5bd9df1a1b5ce982ccda71d6529054990f0c22ce10ad491c10642d5fe8c53"
+}
+
+def src_HL_ART_3_3_6 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제3조의3 제6항"
+  effectiveFrom := { year := 2013, month := 8, day := 13 }
+  effectiveTo   := none
+  verbatimHash  := "18205f176028a73aeab858879f6f88e86a3dc4f01b90eb3699a8b634421fa89c"
+}
+
+def src_HL_ART_4_1 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제4조 제1항"
+  effectiveFrom := { year := 2008, month := 3, day := 21 }
+  effectiveTo   := none
+  verbatimHash  := "03393d7c2aa22bfc915630099e4dd3ec04392e5166f1345c65fe7615b04710a7"
+}
+
+def src_HL_ART_4_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제4조 제2항"
+  effectiveFrom := { year := 2008, month := 3, day := 21 }
+  effectiveTo   := none
+  verbatimHash  := "5a6891f404e12c7440e80b636bc4d013c82b06db805f9ce9cf13a63588b96443"
+}
+
+def src_HL_ART_6_1_3 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조 제1항·제3항"
+  effectiveFrom := { year := 2020, month := 12, day := 10 }
+  effectiveTo   := none
+  verbatimHash  := "52bc8fbc5d147b2d99a35b11ebb6a567fa3f6861f928fce88dbd2082beb46e9a"
+}
+
+def src_HL_ART_6_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조 제2항"
+  effectiveFrom := { year := 2020, month := 12, day := 10 }
+  effectiveTo   := none
+  verbatimHash  := "415aae597a1feef45cd367ebdf94d3f9b3f85da934a0ef37b1ce6c9682364df0"
+}
+
+def src_HL_ART_6_2_1_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조의2 제1항·제2항"
+  effectiveFrom := { year := 2008, month := 3, day := 21 }
+  effectiveTo   := none
+  verbatimHash  := "83f488c412db4652bd162fa4e883391bbac29a777385fb61a77c9203cc1ae99c"
+}
+
+def src_HL_ART_6_3_1_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조의3 제1항·제2항"
+  effectiveFrom := { year := 2020, month := 7, day := 31 }
+  effectiveTo   := none
+  verbatimHash  := "f040d2d72439cc48bc837c2067e6579ec883b4ce5ceab8353d771af50c6796c4"
+}
+
+def src_HL_ART_6_3_4 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조의3 제4항"
+  effectiveFrom := { year := 2020, month := 7, day := 31 }
+  effectiveTo   := none
+  verbatimHash  := "c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404"
+}
+
+def src_HL_ART_6_3_5_6 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제6조의3 제5항·제6항"
+  effectiveFrom := { year := 2020, month := 7, day := 31 }
+  effectiveTo   := none
+  verbatimHash  := "1a544aaaa8ae55197af3325d62f8ca73d965c9d8b9f55e253f8c5bd4801d3c5f"
+}
+
+def src_HL_ART_7_1_2 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제7조 제1항·제2항"
+  effectiveFrom := { year := 2020, month := 7, day := 31 }
+  effectiveTo   := none
+  verbatimHash  := "163b6ceccc6473c067315ccd06bc63f95203929033bf1a4e8953ef740e3317ca"
+}
+
+def src_HL_ART_8_1_3 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제8조 제1항·제3항"
+  effectiveFrom := { year := 2015, month := 1, day := 6 }
+  effectiveTo   := none
+  verbatimHash  := "655ecdbe74c377405fee4556f90f3475c410cd9c1f98c5e96252199398065788"
+}
+
+def src_HL_ART_10 : SourceSpan := {
+  statuteId     := "KR-LAW-HOUSING-LEASE"
+  articlePath   := "제10조"
+  effectiveFrom := { year := 2008, month := 3, day := 21 }
+  effectiveTo   := none
+  verbatimHash  := "31024732e84d0b5e335a91aee7511125f6c14095487ce8a93c046ce11e4cf6e4"
+}
+
+def allSourceSpans : List SourceSpan := [src_HL_ART_3_1, src_HL_ART_3_4, src_HL_ART_3_2_2, src_HL_ART_3_3_1_2, src_HL_ART_3_3_5, src_HL_ART_3_3_6, src_HL_ART_4_1, src_HL_ART_4_2, src_HL_ART_6_1_3, src_HL_ART_6_2, src_HL_ART_6_2_1_2, src_HL_ART_6_3_1_2, src_HL_ART_6_3_4, src_HL_ART_6_3_5_6, src_HL_ART_7_1_2, src_HL_ART_8_1_3, src_HL_ART_10]
+
+/-! ## 2. Plane 1 Empty Statutory Slots -/
+
+def slot_HL_SLOT_6_3_MATERIAL_BREACH : StatutorySlot := {
+  slotId := "HL-SLOT-6-3-MATERIAL-BREACH"
+  label  := "임차인으로서의 의무를 현저히 위반한 경우"
+  kind   := .normativeSlot "landlord"
+  source := src_HL_ART_6_1_3
+}
+
+def slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE : StatutorySlot := {
+  slotId := "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE"
+  label  := "임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우"
+  kind   := .normativeSlot "landlord"
+  source := src_HL_ART_6_3_1_2
+}
+
+def slot_HL_SLOT_6_3_1_9_SERIOUS_REASON : StatutorySlot := {
+  slotId := "HL-SLOT-6_3-1-9-SERIOUS-REASON"
+  label  := "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유"
+  kind   := .normativeSlot "landlord"
+  source := src_HL_ART_6_3_1_2
+}
+
+def slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY : StatutorySlot := {
+  slotId := "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY"
+  label  := "실거주 거절 후 제3자 임대에 대한 정당한 사유"
+  kind   := .normativeSlot "landlord"
+  source := src_HL_ART_6_3_5_6
+}
+
+def slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : StatutorySlot := {
+  slotId := "HL-SLOT-7-1-INAPPROPRIATE-RENT"
+  label  := "조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때"
+  kind   := .empiricalSlot "economic_change_ratio"
+  source := src_HL_ART_7_1_2
+}
+
+/-! ## 4. Atomic Statutory Rules -/
+
+/-- 제3조 제1항: 대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력) -/
+def rule_RULE_HL_3_1 : StatutoryRule String String := {
+  id              := "RULE-HL-3-1"
+  title           := "대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_1
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := [("RULE-CIVIL-618", .lexSpecialis)]
+  slots           := []
+  effect          := .immunity "tenant" "thirdParty" "do:opposing_power_against_third_party"
+  validityEffect  := some (.relativeValid true)
+}
+
+/-- 제3조 제4항: 양수인의 임대인 지위 당연 승계 (간주) -/
+def rule_RULE_HL_3_4 : StatutoryRule String String := {
+  id              := "RULE-HL-3-4"
+  title           := "양수인의 임대인 지위 당연 승계 (간주)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_4
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .duty "transferee" "tenant" "do:assume_landlord_position_and_return_deposit"
+  validityEffect  := some .valid
+}
+
+/-- 제3조의2 제2항: 확정일자부 우선변제권 -/
+def rule_RULE_HL_3_2_2 : StatutoryRule String String := {
+  id              := "RULE-HL-3_2-2"
+  title           := "확정일자부 우선변제권"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_2_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .claim "tenant" "auctionCourt" "do:priority_deposit_repayment_over_junior_creditors"
+  validityEffect  := some .valid
+}
+
+/-- 제3조의3 제1항·제2항: 임차권등기명령 신청권 (소명 기준) -/
+def rule_RULE_HL_3_3_1 : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-1"
+  title           := "임차권등기명령 신청권 (소명 기준)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_3_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .power "tenant" "court" "do:issue_leasehold_registration_order"
+  validityEffect  := some .valid
+}
+
+/-- 제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항) -/
+def rule_RULE_HL_3_3_5 : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-5"
+  title           := "임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_3_5
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .immunity "tenant" "landlord" "do:preserve_opposing_and_priority_after_move_out"
+  validityEffect  := some .valid
+}
+
+/-- 제3조의3 제6항: 임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항) -/
+def rule_RULE_HL_3_3_6 : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-6"
+  title           := "임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_3_6
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := [("RULE-HL-8-1", .lexSpecialis)]
+  slots           := []
+  effect          := .noRight "tenant" "auctionCourt" "do:super_priority_deposit_repayment"
+  validityEffect  := some .valid
+}
+
+/-- 제4조 제1항: 최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항) -/
+def rule_RULE_HL_4_1 : StatutoryRule String String := {
+  id              := "RULE-HL-4-1"
+  title           := "최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_4_1
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := [("RULE-CIVIL-618", .lexSpecialis)]
+  slots           := []
+  effect          := .immunity "tenant" "landlord" "do:minimum_two_year_lease_term"
+  validityEffect  := some .valid
+}
+
+/-- 제4조 제2항: 임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항) -/
+def rule_RULE_HL_4_2 : StatutoryRule String String := {
+  id              := "RULE-HL-4-2"
+  title           := "임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_4_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .immunity "tenant" "landlord" "do:statutory_lease_continuation_until_deposit_return"
+  validityEffect  := some .valid
+}
+
+/-- 제6조 제1항·제3항: 묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항) -/
+def rule_RULE_HL_6_1 : StatutoryRule String String := {
+  id              := "RULE-HL-6-1"
+  title           := "묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_1_3
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := [slot_HL_SLOT_6_3_MATERIAL_BREACH]
+  effect          := .claim "tenant" "landlord" "do:implied_lease_renewal"
+  validityEffect  := some .valid
+}
+
+/-- 제6조 제2항: 묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항) -/
+def rule_RULE_HL_6_2 : StatutoryRule String String := {
+  id              := "RULE-HL-6-2"
+  title           := "묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .immunity "tenant" "landlord" "do:implied_renewal_two_year_term"
+  validityEffect  := some .valid
+}
+
+/-- 제6조의2 제1항·제2항: 묵시적 갱신 후 임차인의 해지 통지권 (도달 후 3개월 경과 효력) -/
+def rule_RULE_HL_6_2_1 : StatutoryRule String String := {
+  id              := "RULE-HL-6_2-1"
+  title           := "묵시적 갱신 후 임차인의 해지 통지권 (도달 후 3개월 경과 효력)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_2_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := [("RULE-HL-6-2", .notwithstandingClause)]
+  slots           := []
+  effect          := .power "tenant" "landlord" "do:terminate_renewed_lease_after_3_months[waitMonths=3]"
+  validityEffect  := some .valid
+}
+
+/-- 제6조의3 제1항·제2항: 계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서) -/
+def rule_RULE_HL_6_3_1 : StatutoryRule String String := {
+  id              := "RULE-HL-6_3-1"
+  title           := "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_3_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := some .exhaustive
+  mutatisMutandis := none
+  overrides       := [("RULE-HL-6-1", .notwithstandingClause)]
+  slots           := [slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE, slot_HL_SLOT_6_3_1_9_SERIOUS_REASON]
+  effect          := .power "tenant" "landlord" "do:renew_lease_for_two_years_once[durationYears=2,maxUses=1]"
+  validityEffect  := some .valid
+}
+
+/-- 제6조의3 제4항: 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) -/
+def rule_RULE_HL_6_3_4 : StatutoryRule String String := {
+  id              := "RULE-HL-6_3-4"
+  title           := "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_3_4
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := some { targetRuleId := "RULE-HL-6_2-1", termSubstitutions := [("제6조 제1항에 따른 묵시적 갱신", "제6조의3 제1항에 따른 계약갱신요구 갱신"), ("제6조 제2항", "제6조의3 제2항"), ("묵시적 갱신", "계약갱신요구 갱신")], excludedClauses := [] }
+  overrides       := []
+  slots           := []
+  effect          := .power "tenant" "landlord" "do:invoke_art6_2_termination_mutatis_mutandis"
+  validityEffect  := some .valid
+}
+
+/-- 제6조의3 제5항·제6항: 실거주 허위 거절 후 제3자 임대 시 법정 손해배상 책임 및 3중 하한 산정 -/
+def rule_RULE_HL_6_3_5 : StatutoryRule String String := {
+  id              := "RULE-HL-6_3-5"
+  title           := "실거주 허위 거절 후 제3자 임대 시 법정 손해배상 책임 및 3중 하한 산정"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_6_3_5_6
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := [slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY]
+  effect          := .duty "landlord" "tenant" "do:pay_statutory_max_three_formula_damages"
+  validityEffect  := some .valid
+}
+
+/-- 제7조 제1항·제2항: 차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한 -/
+def rule_RULE_HL_7_1 : StatutoryRule String String := {
+  id              := "RULE-HL-7-1"
+  title           := "차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_7_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := [slot_HL_SLOT_7_1_INAPPROPRIATE_RENT]
+  effect          := .power "landlord" "tenant" "do:increase_rent_within_5_percent_cap[maxFractionDenominator=20,waitYears=1]"
+  validityEffect  := some .valid
+}
+
+/-- 제8조 제1항·제3항: 소액임차인 최우선변제권 (대통령령 위임 근거 조항) -/
+def rule_RULE_HL_8_1 : StatutoryRule String String := {
+  id              := "RULE-HL-8-1"
+  title           := "소액임차인 최우선변제권 (대통령령 위임 근거 조항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_8_1_3
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .claim "tenant" "auctionCourt" "do:super_priority_deposit_repayment"
+  validityEffect  := some .valid
+}
+
+/-- 제10조: 편면적 강행규정 (임차인 불리 약정 당연 무효) -/
+def rule_RULE_HL_10 : StatutoryRule String String := {
+  id              := "RULE-HL-10"
+  title           := "편면적 강행규정 (임차인 불리 약정 당연 무효)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_10
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := [("RULE-CIVIL-618", .mandatoryProvision)]
+  slots           := []
+  effect          := .disability "landlord" "tenant" "do:enforce_tenant_unfavorable_waiver"
+  validityEffect  := some .void
+}
+
+def allRules : List (StatutoryRule String String) := [rule_RULE_HL_3_1, rule_RULE_HL_3_4, rule_RULE_HL_3_2_2, rule_RULE_HL_3_3_1, rule_RULE_HL_3_3_5, rule_RULE_HL_3_3_6, rule_RULE_HL_4_1, rule_RULE_HL_4_2, rule_RULE_HL_6_1, rule_RULE_HL_6_2, rule_RULE_HL_6_2_1, rule_RULE_HL_6_3_1, rule_RULE_HL_6_3_4, rule_RULE_HL_6_3_5, rule_RULE_HL_7_1, rule_RULE_HL_8_1, rule_RULE_HL_10]
+
+/-! ## 5. Declarative Quantitative Formulas (ValueExpr) -/
+
+/-- RULE-HL-6_3-5 (제6조의3 제5항·제6항): 제6조의3 제6항 법정 손해배상액 (1·2·3호 중 최댓값) [KRW] -/
+def calc_RULE_HL_6_3_5_statutoryDamagesWon (actualDamagesWon : Int) (monthlyConvertedRentWon : Int) (thirdPartyMonthlyRentDiffWon : Int) : Int :=
+  (intMax (intMax (monthlyConvertedRentWon * (3 : Int)) ((intMax (0 : Int) thirdPartyMonthlyRentDiffWon) * (24 : Int))) (intMax (0 : Int) actualDamagesWon))
+
+/-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 최대 증액 가능액 (약정액의 20분의 1, 원단위 절사) [KRW] -/
+def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) : Int :=
+  (intFloorDiv currentRentWon (20 : Int))
+
+/-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 증액 후 최대 차임·보증금 (원단위 절사) [KRW] -/
+def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) : Int :=
+  (currentRentWon + (intFloorDiv currentRentWon (20 : Int)))
+
+/-! ## 6. Auto-Generated Kernel Verification Theorems -/
+
+theorem generated_rules_count : allRules.length = 17 := rfl
+
+theorem generated_source_spans_count : allSourceSpans.length = 17 := rfl
+
+theorem all_rules_hohfeld_correlative_involution :
+    allRules.all (fun r => r.effect.correlative.correlative == r.effect) = true := by
+  decide
+
+theorem all_rules_hohfeld_opposite_involution :
+    allRules.all (fun r => r.effect.opposite.opposite == r.effect) = true := by
+  decide
+
+end LexKernel.Generated.HousingLease

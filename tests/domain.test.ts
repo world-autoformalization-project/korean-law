@@ -1,0 +1,904 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import {
+  backtranslateRuleKo,
+  detectImplicitConflicts,
+  evaluatePackage,
+  evaluateRule,
+  expandMutatisMutandis,
+  lintStatutePackage,
+  projectStatuteNormsToTla,
+  projectToLean4,
+  projectToTlaPlus,
+  runModelCheck,
+  validatePlane2PluginCompatibility,
+  verifySourceProvenance,
+} from "../src/application/index.ts";
+import {
+  actionTerm,
+  allowEContrario,
+  allowInterpretiveOp,
+  areHohfeldPositionsEquivalent,
+  calculateCivilCodePeriodEnd,
+  checkHohfeldContradiction,
+  collectValueExprTableRefs,
+  compileProtocolIRToModel,
+  computeBackwardMonthWindow,
+  computeNextDayZeroHour,
+  createEventTimeline,
+  createHolidayPredicate,
+  evalValueExpr,
+  evaluateTemporalEffect,
+  hohfeldCorrelative,
+  hohfeldOpposite,
+  isPeriodElapsedCivilCode,
+  isRebuttable,
+  isWithinBackwardMonthWindow,
+  resolveEpistemicToBool,
+  type BiTemporalTable,
+  type HohfeldPosition,
+  type StatutePackage,
+  type StatutoryRule,
+  type TemporalProtocolIR,
+  type ValueExpr,
+} from "../src/domain/index.ts";
+import { FsCodegenOutputAdapter } from "../src/infrastructure/codegen_writer.ts";
+import { sha256Verbatim } from "../src/infrastructure/fs_source_repository.ts";
+import type { InterpretivePlugin, SourceRepositoryPort } from "../src/ports/index.ts";
+
+test("Hohfeld (1913) typed ActionTerm correlative & opposite are involutions and commute", () => {
+  const actPay = actionTerm("pay_rent", "do", { label: "차임 지급" });
+  const actStay = actionTerm("occupy_house", "do", { label: "주택 점유" });
+  const actRenew = actionTerm("renew_lease", "do", { label: "계약 갱신" });
+  const actWaive = actionTerm("waive_protection", "do", { label: "보호 포기" });
+
+  const positions: HohfeldPosition[] = [
+    { kind: "claim", holder: "landlord", counterparty: "tenant", action: actPay },
+    { kind: "duty", bearer: "tenant", beneficiary: "landlord", action: actPay },
+    { kind: "privilege", holder: "tenant", counterparty: "landlord", action: actStay },
+    { kind: "noRight", bearer: "landlord", counterparty: "tenant", action: actStay },
+    { kind: "power", holder: "tenant", subject: "landlord", legalChange: actRenew },
+    { kind: "liability", bearer: "landlord", actor: "tenant", legalChange: actRenew },
+    { kind: "immunity", holder: "tenant", counterparty: "landlord", protectedStatus: actWaive },
+    { kind: "disability", bearer: "landlord", counterparty: "tenant", blockedChange: actWaive },
+  ];
+
+  for (const p of positions) {
+    assert.deepEqual(hohfeldCorrelative(hohfeldCorrelative(p)), p);
+    assert.deepEqual(hohfeldOpposite(hohfeldOpposite(p)), p);
+    // Commutative Hohfeld Jural Square: correlative(opposite(p)) === opposite(correlative(p))
+    assert.equal(
+      areHohfeldPositionsEquivalent(
+        hohfeldCorrelative(hohfeldOpposite(p)),
+        hohfeldOpposite(hohfeldCorrelative(p)),
+      ),
+      true,
+    );
+  }
+
+  // Exact Hohfeld (1913) Deontic Compatibility vs Contradiction
+  const dutyDo = { kind: "duty", bearer: "tenant", beneficiary: "landlord", action: actionTerm("pay", "do") } as const;
+  const privDo = { kind: "privilege", holder: "tenant", counterparty: "landlord", action: actionTerm("pay", "do") } as const;
+  const privRefrain = { kind: "privilege", holder: "tenant", counterparty: "landlord", action: actionTerm("pay", "refrain") } as const;
+  const dutyRefrain = { kind: "duty", bearer: "tenant", beneficiary: "landlord", action: actionTerm("pay", "refrain") } as const;
+
+  assert.equal(checkHohfeldContradiction(dutyDo, privDo), null); // O(A) & P(A) compatible!
+  assert.equal(checkHohfeldContradiction(privDo, privRefrain), null); // Bilateral liberty compatible!
+  assert.equal(checkHohfeldContradiction(dutyDo, privRefrain), "DIRECT_OPPOSITE");
+  assert.equal(checkHohfeldContradiction(dutyDo, dutyRefrain), "DEONTIC_POLARITY_CONFLICT");
+
+  // Correlative-Opposite: Power(L -> T, Δ) vs Immunity(T vs L, Δ)
+  const power = { kind: "power", holder: "landlord", subject: "tenant", legalChange: actWaive } as const;
+  const immunity = { kind: "immunity", holder: "tenant", counterparty: "landlord", protectedStatus: actWaive } as const;
+  assert.equal(checkHohfeldContradiction(power, immunity), "CORRELATIVE_OPPOSITE");
+});
+
+test("Korean InterpretationRegime & ListNature guardrails enforce strict vs flexible rules", () => {
+  assert.equal(allowInterpretiveOp("criminalStrict", "analogy", "disadvantageous"), false);
+  assert.equal(allowInterpretiveOp("criminalStrict", "analogy", "advantageous"), true);
+  assert.equal(allowInterpretiveOp("taxStrict", "analogy", "disadvantageous"), false);
+  assert.equal(allowInterpretiveOp("civilFlexible", "analogy", "disadvantageous"), true);
+  assert.equal(allowEContrario("exhaustive"), true);
+  assert.equal(allowEContrario("illustrative"), false);
+});
+
+test("EpistemicStatus distinguishes legalFiction, presumed, and Non Liquet unproven", () => {
+  assert.equal(isRebuttable({ kind: "legalFiction", sourceRecordId: "A", statement: "간주" }), false);
+  assert.equal(isRebuttable({ kind: "presumed", rebuttalBearer: "landlord", sourceRecordId: "A", statement: "추정" }), true);
+  assert.equal(resolveEpistemicToBool({ kind: "legalFiction", sourceRecordId: "A", statement: "간주" }), true);
+  assert.equal(resolveEpistemicToBool({ kind: "unproven", burdenBearer: "landlord", std: "highProbability" }), false);
+});
+
+test("ValueExpr & BiTemporalTable evaluate statutory arithmetic, floor truncation, clamps, and table lookups safely", () => {
+  // Art. 7(2): current + floor(current / 20)
+  const cap5PctExpr: ValueExpr = {
+    op: "add",
+    args: [
+      { op: "factNum", key: "currentRentWon", unit: "KRW", label: "현재 차임" },
+      {
+        op: "divFloor",
+        numerator: { op: "factNum", key: "currentRentWon", unit: "KRW", label: "현재 차임" },
+        denominator: { op: "const", value: 20, label: "20분의 1" },
+      },
+    ],
+  };
+  assert.equal(evalValueExpr(cap5PctExpr, { currentRentWon: 100_000_010 }).value, 105_000_010);
+  assert.equal(evalValueExpr(cap5PctExpr, { currentRentWon: 100_000_019 }).value, 105_000_019);
+
+  // Art. 6-3(6): max(monthly * 3, max(0, diff) * 24, max(0, actual))
+  const damagesExpr: ValueExpr = {
+    op: "max",
+    args: [
+      { op: "mul", args: [{ op: "factNum", key: "monthlyRent", label: "환산월차임" }, { op: "const", value: 3 }] },
+      {
+        op: "mul",
+        args: [
+          { op: "max", args: [{ op: "const", value: 0 }, { op: "factNum", key: "rentDiff", label: "차액" }] },
+          { op: "const", value: 24 },
+        ],
+      },
+      { op: "max", args: [{ op: "const", value: 0 }, { op: "factNum", key: "actualDamages", label: "실제손해" }] },
+    ],
+  };
+  assert.equal(
+    evalValueExpr(damagesExpr, { monthlyRent: 1_000_000, rentDiff: -200_000, actualDamages: 2_000_000 }).value,
+    3_000_000,
+  );
+  assert.equal(
+    evalValueExpr(damagesExpr, { monthlyRent: 1_000_000, rentDiff: 500_000, actualDamages: 8_000_000 }).value,
+    12_000_000,
+  );
+
+  // Bi-Temporal Table Lookup + 1/2 cap
+  const table: BiTemporalTable = {
+    tableId: "TEST-SUPER-PRIORITY",
+    title: "소액임차인 기준표",
+    temporalAnchorKey: "earliestMortgageDate",
+    rows: [
+      {
+        sourceRecordId: "REC-2023",
+        effectiveFrom: "2023-02-21",
+        effectiveTo: null,
+        matchKey: { region: "seoul" },
+        values: { maxDepositWon: 165_000_000, maxProtectedWon: 55_000_000 },
+      },
+      {
+        sourceRecordId: "REC-2021",
+        effectiveFrom: "2021-05-11",
+        effectiveTo: "2023-02-21",
+        matchKey: { region: "seoul" },
+        values: { maxDepositWon: 150_000_000, maxProtectedWon: 50_000_000 },
+      },
+    ],
+  };
+
+  const superPriorityExpr: ValueExpr = {
+    op: "min",
+    args: [
+      { op: "factNum", key: "depositWon", label: "보증금" },
+      {
+        op: "tableLookup",
+        tableId: "TEST-SUPER-PRIORITY",
+        matchFactKeys: { region: "region" },
+        valueColumn: "maxProtectedWon",
+        label: "최우선변제 상한",
+      },
+      {
+        op: "divFloor",
+        numerator: { op: "factNum", key: "houseValueWon", label: "주택가액" },
+        denominator: { op: "const", value: 2 },
+      },
+    ],
+  };
+
+  // Half-open boundary: 2023-02-20 uses 2021 row (50M), 2023-02-21 uses 2023 row (55M)
+  const r2021 = evalValueExpr(superPriorityExpr, {
+    facts: { region: "seoul", depositWon: 140_000_000, houseValueWon: 400_000_000 },
+    timeline: createEventTimeline("2026-01-01", { earliestMortgageDate: "2023-02-20" }),
+    tables: [table],
+  });
+  assert.equal(r2021.ok, true);
+  assert.equal(r2021.value, 50_000_000);
+  assert.deepEqual(r2021.matchedTableRecordIds, ["REC-2021"]);
+
+  const r2023 = evalValueExpr(superPriorityExpr, {
+    facts: { region: "seoul", depositWon: 140_000_000, houseValueWon: 109_999_999 },
+    timeline: createEventTimeline("2026-01-01", { earliestMortgageDate: "2023-02-21" }),
+    tables: [table],
+  });
+  assert.equal(r2023.ok, true);
+  assert.equal(r2023.value, 54_999_999); // floor(109,999,999 / 2)
+  assert.deepEqual(r2023.matchedTableRecordIds, ["REC-2023"]);
+
+  // Missing numeric fact returns ok=false, value=null (never throws)
+  const missing = evalValueExpr(cap5PctExpr, {});
+  assert.equal(missing.ok, false);
+  assert.equal(missing.value, null);
+
+  // collectValueExprTableRefs recurses into `if.condition` cmpExpr tableLookup
+  const condIfExpr: ValueExpr = {
+    op: "if",
+    condition: {
+      op: "cmpExpr",
+      left: { op: "factNum", key: "depositWon", label: "보증금" },
+      comparator: "<=",
+      right: {
+        op: "tableLookup",
+        tableId: "TEST-SUPER-PRIORITY",
+        matchFactKeys: { region: "region" },
+        valueColumn: "maxDepositWon",
+        label: "보증금 상한",
+      },
+      label: "소액임차인 기준",
+    },
+    thenExpr: { op: "const", value: 1 },
+    elseExpr: { op: "const", value: 0 },
+  };
+  const refs = collectValueExprTableRefs(condIfExpr);
+  assert.equal(refs.length, 1);
+  assert.equal(refs[0]!.tableId, "TEST-SUPER-PRIORITY");
+  assert.equal(refs[0]!.valueColumn, "maxDepositWon");
+});
+
+test("Civil Code Art. 157-161 Period Calculator handles 초일 불산입, 역법 월말, 윤년, 공휴일 연장, 익일 0시, 역산 윈도우", () => {
+  // Art. 157 + 160(2): 2024-03-15 + 3 months -> expiry 2024-06-15, elapsed 2024-06-16
+  const p1 = calculateCivilCodePeriodEnd({ startDate: "2024-03-15", amount: 3, unit: "months" });
+  assert.equal(p1.countingStartDate, "2024-03-16");
+  assert.equal(p1.expiryDate, "2024-06-15");
+  assert.equal(p1.elapsedFromDate, "2024-06-16");
+  assert.equal(
+    isPeriodElapsedCivilCode({ startDate: "2024-03-15", amount: 3, unit: "months", asOf: "2024-06-15" }),
+    false,
+  );
+  assert.equal(
+    isPeriodElapsedCivilCode({ startDate: "2024-03-15", amount: 3, unit: "months", asOf: "2024-06-16" }),
+    true,
+  );
+
+  // Art. 160(1) month-start counting + leap year vs non-leap year
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2023-11-30", amount: 3, unit: "months" }).expiryDate,
+    "2024-02-29",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2024-11-30", amount: 3, unit: "months" }).expiryDate,
+    "2025-02-28",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2025-01-31", amount: 3, unit: "months" }).expiryDate,
+    "2025-04-30",
+  );
+
+  // Art. 160(3) missing corresponding day in final month
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2024-01-29", amount: 1, unit: "months" }).expiryDate,
+    "2024-02-29",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2025-01-29", amount: 1, unit: "months" }).expiryDate,
+    "2025-02-28",
+  );
+
+  // Art. 157 proviso: 00:00 start includes start day
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2025-01-10", amount: 10, unit: "days", excludeStartDay: false }).expiryDate,
+    "2025-01-19",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2025-01-10", amount: 10, unit: "days", excludeStartDay: true }).expiryDate,
+    "2025-01-20",
+  );
+
+  // Art. 161: 2024-06-15 is Saturday -> extends to Monday 2024-06-17 (or Tuesday if Monday is holiday)
+  const satAdjusted = calculateCivilCodePeriodEnd({
+    startDate: "2024-03-15",
+    amount: 3,
+    unit: "months",
+    adjustHoliday: true,
+  });
+  assert.equal(satAdjusted.holidayAdjusted, true);
+  assert.equal(satAdjusted.expiryDate, "2024-06-17");
+
+  const withCustomHoliday = calculateCivilCodePeriodEnd({
+    startDate: "2024-03-15",
+    amount: 3,
+    unit: "months",
+    adjustHoliday: true,
+    isHoliday: createHolidayPredicate(["2024-06-17"]),
+  });
+  assert.equal(withCustomHoliday.expiryDate, "2024-06-18");
+
+  // Art. 3(1) Next-day 00:00 (NEVER applies Art. 161 holiday extension even if Saturday/Sunday)
+  assert.equal(computeNextDayZeroHour(["2024-06-14", "2024-06-12"]), "2024-06-15");
+
+  // evaluateTemporalEffect afterPeriod aligns effectiveDate with elapsedFromDate (Art. 159)
+  const teOutcome = evaluateTemporalEffect(
+    { kind: "afterPeriod", anchorEventKey: "noticeDate", amount: 3, unit: "months", excludeStartDay: true },
+    createEventTimeline("2025-05-01", { noticeDate: "2025-01-31" }),
+  );
+  assert.equal(teOutcome?.periodResult?.expiryDate, "2025-04-30");
+  assert.equal(teOutcome?.effectiveDate, "2025-05-01");
+
+  // Art. 6 & 6-3 Backward 6-to-2-month window
+  const w1 = computeBackwardMonthWindow("2026-08-31", 6, 2);
+  assert.equal(w1.windowStart, "2026-03-01");
+  assert.equal(w1.windowEnd, "2026-06-30");
+  assert.equal(isWithinBackwardMonthWindow("2026-02-28", "2026-08-31", 6, 2), false);
+  assert.equal(isWithinBackwardMonthWindow("2026-03-01", "2026-08-31", 6, 2), true);
+  assert.equal(isWithinBackwardMonthWindow("2026-06-30", "2026-08-31", 6, 2), true);
+  assert.equal(isWithinBackwardMonthWindow("2026-07-01", "2026-08-31", 6, 2), false);
+
+  const wLeap = computeBackwardMonthWindow("2024-04-30", 6, 2);
+  assert.equal(wLeap.windowEnd, "2024-02-29");
+  const wNonLeap = computeBackwardMonthWindow("2025-04-30", 6, 2);
+  assert.equal(wNonLeap.windowEnd, "2025-02-28");
+
+  const wMid = computeBackwardMonthWindow("2026-08-15", 6, 2);
+  assert.equal(wMid.windowStart, "2026-02-16");
+  assert.equal(wMid.windowEnd, "2026-06-15");
+});
+
+test("EventTimeline & temporalAnchorKey select different Bi-Temporal versions simultaneously in one case", () => {
+  const mkSpan = (id: string, from: `${number}-${number}-${number}`, to: `${number}-${number}-${number}` | null) => ({
+    sourceRecordId: id,
+    statuteId: "KR-TEST",
+    articlePath: "제10조",
+    effectiveFrom: from,
+    effectiveTo: to,
+    verbatimHash: sha256Verbatim(id),
+  });
+
+  const pkg: StatutePackage = {
+    lawSlug: "bitemporal_test",
+    statuteId: "KR-TEST",
+    title: "다중시점 테스트",
+    regime: "protectiveTeleological",
+    sourceTexts: [],
+    rules: [
+      {
+        id: "DEC-2021",
+        title: "2021 시행령 기준",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: mkSpan("S2021", "2021-05-11", "2023-02-21"),
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: null,
+        overrides: [],
+        references: [],
+        slots: [],
+        temporalAnchorKey: "earliestMortgageDate",
+        preconditions: { op: "fact", key: "qualified", label: "요건 충족" },
+        effect: { kind: "claim", holder: "tenant", counterparty: "court", action: actionTerm("super_priority_2021", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "2021 기준",
+      },
+      {
+        id: "DEC-2023",
+        title: "2023 시행령 기준",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: mkSpan("S2023", "2023-02-21", null),
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: null,
+        overrides: [],
+        references: [],
+        slots: [],
+        temporalAnchorKey: "earliestMortgageDate",
+        preconditions: { op: "fact", key: "qualified", label: "요건 충족" },
+        effect: { kind: "claim", holder: "tenant", counterparty: "court", action: actionTerm("super_priority_2023", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "2023 기준",
+      },
+      {
+        id: "STATUTE-2024",
+        title: "2024 현행 법률 조항",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: mkSpan("S2024", "2024-01-01", null),
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: null,
+        overrides: [],
+        references: [],
+        slots: [],
+        preconditions: { op: "fact", key: "qualified", label: "요건 충족" },
+        effect: { kind: "power", holder: "tenant", subject: "landlord", legalChange: actionTerm("renew", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "2024 현행 법률",
+      },
+    ],
+  };
+
+  const timeline = createEventTimeline("2024-09-01", { earliestMortgageDate: "2022-06-01" });
+  const results = evaluatePackage(pkg, timeline, { qualified: true });
+  const ids = results.map((r) => r.ruleId);
+
+  assert.deepEqual(ids, ["DEC-2021", "STATUTE-2024"]);
+  assert.equal(results.find((r) => r.ruleId === "DEC-2021")!.evaluatedAnchorDate, "2022-06-01");
+  assert.equal(results.find((r) => r.ruleId === "STATUTE-2024")!.evaluatedAnchorDate, "2024-09-01");
+});
+
+test("MutatisMutandisExpander clones AST, substitutes facts/terms, strips excludedClauses, and executes in evaluator", () => {
+  const mkSpan = (id: string, path: string) => ({
+    sourceRecordId: id,
+    statuteId: "KR-MM",
+    articlePath: path,
+    effectiveFrom: "2020-07-31" as const,
+    effectiveTo: null,
+    verbatimHash: sha256Verbatim(path),
+  });
+
+  const pkg: StatutePackage = {
+    lawSlug: "mm_test",
+    statuteId: "KR-MM",
+    title: "준용 전개 테스트",
+    regime: "protectiveTeleological",
+    sourceTexts: [],
+    rules: [
+      {
+        id: "RULE-6_2",
+        title: "묵시적 갱신 해지권",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: mkSpan("S-6_2", "제6조의2 제1항"),
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: null,
+        overrides: [{ targetRuleId: "RULE-6-2", reason: "notwithstandingClause" }],
+        references: [],
+        slots: [],
+        preconditions: {
+          op: "and",
+          args: [
+            { op: "fact", key: "renewedByImpliedRenewal", label: "제6조 제1항에 따라 갱신됨" },
+            { op: "fact", key: "noticeDelivered", label: "임차인 해지 통지 도달" },
+            { op: "fact", key: "excludedOnlyForImplied", label: "묵시적 갱신 전용 단서", clauseId: "CLAUSE-IMPLIED-ONLY" },
+          ],
+        },
+        effect: { kind: "power", holder: "tenant", subject: "landlord", legalChange: actionTerm("terminate_renewed_lease", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "제6조 제1항에 따라 갱신된 임대차는 해지할 수 있다.",
+      },
+      {
+        id: "RULE-6_3-4",
+        title: "갱신요구권 임대차에 제6조의2 준용",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: mkSpan("S-6_3-4", "제6조의3 제4항"),
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: {
+          targetRuleId: "RULE-6_2",
+          termSubstitutions: [{ from: "제6조 제1항", to: "제6조의3 제1항" }],
+          factKeySubstitutions: [{ from: "renewedByImpliedRenewal", to: "renewedByDemandRight" }],
+          overrideTargetSubstitutions: [{ from: "RULE-6-2", to: "RULE-6_3-1" }],
+          excludedClauses: ["CLAUSE-IMPLIED-ONLY"],
+          derivedRuleId: "RULE-6_3-4-DERIVED-TERMINATION",
+        },
+        overrides: [],
+        references: ["RULE-6_2"],
+        slots: [],
+        preconditions: { op: "fact", key: "renewedByDemandRight", label: "제6조의3 제1항에 따라 갱신됨" },
+        effect: { kind: "power", holder: "tenant", subject: "landlord", legalChange: actionTerm("invoke_mutatis_mutandis_6_2", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "갱신된 임대차의 해지에 관하여 제6조의2를 준용한다.",
+      },
+    ],
+  };
+
+  const expanded = expandMutatisMutandis(pkg);
+  assert.equal(expanded.errors.length, 0);
+  assert.equal(expanded.derivedRules.length, 1);
+  const derived = expanded.derivedRules[0]!;
+  assert.equal(derived.id, "RULE-6_3-4-DERIVED-TERMINATION");
+  assert.equal(derived.derivedFrom?.invokingRuleId, "RULE-6_3-4");
+  assert.equal(derived.derivedFrom?.targetRuleId, "RULE-6_2");
+  assert.deepEqual(derived.overrides, [{ targetRuleId: "RULE-6_3-1", reason: "notwithstandingClause" }]);
+  assert.ok(backtranslateRuleKo(derived).includes("준용 파생 출처"));
+
+  // Under demand-right renewal (WITHOUT implied renewal & WITHOUT excludedOnlyForImplied):
+  // Original RULE-6_2 is INACTIVE, while derived RULE-6_3-4-DERIVED-TERMINATION is ACTIVE!
+  const evalResults = evaluatePackage(pkg, "2025-01-01", {
+    renewedByImpliedRenewal: false,
+    renewedByDemandRight: true,
+    noticeDelivered: true,
+    excludedOnlyForImplied: false,
+  });
+  assert.equal(evalResults.find((r) => r.ruleId === "RULE-6_2")!.finalEffective, false);
+  assert.equal(evalResults.find((r) => r.ruleId === "RULE-6_3-4-DERIVED-TERMINATION")!.finalEffective, true);
+});
+
+test("ImplicitConflictDetector & Validator catch UNUSED_DECLARED_SLOT, MULTI_PARAGRAPH_AGGREGATION, IMPLICIT_HOHFELD_CONFLICT, case-number leakage, and cycles", () => {
+  const text1 = "임대인은 정당한 사유 없이 거절하지 못한다.";
+  const text2 = "후속 임차인은 최우선변제권을 취득하지 못한다.";
+  const h1 = sha256Verbatim(text1);
+  const h2 = sha256Verbatim(text2);
+
+  const badPkg: StatutePackage = {
+    lawSlug: "bad_sample",
+    statuteId: "KR-BAD",
+    title: "오류 테스트 법령",
+    regime: "criminalStrict",
+    sourceTexts: [
+      {
+        id: "S1",
+        statuteId: "KR-BAD",
+        statuteTitle: "오류 테스트",
+        articlePath: "제1조 제1항·제2항",
+        rank: "presidentialDecree",
+        effectiveFrom: "2025-01-01",
+        effectiveTo: null,
+        verbatimText: text1,
+        verbatimHash: "WRONG_HASH",
+      },
+      {
+        id: "S2",
+        statuteId: "KR-BAD",
+        statuteTitle: "오류 테스트",
+        articlePath: "제2조 제1항",
+        rank: "statute",
+        effectiveFrom: "2025-01-01",
+        effectiveTo: null,
+        verbatimText: text2,
+        verbatimHash: h2,
+      },
+    ],
+    rules: [
+      {
+        id: "R1",
+        title: "위임 누락 시행령 (2020다12345 참조)",
+        rank: "presidentialDecree",
+        regime: "criminalStrict",
+        source: {
+          sourceRecordId: "S1",
+          statuteId: "KR-BAD",
+          articlePath: "제1조 제1항·제2항",
+          effectiveFrom: "2025-01-01",
+          effectiveTo: null,
+          verbatimHash: h1,
+        },
+        delegatedFrom: null,
+        mandatory: false,
+        asymmetricProtection: { protectedParty: "tenant", invalidatesUnfavorableOnly: true },
+        listNature: "illustrative",
+        mutatisMutandis: { targetRuleId: "R2", termSubstitutions: [], excludedClauses: ["NO_SUCH_CLAUSE"] },
+        overrides: [],
+        references: ["NON_EXISTENT_RULE"],
+        slots: [
+          {
+            slotId: "SLOT1",
+            label: "대법원 판례상 정당한 사유",
+            slotKind: { kind: "normativeSlot", burdenBearer: "prosecutor" },
+            sourceRecordId: "S1",
+            proofStandard: "beyondReasonableDoubt",
+          },
+          {
+            slotId: "GHOST_SLOT",
+            label: "미사용 유령 슬롯",
+            slotKind: { kind: "normativeSlot", burdenBearer: "prosecutor" },
+            sourceRecordId: "S1",
+            proofStandard: "beyondReasonableDoubt",
+          },
+        ],
+        preconditions: { op: "slot", slotId: "SLOT1", label: "정당한 사유" },
+        epistemicDevice: { kind: "legalFiction", statement: "간주", rebuttalBearer: "wrong" },
+        effect: { kind: "claim", holder: "tenant", counterparty: "court", action: actionTerm("super_priority", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "테스트",
+      },
+      {
+        id: "R2",
+        title: "숨은 충돌 규범 (Override 누락)",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: {
+          sourceRecordId: "S2",
+          statuteId: "KR-BAD",
+          articlePath: "제2조 제1항",
+          effectiveFrom: "2025-01-01",
+          effectiveTo: null,
+          verbatimHash: h2,
+        },
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: { targetRuleId: "R1", termSubstitutions: [], excludedClauses: [] },
+        overrides: [],
+        references: [],
+        slots: [],
+        preconditions: { op: "fact", key: "subsequentTenant", label: "후속 임차인" },
+        effect: { kind: "noRight", bearer: "tenant", counterparty: "court", action: actionTerm("super_priority", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "후속 임차인은 최우선변제권이 없다.",
+      },
+    ],
+  };
+
+  const mockRepo: SourceRepositoryPort = {
+    loadSourceTexts: () => badPkg.sourceTexts,
+    computeHash: sha256Verbatim,
+    readLeanSource: () => null,
+  };
+
+  const g1 = verifySourceProvenance(badPkg, mockRepo);
+  assert.ok(g1.some((d) => d.code === "HASH_MISMATCH"));
+
+  const g2 = lintStatutePackage(badPkg);
+  assert.ok(g2.some((d) => d.code === "MISSING_STATUTORY_DELEGATION"));
+  assert.ok(g2.some((d) => d.code === "BROKEN_REFERENCE"));
+  assert.ok(g2.some((d) => d.code === "PLANE_2_INTERPRETIVE_LEAKAGE"));
+  assert.ok(g2.some((d) => d.code === "UNUSED_DECLARED_SLOT"));
+  assert.ok(g2.some((d) => d.code === "MULTI_PARAGRAPH_AGGREGATION" && d.severity === "error"));
+  assert.ok(g2.some((d) => d.code === "IMPLICIT_HOHFELD_CONFLICT"));
+  assert.ok(g2.some((d) => d.code === "MUTATIS_MUTANDIS_CYCLE"));
+  assert.ok(g2.some((d) => d.code === "BROKEN_EXCLUDED_CLAUSE"));
+  assert.ok(g2.some((d) => d.code === "LEGAL_FICTION_WITH_REBUTTAL_BEARER"));
+  assert.ok(g2.some((d) => d.code === "ASYMMETRIC_PROTECTION_NOT_MANDATORY"));
+
+  // Adding explicit one-way override resolves the implicit conflict
+  const resolvedRules: StatutoryRule[] = [
+    badPkg.rules[0]!,
+    { ...badPkg.rules[1]!, overrides: [{ targetRuleId: "R1", reason: "lexSpecialis" }] },
+  ];
+  const resolvedConflicts = detectImplicitConflicts(resolvedRules);
+  assert.equal(resolvedConflicts.length, 1);
+  assert.equal(resolvedConflicts[0]!.status, "RESOLVED_BY_OVERRIDE");
+
+  // Mutual / cyclic override (A overrides B AND B overrides A) remains UNRESOLVED
+  const mutualOverrideRules: StatutoryRule[] = [
+    { ...badPkg.rules[0]!, overrides: [{ targetRuleId: "R2", reason: "lexSpecialis" }] },
+    { ...badPkg.rules[1]!, overrides: [{ targetRuleId: "R1", reason: "lexSpecialis" }] },
+  ];
+  const mutualConflicts = detectImplicitConflicts(mutualOverrideRules);
+  assert.equal(mutualConflicts.length, 1);
+  assert.equal(mutualConflicts[0]!.status, "UNRESOLVED");
+
+  // Plane 2 compatibility check
+  const badPlugin: InterpretivePlugin = {
+    pluginId: "bad-plane2",
+    name: "Bad Criminal Analogy Plugin",
+    targetLawSlug: "bad_sample",
+    version: "0.1.0",
+    resolveSlot: () => null,
+    overlays: [
+      {
+        overlayId: "OV1",
+        targetRuleId: "R1",
+        op: "analogy",
+        direction: "disadvantageous",
+        authority: "scholarlyDoctrine",
+        citation: "학설 테스트",
+        rationale: "불리 유추 시도",
+      },
+      {
+        overlayId: "OV2",
+        targetRuleId: "R1",
+        op: "eContrario",
+        direction: "advantageous",
+        authority: "scholarlyDoctrine",
+        citation: "학설 테스트",
+        rationale: "예시열거 반대해석 시도",
+      },
+    ],
+  };
+  assert.equal(validatePlane2PluginCompatibility(badPkg, badPlugin).length, 2);
+});
+
+test("Codegen Projectors (Lean 4 & TLA+) and TemporalProtocolIR guarantee 0% drift", () => {
+  const txt = "임차인이 인도와 주민등록을 마친 그 다음 날부터 제3자에 대하여 효력이 생긴다.";
+  const hash = sha256Verbatim(txt);
+  const pkg: StatutePackage = {
+    lawSlug: "sample_lease",
+    statuteId: "KR-SAMPLE",
+    title: "샘플 임대차법",
+    regime: "protectiveTeleological",
+    sourceTexts: [
+      {
+        id: "S-1",
+        statuteId: "KR-SAMPLE",
+        statuteTitle: "샘플 임대차법",
+        articlePath: "제1조 제1항",
+        rank: "statute",
+        effectiveFrom: "2023-02-21",
+        effectiveTo: null,
+        verbatimText: txt,
+        verbatimHash: hash,
+      },
+    ],
+    tables: [
+      {
+        tableId: "T-CAP",
+        title: "상한표",
+        temporalAnchorKey: "earliestMortgageDate",
+        rows: [
+          {
+            sourceRecordId: "S-1",
+            effectiveFrom: "2023-02-21",
+            effectiveTo: null,
+            matchKey: { region: "seoul" },
+            values: { maxProtectedWon: 55_000_000 },
+          },
+        ],
+      },
+    ],
+    rules: [
+      {
+        id: "R-1",
+        title: "최우선변제",
+        rank: "statute",
+        regime: "protectiveTeleological",
+        source: {
+          sourceRecordId: "S-1",
+          statuteId: "KR-SAMPLE",
+          articlePath: "제1조 제1항",
+          effectiveFrom: "2023-02-21",
+          effectiveTo: null,
+          verbatimHash: hash,
+        },
+        delegatedFrom: null,
+        mandatory: true,
+        listNature: null,
+        mutatisMutandis: null,
+        overrides: [],
+        references: [],
+        slots: [],
+        preconditions: { op: "fact", key: "ok", label: "충족" },
+        effect: { kind: "claim", holder: "tenant", counterparty: "court", action: actionTerm("repay", "do") },
+        validityEffect: { kind: "valid" },
+        koreanSummaryTemplate: "최우선변제",
+        quantitativeOutputs: {
+          protectedWon: {
+            label: "최우선변제금",
+            unit: "KRW",
+            expr: {
+              op: "min",
+              args: [
+                { op: "factNum", key: "depositWon", label: "보증금" },
+                {
+                  op: "tableLookup",
+                  tableId: "T-CAP",
+                  matchFactKeys: { region: "region" },
+                  valueColumn: "maxProtectedWon",
+                  label: "상한",
+                },
+              ],
+            },
+          },
+        },
+      },
+    ],
+  };
+
+  // Lean 4 Projection
+  const leanProj = projectToLean4(pkg);
+  assert.equal(leanProj.artifact.relativePath, "lean/LexKernel/Generated/SampleLease.lean");
+  assert.ok(leanProj.artifact.content.includes(hash));
+  assert.ok(leanProj.artifact.content.includes("def table_T_CAP"));
+  assert.ok(leanProj.artifact.content.includes("def calc_R_1_protectedWon"));
+  assert.ok(leanProj.artifact.content.includes("theorem all_rules_hohfeld_correlative_involution"));
+
+  // TLA+ Statute Norms Projection
+  const normsTla = projectStatuteNormsToTla(pkg);
+  assert.equal(normsTla.specArtifact.relativePath, "tla/generated/SampleLeaseNorms.tla");
+  assert.ok(normsTla.specArtifact.content.includes("NoUnresolvedNormConflict"));
+
+  // Declarative TemporalProtocolIR -> BOTH TS BFS Model Checker AND TLA+ Spec
+  const raceIR: TemporalProtocolIR = {
+    moduleName: "RaceDemoProtocol",
+    description: "익일 0시 대항력 vs 당일 근저당 경합",
+    sourceRuleIds: ["R-1"],
+    expectedOutcome: "MUST_VIOLATE_INVARIANT",
+    expectedViolatedInvariant: "NoRace",
+    variables: [
+      { name: "day", kind: "intRange", min: 1, max: 2, initial: 1 },
+      { name: "regDay", kind: "intRange", min: -1, max: 2, initial: -1 },
+      { name: "opposing", kind: "bool", initial: false },
+      { name: "raceOccurred", kind: "bool", initial: false },
+      { name: "done", kind: "bool", initial: false },
+    ],
+    terminalCondition: { op: "var", name: "done" },
+    transitions: [
+      {
+        name: "TenantRegister",
+        guard: {
+          op: "and",
+          args: [
+            { op: "not", arg: { op: "var", name: "done" } },
+            { op: "cmp", comparator: "=", left: { op: "var", name: "regDay" }, right: { op: "const", value: -1 } },
+          ],
+        },
+        updates: { regDay: { op: "var", name: "day" } },
+      },
+      {
+        name: "LandlordMortgage",
+        guard: {
+          op: "and",
+          args: [
+            { op: "not", arg: { op: "var", name: "done" } },
+            { op: "cmp", comparator: "#", left: { op: "var", name: "regDay" }, right: { op: "const", value: -1 } },
+            { op: "not", arg: { op: "var", name: "raceOccurred" } },
+          ],
+        },
+        updates: { raceOccurred: { op: "not", arg: { op: "var", name: "opposing" } } },
+      },
+      {
+        name: "AdvanceDay",
+        guard: {
+          op: "and",
+          args: [
+            { op: "not", arg: { op: "var", name: "done" } },
+            { op: "cmp", comparator: "<", left: { op: "var", name: "day" }, right: { op: "const", value: 2 } },
+          ],
+        },
+        updates: {
+          day: { op: "add", left: { op: "var", name: "day" }, right: { op: "const", value: 1 } },
+          opposing: {
+            op: "and",
+            args: [
+              { op: "cmp", comparator: "#", left: { op: "var", name: "regDay" }, right: { op: "const", value: -1 } },
+              {
+                op: "cmp",
+                comparator: ">=",
+                left: { op: "add", left: { op: "var", name: "day" }, right: { op: "const", value: 1 } },
+                right: { op: "add", left: { op: "var", name: "regDay" }, right: { op: "const", value: 1 } },
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: "Finish",
+        guard: {
+          op: "and",
+          args: [
+            { op: "not", arg: { op: "var", name: "done" } },
+            { op: "cmp", comparator: "=", left: { op: "var", name: "day" }, right: { op: "const", value: 2 } },
+          ],
+        },
+        updates: { done: { op: "const", value: true } },
+      },
+    ],
+    invariants: [
+      {
+        name: "NoRace",
+        description: "전입 후 당일 근저당 선순위 불가",
+        expr: { op: "not", arg: { op: "var", name: "raceOccurred" } },
+      },
+    ],
+  };
+
+  const bfsRes = runModelCheck(compileProtocolIRToModel(raceIR));
+  assert.equal(bfsRes.passed, false);
+  assert.equal(bfsRes.violations[0]!.invariantName, "NoRace");
+
+  const tlaProj = projectToTlaPlus(raceIR);
+  assert.equal(tlaProj.specArtifact.relativePath, "tla/generated/RaceDemoProtocol.tla");
+  assert.ok(tlaProj.specArtifact.content.includes("MODULE RaceDemoProtocol"));
+  assert.ok(tlaProj.specArtifact.content.includes("NoRace =="));
+  assert.ok(tlaProj.cfgArtifact.content.includes("INVARIANT NoRace"));
+
+  // Codegen Writer & Drift Detector
+  const tmpRoot = mkdtempSync(join(tmpdir(), "lexkernel-codegen-"));
+  try {
+    const adapter = new FsCodegenOutputAdapter(tmpRoot);
+    assert.equal(adapter.checkArtifactSync(leanProj.artifact).inSync, false);
+    adapter.writeArtifact(leanProj.artifact);
+    assert.equal(adapter.checkArtifactSync(leanProj.artifact).inSync, true);
+
+    // Tamper with generated file -> drift detected immediately
+    writeFileSync(join(tmpRoot, leanProj.artifact.relativePath), "-- tampered\n", "utf-8");
+    assert.equal(adapter.checkArtifactSync(leanProj.artifact).inSync, false);
+  } finally {
+    rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});

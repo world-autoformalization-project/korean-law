@@ -1,0 +1,284 @@
+{
+  "lawSlug": "housing_lease",
+  "nodes": [
+    {
+      "id": "RULE-HL-3-1",
+      "label": "제3조 제1항: 대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)",
+      "rank": "statute",
+      "articlePath": "제3조 제1항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3-4",
+      "label": "제3조 제4항: 양수인의 임대인 지위 당연 승계 (간주)",
+      "rank": "statute",
+      "articlePath": "제3조 제4항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_2-2",
+      "label": "제3조의2 제2항: 확정일자부 우선변제권",
+      "rank": "statute",
+      "articlePath": "제3조의2 제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_3-1",
+      "label": "제3조의3 제1항·제2항: 임차권등기명령 신청권 (소명 기준)",
+      "rank": "statute",
+      "articlePath": "제3조의3 제1항·제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_3-5",
+      "label": "제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항)",
+      "rank": "statute",
+      "articlePath": "제3조의3 제5항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_3-6",
+      "label": "제3조의3 제6항: 임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항)",
+      "rank": "statute",
+      "articlePath": "제3조의3 제6항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-4-1",
+      "label": "제4조 제1항: 최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)",
+      "rank": "statute",
+      "articlePath": "제4조 제1항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-4-2",
+      "label": "제4조 제2항: 임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항)",
+      "rank": "statute",
+      "articlePath": "제4조 제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-6-1",
+      "label": "제6조 제1항·제3항: 묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)",
+      "rank": "statute",
+      "articlePath": "제6조 제1항·제3항",
+      "slotCount": 1
+    },
+    {
+      "id": "RULE-HL-6-2",
+      "label": "제6조 제2항: 묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)",
+      "rank": "statute",
+      "articlePath": "제6조 제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-6_2-1",
+      "label": "제6조의2 제1항·제2항: 묵시적 갱신 후 임차인의 해지 통지권 (도달 후 3개월 경과 효력)",
+      "rank": "statute",
+      "articlePath": "제6조의2 제1항·제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-6_3-1",
+      "label": "제6조의3 제1항·제2항: 계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)",
+      "rank": "statute",
+      "articlePath": "제6조의3 제1항·제2항",
+      "slotCount": 2
+    },
+    {
+      "id": "RULE-HL-6_3-4",
+      "label": "제6조의3 제4항: 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)",
+      "rank": "statute",
+      "articlePath": "제6조의3 제4항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-6_3-5",
+      "label": "제6조의3 제5항·제6항: 실거주 허위 거절 후 제3자 임대 시 법정 손해배상 책임 및 3중 하한 산정",
+      "rank": "statute",
+      "articlePath": "제6조의3 제5항·제6항",
+      "slotCount": 1
+    },
+    {
+      "id": "RULE-HL-7-1",
+      "label": "제7조 제1항·제2항: 차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한",
+      "rank": "statute",
+      "articlePath": "제7조 제1항·제2항",
+      "slotCount": 1
+    },
+    {
+      "id": "RULE-HL-8-1",
+      "label": "제8조 제1항·제3항: 소액임차인 최우선변제권 (대통령령 위임 근거 조항)",
+      "rank": "statute",
+      "articlePath": "제8조 제1항·제3항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-10",
+      "label": "제10조: 편면적 강행규정 (임차인 불리 약정 당연 무효)",
+      "rank": "statute",
+      "articlePath": "제10조",
+      "slotCount": 0
+    }
+  ],
+  "edges": [
+    {
+      "from": "RULE-HL-3-1",
+      "to": "RULE-CIVIL-618",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3-1",
+      "to": "RULE-CIVIL-618",
+      "kind": "override",
+      "detail": "lexSpecialis"
+    },
+    {
+      "from": "RULE-HL-3-4",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_2-2",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-1",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-1",
+      "to": "RULE-HL-3_2-2",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5",
+      "to": "RULE-HL-3_3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5",
+      "to": "RULE-HL-3_2-2",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-6",
+      "to": "RULE-HL-3_3-5",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-6",
+      "to": "RULE-HL-8-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-6",
+      "to": "RULE-HL-8-1",
+      "kind": "override",
+      "detail": "lexSpecialis"
+    },
+    {
+      "from": "RULE-HL-4-1",
+      "to": "RULE-CIVIL-618",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-4-1",
+      "to": "RULE-CIVIL-618",
+      "kind": "override",
+      "detail": "lexSpecialis"
+    },
+    {
+      "from": "RULE-HL-4-2",
+      "to": "RULE-HL-4-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6-1",
+      "to": "RULE-HL-4-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6-2",
+      "to": "RULE-HL-6-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_2-1",
+      "to": "RULE-HL-6-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_2-1",
+      "to": "RULE-HL-6-2",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_2-1",
+      "to": "RULE-HL-6-2",
+      "kind": "override",
+      "detail": "notwithstandingClause"
+    },
+    {
+      "from": "RULE-HL-6_3-1",
+      "to": "RULE-HL-6-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_3-1",
+      "to": "RULE-HL-7-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_3-1",
+      "to": "RULE-HL-6-1",
+      "kind": "override",
+      "detail": "notwithstandingClause"
+    },
+    {
+      "from": "RULE-HL-6_3-4",
+      "to": "RULE-HL-6_3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_3-4",
+      "to": "RULE-HL-6_2-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-6_3-4",
+      "to": "RULE-HL-6_2-1",
+      "kind": "mutatisMutandis"
+    },
+    {
+      "from": "RULE-HL-6_3-5",
+      "to": "RULE-HL-6_3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-8-1",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-10",
+      "to": "RULE-CIVIL-618",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-10",
+      "to": "RULE-CIVIL-618",
+      "kind": "override",
+      "detail": "mandatoryProvision"
+    }
+  ],
+  "hasDelegationCycle": false,
+  "hasMutatisMutandisCycle": false
+}

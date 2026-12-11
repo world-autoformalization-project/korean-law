@@ -1,0 +1,54 @@
+# 규범 의존성·위임·우선순위·준용 그래프 — `housing_lease`
+
+- **노드(규범) 수:** 17 | **엣지(관계) 수:** 30 | **위임 순환 여부:** ✅ 순환 없음 | **준용 순환 여부:** ✅ 순환 없음
+
+```mermaid
+flowchart LR
+  RULE_HL_3_1["RULE-HL-3-1 (제3조 제1항)"]
+  RULE_HL_3_4["RULE-HL-3-4 (제3조 제4항)"]
+  RULE_HL_3_2_2["RULE-HL-3_2-2 (제3조의2 제2항)"]
+  RULE_HL_3_3_1["RULE-HL-3_3-1 (제3조의3 제1항·제2항)"]
+  RULE_HL_3_3_5["RULE-HL-3_3-5 (제3조의3 제5항)"]
+  RULE_HL_3_3_6["RULE-HL-3_3-6 (제3조의3 제6항)"]
+  RULE_HL_4_1["RULE-HL-4-1 (제4조 제1항)"]
+  RULE_HL_4_2["RULE-HL-4-2 (제4조 제2항)"]
+  RULE_HL_6_1["RULE-HL-6-1 (제6조 제1항·제3항)"]
+  RULE_HL_6_2["RULE-HL-6-2 (제6조 제2항)"]
+  RULE_HL_6_2_1["RULE-HL-6_2-1 (제6조의2 제1항·제2항)"]
+  RULE_HL_6_3_1["RULE-HL-6_3-1 (제6조의3 제1항·제2항)"]
+  RULE_HL_6_3_4["RULE-HL-6_3-4 (제6조의3 제4항)"]
+  RULE_HL_6_3_5["RULE-HL-6_3-5 (제6조의3 제5항·제6항)"]
+  RULE_HL_7_1["RULE-HL-7-1 (제7조 제1항·제2항)"]
+  RULE_HL_8_1["RULE-HL-8-1 (제8조 제1항·제3항)"]
+  RULE_HL_10["RULE-HL-10 (제10조)"]
+  RULE_HL_3_1 -->|"참조"| RULE_CIVIL_618
+  RULE_HL_3_1 ==>|"override: lexSpecialis"| RULE_CIVIL_618
+  RULE_HL_3_4 -->|"참조"| RULE_HL_3_1
+  RULE_HL_3_2_2 -->|"참조"| RULE_HL_3_1
+  RULE_HL_3_3_1 -->|"참조"| RULE_HL_3_1
+  RULE_HL_3_3_1 -->|"참조"| RULE_HL_3_2_2
+  RULE_HL_3_3_5 -->|"참조"| RULE_HL_3_3_1
+  RULE_HL_3_3_5 -->|"참조"| RULE_HL_3_1
+  RULE_HL_3_3_5 -->|"참조"| RULE_HL_3_2_2
+  RULE_HL_3_3_6 -->|"참조"| RULE_HL_3_3_5
+  RULE_HL_3_3_6 -->|"참조"| RULE_HL_8_1
+  RULE_HL_3_3_6 ==>|"override: lexSpecialis"| RULE_HL_8_1
+  RULE_HL_4_1 -->|"참조"| RULE_CIVIL_618
+  RULE_HL_4_1 ==>|"override: lexSpecialis"| RULE_CIVIL_618
+  RULE_HL_4_2 -->|"참조"| RULE_HL_4_1
+  RULE_HL_6_1 -->|"참조"| RULE_HL_4_1
+  RULE_HL_6_2 -->|"참조"| RULE_HL_6_1
+  RULE_HL_6_2_1 -->|"참조"| RULE_HL_6_1
+  RULE_HL_6_2_1 -->|"참조"| RULE_HL_6_2
+  RULE_HL_6_2_1 ==>|"override: notwithstandingClause"| RULE_HL_6_2
+  RULE_HL_6_3_1 -->|"참조"| RULE_HL_6_1
+  RULE_HL_6_3_1 -->|"참조"| RULE_HL_7_1
+  RULE_HL_6_3_1 ==>|"override: notwithstandingClause"| RULE_HL_6_1
+  RULE_HL_6_3_4 -->|"참조"| RULE_HL_6_3_1
+  RULE_HL_6_3_4 -->|"참조"| RULE_HL_6_2_1
+  RULE_HL_6_3_4 ==>|"준용"| RULE_HL_6_2_1
+  RULE_HL_6_3_5 -->|"참조"| RULE_HL_6_3_1
+  RULE_HL_8_1 -->|"참조"| RULE_HL_3_1
+  RULE_HL_10 -->|"참조"| RULE_CIVIL_618
+  RULE_HL_10 ==>|"override: mandatoryProvision"| RULE_CIVIL_618
+```

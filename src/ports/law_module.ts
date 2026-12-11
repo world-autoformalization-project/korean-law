@@ -1,0 +1,52 @@
+/**
+ * Port: LawModule Contract (Open-Closed Principle)
+ *
+ * Every ported Korean law under `src/laws/<tier>/<law_slug>/index.ts` MUST export
+ * a factory returning a `LawModule`. The Harness iterates over all registered
+ * `LawModule`s without ANY law-specific hardcoding.
+ */
+
+import type { ProtocolModel, StatutePackage, TemporalProtocolIR } from "../domain/index.ts";
+
+export interface ScenarioCheckResult {
+  readonly scenarioId: string;
+  readonly description: string;
+  readonly passed: boolean;
+  readonly details?: unknown;
+}
+
+export interface ScenarioRunContext {
+  readonly allPackages: ReadonlyArray<StatutePackage>;
+}
+
+export interface SemanticVerificationScenario {
+  readonly id: string;
+  readonly description: string;
+  readonly run: (pkg: StatutePackage, ctx?: ScenarioRunContext) => ScenarioCheckResult;
+}
+
+export interface LeanHashBinding {
+  /** Relative path under `lean/`, e.g. `LexKernel/HousingLease.lean` */
+  readonly leanFile: string;
+  /** Source text record ID whose SHA-256 hash MUST appear in the Lean file */
+  readonly sourceRecordId: string;
+}
+
+export type LegalHierarchyTier =
+  | "constitution"
+  | "statutes"
+  | "decrees"
+  | "ministerial_rules";
+
+export interface LawModule {
+  /** Hierarchical path under `src/laws/`, e.g. `statutes/housing_lease` or `decrees/housing_lease_decree` */
+  readonly lawPath: `${LegalHierarchyTier}/${string}`;
+  readonly tier: LegalHierarchyTier;
+  readonly lawSlug: string;
+  readonly pkg: StatutePackage;
+  readonly protocols: ReadonlyArray<ProtocolModel<any>>;
+  /** v0.3: Declarative TemporalProtocolIRs for zero-drift TS BFS + TLA+ codegen */
+  readonly declarativeProtocols?: ReadonlyArray<TemporalProtocolIR>;
+  readonly semanticScenarios: ReadonlyArray<SemanticVerificationScenario>;
+  readonly leanHashBindings: ReadonlyArray<LeanHashBinding>;
+}
