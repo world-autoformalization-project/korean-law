@@ -353,8 +353,8 @@ export function evalValueExpr(
       if (condRes.truth === "false") {
         return evalChild(expr.elseExpr);
       }
-      // Kleene K3 Supervaluation: if BOTH branches are known and yield the exact same value,
-      // the expression is determinately known despite the unknown condition!
+      // Kleene K3 conservative partial evaluation with identical-branch collapse (NOT full supervaluation):
+      // if BOTH branches are known and yield the exact same value, the expression collapses to that value.
       const thenRes = evalChild(expr.thenExpr);
       const elseRes = evalChild(expr.elseExpr);
       if (thenRes.status === "error") return thenRes;

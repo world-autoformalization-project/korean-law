@@ -107,6 +107,7 @@ npm run tla:check-amendment   # TLA+ TLC: 접수 즉시 대항력 개정안 0 �
 | `src/harness/` | 법령 비의존 7-Gate 하네스 및 `port-law` / `sync-projections` CLI | [`src/harness/README.md`](src/harness/README.md) |
 | `lean/` | Lean 4 커널, 주임법 기계 검증 정리 및 0-드리프트 자동 생성 모듈 | [`lean/README.md`](lean/README.md) |
 | `tla/` | TLA+ 시간·동시성 절차 명세 (수기 핵심 모델 및 자동 투영 명세) | [`tla/README.md`](tla/README.md) |
+| `docs/semantics/` | 규범·인식론(K3)·증명책임·3치 WFS·백엔드 적합성 수학적 의미론 명세 | [`normative-semantics.md`](docs/semantics/normative-semantics.md) · [`backend-conformance.md`](docs/semantics/backend-conformance.md) |
 
 ---
 

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Independent mathematical semantic specifications under `docs/semantics/` (`normative-semantics.md`, `epistemic-semantics.md`, `burden-of-proof.md`, `well-founded-semantics.md`, `backend-conformance.md`).
 - Lean 4 Core `Truth3` / `NullableInt` / `Option Int` K3 evaluator semantics, projected `evalActive_*` per-rule evaluators, and 6 end-to-end activation invariant theorems (Theorems 16–21).
 - Per-occurrence non-mutating `BurdenOfProofSpec` (`PropositionRole`, `evalConditionExprProcedural`) and `StatutoryRule.proponentParty` preventing `X ∨ ¬X` Non Liquet collapse.
 - Executable `RuleModification` (`capMin`, `floorMax`, `replace`, `actionPatch`, `validityOverride`), `invalidationScope`, and Gate 2 override hierarchy/target lints.
