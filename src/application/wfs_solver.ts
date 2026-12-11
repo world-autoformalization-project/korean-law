@@ -1105,6 +1105,11 @@ function getSubsets<T>(items: ReadonlyArray<T>): ReadonlyArray<ReadonlyArray<T>>
   return result;
 }
 
+export interface EpistemicBoundsInput {
+  readonly lowerC: ReadonlySet<string>;
+  readonly upperC: ReadonlySet<string>;
+}
+
 /**
  * Computes exact 3-valued Well-Founded Semantics via Van Gelder's Alternating Fixed-Point (AFP)
  * over the 4-component product lattice `(A, P, C, E)` with interval-monotonic `preActivation` &
@@ -1115,6 +1120,7 @@ export function solveWellFoundedPackage(
   evalOpts: EvalConditionOptions,
   stipulatedJudgments: ReadonlyArray<StipulatedJudgmentInput> = [],
   rawFacts?: FactMap,
+  epistemicBounds?: EpistemicBoundsInput,
 ): WellFoundedResolution {
   const rules = prepared.map((p) => p.rule);
   const allIds = rules.map((r) => r.id);
@@ -1326,10 +1332,15 @@ export function solveWellFoundedPackage(
         if (stipVal === "false") {
           return { truth: "false", unknownDependencies: [] };
         }
-        if (stipVal === "unknown" && !isUpperForOcc) {
-          return { truth: "false", unknownDependencies: [] };
+        const derivedKind = checkDerived(expectedValidityKind);
+        if (stipVal === "unknown" || stipVal === "true") {
+          if (isUpperForOcc) {
+            const holds = derivedKind || !isRebuttedAtRankInSet(key, 0, activeRebutterSet);
+            return { truth: holds ? "true" : "false", unknownDependencies: [] };
+          }
+          return { truth: stipVal === "true" && derivedKind ? "true" : "false", unknownDependencies: [] };
         }
-        return { truth: checkDerived(expectedValidityKind) ? "true" : "false", unknownDependencies: [] };
+        return { truth: derivedKind ? "true" : "false", unknownDependencies: [] };
       }
 
       const derived = checkDerived();
@@ -1444,6 +1455,29 @@ export function solveWellFoundedPackage(
     return map;
   };
 
+  const intersectSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): ReadonlySet<string> => {
+    const out = new Set<string>();
+    for (const x of a) if (b.has(x)) out.add(x);
+    return out;
+  };
+  const unionSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): ReadonlySet<string> => {
+    const out = new Set<string>(a);
+    for (const x of b) out.add(x);
+    return out;
+  };
+  const intersectProductStates = (a: ProductState, b: ProductState): ProductState => ({
+    A: intersectSet(a.A, b.A),
+    P: intersectSet(a.P, b.P),
+    C: intersectSet(a.C, b.C),
+    E: intersectSet(a.E, b.E),
+  });
+  const unionProductStates = (a: ProductState, b: ProductState): ProductState => ({
+    A: unionSet(a.A, b.A),
+    P: unionSet(a.P, b.P),
+    C: unionSet(a.C, b.C),
+    E: unionSet(a.E, b.E),
+  });
+
   const evalProceduralBody = (
     ctx: PreparedRuleContext,
     posState: ProductState,
@@ -1454,8 +1488,9 @@ export function solveWellFoundedPackage(
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
     const judgmentResolver = makeJudgmentResolver(posState, negState, bound);
-    const stepL = bound === "lower" ? posState : negState;
-    const stepU = bound === "lower" ? negState : posState;
+    // Enforce `stepL ⊆ stepU` monotonically at every inner LFP step (Knaster–Tarski interval invariant)
+    const stepL = bound === "lower" ? intersectProductStates(posState, negState) : negState;
+    const stepU = bound === "lower" ? negState : unionProductStates(negState, posState);
     const { judgmentTruths: stepJTruths, actValidityTruths: stepAvTruths } =
       buildIntervalJudgmentTruths(stepL, stepU);
     const stepParamOpts: EvalConditionOptions = {
@@ -1552,8 +1587,8 @@ export function solveWellFoundedPackage(
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
     const judgmentResolver = makeJudgmentResolver(posState, negState, bound);
-    const stepL = bound === "lower" ? posState : negState;
-    const stepU = bound === "lower" ? negState : posState;
+    const stepL = bound === "lower" ? intersectProductStates(posState, negState) : negState;
+    const stepU = bound === "lower" ? negState : unionProductStates(negState, posState);
     const { judgmentTruths: stepJTruths, actValidityTruths: stepAvTruths } =
       buildIntervalJudgmentTruths(stepL, stepU);
     const stepParamOpts: EvalConditionOptions = {
@@ -1868,8 +1903,8 @@ export function solveWellFoundedPackage(
       const nextC = new Set<string>();
       const nextE = new Set<string>();
 
-      const lForDep = bound === "lower" ? cur : negState;
-      const uForDep = bound === "lower" ? negState : cur;
+      const lForDep = bound === "lower" ? intersectProductStates(cur, negState) : negState;
+      const uForDep = bound === "lower" ? negState : unionProductStates(negState, cur);
       const stepDepTruths = buildIntervalDepTruths(lForDep, uForDep);
       const stepUndecided = new Set<string>();
       for (const id of uForDep.A) {
@@ -1898,13 +1933,16 @@ export function solveWellFoundedPackage(
         const id = ctx.rule.id;
         const allGuards = preGuardModifiersOf.get(id) ?? [];
         const activeGuards = allGuards.filter((m) => negState.A.has(m.modifierRule.id));
-        // Pure epistemic C guards/params require BOTH epistemic satisfaction (C) AND non-defeat (A) -> ZERO L3 guard laundering!
         const activeGuardsForC = allGuards.filter((m) => negCA.has(m.modifierRule.id));
         const allParamMods = preParamModifiersOf.get(id) ?? [];
 
-        // 1) Pure K3 `conditionsSatisfied` (C, isolated from L3 unpleaded-exception guard laundering so epistemicTruth ≡ C)
-        //    & raw `procedurallyEstablished` (P, without overrides/preGuards)
-        if (bound === "upper" || negState.C.has(id)) {
+        // 1) Pure L1 Epistemic `conditionsSatisfied` (C):
+        //    When layer-isolated `epistemicBounds` from `solveJudgmentWFSForLayer(..., "epistemic")` are provided,
+        //    use them directly so L3 `A` can NEVER launder into `C` via `op: "judgment"` or L3-defeated guards!
+        if (epistemicBounds) {
+          const condOk = bound === "lower" ? epistemicBounds.lowerC.has(id) : epistemicBounds.upperC.has(id);
+          if (condOk) nextC.add(id);
+        } else if (bound === "upper" || negState.C.has(id)) {
           const condOk = evalModifierInterval(allParamMods, curCA, negCA, bound, (chosenParams) =>
             evalEpistemicBody(ctx, cur, negState, activeGuardsForC, chosenParams, bound),
           );
@@ -2021,11 +2059,15 @@ export function solveWellFoundedPackage(
   }
 
   const ruleDependencyTruths = buildIntervalDepTruths(lower, upper);
+  const { judgmentTruths: finalJudgmentTruths, actValidityTruths: finalActValidityTruths } =
+    buildIntervalJudgmentTruths(lower, upper);
   const finalDepOpts: EvalConditionOptions = {
     ...evalOpts,
     effectiveRuleIds: inSet,
     undecidedRuleIds: undecidedSet,
     ruleDependencyTruths,
+    judgmentTruths: finalJudgmentTruths,
+    actValidityTruths: finalActValidityTruths,
   };
 
   // Resolved parameters, pre-activation conflicts, and active preActivation modifiers (for ALL rules, incl. blocked rules)

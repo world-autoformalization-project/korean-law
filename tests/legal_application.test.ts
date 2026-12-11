@@ -4394,3 +4394,290 @@ test("5.17 v0.7 S1B Round 2 Adversarial Regressions (PROBE 1A/1B, 2A/2B, 3, 4A/4
   assert.ok(m2Diags.some((d) => d.code === "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR" && d.ruleId === "RULE-M2-MOD"));
   assert.ok(m2Diags.some((d) => d.code === "INCOMPATIBLE_MEASURE_SPEC"));
 });
+
+test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, HIGH-1/2, MEDIUM-1, LOW-1/2)", () => {
+  const baseSourceTexts = [
+    {
+      id: "TEST-SRC-1",
+      statuteId: "KR-TEST",
+      statuteTitle: "테스트 법률",
+      articlePath: "제1조 제1항",
+      rank: "statute" as const,
+      effectiveFrom: "2020-01-01" as const,
+      effectiveTo: null,
+      verbatimText: "임대인은 정당한 사유 없이 계약을 해지하지 못한다.",
+      verbatimHash: sha256Verbatim("임대인은 정당한 사유 없이 계약을 해지하지 못한다."),
+    },
+  ];
+  const makePkg = (rules: ReadonlyArray<StatutoryRule>, slug = "syn_r3"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-TEST",
+    title: "Round 3 적대적 회귀 테스트 법령",
+    regime: "protectiveTeleological",
+    sourceTexts: baseSourceTexts,
+    rules,
+  });
+
+  // 1) [TEST A & A1 — CRITICAL] `stepL ⊆ stepU` interval invariant prevents upper-LFP crash & unfounded positive cycles
+  const jTrue = institutionalFactKey("j_true_r3", ["x"]);
+  const testAPkg = makePkg([
+    makeTestRule({
+      id: "R-T1",
+      preconditions: { op: "fact", key: "go", label: "go" },
+      conclusions: [jTrue],
+    }),
+    makeTestRule({
+      id: "R-T2",
+      parameters: {
+        p: {
+          op: "if",
+          condition: { op: "judgment", key: jTrue, label: "jTrue" },
+          thenExpr: { op: "const", value: 10 },
+          elseExpr: { op: "const", value: 0 },
+        },
+      },
+      preconditions: {
+        op: "not",
+        arg: {
+          op: "cmpExpr",
+          left: { op: "param", key: "p", label: "p" },
+          comparator: "==",
+          right: { op: "const", value: 10 },
+          label: "p == 10",
+        },
+      },
+    }),
+    makeTestRule({
+      id: "R-CYC-A",
+      preconditions: {
+        op: "or",
+        args: [
+          { op: "ruleEffective", ruleId: "R-CYC-B", label: "B" },
+          { op: "ruleEffective", ruleId: "R-T2", label: "T2" },
+        ],
+      },
+    }),
+    makeTestRule({
+      id: "R-CYC-B",
+      preconditions: { op: "ruleEffective", ruleId: "R-CYC-A", label: "A" },
+    }),
+  ]);
+  const testARep = evaluatePackageDetailed(testAPkg, "2026-06-01", { go: true });
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-T1")!.finalEffective, true);
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-T2")!.finalEffective, false);
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-CYC-A")!.finalEffective, false);
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-CYC-B")!.finalEffective, false);
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-CYC-A")!.epistemicTruth, "false");
+  assert.equal(testARep.results.find((r) => r.ruleId === "R-CYC-B")!.epistemicTruth, "false");
+
+  // 2) [TEST B — HIGH] `procedurallyEstablished` (`P`) parity between `wfs_solver` & `judgment_wfs` (raw body without preActivation guards)
+  const jConsP = institutionalFactKey("cons_p_ok", ["x"]);
+  const testBRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "R-TGT-P",
+        preconditions: { op: "fact", key: "go", label: "go" },
+      }),
+      makeTestRule({
+        id: "R-MOD-P",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        overrides: [
+          {
+            targetRuleId: "R-TGT-P",
+            reason: "lexSpecialis",
+            kind: "modify",
+            modification: { preActivation: { additionalPreconditions: { op: "fact", key: "extra", label: "extra" } } },
+          },
+        ],
+      }),
+      makeTestRule({
+        id: "R-CONS-P",
+        preconditions: { op: "ruleEffective", ruleId: "R-TGT-P", dependency: "procedurallyEstablished", label: "P" },
+        conclusions: [jConsP],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true, extra: false },
+  );
+  assert.equal(testBRep.results.find((r) => r.ruleId === "R-CONS-P")!.finalEffective, true);
+  assert.equal(judgmentValuePresence(testBRep.judgments!.get(canonicalJudgmentKey(jConsP))!.pleadingClosure).val, "true");
+
+  // 3) [ATTACK 1A / 1B & HIGH-1] `conditionsSatisfied` (`C`) ZERO L3->L1 Epistemic Laundering via `op: "judgment"` or L3-defeated guards
+  const jUnp = institutionalFactKey("unpleaded_j", ["x"]);
+  const jGuardOut = institutionalFactKey("guard_out", ["x"]);
+  const atk1aRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "P-UNPLEADED",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        exceptions: { op: "fact", key: "pExc", label: "미제출 예외" },
+        conclusions: [jUnp],
+      }),
+      makeTestRule({
+        id: "T-VIA-J",
+        preconditions: { op: "judgment", key: jUnp, label: "명제 경유" },
+      }),
+      makeTestRule({
+        id: "G-VIA-C",
+        preconditions: { op: "ruleEffective", ruleId: "T-VIA-J", dependency: "conditionsSatisfied", label: "C 참조" },
+        conclusions: [jGuardOut],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  assert.equal(atk1aRep.results.find((r) => r.ruleId === "T-VIA-J")!.epistemicTruth, "unknown");
+  assert.equal(atk1aRep.ruleDependencyTruths!.get("T-VIA-J")!.conditionsSatisfied, "unknown");
+  assert.equal(atk1aRep.results.find((r) => r.ruleId === "G-VIA-C")!.finalEffective, false);
+  assert.equal(judgmentValuePresence(atk1aRep.judgments!.get(canonicalJudgmentKey(jGuardOut))!.pleadingClosure).val, "unknown");
+
+  // ATTACK 1B: L3-only killer excludes guard modifier -> T-GUARDED stays `"unknown"` in `conditionsSatisfied`
+  const atk1bRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "K-KILLER",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        exceptions: { op: "fact", key: "kExc", label: "미제출 예외" },
+        overrides: [{ targetRuleId: "M-GUARD", reason: "lexSpecialis", kind: "exclude" }],
+      }),
+      makeTestRule({
+        id: "M-GUARD",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        overrides: [
+          {
+            targetRuleId: "T-GUARDED",
+            reason: "lexSpecialis",
+            kind: "modify",
+            modification: { preActivation: { additionalPreconditions: { op: "fact", key: "extraGate", label: "gate" } } },
+          },
+        ],
+      }),
+      makeTestRule({
+        id: "T-GUARDED",
+        preconditions: { op: "fact", key: "go", label: "go" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true, extraGate: false },
+  );
+  assert.equal(atk1bRep.results.find((r) => r.ruleId === "T-GUARDED")!.epistemicTruth, "unknown");
+  assert.equal(atk1bRep.ruleDependencyTruths!.get("T-GUARDED")!.conditionsSatisfied, "unknown");
+
+  // 4) [HIGH-2] `legalEffectObtained` preserves `L1 ⊑_p L2 ⊑_p L3` when postActivation `validityOverride: void` blocks `E`
+  const jD = institutionalFactKey("j_e_mono", ["x"]);
+  const eMonoRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "R-BASE-E",
+        preconditions: { op: "fact", key: "go", label: "go" },
+      }),
+      makeTestRule({
+        id: "R-POST-VOID",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        overrides: [
+          {
+            targetRuleId: "R-BASE-E",
+            reason: "mandatoryProvision",
+            kind: "modify",
+            modification: { postActivation: { validityOverride: { kind: "void", reason: "강행 무효" } } },
+          },
+        ],
+      }),
+      makeTestRule({
+        id: "R-DEP-E",
+        preconditions: { op: "ruleEffective", ruleId: "R-BASE-E", dependency: "legalEffectObtained", label: "E" },
+        conclusions: [jD],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  const jDSt = eMonoRep.judgments!.get(canonicalJudgmentKey(jD))!;
+  assert.notEqual(judgmentValuePresence(jDSt.epistemic).val, "true", "L1 MUST NOT be true when L3 is false");
+  assert.equal(judgmentValuePresence(jDSt.pleadingClosure).val, "false");
+  assert.equal(eMonoRep.results.find((r) => r.ruleId === "R-DEP-E")!.finalEffective, false);
+
+  // 5) [TEST C — MEDIUM] `finalDepOpts` includes `judgmentTruths` so `resolvedParametersByRule` & `computedValues` resolve
+  const jQ = institutionalFactKey("j_q_r3", ["x"]);
+  const testCRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({ id: "R-Q1", preconditions: { op: "fact", key: "go", label: "go" }, conclusions: [jQ] }),
+      makeTestRule({
+        id: "R-Q2",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        parameters: {
+          p: {
+            op: "if",
+            condition: { op: "judgment", key: jQ, label: "jQ" },
+            thenExpr: { op: "const", value: 500 },
+            elseExpr: { op: "const", value: 0 },
+          },
+        },
+        quantitativeOutputs: { amt: { label: "금액", unit: "KRW", expr: { op: "param", key: "p", label: "p" } } },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  assert.equal(testCRep.resolvedParametersByRule!.get("R-Q2")!.p!.value, 500);
+  assert.equal(testCRep.results.find((r) => r.ruleId === "R-Q2")!.computedValues.amt?.value, 500);
+
+  // 6) [MEDIUM-1] `stipulated: "unknown"` on `actValidity` keeps unproduced `expectedValidityKind`s `"unknown"` (never simultaneously `"false"`)
+  const actUnk = actValidityKey("clause_unk_r3");
+  const avUnkRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "R-NOT-VOID",
+        preconditions: { op: "not", arg: { op: "judgment", key: actUnk, expectedValidityKind: "void", label: "무효 아님" } },
+      }),
+      makeTestRule({
+        id: "R-NOT-VALID",
+        preconditions: { op: "not", arg: { op: "judgment", key: actUnk, expectedValidityKind: "valid", label: "유효 아님" } },
+      }),
+    ]),
+    "2026-06-01",
+    {},
+    {},
+    { stipulatedJudgments: [{ key: actUnk, value: "unknown" }] },
+  );
+  assert.equal(avUnkRep.results.find((r) => r.ruleId === "R-NOT-VOID")!.finalEffective, false);
+  assert.equal(avUnkRep.results.find((r) => r.ruleId === "R-NOT-VALID")!.finalEffective, false);
+
+  // 7) [LOW-1] `computeEffectiveFromHull` suppresses producer `temporalEffect` dates when stipulated `"false"`
+  const jTemp = institutionalFactKey("temp_stip_false", ["x"]);
+  const low1Rep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "R-TEMP-PROD",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        temporalEffect: { kind: "nextDayZeroHour", anchorEventKeys: ["evDate"], label: "익일 0시" },
+        conclusions: [jTemp],
+      }),
+    ]),
+    createEventTimeline("2026-06-05", { evDate: "2026-06-01" }),
+    { go: true },
+    {},
+    { stipulatedJudgments: [{ key: jTemp, value: "false" }] },
+  );
+  assert.equal(low1Rep.judgments!.get(canonicalJudgmentKey(jTemp))!.effectiveFrom, undefined);
+
+  // 8) [LOW-2] Gate 2 runs `validateValueExprAst` on `conclusions` (`kind: "measure"`) catching undeclared `param`
+  const low2Diags = lintStatutePackage(
+    makePkg([
+      makeTestRule({
+        id: "R-MEAS-UNDECL-PARAM",
+        conclusions: [
+          {
+            kind: "measure",
+            measureId: "bad_m",
+            args: ["x"],
+            unit: "KRW",
+            aggregation: "sum",
+            expr: { op: "param", key: "ghostParam", label: "미선언 파라미터" },
+          },
+        ],
+      }),
+    ]),
+  );
+  assert.ok(low2Diags.some((d) => d.code === "UNDECLARED_PARAM_REFERENCE" && d.ruleId === "R-MEAS-UNDECL-PARAM"));
+});

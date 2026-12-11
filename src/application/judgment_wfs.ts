@@ -126,6 +126,8 @@ export interface JudgmentWfsResolution {
 interface BitState {
   readonly rules: ReadonlySet<string>;
   readonly bodies: ReadonlySet<string>;
+  /** Raw body satisfaction WITHOUT `preActivation` guards/parameterMods (1:1 with `wfs_solver` component `P`) */
+  readonly rawBodies: ReadonlySet<string>;
   readonly judgments: ReadonlySet<string>;
 }
 
@@ -163,12 +165,45 @@ function bitStatesEqual(a: BitState, b: BitState): boolean {
   return (
     setsEqual(a.rules, b.rules) &&
     setsEqual(a.bodies, b.bodies) &&
+    setsEqual(a.rawBodies, b.rawBodies) &&
     setsEqual(a.judgments, b.judgments)
   );
 }
 
 function emptyBitState(): BitState {
-  return { rules: new Set(), bodies: new Set(), judgments: new Set() };
+  return { rules: new Set(), bodies: new Set(), rawBodies: new Set(), judgments: new Set() };
+}
+
+function intersectSets(a: ReadonlySet<string>, b: ReadonlySet<string>): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const x of a) {
+    if (b.has(x)) out.add(x);
+  }
+  return out;
+}
+
+function unionSets(a: ReadonlySet<string>, b: ReadonlySet<string>): ReadonlySet<string> {
+  const out = new Set<string>(a);
+  for (const x of b) out.add(x);
+  return out;
+}
+
+function intersectBitStates(a: BitState, b: BitState): BitState {
+  return {
+    rules: intersectSets(a.rules, b.rules),
+    bodies: intersectSets(a.bodies, b.bodies),
+    rawBodies: intersectSets(a.rawBodies, b.rawBodies),
+    judgments: intersectSets(a.judgments, b.judgments),
+  };
+}
+
+function unionBitStates(a: BitState, b: BitState): BitState {
+  return {
+    rules: unionSets(a.rules, b.rules),
+    bodies: unionSets(a.bodies, b.bodies),
+    rawBodies: unionSets(a.rawBodies, b.rawBodies),
+    judgments: unionSets(a.judgments, b.judgments),
+  };
 }
 
 function boundsToTruth3(inLower: boolean, inUpper: boolean): Truth3 {
@@ -607,8 +642,11 @@ export function solveJudgmentWFSForLayer(
     const effectiveExc: ConditionExpr | undefined =
       excList.length === 0 ? undefined : excList.length === 1 ? excList[0]! : { op: "or", args: excList };
 
-    const stepL = isUpper ? negState : posState;
-    const stepU = isUpper ? posState : negState;
+    // Enforce `stepL ⊆ stepU` monotonically at every inner LFP iteration (Knaster–Tarski interval invariant):
+    //   - lower (`!isUpper`): `stepL = posState ∩ negState`, `stepU = negState`
+    //   - upper (`isUpper`):  `stepL = negState`,            `stepU = negState ∪ posState`
+    const stepL = isUpper ? negState : intersectBitStates(posState, negState);
+    const stepU = isUpper ? unionBitStates(negState, posState) : negState;
     const stepJudgmentTruths = new Map<string, Truth3>();
     for (const ck of allJudgmentKeys) {
       stepJudgmentTruths.set(ck, boundsToTruth3(stepL.judgments.has(ck), stepU.judgments.has(ck)));
@@ -621,8 +659,14 @@ export function solveJudgmentWFSForLayer(
       for (const vk of ALL_LEGAL_VALIDITY_KINDS) {
         if (stipVal === "false") {
           mapForKey[vk] = "false";
+        } else if (stipVal === "unknown" || stipVal === "true") {
+          const inL = stipVal === "true" && isJudgmentDerivedFromRules(ck, stepL.rules, stepU.rules, vk);
+          const inU =
+            isJudgmentDerivedFromRules(ck, stepU.rules, stepL.rules, vk) ||
+            !isJudgmentRebuttedAtRank(ck, 0, stepL.rules);
+          mapForKey[vk] = boundsToTruth3(inL, inU);
         } else {
-          const inL = stipVal === "unknown" ? false : isJudgmentDerivedFromRules(ck, stepL.rules, stepU.rules, vk);
+          const inL = isJudgmentDerivedFromRules(ck, stepL.rules, stepU.rules, vk);
           const inU = isJudgmentDerivedFromRules(ck, stepU.rules, stepL.rules, vk);
           mapForKey[vk] = boundsToTruth3(inL, inU);
         }
@@ -666,15 +710,25 @@ export function solveJudgmentWFSForLayer(
         };
       }
       if (dep === "procedurallyEstablished") {
+        // 1:1 with `wfs_solver` component `P`: raw body satisfaction WITHOUT `preActivation` guards/params
         return {
-          truth: (isNeg ? negState.bodies.has(targetId) : posState.bodies.has(targetId)) ? "true" : "false",
+          truth: (isNeg ? negState.rawBodies.has(targetId) : posState.rawBodies.has(targetId))
+            ? "true"
+            : "false",
           unknownDependencies: [],
         };
       }
-      if (dep === "legalEffectObtained" && layer === "pleadingClosure" && options.externalRuleDependencyTruths) {
+      if (dep === "legalEffectObtained" && options.externalRuleDependencyTruths) {
         const ext = options.externalRuleDependencyTruths.get(targetId)?.legalEffectObtained;
         if (ext !== undefined) {
-          const holds = isUpperForOcc ? ext !== "false" : ext === "true";
+          if (layer === "pleadingClosure") {
+            const holds = isUpperForOcc ? ext !== "false" : ext === "true";
+            return { truth: holds ? "true" : "false", unknownDependencies: [] };
+          }
+          // For L1/L2, preserve unconditional `epistemic ⊑_p adjudicative ⊑_p pleadingClosure`:
+          // lower bound requires BOTH rule active in this layer AND `ext === "true"`; upper bound allows rule active in this layer!
+          const ruleHolds = isNeg ? negState.rules.has(targetId) : posState.rules.has(targetId);
+          const holds = isUpperForOcc ? ruleHolds : ruleHolds && ext === "true";
           return { truth: holds ? "true" : "false", unknownDependencies: [] };
         }
       }
@@ -701,13 +755,18 @@ export function solveJudgmentWFSForLayer(
           return { truth: "false", unknownDependencies: [] };
         }
         const isUpperForOcc = isNeg ? !isUpper : isUpper;
-        if (stipVal === "unknown" && !isUpperForOcc) {
-          return { truth: "false", unknownDependencies: [] };
-        }
         const prodSet = isNeg ? negState.rules : posState.rules;
         const rebSet = isNeg ? posState.rules : negState.rules;
-        const ok = isJudgmentDerivedFromRules(ck, prodSet, rebSet, expectedValidityKind);
-        return { truth: ok ? "true" : "false", unknownDependencies: [] };
+        const derivedKind = isJudgmentDerivedFromRules(ck, prodSet, rebSet, expectedValidityKind);
+        if (stipVal === "unknown" || stipVal === "true") {
+          if (isUpperForOcc) {
+            // Un-rebutted `"true"`/`"unknown"` stipulation without specific kind admits any kind in upper bound
+            const holds = derivedKind || !isJudgmentRebuttedAtRank(ck, 0, rebSet);
+            return { truth: holds ? "true" : "false", unknownDependencies: [] };
+          }
+          return { truth: stipVal === "true" && derivedKind ? "true" : "false", unknownDependencies: [] };
+        }
+        return { truth: derivedKind ? "true" : "false", unknownDependencies: [] };
       }
       return {
         truth: (isNeg ? negState.judgments.has(ck) : posState.judgments.has(ck)) ? "true" : "false",
@@ -796,9 +855,13 @@ export function solveJudgmentWFSForLayer(
   const stepProgram = (isUpper: boolean, posState: BitState, negState: BitState): BitState => {
     const nextRules = new Set<string>();
     const nextBodies = new Set<string>();
+    const nextRawBodies = new Set<string>();
     const nextJudgments = new Set<string>();
 
     for (const ctx of contexts) {
+      if (evalRuleBodyOnce(ctx, isUpper, posState, negState, [], [])) {
+        nextRawBodies.add(ctx.rule.id);
+      }
       const bodyOk = evalRuleBody(ctx, isUpper, posState, negState);
       if (bodyOk) {
         nextBodies.add(ctx.rule.id);
@@ -836,10 +899,10 @@ export function solveJudgmentWFSForLayer(
       }
     }
 
-    return { rules: nextRules, bodies: nextBodies, judgments: nextJudgments };
+    return { rules: nextRules, bodies: nextBodies, rawBodies: nextRawBodies, judgments: nextJudgments };
   };
 
-  const maxLatticeSteps = contexts.length * 2 + keyByCanonical.size + 4;
+  const maxLatticeSteps = contexts.length * 3 + keyByCanonical.size + 4;
 
   const computeLfp = (isUpper: boolean, negState: BitState): BitState => {
     let cur = emptyBitState();
@@ -857,6 +920,7 @@ export function solveJudgmentWFSForLayer(
   let U: BitState = {
     rules: new Set(allRuleIds),
     bodies: new Set(allRuleIds),
+    rawBodies: new Set(allRuleIds),
     judgments: new Set(allJudgmentKeys),
   };
   let iterations = 0;
@@ -901,8 +965,14 @@ export function solveJudgmentWFSForLayer(
     for (const vk of ALL_LEGAL_VALIDITY_KINDS) {
       if (stipVal === "false") {
         mapForKey[vk] = "false";
+      } else if (stipVal === "unknown" || stipVal === "true") {
+        const inL = stipVal === "true" && isJudgmentDerivedFromRules(ck, L.rules, U.rules, vk);
+        const inU =
+          isJudgmentDerivedFromRules(ck, U.rules, L.rules, vk) ||
+          !isJudgmentRebuttedAtRank(ck, 0, L.rules);
+        mapForKey[vk] = boundsToTruth3(inL, inU);
       } else {
-        const inL = stipVal === "unknown" ? false : isJudgmentDerivedFromRules(ck, L.rules, U.rules, vk);
+        const inL = isJudgmentDerivedFromRules(ck, L.rules, U.rules, vk);
         const inU = isJudgmentDerivedFromRules(ck, U.rules, L.rules, vk);
         mapForKey[vk] = boundsToTruth3(inL, inU);
       }
@@ -988,6 +1058,7 @@ function buildJudgmentValueForLayer(
   rebutters: ReadonlyArray<StatutoryRule>,
   stipVal: ApproxBool | undefined,
   evalOpts: EvalConditionOptions,
+  externalRuleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>,
 ): JudgmentValue {
   const truth = layerRes.judgmentTruths.get(ck) ?? "false";
   const presence: ApproxResult<ApproxBool> = approxOk(truth);
@@ -1073,6 +1144,9 @@ function buildJudgmentValueForLayer(
       isHoliday: evalOpts.isHoliday,
       effectiveRuleIds: layerRes.lowerRules,
       undecidedRuleIds: layerUndecidedRules,
+      ...(layerRes.layer === "pleadingClosure" && externalRuleDependencyTruths
+        ? { ruleDependencyTruths: externalRuleDependencyTruths }
+        : {}),
       judgmentTruths: layerRes.judgmentTruths,
       actValidityTruths: layerRes.actValidityTruths,
       resolvedParameters: layerRes.resolvedParametersByRule.get(p.rule.id),
@@ -1190,26 +1264,32 @@ function buildJudgmentValueForLayer(
 }
 
 function computeEffectiveFromHull(
+  ck: string,
   producers: ReadonlyArray<ProducerEntry>,
   l3: LayerWfsResult,
   rebutters: ReadonlyArray<StatutoryRule>,
   stipInput: StipulatedJudgmentInput | undefined,
   evalOpts: EvalConditionOptions,
 ): ApproxDate | undefined {
+  // Suppress effectiveFrom completely when judgment is stipulated `"false"` or definitively `"false"` at L3
+  if (stipInput?.value === "false" || l3.judgmentTruths.get(ck) === "false") {
+    return undefined;
+  }
+
   const earliestDates: IsoDate[] = [];
   const latestDates: IsoDate[] = [];
   let earliestOpen = false;
   let latestOpen = false;
 
-  if (stipInput?.effectiveFrom && stipInput.value !== "false") {
+  const isRebuttedAt = (rankLevel: number, activeSet: ReadonlySet<string>): boolean =>
+    rebutters.some((rk) => activeSet.has(rk.id) && NORM_RANK_LEVEL[rk.rank] >= rankLevel);
+
+  if (stipInput?.effectiveFrom && !isRebuttedAt(0, l3.lowerRules)) {
     if (stipInput.effectiveFrom.earliest) earliestDates.push(stipInput.effectiveFrom.earliest);
     else earliestOpen = true;
     if (stipInput.effectiveFrom.latest) latestDates.push(stipInput.effectiveFrom.latest);
     else latestOpen = true;
   }
-
-  const isRebuttedAt = (rankLevel: number, activeSet: ReadonlySet<string>): boolean =>
-    rebutters.some((rk) => activeSet.has(rk.id) && NORM_RANK_LEVEL[rk.rank] >= rankLevel);
 
   for (const p of producers) {
     if (!l3.upperRules.has(p.rule.id)) continue;
@@ -1330,6 +1410,7 @@ export function solveJudgmentWFS(
     }
 
     const effectiveFrom = computeEffectiveFromHull(
+      ck,
       producers,
       pleadingClosure,
       rebutters,
@@ -1343,7 +1424,16 @@ export function solveJudgmentWFS(
       canonicalKey: ck,
       epistemic: buildJudgmentValueForLayer(key, ck, epistemic, producers, rebutters, stipVal, evalOpts),
       adjudicative: buildJudgmentValueForLayer(key, ck, adjudicative, producers, rebutters, stipVal, evalOpts),
-      pleadingClosure: buildJudgmentValueForLayer(key, ck, pleadingClosure, producers, rebutters, stipVal, evalOpts),
+      pleadingClosure: buildJudgmentValueForLayer(
+        key,
+        ck,
+        pleadingClosure,
+        producers,
+        rebutters,
+        stipVal,
+        evalOpts,
+        options.externalRuleDependencyTruths,
+      ),
       ...(effectiveFrom ? { effectiveFrom } : {}),
       derivations: Object.freeze(derivations),
       rebuttedBy: Object.freeze(activeRebuttersL3),

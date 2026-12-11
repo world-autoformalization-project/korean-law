@@ -928,6 +928,11 @@ export function lintStatutePackage(
     if (rule.quantitativeOutputs) {
       for (const spec of Object.values(rule.quantitativeOutputs)) validateValueExprAst(spec.expr, ruleExprCtx);
     }
+    if (rule.conclusions) {
+      for (const concl of rule.conclusions) {
+        if (concl.kind === "measure") validateValueExprAst(concl.expr, ruleExprCtx);
+      }
+    }
 
     // Inspect override modification ASTs (preActivation & postActivation) against target's parameters/proponent/slots
     for (const ov of rule.overrides) {
