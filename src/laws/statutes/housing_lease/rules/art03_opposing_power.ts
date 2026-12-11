@@ -108,15 +108,32 @@ export function buildArt03OpposingPowerRules(
         op: "and",
         args: [
           {
-            op: "or",
-            args: [
-              {
-                op: "judgment",
-                key: HL_JUDGMENT_OPPOSING_POWER,
-                label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
-              },
-              { op: "fact", key: "hasOpposingPower", label: "대항력 구비" },
+            op: "guardedFallback",
+            canonicalKeys: [
+              "housingDelivered",
+              "residentRegistrationFiled",
+              "housingDeliveryDate",
+              "residentRegistrationDate",
+              "leaseholdRegistrationCompleted",
             ],
+            disablePolicy: "anyPresentDisablesFallback",
+            primary: {
+              op: "judgment",
+              key: HL_JUDGMENT_OPPOSING_POWER,
+              label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
+            },
+            fallback: {
+              op: "or",
+              args: [
+                {
+                  op: "judgment",
+                  key: HL_JUDGMENT_OPPOSING_POWER,
+                  label: "임차권 대항력 구비 (직접 지정 명제 또는 타 법령 경로)",
+                },
+                { op: "fact", key: "hasOpposingPower", label: "대항력 구비" },
+              ],
+            },
+            label: "임차권 대항력 구비 (정규 대항요건 입력 존재 시 거친 불리언 우회 차단)",
           },
           { op: "fact", key: "ownershipTransferred", label: "임차주택 양도" },
         ],
@@ -157,15 +174,32 @@ export function buildArt03OpposingPowerRules(
         op: "and",
         args: [
           {
-            op: "or",
-            args: [
-              {
-                op: "judgment",
-                key: HL_JUDGMENT_OPPOSING_POWER,
-                label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
-              },
-              { op: "fact", key: "hasOpposingPower", label: "제3조 제1항 대항요건 구비" },
+            op: "guardedFallback",
+            canonicalKeys: [
+              "housingDelivered",
+              "residentRegistrationFiled",
+              "housingDeliveryDate",
+              "residentRegistrationDate",
+              "leaseholdRegistrationCompleted",
             ],
+            disablePolicy: "anyPresentDisablesFallback",
+            primary: {
+              op: "judgment",
+              key: HL_JUDGMENT_OPPOSING_POWER,
+              label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
+            },
+            fallback: {
+              op: "or",
+              args: [
+                {
+                  op: "judgment",
+                  key: HL_JUDGMENT_OPPOSING_POWER,
+                  label: "임차권 대항력 구비 (직접 지정 명제 또는 타 법령 경로)",
+                },
+                { op: "fact", key: "hasOpposingPower", label: "제3조 제1항 대항요건 구비" },
+              ],
+            },
+            label: "제3조 제1항 대항요건 구비 (정규 대항요건 입력 존재 시 거친 불리언 우회 차단)",
           },
           { op: "fact", key: "hasFixedDate", label: "임대차계약증서 확정일자 구비" },
           { op: "fact", key: "auctionOrPublicSale", label: "경매 또는 공매 개시" },

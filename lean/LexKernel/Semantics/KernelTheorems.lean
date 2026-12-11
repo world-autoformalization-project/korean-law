@@ -107,15 +107,15 @@ private theorem abAnd_nonEmpty {a b : ApproxResult ApproxBool}
       | none =>
         cases eb with
         | false => simp [ApproxResult.nonEmpty] at hb
-        | true => decide
-      | some vb' => cases vb' <;> cases eb <;> decide
+        | true => unfold ApproxResult.nonEmpty; decide
+      | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
   | some va' =>
     cases va' <;> cases ea <;> cases vb with
     | none =>
       cases eb with
       | false => simp [ApproxResult.nonEmpty] at hb
-      | true => decide
-    | some vb' => cases vb' <;> cases eb <;> decide
+      | true => unfold ApproxResult.nonEmpty; decide
+    | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
 
 private theorem abOr_nonEmpty {a b : ApproxResult ApproxBool}
     (ha : a.nonEmpty) (hb : b.nonEmpty) : (abOr a b).nonEmpty := by
@@ -129,15 +129,15 @@ private theorem abOr_nonEmpty {a b : ApproxResult ApproxBool}
       | none =>
         cases eb with
         | false => simp [ApproxResult.nonEmpty] at hb
-        | true => decide
-      | some vb' => cases vb' <;> cases eb <;> decide
+        | true => unfold ApproxResult.nonEmpty; decide
+      | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
   | some va' =>
     cases va' <;> cases ea <;> cases vb with
     | none =>
       cases eb with
       | false => simp [ApproxResult.nonEmpty] at hb
-      | true => decide
-    | some vb' => cases vb' <;> cases eb <;> decide
+      | true => unfold ApproxResult.nonEmpty; decide
+    | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
 
 /-- Truth order on `ApproxResult ApproxBool`: `r1 ≤_t r2` iff `r2` is at least as true
     and at most as false as `r1` across both definite (`isDef*`) and possible (`canBe*`) projections. -/
@@ -420,8 +420,8 @@ private theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
 
 private theorem evalAtomPolarity_nonEmpty
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
-    (proponent : String) (inExc negated : Bool) (pos neg : List Bool) (a : CoreAtom) :
-    (evalAtomPolarity prog env layer proponent inExc negated pos neg a).nonEmpty := by
+    (proponent : String) (negated : Bool) (pos neg : List Bool) (a : CoreAtom) :
+    (evalAtomPolarity prog env layer proponent negated pos neg a).nonEmpty := by
   cases a with
   | fact k b r =>
     unfold evalAtomPolarity
@@ -430,9 +430,9 @@ private theorem evalAtomPolarity_nonEmpty
     | epistemic => exact henv.1 k
     | adjudicative | pleadingClosure =>
       split
-      · cases b with
-        | none => exact henv.1 k
-        | some _ => exact Or.inl rfl
+      · split
+        · exact henv.1 k
+        · exact Or.inl rfl
       · exact henv.1 k
   | slot s st b r =>
     unfold evalAtomPolarity
@@ -444,22 +444,25 @@ private theorem evalAtomPolarity_nonEmpty
       · exact Or.inl rfl
       · exact henv.2.1 s
   | judgment _ => exact Or.inl rfl
-  | normValid _ => exact Or.inl rfl
+  | normValid rIdx =>
+    unfold evalAtomPolarity
+    dsimp only
+    split <;> exact Or.inl rfl
 
 private theorem evalCondPolarity_nonEmpty
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
-    (proponent : String) (inExc : Bool) (pos neg : List Bool) (c : CoreCond) (hc : c.wf) :
-    ∀ negated, (evalCondPolarity prog env layer proponent inExc negated pos neg c).nonEmpty := by
+    (proponent : String) (pos neg : List Bool) (c : CoreCond) (hc : c.wf) :
+    ∀ negated, (evalCondPolarity prog env layer proponent negated pos neg c).nonEmpty := by
   induction c with
   | cConst v => intro _; exact hc
-  | atom a => intro neg'; exact evalAtomPolarity_nonEmpty prog env henv layer proponent inExc neg' pos neg a
+  | atom a => intro neg'; exact evalAtomPolarity_nonEmpty prog env henv layer proponent neg' pos neg a
   | cNot c ih => intro neg'; exact abNot_nonEmpty (ih hc (!neg'))
   | cAnd c1 c2 ih1 ih2 => intro neg'; exact abAnd_nonEmpty (ih1 hc.1 neg') (ih2 hc.2 neg')
   | cOr c1 c2 ih1 ih2 => intro neg'; exact abOr_nonEmpty (ih1 hc.1 neg') (ih2 hc.2 neg')
 
 private theorem evalAtomPolarity_truthLe
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
-    (proponent : String) (inExc : Bool)
+    (proponent : String)
     {pos1 pos2 neg1 neg2 : List Bool}
     (hposLen : pos1.length = prog.rules.length + prog.judgments.length)
     (hnegLen : neg2.length = prog.rules.length + prog.judgments.length)
@@ -467,11 +470,11 @@ private theorem evalAtomPolarity_truthLe
     (hneg : stateLe (prog.rules.length + prog.judgments.length) neg2 neg1)
     (a : CoreAtom) (negated : Bool) :
     if negated then
-      truthLe (evalAtomPolarity prog env layer proponent inExc true pos2 neg2 a)
-              (evalAtomPolarity prog env layer proponent inExc true pos1 neg1 a)
+      truthLe (evalAtomPolarity prog env layer proponent true pos2 neg2 a)
+              (evalAtomPolarity prog env layer proponent true pos1 neg1 a)
     else
-      truthLe (evalAtomPolarity prog env layer proponent inExc false pos1 neg1 a)
-              (evalAtomPolarity prog env layer proponent inExc false pos2 neg2 a) := by
+      truthLe (evalAtomPolarity prog env layer proponent false pos1 neg1 a)
+              (evalAtomPolarity prog env layer proponent false pos2 neg2 a) := by
   cases a with
   | fact _ _ _ => cases negated <;> exact truthLe_refl _
   | slot _ _ _ _ => cases negated <;> exact truthLe_refl _
@@ -510,79 +513,83 @@ private theorem evalAtomPolarity_truthLe
     | false =>
       simp only [evalAtomPolarity, Bool.false_eq_true, ↓reduceIte]
       dsimp only
-      have hMonoInv :
-          ((List.range prog.rules.length).any (fun k =>
-            match prog.rules[k]? with
-            | none => false
-            | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) = true →
-          ((List.range prog.rules.length).any (fun k =>
-            match prog.rules[k]? with
-            | none => false
-            | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) = true := by
-        apply list_any_mono
-        intro k _ hk
-        cases hrule : prog.rules[k]? with
-        | none => simp [hrule] at hk
-        | some rk =>
-          simp only [hrule, Bool.and_eq_true] at hk ⊢
-          exact ⟨stateLe_getBool hnegLen hneg k hk.1, hk.2⟩
-      cases h2 : ((List.range prog.rules.length).any (fun k =>
-          match prog.rules[k]? with
-          | none => false
-          | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) with
-      | true =>
-        rw [hMonoInv h2]; exact truthLe_refl _
-      | false =>
-        cases h1 : ((List.range prog.rules.length).any (fun k =>
-            match prog.rules[k]? with
-            | none => false
-            | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) with
-        | false => exact truthLe_refl _
-        | true =>
-          refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
-                  fun h => by simp [canBeTrue, ApproxResult.ok] at h,
-                  fun h => by simp [isDefFalse, ApproxResult.ok] at h,
-                  fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
-    | true =>
-      simp only [evalAtomPolarity, ↓reduceIte]
-      dsimp only
-      have hMonoInv :
-          ((List.range prog.rules.length).any (fun k =>
-            match prog.rules[k]? with
-            | none => false
-            | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) = true →
-          ((List.range prog.rules.length).any (fun k =>
-            match prog.rules[k]? with
-            | none => false
-            | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) = true := by
-        apply list_any_mono
-        intro k _ hk
-        cases hrule : prog.rules[k]? with
-        | none => simp [hrule] at hk
-        | some rk =>
-          simp only [hrule, Bool.and_eq_true] at hk ⊢
-          exact ⟨stateLe_getBool hposLen hpos k hk.1, hk.2⟩
-      cases h1 : ((List.range prog.rules.length).any (fun k =>
-          match prog.rules[k]? with
-          | none => false
-          | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) with
-      | true =>
-        rw [hMonoInv h1]; exact truthLe_refl _
-      | false =>
+      split
+      · have hMonoInv :
+            ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) = true →
+            ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) = true := by
+          apply list_any_mono
+          intro k _ hk
+          cases hrule : prog.rules[k]? with
+          | none => simp [hrule] at hk
+          | some rk =>
+            simp only [hrule, Bool.and_eq_true] at hk ⊢
+            exact ⟨stateLe_getBool hnegLen hneg k hk.1, hk.2⟩
         cases h2 : ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
             | none => false
-            | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) with
-        | false => exact truthLe_refl _
+            | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) with
         | true =>
-          refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
-                  fun h => by simp [canBeTrue, ApproxResult.ok] at h,
-                  fun h => by simp [isDefFalse, ApproxResult.ok] at h,
-                  fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
+          rw [hMonoInv h2]; exact truthLe_refl _
+        | false =>
+          cases h1 : ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) with
+          | false => exact truthLe_refl _
+          | true =>
+            refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
+                    fun h => by simp [canBeTrue, ApproxResult.ok] at h,
+                    fun h => by simp [isDefFalse, ApproxResult.ok] at h,
+                    fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
+      · exact truthLe_refl _
+    | true =>
+      simp only [evalAtomPolarity, ↓reduceIte]
+      dsimp only
+      split
+      · have hMonoInv :
+            ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) = true →
+            ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) = true := by
+          apply list_any_mono
+          intro k _ hk
+          cases hrule : prog.rules[k]? with
+          | none => simp [hrule] at hk
+          | some rk =>
+            simp only [hrule, Bool.and_eq_true] at hk ⊢
+            exact ⟨stateLe_getBool hposLen hpos k hk.1, hk.2⟩
+        cases h1 : ((List.range prog.rules.length).any (fun k =>
+            match prog.rules[k]? with
+            | none => false
+            | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) with
+        | true =>
+          rw [hMonoInv h1]; exact truthLe_refl _
+        | false =>
+          cases h2 : ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) with
+          | false => exact truthLe_refl _
+          | true =>
+            refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
+                    fun h => by simp [canBeTrue, ApproxResult.ok] at h,
+                    fun h => by simp [isDefFalse, ApproxResult.ok] at h,
+                    fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
+      · exact truthLe_refl _
 
 private theorem evalCondPolarity_truthLe
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
-    (proponent : String) (inExc : Bool)
+    (proponent : String)
     {pos1 pos2 neg1 neg2 : List Bool}
     (hposLen : pos1.length = prog.rules.length + prog.judgments.length)
     (hnegLen : neg2.length = prog.rules.length + prog.judgments.length)
@@ -591,16 +598,16 @@ private theorem evalCondPolarity_truthLe
     (c : CoreCond) (hc : c.wf) :
     ∀ negated : Bool,
       if negated then
-        truthLe (evalCondPolarity prog env layer proponent inExc true pos2 neg2 c)
-                (evalCondPolarity prog env layer proponent inExc true pos1 neg1 c)
+        truthLe (evalCondPolarity prog env layer proponent true pos2 neg2 c)
+                (evalCondPolarity prog env layer proponent true pos1 neg1 c)
       else
-        truthLe (evalCondPolarity prog env layer proponent inExc false pos1 neg1 c)
-                (evalCondPolarity prog env layer proponent inExc false pos2 neg2 c) := by
+        truthLe (evalCondPolarity prog env layer proponent false pos1 neg1 c)
+                (evalCondPolarity prog env layer proponent false pos2 neg2 c) := by
   induction c with
   | cConst _ => intro negated; cases negated <;> exact truthLe_refl _
   | atom a =>
     intro negated
-    exact evalAtomPolarity_truthLe prog env layer proponent inExc hposLen hnegLen hpos hneg a negated
+    exact evalAtomPolarity_truthLe prog env layer proponent hposLen hnegLen hpos hneg a negated
   | cNot c ih =>
     intro negated
     cases negated with
@@ -622,20 +629,20 @@ private theorem evalCondPolarity_truthLe
       have h1 := ih1 hc.1 false; simp only [Bool.false_eq_true, ↓reduceIte] at h1
       have h2 := ih2 hc.2 false; simp only [Bool.false_eq_true, ↓reduceIte] at h2
       exact abAnd_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c2 hc.2 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c2 hc.2 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 false)
         h1 h2
     | true =>
       simp only [evalCondPolarity, ↓reduceIte]
       have h1 := ih1 hc.1 true; simp only [↓reduceIte] at h1
       have h2 := ih2 hc.2 true; simp only [↓reduceIte] at h2
       exact abAnd_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c2 hc.2 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c2 hc.2 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 true)
         h1 h2
   | cOr c1 c2 ih1 ih2 =>
     intro negated
@@ -645,20 +652,20 @@ private theorem evalCondPolarity_truthLe
       have h1 := ih1 hc.1 false; simp only [Bool.false_eq_true, ↓reduceIte] at h1
       have h2 := ih2 hc.2 false; simp only [Bool.false_eq_true, ↓reduceIte] at h2
       exact abOr_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c2 hc.2 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c2 hc.2 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 false)
         h1 h2
     | true =>
       simp only [evalCondPolarity, ↓reduceIte]
       have h1 := ih1 hc.1 true; simp only [↓reduceIte] at h1
       have h2 := ih2 hc.2 true; simp only [↓reduceIte] at h2
       exact abOr_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos2 neg2 c2 hc.2 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent inExc pos1 neg1 c2 hc.2 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 true)
         h1 h2
 
 private theorem ruleBodyActive_mono
@@ -674,7 +681,7 @@ private theorem ruleBodyActive_mono
   unfold ruleBodyActive at h ⊢
   simp only [Bool.and_eq_true] at h ⊢
   rcases h with ⟨hpre, hexc⟩
-  have hPreT := evalCondPolarity_truthLe prog env henv layer rule.proponent false
+  have hPreT := evalCondPolarity_truthLe prog env henv layer rule.proponent
     hposLen hnegLen hpos hneg rule.pre hrule.1 false
   simp only [Bool.false_eq_true, ↓reduceIte] at hPreT
   constructor
@@ -686,7 +693,7 @@ private theorem ruleBodyActive_mono
     | some excCond =>
       rw [hExcOpt] at hexc
       have hExcWf : excCond.wf := by unfold CoreRule.wf at hrule; rw [hExcOpt] at hrule; exact hrule.2
-      have hExcT := evalCondPolarity_truthLe prog env henv layer rule.proponent true
+      have hExcT := evalCondPolarity_truthLe prog env henv layer rule.proponent
         hposLen hnegLen hpos hneg excCond hExcWf true
       simp only [↓reduceIte] at hExcT
       cases layer with
@@ -742,11 +749,24 @@ theorem stepProgram_mono
         rw [hdef1] at h1; cases h1.2
   · rename_i hge
     rw [if_neg hge]
-    simp only [Bool.or_eq_true] at h1 ⊢
-    cases h1 with
-    | inl hstip => exact Or.inl hstip
-    | inr hder =>
-      refine Or.inr (list_any_mono (fun rIdx _ hr => ?_) hder)
+    dsimp only at h1 ⊢
+    have hDerMono :
+        ((List.range prog.rules.length).any (fun rIdx =>
+          match prog.rules[rIdx]? with
+          | none => false
+          | some r =>
+            getBool pos1 rIdx &&
+            r.conclusions.contains (idx - prog.rules.length) &&
+            !judgmentRebuttedAtRank prog (idx - prog.rules.length) r.rankLevel neg1)) = true →
+        ((List.range prog.rules.length).any (fun rIdx =>
+          match prog.rules[rIdx]? with
+          | none => false
+          | some r =>
+            getBool pos2 rIdx &&
+            r.conclusions.contains (idx - prog.rules.length) &&
+            !judgmentRebuttedAtRank prog (idx - prog.rules.length) r.rankLevel neg2)) = true := by
+      intro hder
+      refine list_any_mono (fun rIdx _ hr => ?_) hder
       cases hrOpt : prog.rules[rIdx]? with
       | none => simp [hrOpt] at hr
       | some r =>
@@ -764,6 +784,30 @@ theorem stepProgram_mono
               simp only [hrk, Bool.and_eq_true] at hk ⊢
               exact ⟨⟨stateLe_getBool hnegLen hneg k hk.1.1, hk.1.2⟩, hk.2⟩
           rw [hreb1] at hr; cases hr.2
+    cases hStip : env.stipulated (idx - prog.rules.length) with
+    | none =>
+      rw [hStip] at h1
+      exact hDerMono h1
+    | some stipVal =>
+      rw [hStip] at h1
+      simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h1 ⊢
+      refine ⟨h1.1, ?_⟩
+      cases h1.2 with
+      | inl hUnreb =>
+        refine Or.inl ?_
+        cases hreb : judgmentRebuttedAtRank prog (idx - prog.rules.length) 0 neg2 with
+        | false => rfl
+        | true =>
+          have hreb1 : judgmentRebuttedAtRank prog (idx - prog.rules.length) 0 neg1 = true := by
+            unfold judgmentRebuttedAtRank at hreb ⊢
+            refine list_any_mono (fun k _ hk => ?_) hreb
+            cases hrk : prog.rules[k]? with
+            | none => simp [hrk] at hk
+            | some rk =>
+              simp only [hrk, Bool.and_eq_true] at hk ⊢
+              exact ⟨⟨stateLe_getBool hnegLen hneg k hk.1.1, hk.1.2⟩, hk.2⟩
+          rw [hreb1] at hUnreb; cases hUnreb
+      | inr hder => exact Or.inr (hDerMono hder)
 
 theorem stepProgram_lower_le_upper
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
@@ -795,10 +839,13 @@ theorem stepProgram_lower_le_upper
         | pleadingClosure => exact h1.1.2
   · rename_i hge
     rw [if_neg hge]
-    simp only [Bool.or_eq_true] at h1 ⊢
-    cases h1 with
-    | inl hstip => exact Or.inl (isDefTrue_imp_canBeTrue hstip)
-    | inr hder => exact Or.inr hder
+    dsimp only at h1 ⊢
+    cases hStip : env.stipulated (idx - prog.rules.length) with
+    | none => rw [hStip] at h1; exact h1
+    | some stipVal =>
+      rw [hStip] at h1
+      simp only [Bool.and_eq_true] at h1 ⊢
+      exact ⟨isDefTrue_imp_canBeTrue h1.1, h1.2⟩
 
 /-! ## 3. Exact Convergence of `computeLfp` & `refWfsLoop` (Theorem 1) -/
 
@@ -1104,7 +1151,8 @@ private theorem refWfsLoop_precision_compare
         have hStep1 := stepProgram_mono prog hprog env2 henv2 layer2 true hU1'Spec.1 hL1Len (stateLe_refl N U1') hL
         have hStep2 := hUpper U1' L1
         have hComb := stateLe_trans hStep1 hStep2
-        rw [hU1'Spec.2.1] at hComb
+        have hU1Fix : stepProgram prog env1 layer1 true U1' L1 = U1' := hU1'Spec.2.1
+        rw [hU1Fix] at hComb
         exact hComb
       split
       · exact ⟨hL, hU⟩
@@ -1115,11 +1163,11 @@ private theorem refWfsLoop_precision_compare
 
 private theorem evalCondPolarity_infoLe_epistemic
     (prog : CoreProgram) {env1 env2 : CaseEnv} (hle : env1.infoLe env2)
-    (proponent : String) (inExc : Bool) (pos neg : List Bool) (c : CoreCond) :
+    (proponent : String) (pos neg : List Bool) (c : CoreCond) :
     ∀ negated,
       ApproxResult.infoLe ApproxBool.le
-        (evalCondPolarity prog env1 .epistemic proponent inExc negated pos neg c)
-        (evalCondPolarity prog env2 .epistemic proponent inExc negated pos neg c) := by
+        (evalCondPolarity prog env1 .epistemic proponent negated pos neg c)
+        (evalCondPolarity prog env2 .epistemic proponent negated pos neg c) := by
   induction c with
   | cConst v => intro _; exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) v
   | atom a =>
@@ -1161,8 +1209,8 @@ theorem epistemic_precision_monotonicity
         unfold ruleBodyActive at h1 ⊢
         simp only [Bool.and_eq_true] at h1 ⊢
         refine ⟨infoLe_isDefTrue
-          (evalCondPolarity_infoLe_epistemic prog hle rule.proponent false pos neg rule.pre false)
-          (evalCondPolarity_nonEmpty prog env2 henv2 .epistemic rule.proponent false pos neg rule.pre hRw.1 false)
+          (evalCondPolarity_infoLe_epistemic prog hle rule.proponent pos neg rule.pre false)
+          (evalCondPolarity_nonEmpty prog env2 henv2 .epistemic rule.proponent pos neg rule.pre hRw.1 false)
           h1.1.1, ?_⟩
         cases hExc : rule.exc with
         | none => rfl
@@ -1170,16 +1218,27 @@ theorem epistemic_precision_monotonicity
           rw [hExc] at h1
           have hExcWf : excCond.wf := by unfold CoreRule.wf at hRw; rw [hExc] at hRw; exact hRw.2
           exact infoLe_isDefFalse
-            (evalCondPolarity_infoLe_epistemic prog hle rule.proponent true pos neg excCond true)
-            (evalCondPolarity_nonEmpty prog env2 henv2 .epistemic rule.proponent true pos neg excCond hExcWf true)
+            (evalCondPolarity_infoLe_epistemic prog hle rule.proponent pos neg excCond true)
+            (evalCondPolarity_nonEmpty prog env2 henv2 .epistemic rule.proponent pos neg excCond hExcWf true)
             h1.1.2
     · rename_i hge
       rw [if_neg hge]
-      simp only [Bool.or_eq_true] at h1 ⊢
-      cases h1 with
-      | inl hstip =>
-        exact Or.inl (infoLe_isDefTrue (hle.2.2.2.2 _) (henv2.2.2 _) hstip)
-      | inr hder => exact Or.inr hder
+      dsimp only at h1 ⊢
+      have hStipLe := hle.2.2.2.2 (idx - prog.rules.length)
+      cases hS1 : env1.stipulated (idx - prog.rules.length) with
+      | none =>
+        cases hS2 : env2.stipulated (idx - prog.rules.length) with
+        | none => rw [hS1] at h1; exact h1
+        | some _ => rw [hS1, hS2] at hStipLe; cases hStipLe
+      | some v1 =>
+        cases hS2 : env2.stipulated (idx - prog.rules.length) with
+        | none => rw [hS1, hS2] at hStipLe; cases hStipLe
+        | some v2 =>
+          rw [hS1] at h1
+          rw [hS1, hS2] at hStipLe
+          simp only [optApproxInfoLe] at hStipLe
+          simp only [Bool.and_eq_true] at h1 ⊢
+          exact ⟨infoLe_isDefTrue hStipLe (henv2.2.2 _ v2 hS2) h1.1, h1.2⟩
   · intro pos neg idx hidx h2
     unfold stepProgram at h2 ⊢
     rw [getBool_mkBoolList _ _ idx hidx] at h2 ⊢
@@ -1195,21 +1254,33 @@ theorem epistemic_precision_monotonicity
         unfold ruleBodyActive at h2 ⊢
         simp only [Bool.and_eq_true] at h2 ⊢
         refine ⟨infoLe_canBeTrue
-          (evalCondPolarity_infoLe_epistemic prog hle rule.proponent false pos neg rule.pre false)
+          (evalCondPolarity_infoLe_epistemic prog hle rule.proponent pos neg rule.pre false)
           h2.1.1, ?_⟩
         cases hExc : rule.exc with
         | none => rfl
         | some excCond =>
           rw [hExc] at h2
           exact infoLe_canBeFalse
-            (evalCondPolarity_infoLe_epistemic prog hle rule.proponent true pos neg excCond true)
+            (evalCondPolarity_infoLe_epistemic prog hle rule.proponent pos neg excCond true)
             h2.1.2
     · rename_i hge
       rw [if_neg hge]
-      simp only [Bool.or_eq_true] at h2 ⊢
-      cases h2 with
-      | inl hstip => exact Or.inl (infoLe_canBeTrue (hle.2.2.2.2 _) hstip)
-      | inr hder => exact Or.inr hder
+      dsimp only at h2 ⊢
+      have hStipLe := hle.2.2.2.2 (idx - prog.rules.length)
+      cases hS1 : env1.stipulated (idx - prog.rules.length) with
+      | none =>
+        cases hS2 : env2.stipulated (idx - prog.rules.length) with
+        | none => rw [hS2] at h2; exact h2
+        | some _ => rw [hS1, hS2] at hStipLe; cases hStipLe
+      | some v1 =>
+        cases hS2 : env2.stipulated (idx - prog.rules.length) with
+        | none => rw [hS1, hS2] at hStipLe; cases hStipLe
+        | some v2 =>
+          rw [hS2] at h2
+          rw [hS1, hS2] at hStipLe
+          simp only [optApproxInfoLe] at hStipLe
+          simp only [Bool.and_eq_true] at h2 ⊢
+          exact ⟨infoLe_canBeTrue hStipLe h2.1, h2.2⟩
 
 /-- **Universal Theorem 3 (`epistemic_partiality_soundness`):**
     For any concrete world `w ∈ γ(env)`, every rule or judgment evaluated to `tTrue` or
@@ -1312,34 +1383,35 @@ theorem epistemic_partiality_soundness
 
 private theorem evalCondPolarity_L1_le_L2
     (prog : CoreProgram) (env : CaseEnv)
-    (proponent : String) (inExc : Bool) (pos neg : List Bool) (c : CoreCond) :
+    (proponent : String) (pos neg : List Bool) (c : CoreCond) :
     ∀ negated,
       ApproxResult.infoLe ApproxBool.le
-        (evalCondPolarity prog env .epistemic proponent inExc negated pos neg c)
-        (evalCondPolarity prog env .adjudicative proponent inExc negated pos neg c) := by
+        (evalCondPolarity prog env .epistemic proponent negated pos neg c)
+        (evalCondPolarity prog env .adjudicative proponent negated pos neg c) := by
   induction c with
   | cConst v => intro _; exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) v
   | atom a =>
     intro negated
     cases a with
     | fact k b r =>
-      simp only [evalCondPolarity, evalAtomPolarity]
+      unfold evalCondPolarity evalAtomPolarity
+      dsimp only
       split
       · rename_i hCond
-        cases b with
-        | none => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
-        | some bearer =>
-          simp only [Bool.and_eq_true, beq_iff_eq] at hCond
-          refine ⟨id, fun vb hvb => ?_⟩
+        split
+        · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+        · simp only [Bool.and_eq_true, beq_iff_eq] at hCond
+          refine ⟨id, fun vb _ => ?_⟩
           refine ⟨.tUnknown, hCond.2, ?_⟩
           cases vb <;> rfl
       · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | slot s st b r =>
-      simp only [evalCondPolarity, evalAtomPolarity]
+      unfold evalCondPolarity evalAtomPolarity
+      dsimp only
       split
       · rename_i hCond
         simp only [Bool.and_eq_true, beq_iff_eq] at hCond
-        refine ⟨id, fun vb hvb => ?_⟩
+        refine ⟨id, fun vb _ => ?_⟩
         refine ⟨.tUnknown, hCond.2, ?_⟩
         cases vb <;> rfl
       · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
@@ -1351,10 +1423,10 @@ private theorem evalCondPolarity_L1_le_L2
 
 private theorem evalCondPolarity_L2_eq_L3
     (prog : CoreProgram) (env : CaseEnv)
-    (proponent : String) (inExc : Bool) (pos neg : List Bool) (c : CoreCond) :
+    (proponent : String) (pos neg : List Bool) (c : CoreCond) :
     ∀ negated,
-      evalCondPolarity prog env .adjudicative proponent inExc negated pos neg c =
-      evalCondPolarity prog env .pleadingClosure proponent inExc negated pos neg c := by
+      evalCondPolarity prog env .adjudicative proponent negated pos neg c =
+      evalCondPolarity prog env .pleadingClosure proponent negated pos neg c := by
   induction c with
   | cConst _ => intro _; rfl
   | atom a => intro _; cases a <;> rfl
@@ -1392,8 +1464,8 @@ theorem evalLayer_refinement_chain
           unfold ruleBodyActive at h1 ⊢
           simp only [Bool.and_eq_true] at h1 ⊢
           refine ⟨infoLe_isDefTrue
-            (evalCondPolarity_L1_le_L2 prog env rule.proponent false pos neg rule.pre false)
-            (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent false pos neg rule.pre hRw.1 false)
+            (evalCondPolarity_L1_le_L2 prog env rule.proponent pos neg rule.pre false)
+            (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent pos neg rule.pre hRw.1 false)
             h1.1.1, ?_⟩
           cases hExc : rule.exc with
           | none => rfl
@@ -1401,8 +1473,8 @@ theorem evalLayer_refinement_chain
             rw [hExc] at h1
             have hExcWf : excCond.wf := by unfold CoreRule.wf at hRw; rw [hExc] at hRw; exact hRw.2
             exact infoLe_isDefFalse
-              (evalCondPolarity_L1_le_L2 prog env rule.proponent true pos neg excCond true)
-              (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent true pos neg excCond hExcWf true)
+              (evalCondPolarity_L1_le_L2 prog env rule.proponent pos neg excCond true)
+              (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent pos neg excCond hExcWf true)
               h1.1.2
       · rename_i hge; rw [if_neg hge]; exact h1
     · intro pos neg idx hidx h2
@@ -1420,14 +1492,14 @@ theorem evalLayer_refinement_chain
           unfold ruleBodyActive at h2 ⊢
           simp only [Bool.and_eq_true] at h2 ⊢
           refine ⟨infoLe_canBeTrue
-            (evalCondPolarity_L1_le_L2 prog env rule.proponent false pos neg rule.pre false)
+            (evalCondPolarity_L1_le_L2 prog env rule.proponent pos neg rule.pre false)
             h2.1.1, ?_⟩
           cases hExc : rule.exc with
           | none => rfl
           | some excCond =>
             rw [hExc] at h2
             exact infoLe_canBeFalse
-              (evalCondPolarity_L1_le_L2 prog env rule.proponent true pos neg excCond true)
+              (evalCondPolarity_L1_le_L2 prog env rule.proponent pos neg excCond true)
               h2.1.2
       · rename_i hge; rw [if_neg hge]; exact h2
   · refine refWfsLoop_precision_compare prog hprog env env henv henv .adjudicative .pleadingClosure ?_ ?_
@@ -1445,14 +1517,14 @@ theorem evalLayer_refinement_chain
           refine ⟨?_, h2.2⟩
           unfold ruleBodyActive at h2 ⊢
           simp only [Bool.and_eq_true] at h2 ⊢
-          rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent false pos neg rule.pre false]
+          rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg rule.pre false]
           refine ⟨h2.1.1, ?_⟩
           cases hExc : rule.exc with
           | none => rfl
           | some excCond =>
             rw [hExc] at h2
             dsimp only at h2 ⊢
-            rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent true pos neg excCond true]
+            rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg excCond true]
             exact isDefFalse_imp_canBeFalse h2.1.2
       · rename_i hge; rw [if_neg hge]; exact h2
     · intro pos neg idx hidx h3
@@ -1469,28 +1541,29 @@ theorem evalLayer_refinement_chain
           refine ⟨?_, h3.2⟩
           unfold ruleBodyActive at h3 ⊢
           simp only [Bool.and_eq_true] at h3 ⊢
-          rw [evalCondPolarity_L2_eq_L3 prog env rule.proponent false pos neg rule.pre false]
+          rw [evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg rule.pre false]
           refine ⟨h3.1.1, ?_⟩
           cases hExc : rule.exc with
           | none => rfl
           | some excCond =>
             rw [hExc] at h3
             dsimp only at h3 ⊢
-            rw [evalCondPolarity_L2_eq_L3 prog env rule.proponent true pos neg excCond true]
+            rw [evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg excCond true]
             exact h3.1.2
       · rename_i hge; rw [if_neg hge]; exact h3
 
 /-! ## 5. Multi-Path Judgment Preservation & Conflict Safety (Theorems 5 & 6) -/
 
 /-- **Universal Theorem 5 (`multi_path_judgment_preservation`):**
-    If an accepted rule `r2 ∈ L*` produces judgment `j` and no equal/higher-rank `rebut`
-    attacker in `U*` rebuts `j`, then `j` is definitively established (`tTrue`) regardless
-    of whether any alternative producer `r1` was `exclude`d or `invalidate`d. -/
+    If an accepted rule `r2 ∈ L*` produces judgment `j` (not stipulated false) and no
+    equal/higher-rank `rebut` attacker in `U*` rebuts `j`, then `j` is definitively
+    established (`tTrue`) regardless of whether any alternative producer `r1` was `exclude`d. -/
 theorem multi_path_judgment_preservation
     (prog : CoreProgram) (hprog : prog.wf) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
     (r2 j : Nat) (rule2 : CoreRule)
     (hr2Lt : r2 < prog.rules.length) (hjLt : j < prog.judgments.length)
     (hr2Get : prog.rules[r2]? = some rule2)
+    (hNoStip : env.stipulated j = none)
     (hAcc : getBool (refEvalProgram prog env layer).lower r2 = true)
     (hConcl : rule2.conclusions.contains j = true)
     (hNoRebut : judgmentRebuttedAtRank prog j rule2.rankLevel
@@ -1506,10 +1579,10 @@ theorem multi_path_judgment_preservation
     have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
     rw [if_neg hNotLt]
     dsimp only
-    simp only [Nat.add_sub_cancel_left, Bool.or_eq_true]
-    refine Or.inr (list_any_of_mem (List.mem_range.mpr hr2Lt) ?_)
+    rw [Nat.add_sub_cancel_left, hNoStip]
+    refine list_any_of_mem (List.mem_range.mpr hr2Lt) ?_
     rw [hr2Get]
-    simp [hAcc, hConcl, hNoRebut]
+    simp only [hAcc, hConcl, hNoRebut, Bool.and_true, Bool.not_false]
   have hUpperBit : getBool (refEvalProgram prog env layer).upper (prog.rules.length + j) = true :=
     hFix.2.2.1 (prog.rules.length + j) hIdxLt hLowerBit
   unfold RefEvalResult.judgmentTruth
@@ -1532,7 +1605,7 @@ theorem conflict_safety_exclude_invalidate
     unfold ruleDefeatedBy
     refine list_any_of_mem (List.mem_range.mpr hkLt) ?_
     rw [hkGet]
-    simp [hkAcc, hAttack]
+    simp only [hkAcc, hAttack, Bool.and_true]
   have hUpperFalse : getBool (refEvalProgram prog env layer).upper r = false := by
     have hEq := hFix.2.2.2.2.2.2
     rw [← hEq]
@@ -1540,7 +1613,7 @@ theorem conflict_safety_exclude_invalidate
     rw [getBool_mkBoolList _ _ r (by omega), if_pos hrLt]
     cases hRule : prog.rules[r]? with
     | none => rfl
-    | some _ => simp [hDef]
+    | some _ => simp only [hDef, Bool.not_true, Bool.and_false]
   have hLowerFalse : getBool (refEvalProgram prog env layer).lower r = false := by
     cases hL : getBool (refEvalProgram prog env layer).lower r with
     | false => rfl
@@ -1567,17 +1640,22 @@ theorem conflict_safety_mutual_exclude
     | true => rfl
     | false =>
       cases hU : getBool (refEvalProgram prog env layer).upper r1 <;> rw [hL, hU] at h1 <;> cases h1
+  have hAtk : (rule1.excludes.contains r2 || rule1.invalidates.contains r2) = true := by
+    rw [hExcl]; rfl
   have h2False := conflict_safety_exclude_invalidate prog hprog env henv layer
-    r1 r2 rule1 hr1Lt hr2Lt hr1Get hL1 (by simp [hExcl])
+    r1 r2 rule1 hr1Lt hr2Lt hr1Get hL1 hAtk
   rw [h2False] at h2; cases h2
 
 /-- **Universal Theorem 6c (`conflict_safety_rebut_domination`):**
-    If a non-stipulated judgment `j` has every potential producer defeated by an equal-or-higher
-    rank accepted `rebut` attacker `k ∈ L*`, then `j` is definitively defeated (`tFalse`). -/
+    If an accepted `rebut` attacker `k0 ∈ L*` rebuts `j` AND every potential producer `r` of `j`
+    is dominated by an equal-or-higher rank accepted `rebut` attacker `k ∈ L*`, then `j` is
+    definitively defeated (`tFalse`) — EVEN IF `j` was stipulated! -/
 theorem conflict_safety_rebut_domination
     (prog : CoreProgram) (hprog : prog.wf) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
     (j : Nat) (hjLt : j < prog.judgments.length)
-    (hNotStip : canBeTrue (env.stipulated j) = false)
+    (hStipRebutted : ∃ k0 rk0, k0 < prog.rules.length ∧ prog.rules[k0]? = some rk0 ∧
+      getBool (refEvalProgram prog env layer).lower k0 = true ∧
+      rk0.rebuts.contains j = true)
     (hAllRebutted : ∀ rIdx r, rIdx < prog.rules.length →
       prog.rules[rIdx]? = some r → r.conclusions.contains j = true →
       ∃ k rk, k < prog.rules.length ∧ prog.rules[k]? = some rk ∧
@@ -1586,15 +1664,14 @@ theorem conflict_safety_rebut_domination
     (refEvalProgram prog env layer).judgmentTruth prog j = .tFalse := by
   have hFix := aft_wfs_converges_and_consistent prog hprog env henv layer
   have hIdxLt : prog.rules.length + j < prog.rules.length + prog.judgments.length := by omega
-  have hUpperFalse : getBool (refEvalProgram prog env layer).upper (prog.rules.length + j) = false := by
-    have hEq := hFix.2.2.2.2.2.2
-    rw [← hEq]
-    unfold stepProgram
-    rw [getBool_mkBoolList _ _ (prog.rules.length + j) hIdxLt]
-    have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
-    rw [if_neg hNotLt]
-    dsimp only
-    simp only [Nat.add_sub_cancel_left, ↓reduceIte, hNotStip, Bool.false_or]
+  have hDerFalse :
+      ((List.range prog.rules.length).any (fun rIdx =>
+        match prog.rules[rIdx]? with
+        | none => false
+        | some r =>
+          getBool (refEvalProgram prog env layer).upper rIdx &&
+          r.conclusions.contains j &&
+          !judgmentRebuttedAtRank prog j r.rankLevel (refEvalProgram prog env layer).lower)) = false := by
     cases hAny : ((List.range prog.rules.length).any (fun rIdx =>
         match prog.rules[rIdx]? with
         | none => false
@@ -1617,8 +1694,29 @@ theorem conflict_safety_rebut_domination
           unfold judgmentRebuttedAtRank
           refine list_any_of_mem (List.mem_range.mpr hkLt) ?_
           rw [hkGet]
-          simp [hkAcc, hkReb, hkRank]
+          have hDec : decide (r.rankLevel ≤ rk.rankLevel) = true := decide_eq_true hkRank
+          simp only [hkAcc, hkReb, hDec, Bool.and_true]
         rw [hRebTrue] at hSat; cases hSat.2
+  have hRank0Reb : judgmentRebuttedAtRank prog j 0 (refEvalProgram prog env layer).lower = true := by
+    rcases hStipRebutted with ⟨k0, rk0, hk0Lt, hk0Get, hk0Acc, hk0Reb⟩
+    unfold judgmentRebuttedAtRank
+    refine list_any_of_mem (List.mem_range.mpr hk0Lt) ?_
+    rw [hk0Get]
+    have hDec : decide (0 ≤ rk0.rankLevel) = true := decide_eq_true (Nat.zero_le _)
+    simp only [hk0Acc, hk0Reb, hDec, Bool.and_true]
+  have hUpperFalse : getBool (refEvalProgram prog env layer).upper (prog.rules.length + j) = false := by
+    have hEq := hFix.2.2.2.2.2.2
+    rw [← hEq]
+    unfold stepProgram
+    rw [getBool_mkBoolList _ _ (prog.rules.length + j) hIdxLt]
+    have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
+    rw [if_neg hNotLt]
+    dsimp only
+    rw [Nat.add_sub_cancel_left]
+    cases env.stipulated j with
+    | none => exact hDerFalse
+    | some stipVal =>
+      simp only [hRank0Reb, hDerFalse, Bool.not_true, Bool.or_false, Bool.and_false]
   have hLowerFalse : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = false := by
     cases hL : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) with
     | false => rfl
@@ -1629,7 +1727,7 @@ theorem conflict_safety_rebut_domination
   dsimp only
   rw [hLowerFalse, hUpperFalse]
 
-/-! ## 6. Fast `by decide` Executable Smoke Proofs (Multi-Path + Rebut) -/
+/-! ## 6. Fast `by decide` Executable Smoke Proofs (Multi-Path, Burden Polarity & Rebut) -/
 
 /-- Smoke CoreProgram:
     - Rule 0 (rank 30): statutory opposing power (excluded by Rule 2) → produces Judgment 0 (`opposing_power`)
@@ -1676,6 +1774,44 @@ theorem smoke_multipath_preserved_and_rebutted :
     res.ruleTruth 1 = .tTrue ∧
     res.judgmentTruth smokeMultiPathProg 0 = .tTrue ∧
     res.judgmentTruth smokeMultiPathProg 1 = .tFalse := by
+  decide
+
+/-- Smoke 2 (Regression for Round 1 CRITICAL #1):
+    Rule `R` (`proponent = "tenant"`) with `exc = fact("excFact", bearer = some "landlord", role = some .impeditive)`.
+    When `excFact` is explicitly unproven, L1 (`epistemic`) stays `.tUnknown`, while L2 (`adjudicative`)
+    and L3 (`pleadingClosure`) resolve the opponent's exception to `.tFalse` so `R` becomes `.tTrue`! -/
+private def smokeBurdenProg : CoreProgram :=
+  { judgments := [.institutionalFact "claim_ok" ["tenant"]]
+    rules := [
+      { id := "R-TENANT-CLAIM", rankLevel := 30, proponent := "tenant",
+        pre := .cConst (ApproxResult.ok .tTrue),
+        exc := some (.atom (.fact "excFact" (some "landlord") (some .impeditive))),
+        conclusions := [0], excludes := [], invalidates := [], rebuts := [] }
+    ] }
+
+private def smokeEnvUnprovenExc : CaseEnv :=
+  { factVal := fun _ => ApproxResult.ok .tUnknown
+    factExplicitUnproven := fun k => k == "excFact" }
+
+theorem smoke_exception_burden_polarity :
+    (refEvalProgram smokeBurdenProg smokeEnvUnprovenExc .epistemic).ruleTruth 0 = .tUnknown ∧
+    (refEvalProgram smokeBurdenProg smokeEnvUnprovenExc .adjudicative).ruleTruth 0 = .tTrue ∧
+    (refEvalProgram smokeBurdenProg smokeEnvUnprovenExc .pleadingClosure).ruleTruth 0 = .tTrue := by
+  decide
+
+/-- Smoke 3 (Regression for Round 1 MEDIUM #7):
+    Stipulating Judgment 1 (`super_priority`) as `.tTrue` CANNOT bypass an active statutory `rebut` (R4)! -/
+private def smokeEnvStipulatedButRebutted : CaseEnv :=
+  { factVal := fun
+      | "postRegistrationTenant" => ApproxResult.ok .tTrue
+      | _                        => ApproxResult.ok .tFalse
+    stipulated := fun
+      | 1 => some (ApproxResult.ok .tTrue)
+      | _ => none }
+
+theorem smoke_rebut_defeats_stipulation :
+    (refEvalProgram smokeMultiPathProg smokeEnvStipulatedButRebutted .epistemic).judgmentTruth
+      smokeMultiPathProg 1 = .tFalse := by
   decide
 
 end LexKernel.Semantics

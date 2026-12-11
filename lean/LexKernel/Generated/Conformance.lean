@@ -149,6 +149,11 @@ theorem conformance_HL_3_3_1_APPLY_OMITTED_UNKNOWN :
 
 /-- HL_3_4_EFFECTIVE_CHAIN_ACTIVE (RULE-HL-3-4): 대항력 명제(opposing_power) 성립 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue -/
 def vec_HL_3_4_EFFECTIVE_CHAIN_ACTIVE : LexKernel.Generated.HousingLease.Input_RULE_HL_3_4 := {
+  hasEvent_housingDelivered := false
+  hasEvent_housingDeliveryDate := false
+  hasEvent_leaseholdRegistrationCompleted := false
+  hasEvent_residentRegistrationDate := false
+  hasEvent_residentRegistrationFiled := false
   hasOpposingPower := .omitted
   j_institutionalFact_opposing_power_tenant_house_ := .tTrue
   ownershipTransferred := .boolVal true
@@ -162,6 +167,11 @@ theorem conformance_HL_3_4_EFFECTIVE_CHAIN_ACTIVE :
 
 /-- HL_3_4_UNDECIDED_DEP_UNKNOWN (RULE-HL-3-4): 대항력 명제(opposing_power) 미확정이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown -/
 def vec_HL_3_4_UNDECIDED_DEP_UNKNOWN : LexKernel.Generated.HousingLease.Input_RULE_HL_3_4 := {
+  hasEvent_housingDelivered := false
+  hasEvent_housingDeliveryDate := false
+  hasEvent_leaseholdRegistrationCompleted := false
+  hasEvent_residentRegistrationDate := false
+  hasEvent_residentRegistrationFiled := false
   hasOpposingPower := .omitted
   j_institutionalFact_opposing_power_tenant_house_ := .tUnknown
   ownershipTransferred := .boolVal true

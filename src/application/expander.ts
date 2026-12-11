@@ -658,7 +658,7 @@ function deriveRuleFromMutatisMutandis(
   if (targetRule.parameters) {
     parameters = {};
     for (const [k, expr] of Object.entries(targetRule.parameters)) {
-      parameters[k] = transformValueExpr(expr, termSubs, factSubs, excludedSet);
+      parameters[k] = transformValueExpr(expr, termSubs, factSubs, excludedSet, subRuleId);
     }
   }
 
@@ -669,7 +669,7 @@ function deriveRuleFromMutatisMutandis(
       quantitativeOutputs[k] = {
         label: applyTermSubs(spec.label, termSubs),
         unit: spec.unit,
-        expr: transformValueExpr(spec.expr, termSubs, factSubs, excludedSet),
+        expr: transformValueExpr(spec.expr, termSubs, factSubs, excludedSet, subRuleId),
       };
     }
   }

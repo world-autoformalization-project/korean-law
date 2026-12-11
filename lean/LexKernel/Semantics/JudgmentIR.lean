@@ -46,8 +46,8 @@ inductive BurdenRoleIR where
     `judgment idx` references `prog.judgments[idx]` (decoupled from concrete producer rule IDs).
     `normValid ruleIdx` references norm validity of `prog.rules[ruleIdx]`. -/
 inductive CoreAtom where
-  | fact      (key : String) (burdenBearer : Option String := none) (role : BurdenRoleIR := .constitutive)
-  | slot      (slotId : String) (reqStd : ProofStandard) (burdenBearer : String) (role : BurdenRoleIR := .constitutive)
+  | fact      (key : String) (burdenBearer : Option String := none) (role : Option BurdenRoleIR := none)
+  | slot      (slotId : String) (reqStd : ProofStandard) (burdenBearer : String) (role : Option BurdenRoleIR := none)
   | judgment  (judgmentIdx : Nat)
   | normValid (ruleIdx : Nat)
   deriving Repr, DecidableEq
@@ -87,14 +87,15 @@ structure CoreProgram where
     - `factExplicitUnproven k`: true iff fact `k` is explicitly `.unproven` (for L2 Rosenberg burden,
       distinct from omitted input which stays `.tUnknown` in both L1 and L2).
     - `slotVal s`: epistemic status of open-texture slot `s` (`(val, explicitUnproven)`).
-    - `stipulated j`: directly stipulated judgment `j` (`ok .tFalse` by default, `ok .tTrue` if stipulated,
-      `ok .tUnknown` if epistemically uncertain). -/
+    - `stipulated j`: optional directly stipulated judgment `j` (`none` = rely on producers,
+      `some (ok .tTrue)` = stipulated true subject to statutory `rebut`, `some (ok .tFalse)` =
+      explicitly stipulated false constraining `j`, `some (ok .tUnknown)` = uncertain stipulation). -/
 structure CaseEnv where
   factVal              : String → ApproxResult ApproxBool
   factExplicitUnproven : String → Bool := fun _ => false
   slotVal              : String → ApproxResult ApproxBool := fun _ => ApproxResult.ok .tUnknown
   slotExplicitUnproven : String → Bool := fun _ => false
-  stipulated           : Nat → ApproxResult ApproxBool := fun _ => ApproxResult.ok .tFalse
+  stipulated           : Nat → Option (ApproxResult ApproxBool) := fun _ => none
 
 /-- Non-emptiness well-formedness invariant on `ApproxResult`: excludes the uninhabited `∅`
     (`val = none ∧ canErr = false`). Every concrete/approximate constructor (`ok`, `mayErr`,
@@ -120,7 +121,14 @@ def CoreProgram.wf (prog : CoreProgram) : Prop :=
 def CaseEnv.wf (e : CaseEnv) : Prop :=
   (∀ k, (e.factVal k).nonEmpty) ∧
   (∀ s, (e.slotVal s).nonEmpty) ∧
-  (∀ j, (e.stipulated j).nonEmpty)
+  (∀ j r, e.stipulated j = some r → r.nonEmpty)
+
+/-- Precision order on optional stipulated judgments (preserves presence/absence). -/
+def optApproxInfoLe (a b : Option (ApproxResult ApproxBool)) : Prop :=
+  match a, b with
+  | none, none         => True
+  | some r1, some r2   => ApproxResult.infoLe ApproxBool.le r1 r2
+  | _, _               => False
 
 /-- Precision order `e1 ⊑_p e2` on `CaseEnv` (for fixed explicit-unproven annotations). -/
 def CaseEnv.infoLe (e1 e2 : CaseEnv) : Prop :=
@@ -128,14 +136,18 @@ def CaseEnv.infoLe (e1 e2 : CaseEnv) : Prop :=
   (∀ k, e1.factExplicitUnproven k = e2.factExplicitUnproven k) ∧
   (∀ s, ApproxResult.infoLe ApproxBool.le (e1.slotVal s) (e2.slotVal s)) ∧
   (∀ s, e1.slotExplicitUnproven s = e2.slotExplicitUnproven s) ∧
-  (∀ j, ApproxResult.infoLe ApproxBool.le (e1.stipulated j) (e2.stipulated j))
+  (∀ j, optApproxInfoLe (e1.stipulated j) (e2.stipulated j))
+
+/-- Exact concrete boolean element (`ok .tTrue`, `ok .tFalse`, or `definitelyErr` — excludes `.tUnknown` and `mayErr`). -/
+def ApproxResult.isConcreteBool (r : ApproxResult ApproxBool) : Prop :=
+  r = ApproxResult.ok .tTrue ∨ r = ApproxResult.ok .tFalse ∨ r = ApproxResult.definitelyErr
 
 /-- A concrete world `w` is in `γ(env)` iff `env ⊑_p w` and every fact/slot/stipulation in `w`
     is exact (`ok .tTrue`, `ok .tFalse`, or `definitelyErr`). -/
 def CaseEnv.isConcrete (w : CaseEnv) : Prop :=
-  (∀ k, w.factVal k ≠ ApproxResult.ok .tUnknown ∧ w.factVal k ≠ { val := some .tUnknown, canErr := true }) ∧
-  (∀ s, w.slotVal s ≠ ApproxResult.ok .tUnknown ∧ w.slotVal s ≠ { val := some .tUnknown, canErr := true }) ∧
-  (∀ j, w.stipulated j ≠ ApproxResult.ok .tUnknown ∧ w.stipulated j ≠ { val := some .tUnknown, canErr := true })
+  (∀ k, (w.factVal k).isConcreteBool) ∧
+  (∀ s, (w.slotVal s).isConcreteBool) ∧
+  (∀ j r, w.stipulated j = some r → r.isConcreteBool)
 
 def CaseEnv.inGamma (env w : CaseEnv) : Prop :=
   env.infoLe w ∧ w.isConcrete

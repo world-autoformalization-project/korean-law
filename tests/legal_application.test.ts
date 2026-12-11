@@ -23,6 +23,7 @@ import {
   lintStatutePackage,
   projectConformanceToLean4,
   projectToLean4,
+  solveJudgmentWFS,
   solveWellFoundedPackage,
   validateCaseInputs,
 } from "../src/application/index.ts";
@@ -43,6 +44,7 @@ import {
   isWithinBackwardMonthWindow,
   judgmentValuePresence,
   measureKey,
+  normValidKey,
   type IsoDate,
   type StatutePackage,
   type StatutoryRule,
@@ -3441,4 +3443,493 @@ test("5.15 v0.7 S1B: Epistemic Laundering blocked (L1 ⊑ L2 ⊑ L3), stipulated
   const actState = maRep.judgments!.get(canonicalJudgmentKey(actKey))!;
   assert.equal(actState.epistemic.kind, "actValidity");
   assert.equal(actState.epistemic.conflicted, true);
+});
+
+test("5.16 v0.7 S1B Round 1 Adversarial Regressions (Epistemic/Authority Laundering, AFT measure, C-vs-A parity, actValidity, guardedFallback, normValid, stipulations, error parity, Gate 2)", () => {
+  const baseSourceTexts = [
+    {
+      id: "TEST-SRC-1",
+      statuteId: "KR-TEST",
+      articlePath: "제1조 제1항",
+      rank: "statute" as const,
+      effectiveFrom: "2020-01-01" as const,
+      effectiveTo: null,
+      verbatimText: "임대인은 정당한 사유 없이 계약을 해지하지 못한다.",
+    },
+  ];
+  const makePkg = (rules: ReadonlyArray<StatutoryRule>, slug = "syn_r1"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-TEST",
+    title: "Round 1 적대적 회귀 테스트 법령",
+    regime: "protectiveTeleological",
+    sourceTexts: baseSourceTexts,
+    rules,
+  });
+
+  // 1) [C1 / C2] Epistemic Laundering via `preActivation` guard & parameter modifiers
+  //    Modifier M has an unpleaded exception (`mExc` omitted): L1(M) = unknown, L3(M) = true!
+  //    Target T has `pre = true` and M adds `additionalPreconditions: { fact: "extraGate" }` (false).
+  //    L3(T) = false (because L3 activates M), BUT L1(T) MUST stay `"unknown"` (never laundered to `"false"`)!
+  const jTarget = institutionalFactKey("target_ok", ["t"]);
+  const modGuardRule = makeTestRule({
+    id: "RULE-MOD-GUARD",
+    preconditions: { op: "fact", key: "mPre", label: "수정 전제" },
+    exceptions: { op: "fact", key: "mExc", label: "수정 예외" },
+    overrides: [
+      {
+        targetRuleId: "RULE-TARGET-GUARD",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          preActivation: {
+            additionalPreconditions: { op: "fact", key: "extraGate", label: "추가 관문" },
+          },
+        },
+      },
+    ],
+  });
+  const targetGuardRule = makeTestRule({
+    id: "RULE-TARGET-GUARD",
+    preconditions: { op: "fact", key: "tPre", label: "대상 전제" },
+    conclusions: [jTarget],
+  });
+  const guardRep = evaluatePackageDetailed(
+    makePkg([modGuardRule, targetGuardRule]),
+    "2026-06-01",
+    { mPre: true, tPre: true, extraGate: false },
+  );
+  const tRes = guardRep.results.find((r) => r.ruleId === "RULE-TARGET-GUARD")!;
+  assert.equal(tRes.epistemicTruth, "unknown", "L3 preActivation guard MUST NOT launder into L1 epistemicTruth");
+  assert.equal(tRes.finalEffective, false, "At L3 pleadingClosure M is active and extraGate=false blocks T");
+  const jTargetState = guardRep.judgments!.get(canonicalJudgmentKey(jTarget))!;
+  assert.equal(judgmentValuePresence(jTargetState.epistemic).val, "unknown");
+  assert.equal(judgmentValuePresence(jTargetState.pleadingClosure).val, "false");
+
+  // 2) [C2] Anti-Authority-Laundering across `op: "judgment"` and `rebuts` (with untainted multi-path preservation)
+  const hSlot = {
+    slotId: "R1_HEUR_SLOT",
+    label: "휴리스틱 슬롯",
+    sourceRecordId: "TEST-SRC-1",
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+    proofStandard: "highProbability" as const,
+  };
+  const jAuth = institutionalFactKey("auth_status", ["x"]);
+  const rHeurProd = makeTestRule({
+    id: "RULE-HEUR-PROD",
+    slots: [hSlot],
+    preconditions: { op: "slot", slotId: hSlot.slotId, label: hSlot.label },
+    conclusions: [jAuth],
+  });
+  const rPureProd = makeTestRule({
+    id: "RULE-PURE-PROD",
+    preconditions: { op: "fact", key: "pureOk", label: "순수 성문" },
+    conclusions: [jAuth],
+  });
+  const rConsumer = makeTestRule({
+    id: "RULE-J-CONSUMER",
+    preconditions: { op: "judgment", key: jAuth, label: "명제 소비자" },
+  });
+  const rHeurReb = makeTestRule({
+    id: "RULE-HEUR-REB",
+    slots: [hSlot],
+    preconditions: { op: "slot", slotId: hSlot.slotId, label: hSlot.label },
+    rebuts: [jAuth],
+  });
+  const rNegConsumer = makeTestRule({
+    id: "RULE-J-NEG-CONSUMER",
+    preconditions: { op: "not", arg: { op: "judgment", key: jAuth, label: "명제 부정 소비자" } },
+  });
+  const r1Plugin: InterpretivePlugin = {
+    pluginId: "r1-heur-plugin",
+    name: "R1 Heuristic Plugin",
+    version: "1.0.0",
+    targetLawSlug: "syn_r1",
+    overlays: [],
+    resolveSlot: (slot) =>
+      slot.slotId === hSlot.slotId
+        ? {
+            slotId: slot.slotId,
+            resolvedStatus: { kind: "proved", std: "highProbability" },
+            sourceTier: "pluginInternal",
+            factorAuthority: "experimentalHeuristic",
+            aggregationAuthority: "experimentalHeuristic",
+            effectiveAuthority: "experimentalHeuristic",
+            aggregationMethod: "countScorecard",
+            citations: ["test"],
+            rationale: "experimental",
+          }
+        : null,
+  };
+  // 2a) Single heuristic producer -> consumer MUST be tainted
+  const singleHeurRep = evaluatePackageWithPlugin(
+    makePkg([rHeurProd, rConsumer]),
+    "2026-06-01",
+    {},
+    r1Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  const consSingle = singleHeurRep.results.find((r) => r.ruleId === "RULE-J-CONSUMER")!;
+  assert.equal(consSingle.effectiveAuthorityCeiling, "experimentalHeuristic");
+  assert.equal(consSingle.heuristicDependent, true);
+  // 2b) Heuristic rebutter defeating pure producer -> negative consumer MUST be tainted
+  const rebHeurRep = evaluatePackageWithPlugin(
+    makePkg([rPureProd, rHeurReb, rNegConsumer]),
+    "2026-06-01",
+    { pureOk: true },
+    r1Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  const consReb = rebHeurRep.results.find((r) => r.ruleId === "RULE-J-NEG-CONSUMER")!;
+  assert.equal(consReb.effectiveAuthorityCeiling, "experimentalHeuristic");
+  assert.equal(consReb.heuristicDependent, true);
+  // 2c) Dual active path (pure statutory + heuristic) -> untainted statutory path preserved!
+  const dualActiveRep = evaluatePackageWithPlugin(
+    makePkg([rPureProd, rHeurProd, rConsumer]),
+    "2026-06-01",
+    { pureOk: true },
+    r1Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  const consDual = dualActiveRep.results.find((r) => r.ruleId === "RULE-J-CONSUMER")!;
+  assert.equal(consDual.effectiveAuthorityCeiling, "statutoryText");
+  assert.equal(consDual.heuristicDependent, false);
+
+  // 3) [H4 / C3] `measure` AFT γ-soundness: mixed-sign `sum`, intermediate-rank `uniqueOrPriority`, equal-rank conflict, unknown `canErr`
+  const sumKey = measureKey("net_adj", ["lease"], "KRW", "sum");
+  const priKey = measureKey("rate_cap", ["lease"], "KRW", "uniqueOrPriority");
+  const unkKey = measureKey("unk_amt", ["lease"], "KRW", "sum");
+  const mRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-SUM-BASE",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [{ kind: "measure", measureId: "net_adj", args: ["lease"], unit: "KRW", aggregation: "sum", expr: { op: "const", value: 50 } }],
+      }),
+      makeTestRule({
+        id: "RULE-SUM-POS-MAY",
+        preconditions: { op: "fact", key: "optPos", label: "optPos" },
+        conclusions: [{ kind: "measure", measureId: "net_adj", args: ["lease"], unit: "KRW", aggregation: "sum", expr: { op: "const", value: 100 } }],
+      }),
+      makeTestRule({
+        id: "RULE-SUM-NEG-MAY",
+        preconditions: { op: "fact", key: "optNeg", label: "optNeg" },
+        conclusions: [{ kind: "measure", measureId: "net_adj", args: ["lease"], unit: "KRW", aggregation: "sum", expr: { op: "const", value: -200 } }],
+      }),
+      makeTestRule({
+        id: "RULE-PRI-ORD",
+        rank: "localOrdinance",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [{ kind: "measure", measureId: "rate_cap", args: ["lease"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 100 } }],
+      }),
+      makeTestRule({
+        id: "RULE-PRI-DEC-MAY",
+        rank: "presidentialDecree",
+        preconditions: { op: "fact", key: "decMay", label: "decMay" },
+        conclusions: [{ kind: "measure", measureId: "rate_cap", args: ["lease"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 200 } }],
+      }),
+      makeTestRule({
+        id: "RULE-PRI-STAT-MAY",
+        rank: "statute",
+        preconditions: { op: "fact", key: "statMay", label: "statMay" },
+        conclusions: [{ kind: "measure", measureId: "rate_cap", args: ["lease"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 120 } }],
+      }),
+      makeTestRule({
+        id: "RULE-UNK-MAY",
+        preconditions: { op: "fact", key: "unkMay", label: "unkMay" },
+        conclusions: [
+          {
+            kind: "measure",
+            measureId: "unk_amt",
+            args: ["lease"],
+            unit: "KRW",
+            aggregation: "sum",
+            expr: { op: "divFloor", numerator: { op: "const", value: 100 }, denominator: { op: "factNum", key: "missingDiv" } },
+          },
+        ],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  const sumSt = mRep.judgments!.get(canonicalJudgmentKey(sumKey))!;
+  assert.equal(sumSt.epistemic.kind, "measure");
+  assert.deepEqual(sumSt.epistemic.amount.val, { lo: -150n, hi: 150n });
+  const priSt = mRep.judgments!.get(canonicalJudgmentKey(priKey))!;
+  assert.equal(priSt.epistemic.kind, "measure");
+  assert.deepEqual(priSt.epistemic.amount.val, { lo: 100n, hi: 200n }, "Intermediate-rank may producer (200) MUST be included in hull");
+  const unkSt = mRep.judgments!.get(canonicalJudgmentKey(unkKey))!;
+  assert.equal(unkSt.epistemic.kind, "measure");
+  assert.equal(unkSt.epistemic.amount.canErr, true, "mayOnly unknown/div-by-missing producer MUST preserve canErr=true");
+
+  // 4) [H3 / C4] Dual-solver C-vs-A parity: excluded producer MUST NOT satisfy consumer `op: "judgment"` in L1 or L3
+  const jExcl = institutionalFactKey("excl_status", ["x"]);
+  const exclRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-EXCL-PROD",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [jExcl],
+      }),
+      makeTestRule({
+        id: "RULE-EXCL-KILLER",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        overrides: [{ targetRuleId: "RULE-EXCL-PROD", reason: "lexSpecialis", kind: "exclude" }],
+      }),
+      makeTestRule({
+        id: "RULE-EXCL-CONS",
+        preconditions: { op: "judgment", key: jExcl, label: "배제된 명제" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  const exclCons = exclRep.results.find((r) => r.ruleId === "RULE-EXCL-CONS")!;
+  assert.equal(exclCons.epistemicTruth, "false");
+  assert.equal(exclCons.finalEffective, false);
+  assert.equal(exclRep.ruleDependencyTruths!.get("RULE-EXCL-CONS")!.conditionsSatisfied, "false");
+
+  // 5) [C4 / M3] Rebutted-only producer excluded from GlobalConstraintSpec + `judgmentsByRelation` exposed
+  const jAlloc = institutionalFactKey("alloc_eligible", ["t"]);
+  const allocPkg: StatutePackage = {
+    ...makePkg([
+      makeTestRule({
+        id: "RULE-ALLOC-CLAIM",
+        preconditions: { op: "fact", key: "claimOk", label: "청구 요건" },
+        conclusions: [jAlloc],
+        quantitativeOutputs: {
+          payout: { label: "배당액", unit: "KRW", expr: { op: "factNum", key: "amt" } },
+        },
+      }),
+      makeTestRule({
+        id: "RULE-ALLOC-REBUT",
+        preconditions: { op: "fact", key: "barred", label: "배당 배제 사유" },
+        rebuts: [jAlloc],
+      }),
+    ]),
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "GC-REBUT-TEST",
+        label: "공동 상한",
+        scopeObjectRole: "pool",
+        targetRuleIds: ["RULE-ALLOC-CLAIM"],
+        amountOutputKey: "payout",
+        capConstant: 50_000,
+        rounding: "floor",
+      },
+    ],
+  };
+  const mrRebut = evaluateMultiRelationCase([allocPkg], {
+    entities: [
+      { entityId: "E-A", kind: "naturalPerson", name: "A" },
+      { entityId: "E-B", kind: "naturalPerson", name: "B" },
+      { entityId: "E-P", kind: "property", name: "Pool" },
+    ],
+    defaultTimeline: "2026-06-01",
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { landlord: "E-A", tenant: "E-A" }, objectBindings: { pool: "E-P" } },
+        facts: { claimOk: true, barred: false, amt: 30_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { landlord: "E-B", tenant: "E-B" }, objectBindings: { pool: "E-P" } },
+        facts: { claimOk: true, barred: true, amt: 30_000 },
+      },
+    ],
+  });
+  assert.ok(mrRebut.judgmentsByRelation["REL-B"]!.has(canonicalJudgmentKey(jAlloc)));
+  const relAEff = mrRebut.instantiatedEffects.find((e) => e.relationId === "REL-A" && e.ruleId === "RULE-ALLOC-CLAIM")!;
+  assert.equal(relAEff.computedValues.payout?.value, 30_000, "Rebutted REL-B MUST NOT dilute REL-A's 30,000 allocation");
+
+  // 6) [H1] `actValidity` `expectedValidityKind` separates `void` from `valid` + tracks `mayValidities`/`mayConflicted`
+  const actK = actValidityKey("clause_Z");
+  const avRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-AV-VOID",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [{ kind: "actValidity", targetAct: "clause_Z", validity: { kind: "void", reason: "무효" } }],
+      }),
+      makeTestRule({
+        id: "RULE-AV-VALID-MAY",
+        preconditions: { op: "fact", key: "maybeValid", label: "미확정 유효" },
+        conclusions: [{ kind: "actValidity", targetAct: "clause_Z", validity: { kind: "valid" } }],
+      }),
+      makeTestRule({
+        id: "RULE-NEEDS-VALID",
+        preconditions: { op: "judgment", key: actK, expectedValidityKind: "valid", label: "유효 필요" },
+      }),
+      makeTestRule({
+        id: "RULE-NEEDS-VOID",
+        preconditions: { op: "judgment", key: actK, expectedValidityKind: "void", label: "무효 필요" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  assert.equal(avRep.results.find((r) => r.ruleId === "RULE-NEEDS-VALID")!.finalEffective, false);
+  assert.equal(avRep.results.find((r) => r.ruleId === "RULE-NEEDS-VOID")!.finalEffective, true);
+  const avSt = avRep.judgments!.get(canonicalJudgmentKey(actK))!;
+  assert.equal(avSt.epistemic.kind, "actValidity");
+  assert.equal(avSt.epistemic.mayValidities?.length, 1);
+  assert.equal(avSt.epistemic.mayConflicted, true);
+
+  // 7) [H2] `RULE-HL-3-4` & `RULE-HL-3_2-2` block stale `hasOpposingPower: true` when canonical delivery/reg inputs exist
+  const sameDayTl = createEventTimeline("2026-06-01", {
+    housingDeliveryDate: "2026-06-01",
+    residentRegistrationDate: "2026-06-01",
+  });
+  const bypassRep = evaluatePackageDetailed(hlMod.pkg, sameDayTl, {
+    housingDelivered: true,
+    residentRegistrationFiled: true,
+    hasOpposingPower: true,
+    ownershipTransferred: true,
+    hasFixedDate: true,
+    auctionOrPublicSale: true,
+  });
+  assert.equal(bypassRep.results.find((r) => r.ruleId === "RULE-HL-3-1")!.finalEffective, false);
+  assert.equal(bypassRep.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, false);
+  assert.equal(bypassRep.results.find((r) => r.ruleId === "RULE-HL-3_2-2")!.finalEffective, false);
+
+  // 8) [H3] `normValid` parity for unknown/repealed norm IDs (`false` in both solvers)
+  const nvRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-CHECK-REPEALED",
+        preconditions: { op: "judgment", key: normValidKey("RULE-REPEALED-999"), label: "폐지 규범 효력" },
+      }),
+    ]),
+    "2026-06-01",
+    {},
+  );
+  assert.equal(nvRep.results[0]!.epistemicTruth, "false");
+  assert.equal(nvRep.results[0]!.finalEffective, false);
+  assert.equal(
+    judgmentValuePresence(nvRep.judgments!.get("normValid:RULE-REPEALED-999")!.pleadingClosure).val,
+    "false",
+  );
+
+  // 9) [M7 / H4] `stipulatedJudgments` `value: "false"`, statutory `rebut` dominance, & empty-context canonical guard
+  const jStip = institutionalFactKey("stip_fact", ["x"]);
+  const stipFalseRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-STIP-PROD",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [jStip],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+    {},
+    {
+      stipulatedJudgments: [
+        { key: jStip, value: "false", effectiveFrom: { earliest: "2026-06-01", latest: "2026-06-01" } },
+      ],
+    },
+  );
+  const stipFalseSt = stipFalseRep.judgments!.get(canonicalJudgmentKey(jStip))!;
+  assert.equal(judgmentValuePresence(stipFalseSt.pleadingClosure).val, "false");
+  assert.equal(stipFalseSt.effectiveFrom, undefined, "stipulated=false MUST NOT contribute effectiveFrom");
+
+  const stipRebutRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({
+        id: "RULE-STIP-REBUTTER",
+        preconditions: { op: "fact", key: "reb", label: "반박" },
+        rebuts: [jStip],
+      }),
+    ]),
+    "2026-06-01",
+    { reb: true },
+    {},
+    { stipulatedJudgments: [{ key: jStip, value: "true" }] },
+  );
+  assert.equal(
+    judgmentValuePresence(stipRebutRep.judgments!.get(canonicalJudgmentKey(jStip))!.pleadingClosure).val,
+    "false",
+    "Statutory rebut MUST defeat stipulated=true",
+  );
+
+  const emptyCtxStip = solveJudgmentWFS([], {}, {
+    rawFacts: { housingDelivered: true },
+    stipulatedJudgments: [{ key: jStip, value: "true", canonicalGuardKeys: ["housingDelivered"] }],
+  });
+  assert.equal(emptyCtxStip.stipulationWarnings.length, 1);
+  assert.equal(judgmentValuePresence(emptyCtxStip.judgments.get(canonicalJudgmentKey(jStip))!.pleadingClosure).val, "false");
+
+  // 10) [M6] `DIVISION_BY_ZERO` error inside `exceptions` fails closed across ALL layers (incl. L3 pleadingClosure)
+  const divErrRule = makeTestRule({
+    id: "RULE-DIV-ZERO-EXC",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    exceptions: {
+      op: "cmpExpr",
+      left: { op: "divFloor", numerator: { op: "const", value: 100 }, denominator: { op: "const", value: 0 } },
+      comparator: ">=",
+      right: { op: "const", value: 1 },
+      label: "0 나눗셈 예외",
+    },
+    conclusions: [institutionalFactKey("div_err_out", ["x"])],
+  });
+  const divErrRep = evaluatePackageDetailed(makePkg([divErrRule]), "2026-06-01", { go: true });
+  assert.equal(divErrRep.results[0]!.finalEffective, false);
+  assert.equal(
+    judgmentValuePresence(divErrRep.judgments!.get("institutionalFact:div_err_out(x)")!.pleadingClosure).val,
+    "false",
+  );
+
+  // 11) [M1 / M4] Gate 2 (`INCOMPATIBLE_MEASURE_SPEC`, `BROKEN_JUDGMENT_NORM_REF`, conclusions leakage, exception self-rebut) & `MutatisMutandis` `subRuleId` on `parameters`
+  const gate2Diags = lintStatutePackage(
+    makePkg([
+      makeTestRule({
+        id: "RULE-G2-M1",
+        conclusions: [
+          { kind: "measure", measureId: "cap_x", args: ["a"], unit: "KRW", aggregation: "capMin", expr: { op: "const", value: 10 }, label: "대법원 2022다279795 기준" },
+        ],
+      }),
+      makeTestRule({
+        id: "RULE-G2-M2",
+        preconditions: { op: "judgment", key: normValidKey("RULE-GHOST-404"), label: "없는 규범" },
+        exceptions: { op: "not", arg: { op: "judgment", key: jStip, label: "예외 내 부정 참조" } },
+        rebuts: [jStip],
+        conclusions: [
+          { kind: "measure", measureId: "cap_x", args: ["a"], unit: "KRW", aggregation: "sum", expr: { op: "const", value: 20 } },
+        ],
+      }),
+    ]),
+  );
+  assert.ok(gate2Diags.some((d) => d.code === "INCOMPATIBLE_MEASURE_SPEC"));
+  assert.ok(gate2Diags.some((d) => d.code === "BROKEN_JUDGMENT_NORM_REF"));
+  assert.ok(gate2Diags.some((d) => d.code === "PLANE_2_INTERPRETIVE_LEAKAGE"));
+  assert.ok(gate2Diags.some((d) => d.code === "SELF_REBUTTING_JUDGMENT_CYCLE"));
+
+  const mmParamTarget = makeTestRule({
+    id: "RULE-MMP-TGT",
+    parameters: {
+      p: {
+        op: "if",
+        condition: { op: "ruleEffective", ruleId: "RULE-OLD", label: "old" },
+        thenExpr: { op: "const", value: 1 },
+        elseExpr: { op: "const", value: 2 },
+      },
+    },
+  });
+  const mmParamInv = makeTestRule({
+    id: "RULE-MMP-INV",
+    mutatisMutandis: {
+      targetRuleId: "RULE-MMP-TGT",
+      derivedRuleId: "RULE-MMP-DER",
+      termSubstitutions: [],
+      overrideTargetSubstitutions: [{ from: "RULE-OLD", to: "RULE-NEW" }],
+      excludedClauses: [],
+    },
+  });
+  const mmParamExp = expandMutatisMutandis(makePkg([mmParamTarget, mmParamInv]));
+  const derParamP = mmParamExp.derivedRules.find((r) => r.id === "RULE-MMP-DER")!.parameters!.p!;
+  assert.equal(derParamP.op, "if");
+  assert.equal(derParamP.condition.op, "ruleEffective");
+  assert.equal(derParamP.condition.ruleId, "RULE-NEW");
 });

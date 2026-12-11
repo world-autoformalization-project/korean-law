@@ -578,13 +578,18 @@ def evalBurdenActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Bool :=
 
 /-- RULE-HL-3-4 (제3조 제4항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_4 where
+  hasEvent_housingDelivered : Bool := false
+  hasEvent_housingDeliveryDate : Bool := false
+  hasEvent_leaseholdRegistrationCompleted : Bool := false
+  hasEvent_residentRegistrationDate : Bool := false
+  hasEvent_residentRegistrationFiled : Bool := false
   hasOpposingPower : EpistemicInput := .omitted
   j_institutionalFact_opposing_power_tenant_house_ : Truth3 := .tUnknown
   ownershipTransferred : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
-  (k3And [(k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalEpistemic none)]), (inp.ownershipTransferred.evalEpistemic none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_housingDelivered || inp.hasEvent_residentRegistrationFiled || inp.hasEvent_housingDeliveryDate || inp.hasEvent_residentRegistrationDate || inp.hasEvent_leaseholdRegistrationCompleted) inp.j_institutionalFact_opposing_power_tenant_house_ (k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalEpistemic none)])), (inp.ownershipTransferred.evalEpistemic none)])
 
 def evalExceptionsEpistemic_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
   .tFalse
@@ -593,7 +598,7 @@ def evalEpistemic_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_3_4 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_4 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
-  (k3And [(k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)]), (inp.ownershipTransferred.evalAdjudicative none none "tenant" .preconditions false none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_housingDelivered || inp.hasEvent_residentRegistrationFiled || inp.hasEvent_housingDeliveryDate || inp.hasEvent_residentRegistrationDate || inp.hasEvent_leaseholdRegistrationCompleted) inp.j_institutionalFact_opposing_power_tenant_house_ (k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)])), (inp.ownershipTransferred.evalAdjudicative none none "tenant" .preconditions false none)])
 
 def evalExceptionsAdjudicative_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
   .tFalse
@@ -607,13 +612,18 @@ def evalBurdenActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Bool :=
 /-- RULE-HL-3_2-2 (제3조의2 제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_2_2 where
   auctionOrPublicSale : EpistemicInput := .omitted
+  hasEvent_housingDelivered : Bool := false
+  hasEvent_housingDeliveryDate : Bool := false
+  hasEvent_leaseholdRegistrationCompleted : Bool := false
+  hasEvent_residentRegistrationDate : Bool := false
+  hasEvent_residentRegistrationFiled : Bool := false
   hasFixedDate : EpistemicInput := .omitted
   hasOpposingPower : EpistemicInput := .omitted
   j_institutionalFact_opposing_power_tenant_house_ : Truth3 := .tUnknown
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
-  (k3And [(k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalEpistemic none)]), (inp.hasFixedDate.evalEpistemic none), (inp.auctionOrPublicSale.evalEpistemic none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_housingDelivered || inp.hasEvent_residentRegistrationFiled || inp.hasEvent_housingDeliveryDate || inp.hasEvent_residentRegistrationDate || inp.hasEvent_leaseholdRegistrationCompleted) inp.j_institutionalFact_opposing_power_tenant_house_ (k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalEpistemic none)])), (inp.hasFixedDate.evalEpistemic none), (inp.auctionOrPublicSale.evalEpistemic none)])
 
 def evalExceptionsEpistemic_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
   .tFalse
@@ -622,7 +632,7 @@ def evalEpistemic_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_3_2_2 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_2_2 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
-  (k3And [(k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)]), (inp.hasFixedDate.evalAdjudicative none none "tenant" .preconditions false none), (inp.auctionOrPublicSale.evalAdjudicative none none "tenant" .preconditions false none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_housingDelivered || inp.hasEvent_residentRegistrationFiled || inp.hasEvent_housingDeliveryDate || inp.hasEvent_residentRegistrationDate || inp.hasEvent_leaseholdRegistrationCompleted) inp.j_institutionalFact_opposing_power_tenant_house_ (k3Or [inp.j_institutionalFact_opposing_power_tenant_house_, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)])), (inp.hasFixedDate.evalAdjudicative none none "tenant" .preconditions false none), (inp.auctionOrPublicSale.evalAdjudicative none none "tenant" .preconditions false none)])
 
 def evalExceptionsAdjudicative_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
   .tFalse

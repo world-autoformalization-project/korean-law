@@ -17,6 +17,8 @@ import {
   formatActionSpecText,
   getPositionAction,
   getPositionActors,
+  judgmentKeyMatchesRebut,
+  juralPositionKey,
   type ActionSpec,
   type HohfeldContradictionKind,
   type LegalValidity,
@@ -146,13 +148,24 @@ export function detectImplicitConflicts(
   options: { readonly ignoreTemporalOverlap?: boolean } = {},
 ): ReadonlyArray<NormativeConflict> {
   const conflicts: NormativeConflict[] = [];
+  const ruleById = new Map(rules.map((r) => [r.id, r]));
   const overrideAdj = new Map<string, Array<{ readonly target: string; readonly reason: OverrideReason }>>();
   for (const r of rules) {
     // v0.5 (P1): `kind === "modify"` is non-destructive and does NOT defeat a conflicting rule!
+    // v0.7 (S2): A judgment-targeted `rebut` with `targetJudgmentKey` only resolves a Hohfeld conflict
+    // against `targetRuleId` if `targetJudgmentKey` actually matches `juralPosition(target.effect)`!
     overrideAdj.set(
       r.id,
       r.overrides
-        .filter((o) => o.kind !== "modify")
+        .filter((o) => {
+          if (o.kind === "modify") return false;
+          if (o.kind === "rebut" && o.targetJudgmentKey) {
+            const targetRule = ruleById.get(o.targetRuleId);
+            if (!targetRule) return false;
+            return judgmentKeyMatchesRebut(juralPositionKey(targetRule.effect), o.targetJudgmentKey);
+          }
+          return true;
+        })
         .map((o) => ({ target: o.targetRuleId, reason: o.reason })),
     );
   }

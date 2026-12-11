@@ -17,6 +17,7 @@ import {
   type BurdenOfProofSpec,
   type BurdenResolutionStep,
   type EpistemicStatus,
+  type LegalValidity,
   type ProofStandard,
   type SlotInputMap,
   type StatutorySlot,
@@ -155,6 +156,11 @@ export type ConditionExpr =
       /** v0.7 (S2): Typed Judgment premise decoupled from concrete producer rule IDs */
       readonly op: "judgment";
       readonly key: JudgmentKey;
+      /**
+       * Optional validity discriminator when querying an `actValidity` JudgmentKey
+       * (e.g., `"valid"` vs `"void"`), preventing conflation of opposite validity statuses.
+       */
+      readonly expectedValidityKind?: LegalValidity["kind"];
       readonly label: string;
       readonly clauseId?: string;
     }
@@ -211,6 +217,8 @@ export interface EvalConditionOptions {
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.7 (S2): Per-JudgmentKey canonical truth map from converged Judgment-WFS */
   readonly judgmentTruths?: ReadonlyMap<string, Truth3>;
+  /** v0.7 (S2): Per-`actValidity` canonical key truth map split by `LegalValidity["kind"]` */
+  readonly actValidityTruths?: ReadonlyMap<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
   /** v0.6: Optional raw slot inputs & slot declarations so epistemic `op: "slot"` enforces per-occurrence `burdenOfProof.standard` */
@@ -858,6 +866,7 @@ export type JudgmentResolver = (
   key: JudgmentKey,
   canonicalKey: string,
   negContext: boolean,
+  expectedValidityKind?: LegalValidity["kind"],
 ) => ConditionEvalDetailedResult;
 
 interface UnifiedEvalConfig {
@@ -872,7 +881,17 @@ function defaultJudgmentResolver(
   key: JudgmentKey,
   canonicalKey: string,
   options: EvalConditionOptions,
+  expectedValidityKind?: LegalValidity["kind"],
 ): ConditionEvalDetailedResult {
+  if (key.kind === "actValidity" && expectedValidityKind !== undefined) {
+    const byKind = options.actValidityTruths?.get(canonicalKey)?.[expectedValidityKind];
+    if (byKind !== undefined) {
+      return byKind === "unknown"
+        ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] }
+        : { truth: byKind, unknownDependencies: [] };
+    }
+    return { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] };
+  }
   const mapped = options.judgmentTruths?.get(canonicalKey);
   if (mapped !== undefined) {
     return mapped === "unknown"
@@ -1182,9 +1201,9 @@ export function evalConditionCore(
     case "judgment": {
       const canonicalKey = canonicalJudgmentKey(expr.key);
       if (config.resolveJudgment) {
-        return config.resolveJudgment(expr.key, canonicalKey, negContext);
+        return config.resolveJudgment(expr.key, canonicalKey, negContext, expr.expectedValidityKind);
       }
-      return defaultJudgmentResolver(expr.key, canonicalKey, options);
+      return defaultJudgmentResolver(expr.key, canonicalKey, options, expr.expectedValidityKind);
     }
     case "cmpExpr": {
       const evalCtx = {
@@ -1378,11 +1397,10 @@ export function evalConditionExprProcedural(
 }
 
 /**
- * Split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics).
- * Positive `ruleEffective` occurrences read from `posSet` (monotonic in `posSet`),
- * negative `ruleEffective` occurrences read from `negSet` (anti-monotonic in `negSet`).
+ * Detailed split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics),
+ * preserving `error` diagnostics (e.g., `DIVISION_BY_ZERO`) for 1:1 parity with Lean `RefEvaluator.lean`.
  */
-export function evalConditionExprSplitPolarity(
+export function evalConditionExprSplitPolarityDetailed(
   expr: ConditionExpr,
   negContext: boolean,
   posSet: ReadonlySet<string>,
@@ -1394,7 +1412,7 @@ export function evalConditionExprSplitPolarity(
   path: string = "$",
   customRuleResolver?: RuleEffectiveResolver,
   customJudgmentResolver?: JudgmentResolver,
-): Truth3 {
+): ConditionEvalDetailedResult {
   const resolveRuleEffective: RuleEffectiveResolver =
     customRuleResolver ??
     ((ruleId, _dep, isNeg) => ({
@@ -1416,6 +1434,39 @@ export function evalConditionExprSplitPolarity(
     },
     negContext,
     path,
+  );
+}
+
+/**
+ * Split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics).
+ * Positive `ruleEffective` occurrences read from `posSet` (monotonic in `posSet`),
+ * negative `ruleEffective` occurrences read from `negSet` (anti-monotonic in `negSet`).
+ */
+export function evalConditionExprSplitPolarity(
+  expr: ConditionExpr,
+  negContext: boolean,
+  posSet: ReadonlySet<string>,
+  negSet: ReadonlySet<string>,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+  proceduralCtx?: ProceduralBurdenContext,
+  path: string = "$",
+  customRuleResolver?: RuleEffectiveResolver,
+  customJudgmentResolver?: JudgmentResolver,
+): Truth3 {
+  return evalConditionExprSplitPolarityDetailed(
+    expr,
+    negContext,
+    posSet,
+    negSet,
+    facts,
+    slotAssignment,
+    options,
+    proceduralCtx,
+    path,
+    customRuleResolver,
+    customJudgmentResolver,
   ).truth;
 }
 

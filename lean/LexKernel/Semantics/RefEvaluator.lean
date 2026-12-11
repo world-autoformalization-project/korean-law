@@ -216,69 +216,79 @@ def computeAftWfs (n : Nat) (Γ : List Bool → List Bool → List Bool) : List 
 
 /-! ## 3. CoreProgram Condition & Judgment-WFS Operator `Γ_prog` -/
 
+/-- Maps `BurdenRoleIR` to `LexKernel.BurdenRole` for 1:1 parity with `Core.lean` & TS `non_boolean.ts`. -/
+def burdenRoleIRToCore : BurdenRoleIR → BurdenRole
+  | .constitutive => .proponent
+  | .impeditive   => .opponent
+  | .extinctive   => .opponent
+  | .obstructive  => .opponent
+
 /-- Exact AFT 3-valued condition evaluation under split polarity `(posState, negState)`:
     - `posState` supplies positive `judgment`/`normValid` lookups (monotone).
     - `negState` supplies negative `judgment`/`normValid` lookups (anti-monotone).
-    - `negated`: flips polarity so `cNot` swaps `(posState, negState)` seamlessly! -/
+    - `negated`: global polarity (`false` on top-level `pre`, `true` on top-level `exc`, flipped by `cNot`),
+      so `resolveUnprovenUnderBurden` receives `branch := .preconditions, negatedInBranch := negated`
+      with ZERO double-negation! -/
 def evalAtomPolarity
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
-    (proponent : String) (inExceptions : Bool) (negated : Bool)
+    (proponent : String) (negated : Bool)
     (posState negState : List Bool) : CoreAtom → ApproxResult ApproxBool
-  | .fact key burdenOpt _ =>
+  | .fact key burdenOpt roleOpt =>
     let base := env.factVal key
     match layer with
     | .epistemic => base
     | .adjudicative | .pleadingClosure =>
       if env.factExplicitUnproven key && base.val == some .tUnknown then
-        match burdenOpt with
-        | none => base
-        | some bearer =>
-          let wantsActive := bearer == proponent
-          let effNeg := inExceptions != negated
-          let resolved : ApproxBool := if wantsActive then (if effNeg then .tTrue else .tFalse)
-                                       else (if effNeg then .tFalse else .tTrue)
-          { val := some resolved, canErr := base.canErr }
+        if burdenOpt.isNone && roleOpt.isNone then
+          base
+        else
+          let resolvedBool :=
+            resolveUnprovenUnderBurden
+              burdenOpt proponent .preconditions negated (roleOpt.map burdenRoleIRToCore)
+          { val := some (if resolvedBool then .tTrue else .tFalse), canErr := base.canErr }
       else base
-  | .slot slotId _ bearer _ =>
+  | .slot slotId _ bearer roleOpt =>
     let base := env.slotVal slotId
     match layer with
     | .epistemic => base
     | .adjudicative | .pleadingClosure =>
       if env.slotExplicitUnproven slotId && base.val == some .tUnknown then
-        let wantsActive := bearer == proponent
-        let effNeg := inExceptions != negated
-        let resolved : ApproxBool := if wantsActive then (if effNeg then .tTrue else .tFalse)
-                                     else (if effNeg then .tFalse else .tTrue)
-        { val := some resolved, canErr := base.canErr }
+        let resolvedBool :=
+          resolveUnprovenUnderBurden
+            (some bearer) proponent .preconditions negated (roleOpt.map burdenRoleIRToCore)
+        { val := some (if resolvedBool then .tTrue else .tFalse), canErr := base.canErr }
       else base
   | .judgment jIdx =>
     let n := prog.rules.length
     let bit := if negated then getBool negState (n + jIdx) else getBool posState (n + jIdx)
     ApproxResult.ok (if bit then .tTrue else .tFalse)
   | .normValid rIdx =>
-    -- A rule `rIdx` is invalid iff some active `invalidate` attacker targets `rIdx`.
+    -- A rule `rIdx` is valid iff it exists in `prog.rules` AND no active `invalidate` attacker targets `rIdx`.
     -- Positively requiring `normValid rIdx` is anti-monotone in attackers (reads `negState`);
     -- under `negated = true`, it flips to monotone (`posState`)!
-    let attackerState := if negated then posState else negState
-    let isInvalidated :=
-      (List.range prog.rules.length).any (fun k =>
-        match prog.rules[k]? with
-        | none => false
-        | some rk => getBool attackerState k && rk.invalidates.contains rIdx)
-    ApproxResult.ok (if isInvalidated then .tFalse else .tTrue)
+    if rIdx < prog.rules.length then
+      let attackerState := if negated then posState else negState
+      let isInvalidated :=
+        (List.range prog.rules.length).any (fun k =>
+          match prog.rules[k]? with
+          | none => false
+          | some rk => getBool attackerState k && rk.invalidates.contains rIdx)
+      ApproxResult.ok (if isInvalidated then .tFalse else .tTrue)
+    else
+      ApproxResult.ok .tFalse
 
 /-- Recursive split-polarity evaluation of `CoreCond` over `ApproxResult ApproxBool`. -/
 def evalCondPolarity
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
-    (proponent : String) (inExceptions : Bool) (negated : Bool)
+    (proponent : String) (negated : Bool)
     (posState negState : List Bool) : CoreCond → ApproxResult ApproxBool
   | .cConst v   => v
-  | .atom a     => evalAtomPolarity prog env layer proponent inExceptions negated posState negState a
-  | .cNot c     => abNot (evalCondPolarity prog env layer proponent inExceptions (!negated) posState negState c)
-  | .cAnd c1 c2 => abAnd (evalCondPolarity prog env layer proponent inExceptions negated posState negState c1)
-                         (evalCondPolarity prog env layer proponent inExceptions negated posState negState c2)
-  | .cOr c1 c2  => abOr  (evalCondPolarity prog env layer proponent inExceptions negated posState negState c1)
-                         (evalCondPolarity prog env layer proponent inExceptions negated posState negState c2)
+  | .atom a     => evalAtomPolarity prog env layer proponent negated posState negState a
+  | .cNot c     => abNot (evalCondPolarity prog env layer proponent (!negated) posState negState c)
+  | .cAnd c1 c2 => abAnd (evalCondPolarity prog env layer proponent negated posState negState c1)
+                         (evalCondPolarity prog env layer proponent negated posState negState c2)
+  | .cOr c1 c2  => abOr  (evalCondPolarity prog env layer proponent negated posState negState c1)
+                         (evalCondPolarity prog env layer proponent negated posState negState c2)
 
 /-- Extracts the boolean activation predicate from a rule's `(pre, exc)` under `EvalLayer` and
     bound mode (`isUpper = false` for `Γ_L` lower/must bound, `isUpper = true` for `Γ_U` upper/may bound):
@@ -310,21 +320,19 @@ def canBeFalse (r : ApproxResult ApproxBool) : Bool :=
 def ruleBodyActive
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (isUpper : Bool) (rule : CoreRule) (posState negState : List Bool) : Bool :=
-  let preVal := evalCondPolarity prog env layer rule.proponent false false posState negState rule.pre
+  let preVal := evalCondPolarity prog env layer rule.proponent false posState negState rule.pre
   let preOk := if isUpper then canBeTrue preVal else isDefTrue preVal
   let excOk :=
     match rule.exc with
     | none => true
     | some excCond =>
-      -- Exceptions appear negatively in `pre ∧ ¬exc`, so `negated = true` swaps `pos`/`neg`!
-      let excVal := evalCondPolarity prog env layer rule.proponent true true posState negState excCond
+      -- Exceptions appear negatively in `pre ∧ ¬exc`, so `negated = true` tracks BOTH polarity swap & burden negation!
+      let excVal := evalCondPolarity prog env layer rule.proponent true posState negState excCond
       match layer with
       | .epistemic | .adjudicative =>
         if isUpper then canBeFalse excVal else isDefFalse excVal
       | .pleadingClosure =>
         -- Civil pleading closure: exception blocks iff it cannot be false (`ok .tTrue`, `mayErr .tTrue`, `definitelyErr`).
-        -- Satisfies `isDefFalse excVal → canBeFalse excVal` (`L2_L ≤ L3_L`) and `L3_U = L2_U`,
-        -- while remaining strictly anti-monotone in `truthLe`!
         canBeFalse excVal
   preOk && excOk
 
@@ -361,8 +369,6 @@ def stepProgram
         !ruleDefeatedBy prog idx negState
     else
       let j := idx - n
-      let stipVal := env.stipulated j
-      let stipOk := if isUpper then canBeTrue stipVal else isDefTrue stipVal
       let derivedOk :=
         (List.range n).any (fun rIdx =>
           match prog.rules[rIdx]? with
@@ -371,7 +377,12 @@ def stepProgram
             getBool posState rIdx &&
             r.conclusions.contains j &&
             !judgmentRebuttedAtRank prog j r.rankLevel negState)
-      stipOk || derivedOk)
+      match env.stipulated j with
+      | none => derivedOk
+      | some stipVal =>
+        let stipGate := if isUpper then canBeTrue stipVal else isDefTrue stipVal
+        let stipUnrebutted := !judgmentRebuttedAtRank prog j 0 negState
+        stipGate && (stipUnrebutted || derivedOk))
 
 /-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)
     and `Γ_U = stepProgram true` (may).

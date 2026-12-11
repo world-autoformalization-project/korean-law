@@ -26,7 +26,7 @@ import {
   collectRuleEffectiveOccurrences,
   collectValueExprRuleEffectiveOccurrences,
   conclusionSpecToKey,
-  evalConditionExprSplitPolarity,
+  evalConditionExprSplitPolarityDetailed,
   evalValueExpr,
   isCanonicalInputPresent,
   judgmentKeyMatchesRebut,
@@ -36,6 +36,7 @@ import {
   type EvalConditionOptions,
   type FactMap,
   type InvalidationScope,
+  type JudgmentConclusionSpec,
   type JudgmentKey,
   type JudgmentResolver,
   type LegalValidity,
@@ -893,7 +894,8 @@ export function buildComponentSignedDependencyGraph(
         }
         continue;
       }
-      for (const prod of judgmentProducers.get(jOcc.canonicalKey) ?? []) {
+      const jProducers = judgmentProducers.get(jOcc.canonicalKey) ?? [];
+      for (const prod of jProducers) {
         edges.push({
           from: `${prod.rule.id}::A`,
           to: targetVertex,
@@ -902,6 +904,11 @@ export function buildComponentSignedDependencyGraph(
         });
       }
       for (const reb of findGraphRebutters(jOcc.key)) {
+        // Rank-aware SCC filtering: a lower-rank rebutter cannot defeat any higher-rank producer
+        const canRebutAny =
+          jProducers.length === 0 ||
+          jProducers.some((prod) => NORM_RANK_LEVEL[reb.rank] >= NORM_RANK_LEVEL[prod.rule.rank]);
+        if (!canRebutAny) continue;
         edges.push({
           from: `${reb.id}::A`,
           to: targetVertex,
@@ -1094,6 +1101,7 @@ export function solveWellFoundedPackage(
   prepared: ReadonlyArray<PreparedRuleContext>,
   evalOpts: EvalConditionOptions,
   stipulatedJudgments: ReadonlyArray<StipulatedJudgmentInput> = [],
+  rawFacts?: FactMap,
 ): WellFoundedResolution {
   const rules = prepared.map((p) => p.rule);
   const allIds = rules.map((r) => r.id);
@@ -1163,8 +1171,12 @@ export function solveWellFoundedPackage(
 
   for (const rule of rules) {
     for (const ov of rule.overrides) {
-      if (!idSet.has(ov.targetRuleId)) continue;
       const kind = ov.kind ?? "exclude";
+      if (kind === "rebut" && ov.targetJudgmentKey) {
+        // v0.7 (S2): Judgment-targeted `rebut` defeats the target Judgment conclusion regardless of targetRuleId presence
+        continue;
+      }
+      if (!idSet.has(ov.targetRuleId)) continue;
       if (kind === "modify") {
         const att: ActiveModifierAttachment = {
           modifierRule: rule,
@@ -1190,9 +1202,6 @@ export function solveWellFoundedPackage(
         if (hasPostEffect) {
           postEffectModifiersOf.get(ov.targetRuleId)!.push(att);
         }
-      } else if (kind === "rebut" && ov.targetJudgmentKey) {
-        // v0.7 (S2): Judgment-targeted `rebut` defeats the target Judgment conclusion rather than excluding a rule ID
-        continue;
       } else {
         attackersOf.get(ov.targetRuleId)!.push({
           attackerId: rule.id,
@@ -1208,19 +1217,26 @@ export function solveWellFoundedPackage(
   }
 
   // v0.7 (S2): Index Typed Judgment producers, rebutters, and canonical-guarded stipulations
-  const producersByCanonical = new Map<string, Array<{ readonly rule: StatutoryRule; readonly key: JudgmentKey }>>();
-  const addProd = (rule: StatutoryRule, key: JudgmentKey): void => {
+  const ruleByIdMap = new Map(rules.map((r) => [r.id, r]));
+  const producersByCanonical = new Map<
+    string,
+    Array<{ readonly rule: StatutoryRule; readonly spec: JudgmentConclusionSpec; readonly key: JudgmentKey }>
+  >();
+  const addProd = (rule: StatutoryRule, spec: JudgmentConclusionSpec): void => {
+    const key = conclusionSpecToKey(spec);
     const ck = canonicalJudgmentKey(key);
     const list = producersByCanonical.get(ck);
     if (list) {
-      if (!list.some((p) => p.rule.id === rule.id)) list.push({ rule, key });
+      if (!list.some((p) => p.rule.id === rule.id && p.spec.kind === spec.kind)) {
+        list.push({ rule, spec, key });
+      }
     } else {
-      producersByCanonical.set(ck, [{ rule, key }]);
+      producersByCanonical.set(ck, [{ rule, spec, key }]);
     }
   };
   for (const r of rules) {
-    for (const spec of r.conclusions ?? []) addProd(r, conclusionSpecToKey(spec));
-    addProd(r, juralPositionKey(r.effect));
+    for (const spec of r.conclusions ?? []) addProd(r, spec);
+    addProd(r, { kind: "juralPosition", position: r.effect });
   }
 
   const rebutTargetsByRule = new Map<string, ReadonlyArray<JudgmentKey>>();
@@ -1232,7 +1248,7 @@ export function solveWellFoundedPackage(
     if (targets.length > 0) rebutTargetsByRule.set(r.id, targets);
   }
 
-  const sampleFacts = prepared[0]?.rawFacts ?? {};
+  const sampleFacts: FactMap = rawFacts ?? prepared[0]?.rawFacts ?? {};
   const stipulatedByCanonical = new Map<string, ApproxBool>();
   for (const stip of stipulatedJudgments) {
     const blocked = (stip.canonicalGuardKeys ?? []).some((k) =>
@@ -1243,41 +1259,69 @@ export function solveWellFoundedPackage(
     }
   }
 
+  const isRebuttedAtRankInSet = (
+    key: JudgmentKey,
+    minRankLevel: number,
+    activeRebutterSet: ReadonlySet<string>,
+  ): boolean => {
+    for (const [rebId, targets] of rebutTargetsByRule.entries()) {
+      if (!activeRebutterSet.has(rebId)) continue;
+      const rebRule = ruleByIdMap.get(rebId);
+      if (!rebRule || NORM_RANK_LEVEL[rebRule.rank] < minRankLevel) continue;
+      if (targets.some((t) => judgmentKeyMatchesRebut(key, t))) return true;
+    }
+    return false;
+  };
+
+  // Judgments ALWAYS derive from accepted (`A`) producers and are defeated by accepted (`A`) rebutters
   const makeJudgmentResolver = (
     posState: ProductState,
     negState: ProductState,
-    component: "A" | "C",
   ): JudgmentResolver => {
-    const posSet = component === "C" ? posState.C : posState.A;
-    const negSet = component === "C" ? negState.C : negState.A;
-    return (key, ck, isNeg) => {
-      if (key.kind === "normValid") {
-        if (!idSet.has(key.normId)) return { truth: "false", unknownDependencies: [] };
-        const invs = invalidatorsOf.get(key.normId) ?? [];
-        const valid = isNeg
-          ? !invs.some((a) => posSet.has(a))
-          : !invs.some((a) => negSet.has(a));
-        return { truth: valid ? "true" : "false", unknownDependencies: [] };
-      }
-      const stipVal = stipulatedByCanonical.get(ck);
-      if (stipVal === "true") return { truth: "true", unknownDependencies: [] };
-
-      const producers = producersByCanonical.get(ck) ?? [];
+    const posSet = posState.A;
+    const negSet = negState.A;
+    return (key, ck, isNeg, expectedValidityKind) => {
       const activeProducerSet = isNeg ? negSet : posSet;
       const activeRebutterSet = isNeg ? posSet : negSet;
-      const derived = producers.some((prod) => {
-        if (!activeProducerSet.has(prod.rule.id)) return false;
-        const pRank = NORM_RANK_LEVEL[prod.rule.rank];
-        for (const [rebId, targets] of rebutTargetsByRule.entries()) {
-          if (!activeRebutterSet.has(rebId)) continue;
-          const rebRule = rules.find((r) => r.id === rebId);
-          if (!rebRule || NORM_RANK_LEVEL[rebRule.rank] < pRank) continue;
-          if (targets.some((t) => judgmentKeyMatchesRebut(key, t))) return false;
-        }
-        return true;
-      });
+      const producers = producersByCanonical.get(ck) ?? [];
+
+      const checkDerived = (filterValidityKind?: LegalValidity["kind"]): boolean =>
+        producers.some((prod) => {
+          if (
+            filterValidityKind !== undefined &&
+            (prod.spec.kind !== "actValidity" || prod.spec.validity.kind !== filterValidityKind)
+          ) {
+            return false;
+          }
+          if (!activeProducerSet.has(prod.rule.id)) return false;
+          return !isRebuttedAtRankInSet(key, NORM_RANK_LEVEL[prod.rule.rank], activeRebutterSet);
+        });
+
+      if (key.kind === "normValid") {
+        const existsOrDerived = idSet.has(key.normId) || checkDerived();
+        if (!existsOrDerived) return { truth: "false", unknownDependencies: [] };
+        const invs = invalidatorsOf.get(key.normId) ?? [];
+        const valid = !invs.some((a) => activeRebutterSet.has(a));
+        return { truth: valid ? "true" : "false", unknownDependencies: [] };
+      }
+
+      if (key.kind === "actValidity" && expectedValidityKind !== undefined) {
+        return { truth: checkDerived(expectedValidityKind) ? "true" : "false", unknownDependencies: [] };
+      }
+
+      const derived = checkDerived();
+      const stipVal = stipulatedByCanonical.get(ck);
+      if (stipVal === "false") {
+        return { truth: "false", unknownDependencies: [] };
+      }
+      if (stipVal === "true") {
+        const rebuttedAt0 = isRebuttedAtRankInSet(key, 0, activeRebutterSet);
+        return { truth: !rebuttedAt0 || derived ? "true" : "false", unknownDependencies: [] };
+      }
       if (derived) return { truth: "true", unknownDependencies: [] };
       if (stipVal === "unknown") {
+        const rebuttedAt0 = isRebuttedAtRankInSet(key, 0, activeRebutterSet);
+        if (rebuttedAt0) return { truth: "false", unknownDependencies: [] };
         return { truth: "unknown", unknownDependencies: [`judgment:${ck}`] };
       }
       return { truth: "false", unknownDependencies: [] };
@@ -1357,7 +1401,7 @@ export function solveWellFoundedPackage(
     bound: "lower" | "upper",
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
-    const judgmentResolver = makeJudgmentResolver(posState, negState, "A");
+    const judgmentResolver = makeJudgmentResolver(posState, negState);
     const { params } = resolveParametersUnderModifiers(
       ctx.rule,
       paramAttachments,
@@ -1385,7 +1429,7 @@ export function solveWellFoundedPackage(
         ? { op: "and", args: [ctx.rule.preconditions, ...extraPres] }
         : ctx.rule.preconditions;
 
-    const pre3 = evalConditionExprSplitPolarity(
+    const preRes = evalConditionExprSplitPolarityDetailed(
       effectivePre,
       false,
       posState.A,
@@ -1404,7 +1448,8 @@ export function solveWellFoundedPackage(
       judgmentResolver,
     );
 
-    if (bound === "lower" ? pre3 !== "true" : pre3 === "false") return false;
+    if (preRes.error !== undefined) return false;
+    if (bound === "lower" ? preRes.truth !== "true" : preRes.truth === "false") return false;
 
     const excArgs: ConditionExpr[] = [];
     if (ctx.rule.exceptions) excArgs.push(ctx.rule.exceptions);
@@ -1414,7 +1459,7 @@ export function solveWellFoundedPackage(
     const effectiveExc: ConditionExpr =
       excArgs.length === 1 ? excArgs[0]! : { op: "or", args: excArgs };
 
-    const exc3 = evalConditionExprSplitPolarity(
+    const excRes = evalConditionExprSplitPolarityDetailed(
       effectiveExc,
       true,
       posState.A,
@@ -1432,7 +1477,8 @@ export function solveWellFoundedPackage(
       resolver,
       judgmentResolver,
     );
-    return exc3 !== "true";
+    if (excRes.error !== undefined) return false;
+    return excRes.truth !== "true";
   };
 
   const evalEpistemicBody = (
@@ -1444,7 +1490,7 @@ export function solveWellFoundedPackage(
     bound: "lower" | "upper",
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
-    const judgmentResolver = makeJudgmentResolver(posState, negState, "C");
+    const judgmentResolver = makeJudgmentResolver(posState, negState);
     const { params } = resolveParametersUnderModifiers(
       ctx.rule,
       paramAttachments,
@@ -1471,7 +1517,7 @@ export function solveWellFoundedPackage(
         ? { op: "and", args: [ctx.rule.preconditions, ...extraPres] }
         : ctx.rule.preconditions;
 
-    const pre3 = evalConditionExprSplitPolarity(
+    const preRes = evalConditionExprSplitPolarityDetailed(
       effectivePre,
       false,
       posState.A,
@@ -1484,7 +1530,8 @@ export function solveWellFoundedPackage(
       resolver,
       judgmentResolver,
     );
-    if (bound === "lower" ? pre3 !== "true" : pre3 === "false") return false;
+    if (preRes.error !== undefined) return false;
+    if (bound === "lower" ? preRes.truth !== "true" : preRes.truth === "false") return false;
 
     const excArgs: ConditionExpr[] = [];
     if (ctx.rule.exceptions) excArgs.push(ctx.rule.exceptions);
@@ -1493,7 +1540,7 @@ export function solveWellFoundedPackage(
 
     const effectiveExc: ConditionExpr =
       excArgs.length === 1 ? excArgs[0]! : { op: "or", args: excArgs };
-    const exc3 = evalConditionExprSplitPolarity(
+    const excRes = evalConditionExprSplitPolarityDetailed(
       effectiveExc,
       true,
       posState.A,
@@ -1506,7 +1553,8 @@ export function solveWellFoundedPackage(
       resolver,
       judgmentResolver,
     );
-    return bound === "lower" ? exc3 === "false" : exc3 !== "true";
+    if (excRes.error !== undefined) return false;
+    return bound === "lower" ? excRes.truth === "false" : excRes.truth !== "true";
   };
 
   const evalQuantOutputsOnce = (

@@ -110,11 +110,17 @@ export type JudgmentValue =
       readonly present: ApproxResult<ApproxBool>;
       readonly validities: ReadonlyArray<LegalValidity>;
       readonly conflicted: boolean;
+      /** Possible validities contributed by `may \ must` (UNDECIDED) producers */
+      readonly mayValidities?: ReadonlyArray<LegalValidity>;
+      /** True when a `may` producer could introduce an incompatible validity alongside `must` or other `may` producers */
+      readonly mayConflicted?: boolean;
     }
   | {
       readonly kind: "measure";
       readonly present: ApproxResult<ApproxBool>;
       readonly amount: ApproxResult<ApproxInt>;
+      /** True when equal-priority active producers yield disjoint intervals under `uniqueOrPriority` */
+      readonly conflicted?: boolean;
     };
 
 export type DerivationDefeatStatus =
@@ -133,6 +139,8 @@ export interface DerivationRef {
   readonly assumptionIds: ReadonlyArray<string>;
   readonly authorityCeiling: JudgmentAuthority;
   readonly defeatStatus: DerivationDefeatStatus;
+  /** Layer-stratified defeat status (`epistemic`, `adjudicative`, `pleadingClosure`) */
+  readonly defeatStatusByLayer?: Readonly<Record<EvalLayer, DerivationDefeatStatus>>;
 }
 
 /**
