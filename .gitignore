@@ -1,0 +1,5 @@
+node_modules/
+lean/.lake/
+tla2tools.jar
+*.log
+states/
