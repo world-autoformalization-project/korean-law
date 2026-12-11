@@ -40,7 +40,7 @@
 - **구성요건(전제):** [사실: 경매신청 등기 전 제3조 제1항 대항요건 구비] AND [수식 비교: 보증금이 최선순위 담보물권 설정일 기준 지역별 소액임차인 상한 이하 (임차 보증금(depositWon) <= 표조회[HL-DEC-SUPER-PRIORITY.maxDepositWon: 시행령 제11조 지역별 소액임차인 보증금 상한])]
 - **단서/예외(배제):** [사실: 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제]
 - **법적 효과(호펠드):** 청구권(Claim): tenant → auctionCourt [2023.2.21. 시행령 기준 최우선변제금 수령 (super_priority_decree_protected_amount, 작위)]
-- **효력 격자:** 확정 유효(Valid)
+- **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 - **정량 산정 수식(ValueExpr):** `maxDepositThresholdWon`(시행령 제11조 소액임차인 보증금 상한, KRW) = 표조회[HL-DEC-SUPER-PRIORITY.maxDepositWon: 지역별 보증금 상한]; `maxProtectedCapWon`(시행령 제10조 제1항 지역별 최우선변제금 상한, KRW) = 표조회[HL-DEC-SUPER-PRIORITY.maxProtectedWon: 지역별 최우선변제금 상한]; `halfHouseValueCapWon`(시행령 제10조 제2항 주택가액 2분의 1 상한, KRW) = ⌊주택가액(houseValueWon) / 2⌋; `protectedAmountWon`(최종 최우선변제 인정액 (min(보증금, 지역 상한, 주택가액 1/2)), KRW) = min(임차 보증금(depositWon), 표조회[HL-DEC-SUPER-PRIORITY.maxProtectedWon: 지역별 최우선변제금 상한], ⌊주택가액(houseValueWon) / 2⌋)
 
 ---
@@ -59,7 +59,7 @@
 - **구성요건(전제):** [사실: 경매신청 등기 전 제3조 제1항 대항요건 구비] AND [수식 비교: 보증금이 최선순위 담보물권 설정일 기준 지역별 소액임차인 상한 이하 (임차 보증금(depositWon) <= 표조회[HL-DEC-SUPER-PRIORITY.maxDepositWon: 시행령 제11조 지역별 소액임차인 보증금 상한])]
 - **단서/예외(배제):** [사실: 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제]
 - **법적 효과(호펠드):** 청구권(Claim): tenant → auctionCourt [2021.5.11. 시행령 기준 최우선변제금 수령 (super_priority_decree_protected_amount, 작위)]
-- **효력 격자:** 확정 유효(Valid)
+- **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 - **정량 산정 수식(ValueExpr):** `maxDepositThresholdWon`(시행령 제11조 소액임차인 보증금 상한, KRW) = 표조회[HL-DEC-SUPER-PRIORITY.maxDepositWon: 지역별 보증금 상한]; `maxProtectedCapWon`(시행령 제10조 제1항 지역별 최우선변제금 상한, KRW) = 표조회[HL-DEC-SUPER-PRIORITY.maxProtectedWon: 지역별 최우선변제금 상한]; `halfHouseValueCapWon`(시행령 제10조 제2항 주택가액 2분의 1 상한, KRW) = ⌊주택가액(houseValueWon) / 2⌋; `protectedAmountWon`(최종 최우선변제 인정액 (min(보증금, 지역 상한, 주택가액 1/2)), KRW) = min(임차 보증금(depositWon), 표조회[HL-DEC-SUPER-PRIORITY.maxProtectedWon: 지역별 최우선변제금 상한], ⌊주택가액(houseValueWon) / 2⌋)
 
 ---

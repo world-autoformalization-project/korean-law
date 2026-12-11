@@ -23,15 +23,29 @@
       "slotCount": 0
     },
     {
-      "id": "RULE-HL-3_3-1",
-      "label": "제3조의3 제1항·제2항: 임차권등기명령 신청권 (소명 기준)",
+      "id": "RULE-HL-3_3-1-APPLY",
+      "label": "제3조의3 제1항·제2항: 임차인의 임차권등기명령 신청권 (절차 개시 권능 · 소명 기준)",
       "rank": "statute",
       "articlePath": "제3조의3 제1항·제2항",
       "slotCount": 0
     },
     {
-      "id": "RULE-HL-3_3-5",
-      "label": "제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항)",
+      "id": "RULE-HL-3_3-1-ORDER",
+      "label": "제3조의3 제1항·제2항: 관할 법원의 임차권등기명령 발령 권한 (제3조의3 제1·2항)",
+      "rank": "statute",
+      "articlePath": "제3조의3 제1항·제2항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_3-5-ACQUIRE",
+      "label": "제3조의3 제5항: 임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)",
+      "rank": "statute",
+      "articlePath": "제3조의3 제5항",
+      "slotCount": 0
+    },
+    {
+      "id": "RULE-HL-3_3-5-PRESERVE",
+      "label": "제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)",
       "rank": "statute",
       "articlePath": "제3조의3 제5항",
       "slotCount": 0
@@ -101,7 +115,14 @@
     },
     {
       "id": "RULE-HL-7-1",
-      "label": "제7조 제1항·제2항: 차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한",
+      "label": "제7조 제1항·제2항: 차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한)",
+      "rank": "statute",
+      "articlePath": "제7조 제1항·제2항",
+      "slotCount": 1
+    },
+    {
+      "id": "RULE-HL-7-1-REDUCE",
+      "label": "제7조 제1항·제2항: 차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용)",
       "rank": "statute",
       "articlePath": "제7조 제1항·제2항",
       "slotCount": 1
@@ -115,7 +136,7 @@
     },
     {
       "id": "RULE-HL-10",
-      "label": "제10조: 편면적 강행규정 (임차인 불리 약정 당연 무효)",
+      "label": "제10조: 편면적 강행규정 (임차인 불리 위법 약정 부분 무효)",
       "rank": "statute",
       "articlePath": "제10조",
       "slotCount": 0
@@ -128,12 +149,6 @@
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3-1",
-      "to": "RULE-CIVIL-618",
-      "kind": "override",
-      "detail": "lexSpecialis"
-    },
-    {
       "from": "RULE-HL-3-4",
       "to": "RULE-HL-3-1",
       "kind": "reference"
@@ -144,33 +159,58 @@
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3_3-1",
+      "from": "RULE-HL-3_3-1-APPLY",
       "to": "RULE-HL-3-1",
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3_3-1",
+      "from": "RULE-HL-3_3-1-APPLY",
       "to": "RULE-HL-3_2-2",
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3_3-5",
-      "to": "RULE-HL-3_3-1",
+      "from": "RULE-HL-3_3-1-ORDER",
+      "to": "RULE-HL-3_3-1-APPLY",
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3_3-5",
+      "from": "RULE-HL-3_3-5-ACQUIRE",
+      "to": "RULE-HL-3_3-1-ORDER",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5-ACQUIRE",
       "to": "RULE-HL-3-1",
       "kind": "reference"
     },
     {
-      "from": "RULE-HL-3_3-5",
+      "from": "RULE-HL-3_3-5-ACQUIRE",
+      "to": "RULE-HL-3_2-2",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5-PRESERVE",
+      "to": "RULE-HL-3_3-1-ORDER",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5-PRESERVE",
+      "to": "RULE-HL-3-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-5-PRESERVE",
       "to": "RULE-HL-3_2-2",
       "kind": "reference"
     },
     {
       "from": "RULE-HL-3_3-6",
-      "to": "RULE-HL-3_3-5",
+      "to": "RULE-HL-3_3-5-ACQUIRE",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-3_3-6",
+      "to": "RULE-HL-3_3-5-PRESERVE",
       "kind": "reference"
     },
     {
@@ -188,12 +228,6 @@
       "from": "RULE-HL-4-1",
       "to": "RULE-CIVIL-618",
       "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-4-1",
-      "to": "RULE-CIVIL-618",
-      "kind": "override",
-      "detail": "lexSpecialis"
     },
     {
       "from": "RULE-HL-4-2",
@@ -263,6 +297,11 @@
       "kind": "reference"
     },
     {
+      "from": "RULE-HL-7-1-REDUCE",
+      "to": "RULE-HL-7-1",
+      "kind": "reference"
+    },
+    {
       "from": "RULE-HL-8-1",
       "to": "RULE-HL-3-1",
       "kind": "reference"
@@ -271,12 +310,6 @@
       "from": "RULE-HL-10",
       "to": "RULE-CIVIL-618",
       "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-10",
-      "to": "RULE-CIVIL-618",
-      "kind": "override",
-      "detail": "mandatoryProvision"
     }
   ],
   "hasDelegationCycle": false,

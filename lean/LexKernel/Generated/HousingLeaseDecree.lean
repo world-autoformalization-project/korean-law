@@ -93,7 +93,7 @@ def rule_RULE_HL_DEC_10_11_2023 : StatutoryRule String String := {
   overrides       := [("RULE-HL-DEC-10-11-2021", .lexPosterior)]
   slots           := []
   effect          := .claim "tenant" "auctionCourt" "do:super_priority_decree_protected_amount[decreeVersion=2023-02-21]"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제10조·제11조 (2021.5.11. 시행): 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2021.5.11.~2023.2.20. 기준) -/
@@ -110,7 +110,7 @@ def rule_RULE_HL_DEC_10_11_2021 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .claim "tenant" "auctionCourt" "do:super_priority_decree_protected_amount[decreeVersion=2021-05-11]"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 def allRules : List (StatutoryRule String String) := [rule_RULE_HL_DEC_10_11_2023, rule_RULE_HL_DEC_10_11_2021]

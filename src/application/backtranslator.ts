@@ -25,7 +25,15 @@ const RANK_KO: Readonly<Record<StatutoryRule["rank"], string>> = Object.freeze({
   statute: "법률",
   presidentialDecree: "대통령령(시행령)",
   ministerialRule: "총리령·부령",
+  localOrdinance: "자치법규(조례)",
   contract: "사적 약정(계약)",
+});
+
+const NORM_CATEGORY_KO: Readonly<Record<NonNullable<StatutoryRule["normCategory"]>, string>> = Object.freeze({
+  conduct: "행위규범(Conduct)",
+  constitutive: "구성규범(Constitutive)",
+  competence: "권한·권능규범(Competence)",
+  evidentiary: "입증·추정규범(Evidentiary)",
 });
 
 const REGIME_KO: Readonly<Record<StatutoryRule["regime"], string>> = Object.freeze({
@@ -120,10 +128,12 @@ export function formatHohfeldKo(p: HohfeldPosition): string {
 }
 
 export function formatValidityKo(v: LegalValidity | null): string {
-  if (!v) return "별도 효력 변경 없음";
+  if (!v) return "별도 효력 변경 없음 (타 법령상 효력 불간섭)";
   switch (v.kind) {
     case "valid":
       return "확정 유효(Valid)";
+    case "notInvalidated":
+      return `해당 규범에 의한 무효 아님(NotInvalidated by ${v.byRuleId}${v.note ? ` — ${v.note}` : ""})`;
     case "void":
       return `당연 무효(Void — ${v.reason})`;
     case "voidable":
@@ -161,7 +171,8 @@ function renderBiTemporalTableMarkdown(table: BiTemporalTable): string {
 
 export function backtranslateRuleKo(rule: StatutoryRule): string {
   const lines: string[] = [];
-  lines.push(`- **위계 / 해석 모드:** ${RANK_KO[rule.rank]} / ${REGIME_KO[rule.regime]}`);
+  const catText = rule.normCategory ? ` | ${NORM_CATEGORY_KO[rule.normCategory]}` : "";
+  lines.push(`- **위계 / 해석 모드:** ${RANK_KO[rule.rank]} / ${REGIME_KO[rule.regime]}${catText}`);
   lines.push(
     `- **시행 기간 / 기준 시점 키:** ${rule.source.effectiveFrom} ~ ${rule.source.effectiveTo ?? "현행"} (기준 키: \`${rule.temporalAnchorKey ?? "asOf"}\`)`,
   );

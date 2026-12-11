@@ -6,7 +6,7 @@
 
 EXTENDS FiniteSets, Integers
 
-Rules == {"RULE-HL-3-1", "RULE-HL-3-4", "RULE-HL-3_2-2", "RULE-HL-3_3-1", "RULE-HL-3_3-5", "RULE-HL-3_3-6", "RULE-HL-4-1", "RULE-HL-4-2", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-4", "RULE-HL-6_3-5", "RULE-HL-7-1", "RULE-HL-8-1", "RULE-HL-10"}
+Rules == {"RULE-HL-3-1", "RULE-HL-3-4", "RULE-HL-3_2-2", "RULE-HL-3_3-1-APPLY", "RULE-HL-3_3-1-ORDER", "RULE-HL-3_3-5-ACQUIRE", "RULE-HL-3_3-5-PRESERVE", "RULE-HL-3_3-6", "RULE-HL-4-1", "RULE-HL-4-2", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-4", "RULE-HL-6_3-5", "RULE-HL-7-1", "RULE-HL-7-1-REDUCE", "RULE-HL-8-1", "RULE-HL-10"}
 OverrideEdges == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-6_2-1", "RULE-HL-6-2">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1">>}
 ConflictPairs == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>}
 

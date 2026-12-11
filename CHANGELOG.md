@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Orthogonal `NormCategory` (`conduct`/`constitutive`/`competence`/`evidentiary`), `OverrideEdge.kind`, `NormRank.localOrdinance`, and `LegalValidity.notInvalidated` (TS + Lean 4).
 - Kleene 3-valued (`Truth3`) condition evaluation (`evalConditionExpr3Val`), `burdenBearer`-aware `Non Liquet` resolution, and Dung Grounded Extension override solver in TS and TLA+.
 - `InterpretiveCommitment` domain metadata (`StatutoryRule.interpretiveCommitments`) with Gate 5 Korean back-translation rendering and Gate 2 Plane 1 purity linting.
 - Prominent top-level `DISCLAIMER` notice in `README.md` and `README.en.md` disclosing the AI-native workflow, potential inaccuracies, and lack of professional legal philosopher review.
@@ -24,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made Korean the primary root documentation (`README.md`) and moved the English edition to `README.en.md`.
 - Rewrote root `README.md` with project motivation, architecture overview, engine pillars, quickstart, and distributed module map.
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
+
+### Fixed
+- Removed spurious `RULE-CIVIL-618` overrides from `RULE-HL-3-1`, `RULE-HL-4-1`, and `RULE-HL-10` so Civil Code lease formation applies cumulatively with special Housing Lease norms.
+- Split Art. 3-3(5) into `ACQUIRE` (new acquisition) and `PRESERVE` (preservation), Art. 3-3(1)/(2) into tenant `APPLY` vs. court `ORDER`, and Art. 7 into `INCREASE` (with municipal ordinance cap) vs. `REDUCE`.
+- Updated Lean `evalArt10Validity` and `art10_favorable_clause_not_invalidated` to return `.notInvalidated` instead of conflating non-invalidation with global `.valid`.
 
 ## [0.3.0] - 2026-12-11
 

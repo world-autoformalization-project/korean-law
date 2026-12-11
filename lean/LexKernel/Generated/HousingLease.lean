@@ -231,7 +231,7 @@ def rule_RULE_HL_3_1 : StatutoryRule String String := {
   mandatory       := true
   listNature      := none
   mutatisMutandis := none
-  overrides       := [("RULE-CIVIL-618", .lexSpecialis)]
+  overrides       := []
   slots           := []
   effect          := .immunity "tenant" "thirdParty" "do:opposing_power_against_third_party"
   validityEffect  := some (.relativeValid true)
@@ -251,7 +251,7 @@ def rule_RULE_HL_3_4 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .duty "transferee" "tenant" "do:assume_landlord_position_and_return_deposit"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제3조의2 제2항: 확정일자부 우선변제권 -/
@@ -268,13 +268,13 @@ def rule_RULE_HL_3_2_2 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .claim "tenant" "auctionCourt" "do:priority_deposit_repayment_over_junior_creditors"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
-/-- 제3조의3 제1항·제2항: 임차권등기명령 신청권 (소명 기준) -/
-def rule_RULE_HL_3_3_1 : StatutoryRule String String := {
-  id              := "RULE-HL-3_3-1"
-  title           := "임차권등기명령 신청권 (소명 기준)"
+/-- 제3조의3 제1항·제2항: 임차인의 임차권등기명령 신청권 (절차 개시 권능 · 소명 기준) -/
+def rule_RULE_HL_3_3_1_APPLY : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-1-APPLY"
+  title           := "임차인의 임차권등기명령 신청권 (절차 개시 권능 · 소명 기준)"
   rank            := .statute
   regime          := .protectiveTeleological
   source          := src_HL_ART_3_3_1_2
@@ -284,14 +284,31 @@ def rule_RULE_HL_3_3_1 : StatutoryRule String String := {
   mutatisMutandis := none
   overrides       := []
   slots           := []
-  effect          := .power "tenant" "court" "do:issue_leasehold_registration_order"
-  validityEffect  := some .valid
+  effect          := .power "tenant" "court" "do:initiate_leasehold_registration_proceeding"
+  validityEffect  := none
 }
 
-/-- 제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항) -/
-def rule_RULE_HL_3_3_5 : StatutoryRule String String := {
-  id              := "RULE-HL-3_3-5"
-  title           := "임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항)"
+/-- 제3조의3 제1항·제2항: 관할 법원의 임차권등기명령 발령 권한 (제3조의3 제1·2항) -/
+def rule_RULE_HL_3_3_1_ORDER : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-1-ORDER"
+  title           := "관할 법원의 임차권등기명령 발령 권한 (제3조의3 제1·2항)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_3_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .power "court" "landlord" "do:issue_leasehold_registration_order"
+  validityEffect  := none
+}
+
+/-- 제3조의3 제5항: 임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문) -/
+def rule_RULE_HL_3_3_5_ACQUIRE : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-5-ACQUIRE"
+  title           := "임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)"
   rank            := .statute
   regime          := .protectiveTeleological
   source          := src_HL_ART_3_3_5
@@ -301,8 +318,25 @@ def rule_RULE_HL_3_3_5 : StatutoryRule String String := {
   mutatisMutandis := none
   overrides       := []
   slots           := []
-  effect          := .immunity "tenant" "landlord" "do:preserve_opposing_and_priority_after_move_out"
-  validityEffect  := some .valid
+  effect          := .immunity "tenant" "thirdParty" "do:acquire_opposing_and_priority_via_registration"
+  validityEffect  := some (.relativeValid true)
+}
+
+/-- 제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서) -/
+def rule_RULE_HL_3_3_5_PRESERVE : StatutoryRule String String := {
+  id              := "RULE-HL-3_3-5-PRESERVE"
+  title           := "임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_3_3_5
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := []
+  effect          := .immunity "tenant" "thirdParty" "do:preserve_opposing_and_priority_after_move_out"
+  validityEffect  := none
 }
 
 /-- 제3조의3 제6항: 임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항) -/
@@ -319,7 +353,7 @@ def rule_RULE_HL_3_3_6 : StatutoryRule String String := {
   overrides       := [("RULE-HL-8-1", .lexSpecialis)]
   slots           := []
   effect          := .noRight "tenant" "auctionCourt" "do:super_priority_deposit_repayment"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제4조 제1항: 최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항) -/
@@ -333,10 +367,10 @@ def rule_RULE_HL_4_1 : StatutoryRule String String := {
   mandatory       := true
   listNature      := none
   mutatisMutandis := none
-  overrides       := [("RULE-CIVIL-618", .lexSpecialis)]
+  overrides       := []
   slots           := []
   effect          := .immunity "tenant" "landlord" "do:minimum_two_year_lease_term"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제4조 제2항: 임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항) -/
@@ -353,7 +387,7 @@ def rule_RULE_HL_4_2 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .immunity "tenant" "landlord" "do:statutory_lease_continuation_until_deposit_return"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조 제1항·제3항: 묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항) -/
@@ -370,7 +404,7 @@ def rule_RULE_HL_6_1 : StatutoryRule String String := {
   overrides       := []
   slots           := [slot_HL_SLOT_6_3_MATERIAL_BREACH]
   effect          := .claim "tenant" "landlord" "do:implied_lease_renewal"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조 제2항: 묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항) -/
@@ -387,7 +421,7 @@ def rule_RULE_HL_6_2 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .immunity "tenant" "landlord" "do:implied_renewal_two_year_term"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조의2 제1항·제2항: 묵시적 갱신 후 임차인의 해지 통지권 (도달 후 3개월 경과 효력) -/
@@ -404,7 +438,7 @@ def rule_RULE_HL_6_2_1 : StatutoryRule String String := {
   overrides       := [("RULE-HL-6-2", .notwithstandingClause)]
   slots           := []
   effect          := .power "tenant" "landlord" "do:terminate_renewed_lease_after_3_months[waitMonths=3]"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조의3 제1항·제2항: 계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서) -/
@@ -421,7 +455,7 @@ def rule_RULE_HL_6_3_1 : StatutoryRule String String := {
   overrides       := [("RULE-HL-6-1", .notwithstandingClause)]
   slots           := [slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE, slot_HL_SLOT_6_3_1_9_SERIOUS_REASON]
   effect          := .power "tenant" "landlord" "do:renew_lease_for_two_years_once[durationYears=2,maxUses=1]"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조의3 제4항: 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) -/
@@ -438,7 +472,7 @@ def rule_RULE_HL_6_3_4 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .power "tenant" "landlord" "do:invoke_art6_2_termination_mutatis_mutandis"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
 /-- 제6조의3 제5항·제6항: 실거주 허위 거절 후 제3자 임대 시 법정 손해배상 책임 및 3중 하한 산정 -/
@@ -455,13 +489,13 @@ def rule_RULE_HL_6_3_5 : StatutoryRule String String := {
   overrides       := []
   slots           := [slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY]
   effect          := .duty "landlord" "tenant" "do:pay_statutory_max_three_formula_damages"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
-/-- 제7조 제1항·제2항: 차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한 -/
+/-- 제7조 제1항·제2항: 차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한) -/
 def rule_RULE_HL_7_1 : StatutoryRule String String := {
   id              := "RULE-HL-7-1"
-  title           := "차임·보증금 증액청구 1년 제한 및 5%(20분의 1) 상한"
+  title           := "차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한)"
   rank            := .statute
   regime          := .protectiveTeleological
   source          := src_HL_ART_7_1_2
@@ -472,7 +506,24 @@ def rule_RULE_HL_7_1 : StatutoryRule String String := {
   overrides       := []
   slots           := [slot_HL_SLOT_7_1_INAPPROPRIATE_RENT]
   effect          := .power "landlord" "tenant" "do:increase_rent_within_5_percent_cap[maxFractionDenominator=20,waitYears=1]"
-  validityEffect  := some .valid
+  validityEffect  := none
+}
+
+/-- 제7조 제1항·제2항: 차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용) -/
+def rule_RULE_HL_7_1_REDUCE : StatutoryRule String String := {
+  id              := "RULE-HL-7-1-REDUCE"
+  title           := "차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용)"
+  rank            := .statute
+  regime          := .protectiveTeleological
+  source          := src_HL_ART_7_1_2
+  delegatedFrom   := none
+  mandatory       := true
+  listNature      := none
+  mutatisMutandis := none
+  overrides       := []
+  slots           := [slot_HL_SLOT_7_1_INAPPROPRIATE_RENT]
+  effect          := .power "tenant" "landlord" "do:reduce_rent_or_deposit"
+  validityEffect  := none
 }
 
 /-- 제8조 제1항·제3항: 소액임차인 최우선변제권 (대통령령 위임 근거 조항) -/
@@ -489,13 +540,13 @@ def rule_RULE_HL_8_1 : StatutoryRule String String := {
   overrides       := []
   slots           := []
   effect          := .claim "tenant" "auctionCourt" "do:super_priority_deposit_repayment"
-  validityEffect  := some .valid
+  validityEffect  := none
 }
 
-/-- 제10조: 편면적 강행규정 (임차인 불리 약정 당연 무효) -/
+/-- 제10조: 편면적 강행규정 (임차인 불리 위법 약정 부분 무효) -/
 def rule_RULE_HL_10 : StatutoryRule String String := {
   id              := "RULE-HL-10"
-  title           := "편면적 강행규정 (임차인 불리 약정 당연 무효)"
+  title           := "편면적 강행규정 (임차인 불리 위법 약정 부분 무효)"
   rank            := .statute
   regime          := .protectiveTeleological
   source          := src_HL_ART_10
@@ -503,13 +554,13 @@ def rule_RULE_HL_10 : StatutoryRule String String := {
   mandatory       := true
   listNature      := none
   mutatisMutandis := none
-  overrides       := [("RULE-CIVIL-618", .mandatoryProvision)]
+  overrides       := []
   slots           := []
   effect          := .disability "landlord" "tenant" "do:enforce_tenant_unfavorable_waiver"
   validityEffect  := some .void
 }
 
-def allRules : List (StatutoryRule String String) := [rule_RULE_HL_3_1, rule_RULE_HL_3_4, rule_RULE_HL_3_2_2, rule_RULE_HL_3_3_1, rule_RULE_HL_3_3_5, rule_RULE_HL_3_3_6, rule_RULE_HL_4_1, rule_RULE_HL_4_2, rule_RULE_HL_6_1, rule_RULE_HL_6_2, rule_RULE_HL_6_2_1, rule_RULE_HL_6_3_1, rule_RULE_HL_6_3_4, rule_RULE_HL_6_3_5, rule_RULE_HL_7_1, rule_RULE_HL_8_1, rule_RULE_HL_10]
+def allRules : List (StatutoryRule String String) := [rule_RULE_HL_3_1, rule_RULE_HL_3_4, rule_RULE_HL_3_2_2, rule_RULE_HL_3_3_1_APPLY, rule_RULE_HL_3_3_1_ORDER, rule_RULE_HL_3_3_5_ACQUIRE, rule_RULE_HL_3_3_5_PRESERVE, rule_RULE_HL_3_3_6, rule_RULE_HL_4_1, rule_RULE_HL_4_2, rule_RULE_HL_6_1, rule_RULE_HL_6_2, rule_RULE_HL_6_2_1, rule_RULE_HL_6_3_1, rule_RULE_HL_6_3_4, rule_RULE_HL_6_3_5, rule_RULE_HL_7_1, rule_RULE_HL_7_1_REDUCE, rule_RULE_HL_8_1, rule_RULE_HL_10]
 
 /-! ## 5. Declarative Quantitative Formulas (ValueExpr) -/
 
@@ -517,17 +568,17 @@ def allRules : List (StatutoryRule String String) := [rule_RULE_HL_3_1, rule_RUL
 def calc_RULE_HL_6_3_5_statutoryDamagesWon (actualDamagesWon : Int) (monthlyConvertedRentWon : Int) (thirdPartyMonthlyRentDiffWon : Int) : Int :=
   (intMax (intMax (monthlyConvertedRentWon * (3 : Int)) ((intMax (0 : Int) thirdPartyMonthlyRentDiffWon) * (24 : Int))) (intMax (0 : Int) actualDamagesWon))
 
-/-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 최대 증액 가능액 (약정액의 20분의 1, 원단위 절사) [KRW] -/
-def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) : Int :=
-  (intFloorDiv currentRentWon (20 : Int))
+/-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 최대 증액 가능액 (법정 5% 및 시·도 조례 상한 중 최소, 원단위 절사) [KRW] -/
+def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
+  (if (localOrdinanceCapBps > (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int)))
 
 /-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 증액 후 최대 차임·보증금 (원단위 절사) [KRW] -/
-def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) : Int :=
-  (currentRentWon + (intFloorDiv currentRentWon (20 : Int)))
+def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
+  (currentRentWon + (if (localOrdinanceCapBps > (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 
-theorem generated_rules_count : allRules.length = 17 := rfl
+theorem generated_rules_count : allRules.length = 20 := rfl
 
 theorem generated_source_spans_count : allSourceSpans.length = 17 := rfl
 

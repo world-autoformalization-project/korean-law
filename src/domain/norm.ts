@@ -15,6 +15,7 @@ import type {
   InterpretiveCommitment,
   ListNature,
   MutatisMutandis,
+  NormCategory,
   NormRank,
   OverrideEdge,
   SourceSpan,
@@ -32,6 +33,8 @@ export interface StatutoryRule {
   readonly id: string;
   readonly title: string;
   readonly rank: NormRank;
+  /** v0.4: Orthogonal functional norm category (conduct / constitutive / competence / evidentiary) */
+  readonly normCategory?: NormCategory;
   readonly regime: InterpretationRegime;
   readonly source: SourceSpan;
   readonly delegatedFrom: string | null;

@@ -20,6 +20,7 @@ export function buildArt04_06TermRenewalRules(
       id: "RULE-HL-4-1",
       title: "최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)",
       rank: "statute",
+      normCategory: "constitutive",
       regime: "protectiveTeleological",
       source: span("HL-ART-4-1"),
       delegatedFrom: null,
@@ -27,7 +28,7 @@ export function buildArt04_06TermRenewalRules(
       asymmetricProtection: { protectedParty: "tenant", invalidatesUnfavorableOnly: true },
       listNature: null,
       mutatisMutandis: null,
-      overrides: [{ targetRuleId: "RULE-CIVIL-618", reason: "lexSpecialis" }],
+      overrides: [],
       references: ["RULE-CIVIL-618"],
       slots: [],
       preconditions: {
@@ -62,7 +63,7 @@ export function buildArt04_06TermRenewalRules(
           label: "최단 2년 임대차 존속기간 보장",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "2년 미만 또는 기간 미정 임대차는 2년으로 간주하되, 임차인은 2년 미만 약정의 유효를 주장할 수 있다.",
     },
@@ -100,7 +101,7 @@ export function buildArt04_06TermRenewalRules(
           label: "보증금 반환 시까지 임대차관계 존속",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "임대차기간이 끝난 경우에도 임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다.",
     },
@@ -168,7 +169,7 @@ export function buildArt04_06TermRenewalRules(
           label: "전 임대차 동일 조건 묵시적 갱신",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "만료 6~2개월 전 임대인 통지 및 2개월 전 임차인 통지가 모두 없으면 전 임대차와 동일한 조건으로 묵시적 갱신된 것으로 본다.",
     },
@@ -210,7 +211,7 @@ export function buildArt04_06TermRenewalRules(
           label: "묵시적 갱신 2년 존속기간",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate: "제6조 제1항에 따라 묵시적으로 갱신된 임대차의 존속기간은 2년으로 본다.",
     },
     {
@@ -223,7 +224,7 @@ export function buildArt04_06TermRenewalRules(
       mandatory: true,
       listNature: null,
       mutatisMutandis: null,
-      overrides: [{ targetRuleId: "RULE-HL-6-2", reason: "notwithstandingClause" }],
+      overrides: [{ targetRuleId: "RULE-HL-6-2", reason: "notwithstandingClause", kind: "exclude" }],
       references: ["RULE-HL-6-1", "RULE-HL-6-2"],
       slots: [],
       coupledArticleJustification:
@@ -279,7 +280,7 @@ export function buildArt04_06TermRenewalRules(
           label: "갱신 임대차 3개월 경과 해지",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       interpretiveCommitments: [
         {
           id: "IC-HL-6_2-CALENDAR-3M",
@@ -302,7 +303,7 @@ export function buildArt04_06TermRenewalRules(
       mandatory: true,
       listNature: "exhaustive",
       mutatisMutandis: null,
-      overrides: [{ targetRuleId: "RULE-HL-6-1", reason: "notwithstandingClause" }],
+      overrides: [{ targetRuleId: "RULE-HL-6-1", reason: "notwithstandingClause", kind: "exclude" }],
       references: ["RULE-HL-6-1", "RULE-HL-7-1"],
       slots: [SLOTS.actualResidenceArt6_3_8, SLOTS.seriousReasonArt6_3_9],
       coupledArticleJustification:
@@ -377,7 +378,7 @@ export function buildArt04_06TermRenewalRules(
           label: "계약갱신요구권 1회 행사(2년 갱신)",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "제6조에도 불구하고 임차인은 만료 6~2개월 전 1회에 한해 계약갱신을 요구할 수 있으며, 임대인은 법정 1~9호 한정열거 거절사유 없이는 거절하지 못한다.",
     },
@@ -424,7 +425,7 @@ export function buildArt04_06TermRenewalRules(
           label: "계약갱신요구 임대차에 제6조의2 해지 규정 준용",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "제6조의3 제1항에 따라 갱신되는 임대차의 해지에 관하여는 제6조의2를 준용한다(MutatisMutandisExpander로 파생 해지 규범 자동 전개).",
     },
@@ -513,7 +514,7 @@ export function buildArt04_06TermRenewalRules(
           label: "실거주 허위 거절 법정 손해배상 지급",
         }),
       },
-      validityEffect: { kind: "valid" },
+      validityEffect: null,
       koreanSummaryTemplate:
         "실거주 사유로 갱신 거절 후 2년 내 정당한 사유 없이 제3자에게 임대한 임대인은 3개월분 차임·차액 2년분·실제손해액 중 최댓값을 배상하여야 한다.",
     },

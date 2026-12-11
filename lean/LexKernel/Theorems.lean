@@ -16,9 +16,10 @@ open LexKernel.HousingLease
 theorem art10_unfavorable_clause_void :
     evalArt10Validity true true = .void := rfl
 
-/-- 정리 2 (제10조 비대칭성): 법과 다른 약정이라도 임차인에게 불리하지 않으면 유효(`.valid`)이다. -/
-theorem art10_favorable_clause_valid (violates : Bool) :
-    evalArt10Validity violates false = .valid := by
+/-- 정리 2 (제10조 비대칭성): 법과 다른 약정이라도 임차인에게 불리하지 않으면
+    제10조에 의하여 무효가 되지는 않는다(`.notInvalidated "RULE-HL-10"` — 타 법령상 무효 가능성은 유보). -/
+theorem art10_favorable_clause_not_invalidated (violates : Bool) :
+    evalArt10Validity violates false = .notInvalidated "RULE-HL-10" := by
   cases violates <;> rfl
 
 /-- 정리 3 (제3조 제1항 vs 민법 물권변동 — 전세사기 Race Condition 존재성):

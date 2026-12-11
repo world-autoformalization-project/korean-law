@@ -152,6 +152,7 @@ test("ArchRule 7 & 8: Every law directory matches Korean legal hierarchy, SRP la
     statutes: "statute",
     decrees: "presidentialDecree",
     ministerial_rules: "ministerialRule",
+    local_ordinances: "localOrdinance",
   };
   const requiredFiles = [
     "source_texts.json",
