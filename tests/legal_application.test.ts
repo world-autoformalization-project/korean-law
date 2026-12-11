@@ -5538,7 +5538,7 @@ test("5.22 v0.7 S1C Round 2 Adversarial Regressions (AFT parameterMods canErr/in
       overrides: [
         {
           targetRuleId: "R-INT-TIER",
-          reason: "higherNorm",
+          reason: "lexSuperior",
           kind: "modify",
           modification: {
             preActivation: { parameterMods: [{ outputKey: "p", strategy: "floorMax", constantValue: 100 }] },
