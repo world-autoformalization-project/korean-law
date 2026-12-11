@@ -8,12 +8,14 @@
  */
 
 import type { EpistemicStatus, FactMap, StatutorySlot } from "../domain/index.ts";
-import type {
-  InterpretiveOverlay,
-  InterpretivePlugin,
-  PluginSlotDeclaration,
-  PrecedentFactor,
-  SlotResolution,
+import {
+  minReasoningAuthority,
+  type InterpretiveOverlay,
+  type InterpretivePlugin,
+  type PluginSlotDeclaration,
+  type PrecedentFactor,
+  type ReasoningAuthority,
+  type SlotResolution,
 } from "../ports/index.ts";
 
 function resolveActualResidenceSlot(slot: StatutorySlot, facts: FactMap): SlotResolution | null {
@@ -76,11 +78,16 @@ function resolveActualResidenceSlot(slot: StatutorySlot, facts: FactMap): SlotRe
         ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:heuristic-corroborated-factors" }
         : { kind: "unproven", burdenBearer: "landlord", std: "highProbability" };
 
+  const effectiveFactorAuthority: ReasoningAuthority = factors.reduce<ReasoningAuthority>(
+    (acc, f) => minReasoningAuthority(acc, f.factorAuthority),
+    "judicialHolding",
+  );
+
   return Object.freeze<SlotResolution>({
     slotId: slot.slotId,
     resolvedStatus,
     sourceTier: "pluginInternal",
-    factorAuthority: "judicialHolding",
+    factorAuthority: effectiveFactorAuthority,
     aggregationAuthority: "experimentalHeuristic",
     effectiveAuthority: "experimentalHeuristic",
     aggregationMethod: "countScorecard",

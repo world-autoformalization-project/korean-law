@@ -274,7 +274,7 @@ export function generateBacktranslationAuditMarkdown(
     `> **목적 (Gate 5 Validation):** Plane 1 Normative IR을 결정론적으로 한글 역번역하여 공포된 성문법 원문과 1:1 대조합니다.`,
     "",
     `- **법령 슬러그:** \`${pkg.lawSlug}\``,
-    `- **원자 규칙 수:** ${pkg.rules.length}개 | **준용 전개 파생 규칙 수:** ${expansion.derivedRules.length}개 | **Bi-Temporal 표:** ${(pkg.tables ?? []).length}개 | **원문 조항 레코드 수:** ${pkg.sourceTexts.length}개`,
+    `- **원자 규칙 수:** ${pkg.rules.length}개 | **준용 전개 파생 규칙 수:** ${expansion.derivedRules.length}개 | **Bi-Temporal 표:** ${(pkg.tables ?? []).length}개 | **전역 제약조건:** ${(pkg.globalConstraints ?? []).length}개 | **원문 조항 레코드 수:** ${pkg.sourceTexts.length}개`,
     "",
     "---",
     "",
@@ -286,6 +286,30 @@ export function generateBacktranslationAuditMarkdown(
       sections.push(renderBiTemporalTableMarkdown(t));
     }
     sections.push("---", "");
+  }
+
+  if (pkg.globalConstraints && pkg.globalConstraints.length > 0) {
+    sections.push("## 교차 법률관계 전역 제약조건 (StatutePackage.globalConstraints)", "");
+    for (const gc of pkg.globalConstraints) {
+      if (gc.kind === "proRataAggregateCap") {
+        const capDesc =
+          gc.capOutputKey !== undefined
+            ? `산출키 \`${gc.capOutputKey}\``
+            : gc.capExpr !== undefined
+              ? `수식(${formatValueExprKo(gc.capExpr)})`
+              : gc.capConstant !== undefined
+                ? `상수 ${gc.capConstant.toLocaleString("en-US")}`
+                : "미지정";
+        sections.push(
+          `- **\`${gc.constraintId}\` [proRataAggregateCap]** ${gc.label} — 목적물 역할: \`${gc.scopeObjectRole}\`, 대상 규칙: ${gc.targetRuleIds.map((id) => `\`${id}\``).join(", ")}, 배분액 키: \`${gc.amountOutputKey}\`, 공동 상한: ${capDesc} (집계: \`${gc.capAggregation ?? "requireEqual"}\`, 반올림: \`${gc.rounding}\`)${gc.sourceRecordId ? `, 원문 ID: \`${gc.sourceRecordId}\`` : ""}`,
+        );
+      } else {
+        sections.push(
+          `- **\`${gc.constraintId}\` [exclusivityMutex]** ${gc.label} — 목적물 역할: \`${gc.scopeObjectRole}\`, 대상 규칙: ${gc.targetRuleIds.map((id) => `\`${id}\``).join(", ")}, 최대 동시 활성 수: ${gc.maxActive}${gc.sourceRecordId ? `, 원문 ID: \`${gc.sourceRecordId}\`` : ""}`,
+        );
+      }
+    }
+    sections.push("", "---", "");
   }
 
   for (const rule of expansion.expandedPackage.rules) {

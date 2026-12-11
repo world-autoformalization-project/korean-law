@@ -135,7 +135,8 @@ test("v0.5/v0.6 P0-3: housingLeasePrecedentPlugin separates orthogonal SourceTie
   const residenceRes = report.slotResolutions.find((r) => r.slotId === "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE")!;
   assert.equal(residenceRes.sourceTier, "pluginInternal");
   assert.equal(residenceRes.effectiveAuthority, "experimentalHeuristic");
-  assert.equal(residenceRes.factorAuthority, "judicialHolding");
+  // When `priorFalseRefusalHistory` (modelingAssumption factor) participates, factorAuthority MUST lower to modelingAssumption!
+  assert.equal(residenceRes.factorAuthority, "modelingAssumption");
   assert.equal(residenceRes.aggregationAuthority, "experimentalHeuristic");
   assert.equal(residenceRes.aggregationMethod, "countScorecard");
   assert.ok(residenceRes.heuristicWarning);
@@ -320,4 +321,236 @@ test("v0.6 P1-6: ExecutionMode (strict default / interpretive / exploratory) enf
   assert.equal(exp6_2.heuristicDependent, true);
   assert.equal(exp3_1.effectiveAuthorityCeiling, "statutoryText", "Unrelated rule MUST NOT be tainted");
   assert.equal(exp3_1.heuristicDependent, false);
+});
+
+test("v0.6 P1-6 Adversarial Regression (C1/C2/H1/M1/M2): evaluatedFactors ceiling, SourceTier×Authority matrix, ov.modification taint, Bi-Temporal filtering, & slot spoofing", () => {
+  // C1: evaluatedFactors authority laundering MUST be rejected (cannot smuggle experimentalHeuristic factor under judicialHolding)
+  const smuggledFactorRes: SlotResolution = {
+    slotId: "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
+    resolvedStatus: { kind: "proved", std: "highProbability" },
+    sourceTier: "supremeCourtPanel",
+    factorAuthority: "judicialHolding",
+    aggregationAuthority: "judicialHolding",
+    effectiveAuthority: "judicialHolding",
+    aggregationMethod: "directRule",
+    citations: ["대법원 2022다279795 판결"],
+    evaluatedFactors: [
+      {
+        name: "임의 휴리스틱 요소",
+        polarity: "pro",
+        citation: "internal heuristic",
+        factorAuthority: "experimentalHeuristic",
+      },
+    ],
+    rationale: "smuggled heuristic factor",
+  };
+  const c1Violations = validateSlotResolution(smuggledFactorRes);
+  assert.ok(c1Violations.some((v) => v.includes("evaluatedFactors")));
+  assert.ok(c1Violations.some((v) => v.includes("허용 상한")));
+
+  // C2: Cross-axis SourceTier × ReasoningAuthority compatibility matrix rejects all invalid pairings
+  const badCrossPairs: ReadonlyArray<[SlotResolution["sourceTier"], SlotResolution["effectiveAuthority"]]> = [
+    ["pluginInternal", "statutoryText"],
+    ["statute", "judicialHolding"],
+    ["supremeCourtPanel", "statutoryText"],
+    ["lowerCourt", "statutoryText"],
+    ["scholarlyCommentary", "judicialHolding"],
+    ["scholarlyCommentary", "statutoryText"],
+    ["agencyRuling", "judicialHolding"],
+  ];
+  for (const [tier, auth] of badCrossPairs) {
+    const res: SlotResolution = {
+      slotId: "S-CROSS",
+      resolvedStatus: { kind: "proved", std: "highProbability" },
+      sourceTier: tier,
+      factorAuthority: auth,
+      aggregationAuthority: auth,
+      effectiveAuthority: auth,
+      aggregationMethod: "directRule",
+      citations: ["대법원 2022다279795 판결"],
+      rationale: "cross-axis laundering test",
+    };
+    assert.ok(
+      validateSlotResolution(res).some((v) => v.includes("교차 축")),
+      `Expected cross-axis violation for (${tier}, ${auth})`,
+    );
+  }
+
+  // C2 on InterpretiveOverlay: statute+experimentalHeuristic, supremeCourtPanel+experimentalHeuristic, lowerCourt+statutoryText
+  const badOverlaysPlugin: InterpretivePlugin = {
+    pluginId: "bad-overlay-matrix",
+    name: "Bad Overlay Matrix",
+    targetLawSlug: "housing_lease",
+    version: "0.1.0",
+    resolveSlot: () => null,
+    overlays: [
+      {
+        overlayId: "OV-1",
+        targetRuleId: "RULE-HL-6_3-1",
+        op: "eContrario",
+        direction: "advantageous",
+        sourceTier: "statute",
+        reasoningAuthority: "experimentalHeuristic",
+        citation: "법 조문",
+        rationale: "bad",
+      },
+      {
+        overlayId: "OV-2",
+        targetRuleId: "RULE-HL-6_3-1",
+        op: "eContrario",
+        direction: "advantageous",
+        sourceTier: "supremeCourtPanel",
+        reasoningAuthority: "experimentalHeuristic",
+        citation: "대법원 2022다279795 판결",
+        rationale: "bad",
+      },
+      {
+        overlayId: "OV-3",
+        targetRuleId: "RULE-HL-6_3-1",
+        op: "eContrario",
+        direction: "advantageous",
+        sourceTier: "lowerCourt",
+        reasoningAuthority: "statutoryText",
+        citation: "서울중앙지방법원 2023가단12345 판결",
+        rationale: "bad",
+      },
+    ],
+  };
+  const ovViolations = validatePlane2PluginCompatibility(hlMod.pkg, badOverlaysPlugin);
+  assert.equal(ovViolations.filter((v) => v.includes("교차 축")).length, 3);
+
+  // H1 + M1: `ov.modification` heuristic slot MUST taint target rule, while Bi-Temporally EXPIRED rule MUST NOT taint!
+  const baseRule = hlMod.pkg.rules[0]!;
+  const modSlot = {
+    slotId: "SLOT-MOD-H",
+    label: "수정 슬롯",
+    slotKind: { kind: "openConcept" as const, concept: "상당한 사유" },
+    proofStandard: "highProbability" as const,
+  };
+  const expiredSlot = {
+    slotId: "SLOT-EXPIRED-H",
+    label: "만료 슬롯",
+    slotKind: { kind: "openConcept" as const, concept: "구법 사유" },
+    proofStandard: "highProbability" as const,
+  };
+  const synPkg = {
+    ...hlMod.pkg,
+    rules: [
+      {
+        ...baseRule,
+        id: "R-TARGET",
+        overrides: [],
+        slots: [modSlot],
+        preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+        exceptions: undefined,
+      },
+      {
+        ...baseRule,
+        id: "R-MOD",
+        slots: [],
+        preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+        exceptions: undefined,
+        overrides: [
+          {
+            targetRuleId: "R-TARGET",
+            reason: "lexSpecialis" as const,
+            kind: "modify" as const,
+            modification: {
+              preActivation: {
+                additionalPreconditions: { op: "slot" as const, slotId: "SLOT-MOD-H" },
+              },
+            },
+          },
+        ],
+      },
+      {
+        ...baseRule,
+        id: "R-EXPIRED",
+        source: { ...baseRule.source, effectiveFrom: "2020-01-01", effectiveTo: "2022-01-01" },
+        slots: [expiredSlot],
+        preconditions: { op: "slot" as const, slotId: "SLOT-EXPIRED-H" },
+        exceptions: undefined,
+        overrides: [{ targetRuleId: "R-VICTIM", reason: "lexSpecialis" as const, kind: "exclude" as const }],
+      },
+      {
+        ...baseRule,
+        id: "R-VICTIM",
+        overrides: [],
+        slots: [],
+        preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+        exceptions: undefined,
+      },
+    ],
+  };
+  const modHeuristicPlugin: InterpretivePlugin = {
+    pluginId: "mod-taint-plugin",
+    name: "Mod Taint Plugin",
+    targetLawSlug: "housing_lease",
+    version: "0.1.0",
+    resolveSlot: (slot) => ({
+      slotId: slot.slotId,
+      resolvedStatus: { kind: "proved", std: "highProbability" },
+      sourceTier: "pluginInternal",
+      factorAuthority: "experimentalHeuristic",
+      aggregationAuthority: "experimentalHeuristic",
+      effectiveAuthority: "experimentalHeuristic",
+      aggregationMethod: "countScorecard",
+      citations: ["internal"],
+      rationale: "heuristic",
+    }),
+    overlays: [],
+  };
+  const h1m1Report = evaluatePackageWithPlugin(
+    synPkg,
+    "2026-01-01",
+    { ok: true },
+    modHeuristicPlugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  const rTarget = h1m1Report.results.find((r) => r.ruleId === "R-TARGET")!;
+  const rVictim = h1m1Report.results.find((r) => r.ruleId === "R-VICTIM")!;
+  assert.equal(rTarget.effectiveAuthorityCeiling, "experimentalHeuristic", "H1: ov.modification slot MUST taint target");
+  assert.equal(rTarget.heuristicDependent, true);
+  assert.equal(rVictim.effectiveAuthorityCeiling, "statutoryText", "M1: expired rule MUST NOT taint active rule");
+  assert.equal(rVictim.heuristicDependent, false);
+  assert.equal(
+    h1m1Report.slotResolutions.some((s) => s.slotId === "SLOT-EXPIRED-H"),
+    false,
+    "M1: expired rule's slot MUST NOT even be resolved",
+  );
+
+  // M2: Slot spoofing (`resolved.slotId !== slot.slotId`) MUST be rejected!
+  const spoofPlugin: InterpretivePlugin = {
+    pluginId: "spoof-slot-plugin",
+    name: "Spoof Slot Plugin",
+    targetLawSlug: "housing_lease",
+    version: "0.1.0",
+    resolveSlot: () => ({
+      slotId: "FAKE-SPOOFED-SLOT-ID",
+      resolvedStatus: { kind: "proved", std: "highProbability" },
+      sourceTier: "pluginInternal",
+      factorAuthority: "experimentalHeuristic",
+      aggregationAuthority: "experimentalHeuristic",
+      effectiveAuthority: "experimentalHeuristic",
+      aggregationMethod: "countScorecard",
+      citations: ["internal"],
+      rationale: "spoofed",
+    }),
+    overlays: [],
+  };
+  assert.throws(
+    () => evaluatePackageWithPlugin(hlMod.pkg, "2026-08-01", {}, spoofPlugin),
+    /Slot Spoofing/,
+  );
+  const allowSpoofReport = evaluatePackageWithPlugin(
+    hlMod.pkg,
+    "2026-08-01",
+    {},
+    spoofPlugin,
+    {},
+    { allowIncompatiblePlugin: true, executionMode: "strict" },
+  );
+  assert.ok(allowSpoofReport.compatibilityViolations.some((v) => v.includes("Slot Spoofing")));
+  assert.ok(allowSpoofReport.downgradedSlotIds.every((id) => id !== "FAKE-SPOOFED-SLOT-ID"));
 });

@@ -14,9 +14,8 @@ import {
   canonicalActionKey,
   checkHohfeldContradiction,
   collectMissingFactKeys,
-  collectRuleEffectiveRefs,
+  collectRuleAstReferences,
   collectSlotIds,
-  collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   createEventTimeline,
   evalConditionExpr3Val,
@@ -46,7 +45,6 @@ import {
   type EvalConditionOptions,
   type EventTimeline,
   type FactMap,
-  type GlobalConstraintSpec,
   type HohfeldPosition,
   type HolidayPredicate,
   type InputContradiction,
@@ -70,6 +68,7 @@ import {
 } from "../domain/index.ts";
 import {
   REASONING_AUTHORITY_RANK,
+  isSourceTierAuthorityCompatible,
   minReasoningAuthority,
   type AggregationMethod,
   type ExecutionMode,
@@ -85,6 +84,13 @@ import {
   type NormativeConflictType,
 } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
+import {
+  evaluateGlobalConstraints,
+  type GlobalConstraintAdjustment,
+  type GlobalConstraintResult,
+  type GlobalConstraintViolation,
+  type RelationCapEvalContext,
+} from "./global_constraints.ts";
 import {
   applyQuantitativeModificationsToMap,
   areValiditiesStructurallyEqual,
@@ -207,6 +213,8 @@ export interface PackageEvaluationReport {
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedRuleIds: ReadonlyArray<string>;
   readonly iterations: number;
+  /** v0.6: Per-rule 5-mode `NormDependency` truth map computed by 3-valued Van Gelder WFS */
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -225,6 +233,8 @@ export interface LegalSystemEvaluationReport {
   readonly evenNegativeCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly undecidedRuleIds: ReadonlyArray<string>;
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -961,6 +971,27 @@ export function validateCaseInputs(
 }
 
 /**
+ * Canonical rule-resolution pipeline shared by `evaluatePackageDetailed` and `evaluatePackageWithPlugin`:
+ * expands `mutatisMutandis` (when enabled) and applies Bi-Temporal `isDateEffectiveOn` filtering
+ * against each rule's `temporalAnchorKey`, ensuring Plane 1 and Plane 2 evaluation can never drift.
+ */
+function resolveEffectiveRules(
+  pkg: StatutePackage,
+  timeline: EventTimeline,
+  options: EvaluatePackageOptions = {},
+): ReadonlyArray<StatutoryRule> {
+  const shouldExpand = options.expandMutatisMutandis ?? true;
+  const candidateRules = shouldExpand
+    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
+    : pkg.rules;
+
+  return candidateRules.filter((r) => {
+    const anchorDate = resolveAnchorDate(timeline, r.temporalAnchorKey);
+    return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
+  });
+}
+
+/**
  * v0.5: Evaluates a `StatutePackage` via Van Gelder Alternating Fixed-Point (Well-Founded Semantics)
  * + Tarjan SCC stratification and returns both per-rule results and formal convergence metadata.
  */
@@ -982,16 +1013,7 @@ export function evaluatePackageDetailed(
     }
   }
   const allTables = [...(pkg.tables ?? []), ...(options.tables ?? [])];
-  const shouldExpand = options.expandMutatisMutandis ?? true;
-
-  const candidateRules = shouldExpand
-    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
-    : pkg.rules;
-
-  const effectiveRules = candidateRules.filter((r) => {
-    const anchorDate = resolveAnchorDate(timeline, r.temporalAnchorKey);
-    return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
-  });
+  const effectiveRules = resolveEffectiveRules(pkg, timeline, options);
 
   const baseEvalOpts: EvaluateRuleOptions = {
     timeline,
@@ -1159,6 +1181,7 @@ export function evaluatePackageDetailed(
     undecidedCycles: wfs.undecidedCycles,
     undecidedRuleIds: [...wfs.undecidedSet],
     iterations: wfs.iterations,
+    ruleDependencyTruths: wfs.ruleDependencyTruths,
     inputContradictions,
   };
 }
@@ -1247,6 +1270,8 @@ export function evaluateLegalSystem(
     evenNegativeCycles: pkgReport.evenNegativeCycles,
     oscillatingCycles: pkgReport.oscillatingCycles,
     undecidedCycles: pkgReport.undecidedCycles,
+    undecidedRuleIds: pkgReport.undecidedRuleIds,
+    ruleDependencyTruths: pkgReport.ruleDependencyTruths,
     inputContradictions: pkgReport.inputContradictions,
   };
 }
@@ -1289,45 +1314,19 @@ export interface CrossRelationConflict {
   readonly detail: string;
 }
 
-export interface GlobalConstraintAdjustment {
-  readonly relationId: string;
-  readonly ruleId: string;
-  readonly outputKey: string;
-  readonly originalValue: number;
-  readonly adjustedValue: number;
-}
-
-export interface GlobalConstraintResult {
-  readonly constraintId: string;
-  readonly kind: GlobalConstraintSpec["kind"];
-  readonly label: string;
-  readonly scopeObjectRole: string;
-  readonly objectId: EntityId;
-  readonly status:
-    | "SATISFIED"
-    | "PRO_RATA_REDUCED"
-    | "CAP_DISAGREEMENT"
-    | "UNKNOWN_DEPENDENCIES"
-    | "EXCLUSIVITY_VIOLATED";
-  readonly participatingRelationIds: ReadonlyArray<string>;
-  readonly rawSum?: number;
-  readonly effectiveCap?: number;
-  readonly adjustedSum?: number;
-  readonly adjustments: ReadonlyArray<GlobalConstraintAdjustment>;
-  readonly detail: string;
-}
-
-export interface GlobalConstraintViolation {
-  readonly constraintId: string;
-  readonly kind: GlobalConstraintSpec["kind"];
-  readonly objectId: EntityId;
-  readonly reason: "CAP_DISAGREEMENT" | "UNKNOWN_DEPENDENCIES" | "EXCLUSIVITY_VIOLATED" | "NEGATIVE_VALUE";
-  readonly participatingRelationIds: ReadonlyArray<string>;
-  readonly detail: string;
-}
+export type {
+  GlobalConstraintAdjustment,
+  GlobalConstraintResult,
+  GlobalConstraintViolation,
+} from "./global_constraints.ts";
 
 export interface MultiRelationEvaluationReport {
   readonly entities: ReadonlyArray<LegalEntity>;
+  /**
+   * Per-relation individual WFS evaluation reports **prior to** cross-relation `GlobalConstraintSpec`
+   * adjustments. Post-constraint adjusted `computedValues` live on `instantiatedEffects`,
+   * `effectsByEntity`, and `effectsByObject`.
+   */
   readonly perRelationReports: Readonly<Record<string, LegalSystemEvaluationReport>>;
   readonly instantiatedEffects: ReadonlyArray<InstantiatedRuleEffect>;
   readonly effectsByEntity: Readonly<Record<EntityId, ReadonlyArray<InstantiatedRuleEffect>>>;
@@ -1335,7 +1334,7 @@ export interface MultiRelationEvaluationReport {
   readonly crossRelationConflicts: ReadonlyArray<CrossRelationConflict>;
   /** v0.6 (P1-5): Cross-relation global constraint evaluation outcomes (e.g., pro-rata caps, mutexes) */
   readonly globalConstraintResults: ReadonlyArray<GlobalConstraintResult>;
-  /** v0.6 (P1-5): Cross-relation global constraint violations (cap disagreement, unknown deps, mutex breach) */
+  /** v0.6 (P1-5): Cross-relation global constraint violations (cap disagreement, unknown deps, mutex breach, errors) */
   readonly globalConstraintViolations: ReadonlyArray<GlobalConstraintViolation>;
 }
 
@@ -1380,23 +1379,46 @@ export function evaluateMultiRelationCase(
   const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
 
   const perRelationReports: Record<string, LegalSystemEvaluationReport> = {};
-  const relationById = new Map<string, LegalRelationInstance>();
+  const relationContexts = new Map<string, RelationCapEvalContext>();
   const allTables = packages.flatMap((p) => p.tables ?? []);
-  const instantiatedEffects: InstantiatedRuleEffect[] = [];
+  const allSlotsById = new Map<string, StatutorySlot>();
+  for (const r of expansion.expandedRules) {
+    for (const s of r.slots) {
+      if (!allSlotsById.has(s.slotId)) allSlotsById.set(s.slotId, s);
+    }
+  }
+  const baselineEffects: InstantiatedRuleEffect[] = [];
 
   for (const rel of caseInput.relations) {
-    relationById.set(rel.binding.relationId, rel);
+    const relTimeline = normalizeTimeline(rel.timeline ?? defaultTl);
+    const relSlotInputs = rel.slotInputs ?? {};
     const report = evaluateLegalSystem(
       packages,
-      rel.timeline ?? defaultTl,
+      relTimeline,
       rel.facts,
-      rel.slotInputs ?? {},
+      relSlotInputs,
       {
         expandMutatisMutandis: shouldExpand,
         isHoliday: caseInput.isHoliday,
       },
     );
     perRelationReports[rel.binding.relationId] = report;
+
+    // Build complete relation-scoped evaluation context for `capExpr` (slotAssignment + WFS rule states)
+    const slotAssignment: Record<string, Truth3> = {};
+    for (const [slotId, slot] of allSlotsById.entries()) {
+      const inp = relSlotInputs[slotId] ?? "undecided";
+      slotAssignment[slotId] = inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
+    }
+    relationContexts.set(rel.binding.relationId, {
+      facts: rel.facts,
+      timeline: relTimeline,
+      slotAssignment,
+      effectiveRuleIds: new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId)),
+      undecidedRuleIds: new Set(report.undecidedRuleIds),
+      ruleDependencyTruths: report.ruleDependencyTruths,
+    });
+
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
     for (const res of report.results) {
@@ -1420,337 +1442,23 @@ export function evaluateMultiRelationCase(
         computedValues: res.computedValues,
         temporalOutcome: res.temporalOutcome,
       });
-      instantiatedEffects.push(eff);
+      baselineEffects.push(eff);
     }
   }
 
-  // v0.6 (P1-5): Evaluate law-agnostic GlobalConstraintSpecs BEFORE indexing effectsByEntity/effectsByObject/conflicts
+  // v0.6 (P1-5): Evaluate law-agnostic GlobalConstraintSpecs over baseline snapshot via join-semilattice
   const allGlobalConstraints = packages.flatMap((p) => p.globalConstraints ?? []);
-  const globalConstraintResults: GlobalConstraintResult[] = [];
-  const globalConstraintViolations: GlobalConstraintViolation[] = [];
-
-  const updateEffectOutput = (
-    idx: number,
-    outputKey: string,
-    patch: Partial<ComputedValueResult>,
-  ): void => {
-    const cur = instantiatedEffects[idx]!;
-    const prevVal = cur.computedValues[outputKey];
-    if (!prevVal) return;
-    const nextComputed = Object.freeze({
-      ...cur.computedValues,
-      [outputKey]: Object.freeze({ ...prevVal, ...patch }),
-    });
-    instantiatedEffects[idx] = Object.freeze({
-      ...cur,
-      computedValues: nextComputed,
-    });
-  };
-
-  for (const spec of allGlobalConstraints) {
-    const targetRuleSet = new Set(spec.targetRuleIds);
-    const byObject = new Map<EntityId, number[]>();
-    for (let i = 0; i < instantiatedEffects.length; i++) {
-      const eff = instantiatedEffects[i]!;
-      if (!targetRuleSet.has(eff.ruleId)) continue;
-      const objId = eff.objectBindings[spec.scopeObjectRole];
-      if (!objId) continue;
-      const bucket = byObject.get(objId);
-      if (bucket) bucket.push(i);
-      else byObject.set(objId, [i]);
-    }
-
-    for (const [objectId, indices] of byObject.entries()) {
-      const participatingRelationIds = Object.freeze(
-        indices.map((idx) => instantiatedEffects[idx]!.relationId),
-      );
-
-      if (spec.kind === "exclusivityMutex") {
-        if (indices.length > spec.maxActive) {
-          const detail =
-            `${spec.label} (${objectId}): 최대 ${spec.maxActive}개 허용이나 ${indices.length}개 규범이 동시 활성화됨 ` +
-            `(${indices.map((i) => `${instantiatedEffects[i]!.relationId}/${instantiatedEffects[i]!.ruleId}`).join(", ")})`;
-          globalConstraintViolations.push(
-            Object.freeze({
-              constraintId: spec.constraintId,
-              kind: spec.kind,
-              objectId,
-              reason: "EXCLUSIVITY_VIOLATED",
-              participatingRelationIds,
-              detail,
-            }),
-          );
-          globalConstraintResults.push(
-            Object.freeze({
-              constraintId: spec.constraintId,
-              kind: spec.kind,
-              label: spec.label,
-              scopeObjectRole: spec.scopeObjectRole,
-              objectId,
-              status: "EXCLUSIVITY_VIOLATED",
-              participatingRelationIds,
-              adjustments: Object.freeze([]),
-              detail,
-            }),
-          );
-        } else {
-          globalConstraintResults.push(
-            Object.freeze({
-              constraintId: spec.constraintId,
-              kind: spec.kind,
-              label: spec.label,
-              scopeObjectRole: spec.scopeObjectRole,
-              objectId,
-              status: "SATISFIED",
-              participatingRelationIds,
-              adjustments: Object.freeze([]),
-              detail: `${spec.label} (${objectId}): ${indices.length}/${spec.maxActive} 충족`,
-            }),
-          );
-        }
-        continue;
-      }
-
-      // kind === "proRataAggregateCap"
-      const amounts: number[] = [];
-      const caps: number[] = [];
-      const unknownDeps: string[] = [];
-      let hasUnknownOrErr = false;
-      let hasNegative = false;
-
-      for (const idx of indices) {
-        const eff = instantiatedEffects[idx]!;
-        const amtCv = eff.computedValues[spec.amountOutputKey];
-        if (!amtCv || amtCv.status !== "known" || amtCv.value === null) {
-          hasUnknownOrErr = true;
-          if (amtCv) unknownDeps.push(...amtCv.unknownDependencies);
-          else unknownDeps.push(`${eff.relationId}:${spec.amountOutputKey}`);
-        } else if (amtCv.value < 0) {
-          hasNegative = true;
-        } else {
-          amounts.push(amtCv.value);
-        }
-
-        let capVal: number | null = null;
-        if (spec.capOutputKey !== undefined) {
-          const capCv = eff.computedValues[spec.capOutputKey];
-          if (!capCv || capCv.status !== "known" || capCv.value === null) {
-            hasUnknownOrErr = true;
-            if (capCv) unknownDeps.push(...capCv.unknownDependencies);
-            else unknownDeps.push(`${eff.relationId}:${spec.capOutputKey}`);
-          } else {
-            capVal = capCv.value;
-          }
-        } else if (spec.capExpr !== undefined) {
-          const rel = relationById.get(eff.relationId);
-          const capRes = evalValueExpr(spec.capExpr, {
-            facts: rel?.facts ?? {},
-            timeline: normalizeTimeline(rel?.timeline ?? defaultTl),
-            tables: allTables,
-            isHoliday: caseInput.isHoliday,
-          });
-          if (capRes.status !== "known" || capRes.value === null) {
-            hasUnknownOrErr = true;
-            unknownDeps.push(...capRes.unknownDependencies);
-          } else {
-            capVal = capRes.value;
-          }
-        } else if (spec.capConstant !== undefined) {
-          capVal = spec.capConstant;
-        } else {
-          hasUnknownOrErr = true;
-          unknownDeps.push(`missingCapSpec:${spec.constraintId}`);
-        }
-
-        if (capVal !== null) {
-          if (capVal < 0) hasNegative = true;
-          else caps.push(capVal);
-        }
-      }
-
-      if (hasNegative) {
-        const detail = `${spec.label} (${objectId}): 음수 배분액 또는 음수 공동 상한으로 비례배분 불가`;
-        for (const idx of indices) {
-          updateEffectOutput(idx, spec.amountOutputKey, {
-            status: "error",
-            value: null,
-            error: `GLOBAL_CONSTRAINT_NEGATIVE:${spec.constraintId}`,
-          });
-        }
-        globalConstraintViolations.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            objectId,
-            reason: "NEGATIVE_VALUE",
-            participatingRelationIds,
-            detail,
-          }),
-        );
-        globalConstraintResults.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            label: spec.label,
-            scopeObjectRole: spec.scopeObjectRole,
-            objectId,
-            status: "UNKNOWN_DEPENDENCIES",
-            participatingRelationIds,
-            adjustments: Object.freeze([]),
-            detail,
-          }),
-        );
-        continue;
-      }
-
-      if (hasUnknownOrErr) {
-        const dedupDeps = [...new Set(unknownDeps)];
-        const detail = `${spec.label} (${objectId}): 미확인 배분액/상한 의존성(${dedupDeps.join(", ")})으로 공동 상한 확정 불가`;
-        for (const idx of indices) {
-          updateEffectOutput(idx, spec.amountOutputKey, {
-            status: "unknown",
-            value: null,
-            unknownDependencies: Object.freeze([`globalConstraint:UNKNOWN:${spec.constraintId}`, ...dedupDeps]),
-          });
-        }
-        globalConstraintViolations.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            objectId,
-            reason: "UNKNOWN_DEPENDENCIES",
-            participatingRelationIds,
-            detail,
-          }),
-        );
-        globalConstraintResults.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            label: spec.label,
-            scopeObjectRole: spec.scopeObjectRole,
-            objectId,
-            status: "UNKNOWN_DEPENDENCIES",
-            participatingRelationIds,
-            adjustments: Object.freeze([]),
-            detail,
-          }),
-        );
-        continue;
-      }
-
-      const aggMode = spec.capAggregation ?? "requireEqual";
-      const distinctCaps = [...new Set(caps.map((c) => Math.trunc(c)))];
-      if (aggMode === "requireEqual" && distinctCaps.length > 1) {
-        const detail =
-          `${spec.label} (${objectId}): 동일 목적물(${objectId})에 대해 참여 관계 간 상한 불일치 ` +
-          `(${distinctCaps.join(" vs ")})`;
-        for (const idx of indices) {
-          updateEffectOutput(idx, spec.amountOutputKey, {
-            status: "unknown",
-            value: null,
-            unknownDependencies: Object.freeze([`globalConstraint:CAP_DISAGREEMENT:${spec.constraintId}`]),
-          });
-        }
-        globalConstraintViolations.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            objectId,
-            reason: "CAP_DISAGREEMENT",
-            participatingRelationIds,
-            detail,
-          }),
-        );
-        globalConstraintResults.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            label: spec.label,
-            scopeObjectRole: spec.scopeObjectRole,
-            objectId,
-            status: "CAP_DISAGREEMENT",
-            participatingRelationIds,
-            adjustments: Object.freeze([]),
-            detail,
-          }),
-        );
-        continue;
-      }
-
-      const effectiveCap = Math.min(...distinctCaps);
-      const effectiveCapBig = BigInt(effectiveCap);
-      let rawSumBig = 0n;
-      for (const a of amounts) rawSumBig += BigInt(Math.trunc(a));
-      const rawSum = Number(rawSumBig);
-
-      if (rawSumBig <= effectiveCapBig) {
-        globalConstraintResults.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            label: spec.label,
-            scopeObjectRole: spec.scopeObjectRole,
-            objectId,
-            status: "SATISFIED",
-            participatingRelationIds,
-            rawSum,
-            effectiveCap,
-            adjustedSum: rawSum,
-            adjustments: Object.freeze([]),
-            detail: `${spec.label} (${objectId}): 합계 ${rawSum.toLocaleString("en-US")} <= 상한 ${effectiveCap.toLocaleString("en-US")} (조정 불필요)`,
-          }),
-        );
-        continue;
-      }
-
-      // Exact BigInt floor pro-rata reduction: floor((alloc_i * effectiveCap) / rawSum)
-      // Guarantees sum(adjusted_i) <= effectiveCap with zero IEEE-754 53-bit overflow!
-      const adjustments: GlobalConstraintAdjustment[] = [];
-      let adjustedSumBig = 0n;
-      for (let k = 0; k < indices.length; k++) {
-        const idx = indices[k]!;
-        const eff = instantiatedEffects[idx]!;
-        const origInt = Math.trunc(amounts[k]!);
-        const adjustedBig = (BigInt(origInt) * effectiveCapBig) / rawSumBig;
-        const adjusted = Number(adjustedBig);
-        adjustedSumBig += adjustedBig;
-        updateEffectOutput(idx, spec.amountOutputKey, {
-          status: "known",
-          value: adjusted,
-        });
-        adjustments.push(
-          Object.freeze({
-            relationId: eff.relationId,
-            ruleId: eff.ruleId,
-            outputKey: spec.amountOutputKey,
-            originalValue: origInt,
-            adjustedValue: adjusted,
-          }),
-        );
-      }
-
-      const adjustedSum = Number(adjustedSumBig);
-      globalConstraintResults.push(
-        Object.freeze({
-          constraintId: spec.constraintId,
-          kind: spec.kind,
-          label: spec.label,
-          scopeObjectRole: spec.scopeObjectRole,
-          objectId,
-          status: "PRO_RATA_REDUCED",
-          participatingRelationIds,
-          rawSum,
-          effectiveCap,
-          adjustedSum,
-          adjustments: Object.freeze(adjustments),
-          detail:
-            `${spec.label} (${objectId}): 합계 ${rawSum.toLocaleString("en-US")} > 상한 ${effectiveCap.toLocaleString("en-US")} → ` +
-            `BigInt 절사 비례배분 적용(조정 합계 ${adjustedSum.toLocaleString("en-US")})`,
-        }),
-      );
-    }
-  }
+  const {
+    effects: instantiatedEffects,
+    results: globalConstraintResults,
+    violations: globalConstraintViolations,
+  } = evaluateGlobalConstraints({
+    specs: allGlobalConstraints,
+    baselineEffects,
+    relationContexts,
+    tables: allTables,
+    isHoliday: caseInput.isHoliday,
+  });
 
   // Index post-constraint effects into effectsByEntity & effectsByObject so every view stays 100% synchronized!
   const effectsByEntityMap = new Map<EntityId, InstantiatedRuleEffect[]>();
@@ -1907,19 +1615,47 @@ export function validateSlotResolution(resolution: {
 }): ReadonlyArray<string> {
   const violations: string[] = [];
 
-  // 1) Ceiling invariant: effectiveAuthority <= min(factorAuthority, aggregationAuthority)
+  // 1) Per-factor ceiling invariant: factorAuthority <= min(f.factorAuthority for f in evaluatedFactors)
+  let boundedFactorAuthority: ReasoningAuthority = resolution.factorAuthority;
+  if (resolution.evaluatedFactors && resolution.evaluatedFactors.length > 0) {
+    let minEvaluatedFactorAuth: ReasoningAuthority = "statutoryText";
+    for (const f of resolution.evaluatedFactors) {
+      minEvaluatedFactorAuth = minReasoningAuthority(minEvaluatedFactorAuth, f.factorAuthority);
+    }
+    if (REASONING_AUTHORITY_RANK[resolution.factorAuthority] > REASONING_AUTHORITY_RANK[minEvaluatedFactorAuth]) {
+      violations.push(
+        `Slot ${resolution.slotId}: factorAuthority('${resolution.factorAuthority}')가 ` +
+          `평가된 개별 요소(evaluatedFactors)의 최저 권위('${minEvaluatedFactorAuth}')를 초과합니다(Authority Laundering 금지).`,
+      );
+    }
+    boundedFactorAuthority = minReasoningAuthority(boundedFactorAuthority, minEvaluatedFactorAuth);
+  }
+
+  // 2) Top-level ceiling invariant: effectiveAuthority <= min(boundedFactorAuthority, aggregationAuthority)
   const expectedCeiling = minReasoningAuthority(
-    resolution.factorAuthority,
+    boundedFactorAuthority,
     resolution.aggregationAuthority,
   );
   if (REASONING_AUTHORITY_RANK[resolution.effectiveAuthority] > REASONING_AUTHORITY_RANK[expectedCeiling]) {
     violations.push(
       `Slot ${resolution.slotId}: effectiveAuthority('${resolution.effectiveAuthority}')가 ` +
-        `min(factorAuthority='${resolution.factorAuthority}', aggregationAuthority='${resolution.aggregationAuthority}')='${expectedCeiling}'를 초과합니다(Authority Laundering 금지).`,
+        `허용 상한 min(factorAuthority='${boundedFactorAuthority}', aggregationAuthority='${resolution.aggregationAuthority}')='${expectedCeiling}'를 초과합니다(Authority Laundering 금지).`,
     );
   }
 
-  // 2) Heuristic aggregation methods MUST use modelingAssumption/experimentalHeuristic and pluginInternal/scholarlyCommentary sourceTier
+  // 3) Canonical cross-axis matrix: SourceTier (WHO) must be compatible with aggregationAuthority & effectiveAuthority (HOW)
+  if (!isSourceTierAuthorityCompatible(resolution.sourceTier, resolution.aggregationAuthority)) {
+    violations.push(
+      `Slot ${resolution.slotId}: 출처 등급 '${resolution.sourceTier}'와 집계 권위 '${resolution.aggregationAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
+    );
+  }
+  if (!isSourceTierAuthorityCompatible(resolution.sourceTier, resolution.effectiveAuthority)) {
+    violations.push(
+      `Slot ${resolution.slotId}: 출처 등급 '${resolution.sourceTier}'와 유효 권위 '${resolution.effectiveAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
+    );
+  }
+
+  // 4) Heuristic aggregation methods MUST use modelingAssumption/experimentalHeuristic and pluginInternal/scholarlyCommentary sourceTier
   if (HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod)) {
     if (
       resolution.aggregationAuthority !== "modelingAssumption" &&
@@ -1938,18 +1674,7 @@ export function validateSlotResolution(resolution: {
     }
   }
 
-  // 3) Heuristic or modelingAssumption effectiveAuthority cannot borrow statutory or judicial SourceTier
-  if (
-    REASONING_AUTHORITY_RANK[resolution.effectiveAuthority] <= REASONING_AUTHORITY_RANK.modelingAssumption &&
-    (JUDICIAL_SOURCE_TIERS.has(resolution.sourceTier) || resolution.sourceTier === "statute")
-  ) {
-    violations.push(
-      `Slot ${resolution.slotId}: effectiveAuthority('${resolution.effectiveAuthority}')가 휴리스틱·모델링 전제인데 ` +
-        `출처 등급을 '${resolution.sourceTier}'로 격상할 수 없습니다(Authority Laundering 금지).`,
-    );
-  }
-
-  // 4) Any claim of judicial SourceTier or judicial ReasoningAuthority must cite a Korean court case number
+  // 5) Any claim of judicial SourceTier or judicial ReasoningAuthority must cite a Korean court case number
   const claimsJudicial =
     JUDICIAL_SOURCE_TIERS.has(resolution.sourceTier) ||
     JUDICIAL_REASONING_AUTHORITIES.has(resolution.factorAuthority) ||
@@ -1961,7 +1686,7 @@ export function validateSlotResolution(resolution: {
     );
   }
 
-  // 5) Per-factor citation check when individual factors claim judicial authority
+  // 6) Per-factor citation check when individual factors claim judicial authority
   if (resolution.evaluatedFactors) {
     for (const f of resolution.evaluatedFactors) {
       if (
@@ -2002,12 +1727,9 @@ export function validatePlane2PluginCompatibility(
         `Overlay ${ov.overlayId}: 예시열거(illustrative) 규칙 ${rule.id}에 반대해석(eContrario) 시도`,
       );
     }
-    if (
-      ov.sourceTier === "pluginInternal" &&
-      REASONING_AUTHORITY_RANK[ov.reasoningAuthority] > REASONING_AUTHORITY_RANK.modelingAssumption
-    ) {
+    if (!isSourceTierAuthorityCompatible(ov.sourceTier, ov.reasoningAuthority)) {
       violations.push(
-        `Overlay ${ov.overlayId}: pluginInternal 출처에 '${ov.reasoningAuthority}' 권위를 부여할 수 없습니다(Authority Laundering 금지).`,
+        `Overlay ${ov.overlayId}: 출처 등급 '${ov.sourceTier}'와 추론 권위 '${ov.reasoningAuthority}'의 교차 축 조합은 허용되지 않습니다(Authority Laundering 금지).`,
       );
     }
     const overlayClaimsJudicial =
@@ -2106,7 +1828,9 @@ export function isSlotResolutionAdmissible(
 
 /**
  * Computes transitive authority taint propagation (`effectiveAuthorityCeiling` & `heuristicDependent`)
- * across direct slot usages, `ruleEffective` dependencies, and `override`/`modify` edges.
+ * across ALL AST slot usages, `ruleEffective` dependencies, `override`/`modify` edges, and
+ * `overrides[*].modification` (`preActivation` & `postActivation`) payloads using the canonical
+ * domain `collectRuleAstReferences` extractor (Single Source of Truth with Gate 2).
  */
 function propagateAuthorityCeilings(
   rules: ReadonlyArray<StatutoryRule>,
@@ -2114,37 +1838,41 @@ function propagateAuthorityCeilings(
 ): ReadonlyMap<string, ReasoningAuthority> {
   const ceilingByRule = new Map<string, ReasoningAuthority>();
   const ruleIds = new Set(rules.map((r) => r.id));
+  const astRefsByRule = new Map(rules.map((r) => [r.id, collectRuleAstReferences(r)]));
 
   for (const rule of rules) {
-    let ceiling: ReasoningAuthority = "statutoryText";
-    const usedSlots = collectSlotIds(rule.preconditions);
-    collectSlotIds(rule.exceptions, usedSlots);
-    if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) collectValueExprSlotIds(pExpr, usedSlots);
-    }
-    if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) collectValueExprSlotIds(spec.expr, usedSlots);
-    }
-    for (const sid of usedSlots) {
-      const slotAuth = acceptedSlotAuthority.get(sid);
-      if (slotAuth) ceiling = minReasoningAuthority(ceiling, slotAuth);
-    }
-    ceilingByRule.set(rule.id, ceiling);
+    ceilingByRule.set(rule.id, "statutoryText");
   }
 
-  // Build directed propagation edges: source -> target (ruleEffective + override/modify)
+  const taintRule = (ruleId: string, auth: ReasoningAuthority): void => {
+    const cur = ceilingByRule.get(ruleId);
+    if (!cur) return;
+    ceilingByRule.set(ruleId, minReasoningAuthority(cur, auth));
+  };
+
+  // Seed direct slot taint from both own AST and `overrides[*].modification` payloads onto targets
   const edges: Array<{ readonly from: string; readonly to: string }> = [];
   for (const rule of rules) {
-    const refs = collectRuleEffectiveRefs(rule.preconditions);
-    collectRuleEffectiveRefs(rule.exceptions, refs);
-    if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) collectValueExprRuleEffectiveRefs(pExpr, refs);
+    const astRefs = astRefsByRule.get(rule.id)!;
+    for (const sid of astRefs.ownSlots) {
+      const slotAuth = acceptedSlotAuthority.get(sid);
+      if (slotAuth) taintRule(rule.id, slotAuth);
     }
-    if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) collectValueExprRuleEffectiveRefs(spec.expr, refs);
+    for (const [targetId, modSlots] of astRefs.modSlotsByTarget.entries()) {
+      if (!ruleIds.has(targetId)) continue;
+      for (const sid of modSlots) {
+        const slotAuth = acceptedSlotAuthority.get(sid);
+        if (slotAuth) taintRule(targetId, slotAuth);
+      }
     }
-    for (const srcId of refs) {
+    for (const srcId of astRefs.ownRuleRefs) {
       if (ruleIds.has(srcId)) edges.push({ from: srcId, to: rule.id });
+    }
+    for (const [targetId, modRefs] of astRefs.modRuleRefsByTarget.entries()) {
+      if (!ruleIds.has(targetId)) continue;
+      for (const srcId of modRefs) {
+        if (ruleIds.has(srcId)) edges.push({ from: srcId, to: targetId });
+      }
     }
     for (const ov of rule.overrides) {
       if (ruleIds.has(ov.targetRuleId)) {
@@ -2174,12 +1902,13 @@ function propagateAuthorityCeilings(
 /**
  * v0.4/v0.5/v0.6: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
  * 1) Validates Plane 1 regime, listNature & static anti-authority-laundering guardrails.
- * 2) Resolves open `StatutorySlot`s via `plugin.resolveSlot(slot, facts)` unless overridden by `manualSlotInputs`,
- *    validating each runtime `SlotResolution` against anti-authority-laundering rules.
+ * 2) Resolves open `StatutorySlot`s on Bi-Temporally effective rules (via canonical `resolveEffectiveRules`)
+ *    unless overridden by `manualSlotInputs`, validating each runtime `SlotResolution` against
+ *    anti-authority-laundering rules and slot-ID binding (`resolved.slotId === slot.slotId`).
  * 3) Enforces `executionMode` (default `"strict"`, fail-closed): inadmissible resolutions are downgraded
  *    to `"undecided"` (remaining `"unknown"` in Layer 1 & Layer 2) and recorded in `downgradedSlots`.
- * 4) Propagates `effectiveAuthorityCeiling` & `heuristicDependent` transitively across `ruleEffective`
- *    and `override`/`modify` edges onto every `RuleEvaluationResult`.
+ * 4) Propagates `effectiveAuthorityCeiling` & `heuristicDependent` transitively across `ruleEffective`,
+ *    `override`/`modify` edges, and `ov.modification` payloads onto every `RuleEvaluationResult`.
  */
 export function evaluatePackageWithPlugin(
   pkg: StatutePackage,
@@ -2200,10 +1929,8 @@ export function evaluatePackageWithPlugin(
     );
   }
 
-  const shouldExpand = options.expandMutatisMutandis ?? true;
-  const expandedRules = shouldExpand
-    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
-    : pkg.rules;
+  const timeline = normalizeTimeline(asOfOrTimeline);
+  const effectiveRules = resolveEffectiveRules(pkg, timeline, options);
 
   const mergedSlots: Record<string, EpistemicStatus | "undecided"> = { ...manualSlotInputs };
   const slotResolutions: SlotResolution[] = [];
@@ -2211,14 +1938,19 @@ export function evaluatePackageWithPlugin(
   const acceptedSlotAuthority = new Map<string, ReasoningAuthority>();
   const seenSlots = new Set<string>();
 
-  for (const rule of expandedRules) {
+  for (const rule of effectiveRules) {
     for (const slot of rule.slots) {
       if (seenSlots.has(slot.slotId)) continue;
       seenSlots.add(slot.slotId);
       if (manualSlotInputs[slot.slotId] !== undefined) continue;
       const resolved = plugin.resolveSlot(slot, facts);
       if (resolved) {
-        const resViolations = validateSlotResolution(resolved);
+        const resViolations = [...validateSlotResolution(resolved)];
+        if (resolved.slotId !== slot.slotId) {
+          resViolations.push(
+            `Slot ${slot.slotId}: 플러그인이 요청된 슬롯 ID('${slot.slotId}')와 다른 slotId('${resolved.slotId}')를 반환했습니다(Slot Spoofing 금지).`,
+          );
+        }
         if (resViolations.length > 0) {
           compatibilityViolations.push(...resViolations);
           if (!options.allowIncompatiblePlugin) {
@@ -2233,11 +1965,11 @@ export function evaluatePackageWithPlugin(
           mergedSlots[slot.slotId] = resolved.resolvedStatus;
           acceptedSlotAuthority.set(slot.slotId, resolved.effectiveAuthority);
         } else {
-          // Fail-closed downgrade: keep slot `"undecided"` (stays `"unknown"` in L1/L2)
+          // Fail-closed downgrade: keep slot `"undecided"` (stays `"unknown"` in L1/L2), keyed by canonical `slot.slotId`
           mergedSlots[slot.slotId] = "undecided";
           downgradedSlots.push(
             Object.freeze({
-              slotId: resolved.slotId,
+              slotId: slot.slotId,
               executionMode,
               sourceTier: resolved.sourceTier,
               effectiveAuthority: resolved.effectiveAuthority,
@@ -2250,8 +1982,8 @@ export function evaluatePackageWithPlugin(
     }
   }
 
-  const rawResults = evaluatePackage(pkg, asOfOrTimeline, facts, mergedSlots, options);
-  const ceilingByRule = propagateAuthorityCeilings(expandedRules, acceptedSlotAuthority);
+  const rawResults = evaluatePackage(pkg, timeline, facts, mergedSlots, options);
+  const ceilingByRule = propagateAuthorityCeilings(effectiveRules, acceptedSlotAuthority);
   const results = rawResults.map((r) => {
     const ceiling = ceilingByRule.get(r.ruleId) ?? "statutoryText";
     return Object.freeze({

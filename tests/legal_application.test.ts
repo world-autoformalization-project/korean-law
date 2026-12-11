@@ -18,6 +18,7 @@ import {
   evaluatePackageDetailed,
   evaluateRule,
   expandMutatisMutandis,
+  generateBacktranslationAuditMarkdown,
   lintStatutePackage,
   validateCaseInputs,
 } from "../src/application/index.ts";
@@ -28,6 +29,7 @@ import {
   computeNextDayZeroHour,
   createEventTimeline,
   createHolidayPredicate,
+  type LegalEntity,
   evalValueExpr,
   isNextDayZeroHourReached,
   isPeriodElapsedCivilCode,
@@ -1863,4 +1865,310 @@ test("5.7 v0.6 P1-5: GlobalConstraintSpec executes Decree Art. 10(2) multi-tenan
   assert.equal(synReport.effectsByEntity["E1"]![0]!.computedValues.alloc?.value, 50_000_000_000);
   assert.equal(synReport.effectsByEntity["E2"]![0]!.computedValues.alloc?.value, 50_000_000_000);
   assert.ok(synReport.globalConstraintViolations.some((v) => v.reason === "EXCLUSIVITY_VIOLATED"));
+});
+
+test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict integer discipline, missing scope fail-closed, permutation-invariant overlapping caps, capExpr full context, error vs unknown, Gate 2 & backtranslator", () => {
+  const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
+  const entities: ReadonlyArray<LegalEntity> = [
+    { entityId: "E1", kind: "naturalPerson", name: "임차인 1" },
+    { entityId: "E2", kind: "naturalPerson", name: "임차인 2" },
+    { entityId: "EC", kind: "stateOrgan", name: "법원" },
+    { entityId: "H1", kind: "property", name: "주택 1" },
+  ];
+  const baseRule = decMod.pkg.rules[0]!;
+
+  // C3 + M3: Non-integer float (100.6 + 100.6 vs cap 201) & NaN/Infinity & upstream DIVISION_BY_ZERO & negative -> status "ERROR", NEVER silent truncation or crash!
+  const floatRule = {
+    ...baseRule,
+    id: "R-FLT",
+    overrides: [],
+    slots: [],
+    preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+    exceptions: undefined,
+    quantitativeOutputs: {
+      alloc: { label: "배분액", unit: "KRW" as const, expr: { op: "factNum" as const, key: "amt", unit: "KRW" as const, label: "금액" } },
+      divErr: {
+        label: "나눗셈",
+        unit: "KRW" as const,
+        expr: {
+          op: "divFloor" as const,
+          numerator: { op: "const" as const, value: 100, unit: "KRW" as const, label: "100" },
+          denominator: { op: "factNum" as const, key: "den", unit: "COUNT" as const, label: "분모" },
+        },
+      },
+    },
+  };
+  const floatPkg = {
+    ...decMod.pkg,
+    lawSlug: "syn_float",
+    rules: [floatRule],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap" as const,
+        constraintId: "GC-FLT",
+        label: "비정수 거부 검증",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-FLT"],
+        amountOutputKey: "alloc",
+        capConstant: 201,
+        rounding: "floor" as const,
+      },
+      {
+        kind: "proRataAggregateCap" as const,
+        constraintId: "GC-DIVERR",
+        label: "상류 오류 보존 검증",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-FLT"],
+        amountOutputKey: "divErr",
+        capConstant: 100,
+        rounding: "floor" as const,
+      },
+    ],
+  };
+  const floatRep = evaluateMultiRelationCase([floatPkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      { binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amt: 100.6, den: 0 } },
+      { binding: { relationId: "R2", roleBindings: { tenant: "E2", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amt: 100.6, den: 0 } },
+    ],
+  });
+  const fltGc = floatRep.globalConstraintResults.find((g) => g.constraintId === "GC-FLT")!;
+  assert.equal(fltGc.status, "ERROR", "C3: non-integer float MUST NOT silently truncate to SATISFIED");
+  assert.ok(floatRep.globalConstraintViolations.some((v) => v.constraintId === "GC-FLT" && v.reason === "INVALID_VALUE"));
+  assert.equal(floatRep.instantiatedEffects[0]!.computedValues.alloc?.status, "error");
+  // M3: Upstream DIVISION_BY_ZERO stays ERROR (not overwritten to UNKNOWN_DEPENDENCIES!)
+  const divGc = floatRep.globalConstraintResults.find((g) => g.constraintId === "GC-DIVERR")!;
+  assert.equal(divGc.status, "ERROR");
+  assert.equal(floatRep.instantiatedEffects[0]!.computedValues.divErr?.status, "error");
+
+  // C3: NaN capConstant never throws RangeError
+  const nanPkg = {
+    ...floatPkg,
+    globalConstraints: [
+      { ...floatPkg.globalConstraints[0]!, constraintId: "GC-NAN", capConstant: Number.NaN },
+    ],
+  };
+  const nanRep = evaluateMultiRelationCase([nanPkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      { binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amt: 100, den: 1 } },
+    ],
+  });
+  assert.equal(nanRep.globalConstraintResults[0]!.status, "ERROR");
+
+  // M3: Negative value emits status "ERROR" + violation reason "NEGATIVE_VALUE"
+  const negRep = evaluateMultiRelationCase([floatPkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      { binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amt: -50, den: 1 } },
+    ],
+  });
+  assert.equal(negRep.globalConstraintResults.find((g) => g.constraintId === "GC-FLT")!.status, "ERROR");
+  assert.ok(negRep.globalConstraintViolations.some((v) => v.constraintId === "GC-FLT" && v.reason === "NEGATIVE_VALUE"));
+
+  // H2: Missing objectBindings[scopeObjectRole] fails closed (MISSING_OBJECT_SCOPE) instead of silently bypassing!
+  const missingScopeRep = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-MISS-1", roleBindings: { tenant: "E1", auctionCourt: "EC" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 50_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-MISS-2", roleBindings: { tenant: "E2", auctionCourt: "EC" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 50_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  assert.ok(missingScopeRep.globalConstraintViolations.some((v) => v.reason === "MISSING_OBJECT_SCOPE"));
+  assert.equal(missingScopeRep.instantiatedEffects[0]!.computedValues.protectedAmountWon?.status, "unknown");
+
+  // H3: Overlapping proRataAggregateCap constraints MUST be 100% permutation-invariant ([C1, C2] === [C2, C1])!
+  const rA = {
+    ...floatRule,
+    id: "R-A",
+    quantitativeOutputs: { alloc: { label: "A", unit: "KRW" as const, expr: { op: "factNum" as const, key: "amtA", unit: "KRW" as const, label: "A" } } },
+  };
+  const rB = {
+    ...floatRule,
+    id: "R-B",
+    quantitativeOutputs: { alloc: { label: "B", unit: "KRW" as const, expr: { op: "factNum" as const, key: "amtB", unit: "KRW" as const, label: "B" } } },
+  };
+  const c1 = {
+    kind: "proRataAggregateCap" as const,
+    constraintId: "C1",
+    label: "부분 상한",
+    scopeObjectRole: "house",
+    targetRuleIds: ["R-A"],
+    amountOutputKey: "alloc",
+    capConstant: 10,
+    rounding: "floor" as const,
+  };
+  const c2 = {
+    kind: "proRataAggregateCap" as const,
+    constraintId: "C2",
+    label: "전체 상한",
+    scopeObjectRole: "house",
+    targetRuleIds: ["R-A", "R-B"],
+    amountOutputKey: "alloc",
+    capConstant: 15,
+    rounding: "floor" as const,
+  };
+  const overlapCase = {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      { binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amtA: 20, amtB: 20 } },
+      { binding: { relationId: "R2", roleBindings: { tenant: "E2", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amtA: 10, amtB: 10 } },
+    ],
+  };
+  const order12 = evaluateMultiRelationCase([{ ...floatPkg, rules: [rA, rB], globalConstraints: [c1, c2] }], overlapCase);
+  const order21 = evaluateMultiRelationCase([{ ...floatPkg, rules: [rA, rB], globalConstraints: [c2, c1] }], overlapCase);
+  const extractVals = (rep: typeof order12) =>
+    rep.instantiatedEffects.map((e) => `${e.relationId}/${e.ruleId}=${e.computedValues.alloc?.value}`);
+  assert.deepEqual(extractVals(order12), extractVals(order21), "H3: overlapping caps MUST be permutation-invariant");
+
+  // H4: `capExpr` resolves `ruleEffective` and `slot` from relation context!
+  const capSlot = {
+    slotId: "SLOT-CAP-BOOST",
+    label: "상한 가중 사유",
+    slotKind: { kind: "openConcept" as const, concept: "특별 사유" },
+    proofStandard: "highProbability" as const,
+  };
+  const rCap = {
+    ...rA,
+    slots: [capSlot],
+    preconditions: {
+      op: "and" as const,
+      args: [
+        { op: "fact" as const, key: "ok", label: "ok" },
+        { op: "or" as const, args: [{ op: "slot" as const, slotId: "SLOT-CAP-BOOST" }, { op: "fact" as const, key: "ok", label: "ok" }] },
+      ],
+    },
+  };
+  const capExprPkg = {
+    ...floatPkg,
+    rules: [rCap],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap" as const,
+        constraintId: "GC-CAPEXPR",
+        label: "규범/슬롯 의존 상한",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-A"],
+        amountOutputKey: "alloc",
+        capExpr: {
+          op: "if" as const,
+          condition: {
+            op: "and" as const,
+            args: [
+              { op: "ruleEffective" as const, ruleId: "R-A" },
+              { op: "slot" as const, slotId: "SLOT-CAP-BOOST" },
+            ],
+          },
+          thenExpr: { op: "const" as const, value: 25, unit: "KRW" as const, label: "25" },
+          elseExpr: { op: "const" as const, value: 10, unit: "KRW" as const, label: "10" },
+        },
+        rounding: "floor" as const,
+      },
+    ],
+  };
+  const capExprRep = evaluateMultiRelationCase([capExprPkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } },
+        facts: { ok: true, amtA: 20 },
+        slotInputs: { "SLOT-CAP-BOOST": { kind: "proved", std: "highProbability" } },
+      },
+      {
+        binding: { relationId: "R2", roleBindings: { tenant: "E2", auctionCourt: "EC" }, objectBindings: { house: "H1" } },
+        facts: { ok: true, amtA: 20 },
+        slotInputs: { "SLOT-CAP-BOOST": { kind: "proved", std: "highProbability" } },
+      },
+    ],
+  });
+  const capExprRes = capExprRep.globalConstraintResults[0]!;
+  assert.equal(capExprRes.status, "PRO_RATA_REDUCED");
+  assert.equal(capExprRes.effectiveCap, 25, "H4: capExpr MUST evaluate ruleEffective & slot from relation context");
+
+  // H5: Gate 2 catches duplicate constraintId, missing amountOutputKey/capOutputKey, >1 cap source, NaN maxActive, broken capExpr refs & Plane 2 leakage!
+  const badGcPkg = {
+    ...decMod.pkg,
+    rules: [rA],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap" as const,
+        constraintId: "DUP-GC",
+        label: "대법원 2022다279795 판결 기준",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-A"],
+        amountOutputKey: "NON_EXISTENT_AMT",
+        capOutputKey: "NON_EXISTENT_CAP",
+        capConstant: 100,
+        capExpr: {
+          op: "if" as const,
+          condition: { op: "ruleEffective" as const, ruleId: "GHOST-RULE" },
+          thenExpr: { op: "param" as const, key: "UNDECLARED_PARAM" },
+          elseExpr: {
+            op: "tableLookup" as const,
+            tableId: decMod.pkg.tables![0]!.tableId,
+            anchorKey: "earliestMortgageDate" as const,
+            matchFacts: { region: "region" },
+            valueColumn: "NO_SUCH_COLUMN",
+            unit: "KRW" as const,
+            label: "대법원 2022다279795 판결",
+          },
+        },
+        rounding: "floor" as const,
+      },
+      {
+        kind: "exclusivityMutex" as const,
+        constraintId: "DUP-GC",
+        label: "잘못된 뮤텍스",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-A"],
+        maxActive: Number.NaN,
+      },
+    ],
+  };
+  const g2Diags = lintStatutePackage(badGcPkg);
+  const g2Codes = new Set(g2Diags.map((d) => d.code));
+  assert.ok(g2Codes.has("DUPLICATE_GLOBAL_CONSTRAINT_ID"));
+  assert.ok(g2Codes.has("INVALID_GLOBAL_CONSTRAINT"));
+  assert.ok(g2Codes.has("BROKEN_TABLE_COLUMN"));
+  assert.ok(g2Codes.has("BROKEN_RULE_EFFECTIVE_REF"));
+  assert.ok(g2Codes.has("UNDECLARED_PARAM_REFERENCE"));
+  assert.ok(g2Codes.has("PLANE_2_INTERPRETIVE_LEAKAGE"));
+
+  // L1: Deduplicated participatingRelationIds on same-relation 2-rule mutex + Gate 5 backtranslator renders globalConstraints
+  const sameRelMutexPkg = {
+    ...floatPkg,
+    rules: [rA, rB],
+    globalConstraints: [
+      {
+        kind: "exclusivityMutex" as const,
+        constraintId: "SAME-REL-MUTEX",
+        label: "단일 관계 동시 활성 배제",
+        scopeObjectRole: "house",
+        targetRuleIds: ["R-A", "R-B"],
+        maxActive: 1,
+      },
+    ],
+  };
+  const sameRelRep = evaluateMultiRelationCase([sameRelMutexPkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      { binding: { relationId: "REL-1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { house: "H1" } }, facts: { ok: true, amtA: 10, amtB: 10 } },
+    ],
+  });
+  assert.deepEqual(sameRelRep.globalConstraintResults[0]!.participatingRelationIds, ["REL-1"]);
+  const auditMd = generateBacktranslationAuditMarkdown(decMod.pkg);
+  assert.ok(auditMd.includes("HL-DEC-10-2-HALF-HOUSE-CAP"), "L1: Gate 5 backtranslator MUST render pkg.globalConstraints");
 });

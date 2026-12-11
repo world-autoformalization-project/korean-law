@@ -13,10 +13,8 @@ import {
   canonicalActionKey,
   checkHohfeldContradiction,
   collectConditionLabels,
-  collectConditionTableRefs,
   collectFactKeys,
-  collectRuleEffectiveRefs,
-  collectSlotIds,
+  collectRuleAstReferences,
   collectValueExprLabels,
   collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
@@ -406,6 +404,209 @@ export function lintStatutePackage(
     }
   }
 
+  // Reusable structural AST validator shared across ALL rule expressions, modification payloads,
+  // and package-level `globalConstraints[*].capExpr` (Single Source of Truth — zero duplicated walkers).
+  interface ExprValidationContext {
+    readonly ownerLabel: string;
+    readonly ruleId?: string;
+    readonly activeParams: ReadonlySet<string>;
+    readonly activeProponent?: string;
+    readonly activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]>;
+    readonly checkBurdenAndStandard: boolean;
+  }
+
+  const validateTableRefs = (
+    refs: ReadonlyArray<TableReferenceUsage>,
+    ownerLabel: string,
+    ruleId?: string,
+  ): void => {
+    for (const ref of refs) {
+      const table = tableById.get(ref.tableId);
+      if (!table) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_TABLE_REFERENCE",
+          ...(ruleId ? { ruleId } : {}),
+          message: `${ownerLabel}의 ValueExpr이 존재하지 않는 Bi-Temporal 표(${ref.tableId})를 참조합니다.`,
+          fixHint: `StatutePackage.tables에 tableId="${ref.tableId}" 표를 정의하세요.`,
+        });
+      } else if (!table.rows.some((row) => typeof row.values[ref.valueColumn] === "number")) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_TABLE_COLUMN",
+          ...(ruleId ? { ruleId } : {}),
+          message: `${ownerLabel}의 tableLookup이 표 ${ref.tableId}에 존재하지 않는 컬럼(${ref.valueColumn})을 참조합니다.`,
+        });
+      }
+    }
+  };
+
+  const validateValueExprAst = (expr: ValueExpr | undefined, ctx: ExprValidationContext): void => {
+    if (!expr) return;
+    switch (expr.op) {
+      case "param":
+        if (!ctx.activeParams.has(expr.key) && !expr.defaultExpr) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "UNDECLARED_PARAM_REFERENCE",
+            ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+            message: `${ctx.ownerLabel}의 ValueExpr이 미선언 파라미터('${expr.key}')를 기본값 없이 참조합니다.`,
+            fixHint: `rule.parameters.${expr.key}를 선언하거나 defaultExpr을 지정하세요.`,
+          });
+        }
+        if (expr.defaultExpr) validateValueExprAst(expr.defaultExpr, ctx);
+        return;
+      case "add":
+      case "mul":
+      case "min":
+      case "max":
+        for (const a of expr.args) validateValueExprAst(a, ctx);
+        return;
+      case "sub":
+        validateValueExprAst(expr.left, ctx);
+        validateValueExprAst(expr.right, ctx);
+        return;
+      case "divFloor":
+      case "divRatio":
+        validateValueExprAst(expr.numerator, ctx);
+        validateValueExprAst(expr.denominator, ctx);
+        return;
+      case "clamp":
+        validateValueExprAst(expr.value, ctx);
+        validateValueExprAst(expr.minVal, ctx);
+        validateValueExprAst(expr.maxVal, ctx);
+        return;
+      case "if":
+        validateConditionExprAst(expr.condition, ctx);
+        validateValueExprAst(expr.thenExpr, ctx);
+        validateValueExprAst(expr.elseExpr, ctx);
+        return;
+      default:
+        return;
+    }
+  };
+
+  const validateConditionExprAst = (expr: ConditionExpr | undefined, ctx: ExprValidationContext): void => {
+    if (!expr) return;
+    if (expr.op === "guardedFallback") {
+      if (expr.canonicalKeys.length === 0) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_GUARDED_FALLBACK",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 guardedFallback에 canonicalKeys가 비어 있습니다.`,
+        });
+      } else {
+        const fallbackKeys = collectFactKeys(expr.fallback);
+        const overlap = expr.canonicalKeys.filter((k) => fallbackKeys.has(k));
+        if (overlap.length > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_GUARDED_FALLBACK",
+            ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+            message: `${ctx.ownerLabel}의 guardedFallback canonicalKeys(${overlap.join(", ")})가 fallback 키와 중복됩니다.`,
+          });
+        }
+      }
+      validateConditionExprAst(expr.primary, ctx);
+      validateConditionExprAst(expr.fallback, ctx);
+      return;
+    }
+    if (expr.op === "or") {
+      const hasPrecise = expr.args.some((a) => a.op === "temporal" || a.op === "cmpExpr");
+      const hasCoarseCmp = expr.args.some(
+        (a) => a.op === "cmp" || (a.op === "and" && a.args.every((c) => c.op === "cmp")),
+      );
+      if (hasPrecise && hasCoarseCmp) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "UNSAFE_FALLBACK_OR",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 OR 조건에 정밀 식(temporal/cmpExpr)과 거친 폴백(cmp)이 혼재되어 우회 가능성이 있습니다.`,
+          fixHint: `op: "or" 대신 op: "guardedFallback"으로 교체하여 정밀 입력 존재 시 폴백을 차단하세요.`,
+        });
+      }
+      for (const a of expr.args) validateConditionExprAst(a, ctx);
+      return;
+    }
+    if (expr.op === "and") {
+      for (const a of expr.args) validateConditionExprAst(a, ctx);
+      return;
+    }
+    if (expr.op === "not") {
+      validateConditionExprAst(expr.arg, ctx);
+      return;
+    }
+    if (expr.op === "cmpExpr") {
+      validateValueExprAst(expr.left, ctx);
+      validateValueExprAst(expr.right, ctx);
+      return;
+    }
+    if (!ctx.checkBurdenAndStandard) return;
+
+    if (expr.op === "fact") {
+      if (
+        expr.requiredProofStandard &&
+        expr.burdenOfProof?.standard &&
+        expr.requiredProofStandard !== expr.burdenOfProof.standard
+      ) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "CONFLICTING_PROOF_STANDARD",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 fact('${expr.key}')에서 requiredProofStandard('${expr.requiredProofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
+          fixHint: "두 증명도 선언을 일치시키거나 burdenOfProof.standard 하나로 통합하세요.",
+        });
+      }
+    }
+    if (expr.op === "slot") {
+      const slot = ctx.activeSlotMap.get(expr.slotId);
+      if (
+        slot?.proofStandard &&
+        expr.burdenOfProof?.standard &&
+        slot.proofStandard !== expr.burdenOfProof.standard
+      ) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "CONFLICTING_PROOF_STANDARD",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 slot('${expr.slotId}')에서 slot.proofStandard('${slot.proofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
+        });
+      }
+    }
+    if ((expr.op === "fact" || expr.op === "cmp" || expr.op === "slot") && ctx.activeProponent) {
+      const bop = expr.burdenOfProof;
+      if (bop && bop.bearer && bop.bearer !== "unknown" && bop.role) {
+        const roleIsProponent = bop.role === "constitutive";
+        const bearerIsProponent =
+          bop.bearer === "$proponent"
+            ? true
+            : bop.bearer === "$opponent"
+              ? false
+              : bop.bearer === ctx.activeProponent;
+        if (roleIsProponent !== bearerIsProponent) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INCONSISTENT_BURDEN_OF_PROOF_SPEC",
+            ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+            message: `${ctx.ownerLabel}(proponent=${ctx.activeProponent})의 burdenOfProof에서 bearer('${bop.bearer}')와 role('${bop.role}')가 모순됩니다.`,
+            fixHint:
+              "constitutive 사실은 proponentActor가, impeditive/extinctive/inhibitive 사실은 상대방이 부담하도록 일치시키세요.",
+          });
+        }
+      }
+    }
+  };
+
   for (const rule of pkg.rules) {
     for (const refId of rule.references) {
       if (!ruleById.has(refId)) {
@@ -420,19 +621,13 @@ export function lintStatutePackage(
       }
     }
 
-    const ruleEffRefs = collectRuleEffectiveRefs(rule.preconditions);
-    collectRuleEffectiveRefs(rule.exceptions, ruleEffRefs);
-    for (const ov of rule.overrides) {
-      const mod = ov.modification;
-      if (!mod) continue;
-      collectRuleEffectiveRefs(mod.preActivation?.additionalPreconditions, ruleEffRefs);
-      collectRuleEffectiveRefs(mod.preActivation?.additionalExceptions, ruleEffRefs);
-      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprRuleEffectiveRefs(pm.expr, ruleEffRefs);
-      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
-        collectValueExprRuleEffectiveRefs(qm.expr, ruleEffRefs);
-      }
+    // Single canonical AST reference inventory (shared with runtime taint propagation)
+    const astRefs = collectRuleAstReferences(rule);
+    const allRuleEffRefs = new Set<string>(astRefs.ownRuleRefs);
+    for (const refs of astRefs.modRuleRefsByTarget.values()) {
+      for (const rId of refs) allRuleEffRefs.add(rId);
     }
-    for (const depRuleId of ruleEffRefs) {
+    for (const depRuleId of allRuleEffRefs) {
       if (!ruleById.has(depRuleId)) {
         diagnostics.push({
           gate: "GATE_2_LINTER",
@@ -482,244 +677,26 @@ export function lintStatutePackage(
       }
     }
 
-    // P0-2: GuardedFallback structural integrity & unsafe OR fallback detection (including inside ValueExpr.if)
-    const checkValueExprFallbackSafety = (expr: ValueExpr | undefined): void => {
-      if (!expr) return;
-      switch (expr.op) {
-        case "param":
-          checkValueExprFallbackSafety(expr.defaultExpr);
-          return;
-        case "add":
-        case "mul":
-        case "min":
-        case "max":
-          for (const a of expr.args) checkValueExprFallbackSafety(a);
-          return;
-        case "sub":
-          checkValueExprFallbackSafety(expr.left);
-          checkValueExprFallbackSafety(expr.right);
-          return;
-        case "divFloor":
-        case "divRatio":
-          checkValueExprFallbackSafety(expr.numerator);
-          checkValueExprFallbackSafety(expr.denominator);
-          return;
-        case "clamp":
-          checkValueExprFallbackSafety(expr.value);
-          checkValueExprFallbackSafety(expr.minVal);
-          checkValueExprFallbackSafety(expr.maxVal);
-          return;
-        case "if":
-          checkFallbackSafety(expr.condition);
-          checkValueExprFallbackSafety(expr.thenExpr);
-          checkValueExprFallbackSafety(expr.elseExpr);
-          return;
-        default:
-          return;
-      }
-    };
-    const checkFallbackSafety = (expr: StatutoryRule["preconditions"] | undefined): void => {
-      if (!expr) return;
-      if (expr.op === "guardedFallback") {
-        if (expr.canonicalKeys.length === 0) {
-          diagnostics.push({
-            gate: "GATE_2_LINTER",
-            severity: "error",
-            code: "INVALID_GUARDED_FALLBACK",
-            ruleId: rule.id,
-            message: `규칙 ${rule.id}의 guardedFallback에 canonicalKeys가 비어 있습니다.`,
-          });
-        } else {
-          const fallbackKeys = collectFactKeys(expr.fallback);
-          const overlap = expr.canonicalKeys.filter((k) => fallbackKeys.has(k));
-          if (overlap.length > 0) {
-            diagnostics.push({
-              gate: "GATE_2_LINTER",
-              severity: "error",
-              code: "INVALID_GUARDED_FALLBACK",
-              ruleId: rule.id,
-              message: `규칙 ${rule.id}의 guardedFallback canonicalKeys(${overlap.join(", ")})가 fallback 키와 중복됩니다.`,
-            });
-          }
-        }
-        checkFallbackSafety(expr.primary);
-        checkFallbackSafety(expr.fallback);
-      } else if (expr.op === "cmpExpr") {
-        checkValueExprFallbackSafety(expr.left);
-        checkValueExprFallbackSafety(expr.right);
-      } else if (expr.op === "or") {
-        const hasPrecise = expr.args.some((a) => a.op === "temporal" || a.op === "cmpExpr");
-        const hasCoarseCmp = expr.args.some(
-          (a) => a.op === "cmp" || (a.op === "and" && a.args.every((c) => c.op === "cmp")),
-        );
-        if (hasPrecise && hasCoarseCmp) {
-          diagnostics.push({
-            gate: "GATE_2_LINTER",
-            severity: "error",
-            code: "UNSAFE_FALLBACK_OR",
-            ruleId: rule.id,
-            message: `규칙 ${rule.id}의 OR 조건에 정밀 식(temporal/cmpExpr)과 거친 폴백(cmp)이 혼재되어 우회 가능성이 있습니다.`,
-            fixHint: `op: "or" 대신 op: "guardedFallback"으로 교체하여 정밀 입력 존재 시 폴백을 차단하세요.`,
-          });
-        }
-        for (const a of expr.args) checkFallbackSafety(a);
-      } else if (expr.op === "and") {
-        for (const a of expr.args) checkFallbackSafety(a);
-      } else if (expr.op === "not") {
-        checkFallbackSafety(expr.arg);
-      }
-    };
-    checkFallbackSafety(rule.preconditions);
-    checkFallbackSafety(rule.exceptions);
-    if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) checkValueExprFallbackSafety(pExpr);
-    }
-    if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) checkValueExprFallbackSafety(spec.expr);
-    }
-
-    // v0.6 Gate 2: ProofStandard consistency, BurdenOfProof bearer/role consistency, and undeclared param references
+    // Unified structural AST validation: fallback safety, ProofStandard/BurdenOfProof consistency, & param declarations
     const slotById = new Map(rule.slots.map((s) => [s.slotId, s]));
     const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
     const declaredParams = new Set(Object.keys(rule.parameters ?? {}));
-
-    const checkValueExprParamsAndConds = (
-      expr: ValueExpr,
-      activeParams: ReadonlySet<string> = declaredParams,
-      activeProponent: string = proponentActor,
-      activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]> = slotById,
-    ): void => {
-      switch (expr.op) {
-        case "param":
-          if (!activeParams.has(expr.key) && !expr.defaultExpr) {
-            diagnostics.push({
-              gate: "GATE_2_LINTER",
-              severity: "error",
-              code: "UNDECLARED_PARAM_REFERENCE",
-              ruleId: rule.id,
-              message: `규칙 ${rule.id}의 ValueExpr이 미선언 파라미터('${expr.key}')를 기본값 없이 참조합니다.`,
-              fixHint: `rule.parameters.${expr.key}를 선언하거나 defaultExpr을 지정하세요.`,
-            });
-          }
-          if (expr.defaultExpr) {
-            checkValueExprParamsAndConds(expr.defaultExpr, activeParams, activeProponent, activeSlotMap);
-          }
-          return;
-        case "add":
-        case "mul":
-        case "min":
-        case "max":
-          for (const a of expr.args) checkValueExprParamsAndConds(a, activeParams, activeProponent, activeSlotMap);
-          return;
-        case "sub":
-          checkValueExprParamsAndConds(expr.left, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.right, activeParams, activeProponent, activeSlotMap);
-          return;
-        case "divFloor":
-        case "divRatio":
-          checkValueExprParamsAndConds(expr.numerator, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.denominator, activeParams, activeProponent, activeSlotMap);
-          return;
-        case "clamp":
-          checkValueExprParamsAndConds(expr.value, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.minVal, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.maxVal, activeParams, activeProponent, activeSlotMap);
-          return;
-        case "if":
-          checkCondInvariants(expr.condition, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.thenExpr, activeParams, activeProponent, activeSlotMap);
-          checkValueExprParamsAndConds(expr.elseExpr, activeParams, activeProponent, activeSlotMap);
-          return;
-        default:
-          return;
-      }
+    const ruleExprCtx: ExprValidationContext = {
+      ownerLabel: `규칙 ${rule.id}`,
+      ruleId: rule.id,
+      activeParams: declaredParams,
+      activeProponent: proponentActor,
+      activeSlotMap: slotById,
+      checkBurdenAndStandard: true,
     };
 
-    const checkCondInvariants = (
-      expr: ConditionExpr | undefined,
-      activeParams: ReadonlySet<string> = declaredParams,
-      activeProponent: string = proponentActor,
-      activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]> = slotById,
-    ): void => {
-      if (!expr) return;
-      if (expr.op === "fact") {
-        if (
-          expr.requiredProofStandard &&
-          expr.burdenOfProof?.standard &&
-          expr.requiredProofStandard !== expr.burdenOfProof.standard
-        ) {
-          diagnostics.push({
-            gate: "GATE_2_LINTER",
-            severity: "error",
-            code: "CONFLICTING_PROOF_STANDARD",
-            ruleId: rule.id,
-            message: `규칙 ${rule.id}의 fact('${expr.key}')에서 requiredProofStandard('${expr.requiredProofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
-            fixHint: "두 증명도 선언을 일치시키거나 burdenOfProof.standard 하나로 통합하세요.",
-          });
-        }
-      }
-      if (expr.op === "slot") {
-        const slot = activeSlotMap.get(expr.slotId);
-        if (
-          slot?.proofStandard &&
-          expr.burdenOfProof?.standard &&
-          slot.proofStandard !== expr.burdenOfProof.standard
-        ) {
-          diagnostics.push({
-            gate: "GATE_2_LINTER",
-            severity: "error",
-            code: "CONFLICTING_PROOF_STANDARD",
-            ruleId: rule.id,
-            message: `규칙 ${rule.id}의 slot('${expr.slotId}')에서 slot.proofStandard('${slot.proofStandard}')와 burdenOfProof.standard('${expr.burdenOfProof.standard}')가 충돌합니다.`,
-          });
-        }
-      }
-      if (expr.op === "fact" || expr.op === "cmp" || expr.op === "slot") {
-        const bop = expr.burdenOfProof;
-        if (bop && bop.bearer && bop.bearer !== "unknown" && bop.role) {
-          const roleIsProponent = bop.role === "constitutive";
-          const bearerIsProponent =
-            bop.bearer === "$proponent"
-              ? true
-              : bop.bearer === "$opponent"
-                ? false
-                : bop.bearer === activeProponent;
-          if (roleIsProponent !== bearerIsProponent) {
-            diagnostics.push({
-              gate: "GATE_2_LINTER",
-              severity: "error",
-              code: "INCONSISTENT_BURDEN_OF_PROOF_SPEC",
-              ruleId: rule.id,
-              message: `규칙 ${rule.id}(proponent=${activeProponent})의 burdenOfProof에서 bearer('${bop.bearer}')와 role('${bop.role}')가 모순됩니다.`,
-              fixHint:
-                "constitutive 사실은 proponentActor가, impeditive/extinctive/inhibitive 사실은 상대방이 부담하도록 일치시키세요.",
-            });
-          }
-        }
-      }
-      if (expr.op === "cmpExpr") {
-        checkValueExprParamsAndConds(expr.left, activeParams, activeProponent, activeSlotMap);
-        checkValueExprParamsAndConds(expr.right, activeParams, activeProponent, activeSlotMap);
-      } else if (expr.op === "not") {
-        checkCondInvariants(expr.arg, activeParams, activeProponent, activeSlotMap);
-      } else if (expr.op === "and" || expr.op === "or") {
-        for (const a of expr.args) checkCondInvariants(a, activeParams, activeProponent, activeSlotMap);
-      } else if (expr.op === "guardedFallback") {
-        checkCondInvariants(expr.primary, activeParams, activeProponent, activeSlotMap);
-        checkCondInvariants(expr.fallback, activeParams, activeProponent, activeSlotMap);
-      }
-    };
-    checkCondInvariants(rule.preconditions);
-    checkCondInvariants(rule.exceptions);
+    validateConditionExprAst(rule.preconditions, ruleExprCtx);
+    validateConditionExprAst(rule.exceptions, ruleExprCtx);
     if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) {
-        checkValueExprParamsAndConds(pExpr);
-      }
+      for (const pExpr of Object.values(rule.parameters)) validateValueExprAst(pExpr, ruleExprCtx);
     }
     if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) {
-        checkValueExprParamsAndConds(spec.expr);
-      }
+      for (const spec of Object.values(rule.quantitativeOutputs)) validateValueExprAst(spec.expr, ruleExprCtx);
     }
 
     // Inspect override modification ASTs (preActivation & postActivation) against target's parameters/proponent/slots
@@ -727,32 +704,34 @@ export function lintStatutePackage(
       const mod = ov.modification;
       if (!mod) continue;
       const target = ruleById.get(ov.targetRuleId);
-      const targetParams = new Set(Object.keys(target?.parameters ?? {}));
-      const targetProponent = target ? (target.proponentParty ?? getPositionBeneficiary(target.effect)) : proponentActor;
       const mergedSlotMap = new Map(slotById);
       if (target) {
         for (const ts of target.slots) {
           if (!mergedSlotMap.has(ts.slotId)) mergedSlotMap.set(ts.slotId, ts);
         }
       }
+      const modCtx: ExprValidationContext = {
+        ownerLabel: `규칙 ${rule.id}`,
+        ruleId: rule.id,
+        activeParams: new Set(Object.keys(target?.parameters ?? {})),
+        activeProponent: target ? (target.proponentParty ?? getPositionBeneficiary(target.effect)) : proponentActor,
+        activeSlotMap: mergedSlotMap,
+        checkBurdenAndStandard: true,
+      };
       if (mod.preActivation?.additionalPreconditions) {
         checkCmpExprRuleEffective(mod.preActivation.additionalPreconditions, `overrides(${ov.targetRuleId}).preActivation.additionalPreconditions`);
-        checkFallbackSafety(mod.preActivation.additionalPreconditions);
-        checkCondInvariants(mod.preActivation.additionalPreconditions, targetParams, targetProponent, mergedSlotMap);
+        validateConditionExprAst(mod.preActivation.additionalPreconditions, modCtx);
       }
       if (mod.preActivation?.additionalExceptions) {
         checkCmpExprRuleEffective(mod.preActivation.additionalExceptions, `overrides(${ov.targetRuleId}).preActivation.additionalExceptions`);
-        checkFallbackSafety(mod.preActivation.additionalExceptions);
-        checkCondInvariants(mod.preActivation.additionalExceptions, targetParams, targetProponent, mergedSlotMap);
+        validateConditionExprAst(mod.preActivation.additionalExceptions, modCtx);
       }
       for (const pm of mod.preActivation?.parameterMods ?? []) {
         checkValueExprNoRuleEffective(pm.expr, `overrides(${ov.targetRuleId}).preActivation.parameterMods.${pm.outputKey}`);
-        checkValueExprFallbackSafety(pm.expr);
-        if (pm.expr) checkValueExprParamsAndConds(pm.expr, targetParams, targetProponent, mergedSlotMap);
+        validateValueExprAst(pm.expr, modCtx);
       }
       for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
-        checkValueExprFallbackSafety(qm.expr);
-        if (qm.expr) checkValueExprParamsAndConds(qm.expr, targetParams, targetProponent, mergedSlotMap);
+        validateValueExprAst(qm.expr, modCtx);
       }
     }
 
@@ -994,42 +973,18 @@ export function lintStatutePackage(
       });
     }
 
-    // Declared vs Used StatutorySlots (both UNDECLARED and UNUSED_DECLARED_SLOT)
+    // Declared vs Used StatutorySlots (both UNDECLARED and UNUSED_DECLARED_SLOT) via canonical `astRefs`
     const declaredSlots = new Set(rule.slots.map((s) => s.slotId));
-    const usedSlots = collectSlotIds(rule.preconditions);
-    collectSlotIds(rule.exceptions, usedSlots);
-    if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) {
-        collectValueExprSlotIds(spec.expr, usedSlots);
-      }
-    }
-    if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) {
-        collectValueExprSlotIds(pExpr, usedSlots);
-      }
-    }
-    const modUsedSlots = new Map<string, Set<string>>();
-    for (const ov of rule.overrides) {
-      const mod = ov.modification;
-      if (!mod) continue;
-      const s = new Set<string>();
-      collectSlotIds(mod.preActivation?.additionalPreconditions, s);
-      collectSlotIds(mod.preActivation?.additionalExceptions, s);
-      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprSlotIds(pm.expr, s);
-      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
-        collectValueExprSlotIds(qm.expr, s);
-      }
-      if (s.size > 0) {
-        modUsedSlots.set(ov.targetRuleId, s);
-        for (const id of s) usedSlots.add(id);
-      }
+    const usedSlots = new Set<string>(astRefs.ownSlots);
+    for (const modSlots of astRefs.modSlotsByTarget.values()) {
+      for (const id of modSlots) usedSlots.add(id);
     }
 
     for (const used of usedSlots) {
       if (!declaredSlots.has(used)) {
         // Also allow slots declared on the override's target rule if used strictly inside that target's modification
         let declaredOnTarget = false;
-        for (const [targetId, s] of modUsedSlots.entries()) {
+        for (const [targetId, s] of astRefs.modSlotsByTarget.entries()) {
           if (s.has(used) && ruleById.get(targetId)?.slots.some((ts) => ts.slotId === used)) {
             declaredOnTarget = true;
             break;
@@ -1079,56 +1034,8 @@ export function lintStatutePackage(
       });
     }
 
-    // Bi-Temporal Table Reference & Column Validation
-    const tableRefs: TableReferenceUsage[] = [
-      ...collectConditionTableRefs(rule.preconditions),
-      ...collectConditionTableRefs(rule.exceptions),
-    ];
-    if (rule.quantitativeOutputs) {
-      for (const spec of Object.values(rule.quantitativeOutputs)) {
-        collectValueExprTableRefs(spec.expr, tableRefs);
-      }
-    }
-    if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) {
-        collectValueExprTableRefs(pExpr, tableRefs);
-      }
-    }
-    for (const ov of rule.overrides) {
-      const mod = ov.modification;
-      if (!mod) continue;
-      if (mod.preActivation?.additionalPreconditions) {
-        tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalPreconditions));
-      }
-      if (mod.preActivation?.additionalExceptions) {
-        tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalExceptions));
-      }
-      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprTableRefs(pm.expr, tableRefs);
-      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
-        collectValueExprTableRefs(qm.expr, tableRefs);
-      }
-    }
-    for (const ref of tableRefs) {
-      const table = tableById.get(ref.tableId);
-      if (!table) {
-        diagnostics.push({
-          gate: "GATE_2_LINTER",
-          severity: "error",
-          code: "BROKEN_TABLE_REFERENCE",
-          ruleId: rule.id,
-          message: `규칙 ${rule.id}의 ValueExpr이 존재하지 않는 Bi-Temporal 표(${ref.tableId})를 참조합니다.`,
-          fixHint: `StatutePackage.tables에 tableId="${ref.tableId}" 표를 정의하세요.`,
-        });
-      } else if (!table.rows.some((row) => typeof row.values[ref.valueColumn] === "number")) {
-        diagnostics.push({
-          gate: "GATE_2_LINTER",
-          severity: "error",
-          code: "BROKEN_TABLE_COLUMN",
-          ruleId: rule.id,
-          message: `규칙 ${rule.id}의 tableLookup이 표 ${ref.tableId}에 존재하지 않는 컬럼(${ref.valueColumn})을 참조합니다.`,
-        });
-      }
-    }
+    // Bi-Temporal Table Reference & Column Validation via canonical `astRefs` + `validateTableRefs`
+    validateTableRefs(astRefs.tableRefs, `규칙 ${rule.id}`, rule.id);
 
     // Epistemic Device Consistency Invariants
     if (rule.epistemicDevice) {
@@ -1193,8 +1100,35 @@ export function lintStatutePackage(
     }
   }
 
-  // v0.6 (P1-5): GlobalConstraintSpec structural & target integrity validation (Gate 2)
+  // v0.6 (P1-5): GlobalConstraintSpec structural, target, capExpr, & purity validation (Gate 2)
+  const seenConstraintIds = new Set<string>();
+  const allPackageSlotMap = new Map<string, StatutoryRule["slots"][number]>();
+  for (const r of allRules) {
+    for (const s of r.slots) {
+      if (!allPackageSlotMap.has(s.slotId)) allPackageSlotMap.set(s.slotId, s);
+    }
+  }
+  const emptyParams = new Set<string>();
+
   for (const gc of pkg.globalConstraints ?? []) {
+    if (!gc.constraintId || gc.constraintId.trim().length === 0) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INVALID_GLOBAL_CONSTRAINT",
+        message: "전역 제약조건의 constraintId가 비어 있습니다.",
+      });
+    } else if (seenConstraintIds.has(gc.constraintId)) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "DUPLICATE_GLOBAL_CONSTRAINT_ID",
+        message: `중복된 전역 제약조건 ID: ${gc.constraintId}`,
+      });
+    } else {
+      seenConstraintIds.add(gc.constraintId);
+    }
+
     if (!gc.scopeObjectRole || gc.scopeObjectRole.trim().length === 0) {
       diagnostics.push({
         gate: "GATE_2_LINTER",
@@ -1212,42 +1146,117 @@ export function lintStatutePackage(
       });
     }
     for (const tid of gc.targetRuleIds) {
-      if (!ruleById.has(tid)) {
+      const targetRule = ruleById.get(tid);
+      if (!targetRule) {
         diagnostics.push({
           gate: "GATE_2_LINTER",
           severity: "error",
           code: "BROKEN_GLOBAL_CONSTRAINT_TARGET",
           message: `전역 제약조건 ${gc.constraintId}가 존재하지 않는 대상 규칙(${tid})을 참조합니다.`,
         });
+      } else if (gc.kind === "proRataAggregateCap") {
+        if (!targetRule.quantitativeOutputs || !(gc.amountOutputKey in targetRule.quantitativeOutputs)) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_GLOBAL_CONSTRAINT",
+            message: `전역 제약조건 ${gc.constraintId}의 amountOutputKey('${gc.amountOutputKey}')가 대상 규칙 ${tid}의 quantitativeOutputs에 존재하지 않습니다.`,
+          });
+        }
+        if (
+          gc.capOutputKey !== undefined &&
+          (!targetRule.quantitativeOutputs || !(gc.capOutputKey in targetRule.quantitativeOutputs))
+        ) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_GLOBAL_CONSTRAINT",
+            message: `전역 제약조건 ${gc.constraintId}의 capOutputKey('${gc.capOutputKey}')가 대상 규칙 ${tid}의 quantitativeOutputs에 존재하지 않습니다.`,
+          });
+        }
       }
     }
     if (gc.kind === "proRataAggregateCap") {
-      if (gc.capOutputKey === undefined && gc.capExpr === undefined && gc.capConstant === undefined) {
+      if (!gc.amountOutputKey || gc.amountOutputKey.trim().length === 0) {
         diagnostics.push({
           gate: "GATE_2_LINTER",
           severity: "error",
           code: "INVALID_GLOBAL_CONSTRAINT",
-          message: `proRataAggregateCap 제약조건 ${gc.constraintId}에 capOutputKey/capExpr/capConstant가 모두 누락되었습니다.`,
+          message: `proRataAggregateCap 제약조건 ${gc.constraintId}의 amountOutputKey가 비어 있습니다.`,
+        });
+      }
+      const capSourceCount =
+        (gc.capOutputKey !== undefined ? 1 : 0) +
+        (gc.capExpr !== undefined ? 1 : 0) +
+        (gc.capConstant !== undefined ? 1 : 0);
+      if (capSourceCount !== 1) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_GLOBAL_CONSTRAINT",
+          message: `proRataAggregateCap 제약조건 ${gc.constraintId}는 capOutputKey/capExpr/capConstant 중 정확히 하나만 지정해야 합니다(현재 ${capSourceCount}개).`,
+        });
+      }
+      if (gc.capConstant !== undefined && (!Number.isSafeInteger(gc.capConstant) || gc.capConstant < 0)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_GLOBAL_CONSTRAINT",
+          message: `proRataAggregateCap 제약조건 ${gc.constraintId}의 capConstant(${gc.capConstant})는 0 이상의 안전한 정수여야 합니다.`,
         });
       }
       if (gc.capExpr) {
-        for (const ref of collectValueExprTableRefs(gc.capExpr)) {
-          if (!tableById.has(ref.tableId)) {
+        const gcOwner = `전역 제약조건 ${gc.constraintId}.capExpr`;
+        validateTableRefs(collectValueExprTableRefs(gc.capExpr), gcOwner);
+        const capRuleRefs = new Set<string>();
+        collectValueExprRuleEffectiveRefs(gc.capExpr, capRuleRefs);
+        for (const depRuleId of capRuleRefs) {
+          if (!ruleById.has(depRuleId)) {
             diagnostics.push({
               gate: "GATE_2_LINTER",
               severity: "error",
-              code: "BROKEN_TABLE_REFERENCE",
-              message: `전역 제약조건 ${gc.constraintId}의 capExpr이 존재하지 않는 Bi-Temporal 표(${ref.tableId})를 참조합니다.`,
+              code: "BROKEN_RULE_EFFECTIVE_REF",
+              message: `${gcOwner}이 존재하지 않는 규칙(${depRuleId})을 ruleEffective로 참조합니다.`,
             });
           }
         }
+        const capSlotRefs = new Set<string>();
+        collectValueExprSlotIds(gc.capExpr, capSlotRefs);
+        for (const sid of capSlotRefs) {
+          if (!allPackageSlotMap.has(sid)) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "UNDECLARED_SLOT_REFERENCE",
+              message: `${gcOwner}이 미선언 슬롯(${sid})을 참조합니다.`,
+            });
+          }
+        }
+        validateValueExprAst(gc.capExpr, {
+          ownerLabel: gcOwner,
+          activeParams: emptyParams,
+          activeSlotMap: allPackageSlotMap,
+          checkBurdenAndStandard: false,
+        });
+        for (const vl of collectValueExprLabels(gc.capExpr)) {
+          for (const pat of PLANE2_LEAKAGE_PATTERNS) {
+            if (pat.test(vl)) {
+              diagnostics.push({
+                gate: "GATE_2_LINTER",
+                severity: "error",
+                code: "PLANE_2_INTERPRETIVE_LEAKAGE",
+                message: `Plane 1 순수성 위반: ${gcOwner}("${vl}")에 판례·학설 표현(${pat})이 혼입되었습니다.`,
+              });
+            }
+          }
+        }
       }
-    } else if (gc.kind === "exclusivityMutex" && gc.maxActive < 1) {
+    } else if (gc.kind === "exclusivityMutex" && (!Number.isSafeInteger(gc.maxActive) || gc.maxActive < 1)) {
       diagnostics.push({
         gate: "GATE_2_LINTER",
         severity: "error",
         code: "INVALID_GLOBAL_CONSTRAINT",
-        message: `exclusivityMutex 제약조건 ${gc.constraintId}의 maxActive(${gc.maxActive})는 1 이상이어야 합니다.`,
+        message: `exclusivityMutex 제약조건 ${gc.constraintId}의 maxActive(${gc.maxActive})는 1 이상의 안전한 정수여야 합니다.`,
       });
     }
     for (const pat of PLANE2_LEAKAGE_PATTERNS) {

@@ -60,6 +60,35 @@ export function minReasoningAuthority(
   return REASONING_AUTHORITY_RANK[a] <= REASONING_AUTHORITY_RANK[b] ? a : b;
 }
 
+/**
+ * Canonical cross-axis compatibility matrix binding institutional provenance (`SourceTier`, WHO)
+ * to admissible epistemic justification (`ReasoningAuthority`, HOW).
+ * Single Source of Truth enforced uniformly across `SlotResolution`, `PluginSlotDeclaration`,
+ * and `InterpretiveOverlay` to make cross-axis authority laundering structurally impossible.
+ */
+export const ALLOWED_AUTHORITIES_BY_SOURCE_TIER: Readonly<Record<SourceTier, ReadonlySet<ReasoningAuthority>>> =
+  Object.freeze({
+    statute: new Set<ReasoningAuthority>(["statutoryText"]),
+    supremeCourtEnBanc: new Set<ReasoningAuthority>(["judicialHolding", "judicialReasoning"]),
+    constitutionalCourt: new Set<ReasoningAuthority>(["judicialHolding", "judicialReasoning"]),
+    supremeCourtPanel: new Set<ReasoningAuthority>(["judicialHolding", "judicialReasoning"]),
+    lowerCourt: new Set<ReasoningAuthority>(["judicialHolding", "judicialReasoning"]),
+    agencyRuling: new Set<ReasoningAuthority>(["scholarlyDoctrine", "modelingAssumption", "experimentalHeuristic"]),
+    scholarlyCommentary: new Set<ReasoningAuthority>([
+      "scholarlyDoctrine",
+      "modelingAssumption",
+      "experimentalHeuristic",
+    ]),
+    pluginInternal: new Set<ReasoningAuthority>(["modelingAssumption", "experimentalHeuristic"]),
+  });
+
+export function isSourceTierAuthorityCompatible(
+  sourceTier: SourceTier,
+  authority: ReasoningAuthority,
+): boolean {
+  return ALLOWED_AUTHORITIES_BY_SOURCE_TIER[sourceTier].has(authority);
+}
+
 export type AggregationMethod =
   | "directRule"            // 판례·법령이 직접 명시한 결정 규칙
   | "countScorecard"        // 긍정/부정 요소 개수 기반 휴리스틱 집계
