@@ -2933,6 +2933,36 @@ theorem aiAdd_unbounded_lo_right (a b : ApproxResult ApproxInt)
       subst hv
       simp [aiAddInterval, optAddLo, hvbLo]
 
+theorem aiFdiv_val_isSome_pos (a : ApproxResult ApproxInt) (d : Int) (hd : 0 < d)
+    (hSome : a.val.isSome = true) :
+    (aiFdiv a (ApproxResult.ok (ApproxInt.exact d))).val.isSome = true := by
+  have hNotEq : (ApproxInt.exact d == ApproxInt.exact 0) = false := by
+    cases h : (ApproxInt.exact d == ApproxInt.exact 0)
+    · rfl
+    · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; omega
+  have hPos : (decide (d < 0) || decide (d > 0)) = true := by
+    have : decide (d > 0) = true := decide_eq_true (by omega)
+    simp [this]
+  cases ha : a.val with
+  | none => rw [ha] at hSome; cases hSome
+  | some va =>
+    dsimp only [aiFdiv, ApproxResult.ok]
+    rw [ha]
+    dsimp only
+    rw [hNotEq]
+    simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos]
+    cases va.lo <;> cases va.hi <;> rfl
+
+theorem aiAdd_if_min_top_eq (curr f : Int) :
+    aiAdd (ApproxResult.ok (ApproxInt.exact curr))
+      (aiIf (ApproxResult.ok .tUnknown)
+        (aiMin (ApproxResult.ok (ApproxInt.exact f)) (ApproxResult.ok ApproxInt.top))
+        (ApproxResult.ok (ApproxInt.exact f))) =
+    ApproxResult.ok { lo := none, hi := some (curr + f) } := by
+  simp [aiAdd, aiAddInterval, aiIf, aiMin, aiMinInterval, joinApproxInt,
+    optMinLo, optMinHi, optMaxHi, optAddLo, optAddHi, ApproxResult.ok, ApproxInt.exact,
+    ApproxInt.top, intMax, Int.le_refl]
+
 end LexKernel.Semantics
 
 namespace LexKernel

@@ -265,25 +265,21 @@ theorem generated_art7_unknown_ordinance_stays_not_active
         have hMinLo := aiMin_unbounded_lo_right (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))) _ hDivLo
         have hMinSome : (aiMin (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20)))
             (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000)))).val.isSome = true := by
-          cases haVal : a.val with
-          | none => rw [haVal] at hSome; cases hSome
-          | some va =>
-            have hDiv20Some : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val.isSome = true := by
-              unfold aiFdiv ApproxResult.ok
-              rw [haVal]
-              cases va.lo <;> cases va.hi <;> rfl
-            have hDiv10kSome : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val.isSome = true := by
-              unfold aiFdiv aiMul ApproxResult.ok
-              rw [haVal]
-              dsimp only
-              cases (aiMulInterval va ApproxInt.top).lo <;> cases (aiMulInterval va ApproxInt.top).hi <;> rfl
-            unfold aiMin
-            cases h1 : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val with
-            | none => rw [h1] at hDiv20Some; cases hDiv20Some
-            | some _ =>
-              cases h2 : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val with
-              | none => rw [h2] at hDiv10kSome; cases hDiv10kSome
-              | some _ => rfl
+          have hDiv20Some : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val.isSome = true :=
+            aiFdiv_val_isSome_pos a 20 (by omega) hSome
+          have hMulSome : (aiMul a (ApproxResult.ok ApproxInt.top)).val.isSome = true := by
+            cases haVal : a.val with
+            | none => rw [haVal] at hSome; cases hSome
+            | some _ => simp [aiMul, ApproxResult.ok, haVal]
+          have hDiv10kSome : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val.isSome = true :=
+            aiFdiv_val_isSome_pos _ 10000 (by omega) hMulSome
+          unfold aiMin
+          cases h1 : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val with
+          | none => rw [h1] at hDiv20Some; cases hDiv20Some
+          | some _ =>
+            cases h2 : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val with
+            | none => rw [h2] at hDiv10kSome; cases hDiv10kSome
+            | some _ => rfl
         have hIfLo := aiIf_unknown_unbounded_lo_left _ _ hMinLo hMinSome
         have hAddLo := aiAdd_unbounded_lo_right a _ hIfLo
         exact approxBoolToTruth3_aiLe_unbounded_lo _ _ hAddLo
@@ -525,7 +521,8 @@ theorem generated_art7_exceeding_5pct_false_even_if_ordinance_unknown
       rw [hMul0, aiFdiv_exact_pos 0 10000 (by omega)]
       have hF0 : intFloorDiv 0 20 = 0 := rfl
       have hF1 : intFloorDiv 0 10000 = 0 := rfl
-      rw [hF0, hF1] at hExceed5 ⊢
+      rw [hF0] at hExceed5
+      rw [hF0, hF1]
       apply approxBoolToTruth3_aiLe_hi_exceeded req 0 _ _ rfl (by omega)
       refine ⟨ApproxInt.exact 0, rfl, rfl, Int.le_refl 0⟩
     · have hNe0 : (ApproxInt.exact curr == ApproxInt.exact 0) = false := by
@@ -540,11 +537,9 @@ theorem generated_art7_exceeding_5pct_false_even_if_ordinance_unknown
         simp [ApproxInt.top]
       have hDivTop : aiFdiv (ApproxResult.ok ApproxInt.top) (ApproxResult.ok (ApproxInt.exact 10000)) =
           ApproxResult.ok ApproxInt.top := rfl
-      rw [hMulTop, hDivTop]
+      rw [hMulTop, hDivTop, aiAdd_if_min_top_eq curr (intFloorDiv curr 20)]
       apply approxBoolToTruth3_aiLe_hi_exceeded req (curr + intFloorDiv curr 20) _ _ rfl (by omega)
-      refine ⟨{ lo := none, hi := some (curr + intFloorDiv curr 20) }, ?_, rfl, trivial⟩
-      simp [aiMin, aiMinInterval, optMinLo, optMinHi, aiIf, joinApproxInt, optMaxHi, aiAdd, aiAddInterval,
-        optAddLo, optAddHi, ApproxResult.ok, ApproxInt.exact, ApproxInt.top, intMax, Int.le_refl]
+      exact ⟨{ lo := none, hi := some (curr + intFloorDiv curr 20) }, rfl, rfl, trivial⟩
   rw [hLeFalse]
   cases inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability) <;>
   cases (if (inp.hasEvent_lastRentAgreementOrIncreaseDate = true) then
