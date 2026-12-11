@@ -43,13 +43,12 @@ theorem art8_super_priority_never_exceeds_half_house_value
     calcSuperPriorityAmount hasOpposing subsequentReg mDate r deposit houseValue <= houseValue / 2 := by
   unfold calcSuperPriorityAmount
   split
-  · omega
-  · cases lookupBracket mDate r with
-    | none => omega
-    | some b =>
-      split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · split
       · exact Nat.min_le_right _ _
-      · omega
+      · exact Nat.zero_le _
 
 /-- 정리 6 (제3조의3 제6항 배제): 임차권등기가 끝난 주택의 후속 임차인은 제8조 최우선변제권이 0원이다. -/
 theorem art3_3_subsequent_tenant_no_super_priority
