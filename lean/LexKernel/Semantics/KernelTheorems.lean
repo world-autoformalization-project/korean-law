@@ -100,26 +100,44 @@ private theorem abAnd_nonEmpty {a b : ApproxResult ApproxBool}
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
   | none =>
-    cases ea <;> cases vb with
-    | none => cases eb <;> simp_all [abAnd, ApproxResult.nonEmpty]
-    | some vb' => cases vb' <;> cases eb <;> simp_all [abAnd, ApproxResult.nonEmpty]
+    cases ea with
+    | false => simp [ApproxResult.nonEmpty] at ha
+    | true =>
+      cases vb with
+      | none =>
+        cases eb with
+        | false => simp [ApproxResult.nonEmpty] at hb
+        | true => decide
+      | some vb' => cases vb' <;> cases eb <;> decide
   | some va' =>
     cases va' <;> cases ea <;> cases vb with
-    | none => cases eb <;> simp_all [abAnd, ApproxResult.nonEmpty]
-    | some vb' => cases vb' <;> cases eb <;> simp_all [abAnd, ApproxResult.nonEmpty]
+    | none =>
+      cases eb with
+      | false => simp [ApproxResult.nonEmpty] at hb
+      | true => decide
+    | some vb' => cases vb' <;> cases eb <;> decide
 
 private theorem abOr_nonEmpty {a b : ApproxResult ApproxBool}
     (ha : a.nonEmpty) (hb : b.nonEmpty) : (abOr a b).nonEmpty := by
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
   | none =>
-    cases ea <;> cases vb with
-    | none => cases eb <;> simp_all [abOr, ApproxResult.nonEmpty]
-    | some vb' => cases vb' <;> cases eb <;> simp_all [abOr, ApproxResult.nonEmpty]
+    cases ea with
+    | false => simp [ApproxResult.nonEmpty] at ha
+    | true =>
+      cases vb with
+      | none =>
+        cases eb with
+        | false => simp [ApproxResult.nonEmpty] at hb
+        | true => decide
+      | some vb' => cases vb' <;> cases eb <;> decide
   | some va' =>
     cases va' <;> cases ea <;> cases vb with
-    | none => cases eb <;> simp_all [abOr, ApproxResult.nonEmpty]
-    | some vb' => cases vb' <;> cases eb <;> simp_all [abOr, ApproxResult.nonEmpty]
+    | none =>
+      cases eb with
+      | false => simp [ApproxResult.nonEmpty] at hb
+      | true => decide
+    | some vb' => cases vb' <;> cases eb <;> decide
 
 /-- Truth order on `ApproxResult ApproxBool`: `r1 ≤_t r2` iff `r2` is at least as true
     and at most as false as `r1` across both definite (`isDef*`) and possible (`canBe*`) projections. -/
@@ -164,7 +182,10 @@ private theorem isDefTrue_abAnd (a b : ApproxResult ApproxBool) :
     isDefTrue (abAnd a b) = (isDefTrue a && isDefTrue b) := by
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
-  | none => cases ea <;> cases vb <;> cases eb <;> rfl
+  | none =>
+    cases vb with
+    | none => cases ea <;> cases eb <;> rfl
+    | some vb' => cases ea <;> cases vb' <;> cases eb <;> rfl
   | some va' =>
     cases vb with
     | none => cases va' <;> cases ea <;> cases eb <;> rfl
@@ -174,7 +195,10 @@ private theorem canBeTrue_abAnd (a b : ApproxResult ApproxBool) :
     canBeTrue (abAnd a b) = (canBeTrue a && canBeTrue b) := by
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
-  | none => cases vb <;> rfl
+  | none =>
+    cases vb with
+    | none => rfl
+    | some vb' => cases vb' <;> rfl
   | some va' =>
     cases vb with
     | none => cases va' <;> rfl
@@ -248,7 +272,10 @@ private theorem isDefFalse_abOr (a b : ApproxResult ApproxBool) :
     isDefFalse (abOr a b) = (isDefFalse a && isDefFalse b) := by
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
-  | none => cases ea <;> cases vb <;> cases eb <;> rfl
+  | none =>
+    cases vb with
+    | none => cases ea <;> cases eb <;> rfl
+    | some vb' => cases ea <;> cases vb' <;> cases eb <;> rfl
   | some va' =>
     cases vb with
     | none => cases va' <;> cases ea <;> cases eb <;> rfl
@@ -258,7 +285,10 @@ private theorem canBeFalse_abOr (a b : ApproxResult ApproxBool) :
     canBeFalse (abOr a b) = (canBeFalse a && canBeFalse b) := by
   rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
   cases va with
-  | none => cases vb <;> rfl
+  | none =>
+    cases vb with
+    | none => rfl
+    | some vb' => cases vb' <;> rfl
   | some va' =>
     cases vb with
     | none => cases va' <;> rfl
@@ -370,7 +400,8 @@ private theorem infoLe_canBeTrue {r1 r2 : ApproxResult ApproxBool}
   | none => simp [canBeTrue] at h
   | some b2 =>
     rcases hle.2 b2 rfl with ⟨b1, hb1, hble⟩
-    simp only [hb1]
+    change canBeTrue { val := v1, canErr := e1 } = true
+    rw [hb1]
     cases b2 <;> cases b1 <;> simp_all [canBeTrue, ApproxBool.le, Truth3.infoLe]
 
 private theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
@@ -381,7 +412,8 @@ private theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
   | none => simp [canBeFalse] at h
   | some b2 =>
     rcases hle.2 b2 rfl with ⟨b1, hb1, hble⟩
-    simp only [hb1]
+    change canBeFalse { val := v1, canErr := e1 } = true
+    rw [hb1]
     cases b2 <;> cases b1 <;> simp_all [canBeFalse, ApproxBool.le, Truth3.infoLe]
 
 /-! ## 2. Exact Monotonicity & Anti-Monotonicity of `stepProgram` -/
@@ -392,7 +424,8 @@ private theorem evalAtomPolarity_nonEmpty
     (evalAtomPolarity prog env layer proponent inExc negated pos neg a).nonEmpty := by
   cases a with
   | fact k b r =>
-    simp only [evalAtomPolarity]
+    unfold evalAtomPolarity
+    dsimp only
     cases layer with
     | epistemic => exact henv.1 k
     | adjudicative | pleadingClosure =>
@@ -402,7 +435,8 @@ private theorem evalAtomPolarity_nonEmpty
         | some _ => exact Or.inl rfl
       · exact henv.1 k
   | slot s st b r =>
-    simp only [evalAtomPolarity]
+    unfold evalAtomPolarity
+    dsimp only
     cases layer with
     | epistemic => exact henv.2.1 s
     | adjudicative | pleadingClosure =>
@@ -475,6 +509,7 @@ private theorem evalAtomPolarity_truthLe
     cases negated with
     | false =>
       simp only [evalAtomPolarity, Bool.false_eq_true, ↓reduceIte]
+      dsimp only
       have hMonoInv :
           ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
@@ -498,7 +533,7 @@ private theorem evalAtomPolarity_truthLe
       | true =>
         rw [hMonoInv h2]; exact truthLe_refl _
       | false =>
-        cases ((List.range prog.rules.length).any (fun k =>
+        cases h1 : ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
             | none => false
             | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) with
@@ -510,6 +545,7 @@ private theorem evalAtomPolarity_truthLe
                   fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
     | true =>
       simp only [evalAtomPolarity, ↓reduceIte]
+      dsimp only
       have hMonoInv :
           ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
@@ -533,7 +569,7 @@ private theorem evalAtomPolarity_truthLe
       | true =>
         rw [hMonoInv h1]; exact truthLe_refl _
       | false =>
-        cases ((List.range prog.rules.length).any (fun k =>
+        cases h2 : ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
             | none => false
             | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) with
@@ -553,7 +589,7 @@ private theorem evalCondPolarity_truthLe
     (hpos : stateLe (prog.rules.length + prog.judgments.length) pos1 pos2)
     (hneg : stateLe (prog.rules.length + prog.judgments.length) neg2 neg1)
     (c : CoreCond) (hc : c.wf) :
-    ∀ negated,
+    ∀ negated : Bool,
       if negated then
         truthLe (evalCondPolarity prog env layer proponent inExc true pos2 neg2 c)
                 (evalCondPolarity prog env layer proponent inExc true pos1 neg1 c)
@@ -649,7 +685,7 @@ private theorem ruleBodyActive_mono
     | none => rfl
     | some excCond =>
       rw [hExcOpt] at hexc
-      have hExcWf : excCond.wf := by rw [hExcOpt] at hrule; exact hrule.2
+      have hExcWf : excCond.wf := by unfold CoreRule.wf at hrule; rw [hExcOpt] at hrule; exact hrule.2
       have hExcT := evalCondPolarity_truthLe prog env henv layer rule.proponent true
         hposLen hnegLen hpos hneg excCond hExcWf true
       simp only [↓reduceIte] at hExcT
@@ -867,10 +903,13 @@ private theorem refWfsLoop_spec
       res.1 = computeLfp N (fun cur => stepProgram prog env layer false cur res.2) ∧
       res.2 = computeLfp N (fun cur => stepProgram prog env layer true cur res.1)
   | 0, L, U, hLLen, hULen, hLU, hLInc, hUDec, hFuel => by
-    let N := prog.rules.length + prog.judgments.length
-    have hCntLe : countUpTo N L ≤ countUpTo N U := countUpTo_mono hLU
-    have hCntEq : countUpTo N L = countUpTo N U := by omega
+    dsimp only at hLLen hULen hLU hLInc hUDec hFuel ⊢
+    have hCntLe : countUpTo (prog.rules.length + prog.judgments.length) L ≤
+                  countUpTo (prog.rules.length + prog.judgments.length) U := countUpTo_mono hLU
+    have hCntEq : countUpTo (prog.rules.length + prog.judgments.length) L =
+                  countUpTo (prog.rules.length + prog.judgments.length) U := by omega
     have hEqLU : L = U := stateEq_imp_eq hLLen hULen (countUpTo_eq_imp hLU hCntEq)
+    let N := prog.rules.length + prog.judgments.length
     have hL'Spec := computeLfp_spec N (fun cur => stepProgram prog env layer false cur U)
       (fun cur => length_stepProgram prog env layer false cur U)
       (fun a b ha hab => stepProgram_mono prog hprog env henv layer false ha hULen hab (stateLe_refl N U))
@@ -950,9 +989,15 @@ private theorem refWfsLoop_spec
           have hTrue : ((L' == L) && (U' == U)) = true := by
             simp [hLEq, hUEq]
           rw [hTrue] at hStop; cases hStop
-        · omega
+        · dsimp only [N] at hcLL' hcL'U' hcU'U hBothEq ⊢
+          omega
+      have hNextFuel : countUpTo (prog.rules.length + prog.judgments.length) U' -
+                       countUpTo (prog.rules.length + prog.judgments.length) L' ≤ fuel := by
+        dsimp only [N] at hStrictGap
+        dsimp only at hFuel
+        omega
       exact refWfsLoop_spec prog hprog env henv layer fuel L' U'
-        hL'Spec.1 hU'Spec.1 hL'LeU' hL'Inc hU'Dec (by omega)
+        hL'Spec.1 hU'Spec.1 hL'LeU' hL'Inc hU'Dec hNextFuel
 
 /-- **Universal Theorem 1 (`aft_wfs_converges_and_consistent`):**
     For EVERY well-formed `CoreProgram`, `CaseEnv`, and `EvalLayer`, `refEvalProgram`
@@ -973,7 +1018,10 @@ theorem aft_wfs_converges_and_consistent
   have hSpec := refWfsLoop_spec prog hprog env henv layer (N + 1) (allFalse N) (allTrue N)
     (length_mkBoolList N _) (length_mkBoolList N _)
     (stateLe_allFalse N _) (stateLe_allFalse N _) (stateLe_allTrue N _)
-    (by have := countUpTo_le N (allTrue N); omega)
+    (by
+      dsimp only [N]
+      have hCnt := countUpTo_le (prog.rules.length + prog.judgments.length) (allTrue (prog.rules.length + prog.judgments.length))
+      omega)
   have hLFix := (computeLfp_spec N
     (fun cur => stepProgram prog env layer false cur (refEvalProgram prog env layer).upper)
     (fun cur => length_stepProgram prog env layer false cur _)
@@ -1015,7 +1063,8 @@ private theorem refWfsLoop_precision_compare
     stateLe N r1.lower r2.lower ∧ stateLe N r2.upper r1.upper := by
   let N := prog.rules.length + prog.judgments.length
   let r2 := refEvalProgram prog env2 layer2
-  have hr2 := aft_wfs_converges_and_consistent prog hprog env2 henv2 layer2
+  rcases aft_wfs_converges_and_consistent prog hprog env2 henv2 layer2 with
+    ⟨hr2LLen, hr2ULen, _hr2LU, _hr2LFp, hr2UFp, hr2LStep, _hr2UStep⟩
   have hInv : ∀ fuel L1 U1,
       L1.length = N → U1.length = N →
       stateLe N L1 r2.lower →
@@ -1040,17 +1089,17 @@ private theorem refWfsLoop_precision_compare
         (fun cur => length_stepProgram prog env1 layer1 true cur L1)
         (fun a b ha hab => stepProgram_mono prog hprog env1 henv1 layer1 true ha hL1Len hab (stateLe_refl N L1))
       have hL1'Le : stateLe N L1' r2.lower := by
-        refine hL1'Spec.2.2 r2.lower hr2.1 ?_
-        have hStep1 := stepProgram_mono prog hprog env1 henv1 layer1 false hr2.1 hr2.2.1 (stateLe_refl N r2.lower) hU
+        refine hL1'Spec.2.2 r2.lower hr2LLen ?_
+        have hStep1 := stepProgram_mono prog hprog env1 henv1 layer1 false hr2LLen hr2ULen (stateLe_refl N r2.lower) hU
         have hStep2 := hLower r2.lower r2.upper
         have hComb := stateLe_trans hStep1 hStep2
-        rw [hr2.2.2.2.2.1] at hComb
+        rw [hr2LStep] at hComb
         exact hComb
       have hU2Le : stateLe N r2.upper U1' := by
         have hU2Spec := computeLfp_spec N (fun cur => stepProgram prog env2 layer2 true cur r2.lower)
           (fun cur => length_stepProgram prog env2 layer2 true cur r2.lower)
-          (fun a b ha hab => stepProgram_mono prog hprog env2 henv2 layer2 true ha hr2.1 hab (stateLe_refl N r2.lower))
-        rw [hr2.2.2.2.1]
+          (fun a b ha hab => stepProgram_mono prog hprog env2 henv2 layer2 true ha hr2LLen hab (stateLe_refl N r2.lower))
+        rw [hr2UFp]
         refine hU2Spec.2.2 U1' hU1'Spec.1 ?_
         have hStep1 := stepProgram_mono prog hprog env2 henv2 layer2 true hU1'Spec.1 hL1Len (stateLe_refl N U1') hL
         have hStep2 := hUpper U1' L1
@@ -1119,7 +1168,7 @@ theorem epistemic_precision_monotonicity
         | none => rfl
         | some excCond =>
           rw [hExc] at h1
-          have hExcWf : excCond.wf := by rw [hExc] at hRw; exact hRw.2
+          have hExcWf : excCond.wf := by unfold CoreRule.wf at hRw; rw [hExc] at hRw; exact hRw.2
           exact infoLe_isDefFalse
             (evalCondPolarity_infoLe_epistemic prog hle rule.proponent true pos neg excCond true)
             (evalCondPolarity_nonEmpty prog env2 henv2 .epistemic rule.proponent true pos neg excCond hExcWf true)
@@ -1209,31 +1258,57 @@ theorem epistemic_partiality_soundness
       exact ⟨hWL, hWU⟩
   constructor
   · intro rIdx hr
-    have hp := hTruthPres rIdx (by omega)
+    rcases hTruthPres rIdx (by omega) with ⟨hpT, hpF⟩
     constructor
     · intro h
       unfold RefEvalResult.ruleTruth at h ⊢
-      cases hL : getBool (refEvalProgram prog env .epistemic).lower rIdx <;>
-        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx <;>
-        simp_all
+      cases hL : getBool (refEvalProgram prog env .epistemic).lower rIdx with
+      | false =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx <;> rw [hL, hU] at h <;> cases h
+      | true =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx with
+        | false => rw [hL, hU] at h; cases h
+        | true =>
+          rcases hpT ⟨hL, hU⟩ with ⟨hWL, hWU⟩
+          rw [hWL, hWU]
     · intro h
       unfold RefEvalResult.ruleTruth at h ⊢
-      cases hL : getBool (refEvalProgram prog env .epistemic).lower rIdx <;>
-        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx <;>
-        simp_all
+      cases hL : getBool (refEvalProgram prog env .epistemic).lower rIdx with
+      | true =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx <;> rw [hL, hU] at h <;> cases h
+      | false =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper rIdx with
+        | true => rw [hL, hU] at h; cases h
+        | false =>
+          rcases hpF ⟨hL, hU⟩ with ⟨hWL, hWU⟩
+          rw [hWL, hWU]
   · intro jIdx hj
-    have hp := hTruthPres (prog.rules.length + jIdx) (by omega)
+    rcases hTruthPres (prog.rules.length + jIdx) (by omega) with ⟨hpT, hpF⟩
     constructor
     · intro h
       unfold RefEvalResult.judgmentTruth at h ⊢
-      cases hL : getBool (refEvalProgram prog env .epistemic).lower (prog.rules.length + jIdx) <;>
-        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) <;>
-        simp_all
+      dsimp only at h ⊢
+      cases hL : getBool (refEvalProgram prog env .epistemic).lower (prog.rules.length + jIdx) with
+      | false =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) <;> rw [hL, hU] at h <;> cases h
+      | true =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) with
+        | false => rw [hL, hU] at h; cases h
+        | true =>
+          rcases hpT ⟨hL, hU⟩ with ⟨hWL, hWU⟩
+          rw [hWL, hWU]
     · intro h
       unfold RefEvalResult.judgmentTruth at h ⊢
-      cases hL : getBool (refEvalProgram prog env .epistemic).lower (prog.rules.length + jIdx) <;>
-        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) <;>
-        simp_all
+      dsimp only at h ⊢
+      cases hL : getBool (refEvalProgram prog env .epistemic).lower (prog.rules.length + jIdx) with
+      | true =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) <;> rw [hL, hU] at h <;> cases h
+      | false =>
+        cases hU : getBool (refEvalProgram prog env .epistemic).upper (prog.rules.length + jIdx) with
+        | true => rw [hL, hU] at h; cases h
+        | false =>
+          rcases hpF ⟨hL, hU⟩ with ⟨hWL, hWU⟩
+          rw [hWL, hWU]
 
 private theorem evalCondPolarity_L1_le_L2
     (prog : CoreProgram) (env : CaseEnv)
@@ -1324,7 +1399,7 @@ theorem evalLayer_refinement_chain
           | none => rfl
           | some excCond =>
             rw [hExc] at h1
-            have hExcWf : excCond.wf := by rw [hExc] at hRw; exact hRw.2
+            have hExcWf : excCond.wf := by unfold CoreRule.wf at hRw; rw [hExc] at hRw; exact hRw.2
             exact infoLe_isDefFalse
               (evalCondPolarity_L1_le_L2 prog env rule.proponent true pos neg excCond true)
               (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent true pos neg excCond hExcWf true)
@@ -1376,6 +1451,7 @@ theorem evalLayer_refinement_chain
           | none => rfl
           | some excCond =>
             rw [hExc] at h2
+            dsimp only at h2 ⊢
             rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent true pos neg excCond true]
             exact isDefFalse_imp_canBeFalse h2.1.2
       · rename_i hge; rw [if_neg hge]; exact h2
@@ -1399,6 +1475,7 @@ theorem evalLayer_refinement_chain
           | none => rfl
           | some excCond =>
             rw [hExc] at h3
+            dsimp only at h3 ⊢
             rw [evalCondPolarity_L2_eq_L3 prog env rule.proponent true pos neg excCond true]
             exact h3.1.2
       · rename_i hge; rw [if_neg hge]; exact h3
@@ -1420,22 +1497,23 @@ theorem multi_path_judgment_preservation
                   (refEvalProgram prog env layer).upper = false) :
     (refEvalProgram prog env layer).judgmentTruth prog j = .tTrue := by
   have hFix := aft_wfs_converges_and_consistent prog hprog env henv layer
-  let res := refEvalProgram prog env layer
   have hIdxLt : prog.rules.length + j < prog.rules.length + prog.judgments.length := by omega
-  have hLowerBit : getBool res.lower (prog.rules.length + j) = true := by
+  have hLowerBit : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = true := by
     have hEq := hFix.2.2.2.2.2.1
     rw [← hEq]
     unfold stepProgram
     rw [getBool_mkBoolList _ _ (prog.rules.length + j) hIdxLt]
     have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
     rw [if_neg hNotLt]
+    dsimp only
     simp only [Nat.add_sub_cancel_left, Bool.or_eq_true]
     refine Or.inr (list_any_of_mem (List.mem_range.mpr hr2Lt) ?_)
     rw [hr2Get]
     simp [hAcc, hConcl, hNoRebut]
-  have hUpperBit : getBool res.upper (prog.rules.length + j) = true :=
+  have hUpperBit : getBool (refEvalProgram prog env layer).upper (prog.rules.length + j) = true :=
     hFix.2.2.1 (prog.rules.length + j) hIdxLt hLowerBit
   unfold RefEvalResult.judgmentTruth
+  dsimp only
   rw [hLowerBit, hUpperBit]
 
 /-- **Universal Theorem 6a (`conflict_safety_exclude_invalidate`):**
@@ -1450,13 +1528,12 @@ theorem conflict_safety_exclude_invalidate
     (hAttack : (rk.excludes.contains r || rk.invalidates.contains r) = true) :
     (refEvalProgram prog env layer).ruleTruth r = .tFalse := by
   have hFix := aft_wfs_converges_and_consistent prog hprog env henv layer
-  let res := refEvalProgram prog env layer
-  have hDef : ruleDefeatedBy prog r res.lower = true := by
+  have hDef : ruleDefeatedBy prog r (refEvalProgram prog env layer).lower = true := by
     unfold ruleDefeatedBy
     refine list_any_of_mem (List.mem_range.mpr hkLt) ?_
     rw [hkGet]
     simp [hkAcc, hAttack]
-  have hUpperFalse : getBool res.upper r = false := by
+  have hUpperFalse : getBool (refEvalProgram prog env layer).upper r = false := by
     have hEq := hFix.2.2.2.2.2.2
     rw [← hEq]
     unfold stepProgram
@@ -1464,8 +1541,8 @@ theorem conflict_safety_exclude_invalidate
     cases hRule : prog.rules[r]? with
     | none => rfl
     | some _ => simp [hDef]
-  have hLowerFalse : getBool res.lower r = false := by
-    cases hL : getBool res.lower r with
+  have hLowerFalse : getBool (refEvalProgram prog env layer).lower r = false := by
+    cases hL : getBool (refEvalProgram prog env layer).lower r with
     | false => rfl
     | true =>
       have := hFix.2.2.1 r (by omega) hL
@@ -1486,8 +1563,10 @@ theorem conflict_safety_mutual_exclude
   intro ⟨h1, h2⟩
   have hL1 : getBool (refEvalProgram prog env layer).lower r1 = true := by
     unfold RefEvalResult.ruleTruth at h1
-    cases hL : getBool (refEvalProgram prog env layer).lower r1 <;>
-      cases hU : getBool (refEvalProgram prog env layer).upper r1 <;> simp_all
+    cases hL : getBool (refEvalProgram prog env layer).lower r1 with
+    | true => rfl
+    | false =>
+      cases hU : getBool (refEvalProgram prog env layer).upper r1 <;> rw [hL, hU] at h1 <;> cases h1
   have h2False := conflict_safety_exclude_invalidate prog hprog env henv layer
     r1 r2 rule1 hr1Lt hr2Lt hr1Get hL1 (by simp [hExcl])
   rw [h2False] at h2; cases h2
@@ -1506,23 +1585,23 @@ theorem conflict_safety_rebut_domination
         rk.rebuts.contains j = true ∧ r.rankLevel ≤ rk.rankLevel) :
     (refEvalProgram prog env layer).judgmentTruth prog j = .tFalse := by
   have hFix := aft_wfs_converges_and_consistent prog hprog env henv layer
-  let res := refEvalProgram prog env layer
   have hIdxLt : prog.rules.length + j < prog.rules.length + prog.judgments.length := by omega
-  have hUpperFalse : getBool res.upper (prog.rules.length + j) = false := by
+  have hUpperFalse : getBool (refEvalProgram prog env layer).upper (prog.rules.length + j) = false := by
     have hEq := hFix.2.2.2.2.2.2
     rw [← hEq]
     unfold stepProgram
     rw [getBool_mkBoolList _ _ (prog.rules.length + j) hIdxLt]
     have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
     rw [if_neg hNotLt]
-    simp only [Nat.add_sub_cancel_left, hNotStip, Bool.false_or]
+    dsimp only
+    simp only [Nat.add_sub_cancel_left, ↓reduceIte, hNotStip, Bool.false_or]
     cases hAny : ((List.range prog.rules.length).any (fun rIdx =>
         match prog.rules[rIdx]? with
         | none => false
         | some r =>
-          getBool res.upper rIdx &&
+          getBool (refEvalProgram prog env layer).upper rIdx &&
           r.conclusions.contains j &&
-          !judgmentRebuttedAtRank prog j r.rankLevel res.lower)) with
+          !judgmentRebuttedAtRank prog j r.rankLevel (refEvalProgram prog env layer).lower)) with
     | false => rfl
     | true =>
       rcases list_any_exists hAny with ⟨rIdx, hMem, hSat⟩
@@ -1534,19 +1613,20 @@ theorem conflict_safety_rebut_domination
         simp only [Bool.and_eq_true, Bool.not_eq_true'] at hSat
         rcases hAllRebutted rIdx r hrIdxLt hrOpt hSat.1.2 with
           ⟨k, rk, hkLt, hkGet, hkAcc, hkReb, hkRank⟩
-        have hRebTrue : judgmentRebuttedAtRank prog j r.rankLevel res.lower = true := by
+        have hRebTrue : judgmentRebuttedAtRank prog j r.rankLevel (refEvalProgram prog env layer).lower = true := by
           unfold judgmentRebuttedAtRank
           refine list_any_of_mem (List.mem_range.mpr hkLt) ?_
           rw [hkGet]
           simp [hkAcc, hkReb, hkRank]
         rw [hRebTrue] at hSat; cases hSat.2
-  have hLowerFalse : getBool res.lower (prog.rules.length + j) = false := by
-    cases hL : getBool res.lower (prog.rules.length + j) with
+  have hLowerFalse : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = false := by
+    cases hL : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) with
     | false => rfl
     | true =>
       have := hFix.2.2.1 (prog.rules.length + j) hIdxLt hL
       rw [this] at hUpperFalse; cases hUpperFalse
   unfold RefEvalResult.judgmentTruth
+  dsimp only
   rw [hLowerFalse, hUpperFalse]
 
 /-! ## 6. Fast `by decide` Executable Smoke Proofs (Multi-Path + Rebut) -/

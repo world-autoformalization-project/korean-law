@@ -3275,7 +3275,7 @@ test("5.15 v0.7 S1B: Epistemic Laundering blocked (L1 ⊑ L2 ⊑ L3), stipulated
   );
   // Same-day delivery/registration -> nextDayZeroHour NOT reached, and canonicalGuardKeys BLOCKED the coarse stipulation!
   assert.equal(stipBlocked.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, false);
-  assert.ok(stipBlocked.inputContradictions.some((w) => w.code === "STIPULATED_JUDGMENT_SUPERSEDED_BY_CANONICAL"));
+  assert.ok(stipBlocked.inputContradictions.some((w) => w.constraintId.startsWith("STIPULATION_CANONICAL_GUARD:")));
 
   // 3) Lossless `DerivationRef[]` preserves pure statutoryText path alongside experimentalHeuristic path
   const heurSlot = {
@@ -3368,10 +3368,9 @@ test("5.15 v0.7 S1B: Epistemic Laundering blocked (L1 ⊑ L2 ⊑ L3), stipulated
     canonicalJudgmentKey(derived.preconditions.key),
     "institutionalFact:sublease_status(subtenant,house)",
   );
-  assert.equal(
-    canonicalJudgmentKey(derived.conclusions![0] as Extract<typeof derived.conclusions[number], { kind: "institutionalFact" }>),
-    "institutionalFact:sublease_effect(subtenant)",
-  );
+  const derivedConcl0 = derived.conclusions![0]!;
+  assert.equal(derivedConcl0.kind, "institutionalFact");
+  assert.equal(canonicalJudgmentKey(derivedConcl0), "institutionalFact:sublease_effect(subtenant)");
   assert.equal(canonicalJudgmentKey(derived.rebuts![0]!), "institutionalFact:sublease_bar(subtenant)");
 
   // 5) Gate 2 lints (`NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR`, `SELF_REBUTTING_JUDGMENT_CYCLE`) + WFS defense-in-depth

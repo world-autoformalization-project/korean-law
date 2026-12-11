@@ -566,7 +566,7 @@ function buildJudgmentGraph(
         Object.freeze({
           constraintId: `STIPULATION_CANONICAL_GUARD:${ck}`,
           severity: "warning",
-          code: "STIPULATED_JUDGMENT_SUPERSEDED_BY_CANONICAL",
+          keys: Object.freeze([...(stip.canonicalGuardKeys ?? [])]),
           message:
             `직접 지정 명제('${ck}')가 정규 상위 입력(${(stip.canonicalGuardKeys ?? []).join(", ")}) 존재로 인해 ` +
             `canonicalVsCoarse 정책에 따라 무시되었습니다.`,
