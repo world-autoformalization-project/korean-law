@@ -15,10 +15,14 @@ import {
   collectValueExprSlotIds,
   isActionTerm,
   type ActionSpec,
+  type ActionTermModification,
+  type BurdenOfProofSpec,
   type ConditionExpr,
   type HohfeldPosition,
   type MutatisMutandis,
+  type QuantitativeOutputModification,
   type QuantitativeOutputSpec,
+  type RuleModification,
   type StatutePackage,
   type StatutoryRule,
   type TemporalConditionCheck,
@@ -72,6 +76,8 @@ function nodeMatchesExcluded(expr: ConditionExpr, excluded: ReadonlySet<string>)
       return excluded.has(expr.key);
     case "slot":
       return excluded.has(expr.slotId);
+    case "ruleEffective":
+      return excluded.has(expr.ruleId);
     default:
       return false;
   }
@@ -200,11 +206,23 @@ function transformValueExpr(
   }
 }
 
+function transformBurdenOfProof(
+  bop: BurdenOfProofSpec | undefined,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): BurdenOfProofSpec | undefined {
+  if (!bop) return undefined;
+  return {
+    ...bop,
+    ...(bop.bearer ? { bearer: applyTermSubs(bop.bearer, termSubs) } : {}),
+  };
+}
+
 function transformConditionExpr(
   expr: ConditionExpr,
   termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   excluded: ReadonlySet<string>,
+  subRuleId?: (id: string) => string,
 ): ConditionExpr | null {
   if (nodeMatchesExcluded(expr, excluded)) return null;
 
@@ -214,15 +232,18 @@ function transformConditionExpr(
         ...expr,
         key: subFactKey(expr.key, factSubs),
         label: applyTermSubs(expr.label, termSubs),
+        ...(expr.burdenOfProof ? { burdenOfProof: transformBurdenOfProof(expr.burdenOfProof, termSubs) } : {}),
       };
     case "slot":
       return {
         ...expr,
         label: applyTermSubs(expr.label, termSubs),
+        ...(expr.burdenOfProof ? { burdenOfProof: transformBurdenOfProof(expr.burdenOfProof, termSubs) } : {}),
       };
     case "ruleEffective":
       return {
         ...expr,
+        ruleId: subRuleId ? subRuleId(expr.ruleId) : expr.ruleId,
         label: applyTermSubs(expr.label, termSubs),
       };
     case "cmp":
@@ -230,6 +251,7 @@ function transformConditionExpr(
         ...expr,
         key: subFactKey(expr.key, factSubs),
         label: applyTermSubs(expr.label, termSubs),
+        ...(expr.burdenOfProof ? { burdenOfProof: transformBurdenOfProof(expr.burdenOfProof, termSubs) } : {}),
       };
     case "cmpExpr":
       return {
@@ -245,7 +267,7 @@ function transformConditionExpr(
         label: applyTermSubs(expr.label, termSubs),
       };
     case "not": {
-      const arg = transformConditionExpr(expr.arg, termSubs, factSubs, excluded);
+      const arg = transformConditionExpr(expr.arg, termSubs, factSubs, excluded, subRuleId);
       if (!arg) return null;
       return { ...expr, arg };
     }
@@ -253,7 +275,7 @@ function transformConditionExpr(
     case "or": {
       const args: ConditionExpr[] = [];
       for (const a of expr.args) {
-        const transformed = transformConditionExpr(a, termSubs, factSubs, excluded);
+        const transformed = transformConditionExpr(a, termSubs, factSubs, excluded, subRuleId);
         if (transformed) args.push(transformed);
       }
       if (args.length === 0) return null;
@@ -261,8 +283,8 @@ function transformConditionExpr(
       return { ...expr, args };
     }
     case "guardedFallback": {
-      const primary = transformConditionExpr(expr.primary, termSubs, factSubs, excluded);
-      const fallback = transformConditionExpr(expr.fallback, termSubs, factSubs, excluded);
+      const primary = transformConditionExpr(expr.primary, termSubs, factSubs, excluded, subRuleId);
+      const fallback = transformConditionExpr(expr.fallback, termSubs, factSubs, excluded, subRuleId);
       if (!primary && !fallback) return null;
       if (!primary) return fallback;
       if (!fallback) return primary;
@@ -445,6 +467,81 @@ export function findUnmatchedExcludedClauses(
   return mm.excludedClauses.filter((c) => !available.has(c));
 }
 
+function transformActionPatch(
+  patch: ActionTermModification | undefined,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): ActionTermModification | undefined {
+  if (!patch) return undefined;
+  return {
+    ...patch,
+    ...(patch.label ? { label: applyTermSubs(patch.label, termSubs) } : {}),
+  };
+}
+
+function transformQuantMods(
+  mods: ReadonlyArray<QuantitativeOutputModification> | undefined,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  excluded: ReadonlySet<string>,
+): ReadonlyArray<QuantitativeOutputModification> | undefined {
+  if (!mods) return undefined;
+  return mods.map((m) => ({
+    ...m,
+    ...(m.expr ? { expr: transformValueExpr(m.expr, termSubs, factSubs, excluded) } : {}),
+    ...(m.rationale ? { rationale: applyTermSubs(m.rationale, termSubs) } : {}),
+  }));
+}
+
+function transformRuleModification(
+  mod: RuleModification | undefined,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  excluded: ReadonlySet<string>,
+  subRuleId: (id: string) => string,
+): RuleModification | undefined {
+  if (!mod) return undefined;
+  const pre = mod.preActivation;
+  const post = mod.postActivation;
+  const transformedPre = pre
+    ? {
+        ...(pre.additionalPreconditions
+          ? (() => {
+              const t = transformConditionExpr(pre.additionalPreconditions, termSubs, factSubs, excluded, subRuleId);
+              return t ? { additionalPreconditions: t } : {};
+            })()
+          : {}),
+        ...(pre.additionalExceptions
+          ? (() => {
+              const t = transformConditionExpr(pre.additionalExceptions, termSubs, factSubs, excluded, subRuleId);
+              return t ? { additionalExceptions: t } : {};
+            })()
+          : {}),
+        ...(pre.parameterMods
+          ? { parameterMods: transformQuantMods(pre.parameterMods, termSubs, factSubs, excluded) }
+          : {}),
+      }
+    : undefined;
+  const transformedPost = post
+    ? {
+        ...(post.actionPatch ? { actionPatch: transformActionPatch(post.actionPatch, termSubs) } : {}),
+        ...(post.quantitativeMods
+          ? { quantitativeMods: transformQuantMods(post.quantitativeMods, termSubs, factSubs, excluded) }
+          : {}),
+        ...(post.validityOverride !== undefined ? { validityOverride: post.validityOverride } : {}),
+      }
+    : undefined;
+  return {
+    ...(transformedPre ? { preActivation: transformedPre } : {}),
+    ...(transformedPost ? { postActivation: transformedPost } : {}),
+    ...(mod.actionPatch ? { actionPatch: transformActionPatch(mod.actionPatch, termSubs) } : {}),
+    ...(mod.quantitativeMods
+      ? { quantitativeMods: transformQuantMods(mod.quantitativeMods, termSubs, factSubs, excluded) }
+      : {}),
+    ...(mod.validityOverride !== undefined ? { validityOverride: mod.validityOverride } : {}),
+    ...(mod.note ? { note: applyTermSubs(mod.note, termSubs) } : {}),
+  };
+}
+
 function deriveRuleFromMutatisMutandis(
   invokingRule: StatutoryRule,
   targetRule: StatutoryRule,
@@ -463,11 +560,19 @@ function deriveRuleFromMutatisMutandis(
   };
 
   const preconditions =
-    transformConditionExpr(targetRule.preconditions, termSubs, factSubs, excludedSet) ??
+    transformConditionExpr(targetRule.preconditions, termSubs, factSubs, excludedSet, subRuleId) ??
     targetRule.preconditions;
   const exceptions = targetRule.exceptions
-    ? (transformConditionExpr(targetRule.exceptions, termSubs, factSubs, excludedSet) ?? undefined)
+    ? (transformConditionExpr(targetRule.exceptions, termSubs, factSubs, excludedSet, subRuleId) ?? undefined)
     : undefined;
+
+  let parameters: Record<string, ValueExpr> | undefined;
+  if (targetRule.parameters) {
+    parameters = {};
+    for (const [k, expr] of Object.entries(targetRule.parameters)) {
+      parameters[k] = transformValueExpr(expr, termSubs, factSubs, excludedSet);
+    }
+  }
 
   let quantitativeOutputs: Record<string, QuantitativeOutputSpec> | undefined;
   if (targetRule.quantitativeOutputs) {
@@ -481,12 +586,42 @@ function deriveRuleFromMutatisMutandis(
     }
   }
 
+  const transformedOverrides = targetRule.overrides.map((ov) => ({
+    ...ov,
+    targetRuleId: subRuleId(ov.targetRuleId),
+    ...(ov.modification
+      ? {
+          modification: transformRuleModification(
+            ov.modification,
+            termSubs,
+            factSubs,
+            excludedSet,
+            subRuleId,
+          ),
+        }
+      : {}),
+  }));
+
   const usedSlots = collectSlotIds(preconditions);
   collectSlotIds(exceptions, usedSlots);
+  if (parameters) {
+    for (const pExpr of Object.values(parameters)) {
+      collectValueExprSlotIds(pExpr, usedSlots);
+    }
+  }
   if (quantitativeOutputs) {
     for (const spec of Object.values(quantitativeOutputs)) {
       collectValueExprSlotIds(spec.expr, usedSlots);
     }
+  }
+  for (const ov of transformedOverrides) {
+    const mod = ov.modification;
+    if (!mod) continue;
+    collectSlotIds(mod.preActivation?.additionalPreconditions, usedSlots);
+    collectSlotIds(mod.preActivation?.additionalExceptions, usedSlots);
+    for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprSlotIds(pm.expr, usedSlots);
+    for (const qm of mod.postActivation?.quantitativeMods ?? []) collectValueExprSlotIds(qm.expr, usedSlots);
+    for (const qm of mod.quantitativeMods ?? []) collectValueExprSlotIds(qm.expr, usedSlots);
   }
   const slots = targetRule.slots
     .filter((s) => usedSlots.has(s.slotId))
@@ -498,6 +633,7 @@ function deriveRuleFromMutatisMutandis(
     id: derivedId,
     title: `[준용 전개] ${applyTermSubs(targetRule.title, termSubs)} (← ${invokingRule.source.articlePath})`,
     rank: invokingRule.rank,
+    ...(targetRule.normCategory ? { normCategory: targetRule.normCategory } : {}),
     regime: invokingRule.regime,
     source: invokingRule.source,
     delegatedFrom: invokingRule.delegatedFrom,
@@ -507,10 +643,7 @@ function deriveRuleFromMutatisMutandis(
       : {}),
     listNature: targetRule.listNature,
     mutatisMutandis: null,
-    overrides: targetRule.overrides.map((ov) => ({
-      ...ov,
-      targetRuleId: subRuleId(ov.targetRuleId),
-    })),
+    overrides: transformedOverrides,
     references: Array.from(
       new Set([
         invokingRule.id,
@@ -531,6 +664,9 @@ function deriveRuleFromMutatisMutandis(
         }
       : {}),
     effect: transformHohfeld(targetRule.effect, termSubs, factSubs),
+    ...(targetRule.proponentParty
+      ? { proponentParty: applyTermSubs(targetRule.proponentParty, termSubs) }
+      : {}),
     validityEffect: targetRule.validityEffect,
     koreanSummaryTemplate: `[준용(${invokingRule.source.articlePath}→${targetRule.source.articlePath})] ${applyTermSubs(targetRule.koreanSummaryTemplate, termSubs)}`,
     ...(targetRule.temporalAnchorKey
@@ -539,6 +675,7 @@ function deriveRuleFromMutatisMutandis(
     ...(targetRule.temporalEffect
       ? { temporalEffect: transformTemporalEffect(targetRule.temporalEffect, termSubs, factSubs) }
       : {}),
+    ...(parameters ? { parameters } : {}),
     ...(quantitativeOutputs ? { quantitativeOutputs } : {}),
     derivedFrom: Object.freeze({
       kind: "mutatisMutandis",

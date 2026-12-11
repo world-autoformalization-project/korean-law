@@ -203,9 +203,12 @@ function collectCondParams(
     case "slot":
       boolKeys.add(toLeanIdent(expr.slotId));
       return;
-    case "ruleEffective":
-      boolKeys.add(`eff_${toLeanIdent(expr.ruleId)}`);
+    case "ruleEffective": {
+      const depSuffix =
+        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
+      boolKeys.add(`eff_${toLeanIdent(expr.ruleId)}${depSuffix}`);
       return;
+    }
     case "cmp":
       if (typeof expr.value === "number" || expr.value === null) numKeys.add(expr.key);
       else if (typeof expr.value === "string") strKeys.add(expr.key);
@@ -240,8 +243,11 @@ function emitLeanCondition(
       return toLeanIdent(expr.key);
     case "slot":
       return toLeanIdent(expr.slotId);
-    case "ruleEffective":
-      return `eff_${toLeanIdent(expr.ruleId)}`;
+    case "ruleEffective": {
+      const depSuffix =
+        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
+      return `eff_${toLeanIdent(expr.ruleId)}${depSuffix}`;
+    }
     case "cmp": {
       const lhs = toLeanIdent(expr.key);
       if (expr.value === null) {
@@ -428,9 +434,12 @@ function collectK3ConditionFields(
     case "slot":
       setK3Field(fields, `slot_${toLeanIdent(expr.slotId)}`, "truth3");
       return;
-    case "ruleEffective":
-      setK3Field(fields, `eff_${toLeanIdent(expr.ruleId)}`, "truth3");
+    case "ruleEffective": {
+      const depSuffix =
+        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
+      setK3Field(fields, `eff_${toLeanIdent(expr.ruleId)}${depSuffix}`, "truth3");
       return;
+    }
     case "cmp":
       if (typeof expr.value === "number" || expr.value === null) {
         setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
@@ -461,6 +470,45 @@ function collectK3ConditionFields(
   }
 }
 
+function ensureGuardedFallbackEventFlagsInValueExpr(
+  expr: ValueExpr | undefined,
+  fields: Map<string, K3FieldKind>,
+): void {
+  if (!expr) return;
+  switch (expr.op) {
+    case "param":
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.defaultExpr, fields);
+      return;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) ensureGuardedFallbackEventFlagsInValueExpr(a, fields);
+      return;
+    case "sub":
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.left, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.right, fields);
+      return;
+    case "divFloor":
+    case "divRatio":
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.numerator, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.denominator, fields);
+      return;
+    case "clamp":
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.value, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.minVal, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.maxVal, fields);
+      return;
+    case "if":
+      ensureGuardedFallbackEventFlags(expr.condition, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.thenExpr, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.elseExpr, fields);
+      return;
+    default:
+      return;
+  }
+}
+
 function ensureGuardedFallbackEventFlags(
   expr: ConditionExpr | undefined,
   fields: Map<string, K3FieldKind>,
@@ -476,6 +524,10 @@ function ensureGuardedFallbackEventFlags(
       }
       ensureGuardedFallbackEventFlags(expr.primary, fields);
       ensureGuardedFallbackEventFlags(expr.fallback, fields);
+      return;
+    case "cmpExpr":
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.left, fields);
+      ensureGuardedFallbackEventFlagsInValueExpr(expr.right, fields);
       return;
     case "not":
       ensureGuardedFallbackEventFlags(expr.arg, fields);
@@ -585,8 +637,11 @@ function emitK3ConditionLean(
       return `(optBoolToTruth3 inp.${toLeanIdent(expr.key)})`;
     case "slot":
       return `inp.slot_${toLeanIdent(expr.slotId)}`;
-    case "ruleEffective":
-      return `inp.eff_${toLeanIdent(expr.ruleId)}`;
+    case "ruleEffective": {
+      const depSuffix =
+        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
+      return `inp.eff_${toLeanIdent(expr.ruleId)}${depSuffix}`;
+    }
     case "cmp": {
       const field = toLeanIdent(expr.key);
       if (expr.value === null) {

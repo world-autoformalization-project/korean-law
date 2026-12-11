@@ -5,6 +5,7 @@
 
 import {
   collectConditionLabels,
+  collectConditionParamKeys,
   collectConditionTableRefs,
   collectRuleEffectiveRefs,
   collectSlotIds,
@@ -479,6 +480,7 @@ export function collectValueExprParamKeys(
       collectValueExprParamKeys(expr.maxVal, acc);
       return acc;
     case "if":
+      collectConditionParamKeys(expr.condition, acc);
       collectValueExprParamKeys(expr.thenExpr, acc);
       collectValueExprParamKeys(expr.elseExpr, acc);
       return acc;

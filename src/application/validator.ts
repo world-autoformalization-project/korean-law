@@ -133,6 +133,37 @@ function collectRulePlane1Texts(rule: StatutoryRule): ReadonlyArray<{ readonly f
       }
     }
   }
+  for (const ov of rule.overrides) {
+    const mod = ov.modification;
+    if (!mod) continue;
+    if (mod.note) texts.push({ field: `overrides(${ov.targetRuleId}).modification.note`, text: mod.note });
+    if (mod.preActivation?.additionalPreconditions) {
+      for (const l of collectConditionLabels(mod.preActivation.additionalPreconditions)) {
+        texts.push({ field: `overrides(${ov.targetRuleId}).preActivation.additionalPreconditions`, text: l });
+      }
+    }
+    if (mod.preActivation?.additionalExceptions) {
+      for (const l of collectConditionLabels(mod.preActivation.additionalExceptions)) {
+        texts.push({ field: `overrides(${ov.targetRuleId}).preActivation.additionalExceptions`, text: l });
+      }
+    }
+    for (const pm of mod.preActivation?.parameterMods ?? []) {
+      if (pm.rationale) texts.push({ field: `overrides(${ov.targetRuleId}).parameterMods.${pm.outputKey}.rationale`, text: pm.rationale });
+      for (const vl of collectValueExprLabels(pm.expr)) {
+        texts.push({ field: `overrides(${ov.targetRuleId}).parameterMods.${pm.outputKey}.expr`, text: vl });
+      }
+    }
+    const postPatch = mod.postActivation?.actionPatch ?? mod.actionPatch;
+    if (postPatch?.label) {
+      texts.push({ field: `overrides(${ov.targetRuleId}).actionPatch.label`, text: postPatch.label });
+    }
+    for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+      if (qm.rationale) texts.push({ field: `overrides(${ov.targetRuleId}).quantitativeMods.${qm.outputKey}.rationale`, text: qm.rationale });
+      for (const vl of collectValueExprLabels(qm.expr)) {
+        texts.push({ field: `overrides(${ov.targetRuleId}).quantitativeMods.${qm.outputKey}.expr`, text: vl });
+      }
+    }
+  }
   if (rule.interpretiveCommitments) {
     for (const c of rule.interpretiveCommitments) {
       texts.push({ field: `interpretiveCommitments.${c.id}.statutoryPhrase`, text: c.statutoryPhrase });
@@ -379,6 +410,16 @@ export function lintStatutePackage(
 
     const ruleEffRefs = collectRuleEffectiveRefs(rule.preconditions);
     collectRuleEffectiveRefs(rule.exceptions, ruleEffRefs);
+    for (const ov of rule.overrides) {
+      const mod = ov.modification;
+      if (!mod) continue;
+      collectRuleEffectiveRefs(mod.preActivation?.additionalPreconditions, ruleEffRefs);
+      collectRuleEffectiveRefs(mod.preActivation?.additionalExceptions, ruleEffRefs);
+      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprRuleEffectiveRefs(pm.expr, ruleEffRefs);
+      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        collectValueExprRuleEffectiveRefs(qm.expr, ruleEffRefs);
+      }
+    }
     for (const depRuleId of ruleEffRefs) {
       if (!ruleById.has(depRuleId)) {
         diagnostics.push({
@@ -391,36 +432,80 @@ export function lintStatutePackage(
       }
     }
 
-    // Disallow non-monotonic `ruleEffective` inside `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions
-    const checkCmpExprRuleEffective = (expr: StatutoryRule["preconditions"] | undefined): void => {
+    // Disallow non-monotonic `ruleEffective` inside `cmpExpr` / `ValueExpr.if` within preconditions/exceptions/parameters/preActivation
+    const checkValueExprNoRuleEffective = (expr: ValueExpr | undefined, contextLabel: string): void => {
+      if (!expr) return;
+      const innerRefs = new Set<string>();
+      collectValueExprRuleEffectiveRefs(expr, innerRefs);
+      if (innerRefs.size > 0) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 ${contextLabel} 내 ValueExpr에 ruleEffective(${[...innerRefs].join(", ")})가 사용되었습니다.`,
+          fixHint: "WFS 극성 단조성을 보장하려면 ruleEffective를 최상위 ConditionExpr로 올리세요.",
+        });
+      }
+    };
+    const checkCmpExprRuleEffective = (expr: StatutoryRule["preconditions"] | undefined, ctxLabel = "preconditions/exceptions"): void => {
       if (!expr) return;
       if (expr.op === "cmpExpr") {
-        const innerRefs = new Set<string>();
-        collectValueExprRuleEffectiveRefs(expr.left, innerRefs);
-        collectValueExprRuleEffectiveRefs(expr.right, innerRefs);
-        if (innerRefs.size > 0) {
-          diagnostics.push({
-            gate: "GATE_2_LINTER",
-            severity: "error",
-            code: "NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR",
-            ruleId: rule.id,
-            message: `규칙 ${rule.id}의 preconditions/exceptions 내 cmpExpr에 ruleEffective(${[...innerRefs].join(", ")})가 사용되었습니다.`,
-            fixHint: "WFS 극성 단조성을 보장하려면 ruleEffective를 최상위 ConditionExpr로 올리세요.",
-          });
-        }
+        checkValueExprNoRuleEffective(expr.left, `${ctxLabel} cmpExpr`);
+        checkValueExprNoRuleEffective(expr.right, `${ctxLabel} cmpExpr`);
       } else if (expr.op === "not") {
-        checkCmpExprRuleEffective(expr.arg);
+        checkCmpExprRuleEffective(expr.arg, ctxLabel);
       } else if (expr.op === "and" || expr.op === "or") {
-        for (const a of expr.args) checkCmpExprRuleEffective(a);
+        for (const a of expr.args) checkCmpExprRuleEffective(a, ctxLabel);
       } else if (expr.op === "guardedFallback") {
-        checkCmpExprRuleEffective(expr.primary);
-        checkCmpExprRuleEffective(expr.fallback);
+        checkCmpExprRuleEffective(expr.primary, ctxLabel);
+        checkCmpExprRuleEffective(expr.fallback, ctxLabel);
       }
     };
     checkCmpExprRuleEffective(rule.preconditions);
     checkCmpExprRuleEffective(rule.exceptions);
+    if (rule.parameters) {
+      for (const [k, pExpr] of Object.entries(rule.parameters)) {
+        checkValueExprNoRuleEffective(pExpr, `parameters.${k}`);
+      }
+    }
 
-    // P0-2: GuardedFallback structural integrity & unsafe OR fallback detection
+    // P0-2: GuardedFallback structural integrity & unsafe OR fallback detection (including inside ValueExpr.if)
+    const checkValueExprFallbackSafety = (expr: ValueExpr | undefined): void => {
+      if (!expr) return;
+      switch (expr.op) {
+        case "param":
+          checkValueExprFallbackSafety(expr.defaultExpr);
+          return;
+        case "add":
+        case "mul":
+        case "min":
+        case "max":
+          for (const a of expr.args) checkValueExprFallbackSafety(a);
+          return;
+        case "sub":
+          checkValueExprFallbackSafety(expr.left);
+          checkValueExprFallbackSafety(expr.right);
+          return;
+        case "divFloor":
+        case "divRatio":
+          checkValueExprFallbackSafety(expr.numerator);
+          checkValueExprFallbackSafety(expr.denominator);
+          return;
+        case "clamp":
+          checkValueExprFallbackSafety(expr.value);
+          checkValueExprFallbackSafety(expr.minVal);
+          checkValueExprFallbackSafety(expr.maxVal);
+          return;
+        case "if":
+          checkFallbackSafety(expr.condition);
+          checkValueExprFallbackSafety(expr.thenExpr);
+          checkValueExprFallbackSafety(expr.elseExpr);
+          return;
+        default:
+          return;
+      }
+    };
     const checkFallbackSafety = (expr: StatutoryRule["preconditions"] | undefined): void => {
       if (!expr) return;
       if (expr.op === "guardedFallback") {
@@ -447,6 +532,9 @@ export function lintStatutePackage(
         }
         checkFallbackSafety(expr.primary);
         checkFallbackSafety(expr.fallback);
+      } else if (expr.op === "cmpExpr") {
+        checkValueExprFallbackSafety(expr.left);
+        checkValueExprFallbackSafety(expr.right);
       } else if (expr.op === "or") {
         const hasPrecise = expr.args.some((a) => a.op === "temporal" || a.op === "cmpExpr");
         const hasCoarseCmp = expr.args.some(
@@ -471,16 +559,27 @@ export function lintStatutePackage(
     };
     checkFallbackSafety(rule.preconditions);
     checkFallbackSafety(rule.exceptions);
+    if (rule.parameters) {
+      for (const pExpr of Object.values(rule.parameters)) checkValueExprFallbackSafety(pExpr);
+    }
+    if (rule.quantitativeOutputs) {
+      for (const spec of Object.values(rule.quantitativeOutputs)) checkValueExprFallbackSafety(spec.expr);
+    }
 
     // v0.6 Gate 2: ProofStandard consistency, BurdenOfProof bearer/role consistency, and undeclared param references
     const slotById = new Map(rule.slots.map((s) => [s.slotId, s]));
     const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
     const declaredParams = new Set(Object.keys(rule.parameters ?? {}));
 
-    const checkValueExprParamsAndConds = (expr: ValueExpr): void => {
+    const checkValueExprParamsAndConds = (
+      expr: ValueExpr,
+      activeParams: ReadonlySet<string> = declaredParams,
+      activeProponent: string = proponentActor,
+      activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]> = slotById,
+    ): void => {
       switch (expr.op) {
         case "param":
-          if (!declaredParams.has(expr.key) && !expr.defaultExpr) {
+          if (!activeParams.has(expr.key) && !expr.defaultExpr) {
             diagnostics.push({
               gate: "GATE_2_LINTER",
               severity: "error",
@@ -490,39 +589,46 @@ export function lintStatutePackage(
               fixHint: `rule.parameters.${expr.key}를 선언하거나 defaultExpr을 지정하세요.`,
             });
           }
-          if (expr.defaultExpr) checkValueExprParamsAndConds(expr.defaultExpr);
+          if (expr.defaultExpr) {
+            checkValueExprParamsAndConds(expr.defaultExpr, activeParams, activeProponent, activeSlotMap);
+          }
           return;
         case "add":
         case "mul":
         case "min":
         case "max":
-          for (const a of expr.args) checkValueExprParamsAndConds(a);
+          for (const a of expr.args) checkValueExprParamsAndConds(a, activeParams, activeProponent, activeSlotMap);
           return;
         case "sub":
-          checkValueExprParamsAndConds(expr.left);
-          checkValueExprParamsAndConds(expr.right);
+          checkValueExprParamsAndConds(expr.left, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.right, activeParams, activeProponent, activeSlotMap);
           return;
         case "divFloor":
         case "divRatio":
-          checkValueExprParamsAndConds(expr.numerator);
-          checkValueExprParamsAndConds(expr.denominator);
+          checkValueExprParamsAndConds(expr.numerator, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.denominator, activeParams, activeProponent, activeSlotMap);
           return;
         case "clamp":
-          checkValueExprParamsAndConds(expr.value);
-          checkValueExprParamsAndConds(expr.minVal);
-          checkValueExprParamsAndConds(expr.maxVal);
+          checkValueExprParamsAndConds(expr.value, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.minVal, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.maxVal, activeParams, activeProponent, activeSlotMap);
           return;
         case "if":
-          checkCondInvariants(expr.condition);
-          checkValueExprParamsAndConds(expr.thenExpr);
-          checkValueExprParamsAndConds(expr.elseExpr);
+          checkCondInvariants(expr.condition, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.thenExpr, activeParams, activeProponent, activeSlotMap);
+          checkValueExprParamsAndConds(expr.elseExpr, activeParams, activeProponent, activeSlotMap);
           return;
         default:
           return;
       }
     };
 
-    const checkCondInvariants = (expr: ConditionExpr | undefined): void => {
+    const checkCondInvariants = (
+      expr: ConditionExpr | undefined,
+      activeParams: ReadonlySet<string> = declaredParams,
+      activeProponent: string = proponentActor,
+      activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]> = slotById,
+    ): void => {
       if (!expr) return;
       if (expr.op === "fact") {
         if (
@@ -541,7 +647,7 @@ export function lintStatutePackage(
         }
       }
       if (expr.op === "slot") {
-        const slot = slotById.get(expr.slotId);
+        const slot = activeSlotMap.get(expr.slotId);
         if (
           slot?.proofStandard &&
           expr.burdenOfProof?.standard &&
@@ -560,14 +666,19 @@ export function lintStatutePackage(
         const bop = expr.burdenOfProof;
         if (bop && bop.bearer && bop.bearer !== "unknown" && bop.role) {
           const roleIsProponent = bop.role === "constitutive";
-          const bearerIsProponent = bop.bearer === proponentActor;
+          const bearerIsProponent =
+            bop.bearer === "$proponent"
+              ? true
+              : bop.bearer === "$opponent"
+                ? false
+                : bop.bearer === activeProponent;
           if (roleIsProponent !== bearerIsProponent) {
             diagnostics.push({
               gate: "GATE_2_LINTER",
               severity: "error",
               code: "INCONSISTENT_BURDEN_OF_PROOF_SPEC",
               ruleId: rule.id,
-              message: `규칙 ${rule.id}(proponent=${proponentActor})의 burdenOfProof에서 bearer('${bop.bearer}')와 role('${bop.role}')가 모순됩니다.`,
+              message: `규칙 ${rule.id}(proponent=${activeProponent})의 burdenOfProof에서 bearer('${bop.bearer}')와 role('${bop.role}')가 모순됩니다.`,
               fixHint:
                 "constitutive 사실은 proponentActor가, impeditive/extinctive/inhibitive 사실은 상대방이 부담하도록 일치시키세요.",
             });
@@ -575,15 +686,15 @@ export function lintStatutePackage(
         }
       }
       if (expr.op === "cmpExpr") {
-        checkValueExprParamsAndConds(expr.left);
-        checkValueExprParamsAndConds(expr.right);
+        checkValueExprParamsAndConds(expr.left, activeParams, activeProponent, activeSlotMap);
+        checkValueExprParamsAndConds(expr.right, activeParams, activeProponent, activeSlotMap);
       } else if (expr.op === "not") {
-        checkCondInvariants(expr.arg);
+        checkCondInvariants(expr.arg, activeParams, activeProponent, activeSlotMap);
       } else if (expr.op === "and" || expr.op === "or") {
-        for (const a of expr.args) checkCondInvariants(a);
+        for (const a of expr.args) checkCondInvariants(a, activeParams, activeProponent, activeSlotMap);
       } else if (expr.op === "guardedFallback") {
-        checkCondInvariants(expr.primary);
-        checkCondInvariants(expr.fallback);
+        checkCondInvariants(expr.primary, activeParams, activeProponent, activeSlotMap);
+        checkCondInvariants(expr.fallback, activeParams, activeProponent, activeSlotMap);
       }
     };
     checkCondInvariants(rule.preconditions);
@@ -596,6 +707,40 @@ export function lintStatutePackage(
     if (rule.quantitativeOutputs) {
       for (const spec of Object.values(rule.quantitativeOutputs)) {
         checkValueExprParamsAndConds(spec.expr);
+      }
+    }
+
+    // Inspect override modification ASTs (preActivation & postActivation) against target's parameters/proponent/slots
+    for (const ov of rule.overrides) {
+      const mod = ov.modification;
+      if (!mod) continue;
+      const target = ruleById.get(ov.targetRuleId);
+      const targetParams = new Set(Object.keys(target?.parameters ?? {}));
+      const targetProponent = target ? (target.proponentParty ?? getPositionBeneficiary(target.effect)) : proponentActor;
+      const mergedSlotMap = new Map(slotById);
+      if (target) {
+        for (const ts of target.slots) {
+          if (!mergedSlotMap.has(ts.slotId)) mergedSlotMap.set(ts.slotId, ts);
+        }
+      }
+      if (mod.preActivation?.additionalPreconditions) {
+        checkCmpExprRuleEffective(mod.preActivation.additionalPreconditions, `overrides(${ov.targetRuleId}).preActivation.additionalPreconditions`);
+        checkFallbackSafety(mod.preActivation.additionalPreconditions);
+        checkCondInvariants(mod.preActivation.additionalPreconditions, targetParams, targetProponent, mergedSlotMap);
+      }
+      if (mod.preActivation?.additionalExceptions) {
+        checkCmpExprRuleEffective(mod.preActivation.additionalExceptions, `overrides(${ov.targetRuleId}).preActivation.additionalExceptions`);
+        checkFallbackSafety(mod.preActivation.additionalExceptions);
+        checkCondInvariants(mod.preActivation.additionalExceptions, targetParams, targetProponent, mergedSlotMap);
+      }
+      for (const pm of mod.preActivation?.parameterMods ?? []) {
+        checkValueExprNoRuleEffective(pm.expr, `overrides(${ov.targetRuleId}).preActivation.parameterMods.${pm.outputKey}`);
+        checkValueExprFallbackSafety(pm.expr);
+        if (pm.expr) checkValueExprParamsAndConds(pm.expr, targetParams, targetProponent, mergedSlotMap);
+      }
+      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        checkValueExprFallbackSafety(qm.expr);
+        if (qm.expr) checkValueExprParamsAndConds(qm.expr, targetParams, targetProponent, mergedSlotMap);
       }
     }
 
@@ -851,17 +996,43 @@ export function lintStatutePackage(
         collectValueExprSlotIds(pExpr, usedSlots);
       }
     }
+    const modUsedSlots = new Map<string, Set<string>>();
+    for (const ov of rule.overrides) {
+      const mod = ov.modification;
+      if (!mod) continue;
+      const s = new Set<string>();
+      collectSlotIds(mod.preActivation?.additionalPreconditions, s);
+      collectSlotIds(mod.preActivation?.additionalExceptions, s);
+      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprSlotIds(pm.expr, s);
+      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        collectValueExprSlotIds(qm.expr, s);
+      }
+      if (s.size > 0) {
+        modUsedSlots.set(ov.targetRuleId, s);
+        for (const id of s) usedSlots.add(id);
+      }
+    }
 
     for (const used of usedSlots) {
       if (!declaredSlots.has(used)) {
-        diagnostics.push({
-          gate: "GATE_2_LINTER",
-          severity: "error",
-          code: "UNDECLARED_SLOT_REFERENCE",
-          ruleId: rule.id,
-          message: `규칙 ${rule.id}의 조건식이 미선언 슬롯(${used})을 참조합니다.`,
-          fixHint: `rule.slots 배열에 ${used}를 선언하세요.`,
-        });
+        // Also allow slots declared on the override's target rule if used strictly inside that target's modification
+        let declaredOnTarget = false;
+        for (const [targetId, s] of modUsedSlots.entries()) {
+          if (s.has(used) && ruleById.get(targetId)?.slots.some((ts) => ts.slotId === used)) {
+            declaredOnTarget = true;
+            break;
+          }
+        }
+        if (!declaredOnTarget) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "UNDECLARED_SLOT_REFERENCE",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 조건식이 미선언 슬롯(${used})을 참조합니다.`,
+            fixHint: `rule.slots 배열에 ${used}를 선언하세요.`,
+          });
+        }
       }
     }
 
@@ -909,6 +1080,20 @@ export function lintStatutePackage(
     if (rule.parameters) {
       for (const pExpr of Object.values(rule.parameters)) {
         collectValueExprTableRefs(pExpr, tableRefs);
+      }
+    }
+    for (const ov of rule.overrides) {
+      const mod = ov.modification;
+      if (!mod) continue;
+      if (mod.preActivation?.additionalPreconditions) {
+        tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalPreconditions));
+      }
+      if (mod.preActivation?.additionalExceptions) {
+        tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalExceptions));
+      }
+      for (const pm of mod.preActivation?.parameterMods ?? []) collectValueExprTableRefs(pm.expr, tableRefs);
+      for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        collectValueExprTableRefs(qm.expr, tableRefs);
       }
     }
     for (const ref of tableRefs) {

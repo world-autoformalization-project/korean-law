@@ -8,10 +8,10 @@
  */
 
 import {
-  NORM_RANK_LEVEL,
   allowEContrario,
   allowInterpretiveOp,
   bindHohfeldPosition,
+  canonicalActionKey,
   checkHohfeldContradiction,
   collectMissingFactKeys,
   collectSlotIds,
@@ -37,6 +37,7 @@ import {
   type ActionSpec,
   type BiTemporalTable,
   type BurdenResolutionStep,
+  type ConditionExpr,
   type DerivedRuleProvenance,
   type EntityId,
   type EpistemicStatus,
@@ -78,6 +79,10 @@ import {
 } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
 import {
+  applyQuantitativeModificationsToMap,
+  areValiditiesStructurallyEqual,
+  compareAttachmentPriority,
+  sameAttachmentPriority,
   solveWellFoundedPackage,
   type ActiveModifierAttachment,
   type ConvergenceStatus,
@@ -309,39 +314,16 @@ export function evaluateRule(
 ): RuleEvaluationResult {
   const timeline = options.timeline ?? createEventTimeline("1970-01-01");
 
-  // Resolve default rule parameters if caller did not supply WFS-modified `resolvedParameters`
-  let resolvedParameters = options.resolvedParameters;
-  if (!resolvedParameters && rule.parameters) {
-    const baseParams: Record<string, ValueEvalResult> = {};
-    for (const [k, expr] of Object.entries(rule.parameters)) {
-      baseParams[k] = evalValueExpr(expr, {
-        facts,
-        timeline,
-        tables: options.tables ?? [],
-        isHoliday: options.isHoliday,
-        effectiveRuleIds: options.effectiveRuleIds,
-        undecidedRuleIds: options.undecidedRuleIds,
-        ruleDependencyTruths: options.ruleDependencyTruths,
-      });
-    }
-    resolvedParameters = Object.freeze(baseParams);
-  }
-
-  const evalOpts: EvaluateRuleOptions = {
-    timeline,
-    tables: options.tables ?? [],
-    isHoliday: options.isHoliday,
-    effectiveRuleIds: options.effectiveRuleIds,
-    undecidedRuleIds: options.undecidedRuleIds,
-    ruleDependencyTruths: options.ruleDependencyTruths,
-    resolvedParameters,
-  };
-
   // v0.5 (P1): Explicit `proponentParty` overrides `getPositionBeneficiary(rule.effect)`
   const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
 
   const usedSlotIds = collectSlotIds(rule.preconditions);
   collectSlotIds(rule.exceptions, usedSlotIds);
+  if (rule.parameters) {
+    for (const pExpr of Object.values(rule.parameters)) {
+      collectValueExprSlotIds(pExpr, usedSlotIds);
+    }
+  }
   if (rule.quantitativeOutputs) {
     for (const spec of Object.values(rule.quantitativeOutputs)) {
       collectValueExprSlotIds(spec.expr, usedSlotIds);
@@ -370,7 +352,44 @@ export function evaluateRule(
       }
     }
   }
-  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, evalOpts);
+
+  // Evaluate unmodified base statutory parameters (for Layer 1 `epistemicTruth ≡ conditionsSatisfied` & standalone fallback)
+  let baseStatutoryParams: Readonly<Record<string, ValueEvalResult>> | undefined;
+  if (rule.parameters) {
+    const baseParams: Record<string, ValueEvalResult> = {};
+    for (const [k, expr] of Object.entries(rule.parameters)) {
+      baseParams[k] = evalValueExpr(expr, {
+        facts,
+        timeline,
+        tables: options.tables ?? [],
+        slotAssignment: pureK3Slots,
+        isHoliday: options.isHoliday,
+        effectiveRuleIds: options.effectiveRuleIds,
+        undecidedRuleIds: options.undecidedRuleIds,
+        ruleDependencyTruths: options.ruleDependencyTruths,
+      });
+    }
+    baseStatutoryParams = Object.freeze(baseParams);
+  }
+  const resolvedParameters = options.resolvedParameters ?? baseStatutoryParams;
+
+  const epistemicEvalOpts: EvaluateRuleOptions = {
+    timeline,
+    tables: options.tables ?? [],
+    isHoliday: options.isHoliday,
+    effectiveRuleIds: options.effectiveRuleIds,
+    undecidedRuleIds: options.undecidedRuleIds,
+    ruleDependencyTruths: options.ruleDependencyTruths,
+    resolvedParameters: baseStatutoryParams,
+    rawSlotInputs: slotInputs,
+    slotsById,
+  };
+  const evalOpts: EvaluateRuleOptions = {
+    ...epistemicEvalOpts,
+    resolvedParameters,
+  };
+
+  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, epistemicEvalOpts);
 
   // 2) Per-occurrence non-mutating adjudicative (L2) + procedural closure (L3) evaluation
   const burdenTrace: BurdenResolutionStep[] = [];
@@ -572,15 +591,30 @@ function prepareRuleContextForWfs(
   rule: StatutoryRule,
   facts: FactMap,
   slotInputs: SlotInputMap,
+  packageSlotsById?: ReadonlyMap<string, StatutorySlot>,
 ): PreparedRuleContext {
   const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
   const usedSlotIds = collectSlotIds(rule.preconditions);
   collectSlotIds(rule.exceptions, usedSlotIds);
-  const usedSlots = rule.slots.filter((s) => usedSlotIds.has(s.slotId));
-  const slotsById = new Map(rule.slots.map((s) => [s.slotId, s]));
+  if (rule.parameters) {
+    for (const pExpr of Object.values(rule.parameters)) {
+      collectValueExprSlotIds(pExpr, usedSlotIds);
+    }
+  }
+  if (rule.quantitativeOutputs) {
+    for (const spec of Object.values(rule.quantitativeOutputs)) {
+      collectValueExprSlotIds(spec.expr, usedSlotIds);
+    }
+  }
+
+  const slotsById = new Map<string, StatutorySlot>();
+  if (packageSlotsById) {
+    for (const [k, s] of packageSlotsById.entries()) slotsById.set(k, s);
+  }
+  for (const s of rule.slots) slotsById.set(s.slotId, s);
 
   const pureK3Slots: Record<string, Truth3> = {};
-  for (const slot of usedSlots) {
+  for (const slot of slotsById.values()) {
     const inp = slotInputs[slot.slotId] ?? "undecided";
     pureK3Slots[slot.slotId] =
       inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
@@ -596,61 +630,21 @@ function prepareRuleContextForWfs(
   };
 }
 
-function compareModifierPriority(a: ActiveModifierAttachment, b: ActiveModifierAttachment): number {
-  const rankDiff = NORM_RANK_LEVEL[b.modifierRule.rank] - NORM_RANK_LEVEL[a.modifierRule.rank];
-  if (rankDiff !== 0) return rankDiff;
-  if (b.modifierRule.source.effectiveFrom !== a.modifierRule.source.effectiveFrom) {
-    return b.modifierRule.source.effectiveFrom.localeCompare(a.modifierRule.source.effectiveFrom);
-  }
-  return a.modifierRule.id.localeCompare(b.modifierRule.id);
-}
-
-function sameModifierPriority(a: ActiveModifierAttachment, b: ActiveModifierAttachment): boolean {
-  return (
-    NORM_RANK_LEVEL[a.modifierRule.rank] === NORM_RANK_LEVEL[b.modifierRule.rank] &&
-    a.modifierRule.source.effectiveFrom === b.modifierRule.source.effectiveFrom
-  );
-}
-
-function areValiditiesEqual(a: LegalValidity | null, b: LegalValidity | null): boolean {
-  if (a === b) return true;
-  if (a === null || b === null) return false;
-  if (a.kind !== b.kind) return false;
-  switch (a.kind) {
-    case "valid":
-      return true;
-    case "notInvalidated":
-      return b.kind === "notInvalidated" && a.byRuleId === b.byRuleId && a.note === b.note;
-    case "void":
-      return b.kind === "void" && a.reason === b.reason;
-    case "voidable":
-      return b.kind === "voidable" && a.holder === b.holder && a.deadlineRule === b.deadlineRule;
-    case "pendingVoid":
-      return b.kind === "pendingVoid" && a.cureCondition === b.cureCondition;
-    case "relativeValid":
-      return (
-        b.kind === "relativeValid" &&
-        a.interPartesValid === b.interPartesValid &&
-        a.opposableToThirdParty === b.opposableToThirdParty
-      );
-    case "unenforceable":
-      return b.kind === "unenforceable" && a.reason === b.reason;
-  }
-}
-
 /**
  * v0.5/v0.6 (P1-4): Deterministically applies executable `postActivation` (and legacy top-level)
  * `RuleModification` payloads from active `kind === "modify"` edges onto a target rule's
  * `ActionSpec`, `computedValues`, and `LegalValidity`.
- * Enforces UNIFIED highest-priority-wins + equal-priority conflict detection across ALL
- * `ActionTermModification` fields (`actionId`, `polarity`, `verb`, `object`, `label`, `qualifiersPatch`),
- * `validityOverride`, and `replace` quantitative mods.
+ * Enforces UNIFIED highest-priority-wins + permutation-invariant equal-priority conflict detection
+ * across ALL `ActionTermModification` fields (`actionId`, `polarity`, `verb`, `object`, `label`,
+ * `qualifiersPatch`), `validityOverride`, and `replace` quantitative mods (sharing priority &
+ * quantitative evaluation helpers directly with `wfs_solver.ts`).
  */
 function applyRuleModifications(
   rule: StatutoryRule,
   baseResult: RuleEvaluationResult,
   attachments: ReadonlyArray<ActiveModifierAttachment>,
   facts: FactMap,
+  slotAssignment: SlotAssignment3,
   evalOpts: EvaluateRuleOptions,
   preActivationConflicts: ReadonlyArray<ModificationConflict> = [],
 ): {
@@ -663,32 +657,36 @@ function applyRuleModifications(
     return { computedValues: baseResult.computedValues };
   }
 
-  const sorted = [...withPayloads].sort(compareModifierPriority);
+  const sorted = [...withPayloads].sort(compareAttachmentPriority);
   const conflicts: ModificationConflict[] = [...preActivationConflicts];
   const notes: string[] = [];
 
-  // 1) ActionTerm modification with UNIFIED highest-priority-wins across ALL fields
+  // 1) ActionTerm modification with UNIFIED highest-priority-wins + permutation-invariant conflict revert
   const baseNorm = normalizeActionTerm(getPositionAction(rule.effect));
   let effActionId = baseNorm.actionId;
   let effPolarity = baseNorm.polarity;
   let effVerb = baseNorm.verb;
   let effObject = baseNorm.object;
   let effLabel = baseNorm.label;
-  const nextQualifiers: Record<string, string | number | boolean> = { ...(baseNorm.qualifiers ?? {}) };
+  const baseQualifiers: Readonly<Record<string, string | number | boolean>> = baseNorm.qualifiers ?? {};
+  const nextQualifiers: Record<string, string | number | boolean> = { ...baseQualifiers };
 
   const scalarFieldWriters = new Map<string, { att: ActiveModifierAttachment; value: string }>();
+  const conflictedScalarFields = new Set<string>();
   const qualifierWriters = new Map<string, { att: ActiveModifierAttachment; value: string | number | boolean }>();
+  const conflictedQualifierKeys = new Set<string>();
 
   const applyScalarActionField = <T extends string>(
     fieldName: string,
     incoming: T | undefined,
     att: ActiveModifierAttachment,
     assign: (v: T) => void,
+    revertToBase: () => void,
   ): void => {
     if (incoming === undefined) return;
     const prev = scalarFieldWriters.get(fieldName);
     if (prev) {
-      if (sameModifierPriority(prev.att, att) && prev.value !== incoming) {
+      if (sameAttachmentPriority(prev.att, att) && prev.value !== incoming) {
         conflicts.push(
           Object.freeze({
             targetRuleId: rule.id,
@@ -698,21 +696,20 @@ function applyRuleModifications(
             detail: `동일 우선순위 수정 규범 간 action.${fieldName} 충돌 (${prev.value} vs ${incoming})`,
           }),
         );
+        conflictedScalarFields.add(fieldName);
+        // Permutation-invariant: revert conflicted field to base rather than picking alphabetically first rule ID!
+        revertToBase();
       }
-      // Higher-priority writer already won -> lower-priority writer MUST NOT overwrite!
       return;
     }
     assign(incoming);
     scalarFieldWriters.set(fieldName, { att, value: incoming });
   };
 
-  // 2) Validity modification
+  // 2) Validity modification (permutation-invariant on equal-priority conflict)
   let effectiveValidity: LegalValidity | null = rule.validityEffect;
-  let validityWriter: ActiveModifierAttachment | null = null;
-
-  // 3) Quantitative output modifications
-  const nextComputed: Record<string, ComputedValueResult> = { ...baseResult.computedValues };
-  const replaceWriters = new Map<string, { att: ActiveModifierAttachment; value: number }>();
+  let validityWriter: { att: ActiveModifierAttachment; value: LegalValidity | null } | null = null;
+  let hasValidityConflict = false;
 
   for (const att of sorted) {
     const mod = att.edge.modification!;
@@ -720,26 +717,46 @@ function applyRuleModifications(
 
     const actionPatch = mod.postActivation?.actionPatch ?? mod.actionPatch;
     if (actionPatch) {
-      applyScalarActionField("actionId", actionPatch.actionId, att, (v) => {
-        effActionId = v;
-      });
-      applyScalarActionField("polarity", actionPatch.polarity, att, (v) => {
-        effPolarity = v;
-      });
-      applyScalarActionField("verb", actionPatch.verb, att, (v) => {
-        effVerb = v;
-      });
-      applyScalarActionField("object", actionPatch.object, att, (v) => {
-        effObject = v;
-      });
-      applyScalarActionField("label", actionPatch.label, att, (v) => {
-        effLabel = v;
-      });
+      applyScalarActionField(
+        "actionId",
+        actionPatch.actionId,
+        att,
+        (v) => { effActionId = v; },
+        () => { effActionId = baseNorm.actionId; },
+      );
+      applyScalarActionField(
+        "polarity",
+        actionPatch.polarity,
+        att,
+        (v) => { effPolarity = v; },
+        () => { effPolarity = baseNorm.polarity; },
+      );
+      applyScalarActionField(
+        "verb",
+        actionPatch.verb,
+        att,
+        (v) => { effVerb = v; },
+        () => { effVerb = baseNorm.verb; },
+      );
+      applyScalarActionField(
+        "object",
+        actionPatch.object,
+        att,
+        (v) => { effObject = v; },
+        () => { effObject = baseNorm.object; },
+      );
+      applyScalarActionField(
+        "label",
+        actionPatch.label,
+        att,
+        (v) => { effLabel = v; },
+        () => { effLabel = baseNorm.label; },
+      );
 
       if (actionPatch.qualifiersPatch) {
         for (const [k, v] of Object.entries(actionPatch.qualifiersPatch)) {
           const prev = qualifierWriters.get(k);
-          if (prev && sameModifierPriority(prev.att, att) && prev.value !== v) {
+          if (prev && sameAttachmentPriority(prev.att, att) && prev.value !== v) {
             conflicts.push(
               Object.freeze({
                 targetRuleId: rule.id,
@@ -749,6 +766,9 @@ function applyRuleModifications(
                 detail: `동일 우선순위 수정 규범 간 action qualifier '${k}' 충돌 (${String(prev.value)} vs ${String(v)})`,
               }),
             );
+            conflictedQualifierKeys.add(k);
+            if (k in baseQualifiers) nextQualifiers[k] = baseQualifiers[k]!;
+            else delete nextQualifiers[k];
           } else if (!prev) {
             nextQualifiers[k] = v;
             qualifierWriters.set(k, { att, value: v });
@@ -764,96 +784,83 @@ function applyRuleModifications(
     if (validityOverride !== undefined) {
       if (
         validityWriter &&
-        sameModifierPriority(validityWriter, att) &&
-        !areValiditiesEqual(effectiveValidity, validityOverride)
+        sameAttachmentPriority(validityWriter.att, att) &&
+        !areValiditiesStructurallyEqual(validityWriter.value, validityOverride)
       ) {
         conflicts.push(
           Object.freeze({
             targetRuleId: rule.id,
             field: "validityEffect",
-            modifierAId: validityWriter.modifierRule.id,
+            modifierAId: validityWriter.att.modifierRule.id,
             modifierBId: att.modifierRule.id,
             detail: `동일 우선순위 수정 규범 간 validityOverride 충돌`,
           }),
         );
+        hasValidityConflict = true;
+        effectiveValidity = rule.validityEffect;
       } else if (!validityWriter) {
         effectiveValidity = validityOverride;
-        validityWriter = att;
-      }
-    }
-
-    const quantitativeMods = mod.postActivation?.quantitativeMods ?? mod.quantitativeMods;
-    if (quantitativeMods) {
-      for (const qm of quantitativeMods) {
-        const cur = nextComputed[qm.outputKey];
-        if (!cur) continue;
-        let modVal: number | null = null;
-        let modStatus: ValueEvalStatus = "known";
-        let modUnknownDeps: ReadonlyArray<string> = [];
-        let modErr: string | undefined;
-
-        if (qm.expr) {
-          const res = evalValueExpr(qm.expr, {
-            facts,
-            timeline: evalOpts.timeline,
-            tables: evalOpts.tables,
-            isHoliday: evalOpts.isHoliday,
-            effectiveRuleIds: evalOpts.effectiveRuleIds,
-            undecidedRuleIds: evalOpts.undecidedRuleIds,
-            ruleDependencyTruths: evalOpts.ruleDependencyTruths,
-            resolvedParameters: evalOpts.resolvedParameters,
-          });
-          modVal = res.value;
-          modStatus = res.status;
-          modUnknownDeps = res.unknownDependencies;
-          modErr = res.error;
-        } else if (qm.constantValue !== undefined) {
-          modVal = qm.constantValue;
-        }
-
-        if (modStatus !== "known" || modVal === null) {
-          nextComputed[qm.outputKey] = Object.freeze({
-            ...cur,
-            status: modStatus === "error" ? "error" : "unknown",
-            value: null,
-            unknownDependencies: [...new Set([...cur.unknownDependencies, ...modUnknownDeps])],
-            ...(modErr ? { error: modErr } : {}),
-          });
-          continue;
-        }
-
-        if (qm.strategy === "replace") {
-          const prev = replaceWriters.get(qm.outputKey);
-          if (prev && sameModifierPriority(prev.att, att) && prev.value !== modVal) {
-            conflicts.push(
-              Object.freeze({
-                targetRuleId: rule.id,
-                field: `quantitativeOutputs.${qm.outputKey}`,
-                modifierAId: prev.att.modifierRule.id,
-                modifierBId: att.modifierRule.id,
-                detail: `동일 우선순위 수정 규범 간 '${qm.outputKey}' replace 값 충돌 (${prev.value} vs ${modVal})`,
-              }),
-            );
-          } else if (!prev) {
-            nextComputed[qm.outputKey] = Object.freeze({
-              ...cur,
-              status: "known",
-              value: modVal,
-              unknownDependencies: [],
-            });
-            replaceWriters.set(qm.outputKey, { att, value: modVal });
-          }
-        } else if (cur.status === "known" && cur.value !== null) {
-          const nextVal =
-            qm.strategy === "capMin" ? Math.min(cur.value, modVal) : Math.max(cur.value, modVal);
-          nextComputed[qm.outputKey] = Object.freeze({
-            ...cur,
-            value: nextVal,
-          });
-        }
+        validityWriter = { att, value: validityOverride };
       }
     }
   }
+
+  // 3) Quantitative output modifications via shared priority-safe helper (prevents lower-priority clobber + equal-priority -> unknown)
+  const baseValueMap: Record<string, ValueEvalResult> = {};
+  for (const [k, cv] of Object.entries(baseResult.computedValues)) {
+    baseValueMap[k] = {
+      status: cv.status,
+      ok: cv.status === "known",
+      value: cv.value,
+      matchedTableRecordIds: cv.matchedTableRecordIds,
+      unknownDependencies: cv.unknownDependencies,
+      ...(cv.error ? { error: cv.error } : {}),
+    };
+  }
+  const quantApplied = applyQuantitativeModificationsToMap(
+    rule.id,
+    baseValueMap,
+    sorted,
+    (att) => [
+      ...(att.edge.modification?.postActivation?.quantitativeMods ?? []),
+      ...(att.edge.modification?.quantitativeMods ?? []),
+    ],
+    facts,
+    slotAssignment,
+    evalOpts,
+    "quantConflict",
+  );
+  for (const qc of quantApplied.conflicts) {
+    conflicts.push(
+      Object.freeze({
+        targetRuleId: qc.targetRuleId,
+        field: `quantitativeOutputs.${qc.key}`,
+        modifierAId: qc.modifierAId,
+        modifierBId: qc.modifierBId,
+        detail: qc.detail,
+      }),
+    );
+  }
+  const nextComputed: Record<string, ComputedValueResult> = {};
+  for (const [k, cv] of Object.entries(baseResult.computedValues)) {
+    const updated = quantApplied.values[k];
+    if (!updated) {
+      nextComputed[k] = cv;
+      continue;
+    }
+    nextComputed[k] = Object.freeze({
+      ...cv,
+      status: updated.status,
+      value: updated.value,
+      matchedTableRecordIds: updated.matchedTableRecordIds,
+      unknownDependencies: updated.unknownDependencies,
+      ...(updated.error ? { error: updated.error } : {}),
+    });
+  }
+
+  void conflictedScalarFields;
+  void conflictedQualifierKeys;
+  void hasValidityConflict;
 
   const effectiveActionSpec: ActionSpec = Object.freeze({
     actionId: effActionId,
@@ -994,7 +1001,17 @@ export function evaluatePackageDetailed(
     isHoliday: options.isHoliday,
   };
 
-  const prepared = effectiveRules.map((r) => prepareRuleContextForWfs(r, facts, slotInputs));
+  const packageSlotsById = new Map<string, StatutorySlot>();
+  for (const r of effectiveRules) {
+    for (const s of r.slots) {
+      if (!packageSlotsById.has(s.slotId)) packageSlotsById.set(s.slotId, s);
+    }
+  }
+
+  const prepared = effectiveRules.map((r) =>
+    prepareRuleContextForWfs(r, facts, slotInputs, packageSlotsById),
+  );
+  const preparedById = new Map(prepared.map((p) => [p.rule.id, p]));
   const wfs = solveWellFoundedPackage(prepared, baseEvalOpts);
 
   const finalEvalOptsBase: EvaluateRuleOptions = {
@@ -1005,11 +1022,43 @@ export function evaluatePackageDetailed(
   };
 
   const results = effectiveRules.map((rule) => {
+    const activePreMods = wfs.activePreModifiers.get(rule.id) ?? [];
+    const extraPres: ConditionExpr[] = [];
+    const extraExcs: ConditionExpr[] = [];
+    for (const att of activePreMods) {
+      const pre = att.edge.modification?.preActivation;
+      if (pre?.additionalPreconditions) extraPres.push(pre.additionalPreconditions);
+      if (pre?.additionalExceptions) extraExcs.push(pre.additionalExceptions);
+    }
+    let effectiveRuleForEval: StatutoryRule = rule;
+    if (extraPres.length > 0 || extraExcs.length > 0) {
+      const mergedPre: ConditionExpr =
+        extraPres.length > 0 ? { op: "and", args: [rule.preconditions, ...extraPres] } : rule.preconditions;
+      const excList: ConditionExpr[] = [];
+      if (rule.exceptions) excList.push(rule.exceptions);
+      excList.push(...extraExcs);
+      const mergedExc: ConditionExpr | undefined =
+        excList.length === 0 ? undefined : excList.length === 1 ? excList[0]! : { op: "or", args: excList };
+      const mergedSlotMap = new Map(rule.slots.map((s) => [s.slotId, s]));
+      for (const att of activePreMods) {
+        for (const ms of att.modifierRule.slots) {
+          if (!mergedSlotMap.has(ms.slotId)) mergedSlotMap.set(ms.slotId, ms);
+        }
+      }
+      effectiveRuleForEval = {
+        ...rule,
+        preconditions: mergedPre,
+        ...(mergedExc ? { exceptions: mergedExc } : {}),
+        slots: [...mergedSlotMap.values()],
+      };
+    }
+
     const ruleEvalOpts: EvaluateRuleOptions = {
       ...finalEvalOptsBase,
       resolvedParameters: wfs.resolvedParametersByRule.get(rule.id),
     };
-    const r = evaluateRule(rule, facts, slotInputs, ruleEvalOpts);
+    const r = evaluateRule(effectiveRuleForEval, facts, slotInputs, ruleEvalOpts);
+    const preModifiedLabels = activePreMods.map((m) => m.label);
     const preConflicts: ModificationConflict[] = (
       wfs.preActivationConflictsByRule.get(rule.id) ?? []
     ).map((c) =>
@@ -1024,11 +1073,13 @@ export function evaluatePackageDetailed(
 
     if (wfs.inSet.has(rule.id)) {
       const attachments = wfs.activeModifiers.get(rule.id) ?? [];
+      const prepCtx = preparedById.get(rule.id);
       const modApplied = applyRuleModifications(
         rule,
         r,
         attachments,
         facts,
+        prepCtx?.burdenAssignment ?? {},
         ruleEvalOpts,
         preConflicts,
       );
@@ -1054,7 +1105,7 @@ export function evaluatePackageDetailed(
         return {
           ...r,
           overriddenBy: [],
-          modifiedBy: [],
+          modifiedBy: preModifiedLabels,
           ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
           overrideStatus: "EPISTEMICALLY_UNDECIDED" as const,
           finalEffective: false,
@@ -1067,7 +1118,7 @@ export function evaluatePackageDetailed(
       return {
         ...r,
         overriddenBy: [label],
-        modifiedBy: [],
+        modifiedBy: preModifiedLabels,
         ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
         overrideStatus: "CYCLE_UNDECIDED" as const,
         finalEffective: false,
@@ -1080,7 +1131,8 @@ export function evaluatePackageDetailed(
       return {
         ...r,
         overriddenBy: defeatedBy,
-        modifiedBy: [],
+        modifiedBy: preModifiedLabels,
+        ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
         ...(invScopes && invScopes.length > 0 ? { invalidationScopes: invScopes } : {}),
         overrideStatus: wfs.invalidatedIds.has(rule.id)
           ? ("INVALIDATED" as const)
@@ -1092,7 +1144,7 @@ export function evaluatePackageDetailed(
     return {
       ...r,
       overriddenBy: [],
-      modifiedBy: [],
+      modifiedBy: preModifiedLabels,
       ...(preConflicts.length > 0 ? { modificationConflicts: Object.freeze(preConflicts) } : {}),
       overrideStatus: "INACTIVE" as const,
       finalEffective: false,
@@ -1380,7 +1432,10 @@ export function evaluateMultiRelationCase(
       const samePair =
         (actA.primary === actB.primary && actA.counterparty === actB.counterparty) ||
         (actA.primary === actB.counterparty && actA.counterparty === actB.primary);
-      if (samePair) {
+      const sameBaseAction =
+        canonicalActionKey(getPositionAction(effA.boundEffect), false) ===
+        canonicalActionKey(getPositionAction(effB.boundEffect), false);
+      if (samePair && sameBaseAction) {
         const validityConflict = describeValidityIncompatibility(effA.validityEffect, effB.validityEffect);
         if (validityConflict) {
           crossRelationConflicts.push(

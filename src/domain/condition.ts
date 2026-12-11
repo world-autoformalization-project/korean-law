@@ -199,6 +199,9 @@ export interface EvalConditionOptions {
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
+  /** v0.6: Optional raw slot inputs & slot declarations so epistemic `op: "slot"` enforces per-occurrence `burdenOfProof.standard` */
+  readonly rawSlotInputs?: SlotInputMap;
+  readonly slotsById?: ReadonlyMap<string, StatutorySlot>;
 }
 
 export interface LiteralOccurrence {
@@ -772,6 +775,7 @@ function evalLeafUnified(
   facts: FactMap,
   slotAssignment: SlotAssignment3,
   config: UnifiedEvalConfig,
+  options: EvalConditionOptions,
 ): ConditionEvalDetailedResult {
   const pCtx = config.mode === "procedural" ? config.proceduralCtx : undefined;
 
@@ -974,7 +978,20 @@ function evalLeafUnified(
     return { truth: k3Val, unknownDependencies: [] };
   }
 
-  // Epistemic mode slot lookup
+  // Epistemic mode slot lookup: consult rawSlotInputs + getEffectiveProofStandard(expr, slot) when provided
+  // so per-occurrence `burdenOfProof.standard` aligns Layer 1 (Epistemic) with Layer 2 (Adjudicative) (`evalEpistemic ⊑_info evalAdjudicative`).
+  if (options.rawSlotInputs && expr.slotId in options.rawSlotInputs) {
+    const rawInp = options.rawSlotInputs[expr.slotId] ?? "undecided";
+    if (rawInp === "undecided") {
+      return { truth: "unknown", unknownDependencies: [expr.slotId] };
+    }
+    const slot = options.slotsById?.get(expr.slotId);
+    const reqStd = getEffectiveProofStandard(expr, slot);
+    const k3Val = resolveEpistemic3Val(rawInp, reqStd);
+    return k3Val === "unknown"
+      ? { truth: "unknown", unknownDependencies: [expr.slotId] }
+      : { truth: k3Val, unknownDependencies: [] };
+  }
   const s = slotAssignment[expr.slotId];
   if (s === undefined || s === "unknown") {
     return { truth: "unknown", unknownDependencies: [expr.slotId] };
@@ -1002,7 +1019,7 @@ export function evalConditionCore(
     case "slot": {
       const negatedInBranch =
         config.proceduralCtx?.branch === "exceptions" ? !negContext : negContext;
-      return evalLeafUnified(expr, negatedInBranch, path, facts, slotAssignment, config);
+      return evalLeafUnified(expr, negatedInBranch, path, facts, slotAssignment, config, options);
     }
     case "ruleEffective": {
       const dep = expr.dependency ?? "normAccepted";
