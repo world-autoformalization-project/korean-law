@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prominent top-level `DISCLAIMER` notice in `README.md` and `README.en.md` disclosing the AI-native workflow, potential inaccuracies, and lack of professional legal philosopher review.
 - Bilingual root documentation (`README.md` in Korean and `README.en.md` in English) with language switchers.
 - Distributed module `README.md` files across `src/domain`, `src/ports`, `src/application`, `src/infrastructure`, `src/laws`, `src/harness`, `lean`, and `tla`.
 - Contributor governance in `CONTRIBUTING.md` (no direct pushes to `main`, functional PR splitting policy, stacked PR workflow, Conventional Commits).

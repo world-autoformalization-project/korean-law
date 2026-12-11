@@ -8,6 +8,12 @@
 
 [한국어](README.md) | **English**
 
+> [!WARNING]
+> **DISCLAIMER**
+> This repository is an **AI-Native project**, primarily designed, formalized, and implemented with AI agents.
+> **No professional legal philosopher or legal practitioner has been involved**, so the jurisprudential modeling, statutory interpretation, and formalization results **may contain many inaccuracies or omissions.**
+> This project is for research and experimental purposes only and does not constitute legal advice. Corrections and contributions from domain experts (via Issues or PRs) are welcome.
+
 **Machine-checked, jurisprudentially grounded formalization of the statutory laws of the Republic of Korea.**
 
 `world-autoformalization-project/korean-law` moves beyond shallow statutory link-checkers and unstructured legal RAG. It formalizes the **first-order normative meaning** of enacted Korean statutes into a single, immutable **Normative IR**—and projects that single source of truth into **Lean 4 proofs**, **TLA+ temporal models**, **Dispositive Cut-Set analyzers**, and **1:1 Korean back-translations** with **zero drift**.
