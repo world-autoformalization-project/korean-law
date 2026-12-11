@@ -13,10 +13,12 @@ import {
   approxIntExact,
   approxIntInterval,
   approxIntIsExact,
+  approxIntMin,
   approxMayErr,
   approxOk,
   evalProRataInterval,
   evalValueExpr,
+  intersectRequireEqualCaps,
   type ApproxInt,
   type ApproxResult,
   type BiTemporalTable,
@@ -520,8 +522,8 @@ export function evaluateGlobalConstraints(
       const mustAmountApprox: ApproxResult<ApproxInt>[] = [];
       const exactAmounts: number[] = [];
       let allMustAmountsExact = true;
-      const caps: number[] = [];
-      const unknownDeps: string[] = [];
+      const mustCapApproxList: ApproxResult<ApproxInt>[] = [];
+      const exactCaps: number[] = [];
       const invalidReasons: string[] = [];
       let hasNegative = false;
 
@@ -541,25 +543,44 @@ export function evaluateGlobalConstraints(
               ? approxMayErr(amtCls.interval, amtCls.errReasons)
               : approxOk(amtCls.interval),
           );
+        } else if (amtCls.kind === "unknown") {
+          // Round 2 HIGH-2: Keep unknown `must` claims inside the unified AFT interval lattice
+          // (`[0n, +∞)` + `canErr: true`) instead of aborting to `UNKNOWN_DEPENDENCIES` and erasing sibling intervals!
+          allMustAmountsExact = false;
+          mustAmountApprox.push(
+            approxMayErr(
+              approxIntInterval(0n, null),
+              amtCls.deps.map((d) => `POSSIBLE_ERROR_FROM_UNKNOWN:${d}`),
+            ),
+          );
         } else if (amtCls.kind === "negative") {
           hasNegative = true;
-        } else if (amtCls.kind === "invalid") {
-          invalidReasons.push(amtCls.reason);
         } else {
-          unknownDeps.push(...amtCls.deps);
+          invalidReasons.push(amtCls.reason);
         }
 
         const capCls = evalCapForEffect(spec, eff);
         if (capCls.kind === "valid") {
-          caps.push(capCls.value);
+          exactCaps.push(capCls.value);
+          mustCapApproxList.push(approxOk(approxIntExact(BigInt(capCls.value))));
+        } else if (capCls.kind === "interval") {
+          mustCapApproxList.push(
+            capCls.canErr
+              ? approxMayErr(capCls.interval, capCls.errReasons)
+              : approxOk(capCls.interval),
+          );
+        } else if (capCls.kind === "unknown") {
+          // Round 2 HIGH-2: Feed unknown `must` caps into unified AFT interval cap evaluation!
+          mustCapApproxList.push(
+            approxMayErr(
+              approxIntInterval(0n, null),
+              capCls.deps.map((d) => `POSSIBLE_CAP_ERROR_FROM_UNKNOWN:${d}`),
+            ),
+          );
         } else if (capCls.kind === "negative") {
           hasNegative = true;
-        } else if (capCls.kind === "invalid") {
-          invalidReasons.push(capCls.reason);
-        } else if (capCls.kind === "interval") {
-          unknownDeps.push(...capCls.deps);
         } else {
-          unknownDeps.push(...capCls.deps);
+          invalidReasons.push(capCls.reason);
         }
       }
 
@@ -695,48 +716,24 @@ export function evaluateGlobalConstraints(
         continue;
       }
 
-      if (unknownDeps.length > 0) {
-        const dedupDeps = [...new Set(unknownDeps)].sort();
-        const detail = `${spec.label} (${objectId}): 미확인 배분액/상한 의존성(${dedupDeps.join(", ")})으로 공동 상한 확정 불가`;
-        for (const idx of indices) {
-          recordOutcome(idx, spec.amountOutputKey, {
-            kind: "unknown",
-            deps: [`globalConstraint:UNKNOWN:${spec.constraintId}`, ...dedupDeps],
-          });
-        }
-        violations.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            objectId,
-            reason: "UNKNOWN_DEPENDENCIES",
-            participatingRelationIds,
-            detail,
-          }),
-        );
-        results.push(
-          Object.freeze({
-            constraintId: spec.constraintId,
-            kind: spec.kind,
-            label: spec.label,
-            scopeObjectRole: spec.scopeObjectRole,
-            objectId,
-            status: "UNKNOWN_DEPENDENCIES",
-            participatingRelationIds,
-            adjustments: Object.freeze([]),
-            detail,
-          }),
-        );
-        continue;
-      }
-
-      // Every element in `amounts` and `caps` (from `must` participants) is a non-negative safe integer!
       const aggMode = spec.capAggregation ?? "requireEqual";
-      const distinctCaps = [...new Set(caps)].sort((a, b) => a - b);
-      if (aggMode === "requireEqual" && distinctCaps.length > 1) {
+      const distinctExactCaps = [...new Set(exactCaps)].sort((a, b) => a - b);
+      const mustCapBase: ApproxResult<ApproxInt> | null =
+        mustCapApproxList.length === 0
+          ? null
+          : aggMode === "requireEqual"
+            ? intersectRequireEqualCaps(mustCapApproxList)
+            : mustCapApproxList.reduce((acc, cur) => approxIntMin(acc, cur));
+
+      if (
+        aggMode === "requireEqual" &&
+        (distinctExactCaps.length > 1 || (mustCapBase !== null && mustCapBase.val === null))
+      ) {
         const detail =
-          `${spec.label} (${objectId}): 동일 목적물(${objectId})에 대해 참여 관계 간 상한 불일치 ` +
-          `(${distinctCaps.join(" vs ")})`;
+          distinctExactCaps.length > 1
+            ? `${spec.label} (${objectId}): 동일 목적물(${objectId})에 대해 참여 관계 간 상한 불일치 ` +
+              `(${distinctExactCaps.join(" vs ")})`
+            : `${spec.label} (${objectId}): 동일 목적물(${objectId})에 대해 참여 관계 간 상한 구간 불일치`;
         for (const idx of indices) {
           recordOutcome(idx, spec.amountOutputKey, {
             kind: "unknown",
@@ -772,15 +769,21 @@ export function evaluateGlobalConstraints(
       // Build unified AFT cap interval across `must` (and `may` if only `may` exist or `min` mode)
       let capApprox: ApproxResult<ApproxInt>;
       let effectiveCapNum: number | undefined;
-      if (distinctCaps.length > 0) {
-        effectiveCapNum = distinctCaps[0]!;
-        let capLo = BigInt(effectiveCapNum);
-        const capHi = BigInt(effectiveCapNum);
-        let capCanErr = false;
-        const capErrReasons: string[] = [];
+      if (mustCapBase !== null && mustCapBase.val !== null) {
+        let capLo: bigint | null = mustCapBase.val.lo;
+        const capHi: bigint | null = mustCapBase.val.hi;
+        let capCanErr = mustCapBase.canErr;
+        const capErrReasons: string[] = [...(mustCapBase.errReasons ?? [])];
+        const baseIsExact = approxIntIsExact(mustCapBase.val);
+
         for (const mc of mayCapApproxList) {
           if (aggMode === "requireEqual") {
-            if (mc.val === null || !approxIntIsExact(mc.val) || mc.val.lo !== capHi) {
+            if (
+              mc.val === null ||
+              !baseIsExact ||
+              !approxIntIsExact(mc.val) ||
+              mc.val.lo !== mustCapBase.val.lo
+            ) {
               capCanErr = true;
               capErrReasons.push("POSSIBLE_CAP_DISAGREEMENT");
             }
@@ -789,9 +792,15 @@ export function evaluateGlobalConstraints(
               if (mc.errReasons) capErrReasons.push(...mc.errReasons);
             }
           } else {
-            // `min` cap aggregation: an undecided participant with a lower cap could lower `capLo`
-            if (mc.val !== null && mc.val.lo !== null && mc.val.lo < capLo) {
-              capLo = mc.val.lo;
+            // Round 2 HIGH-3: `min` cap aggregation — `mc.val.lo === null` (`-∞`) MUST lower `capLo` to `null`!
+            if (mc.val !== null) {
+              if (mc.val.lo === null) {
+                capLo = null;
+              } else if (capLo !== null && mc.val.lo < capLo) {
+                capLo = mc.val.lo;
+              }
+            } else {
+              capCanErr = true;
             }
             if (mc.canErr) {
               capCanErr = true;
@@ -803,13 +812,16 @@ export function evaluateGlobalConstraints(
         capApprox = capCanErr
           ? Object.freeze({ val: capInterval, canErr: true, errReasons: Object.freeze([...new Set(capErrReasons)].sort()) })
           : approxOk(capInterval);
+        if (approxIntIsExact(capInterval) && capInterval.lo! <= MAX_SAFE_BIGINT) {
+          effectiveCapNum = Number(capInterval.lo!);
+        }
       } else if (mayCapApproxList.length > 0) {
         if (aggMode === "requireEqual") {
-          // `may`-only participants: any non-empty subset may realize, so convex hull of valid caps
-          // covers every single-participant world while `canErr` tracks multi-participant disagreement!
+          // `may`-only participants: convex hull of valid caps preserving unbounded `lo = null` (`-∞`)!
           let hullLo: bigint | null = null;
           let hullHi: bigint | null = null;
           let hasAnyValid = false;
+          let hasUnboundedLo = false;
           let hasUnboundedHi = false;
           let mayCapCanErr = false;
           const mayCapReasons: string[] = [];
@@ -825,8 +837,11 @@ export function evaluateGlobalConstraints(
               continue;
             }
             hasAnyValid = true;
-            const lo = mc.val.lo ?? 0n;
-            hullLo = hullLo === null || lo < hullLo ? lo : hullLo;
+            if (mc.val.lo === null) {
+              hasUnboundedLo = true;
+            } else if (!hasUnboundedLo) {
+              hullLo = hullLo === null || mc.val.lo < hullLo ? mc.val.lo : hullLo;
+            }
             if (mc.val.hi === null) {
               hasUnboundedHi = true;
             } else if (!hasUnboundedHi) {
@@ -842,15 +857,17 @@ export function evaluateGlobalConstraints(
             mayCapCanErr = true;
             mayCapReasons.push("POSSIBLE_CAP_DISAGREEMENT");
           }
-          const val = hasAnyValid ? approxIntInterval(hullLo ?? 0n, hasUnboundedHi ? null : hullHi) : null;
+          const val = hasAnyValid
+            ? approxIntInterval(hasUnboundedLo ? null : hullLo, hasUnboundedHi ? null : hullHi)
+            : null;
           const dedup = mayCapReasons.length > 0 ? Object.freeze([...new Set(mayCapReasons)].sort()) : undefined;
           capApprox = Object.freeze(dedup ? { val, canErr: mayCapCanErr, errReasons: dedup } : { val, canErr: mayCapCanErr });
         } else {
-          // MEDIUM-1: For `may`-only `min` cap aggregation, ignore `mc.val === null` for valid hull
-          // while tracking `mayCapCanErr` and `mayCapReasons` (only return `val = null` if zero valid caps exist).
+          // MEDIUM-1 + Round 2 HIGH-3: `may`-only `min` cap hull preserving unbounded `lo = null` (`-∞`)!
           let hullLo: bigint | null = null;
           let hullHi: bigint | null = null;
           let hasAnyValid = false;
+          let hasUnboundedLo = false;
           let hasUnboundedHi = false;
           let mayCapCanErr = false;
           const mayCapReasons: string[] = [];
@@ -864,15 +881,20 @@ export function evaluateGlobalConstraints(
               continue;
             }
             hasAnyValid = true;
-            const lo = mc.val.lo ?? 0n;
-            hullLo = hullLo === null || lo < hullLo ? lo : hullLo;
+            if (mc.val.lo === null) {
+              hasUnboundedLo = true;
+            } else if (!hasUnboundedLo) {
+              hullLo = hullLo === null || mc.val.lo < hullLo ? mc.val.lo : hullLo;
+            }
             if (mc.val.hi === null) {
               hasUnboundedHi = true;
             } else if (!hasUnboundedHi) {
               hullHi = hullHi === null || mc.val.hi > hullHi ? mc.val.hi : hullHi;
             }
           }
-          const val = hasAnyValid ? approxIntInterval(hullLo ?? 0n, hasUnboundedHi ? null : hullHi) : null;
+          const val = hasAnyValid
+            ? approxIntInterval(hasUnboundedLo ? null : hullLo, hasUnboundedHi ? null : hullHi)
+            : null;
           const dedup = mayCapReasons.length > 0 ? Object.freeze([...new Set(mayCapReasons)].sort()) : undefined;
           capApprox = Object.freeze(dedup ? { val, canErr: mayCapCanErr, errReasons: dedup } : { val, canErr: mayCapCanErr });
         }

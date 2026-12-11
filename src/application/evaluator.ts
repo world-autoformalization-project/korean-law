@@ -8,9 +8,9 @@
  */
 
 import {
+  APPROX_INT_TOP,
   allowEContrario,
   allowInterpretiveOp,
-  approxIntInterval,
   bindHohfeldPosition,
   canonicalActionKey,
   checkHohfeldContradiction,
@@ -227,6 +227,8 @@ export interface PackageEvaluationReport {
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.7 (S1A): Resolved pre-activation parameters per rule (incl. `UNDECIDED` targets) */
   readonly resolvedParametersByRule?: ReadonlyMap<string, Readonly<Record<string, ValueEvalResult>>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `IN` rules */
+  readonly activeModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): Active (`IN`) modifiers targeting `UNDECIDED` rules */
   readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
@@ -253,6 +255,8 @@ export interface LegalSystemEvaluationReport {
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.7 (S1A): Resolved pre-activation parameters per rule (incl. `UNDECIDED` targets) */
   readonly resolvedParametersByRule?: ReadonlyMap<string, Readonly<Record<string, ValueEvalResult>>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `IN` rules */
+  readonly activeModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): Active (`IN`) modifiers targeting `UNDECIDED` rules */
   readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
@@ -1205,6 +1209,7 @@ export function evaluatePackageDetailed(
     iterations: wfs.iterations,
     ruleDependencyTruths: wfs.ruleDependencyTruths,
     resolvedParametersByRule: wfs.resolvedParametersByRule,
+    activeModifiersByRule: wfs.activeModifiers,
     activeModifiersForUndecided: wfs.activeModifiersForUndecided,
     undecidedModifiersByRule: wfs.undecidedModifiersByRule,
     inputContradictions,
@@ -1298,6 +1303,7 @@ export function evaluateLegalSystem(
     undecidedRuleIds: pkgReport.undecidedRuleIds,
     ruleDependencyTruths: pkgReport.ruleDependencyTruths,
     resolvedParametersByRule: pkgReport.resolvedParametersByRule,
+    activeModifiersByRule: pkgReport.activeModifiersByRule,
     activeModifiersForUndecided: pkgReport.activeModifiersForUndecided,
     undecidedModifiersByRule: pkgReport.undecidedModifiersByRule,
     inputContradictions: pkgReport.inputContradictions,
@@ -1455,6 +1461,15 @@ export function evaluateMultiRelationCase(
 
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
+    const collectAllPostQuantMods = (att: ActiveModifierAttachment) => {
+      const mod = att.edge.modification;
+      if (!mod) return [];
+      return [
+        ...(mod.postActivation?.quantitativeMods ?? []),
+        ...(mod.quantitativeMods ?? []),
+      ];
+    };
+
     const widenForUndecidedModifiers = (
       rule: StatutoryRule,
       baseComputed: Readonly<Record<string, ComputedValueResult>>,
@@ -1473,21 +1488,41 @@ export function evaluateMultiRelationCase(
           }
           modRuleIds.add(att.modifierRule.id);
         }
-        const postQ = mod.postActivation?.quantitativeMods ?? mod.quantitativeMods;
-        if (postQ && postQ.length > 0) {
+        const postQ = collectAllPostQuantMods(att);
+        if (postQ.length > 0) {
           for (const qm of postQ) {
             affectedKeys.add(qm.outputKey);
             modRuleIds.add(att.modifierRule.id);
           }
         }
       }
-      if (undecidedParamKeys.size > 0 && rule.quantitativeOutputs) {
-        for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
-          const usedParams = collectValueExprParamKeys(spec.expr);
-          for (const pk of usedParams) {
-            if (undecidedParamKeys.has(pk)) {
-              affectedKeys.add(k);
-              break;
+      if (undecidedParamKeys.size > 0) {
+        if (rule.quantitativeOutputs) {
+          for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
+            const usedParams = collectValueExprParamKeys(spec.expr);
+            for (const pk of usedParams) {
+              if (undecidedParamKeys.has(pk)) {
+                affectedKeys.add(k);
+                break;
+              }
+            }
+          }
+        }
+        // Round 2 HIGH-1a: Also scan active (`IN`) modifiers targeting this rule whose `quantitativeMods`
+        // transitively read any `param(pk)` modified by an `UNDECIDED` `preActivation` modifier!
+        const activeModsOnRule = [
+          ...(report.activeModifiersByRule?.get(rule.id) ?? []),
+          ...(report.activeModifiersForUndecided?.get(rule.id) ?? []),
+        ];
+        for (const att of activeModsOnRule) {
+          for (const qm of collectAllPostQuantMods(att)) {
+            if (!qm.expr) continue;
+            const usedParams = collectValueExprParamKeys(qm.expr);
+            for (const pk of usedParams) {
+              if (undecidedParamKeys.has(pk)) {
+                affectedKeys.add(qm.outputKey);
+                break;
+              }
             }
           }
         }
@@ -1499,12 +1534,13 @@ export function evaluateMultiRelationCase(
       const deps = Object.freeze(sortedModIds.map((id) => `undecidedModifier:${id}`));
       for (const [k, v] of Object.entries(baseComputed)) {
         if (!affectedKeys.has(k)) continue;
+        // Round 2 HIGH-1b: Signed ValueExpr outputs widen to `APPROX_INT_TOP` (`[-∞, +∞]`), never `[0n, +∞)`!
         next[k] = Object.freeze<ComputedValueResult>({
           label: v.label,
           unit: v.unit,
           status: "unknown",
           value: null,
-          interval: approxIntInterval(0n, null),
+          interval: APPROX_INT_TOP,
           canErr: true,
           possibleErrors,
           matchedTableRecordIds: v.matchedTableRecordIds,
@@ -1591,11 +1627,7 @@ export function evaluateMultiRelationCase(
                 rule.id,
                 rawQuantMap,
                 activeModsForUnd,
-                (att) => {
-                  const mod = att.edge.modification;
-                  if (!mod) return [];
-                  return mod.postActivation?.quantitativeMods ?? mod.quantitativeMods ?? [];
-                },
+                collectAllPostQuantMods,
                 rel.facts,
                 slotAssignment,
                 {

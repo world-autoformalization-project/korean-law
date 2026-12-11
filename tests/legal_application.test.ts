@@ -2810,3 +2810,189 @@ test("5.12 v0.7 S1A Adversarial Round 1 Regressions (CRITICAL-2, HIGH-1..3, MEDI
   assert.deepEqual(m2Gc.intervalBounds![0]!.allocation.val, { lo: 0n, hi: 0n }, "MEDIUM-2: P = ∅ yields 0n");
   assert.equal(m2Gc.intervalBounds![0]!.allocation.canErr, true);
 });
+
+test("5.13 v0.7 S1A Adversarial Round 2 Regressions (HIGH-1..3, LOW-1): transitive param mods, signed TOP, must-interval/unknown continuity, and unbounded-below caps", () => {
+  const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
+  const entities: ReadonlyArray<LegalEntity> = [
+    { entityId: "ENT-T1", kind: "naturalPerson", name: "임차인 A" },
+    { entityId: "ENT-T2", kind: "naturalPerson", name: "임차인 B" },
+    { entityId: "ENT-COURT", kind: "stateOrgan", name: "집행법원" },
+    { entityId: "PROP-H1", kind: "property", name: "주택 1" },
+  ];
+  const baseRule = decMod.pkg.rules[0]!;
+
+  // HIGH-1a (PROBE2a): Transitive param read inside IN postActivation.quantitativeMods + HIGH-1b (PROBE2b): signed negative output widens to APPROX_INT_TOP
+  const p2Tgt = {
+    ...baseRule,
+    id: "RULE-P2-TGT",
+    preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+    exceptions: undefined,
+    overrides: [],
+    slots: [],
+    parameters: { rate: { op: "const" as const, value: 10, unit: "KRW" as const } },
+    quantitativeOutputs: {
+      amt: { label: "금액", unit: "KRW" as const, expr: { op: "const" as const, value: 100, unit: "KRW" as const } },
+      subAmt: { label: "차액", unit: "KRW" as const, expr: { op: "const" as const, value: 50, unit: "KRW" as const } },
+    },
+  };
+  const p2In = {
+    ...baseRule,
+    id: "RULE-P2-IN",
+    preconditions: { op: "fact" as const, key: "inMod", label: "inMod" },
+    exceptions: undefined,
+    slots: [],
+    parameters: undefined,
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "RULE-P2-TGT",
+        reason: "lexSpecialis" as const,
+        kind: "modify" as const,
+        modification: {
+          postActivation: {
+            quantitativeMods: [{ outputKey: "amt", strategy: "replace" as const, expr: { op: "param" as const, key: "rate", label: "요율" } }],
+          },
+        },
+      },
+    ],
+  };
+  const p2Und = {
+    ...baseRule,
+    id: "RULE-P2-UND",
+    preconditions: { op: "fact" as const, key: "undMod", label: "undMod" },
+    exceptions: undefined,
+    slots: [],
+    parameters: undefined,
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "RULE-P2-TGT",
+        reason: "lexSpecialis" as const,
+        kind: "modify" as const,
+        modification: {
+          preActivation: {
+            parameterMods: [{ outputKey: "rate", strategy: "replace" as const, constantValue: 999 }],
+          },
+          postActivation: {
+            quantitativeMods: [{ outputKey: "subAmt", strategy: "replace" as const, constantValue: -100 }],
+          },
+        },
+      },
+    ],
+  };
+  const p2Pkg: StatutePackage = { ...decMod.pkg, lawSlug: "syn_p2", rules: [p2Tgt, p2In, p2Und], globalConstraints: [] };
+  const p2Rep = evaluateMultiRelationCase([p2Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "R1", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, inMod: true }, // undMod omitted -> UNDECIDED!
+      },
+    ],
+  });
+  const p2Eff = p2Rep.effectsByEntity["ENT-T1"]![0]!;
+  assert.equal(p2Eff.computedValues.amt?.status, "unknown", "HIGH-1a: transitive param read in IN post-mod MUST widen amt");
+  assert.deepEqual(p2Eff.computedValues.amt?.interval, { lo: null, hi: null });
+  assert.equal(p2Eff.computedValues.subAmt?.status, "unknown");
+  assert.deepEqual(p2Eff.computedValues.subAmt?.interval, { lo: null, hi: null }, "HIGH-1b: signed outputs MUST widen to APPROX_INT_TOP (lo: null)");
+
+  // HIGH-2 (PROBE1 & PROBE1B): Refining `may` -> `must` with unknown claim or interval cap MUST stay `INTERVAL_BOUNDED` & preserve `interval` + `canErr`!
+  const p1Rule = {
+    ...baseRule,
+    id: "RULE-P1",
+    preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+    exceptions: undefined,
+    overrides: [],
+    slots: [],
+    parameters: undefined,
+    quantitativeOutputs: {
+      amt: { label: "청구", unit: "KRW" as const, expr: { op: "factNum" as const, key: "amt", unit: "KRW" as const, label: "청구" } },
+      cap: { label: "상한", unit: "KRW" as const, expr: { op: "factNum" as const, key: "cap", unit: "KRW" as const, label: "상한" } },
+    },
+  };
+  const p1Pkg: StatutePackage = {
+    ...decMod.pkg,
+    lawSlug: "syn_p1",
+    rules: [p1Rule],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "P1-CAP",
+        label: "must unknown continuity",
+        scopeObjectRole: "house",
+        targetRuleIds: ["RULE-P1"],
+        amountOutputKey: "amt",
+        capOutputKey: "cap",
+        rounding: "floor",
+      },
+    ],
+  };
+  const p1Rep = evaluateMultiRelationCase([p1Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, amt: 30_000_000, cap: 50_000_000 },
+      },
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, cap: 50_000_000 }, // must with unknown amt!
+      },
+    ],
+  });
+  const p1Gc = p1Rep.globalConstraintResults.find((g) => g.constraintId === "P1-CAP")!;
+  assert.equal(p1Gc.status, "INTERVAL_BOUNDED", "HIGH-2: must unknown claim MUST keep INTERVAL_BOUNDED");
+  const effBP1 = p1Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.amt!;
+  assert.deepEqual(effBP1.interval, { lo: 0n, hi: 30_000_000n });
+  assert.equal(effBP1.canErr, true);
+
+  // HIGH-3 (PROBE3 & PROBE3B): Unbounded-below `may` cap (`lo: null`, e.g. from undecided cap modifier) under `min` MUST NOT be skipped!
+  const p3CapMod = {
+    ...baseRule,
+    id: "RULE-P3-CAPMOD",
+    preconditions: { op: "fact" as const, key: "capModOn", label: "capModOn" },
+    exceptions: undefined,
+    slots: [],
+    parameters: undefined,
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "RULE-P1",
+        reason: "lexSpecialis" as const,
+        kind: "modify" as const,
+        modification: {
+          postActivation: {
+            quantitativeMods: [{ outputKey: "cap", strategy: "replace" as const, constantValue: 0 }],
+          },
+        },
+      },
+    ],
+  };
+  const p3Pkg: StatutePackage = {
+    ...p1Pkg,
+    lawSlug: "syn_p3",
+    rules: [p1Rule, p3CapMod],
+    globalConstraints: [{ ...p1Pkg.globalConstraints![0]!, constraintId: "P3-MIN", capAggregation: "min" }],
+  };
+  const p3Rep = evaluateMultiRelationCase([p3Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-MUST", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, capModOn: false, amt: 30, cap: 50 },
+      },
+      {
+        binding: { relationId: "REL-MAY", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { amt: 0, cap: 40 }, // ok omitted (may) AND capModOn omitted (cap widened to APPROX_INT_TOP {lo:null,hi:null})!
+      },
+    ],
+  });
+  const p3Gc = p3Rep.globalConstraintResults.find((g) => g.constraintId === "P3-MIN")!;
+  assert.equal(p3Gc.status, "INTERVAL_BOUNDED", "HIGH-3: unbounded-below may cap under min MUST NOT return SATISFIED");
+  const effMustP3 = p3Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.amt!;
+  assert.deepEqual(effMustP3.interval, { lo: 0n, hi: 30n });
+  assert.equal(effMustP3.canErr, true);
+});
