@@ -40,6 +40,7 @@ import {
   conclusionSpecToKey,
   evalConditionExprSplitPolarityDetailed,
   evalValueExpr,
+  evaluateRuleBaseParameters,
   evaluateTemporalEffect,
   getConditionEvalApprox,
   intersectApproxInt,
@@ -78,6 +79,7 @@ import {
 import { describeValidityIncompatibility } from "./conflict_detector.ts";
 import {
   applyQuantitativeModificationsToMap,
+  assertNoNonMonotonicValueExprRefs,
   compareAttachmentPriority,
   type ActiveModifierAttachment,
   type PreparedRuleContext,
@@ -258,6 +260,7 @@ function joinApproxResultsInt(
 }
 
 function valueEvalToApproxInt(res: ValueEvalResult): ApproxResult<ApproxInt> {
+  if (res.approx) return res.approx;
   if (res.status === "error") {
     return approxDefinitelyErr([res.error ?? "VALUE_EXPR_ERROR"]);
   }
@@ -280,24 +283,21 @@ function resolveLayerParameters(
   const baseParams = ctx.rule.parameters;
   if (!baseParams) return Object.freeze({});
 
-  const baseMap: Record<string, ValueEvalResult> = {};
-  for (const [k, expr] of Object.entries(baseParams)) {
-    baseMap[k] = evalValueExpr(expr, {
-      facts: ctx.rawFacts,
-      timeline: evalOpts.timeline,
-      tables: evalOpts.tables,
-      slotAssignment: ctx.burdenAssignment,
-      isHoliday: evalOpts.isHoliday,
-      effectiveRuleIds: evalOpts.effectiveRuleIds,
-      undecidedRuleIds: evalOpts.undecidedRuleIds,
-      ruleDependencyTruths: evalOpts.ruleDependencyTruths,
-      judgmentTruths: evalOpts.judgmentTruths,
-      actValidityTruths: evalOpts.actValidityTruths,
-    });
-  }
+  const baseMap = evaluateRuleBaseParameters(baseParams, {
+    facts: ctx.rawFacts,
+    timeline: evalOpts.timeline,
+    tables: evalOpts.tables,
+    slotAssignment: ctx.burdenAssignment,
+    isHoliday: evalOpts.isHoliday,
+    effectiveRuleIds: evalOpts.effectiveRuleIds,
+    undecidedRuleIds: evalOpts.undecidedRuleIds,
+    ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+    judgmentTruths: evalOpts.judgmentTruths,
+    actValidityTruths: evalOpts.actValidityTruths,
+  });
 
   if (activeParamAttachments.length === 0) {
-    return Object.freeze(baseMap);
+    return baseMap;
   }
 
   const sorted = [...activeParamAttachments].sort(compareAttachmentPriority);
@@ -351,6 +351,7 @@ function buildJudgmentGraph(
   evalOpts: EvalConditionOptions,
   options: JudgmentWfsOptions,
 ): BuiltJudgmentGraph {
+  assertNoNonMonotonicValueExprRefs(contexts.map((c) => c.rule));
   const allRuleIds = new Set(contexts.map((c) => c.rule.id));
   const keyByCanonical = new Map<string, JudgmentKey>();
   const producersByCanonical = new Map<string, ProducerEntry[]>();

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Multi-rule `CoreProgram` + AFT Judgment-WFS `by decide` conformance projector (`core_program_projector.ts`, Housing Lease + non-lease Administrative Licensing fixture) and Lean Theorem 25.
+- Unified AFT integer-interval `evalValueExprApprox` in TypeScript (`value_expr.ts`/`condition.ts`) and Lean `Approx.lean` (`aiLt`/`aiGe`/`aiGt`/`aiEq`/`aiNe`), plus Gate 2 `LEGACY_RULE_EFFECTIVE_DEPENDENCY` warning.
 - Lean 4 universal `CoreProgram` reference evaluator (`Semantics/{JudgmentIR,RefEvaluator,KernelTheorems}.lean`) proving WFS convergence, precision monotonicity, layer refinement, and conflict safety.
 - Typed Judgment algebra (`src/domain/judgment.ts`, `op: "judgment"`, `rebuts`, `DerivationRef[]`, `stipulatedJudgments`) and parametric 3-layer Judgment-WFS (`src/application/judgment_wfs.ts`).
 - AFT partial-information semantics (`ApproxResult`, `ApproxBool`, `ApproxInt`, `ApproxDate`, `ApproxSet`, `evalProRataInterval`) in Lean 4 (`Semantics/Approx.lean`) and pure `BigInt` TS (`src/domain/approx.ts`).
@@ -38,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Retired legacy Lean `EvalInt` and `CondEval` types in `Core.lean` in favor of unified `ApproxResult ApproxInt` / `ApproxResult ApproxBool` across `lean_projector.ts` and `Theorems.lean`.
+- Migrated Housing Lease Art. 6(1)–(2) (`RULE-HL-6-1`/`RULE-HL-6-2`) to Typed Judgment `implied_lease_renewal`, eliminating all legacy `op: "ruleEffective"` references from registered Korean laws.
 - Restored full verbatim `law.go.kr` texts in `housing_lease` and `housing_lease_decree` `source_texts.json`, re-locked SHA-256 hashes, and resynced projections.
 - Reframed docs from "Zero Interpretive Leakage" to explicit `interpretiveCommitments` and clarified syntactic, logical, and semantic correctness.
 - Made Korean the primary root documentation (`README.md`) and moved the English edition to `README.en.md`.

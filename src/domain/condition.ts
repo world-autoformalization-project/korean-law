@@ -9,6 +9,12 @@ import {
   approxBoolNot,
   approxBoolOr,
   approxDefinitelyErr,
+  approxIntEq,
+  approxIntGe,
+  approxIntGt,
+  approxIntLe,
+  approxIntLt,
+  approxIntNe,
   approxOk,
   type ApproxBool,
   type ApproxResult,
@@ -47,6 +53,7 @@ import {
   collectValueExprSlotIds,
   collectValueExprTableRefs,
   evalValueExpr,
+  evalValueExprApprox,
   type BiTemporalTable,
   type TableReferenceUsage,
   type ValueEvalResult,
@@ -123,9 +130,13 @@ export type TemporalConditionCheck =
     };
 
 /**
- * v0.6 (P0-2): Explicit semantic dimension queried by `op: "ruleEffective"`.
- * Distinguishes Kelsenian norm validity, pure K3 condition satisfaction, procedural
- * establishment, WFS norm acceptance (default), and post-modification legal effect.
+ * v0.6 (P0-2) / v0.7 (S2): Explicit semantic dimension queried by legacy `op: "ruleEffective"`.
+ *
+ * @deprecated Prefer `op: "judgment"` with orthogonal `JudgmentKey` constructors:
+ * - `"normValid"` -> `normValidKey(ruleId)`
+ * - `"conditionsSatisfied"` -> Layer 1 (`epistemic`) judgment evaluation
+ * - `"normAccepted"` / `"legalEffectObtained"` -> `institutionalFactKey`, `juralPositionKey`, `actValidityKey`, `measureKey`
+ * Retained for backward-compatible legacy adapters and regression tests.
  */
 export type NormDependency =
   | "normValid"
@@ -154,6 +165,7 @@ export type ConditionExpr =
       readonly clauseId?: string;
     }
   | {
+      /** @deprecated v0.7 (S2): Prefer `op: "judgment"` referencing a decoupled `JudgmentKey`. */
       readonly op: "ruleEffective";
       readonly ruleId: string;
       /** v0.6 (P0-2): Explicit semantic dependency dimension (defaults to `"normAccepted"`) */
@@ -1253,6 +1265,50 @@ export function evalConditionCore(
         actValidityTruths: options.actValidityTruths,
         resolvedParameters: options.resolvedParameters,
       };
+      const leftApprox = evalValueExprApprox(expr.left, evalCtx);
+      const rightApprox = evalValueExprApprox(expr.right, evalCtx);
+      if (!leftApprox.hasFloat && !rightApprox.hasFloat) {
+        let cmpApprox: ApproxResult<ApproxBool>;
+        switch (expr.comparator) {
+          case "<=":
+            cmpApprox = approxIntLe(leftApprox.approx, rightApprox.approx);
+            break;
+          case "<":
+            cmpApprox = approxIntLt(leftApprox.approx, rightApprox.approx);
+            break;
+          case ">=":
+            cmpApprox = approxIntGe(leftApprox.approx, rightApprox.approx);
+            break;
+          case ">":
+            cmpApprox = approxIntGt(leftApprox.approx, rightApprox.approx);
+            break;
+          case "==":
+            cmpApprox = approxIntEq(leftApprox.approx, rightApprox.approx);
+            break;
+          case "!=":
+            cmpApprox = approxIntNe(leftApprox.approx, rightApprox.approx);
+            break;
+        }
+        const unknownDependencies = dedupeStrings([
+          ...leftApprox.unknownDependencies,
+          ...rightApprox.unknownDependencies,
+        ]);
+        if (cmpApprox.canErr) {
+          const err = cmpApprox.errReasons?.[0] ?? leftApprox.error ?? rightApprox.error ?? "VALUE_EXPR_ERROR";
+          return {
+            truth: "unknown",
+            approx: cmpApprox,
+            unknownDependencies,
+            error: err,
+          };
+        }
+        const t: Truth3 = cmpApprox.val ?? "unknown";
+        return {
+          truth: t,
+          approx: cmpApprox,
+          unknownDependencies: t === "unknown" ? unknownDependencies : [],
+        };
+      }
       const leftRes = evalValueExpr(expr.left, evalCtx);
       const rightRes = evalValueExpr(expr.right, evalCtx);
       if (leftRes.status === "error" || rightRes.status === "error") {
@@ -1422,6 +1478,24 @@ export function evalConditionExpr3ValDetailed(
     mode: "epistemic",
     shortCircuit: true,
   });
+}
+
+/**
+ * Exact AFT `ApproxResult<ApproxBool>` Epistemic Condition Expression Evaluator (Layer 1),
+ * preserving `canErr` across Kleene strict-false conjunction & strict-true disjunction
+ * 1:1 with `lean/LexKernel/Semantics/Approx.lean` (`abNot`/`abAnd`/`abOr`).
+ */
+export function evalConditionExprApprox(
+  expr: ConditionExpr,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+): ApproxResult<ApproxBool> {
+  const res = evalConditionCore(expr, facts, slotAssignment, options, {
+    mode: "epistemic",
+    shortCircuit: false,
+  });
+  return getConditionEvalApprox(res);
 }
 
 /**

@@ -11,6 +11,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import {
+  buildCrossDomainLicensingBundle,
+  compileCoreProgramSlice,
   detectImplicitConflicts,
   evaluateLegalSystem,
   evaluateMultiRelationCase,
@@ -38,6 +40,7 @@ import {
   createHolidayPredicate,
   type LegalEntity,
   evalValueExpr,
+  evalValueExprApprox,
   institutionalFactKey,
   isNextDayZeroHourReached,
   isPeriodElapsedCivilCode,
@@ -2202,7 +2205,8 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
   const art2 = projectConformanceToLean4([civilMod, hlMod, decMod]);
   assert.equal(art1.content, art2.content, "Conformance projection MUST be 100% deterministic");
   assert.ok(art1.content.includes("theorem conformance_HL_10_UNFAVORABLE_CLAUSE_VOID_ACTIVE"));
-  assert.ok(art1.content.includes("Total kernel-verified conformance vectors: 30"));
+  assert.ok(art1.content.includes("Total kernel-verified single-rule conformance vectors: 31"));
+  assert.ok(art1.content.includes("Total kernel-verified multi-rule CoreProgram WFS conformance vectors: 9"));
 
   // Reject non-integer floats (backend-conformance.md §4.1)
   assert.throws(
@@ -2344,7 +2348,8 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
       ]),
     /expects string\/EpistemicStatus/,
   );
-  assert.ok(art1.content.includes("theorem conformance_vector_count : allConformanceVectorIds.length = 30 := rfl"));
+  assert.ok(art1.content.includes("theorem conformance_vector_count : allConformanceVectorIds.length = 31 := rfl"));
+  assert.ok(art1.content.includes("theorem core_conformance_vector_count : allCoreConformanceVectorIds.length = 9 := rfl"));
 });
 
 test("5.10 v0.6 Round 1 Adversarial Hardening: strict Lean projector & Gate 2 AST invariants (CRITICAL-2..4, HIGH-2..5, MEDIUM-2)", () => {
@@ -4418,8 +4423,45 @@ test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, H
     rules,
   });
 
-  // 1) [TEST A & A1 — CRITICAL] `stepL ⊆ stepU` interval invariant prevents upper-LFP crash & unfounded positive cycles
+  // 1) [TEST A & A1 — CRITICAL] Unfounded positive cycle `R-CYC-A ↔ R-CYC-B` settles to FALSE (NOT UNKNOWN),
+  //    and non-monotonic `judgment` inside `rule.parameters` is rejected fail-closed at runtime (Gate 2 parity)!
   const jTrue = institutionalFactKey("j_true_r3", ["x"]);
+  assert.throws(
+    () =>
+      evaluatePackageDetailed(
+        makePkg([
+          makeTestRule({
+            id: "R-T1",
+            preconditions: { op: "fact", key: "go", label: "go" },
+            conclusions: [jTrue],
+          }),
+          makeTestRule({
+            id: "R-T2",
+            parameters: {
+              p: {
+                op: "if",
+                condition: { op: "judgment", key: jTrue, label: "jTrue" },
+                thenExpr: { op: "const", value: 10 },
+                elseExpr: { op: "const", value: 0 },
+              },
+            },
+            preconditions: {
+              op: "not",
+              arg: {
+                op: "cmpExpr",
+                left: { op: "param", key: "p", label: "p" },
+                comparator: "==",
+                right: { op: "const", value: 10 },
+                label: "p == 10",
+              },
+            },
+          }),
+        ]),
+        "2026-06-01",
+        { go: true },
+      ),
+    /NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR/,
+  );
   const testAPkg = makePkg([
     makeTestRule({
       id: "R-T1",
@@ -4428,23 +4470,9 @@ test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, H
     }),
     makeTestRule({
       id: "R-T2",
-      parameters: {
-        p: {
-          op: "if",
-          condition: { op: "judgment", key: jTrue, label: "jTrue" },
-          thenExpr: { op: "const", value: 10 },
-          elseExpr: { op: "const", value: 0 },
-        },
-      },
       preconditions: {
         op: "not",
-        arg: {
-          op: "cmpExpr",
-          left: { op: "param", key: "p", label: "p" },
-          comparator: "==",
-          right: { op: "const", value: 10 },
-          label: "p == 10",
-        },
+        arg: { op: "judgment", key: jTrue, label: "jTrue" },
       },
     }),
     makeTestRule({
@@ -4597,7 +4625,7 @@ test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, H
   assert.equal(judgmentValuePresence(jDSt.pleadingClosure).val, "false");
   assert.equal(eMonoRep.results.find((r) => r.ruleId === "R-DEP-E")!.finalEffective, false);
 
-  // 5) [TEST C — MEDIUM] `finalDepOpts` includes `judgmentTruths` so `resolvedParametersByRule` & `computedValues` resolve
+  // 5) [TEST C — MEDIUM] `finalDepOpts` includes `judgmentTruths` so post-WFS `computedValues` resolve judgment-conditional outputs
   const jQ = institutionalFactKey("j_q_r3", ["x"]);
   const testCRep = evaluatePackageDetailed(
     makePkg([
@@ -4605,21 +4633,23 @@ test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, H
       makeTestRule({
         id: "R-Q2",
         preconditions: { op: "fact", key: "go", label: "go" },
-        parameters: {
-          p: {
-            op: "if",
-            condition: { op: "judgment", key: jQ, label: "jQ" },
-            thenExpr: { op: "const", value: 500 },
-            elseExpr: { op: "const", value: 0 },
+        quantitativeOutputs: {
+          amt: {
+            label: "금액",
+            unit: "KRW",
+            expr: {
+              op: "if",
+              condition: { op: "judgment", key: jQ, label: "jQ" },
+              thenExpr: { op: "const", value: 500 },
+              elseExpr: { op: "const", value: 0 },
+            },
           },
         },
-        quantitativeOutputs: { amt: { label: "금액", unit: "KRW", expr: { op: "param", key: "p", label: "p" } } },
       }),
     ]),
     "2026-06-01",
     { go: true },
   );
-  assert.equal(testCRep.resolvedParametersByRule!.get("R-Q2")!.p!.value, 500);
   assert.equal(testCRep.results.find((r) => r.ruleId === "R-Q2")!.computedValues.amt?.value, 500);
 
   // 6) [MEDIUM-1] `stipulated: "unknown"` on `actValidity` keeps unproduced `expectedValidityKind`s `"unknown"` (never simultaneously `"false"`)
@@ -4705,85 +4735,39 @@ test("5.19 v0.7 S1B Round 4 Adversarial Regressions (param ruleEffective K3 inte
     rules,
   });
 
-  // 1) [6960c3af CASE 1] `ValueExpr.if` inside `parameters` referencing active `ruleEffective("R-TRUE")`
+  // 1-2) [6960c3af HIGH-3] `ValueExpr.if` inside `rule.parameters` embedding `ruleEffective` is rejected
+  //      fail-closed at runtime in both `wfs_solver` and `judgment_wfs` (matching Gate 2 validator.ts:828-830)!
   const jParamTrue = institutionalFactKey("j_param_true_r4", ["x"]);
-  const case1Rep = evaluatePackageDetailed(
-    makePkg([
-      makeTestRule({ id: "R-TRUE", preconditions: { op: "fact", key: "go", label: "go" } }),
-      makeTestRule({
-        id: "R-PARAM-TRUE",
-        parameters: {
-          p: {
-            op: "if",
-            condition: { op: "ruleEffective", ruleId: "R-TRUE", label: "R-TRUE 활성" },
-            thenExpr: { op: "const", value: 10 },
-            elseExpr: { op: "const", value: 0 },
-          },
-        },
-        preconditions: {
-          op: "cmpExpr",
-          left: { op: "param", key: "p", label: "p" },
-          comparator: "==",
-          right: { op: "const", value: 10 },
-          label: "p == 10",
-        },
-        conclusions: [jParamTrue],
-      }),
-    ]),
-    "2026-06-01",
-    { go: true },
-  );
-  const rParamTrue = case1Rep.results.find((r) => r.ruleId === "R-PARAM-TRUE")!;
-  assert.equal(rParamTrue.finalEffective, true, "CASE 1: R-PARAM-TRUE must be finalEffective");
-  assert.equal(rParamTrue.epistemicTruth, "true", "CASE 1: R-PARAM-TRUE epistemicTruth must be true");
-  assert.equal(
-    judgmentValuePresence(case1Rep.judgments!.get(canonicalJudgmentKey(jParamTrue))!.pleadingClosure).val,
-    "true",
-    "CASE 1: judgment conclusion must be true in pleadingClosure",
-  );
-
-  // 2) [6960c3af CASE 2] `ValueExpr.if` inside `parameters` referencing undecided `ruleEffective("R-UNDEC")` preserves precision monotonicity (`unknown ⊑_p false`, NEVER `true -> false`)
-  const jParamUndec = institutionalFactKey("j_param_undec_r4", ["x"]);
-  const case2Pkg = makePkg([
-    makeTestRule({ id: "R-UNDEC", preconditions: { op: "fact", key: "missingFact", label: "미확인 사실" } }),
-    makeTestRule({
-      id: "R-PARAM-UNDEC",
-      parameters: {
-        p: {
-          op: "if",
-          condition: { op: "ruleEffective", ruleId: "R-UNDEC", label: "R-UNDEC 활성" },
-          thenExpr: { op: "const", value: 10 },
-          elseExpr: { op: "const", value: 0 },
-        },
-      },
-      preconditions: {
-        op: "not",
-        arg: {
-          op: "cmpExpr",
-          left: { op: "param", key: "p", label: "p" },
-          comparator: "==",
-          right: { op: "const", value: 10 },
-          label: "p == 10",
-        },
-      },
-      conclusions: [jParamUndec],
-    }),
-  ]);
-  const case2Partial = evaluatePackageDetailed(case2Pkg, "2026-06-01", {});
-  const case2Refined = evaluatePackageDetailed(case2Pkg, "2026-06-01", { missingFact: true });
-  const rUndecPartial = case2Partial.results.find((r) => r.ruleId === "R-PARAM-UNDEC")!;
-  const rUndecRefined = case2Refined.results.find((r) => r.ruleId === "R-PARAM-UNDEC")!;
-  assert.equal(rUndecPartial.epistemicTruth, "unknown", "CASE 2: partial state must stay unknown (never collapse to true)");
-  assert.equal(
-    judgmentValuePresence(case2Partial.judgments!.get(canonicalJudgmentKey(jParamUndec))!.epistemic).val,
-    "unknown",
-    "CASE 2: judgment epistemic value must be unknown on partial facts",
-  );
-  assert.equal(rUndecPartial.finalEffective, false, "CASE 2: partial state must not be finalEffective");
-  assert.equal(rUndecRefined.epistemicTruth, "false", "CASE 2: refined state collapses unknown -> false monotonically");
-  assert.equal(
-    judgmentValuePresence(case2Refined.judgments!.get(canonicalJudgmentKey(jParamUndec))!.epistemic).val,
-    "false",
+  assert.throws(
+    () =>
+      evaluatePackageDetailed(
+        makePkg([
+          makeTestRule({ id: "R-TRUE", preconditions: { op: "fact", key: "go", label: "go" } }),
+          makeTestRule({
+            id: "R-PARAM-TRUE",
+            parameters: {
+              p: {
+                op: "if",
+                condition: { op: "ruleEffective", ruleId: "R-TRUE", label: "R-TRUE 활성" },
+                thenExpr: { op: "const", value: 10 },
+                elseExpr: { op: "const", value: 0 },
+              },
+            },
+            preconditions: {
+              op: "cmpExpr",
+              left: { op: "param", key: "p", label: "p" },
+              comparator: "==",
+              right: { op: "const", value: 10 },
+              label: "p == 10",
+            },
+            conclusions: [jParamTrue],
+          }),
+        ]),
+        "2026-06-01",
+        { go: true },
+      ),
+    /NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR/,
+    "Runtime WFS must enforce Gate 2 invariant rejecting ruleEffective inside rule.parameters",
   );
 
   // 3) [5416a25d Counterexample 1 & 2] Mutual fixed-point between epistemic `C` and WFS `E` (`legalEffectObtained -> conditionsSatisfied`)
@@ -4855,9 +4839,943 @@ test("5.19 v0.7 S1B Round 4 Adversarial Regressions (param ruleEffective K3 inte
   if (mState.pleadingClosure.kind === "measure") {
     assert.deepEqual(
       mState.pleadingClosure.amount.val,
-      { lo: null, hi: null },
-      "Counterexample 2: measure conclusion must agree with computedValues.amt",
+      { lo: 0n, hi: 100n },
+      "Counterexample 2: measure conclusion must preserve exact AFT interval [0, 100] from if(unknown, 100, 0)",
     );
-    assert.equal(mState.pleadingClosure.amount.canErr, true);
+    assert.equal(mState.pleadingClosure.amount.canErr, false);
   }
+});
+
+test("5.20 v0.7 S1C: CoreProgram multi-rule conformance, AFT cmpExpr interval precision, RULE-HL-6-2 Judgment migration & Gate 2 legacy lint", () => {
+  // 1) AFT `evalValueExprApprox` in `cmpExpr`: 6% rent increase with missing ordinance (`undefined`) is DEFINITELY FALSE
+  //    (exceeds 5% statutory ceiling regardless of unknown ordinance), while 3% remains UNKNOWN!
+  const tlRent = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2025-05-01" });
+  const r7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const res6Pct = evaluateRule(
+    r7_1,
+    { currentRentWon: 1_000_000, requestedRentWon: 1_060_000 },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+    { timeline: tlRent, tables: hlMod.pkg.tables },
+  );
+  const res3Pct = evaluateRule(
+    r7_1,
+    { currentRentWon: 1_000_000, requestedRentWon: 1_030_000 },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+    { timeline: tlRent, tables: hlMod.pkg.tables },
+  );
+  assert.equal(res6Pct.epistemicTruth, "false", "AFT interval cap [−∞, 1,050,000] must refute 1,060,000 even with missing ordinance");
+  assert.equal(res6Pct.adjudicativeTruth, "false");
+  assert.equal(res6Pct.burdenResolvedActive, false);
+  assert.equal(res3Pct.epistemicTruth, "unknown", "3% within statutory 5% must remain unknown when ordinance is missing");
+
+  // 2) Zero legacy `op: "ruleEffective"` in ALL registered Korean laws (`RULE-HL-6-2` migrated to Typed Judgment `implied_lease_renewal`)
+  const allRegistered = [civilMod, hlMod, decMod];
+  const allRules = allRegistered.flatMap((m) => m.pkg.rules);
+  for (const mod of allRegistered) {
+    const legacyWarnings = lintStatutePackage(
+      mod.pkg,
+      allRules.filter((r) => !mod.pkg.rules.includes(r)),
+    ).filter((d) => d.code === "LEGACY_RULE_EFFECTIVE_DEPENDENCY");
+    assert.equal(
+      legacyWarnings.length,
+      0,
+      `Registered law '${mod.lawSlug}' must have 0 LEGACY_RULE_EFFECTIVE_DEPENDENCY warnings`,
+    );
+  }
+  const impliedRep = evaluatePackageDetailed(
+    hlMod.pkg,
+    createEventTimeline("2026-06-01", { leaseExpiryDate: "2026-01-31" }),
+    {
+      landlordNotifiedIn6To2Months: false,
+      tenantNotifiedBefore2Months: false,
+      overdueRentMonths: 0,
+      renewedByImpliedRenewal: false,
+      tenantDemandedRenewal: false,
+      tenantSentTerminationNotice: false,
+    },
+    { "HL-SLOT-6-3-MATERIAL-BREACH": { kind: "disproved", std: "highProbability" } },
+  );
+  const impliedKey = canonicalJudgmentKey(
+    institutionalFactKey("implied_lease_renewal", ["tenant", "landlord", "house"]),
+  );
+  assert.equal(judgmentValuePresence(impliedRep.judgments!.get(impliedKey)!.epistemic).val, "true");
+  assert.equal(impliedRep.results.find((r) => r.ruleId === "RULE-HL-6-2")!.finalEffective, true);
+
+  // Gate 2 emits `LEGACY_RULE_EFFECTIVE_DEPENDENCY` warning on a synthetic legacy rule
+  const legacyRulePkg: StatutePackage = {
+    lawSlug: "syn_legacy_warn",
+    statuteId: "SYN-LEG",
+    title: "레거시 경고 테스트",
+    regime: "civilFlexible",
+    sourceTexts: civilMod.pkg.sourceTexts,
+    rules: [
+      makeTestRule({ id: "R-LEG-1", source: civilMod.pkg.rules[0]!.source }),
+      makeTestRule({
+        id: "R-LEG-2",
+        source: civilMod.pkg.rules[0]!.source,
+        preconditions: { op: "ruleEffective", ruleId: "R-LEG-1", label: "레거시 참조" },
+      }),
+    ],
+  };
+  assert.ok(
+    lintStatutePackage(legacyRulePkg).some(
+      (d) => d.code === "LEGACY_RULE_EFFECTIVE_DEPENDENCY" && d.severity === "warning" && d.ruleId === "R-LEG-2",
+    ),
+  );
+
+  // 3) Multi-rule `CoreProgram` projector emits ZERO legacy `EvalInt`/`CondEval` and shares ONE CoreProgram across all 4 cross-domain vectors
+  const confArt = projectConformanceToLean4(allRegistered);
+  assert.ok(!confArt.content.includes("EvalInt") && !confArt.content.includes("CondEval"));
+  const hlLean = projectToLean4(hlMod.pkg).artifact.content;
+  assert.ok(!hlLean.includes("EvalInt") && !hlLean.includes("CondEval") && hlLean.includes("import LexKernel.Semantics.Approx"));
+  assert.ok(confArt.content.includes("def coreProg_cross_domain_licensing_6"));
+  assert.ok(!confArt.content.includes("def coreProg_cross_domain_licensing_7"), "All 4 cross-domain vectors must share one statute-level CoreProgram");
+  assert.ok(confArt.content.includes("core_conformance_HL_CORE_MULTIPATH_OPPOSING_POWER_AND_PRIORITY"));
+  assert.ok(confArt.content.includes("core_conformance_XDOM_LIC_INVALIDATE_BLOCKS_NORM_VALID_CONSUMER"));
+
+  // 4) `CoreProgram` projector fail-closed guards (unknown rule, duplicate rule, in-slice modify, legacy ruleEffective, oracle mismatch)
+  assert.throws(
+    () =>
+      projectConformanceToLean4(allRegistered, {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            bundleId: "bad_unknown",
+            description: "unknown rule",
+            packages: [hlMod.pkg],
+            vectors: [{ vectorId: "V_BAD_UNK", description: "bad", ruleIds: ["RULE-GHOST"], facts: {} }],
+          },
+        ],
+      }),
+    /Unknown ruleId/,
+  );
+  assert.throws(
+    () =>
+      projectConformanceToLean4(allRegistered, {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            bundleId: "bad_legacy",
+            description: "legacy ruleEffective rejected",
+            packages: [legacyRulePkg],
+            vectors: [
+              { vectorId: "V_BAD_LEG", description: "bad", ruleIds: ["R-LEG-1", "R-LEG-2"], facts: {} },
+            ],
+          },
+        ],
+      }),
+    /forbids legacy op:"ruleEffective"/,
+  );
+  const licBundle = buildCrossDomainLicensingBundle();
+  assert.throws(
+    () =>
+      projectConformanceToLean4([], {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            ...licBundle,
+            vectors: [
+              {
+                ...licBundle.vectors[0]!,
+                vectorId: "V_BAD_ORACLE",
+                expected: { epistemic: { rules: { "RULE-LIC-OPERATE": "true" } } },
+              },
+            ],
+          },
+        ],
+      }),
+    /oracle mismatch/,
+  );
+});
+
+test("5.21 v0.7 S1C Round 1 Adversarial Regressions (CoreProgram Hohfeld/rebut/guardedFallback/ProofStd/stip, AFT param & overflow, Art 6 chain)", () => {
+  const mkSrc = (id: string, text: string) => ({
+    id,
+    statuteId: "KR-R1-TEST",
+    statuteTitle: "S1C Round 1 회귀 법령",
+    articlePath: "제1조",
+    rank: "statute" as const,
+    effectiveFrom: "2020-01-01" as const,
+    effectiveTo: null,
+    verbatimText: text,
+    verbatimHash: sha256Verbatim(text),
+  });
+  const baseSrc = mkSrc("R1-SRC-1", "테스트 조문 원문");
+  const baseSpan = {
+    sourceRecordId: baseSrc.id,
+    statuteId: baseSrc.statuteId,
+    articlePath: baseSrc.articlePath,
+    effectiveFrom: baseSrc.effectiveFrom,
+    effectiveTo: baseSrc.effectiveTo,
+    verbatimHash: baseSrc.verbatimHash,
+  };
+  const mkRule = (over: Partial<StatutoryRule> & { id: string }): StatutoryRule => ({
+    title: over.id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: baseSpan,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "go", label: "go" },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm("pay_fee", "do") },
+    validityEffect: null,
+    koreanSummaryTemplate: over.id,
+    ...over,
+  });
+  const mkPkg = (rules: ReadonlyArray<StatutoryRule>, slug = "r1_reg"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-R1-TEST",
+    title: "S1C Round 1 회귀",
+    regime: "civilFlexible",
+    sourceTexts: [baseSrc],
+    rules,
+  });
+
+  // 1) [CRITICAL-1 & HIGH-3] Hohfeld opposite `noRight` rebutting `claim` emits BOTH indices in CoreProgram,
+  //    and legacy rule-targeted `ov.kind === "rebut"` without targetJudgmentKey lowers to `excludes`!
+  const claimEffect = {
+    kind: "claim" as const,
+    holder: "tenant",
+    counterparty: "landlord",
+    action: actionTerm("pay_fee", "do"),
+  };
+  const noRightEffect = {
+    kind: "noRight" as const,
+    bearer: "tenant",
+    counterparty: "landlord",
+    action: actionTerm("pay_fee", "do"),
+  };
+  const hohfeldPkg = mkPkg([
+    mkRule({ id: "R-CLAIM", effect: claimEffect, conclusions: [juralPositionKey(claimEffect)] }),
+    mkRule({ id: "R-NORIGHT", effect: noRightEffect, rebuts: [juralPositionKey(noRightEffect)] }),
+    mkRule({
+      id: "R-LEGACY-REB",
+      rank: "presidentialDecree",
+      overrides: [{ targetRuleId: "R-CLAIM", reason: "lexSpecialis", kind: "rebut" }],
+    }),
+  ]);
+  const compiledHohfeld = compileCoreProgramSlice("testHohfeld", [hohfeldPkg], ["R-CLAIM", "R-NORIGHT", "R-LEGACY-REB"]);
+  const claimJIdx = compiledHohfeld.judgmentIndexByKey.get(canonicalJudgmentKey(juralPositionKey(claimEffect)));
+  assert.notEqual(claimJIdx, undefined, "claim juralPosition must be indexed");
+  assert.ok(
+    compiledHohfeld.leanProgramDef.includes(`rebuts      := [${claimJIdx},`) ||
+      compiledHohfeld.leanProgramDef.includes(`rebuts      := [${claimJIdx}]`) ||
+      compiledHohfeld.leanProgramDef.includes(`, ${claimJIdx}]`),
+    "R-NORIGHT rebutting noRight MUST emit contradicting claim jIdx into CoreProgram rebuts",
+  );
+  assert.ok(
+    compiledHohfeld.leanProgramDef.includes("excludes    := [0]"),
+    "Legacy rule-targeted ov.kind==='rebut' without targetJudgmentKey MUST lower to excludes (rank-ignoring defeat)",
+  );
+
+  // 2) [CRITICAL-2 & HIGH-4] cmpExpr with slot (direct or via param) fails closed; pure-param cmpExpr projects cleanly;
+  //    non-dynamic guardedFallback ALWAYS lowers structurally (preserving inner burdenOfProof)!
+  const slotDef = {
+    slotId: "R1-SLOT",
+    label: "슬롯",
+    sourceRecordId: baseSrc.id,
+    proofStandard: "highProbability" as const,
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+  };
+  const badCmpSlotPkg = mkPkg([
+    mkRule({
+      id: "R-CMP-SLOT",
+      slots: [slotDef],
+      preconditions: {
+        op: "cmpExpr",
+        left: {
+          op: "if",
+          condition: { op: "slot", slotId: "R1-SLOT", label: "s" },
+          thenExpr: { op: "const", value: 1 },
+          elseExpr: { op: "const", value: 0 },
+        },
+        comparator: "==",
+        right: { op: "const", value: 1 },
+        label: "slot in cmpExpr",
+      },
+    }),
+  ]);
+  assert.throws(
+    () => compileCoreProgramSlice("badSlot", [badCmpSlotPkg], ["R-CMP-SLOT"]),
+    /dynamic judgment\/slot\/ruleEffective/,
+  );
+
+  const guardedWithBurdenPkg = mkPkg([
+    mkRule({
+      id: "R-GF-BURDEN",
+      parameters: { cap: { op: "const", value: 100 } },
+      preconditions: {
+        op: "and",
+        args: [
+          {
+            op: "guardedFallback",
+            label: "gf with burden",
+            canonicalKeys: ["canon"],
+            disablePolicy: "anyPresentDisablesFallback",
+            primary: {
+              op: "fact",
+              key: "canon",
+              label: "canon",
+              burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "highProbability" },
+            },
+            fallback: { op: "fact", key: "fb", label: "fb" },
+          },
+          {
+            op: "cmpExpr",
+            left: { op: "factNum", key: "req", label: "req" },
+            comparator: "<=",
+            right: { op: "param", key: "cap", label: "cap" },
+            label: "req <= cap",
+          },
+        ],
+      },
+    }),
+  ]);
+  const compiledGf = compileCoreProgramSlice("testGf", [guardedWithBurdenPkg], ["R-GF-BURDEN"]);
+  assert.ok(
+    compiledGf.leanProgramDef.includes("__guard:R-GF-BURDEN:") &&
+      compiledGf.leanProgramDef.includes('(.atom (.fact "canon" (some "tenant") (some .constitutive)))'),
+    "Non-dynamic guardedFallback MUST lower structurally to preserve inner burdenOfProof",
+  );
+  const gfProj = projectConformanceToLean4([], {
+    includeCrossDomainFixture: false,
+    extraCoreBundles: [
+      {
+        bundleId: "gf_param",
+        description: "guardedFallback burden + pure param cmpExpr",
+        packages: [guardedWithBurdenPkg],
+        vectors: [
+          {
+            vectorId: "V_GF_PARAM_OK",
+            description: "unproven canon fails L2/L3 while req<=param(cap) holds",
+            ruleIds: ["R-GF-BURDEN"],
+            facts: { canon: { kind: "unproven", burdenBearer: "tenant", std: "highProbability" }, req: 80 },
+            expected: {
+              epistemic: { rules: { "R-GF-BURDEN": "unknown" } },
+              adjudicative: { rules: { "R-GF-BURDEN": "false" } },
+              pleadingClosure: { rules: { "R-GF-BURDEN": "false" } },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.ok(gfProj.content.includes("core_conformance_V_GF_PARAM_OK"));
+
+  // 3) [HIGH-1 & LOW-1] Shared fact & slot with differing per-occurrence ProofStandards get scoped envKeys!
+  const multiStdPkg = mkPkg([
+    mkRule({
+      id: "R-STD-LOW",
+      slots: [slotDef],
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "fact", key: "sharedEv", label: "ev", requiredProofStandard: "primaFacie", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "primaFacie" } },
+          { op: "slot", slotId: "R1-SLOT", label: "s", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "primaFacie" } },
+        ],
+      },
+    }),
+    mkRule({
+      id: "R-STD-HIGH",
+      slots: [slotDef],
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "fact", key: "sharedEv", label: "ev", requiredProofStandard: "beyondReasonableDoubt", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "beyondReasonableDoubt" } },
+          { op: "slot", slotId: "R1-SLOT", label: "s", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "beyondReasonableDoubt" } },
+        ],
+      },
+    }),
+  ]);
+  const multiStdProj = projectConformanceToLean4([], {
+    includeCrossDomainFixture: false,
+    extraCoreBundles: [
+      {
+        bundleId: "multi_std",
+        description: "shared fact & slot differing ProofStandards",
+        packages: [multiStdPkg],
+        vectors: [
+          {
+            vectorId: "V_MULTI_STD",
+            description: "primaFacie satisfies R-STD-LOW but fails R-STD-HIGH",
+            ruleIds: ["R-STD-LOW", "R-STD-HIGH"],
+            facts: { sharedEv: { kind: "proved", std: "primaFacie" } },
+            slotInputs: { "R1-SLOT": { kind: "proved", std: "primaFacie" } },
+            expected: {
+              epistemic: { rules: { "R-STD-LOW": "true", "R-STD-HIGH": "unknown" } },
+              adjudicative: { rules: { "R-STD-LOW": "true", "R-STD-HIGH": "false" } },
+              pleadingClosure: { rules: { "R-STD-LOW": "true", "R-STD-HIGH": "false" } },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.ok(multiStdProj.content.includes('"sharedEv@primaFacie"'));
+  assert.ok(multiStdProj.content.includes('"sharedEv@beyondReasonableDoubt"'));
+  assert.ok(multiStdProj.content.includes('"R1-SLOT@primaFacie"'));
+  assert.ok(multiStdProj.content.includes('"R1-SLOT@beyondReasonableDoubt"'));
+
+  // 4) [HIGH-2] stipulatedJudgments canonicalGuardKeys respected in CaseEnv.stipulated & normValid stipulation rejected!
+  const jStip = institutionalFactKey("stip_target", ["x"]);
+  const stipPkg = mkPkg([
+    mkRule({ id: "R-STIP-PROD", preconditions: { op: "fact", key: "canonKey", label: "canon" }, conclusions: [jStip] }),
+    mkRule({ id: "R-STIP-CONS", preconditions: { op: "judgment", key: jStip, label: "jStip" } }),
+  ]);
+  const stipProj = projectConformanceToLean4([], {
+    includeCrossDomainFixture: false,
+    extraCoreBundles: [
+      {
+        bundleId: "stip_guard",
+        description: "canonicalGuardKeys blocks stipulation in Lean CaseEnv",
+        packages: [stipPkg],
+        vectors: [
+          {
+            vectorId: "V_STIP_GUARD_BLOCKED",
+            description: "canonKey=false disables stipulation jStip=true",
+            ruleIds: ["R-STIP-PROD", "R-STIP-CONS"],
+            facts: { canonKey: false },
+            stipulatedJudgments: [{ key: jStip, value: "true", canonicalGuardKeys: ["canonKey"] }],
+            expected: {
+              epistemic: { rules: { "R-STIP-PROD": "false", "R-STIP-CONS": "false" } },
+              adjudicative: { rules: { "R-STIP-PROD": "false", "R-STIP-CONS": "false" } },
+              pleadingClosure: { rules: { "R-STIP-PROD": "false", "R-STIP-CONS": "false" } },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.ok(stipProj.content.includes("stipulated := fun _ => none"), "Blocked stipulation must NOT be emitted into Lean CaseEnv.stipulated");
+  assert.throws(
+    () =>
+      projectConformanceToLean4([], {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            bundleId: "bad_normvalid_stip",
+            description: "normValid stipulation rejected",
+            packages: [stipPkg],
+            vectors: [
+              {
+                vectorId: "V_BAD_NV_STIP",
+                description: "forbids stipulating normValid",
+                ruleIds: ["R-STIP-PROD"],
+                facts: { canonKey: true },
+                stipulatedJudgments: [{ key: normValidKey("R-STIP-PROD"), value: "false" }],
+              },
+            ],
+          },
+        ],
+      }),
+    /forbids stipulating normValid/,
+  );
+
+  // 5) [CRITICAL-3 & MEDIUM-1] Unified AFT `ApproxResult<ApproxInt>` across `rule.parameters`, `if(mayErr)`, & `SAFE_INT_OVERFLOW`
+  const paramAftPkg = mkPkg([
+    mkRule({
+      id: "R-PARAM-AFT",
+      parameters: {
+        zeroMul: { op: "mul", args: [{ op: "const", value: 0 }, { op: "factNum", key: "unkX", label: "unkX" }] },
+        boundedIf: {
+          op: "if",
+          condition: { op: "fact", key: "unkCond", label: "unkCond" },
+          thenExpr: { op: "const", value: 5 },
+          elseExpr: { op: "const", value: 10 },
+        },
+      },
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "cmpExpr", left: { op: "param", key: "zeroMul", label: "0*x" }, comparator: "==", right: { op: "const", value: 0 }, label: "0*x == 0" },
+          { op: "cmpExpr", left: { op: "param", key: "boundedIf", label: "[5,10]" }, comparator: "<=", right: { op: "const", value: 12 }, label: "[5,10] <= 12" },
+        ],
+      },
+      quantitativeOutputs: {
+        hugeProd: {
+          label: "safe int overflow check",
+          unit: "KRW",
+          expr: { op: "mul", args: [{ op: "const", value: 1_000_000_001 }, { op: "const", value: 100_000_001 }] },
+        },
+      },
+    }),
+  ]);
+  const paramAftRep = evaluatePackageDetailed(paramAftPkg, "2026-06-01", {});
+  const rParamAft = paramAftRep.results.find((r) => r.ruleId === "R-PARAM-AFT")!;
+  assert.equal(rParamAft.epistemicTruth, "true", "0*unknown==0 AND [5,10]<=12 via rule.parameters MUST be true (1:1 with Lean)");
+  assert.equal(rParamAft.finalEffective, true);
+  assert.equal(rParamAft.computedValues.hugeProd?.status, "error", "Exact BigInt product > MAX_SAFE_INTEGER MUST fail closed with SAFE_INT_OVERFLOW");
+  assert.equal(rParamAft.computedValues.hugeProd?.error, "SAFE_INT_OVERFLOW");
+
+  const mayErrIfExpr = {
+    op: "if" as const,
+    condition: {
+      op: "cmpExpr" as const,
+      left: { op: "divFloor" as const, numerator: { op: "const" as const, value: 10 }, denominator: { op: "factNum" as const, key: "x", label: "x" } },
+      comparator: "<=" as const,
+      right: { op: "const" as const, value: 5 },
+      label: "10/x <= 5",
+    },
+    thenExpr: { op: "const" as const, value: 10 },
+    elseExpr: { op: "const" as const, value: 10 },
+  };
+  const mayErrApprox = evalValueExprApprox(mayErrIfExpr, { facts: {} });
+  assert.deepEqual(mayErrApprox.approx.val, { lo: 10n, hi: 10n });
+  assert.equal(mayErrApprox.approx.canErr, true);
+  const mayErrScalar = evalValueExpr(mayErrIfExpr, { facts: {} });
+  assert.equal(mayErrScalar.status, "unknown", "mayErr if-expr MUST be status:'unknown' (NOT definitelyErr 'error' or unsound 'known')");
+  assert.equal(mayErrScalar.approx?.canErr, true);
+  assert.deepEqual(mayErrScalar.approx?.val, { lo: 10n, hi: 10n });
+
+  // 6) [5416a25d HIGH-1] Housing Lease Art. 6(1)->6(2)->6-2 Judgment chain blocks coarse bypass & Gate 2 UNSAFE_FALLBACK_OR
+  const art6BypassRep = evaluatePackageDetailed(
+    hlMod.pkg,
+    createEventTimeline("2026-08-01", { leaseExpiryDate: "2026-01-31", terminationNoticeReceiptDate: "2026-04-01" }),
+    {
+      landlordNotifiedIn6To2Months: true, // Art. 6(1) definitively FALSE!
+      tenantNotifiedBefore2Months: false,
+      overdueRentMonths: 0,
+      renewedByImpliedRenewal: true, // coarse bypass attempt MUST be blocked by guardedFallback!
+      tenantSentTerminationNotice: true,
+    },
+  );
+  assert.equal(art6BypassRep.results.find((r) => r.ruleId === "RULE-HL-6-1")!.finalEffective, false);
+  assert.equal(art6BypassRep.results.find((r) => r.ruleId === "RULE-HL-6-2")!.finalEffective, false, "Art. 6(2) MUST block renewedByImpliedRenewal bypass");
+  assert.equal(art6BypassRep.results.find((r) => r.ruleId === "RULE-HL-6_2-1")!.finalEffective, false, "Art. 6-2 MUST block renewedByImpliedRenewal bypass");
+
+  const unsafeOrPkg = mkPkg([
+    mkRule({
+      id: "R-UNSAFE-OR",
+      preconditions: {
+        op: "or",
+        args: [
+          { op: "judgment", key: jStip, label: "jStip" },
+          { op: "fact", key: "coarseFallback", label: "coarse" },
+        ],
+      },
+    }),
+  ]);
+  const lintUnsafe = lintStatutePackage(unsafeOrPkg);
+  assert.ok(
+    lintUnsafe.some((d) => d.code === "UNSAFE_FALLBACK_OR" && d.ruleId === "R-UNSAFE-OR"),
+    "Gate 2 must flag bare op:'or' mixing judgment and coarse fact outside guardedFallback",
+  );
+});
+
+test("5.22 v0.7 S1C Round 2 Adversarial Regressions (AFT parameterMods canErr/intervals, chained rule.parameters, @-collision-free CoreProgram, ComputedValueResult.interval)", () => {
+  const mkSrc = (id: string, rank: StatutoryRule["rank"] = "statute") => ({
+    id,
+    statuteId: "KR-R2-TEST",
+    statuteTitle: "S1C Round 2 회귀 법령",
+    articlePath: "제1조",
+    rank,
+    effectiveFrom: "2020-01-01" as const,
+    effectiveTo: null,
+    verbatimText: "테스트 조문 원문",
+    verbatimHash: sha256Verbatim("테스트 조문 원문"),
+  });
+  const baseSrc = mkSrc("R2-SRC-1");
+  const constSrc = mkSrc("R2-SRC-CONST", "constitution");
+  const spanOf = (s: ReturnType<typeof mkSrc>) => ({
+    sourceRecordId: s.id,
+    statuteId: s.statuteId,
+    articlePath: s.articlePath,
+    effectiveFrom: s.effectiveFrom,
+    effectiveTo: s.effectiveTo,
+    verbatimHash: s.verbatimHash,
+  });
+  const mkRule = (over: Partial<StatutoryRule> & { id: string }): StatutoryRule => ({
+    title: over.id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: spanOf(over.rank === "constitution" ? constSrc : baseSrc),
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "go", label: "go" },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm("pay_r2", "do") },
+    validityEffect: null,
+    koreanSummaryTemplate: over.id,
+    ...over,
+  });
+  const mkPkg = (rules: ReadonlyArray<StatutoryRule>, slug = "r2_reg"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-R2-TEST",
+    title: "S1C Round 2 회귀",
+    regime: "civilFlexible",
+    sourceTexts: [baseSrc, constSrc],
+    rules,
+  });
+
+  // 1) [HIGH-1 & MEDIUM-1] preActivation replace & capMin MUST preserve `canErr` (no true->false precision flip) & tight intervals!
+  const divExpr = {
+    op: "divFloor" as const,
+    numerator: { op: "const" as const, value: 10 },
+    denominator: { op: "factNum" as const, key: "x", label: "x" },
+  };
+  const zeroMulDivExpr = {
+    op: "mul" as const,
+    args: [{ op: "const" as const, value: 0 }, divExpr],
+  };
+  const mayErrCapExpr = {
+    op: "if" as const,
+    condition: {
+      op: "cmpExpr" as const,
+      left: divExpr,
+      comparator: ">" as const,
+      right: { op: "const" as const, value: 0 },
+      label: "10/x > 0",
+    },
+    thenExpr: { op: "const" as const, value: 10 },
+    elseExpr: { op: "const" as const, value: 10 },
+  };
+  const modCanErrPkg = mkPkg([
+    mkRule({
+      id: "R-TGT-REP",
+      parameters: { p: { op: "const", value: 1 } },
+      preconditions: {
+        op: "cmpExpr",
+        left: { op: "mul", args: [{ op: "const", value: 0 }, { op: "param", key: "p", label: "p" }] },
+        comparator: "==",
+        right: { op: "const", value: 0 },
+        label: "0*p == 0",
+      },
+    }),
+    mkRule({
+      id: "R-MOD-REP",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-REP",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: { preActivation: { parameterMods: [{ outputKey: "p", strategy: "replace", expr: zeroMulDivExpr }] } },
+        },
+      ],
+    }),
+    mkRule({
+      id: "R-TGT-CAP",
+      parameters: { p: { op: "const", value: 1 } },
+      preconditions: {
+        op: "cmpExpr",
+        left: { op: "mul", args: [{ op: "const", value: 0 }, { op: "param", key: "p", label: "p" }] },
+        comparator: "==",
+        right: { op: "const", value: 0 },
+        label: "0*p == 0",
+      },
+    }),
+    mkRule({
+      id: "R-MOD-CAP",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-CAP",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: { preActivation: { parameterMods: [{ outputKey: "p", strategy: "capMin", expr: mayErrCapExpr }] } },
+        },
+      ],
+    }),
+  ]);
+  const partialErrRep = evaluatePackageDetailed(modCanErrPkg, "2026-06-01", { go: true });
+  const refinedErrRep = evaluatePackageDetailed(modCanErrPkg, "2026-06-01", { go: true, x: 0 });
+  for (const rId of ["R-TGT-REP", "R-TGT-CAP"]) {
+    assert.equal(partialErrRep.results.find((r) => r.ruleId === rId)!.epistemicTruth, "unknown", `${rId} must stay unknown when x omitted`);
+    assert.equal(partialErrRep.results.find((r) => r.ruleId === rId)!.finalEffective, false, `${rId} must not be finalEffective when canErr`);
+    assert.equal(refinedErrRep.results.find((r) => r.ruleId === rId)!.epistemicTruth, "false", `${rId} refines monotonically unknown -> false on x=0`);
+  }
+
+  // Tight intervals & cross-tier constitutional floorMax preserved under unknown lower-tier capMin
+  const intervalModsPkg = mkPkg([
+    mkRule({
+      id: "R-INT-REP",
+      parameters: { p: { op: "const", value: 1 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: ">=", right: { op: "const", value: 5 }, label: "p >= 5" },
+    }),
+    mkRule({
+      id: "R-MOD-IF",
+      overrides: [
+        {
+          targetRuleId: "R-INT-REP",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: {
+              parameterMods: [
+                {
+                  outputKey: "p",
+                  strategy: "replace",
+                  expr: { op: "if", condition: { op: "fact", key: "unkFlag", label: "f" }, thenExpr: { op: "const", value: 5 }, elseExpr: { op: "const", value: 10 } },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+    mkRule({
+      id: "R-INT-TIER",
+      parameters: { p: { op: "const", value: 120 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: ">=", right: { op: "const", value: 100 }, label: "p >= 100" },
+      quantitativeOutputs: {
+        outAmt: {
+          label: "구간 출력",
+          unit: "KRW",
+          expr: { op: "if", condition: { op: "fact", key: "unkFlag", label: "f" }, thenExpr: { op: "const", value: 50 }, elseExpr: { op: "const", value: 120 } },
+        },
+      },
+    }),
+    mkRule({
+      id: "R-CONST-FLOOR",
+      rank: "constitution",
+      overrides: [
+        {
+          targetRuleId: "R-INT-TIER",
+          reason: "lexSuperior",
+          kind: "modify",
+          modification: {
+            preActivation: { parameterMods: [{ outputKey: "p", strategy: "floorMax", constantValue: 100 }] },
+            postActivation: { quantitativeMods: [{ outputKey: "outAmt", strategy: "floorMax", constantValue: 80 }] },
+          },
+        },
+      ],
+    }),
+    mkRule({
+      id: "R-STAT-UNKCAP",
+      overrides: [
+        {
+          targetRuleId: "R-INT-TIER",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: { parameterMods: [{ outputKey: "p", strategy: "capMin", expr: { op: "factNum", key: "unkU", label: "u" } }] },
+          },
+        },
+      ],
+    }),
+  ]);
+  const intModsRep = evaluatePackageDetailed(intervalModsPkg, "2026-06-01", { go: true });
+  assert.equal(intModsRep.results.find((r) => r.ruleId === "R-INT-REP")!.epistemicTruth, "true", "replace(if(unk,5,10)) >= 5 MUST be true");
+  const rTier = intModsRep.results.find((r) => r.ruleId === "R-INT-TIER")!;
+  assert.equal(rTier.epistemicTruth, "true", "Constitutional floorMax(100) MUST NOT be erased by lower-tier unknown capMin");
+  assert.deepEqual(rTier.computedValues.outAmt?.interval, { lo: 80n, hi: 120n }, "LOW-1: ComputedValueResult.interval MUST preserve postActivation floorMax(80) on [50,120]");
+
+  // 2) [HIGH-2] Chained `rule.parameters` (`b -> param("a")`, even in reverse declaration order) match Lean 1:1 across evaluateRule, WFS, & CoreProgram
+  const chainedParamPkg = mkPkg([
+    mkRule({
+      id: "R-CHAIN",
+      parameters: {
+        b: { op: "add", args: [{ op: "param", key: "a", label: "a" }, { op: "const", value: 3 }] },
+        a: { op: "const", value: 5 },
+      },
+      preconditions: {
+        op: "cmpExpr",
+        left: { op: "param", key: "b", label: "b" },
+        comparator: "==",
+        right: { op: "const", value: 8 },
+        label: "b == 8",
+      },
+    }),
+  ]);
+  assert.equal(evaluateRule(chainedParamPkg.rules[0]!, {}).epistemicTruth, "true");
+  const chainWfs = evaluatePackageDetailed(chainedParamPkg, "2026-06-01", {});
+  assert.equal(chainWfs.results.find((r) => r.ruleId === "R-CHAIN")!.epistemicTruth, "true");
+  const chainCoreProj = projectConformanceToLean4([], {
+    includeCrossDomainFixture: false,
+    extraCoreBundles: [
+      {
+        bundleId: "chained_param",
+        description: "chained rule.parameters",
+        packages: [chainedParamPkg],
+        vectors: [
+          {
+            vectorId: "V_CHAIN_PARAM",
+            description: "b = a + 3 == 8",
+            ruleIds: ["R-CHAIN"],
+            facts: {},
+            expected: {
+              epistemic: { rules: { "R-CHAIN": "true" } },
+              adjudicative: { rules: { "R-CHAIN": "true" } },
+              pleadingClosure: { rules: { "R-CHAIN": "true" } },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.ok(chainCoreProj.content.includes("core_conformance_V_CHAIN_PARAM"));
+
+  // 3) [MEDIUM-1] Collision-free multi-standard `@` scoping when literal fact/slot keys contain `@`
+  const slotA = {
+    slotId: "s",
+    label: "s",
+    sourceRecordId: baseSrc.id,
+    proofStandard: "highProbability" as const,
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+  };
+  const slotAt = {
+    slotId: "s@primaFacie",
+    label: "s@primaFacie",
+    sourceRecordId: baseSrc.id,
+    proofStandard: "highProbability" as const,
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+  };
+  const atCollisionPkg = mkPkg([
+    mkRule({
+      id: "R-AT-1",
+      slots: [slotA],
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "fact", key: "a", label: "a", requiredProofStandard: "primaFacie", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "primaFacie" } },
+          { op: "slot", slotId: "s", label: "s", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "primaFacie" } },
+        ],
+      },
+    }),
+    mkRule({
+      id: "R-AT-2",
+      slots: [slotA],
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "fact", key: "a", label: "a", requiredProofStandard: "highProbability", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "highProbability" } },
+          { op: "slot", slotId: "s", label: "s", burdenOfProof: { role: "constitutive", bearer: "tenant", standard: "highProbability" } },
+        ],
+      },
+    }),
+    mkRule({
+      id: "R-AT-3",
+      slots: [slotAt],
+      preconditions: {
+        op: "and",
+        args: [
+          { op: "fact", key: "a@primaFacie", label: "lit@" },
+          { op: "slot", slotId: "s@primaFacie", label: "litS@" },
+        ],
+      },
+    }),
+  ]);
+  const atCompiled = compileCoreProgramSlice("testAtCollision", [atCollisionPkg], ["R-AT-1", "R-AT-2", "R-AT-3"]);
+  const factEnvKeys = atCompiled.factBindings.map((b) => b.envKey);
+  const slotEnvKeys = atCompiled.slotBindings.map((b) => b.envKey);
+  assert.equal(new Set(factEnvKeys).size, factEnvKeys.length, "All fact envKeys MUST be strictly unique (zero @ collisions)");
+  assert.equal(new Set(slotEnvKeys).size, slotEnvKeys.length, "All slot envKeys MUST be strictly unique (zero @ collisions)");
+  const atProj = projectConformanceToLean4([], {
+    includeCrossDomainFixture: false,
+    extraCoreBundles: [
+      {
+        bundleId: "at_collision",
+        description: "collision-free @ scoping",
+        packages: [atCollisionPkg],
+        vectors: [
+          {
+            vectorId: "V_AT_COLLISION",
+            description: "literal a@primaFacie=false & s@primaFacie=unproven do NOT collide with a@primaFacie scoped key",
+            ruleIds: ["R-AT-1", "R-AT-2", "R-AT-3"],
+            facts: { a: true, "a@primaFacie": false },
+            slotInputs: {
+              s: { kind: "proved", std: "highProbability" },
+              "s@primaFacie": { kind: "unproven", burdenBearer: "tenant", std: "highProbability" },
+            },
+            expected: {
+              epistemic: { rules: { "R-AT-1": "true", "R-AT-2": "true", "R-AT-3": "false" } },
+              adjudicative: { rules: { "R-AT-1": "true", "R-AT-2": "true", "R-AT-3": "false" } },
+              pleadingClosure: { rules: { "R-AT-1": "true", "R-AT-2": "true", "R-AT-3": "false" } },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  assert.ok(atProj.content.includes('"__std:a@primaFacie#1"'));
+  assert.ok(atProj.content.includes('"__std:s@primaFacie#1"'));
+
+  // 4) [Round 3 HIGH-1 & HIGH-2] Same-tier interval `floorMax > capMin` conflict monotonicity & float `capMin` (`divRatio`)
+  const sameTierConflictPkg = mkPkg([
+    mkRule({
+      id: "R-TGT-50",
+      parameters: { p: { op: "const", value: 10 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: ">=", right: { op: "const", value: 50 }, label: "p >= 50" },
+    }),
+    mkRule({
+      id: "R-MOD-FL50",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-50",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: {
+              parameterMods: [
+                {
+                  outputKey: "p",
+                  strategy: "floorMax",
+                  expr: { op: "if", condition: { op: "fact", key: "f", label: "f" }, thenExpr: { op: "const", value: 50 }, elseExpr: { op: "const", value: 100 } },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+    mkRule({
+      id: "R-MOD-CAP20",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-50",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: { preActivation: { parameterMods: [{ outputKey: "p", strategy: "capMin", constantValue: 20 }] } },
+        },
+      ],
+    }),
+  ]);
+  const stPartial = evaluatePackageDetailed(sameTierConflictPkg, "2026-06-01", { go: true });
+  const stRefined = evaluatePackageDetailed(sameTierConflictPkg, "2026-06-01", { go: true, f: true });
+  assert.equal(stPartial.results.find((r) => r.ruleId === "R-TGT-50")!.epistemicTruth, "unknown", "Same-tier [50,100] > 20 conflict MUST be unknown on omitted f");
+  assert.equal(stRefined.results.find((r) => r.ruleId === "R-TGT-50")!.epistemicTruth, "unknown", "Refining f=true stays unknown monotonically (no true->unknown flip)");
+
+  const floatCapPkg = mkPkg([
+    mkRule({
+      id: "R-TGT-FCAP",
+      parameters: { p: { op: "const", value: 10 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: "<=", right: { op: "const", value: 5 }, label: "p <= 5" },
+      quantitativeOutputs: { q: { label: "q", unit: "SCALAR", expr: { op: "const", value: 10 } } },
+    }),
+    mkRule({
+      id: "R-MOD-FCAP",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-FCAP",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: {
+              parameterMods: [
+                { outputKey: "p", strategy: "capMin", expr: { op: "divRatio", numerator: { op: "const", value: 3 }, denominator: { op: "const", value: 2 } } },
+              ],
+            },
+            postActivation: {
+              quantitativeMods: [
+                { outputKey: "q", strategy: "capMin", expr: { op: "divRatio", numerator: { op: "const", value: 3 }, denominator: { op: "const", value: 2 } } },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+  ]);
+  const fcapRep = evaluatePackageDetailed(floatCapPkg, "2026-06-01", { go: true });
+  const rFcap = fcapRep.results.find((r) => r.ruleId === "R-TGT-FCAP")!;
+  assert.equal(rFcap.epistemicTruth, "true", "Float capMin(1.5) MUST clamp p=10 to 1.5 <= 5");
+  assert.equal(rFcap.finalEffective, true);
+  assert.equal(rFcap.computedValues.q?.value, 1.5, "Float postActivation capMin(1.5) MUST clamp q=10 to 1.5");
+  assert.equal(rFcap.computedValues.q?.interval, undefined, "Non-integer float result MUST NOT carry stale integer interval");
 });

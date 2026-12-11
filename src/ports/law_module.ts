@@ -12,6 +12,7 @@ import type {
   ProtocolModel,
   SlotInputMap,
   StatutePackage,
+  StipulatedJudgmentInput,
   TemporalProtocolIR,
   Truth3,
 } from "../domain/index.ts";
@@ -39,6 +40,36 @@ export interface ConformanceTestVector {
   readonly judgmentTruths?: Readonly<Record<string, Truth3>>;
   /** Explicit semantic oracle asserted against TS `evaluateRule` before emitting Lean `by decide` proofs */
   readonly expected?: ConformanceExpectedOutcome;
+}
+
+/**
+ * v0.7 (S6): Expected per-layer multi-rule & judgment truth oracle for `CoreProgram` conformance.
+ */
+export interface CoreProgramExpectedLayer {
+  readonly rules?: Readonly<Record<string, Truth3>>;
+  readonly judgments?: Readonly<Record<string, Truth3>>;
+}
+
+/**
+ * v0.7 (S6): Multi-rule `CoreProgram` + AFT Judgment-WFS cross-backend conformance vector verified
+ * simultaneously by TypeScript (`evaluatePackageDetailed` / `solveJudgmentWFS`) and Lean 4 kernel
+ * (`LexKernel.Semantics.refEvalProgram`, `by decide`) across all 3 layers (L1/L2/L3).
+ */
+export interface CoreProgramConformanceVector {
+  readonly vectorId: string;
+  readonly description: string;
+  /** Ordered subset of rule IDs from registered statutes forming the multi-rule `CoreProgram` slice */
+  readonly ruleIds: ReadonlyArray<string>;
+  readonly facts: FactMap;
+  readonly slotInputs?: SlotInputMap;
+  readonly timeline?: EventTimeline;
+  readonly stipulatedJudgments?: ReadonlyArray<StipulatedJudgmentInput>;
+  /** Explicit semantic oracles asserted against TS BEFORE emitting Lean `by decide` proofs */
+  readonly expected?: {
+    readonly epistemic?: CoreProgramExpectedLayer;
+    readonly adjudicative?: CoreProgramExpectedLayer;
+    readonly pleadingClosure?: CoreProgramExpectedLayer;
+  };
 }
 
 export interface ScenarioCheckResult {
@@ -85,4 +116,6 @@ export interface LawModule {
   readonly leanHashBindings: ReadonlyArray<LeanHashBinding>;
   /** v0.6 (P0-1): Cross-backend conformance vectors verified by TS and Lean 4 kernel (`by decide`) */
   readonly conformanceVectors?: ReadonlyArray<ConformanceTestVector>;
+  /** v0.7 (S6): Multi-rule `CoreProgram` + AFT Judgment-WFS conformance vectors (`TS ≡ Lean 4`) */
+  readonly coreProgramConformanceVectors?: ReadonlyArray<CoreProgramConformanceVector>;
 }

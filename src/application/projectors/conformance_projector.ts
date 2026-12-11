@@ -23,6 +23,11 @@ import {
 import type { GeneratedArtifact, LawModule } from "../../ports/index.ts";
 import { evaluateRule } from "../evaluator.ts";
 import {
+  buildCrossDomainLicensingBundle,
+  projectCoreProgramConformanceBlocks,
+  type CoreProgramConformanceBundle,
+} from "./core_program_projector.ts";
+import {
   collectRuleLeanInputSpec,
   toLeanIdent,
   toPascalCase,
@@ -162,13 +167,23 @@ function serializeFieldValue(
   }
 }
 
+export interface ProjectConformanceOptions {
+  /** Include the non-lease cross-domain Administrative Licensing `CoreProgram` conformance bundle (default: true) */
+  readonly includeCrossDomainFixture?: boolean;
+  /** Additional external `CoreProgram` conformance bundles to verify via Lean 4 `by decide` */
+  readonly extraCoreBundles?: ReadonlyArray<CoreProgramConformanceBundle>;
+}
+
 /**
- * Deterministically projects all registered `LawModule.conformanceVectors` into
+ * Deterministically projects all registered `LawModule.conformanceVectors` AND multi-rule
+ * `LawModule.coreProgramConformanceVectors` (plus the non-lease cross-domain fixture) into
  * `lean/LexKernel/Generated/Conformance.lean` for Lean 4 kernel `by decide` verification.
  */
 export function projectConformanceToLean4(
   modules: ReadonlyArray<LawModule>,
+  options: ProjectConformanceOptions = {},
 ): GeneratedArtifact {
+  const includeCrossDomainFixture = options.includeCrossDomainFixture ?? true;
   const importedModules = new Set<string>();
   const theoremBlocks: string[] = [];
   const emittedVectorIds: string[] = [];
@@ -293,23 +308,49 @@ export function projectConformanceToLean4(
     }
   }
 
+  const allPackages = modules.map((m) => m.pkg);
+  const coreBundles: CoreProgramConformanceBundle[] = [];
+  const registeredCoreVectors = modules.flatMap((m) => m.coreProgramConformanceVectors ?? []);
+  if (registeredCoreVectors.length > 0) {
+    coreBundles.push({
+      bundleId: "registered_korean_laws",
+      description: "Multi-Rule Registered Korean Statutes (`evaluatePackageDetailed` ≡ `refEvalProgram`)",
+      packages: allPackages,
+      vectors: registeredCoreVectors,
+    });
+  }
+  if (includeCrossDomainFixture) {
+    coreBundles.push(buildCrossDomainLicensingBundle());
+  }
+  if (options.extraCoreBundles) {
+    coreBundles.push(...options.extraCoreBundles);
+  }
+  const coreProjection = projectCoreProgramConformanceBlocks(coreBundles, seenVectorIdents);
+  const totalCoreVectors = coreProjection.vectorIds.length;
+
   const sortedImports = Array.from(importedModules).sort();
   const vectorIdListLiteral = emittedVectorIds.map(leanStr).join(", ");
+  const coreVectorIdListLiteral = coreProjection.vectorIds.map(leanStr).join(", ");
   const lines: string[] = [
     "import LexKernel.Core",
+    "import LexKernel.Semantics.Approx",
+    "import LexKernel.Semantics.JudgmentIR",
+    "import LexKernel.Semantics.RefEvaluator",
     ...sortedImports.map((m) => `import LexKernel.Generated.${m}`),
     "",
     "/-!",
     "# LexKernel.Generated.Conformance — AUTO-GENERATED CROSS-BACKEND CONFORMANCE PROOFS (`TS ≡ Lean 4`)",
     "",
-    `Total kernel-verified conformance vectors: ${totalVectors}`,
-    "Every theorem below is projected directly from TypeScript `evaluateRule` and verified by Lean 4 `by decide`.",
+    `Total kernel-verified single-rule conformance vectors: ${totalVectors}`,
+    `Total kernel-verified multi-rule CoreProgram WFS conformance vectors: ${totalCoreVectors}`,
+    "Every theorem below is projected directly from TypeScript (`evaluateRule` & `evaluatePackageDetailed`) and verified by Lean 4 `by decide`.",
     "DO NOT EDIT MANUALLY. Regenerate via `npm run sync-projections`.",
     "-/",
     "",
     "namespace LexKernel.Generated.Conformance",
     "",
     "open LexKernel",
+    "open LexKernel.Semantics",
     "",
     "private def conformanceSpan : SourceSpan := {",
     '  statuteId     := "CONFORMANCE"',
@@ -319,10 +360,19 @@ export function projectConformanceToLean4(
     '  verbatimHash  := ""',
     "}",
     "",
+    "/-! ## Part 1. Single-Rule 4-Layer Conformance Vectors (`evaluateRule` ≡ `eval*_<R>`) -/",
+    "",
     ...theoremBlocks,
     `def allConformanceVectorIds : List String := [${vectorIdListLiteral}]`,
     "",
     `theorem conformance_vector_count : allConformanceVectorIds.length = ${totalVectors} := rfl`,
+    "",
+    "/-! ## Part 2. Multi-Rule `CoreProgram` + AFT Judgment-WFS Conformance (`evaluatePackageDetailed` ≡ `refEvalProgram`) -/",
+    "",
+    ...coreProjection.blocks,
+    `def allCoreConformanceVectorIds : List String := [${coreVectorIdListLiteral}]`,
+    "",
+    `theorem core_conformance_vector_count : allCoreConformanceVectorIds.length = ${totalCoreVectors} := rfl`,
     "",
     "end LexKernel.Generated.Conformance",
     "",

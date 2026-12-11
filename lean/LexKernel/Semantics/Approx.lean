@@ -2642,4 +2642,380 @@ theorem must_allocLo_sum_le_capLo_with_may
   rw [hMapEq] at h1
   exact Nat.le_trans h1 (must_allocLo_sum_le_capLo (entries.map Prod.fst) capLo)
 
+/-! ## 6. Unified `ApproxResult` Combinators & Projector Bridges (Retires Legacy `EvalInt`/`CondEval`) -/
+
+/-- List conjunction/disjunction and guardedFallback over `ApproxResult ApproxBool`. -/
+def abAndList : List (ApproxResult ApproxBool) → ApproxResult ApproxBool
+  | []      => ApproxResult.ok .tTrue
+  | x :: xs => abAnd x (abAndList xs)
+
+def abOrList : List (ApproxResult ApproxBool) → ApproxResult ApproxBool
+  | []      => ApproxResult.ok .tFalse
+  | x :: xs => abOr x (abOrList xs)
+
+def abGuardedFallback (usePrimary : Bool) (primary fallback : ApproxResult ApproxBool) :
+    ApproxResult ApproxBool :=
+  if usePrimary then primary else fallback
+
+/-- Conservative projection from `ApproxResult ApproxBool` to `Truth3`:
+    any possible error (`canErr = true`) stays `.tUnknown` rather than falsely claiming `.tTrue`/`.tFalse`. -/
+def approxBoolToTruth3 (r : ApproxResult ApproxBool) : Truth3 :=
+  if r.canErr then .tUnknown
+  else match r.val with
+    | some t => t
+    | none   => .tUnknown
+
+def evalMismatchCmpApprox : CmpOp → ApproxResult ApproxBool
+  | .eq => ApproxResult.ok .tFalse
+  | .ne => ApproxResult.ok .tTrue
+  | _   => ApproxResult.definitelyErr
+
+private def anyLookupKeyMissing : List (String × LookupKeyVal) → Bool
+  | [] => false
+  | (_, .missing) :: _ => true
+  | _ :: rest => anyLookupKeyMissing rest
+
+private def extractLookupStringKeys : List (String × LookupKeyVal) → Option (List (String × String))
+  | [] => some []
+  | (k, .strVal v) :: rest =>
+    match extractLookupStringKeys rest with
+    | some tail => some ((k, v) :: tail)
+    | none => none
+  | _ :: _ => none
+
+/-- Unified AFT Bi-Temporal Table Lookup returning `ApproxResult ApproxInt`. -/
+def lookupTableApproxInt
+    (rows : List BiTemporalRow) (asOf : Date)
+    (keys : List (String × LookupKeyVal)) (col : String) (fallback : Option Int) :
+    ApproxResult ApproxInt :=
+  if anyLookupKeyMissing keys then
+    ApproxResult.ok ApproxInt.top
+  else
+    match extractLookupStringKeys keys with
+    | none =>
+      match fallback with
+      | some v => ApproxResult.ok (ApproxInt.exact v)
+      | none   => ApproxResult.definitelyErr
+    | some resolvedKeys =>
+      let matched := rows.find? fun r =>
+        Date.le r.effectiveFrom asOf &&
+        (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+        rowMatchesKeys r resolvedKeys
+      match matched with
+      | none =>
+        match fallback with
+        | some v => ApproxResult.ok (ApproxInt.exact v)
+        | none   => ApproxResult.definitelyErr
+      | some r =>
+        match r.values.find? (fun p => p.1 == col) with
+        | some (_, v) => ApproxResult.ok (ApproxInt.exact v)
+        | none        => ApproxResult.definitelyErr
+
+/-! ### Exact-Value & Unbounded-Bound Lemmas for Downstream Statute Invariants -/
+
+theorem aiAdd_exact (a b : Int) :
+    aiAdd (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (a + b)) := rfl
+
+theorem aiSub_exact (a b : Int) :
+    aiSub (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (a - b)) := rfl
+
+theorem aiMin_exact (a b : Int) :
+    aiMin (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (intMin a b)) := rfl
+
+theorem aiMax_exact (a b : Int) :
+    aiMax (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (intMax a b)) := rfl
+
+theorem aiMul_exact (a b : Int) :
+    aiMul (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (a * b)) := by
+  dsimp only [aiMul, aiMulInterval, ApproxResult.ok]
+  split
+  · next h =>
+    simp only [Bool.or_eq_true, beq_iff_eq, ApproxInt.exact, ApproxInt.mk.injEq,
+      Option.some.injEq, and_self] at h
+    cases h with
+    | inl ha => subst ha; simp [ApproxInt.exact]
+    | inr hb => subst hb; simp [ApproxInt.exact]
+  · simp [ApproxInt.exact, intMin4, intMax4, intMin, intMax]
+
+theorem aiFdiv_exact_pos (a b : Int) (hb : 0 < b) :
+    aiFdiv (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
+      ApproxResult.ok (ApproxInt.exact (intFloorDiv a b)) := by
+  have hNe : (b == 0) = false := by
+    cases h : (b == 0)
+    · rfl
+    · have := eq_of_beq h; omega
+  have hNotEq : (ApproxInt.exact b == ApproxInt.exact 0) = false := by
+    cases h : (ApproxInt.exact b == ApproxInt.exact 0)
+    · rfl
+    · have hEq := eq_of_beq h
+      injection hEq with h1 _
+      injection h1 with h2
+      omega
+  have hPos : (decide (b < 0) || decide (b > 0)) = true := by
+    have : decide (b > 0) = true := decide_eq_true (by omega)
+    simp [this]
+  dsimp only [aiFdiv, ApproxResult.ok]
+  rw [hNotEq]
+  simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos, fdivRangeNoZero,
+    intMin4, intMax4, intMin, intMax, Int.le_refl, intFloorDiv, hNe, Bool.or_self]
+
+theorem approxBoolToTruth3_aiLe_exact {x y : Int}
+    (h : approxBoolToTruth3 (aiLe (ApproxResult.ok (ApproxInt.exact x)) (ApproxResult.ok (ApproxInt.exact y))) = .tTrue) :
+    x ≤ y := by
+  simp only [approxBoolToTruth3, aiLe, ApproxResult.ok, ApproxInt.exact, Bool.or_self,
+    Bool.false_eq_true, ↓reduceIte] at h
+  by_cases hle : x ≤ y
+  · exact hle
+  · have hgt : y < x := by omega
+    simp [hle, hgt] at h
+
+theorem approxBoolToTruth3_aiGe_exact {x y : Int}
+    (h : approxBoolToTruth3 (aiGe (ApproxResult.ok (ApproxInt.exact x)) (ApproxResult.ok (ApproxInt.exact y))) = .tTrue) :
+    x ≥ y :=
+  approxBoolToTruth3_aiLe_exact h
+
+theorem approxBoolToTruth3_aiLe_unbounded_lo
+    (a b : ApproxResult ApproxInt) (hLo : ∀ v, b.val = some v → v.lo = none) :
+    approxBoolToTruth3 (aiLe a b) ≠ .tTrue := by
+  intro h
+  unfold approxBoolToTruth3 aiLe at h
+  cases ha : a.val with
+  | none =>
+    rw [ha] at h
+    cases (a.canErr || b.canErr) <;> simp at h
+  | some va =>
+    cases hb : b.val with
+    | none =>
+      rw [ha, hb] at h
+      cases (a.canErr || b.canErr) <;> simp at h
+    | some vb =>
+      have hvbLo : vb.lo = none := hLo vb hb
+      rw [ha, hb] at h
+      dsimp only at h
+      rw [hvbLo] at h
+      cases hErr : (a.canErr || b.canErr)
+      · rw [hErr] at h
+        simp only [Bool.false_eq_true, ↓reduceIte] at h
+        cases va.lo <;> cases vb.hi <;> simp at h <;> split at h <;> cases h
+      · rw [hErr] at h
+        simp at h
+
+theorem approxBoolToTruth3_aiLe_hi_exceeded
+    (x yh : Int) (b : ApproxResult ApproxInt)
+    (hb : ∃ vb, b.val = some vb ∧ vb.hi = some yh ∧ vb.wf)
+    (hbOk : b.canErr = false)
+    (hGt : yh < x) :
+    approxBoolToTruth3 (aiLe (ApproxResult.ok (ApproxInt.exact x)) b) = .tFalse := by
+  rcases hb with ⟨vb, hval, hhi, hwf⟩
+  unfold approxBoolToTruth3 aiLe
+  rw [hval]
+  simp only [ApproxResult.ok, ApproxInt.exact, hbOk, Bool.or_self, Bool.false_eq_true, ↓reduceIte, hhi]
+  have hDetFalse : decide (yh < x) = true := decide_eq_true hGt
+  cases hlo : vb.lo with
+  | none => simp [hDetFalse]
+  | some yl =>
+    have hYlLeYh : yl ≤ yh := by
+      unfold ApproxInt.wf at hwf
+      rw [hlo, hhi] at hwf
+      exact hwf
+    have hNotLe : decide (x ≤ yl) = false := decide_eq_false (by omega)
+    simp [hNotLe, hDetFalse]
+
+theorem aiMul_top_right_unbounded_lo (a : ApproxResult ApproxInt)
+    (hNotZero : a.val ≠ some (ApproxInt.exact 0)) :
+    ∀ v, (aiMul a (ApproxResult.ok ApproxInt.top)).val = some v → v.lo = none := by
+  intro v hv
+  unfold aiMul ApproxResult.ok at hv
+  cases ha : a.val with
+  | none => rw [ha] at hv; cases hv
+  | some va =>
+    rw [ha] at hv hNotZero
+    simp only [Option.some.injEq] at hv
+    subst hv
+    unfold aiMulInterval
+    have hNeA : (va == ApproxInt.exact 0) = false := by
+      cases h : (va == ApproxInt.exact 0)
+      · rfl
+      · exact absurd (congrArg some (eq_of_beq h)) hNotZero
+    have hNeB : (ApproxInt.top == ApproxInt.exact 0) = false := rfl
+    rw [hNeA, hNeB]
+    simp [ApproxInt.top]
+
+theorem aiFdiv_unbounded_lo_left (a : ApproxResult ApproxInt) (d : Int) (hd : 0 < d)
+    (hLo : ∀ v, a.val = some v → v.lo = none) :
+    ∀ v, (aiFdiv a (ApproxResult.ok (ApproxInt.exact d))).val = some v → v.lo = none := by
+  intro v hv
+  have hNotEq : (ApproxInt.exact d == ApproxInt.exact 0) = false := by
+    cases h : (ApproxInt.exact d == ApproxInt.exact 0)
+    · rfl
+    · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; omega
+  have hPos : (decide (d < 0) || decide (d > 0)) = true := by
+    have : decide (d > 0) = true := decide_eq_true (by omega)
+    simp [this]
+  unfold aiFdiv ApproxResult.ok at hv
+  cases ha : a.val with
+  | none => rw [ha] at hv; cases hv
+  | some va =>
+    have hvaLo := hLo va ha
+    rw [ha] at hv
+    dsimp only at hv
+    rw [hNotEq] at hv
+    simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos, hvaLo, Option.some.injEq] at hv
+    subst hv
+    rfl
+
+theorem aiMin_unbounded_lo_right (a b : ApproxResult ApproxInt)
+    (hLo : ∀ v, b.val = some v → v.lo = none) :
+    ∀ v, (aiMin a b).val = some v → v.lo = none := by
+  intro v hv
+  unfold aiMin at hv
+  cases ha : a.val with
+  | none => rw [ha] at hv; cases hv
+  | some va =>
+    cases hb : b.val with
+    | none => rw [ha, hb] at hv; cases hv
+    | some vb =>
+      have hvbLo := hLo vb hb
+      rw [ha, hb] at hv
+      simp only [Option.some.injEq] at hv
+      subst hv
+      simp [aiMinInterval, optMinLo, hvbLo]
+
+theorem aiIf_unknown_unbounded_lo_left (t e : ApproxResult ApproxInt)
+    (hLo : ∀ v, t.val = some v → v.lo = none)
+    (hNonNone : t.val.isSome = true) :
+    ∀ v, (aiIf (ApproxResult.ok .tUnknown) t e).val = some v → v.lo = none := by
+  intro v hv
+  unfold aiIf ApproxResult.ok at hv
+  dsimp only at hv
+  cases ht : t.val with
+  | none => rw [ht] at hNonNone; cases hNonNone
+  | some vt =>
+    have hvtLo := hLo vt ht
+    rw [ht] at hv
+    cases he : e.val with
+    | none =>
+      rw [he] at hv
+      simp only [joinApproxInt, Option.some.injEq] at hv
+      subst hv
+      exact hvtLo
+    | some ve =>
+      rw [he] at hv
+      simp only [joinApproxInt, Option.some.injEq] at hv
+      subst hv
+      simp [optMinLo, hvtLo]
+
+theorem approxBoolToTruth3_aiLe_err_right
+    (a b : ApproxResult ApproxInt) (hErr : b.canErr = true) :
+    approxBoolToTruth3 (aiLe a b) = .tUnknown := by
+  unfold approxBoolToTruth3 aiLe
+  cases a.val <;> cases b.val <;> simp [hErr]
+
+theorem aiAdd_unbounded_lo_right (a b : ApproxResult ApproxInt)
+    (hLo : ∀ v, b.val = some v → v.lo = none) :
+    ∀ v, (aiAdd a b).val = some v → v.lo = none := by
+  intro v hv
+  unfold aiAdd at hv
+  cases ha : a.val with
+  | none => rw [ha] at hv; cases hv
+  | some va =>
+    cases hb : b.val with
+    | none => rw [ha, hb] at hv; cases hv
+    | some vb =>
+      have hvbLo := hLo vb hb
+      rw [ha, hb] at hv
+      simp only [Option.some.injEq] at hv
+      subst hv
+      simp [aiAddInterval, optAddLo, hvbLo]
+
+theorem aiFdiv_val_isSome_pos (a : ApproxResult ApproxInt) (d : Int) (hd : 0 < d)
+    (hSome : a.val.isSome = true) :
+    (aiFdiv a (ApproxResult.ok (ApproxInt.exact d))).val.isSome = true := by
+  have hNotEq : (ApproxInt.exact d == ApproxInt.exact 0) = false := by
+    cases h : (ApproxInt.exact d == ApproxInt.exact 0)
+    · rfl
+    · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; omega
+  have hPos : (decide (d < 0) || decide (d > 0)) = true := by
+    have : decide (d > 0) = true := decide_eq_true (by omega)
+    simp [this]
+  cases ha : a.val with
+  | none => rw [ha] at hSome; cases hSome
+  | some va =>
+    dsimp only [aiFdiv, ApproxResult.ok]
+    rw [ha]
+    dsimp only
+    rw [hNotEq]
+    simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos]
+    cases va.lo <;> cases va.hi <;> rfl
+
+theorem aiAdd_if_min_top_eq (curr f : Int) :
+    aiAdd (ApproxResult.ok (ApproxInt.exact curr))
+      (aiIf (ApproxResult.ok .tUnknown)
+        (aiMin (ApproxResult.ok (ApproxInt.exact f)) (ApproxResult.ok ApproxInt.top))
+        (ApproxResult.ok (ApproxInt.exact f))) =
+    ApproxResult.ok { lo := none, hi := some (curr + f) } := by
+  simp [aiAdd, aiAddInterval, aiIf, aiMin, aiMinInterval, joinApproxInt,
+    optMinLo, optMinHi, optMaxHi, optAddLo, optAddHi, ApproxResult.ok, ApproxInt.exact,
+    ApproxInt.top, intMax, Int.le_refl]
+
 end LexKernel.Semantics
+
+namespace LexKernel
+
+open LexKernel.Semantics
+
+/-- Bridges `NullableInt` into unified `ApproxResult ApproxInt` (retiring legacy `EvalInt`). -/
+def NullableInt.toApproxInt : NullableInt → ApproxResult ApproxInt
+  | .num v       => ApproxResult.ok (ApproxInt.exact v)
+  | .missing     => ApproxResult.ok ApproxInt.top
+  | .nullVal     => ApproxResult.definitelyErr
+  | .epistemic s =>
+    match s.resolvesTo3Opt none with
+    | .tUnknown => ApproxResult.ok ApproxInt.top
+    | _         => ApproxResult.definitelyErr
+
+def StringFactInput.evalCmpStrEpistemicApprox
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .omitted  => ApproxResult.ok .tUnknown
+  | .strVal v => ApproxResult.ok (evalStrCmp op v rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+def NullableInt.evalNullCmpEpistemicApprox
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .missing => ApproxResult.ok .tUnknown
+  | .nullVal =>
+    match op with
+    | .eq => ApproxResult.ok .tTrue
+    | .ne => ApproxResult.ok .tFalse
+    | _   => ApproxResult.definitelyErr
+  | .num _   => evalMismatchCmpApprox op
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+def NullableInt.evalIntCmpEpistemicApprox
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .missing => ApproxResult.ok .tUnknown
+  | .nullVal => evalMismatchCmpApprox op
+  | .num x   => ApproxResult.ok (evalIntCmp op x rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+end LexKernel

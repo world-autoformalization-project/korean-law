@@ -1,4 +1,5 @@
 import LexKernel.Core
+import LexKernel.Semantics.Approx
 import LexKernel.HousingLease
 import LexKernel.Generated.HousingLease
 import LexKernel.Generated.HousingLeaseDecree
@@ -15,6 +16,7 @@ v0.4: 수기 모델(`LexKernel.HousingLease`)뿐 아니라 TS IR에서 자동 �
 namespace LexKernel.Theorems
 
 open LexKernel
+open LexKernel.Semantics
 open LexKernel.HousingLease
 
 /-- 정리 1 (제10조 편면적 강행규정): 법에 위반되고 임차인에게 불리한 약정은 항상 당연 무효(`.void`)이다. -/
@@ -185,15 +187,15 @@ theorem generated_art7_active_implies_within_legal_and_ordinance_cap
   have hTail2 := k3And2_eq_true_right hTail1
   have hCapBranch := k3And2_eq_true_left hTail2
   rw [hCurr, hReq, hOrd] at hCapBranch
-  dsimp [NullableInt.isPresent, NullableInt.toEvalInt, NullableInt.evalNullCmpEpistemicC, evalMismatchCmpC] at hCapBranch
-  simp only [Bool.true_or, evalGuardedFallback, evalIf, evalMul] at hCapBranch
+  dsimp [NullableInt.isPresent, NullableInt.toApproxInt, NullableInt.evalNullCmpEpistemicApprox, evalMismatchCmpApprox] at hCapBranch
+  simp only [Bool.true_or, evalGuardedFallback, aiIf, aiMul_exact,
+    aiFdiv_exact_pos curr 20 (by omega), aiFdiv_exact_pos (curr * ordBps) 10000 (by omega),
+    aiMin_exact, aiAdd_exact] at hCapBranch
   have hGe := k3And2_eq_true_left hCapBranch
   have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCapBranch)
-  rw [evalFloorDiv_known_nonzero curr 20 rfl, evalFloorDiv_known_nonzero (curr * ordBps) 10000 rfl] at hLe
-  dsimp [evalMin, evalAdd] at hLe
-  have hGeInt : req >= curr := evalGe_known_iff hGe
+  have hGeInt : req >= curr := approxBoolToTruth3_aiGe_exact hGe
   have hLeInt : req <= curr + intMin (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000) :=
-    evalLe_known_iff hLe
+    approxBoolToTruth3_aiLe_exact hLe
   have hMinL := intMin_le_left (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   have hMinR := intMin_le_right (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   refine ⟨by omega, by omega, by omega⟩
@@ -213,12 +215,13 @@ theorem generated_art7_ordinance_cap_cannot_be_bypassed_by_ratio
   have hInv := generated_art7_active_implies_within_legal_and_ordinance_cap inp curr req ordBps hCurr hReq hOrd hAct
   omega
 
-/-- 정리 18 (End-to-End 생성 IR 증명 — P0-4 K3 조례 미입력 불확실성 보존):
-    관할 시·도 조례 존재 여부가 미입력(`.missing` / `undefined`)인 경우,
-    정규 금액 경로든 보조 비율 경로든 조례가 없는 것처럼 가정하여 `RULE-HL-7-1`을 활성화할 수 없다. -/
+/-- 정리 18 (End-to-End 생성 IR 증명 — S1 AFT 조례 미입력 불확실성 보존):
+    현재 차임이 0원이 아닐 때(`inp.currentRentWon ≠ .num 0`) 관할 시·도 조례 존재 여부가 미입력(`.missing`)이면,
+    정규 금액 경로든 보조 비율 경로든 조례가 없는 것처럼 가정하여 `RULE-HL-7-1`을 활성화(`.tTrue`)할 수 없다. -/
 theorem generated_art7_unknown_ordinance_stays_not_active
     (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_7_1)
-    (hOrdMissing : inp.localOrdinanceCapBps = .missing) :
+    (hOrdMissing : inp.localOrdinanceCapBps = .missing)
+    (hCurrNonZero : inp.currentRentWon ≠ .num 0) :
     LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_7_1 inp ≠ .tTrue := by
   intro hAct
   unfold LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_7_1 at hAct
@@ -228,24 +231,76 @@ theorem generated_art7_unknown_ordinance_stays_not_active
   rw [hOrdMissing] at hCap
   cases hGuard : ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon))
   · rw [hGuard] at hCap
-    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC, NullableInt.toEvalInt] at hCap
+    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicApprox, NullableInt.toApproxInt] at hCap
     have hRatio := k3And2_eq_true_left (k3And2_eq_true_right hCap)
-    have hMinNotKnown := evalMin_not_known_right (.known (500 : Int)) .unknown (fun _ h => by cases h)
-    have hIfNotKnown := evalIf_unknown_not_known_left _ (.known (500 : Int)) hMinNotKnown
-    rw [evalLe_not_known_right _ _ hIfNotKnown] at hRatio
-    cases hRatio
+    have hMinLo := aiMin_unbounded_lo_right
+      (ApproxResult.ok (ApproxInt.exact (500 : Int)))
+      (ApproxResult.ok ApproxInt.top)
+      (fun v hv => by injection hv with h; subst h; rfl)
+    have hIfLo := aiIf_unknown_unbounded_lo_left _ (ApproxResult.ok (ApproxInt.exact (500 : Int))) hMinLo rfl
+    exact approxBoolToTruth3_aiLe_unbounded_lo _ _ hIfLo hRatio
   · rw [hGuard] at hCap
-    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC] at hCap
-    have hMiss : NullableInt.missing.toEvalInt = .unknown := rfl
+    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicApprox] at hCap
+    have hMiss : NullableInt.missing.toApproxInt = ApproxResult.ok ApproxInt.top := rfl
     rw [hMiss] at hCap
     have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCap)
-    have hMulNotKnown := evalMul_not_known_right inp.currentRentWon.toEvalInt
-    have hDivNotKnown := evalFloorDiv_not_known_left _ (.known (10000 : Int)) hMulNotKnown
-    have hMinNotKnown := evalMin_not_known_right (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) _ hDivNotKnown
-    have hIfNotKnown := evalIf_unknown_not_known_left _ (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) hMinNotKnown
-    have hAddNotKnown := evalAdd_not_known_right inp.currentRentWon.toEvalInt _ hIfNotKnown
-    rw [evalLe_not_known_right _ _ hAddNotKnown] at hLe
-    cases hLe
+    have hCase : ∀ (a : ApproxResult ApproxInt),
+        (a.canErr = true ∨ (a.val.isSome = true ∧ a.val ≠ some (ApproxInt.exact 0))) →
+        approxBoolToTruth3 (aiLe inp.requestedRentWon.toApproxInt
+          (aiAdd a (aiIf (ApproxResult.ok .tUnknown)
+            (aiMin (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20)))
+              (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))))
+            (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20)))))) ≠ .tTrue := by
+      intro a ha
+      rcases ha with hErr | ⟨hSome, hNe0⟩
+      · have hAddErr : (aiAdd a (aiIf (ApproxResult.ok .tUnknown)
+            (aiMin (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20)))
+              (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))))
+            (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))))).canErr = true := by
+          simp [aiAdd, hErr]
+        rw [approxBoolToTruth3_aiLe_err_right _ _ hAddErr]
+        intro hc; cases hc
+      · have hMulLo := aiMul_top_right_unbounded_lo a hNe0
+        have hDivLo := aiFdiv_unbounded_lo_left _ 10000 (by omega) hMulLo
+        have hMinLo := aiMin_unbounded_lo_right (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))) _ hDivLo
+        have hMinSome : (aiMin (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20)))
+            (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000)))).val.isSome = true := by
+          have hDiv20Some : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val.isSome = true :=
+            aiFdiv_val_isSome_pos a 20 (by omega) hSome
+          have hMulSome : (aiMul a (ApproxResult.ok ApproxInt.top)).val.isSome = true := by
+            cases haVal : a.val with
+            | none => rw [haVal] at hSome; cases hSome
+            | some _ => simp [aiMul, ApproxResult.ok, haVal]
+          have hDiv10kSome : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val.isSome = true :=
+            aiFdiv_val_isSome_pos _ 10000 (by omega) hMulSome
+          unfold aiMin
+          cases h1 : (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))).val with
+          | none => rw [h1] at hDiv20Some; cases hDiv20Some
+          | some _ =>
+            cases h2 : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val with
+            | none => rw [h2] at hDiv10kSome; cases hDiv10kSome
+            | some _ => rfl
+        have hIfLo := aiIf_unknown_unbounded_lo_left _ (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))) hMinLo hMinSome
+        have hAddLo := aiAdd_unbounded_lo_right a _ hIfLo
+        exact approxBoolToTruth3_aiLe_unbounded_lo _ _ hAddLo
+    apply hCase inp.currentRentWon.toApproxInt
+    cases hC : inp.currentRentWon with
+    | missing => right; exact ⟨rfl, fun h => by cases h⟩
+    | nullVal => left; rfl
+    | num curr =>
+      right
+      refine ⟨rfl, fun h => ?_⟩
+      injection h with h1
+      injection h1 with h2 _
+      injection h2 with h3
+      exact hCurrNonZero (by rw [hC, h3])
+    | epistemic s =>
+      dsimp [NullableInt.toApproxInt]
+      cases s.resolvesTo3Opt none with
+      | tUnknown => right; exact ⟨rfl, fun h => by cases h⟩
+      | tTrue => left; rfl
+      | tFalse => left; rfl
+    exact hLe
 
 /-- 정리 19 (End-to-End 생성 IR 증명 — 제6조의3 제1·2항 활성화 불변식):
     자동 투영된 `evalEpistemic_RULE_HL_6_3_1`이 참(`.tTrue`)으로 활성화되면,
@@ -420,17 +475,77 @@ theorem generated_art7_ordinance_cap_holds_adjudicative
   have hTail2 := k3And2_eq_true_right hTail1
   have hCapBranch := k3And2_eq_true_left hTail2
   rw [hCurr, hReq, hOrd] at hCapBranch
-  dsimp [NullableInt.isPresent, NullableInt.toEvalInt, NullableInt.evalNullCmpEpistemicC, evalMismatchCmpC] at hCapBranch
-  simp only [Bool.true_or, evalGuardedFallback, evalIf, evalMul] at hCapBranch
+  dsimp [NullableInt.isPresent, NullableInt.toApproxInt, NullableInt.evalNullCmpEpistemicApprox, evalMismatchCmpApprox] at hCapBranch
+  simp only [Bool.true_or, evalGuardedFallback, aiIf, aiMul_exact,
+    aiFdiv_exact_pos curr 20 (by omega), aiFdiv_exact_pos (curr * ordBps) 10000 (by omega),
+    aiMin_exact, aiAdd_exact] at hCapBranch
   have hGe := k3And2_eq_true_left hCapBranch
   have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCapBranch)
-  rw [evalFloorDiv_known_nonzero curr 20 rfl, evalFloorDiv_known_nonzero (curr * ordBps) 10000 rfl] at hLe
-  dsimp [evalMin, evalAdd] at hLe
-  have hGeInt : req >= curr := evalGe_known_iff hGe
+  have hGeInt : req >= curr := approxBoolToTruth3_aiGe_exact hGe
   have hLeInt : req <= curr + intMin (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000) :=
-    evalLe_known_iff hLe
+    approxBoolToTruth3_aiLe_exact hLe
   have hMinL := intMin_le_left (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   have hMinR := intMin_le_right (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   refine ⟨by omega, by omega, by omega⟩
+
+/-- 정리 25 (v0.7 S1 AFT 구간 정밀도 우위 — 조례 미입력 시에도 법정 5% 초과 요청은 확정 거짓 `.tFalse`):
+    관할 시·도 조례 상한이 미입력(`.missing`)이더라도, 요청 차임이 법률 본문의 5% 상한(`curr + floor(curr/20)`)을
+    엄격히 초과하면 AFT 구간 상한 `[−∞, curr + floor(curr/20)]`에 의해 `evalEpistemic_RULE_HL_7_1`은
+    미확정(`.tUnknown`)이 아니라 확정 거짓(`.tFalse`)으로 판정된다. -/
+theorem generated_art7_exceeding_5pct_false_even_if_ordinance_unknown
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_7_1)
+    (curr req : Int)
+    (hCurr : inp.currentRentWon = .num curr)
+    (hReq  : inp.requestedRentWon = .num req)
+    (hOrdMissing : inp.localOrdinanceCapBps = .missing)
+    (hExceed5 : req > curr + intFloorDiv curr 20) :
+    LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_7_1 inp = .tFalse := by
+  unfold LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_7_1
+  unfold LexKernel.Generated.HousingLease.evalPreconditionsEpistemic_RULE_HL_7_1
+  unfold LexKernel.Generated.HousingLease.evalExceptionsEpistemic_RULE_HL_7_1
+  rw [hCurr, hReq, hOrdMissing]
+  dsimp [NullableInt.isPresent, NullableInt.toApproxInt, NullableInt.evalNullCmpEpistemicApprox]
+  simp only [Bool.true_or, evalGuardedFallback, aiFdiv_exact_pos curr 20 (by omega)]
+  have hLeFalse :
+      approxBoolToTruth3 (aiLe (ApproxResult.ok (ApproxInt.exact req))
+        (aiAdd (ApproxResult.ok (ApproxInt.exact curr))
+          (aiIf (ApproxResult.ok .tUnknown)
+            (aiMin (ApproxResult.ok (ApproxInt.exact (intFloorDiv curr 20)))
+              (aiFdiv (aiMul (ApproxResult.ok (ApproxInt.exact curr)) (ApproxResult.ok ApproxInt.top))
+                (ApproxResult.ok (ApproxInt.exact 10000))))
+            (ApproxResult.ok (ApproxInt.exact (intFloorDiv curr 20)))))) = .tFalse := by
+    by_cases hZero : curr = 0
+    · subst hZero
+      have hMul0 : aiMul (ApproxResult.ok (ApproxInt.exact 0)) (ApproxResult.ok ApproxInt.top) =
+          ApproxResult.ok (ApproxInt.exact 0) := rfl
+      rw [hMul0, aiFdiv_exact_pos 0 10000 (by omega)]
+      have hF0 : intFloorDiv 0 20 = 0 := rfl
+      have hF1 : intFloorDiv 0 10000 = 0 := rfl
+      rw [hF0] at hExceed5
+      rw [hF0, hF1]
+      apply approxBoolToTruth3_aiLe_hi_exceeded req 0 _ _ rfl (by omega)
+      refine ⟨ApproxInt.exact 0, rfl, rfl, Int.le_refl 0⟩
+    · have hNe0 : (ApproxInt.exact curr == ApproxInt.exact 0) = false := by
+        cases h : (ApproxInt.exact curr == ApproxInt.exact 0)
+        · rfl
+        · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; exact absurd h2 hZero
+      have hMulTop : aiMul (ApproxResult.ok (ApproxInt.exact curr)) (ApproxResult.ok ApproxInt.top) =
+          ApproxResult.ok ApproxInt.top := by
+        have hNeB : (ApproxInt.top == ApproxInt.exact 0) = false := rfl
+        dsimp only [aiMul, aiMulInterval, ApproxResult.ok]
+        rw [hNe0, hNeB]
+        simp [ApproxInt.top]
+      have hDivTop : aiFdiv (ApproxResult.ok ApproxInt.top) (ApproxResult.ok (ApproxInt.exact 10000)) =
+          ApproxResult.ok ApproxInt.top := rfl
+      rw [hMulTop, hDivTop, aiAdd_if_min_top_eq curr (intFloorDiv curr 20)]
+      apply approxBoolToTruth3_aiLe_hi_exceeded req (curr + intFloorDiv curr 20) _ _ rfl (by omega)
+      exact ⟨{ lo := none, hi := some (curr + intFloorDiv curr 20) }, rfl, rfl, trivial⟩
+  rw [hLeFalse]
+  cases inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability) <;>
+  cases (if (inp.hasEvent_lastRentAgreementOrIncreaseDate = true) then
+      optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf
+    else inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge 12) <;>
+  cases approxBoolToTruth3 (aiGe (ApproxResult.ok (ApproxInt.exact req)) (ApproxResult.ok (ApproxInt.exact curr))) <;>
+  rfl
 
 end LexKernel.Theorems
