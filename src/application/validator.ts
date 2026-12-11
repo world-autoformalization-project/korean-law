@@ -10,6 +10,7 @@
 import {
   NORM_RANK_LEVEL,
   areHohfeldPositionsEquivalent,
+  checkHohfeldContradiction,
   collectConditionLabels,
   collectConditionTableRefs,
   collectFactKeys,
@@ -469,7 +470,10 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `규칙 ${rule.id}의 override 대상(${ov.targetRuleId})이 존재하지 않습니다.`,
         });
-      } else if (
+        continue;
+      }
+
+      if (
         ov.reason === "lexSuperior" &&
         NORM_RANK_LEVEL[rule.rank] <= NORM_RANK_LEVEL[target.rank]
       ) {
@@ -480,6 +484,53 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `lexSuperior 위계 오류: ${rule.id}(${rule.rank})가 동급/상위 규칙 ${target.id}(${target.rank})를 상위법 우선으로 덮어쓸 수 없습니다.`,
         });
+      }
+
+      if (
+        ov.kind === "invalidate" &&
+        NORM_RANK_LEVEL[rule.rank] < NORM_RANK_LEVEL[target.rank] &&
+        rule.normCategory !== "competence"
+      ) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_RANK_FOR_INVALIDATION",
+          ruleId: rule.id,
+          message: `무효화 위계 오류: 하위 규범 ${rule.id}(${rule.rank})가 위헌심사·무효화 권능(competence) 없이 상위 규범 ${target.id}(${target.rank})를 invalidate할 수 없습니다.`,
+        });
+      }
+
+      if (ov.kind === "rebut" && !checkHohfeldContradiction(rule.effect, target.effect)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "warning",
+          code: "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
+        });
+      }
+
+      if (ov.kind === "modify" && ov.modification?.quantitativeMods) {
+        for (const qm of ov.modification.quantitativeMods) {
+          if (!target.quantitativeOutputs || !(qm.outputKey in target.quantitativeOutputs)) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INVALID_MODIFICATION_TARGET",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 modify payload가 대상 규칙 ${target.id}에 존재하지 않는 quantitativeOutputs 키('${qm.outputKey}')를 수정하려 합니다.`,
+            });
+          }
+          if (qm.constantValue === undefined && qm.expr === undefined) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INVALID_MODIFICATION_TARGET",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 modify payload('${qm.outputKey}')에 constantValue 또는 expr이 모두 누락되었습니다.`,
+            });
+          }
+        }
       }
     }
 

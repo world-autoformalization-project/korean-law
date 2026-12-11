@@ -22,8 +22,12 @@ import {
   evalConditionExprSplitPolarity,
   type EvalConditionOptions,
   type FactMap,
+  type InvalidationScope,
+  type OverrideEdge,
   type SlotAssignment3,
+  type SlotInputMap,
   type StatutoryRule,
+  type StatutorySlot,
 } from "../domain/index.ts";
 
 export type ConvergenceStatus =
@@ -40,8 +44,17 @@ export interface SignedDependencyEdge {
 
 export interface PreparedRuleContext {
   readonly rule: StatutoryRule;
-  readonly proceduralFacts: FactMap;
+  readonly rawFacts: FactMap;
+  readonly rawSlotInputs: SlotInputMap;
+  readonly proponentActor: string;
+  readonly slotsById: ReadonlyMap<string, StatutorySlot>;
   readonly burdenAssignment: SlotAssignment3;
+}
+
+export interface ActiveModifierAttachment {
+  readonly modifierRule: StatutoryRule;
+  readonly edge: OverrideEdge;
+  readonly label: string;
 }
 
 export interface WellFoundedResolution {
@@ -50,7 +63,9 @@ export interface WellFoundedResolution {
   readonly undecidedSet: ReadonlySet<string>;
   readonly defeatedBy: ReadonlyMap<string, ReadonlyArray<string>>;
   readonly invalidatedIds: ReadonlySet<string>;
+  readonly invalidationScopes: ReadonlyMap<string, ReadonlyArray<InvalidationScope>>;
   readonly modifiedBy: ReadonlyMap<string, ReadonlyArray<string>>;
+  readonly activeModifiers: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   readonly isStratified: boolean;
   readonly convergenceStatus: ConvergenceStatus;
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
@@ -263,12 +278,14 @@ export function solveWellFoundedPackage(
 
   const attackersOf = new Map<
     string,
-    Array<{ readonly attackerId: string; readonly label: string; readonly kind: "exclude" | "rebut" | "invalidate" }>
+    Array<{
+      readonly attackerId: string;
+      readonly label: string;
+      readonly kind: "exclude" | "rebut" | "invalidate";
+      readonly invalidationScope?: InvalidationScope;
+    }>
   >();
-  const modifiersOf = new Map<
-    string,
-    Array<{ readonly modifierId: string; readonly label: string }>
-  >();
+  const modifiersOf = new Map<string, Array<ActiveModifierAttachment>>();
 
   for (const id of allIds) {
     attackersOf.set(id, []);
@@ -281,7 +298,8 @@ export function solveWellFoundedPackage(
       const kind = ov.kind ?? "exclude";
       if (kind === "modify") {
         modifiersOf.get(ov.targetRuleId)!.push({
-          modifierId: rule.id,
+          modifierRule: rule,
+          edge: ov,
           label: `${rule.id}(${ov.reason}:modify)`,
         });
       } else {
@@ -289,6 +307,7 @@ export function solveWellFoundedPackage(
           attackerId: rule.id,
           label: `${rule.id}(${ov.reason}${ov.kind ? `:${ov.kind}` : ""})`,
           kind,
+          ...(ov.invalidationScope ? { invalidationScope: ov.invalidationScope } : {}),
         });
       }
     }
@@ -304,9 +323,15 @@ export function solveWellFoundedPackage(
       false,
       posSet,
       negSet,
-      ctx.proceduralFacts,
+      ctx.rawFacts,
       ctx.burdenAssignment,
       evalOpts,
+      {
+        branch: "preconditions",
+        proponentActor: ctx.proponentActor,
+        slotsById: ctx.slotsById,
+        rawSlotInputs: ctx.rawSlotInputs,
+      },
     );
     if (pre3 !== "true") return false;
     if (!ctx.rule.exceptions) return true;
@@ -315,9 +340,15 @@ export function solveWellFoundedPackage(
       true,
       posSet,
       negSet,
-      ctx.proceduralFacts,
+      ctx.rawFacts,
       ctx.burdenAssignment,
       evalOpts,
+      {
+        branch: "exceptions",
+        proponentActor: ctx.proponentActor,
+        slotsById: ctx.slotsById,
+        rawSlotInputs: ctx.rawSlotInputs,
+      },
     );
     return exc3 !== "true";
   };
@@ -374,6 +405,7 @@ export function solveWellFoundedPackage(
   // Defeat & invalidation attribution for OUT rules whose body was otherwise active
   const defeatedBy = new Map<string, string[]>();
   const invalidatedIds = new Set<string>();
+  const invalidationScopes = new Map<string, InvalidationScope[]>();
   for (const ctx of prepared) {
     const id = ctx.rule.id;
     if (!outSet.has(id)) continue;
@@ -385,18 +417,27 @@ export function solveWellFoundedPackage(
       );
       if (winningAttackers.some((a) => a.kind === "invalidate")) {
         invalidatedIds.add(id);
+        const scopes = winningAttackers
+          .filter((a) => a.kind === "invalidate" && a.invalidationScope !== undefined)
+          .map((a) => a.invalidationScope!);
+        if (scopes.length > 0) {
+          invalidationScopes.set(id, [...new Set(scopes)]);
+        }
       }
     }
   }
 
-  // Non-destructive `modify` annotations from IN modifiers to IN targets
+  // Non-destructive `modify` annotations & executable attachments from IN modifiers to IN targets
   const modifiedBy = new Map<string, string[]>();
+  const activeModifiers = new Map<string, ActiveModifierAttachment[]>();
   for (const id of inSet) {
-    const activeMods = (modifiersOf.get(id) ?? [])
-      .filter((m) => inSet.has(m.modifierId))
-      .map((m) => m.label);
+    const activeMods = (modifiersOf.get(id) ?? []).filter((m) => inSet.has(m.modifierRule.id));
     if (activeMods.length > 0) {
-      modifiedBy.set(id, activeMods);
+      modifiedBy.set(
+        id,
+        activeMods.map((m) => m.label),
+      );
+      activeModifiers.set(id, activeMods);
     }
   }
 
@@ -451,7 +492,9 @@ export function solveWellFoundedPackage(
     undecidedSet,
     defeatedBy,
     invalidatedIds,
+    invalidationScopes,
     modifiedBy,
+    activeModifiers,
     isStratified,
     convergenceStatus,
     oscillatingCycles,

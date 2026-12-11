@@ -102,11 +102,13 @@ export interface DerivedRuleProvenance {
   readonly excludedClauses: ReadonlyArray<string>;
 }
 
-export interface OverrideEdge {
-  readonly targetRuleId: string;
-  readonly reason: OverrideReason;
-  /** v0.4: Semantic effect of the override (defaults to `"exclude"` if omitted) */
-  readonly kind?: OverrideKind;
+export type InvalidationScope = "abInitio" | "prospective" | "interPartes";
+
+export interface ActionTermModification {
+  readonly actionId?: string;
+  readonly polarity?: "do" | "refrain";
+  readonly qualifiersPatch?: Readonly<Record<string, string | number | boolean>>;
+  readonly label?: string;
 }
 
 /**

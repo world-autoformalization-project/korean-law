@@ -33,6 +33,7 @@ import {
   computeNextDayZeroHour,
   createEventTimeline,
   createHolidayPredicate,
+  createSourceSpan,
   evalConditionExpr3Val,
   evalValueExpr,
   evaluateTemporalEffect,
@@ -50,6 +51,7 @@ import {
   resolveUnprovenUnderBurden,
   type BiTemporalTable,
   type HohfeldPosition,
+  type SourceTextRecord,
   type StatutePackage,
   type StatutoryRule,
   type TemporalProtocolIR,
@@ -1513,4 +1515,262 @@ test("K3 ValueExpr propagates unknownDependencies, performs Supervaluation on if
   const unkOrdRes = evalValueExpr(capExpr, { rent: 100_000_000 });
   assert.equal(unkOrdRes.status, "unknown");
   assert.ok(unkOrdRes.unknownDependencies.includes("localOrdinanceCapBps"));
+});
+
+test("v0.5 P1: Per-occurrence non-mutating BurdenOfProof prevents X v !X Non Liquet tautology and handles unproven cmp", () => {
+  const txt = "테스트 규범";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-BOP",
+    statuteId: "KR-BOP",
+    statuteTitle: "증명책임 테스트법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+
+  // Rule whose precondition is (X ∨ ¬X) — if unproven X were globally collapsed to boolean, X ∨ ¬X would tautologically evaluate to true!
+  const tautRule: StatutoryRule = {
+    id: "R-TAUT",
+    title: "X 또는 ¬X 요건",
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: {
+      op: "or",
+      args: [
+        { op: "fact", key: "disputedFact", label: "쟁점 사실 긍정" },
+        { op: "not", arg: { op: "fact", key: "disputedFact", label: "쟁점 사실 부정" } },
+      ],
+    },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm("claim_relief") },
+    validityEffect: null,
+    koreanSummaryTemplate: "X 또는 ¬X",
+  };
+
+  const tautRes = evaluateRule(tautRule, {
+    disputedFact: { kind: "unproven", burdenBearer: "tenant", std: "highProbability" },
+  });
+  assert.equal(tautRes.epistemicTruth, "unknown");
+  assert.equal(tautRes.burdenResolvedActive, false, "Proponent MUST NOT win X ∨ ¬X via Non Liquet!");
+  assert.equal(tautRes.burdenResolutionTrace.length, 2);
+  assert.equal(tautRes.burdenResolutionTrace[0]!.negatedInBranch, false);
+  assert.equal(tautRes.burdenResolutionTrace[1]!.negatedInBranch, true);
+
+  // Unproven fact inside a numeric `cmp` resolves cleanly by burden without boolean-vs-number error
+  const cmpRule: StatutoryRule = {
+    ...tautRule,
+    id: "R-CMP-BOP",
+    preconditions: { op: "fact", key: "baseOk", label: "기본 요건" },
+    exceptions: {
+      op: "cmp",
+      key: "overdueRentMonths",
+      comparator: ">=",
+      value: 2,
+      burdenOfProof: { bearer: "landlord", role: "impeditive", standard: "highProbability" },
+      label: "2기 차임 연체",
+    },
+  };
+  const cmpRes = evaluateRule(cmpRule, {
+    baseOk: true,
+    overdueRentMonths: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+  });
+  // Landlord bears impeditive burden on exception -> unproven exception fails -> tenant's rule ACTIVATES!
+  assert.equal(cmpRes.burdenResolvedActive, true);
+  assert.equal(cmpRes.burdenResolutionTrace[0]!.targetKind, "cmp");
+  assert.equal(cmpRes.burdenResolutionTrace[0]!.propositionRole, "impeditive");
+});
+
+test("v0.5 P1: Executable OverrideKind (RuleModification capMin/replace/actionPatch, invalidationScope, conflict_detector & Gate 2)", () => {
+  const txt = "수정·무효화 테스트 규범";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-MOD",
+    statuteId: "KR-MOD",
+    statuteTitle: "규범수정 테스트법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+
+  const baseRule: StatutoryRule = {
+    id: "R-BASE",
+    title: "기본 상한 500만원",
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "ok", label: "기본 요건" },
+    quantitativeOutputs: {
+      maxCapWon: {
+        label: "최대 상한액",
+        unit: "KRW",
+        expr: { op: "const", value: 5_000_000, unit: "KRW" },
+      },
+    },
+    effect: {
+      kind: "power",
+      holder: "landlord",
+      subject: "tenant",
+      legalChange: actionTerm("increase_rent", "do", { qualifiers: { capPct: 5 } }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: "기본 상한",
+  };
+
+  const modCapRule: StatutoryRule = {
+    ...baseRule,
+    id: "R-MOD-CAP",
+    title: "조례 하향 수정 (300만원 상한)",
+    rank: "localOrdinance",
+    delegatedFrom: "R-BASE",
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "R-BASE",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          actionPatch: { qualifiersPatch: { capPct: 3 } },
+          quantitativeMods: [{ outputKey: "maxCapWon", strategy: "capMin", constantValue: 3_000_000 }],
+          note: "지역 조례 3% 하향 캡",
+        },
+      },
+    ],
+    effect: {
+      kind: "power",
+      holder: "municipality",
+      subject: "landlord",
+      legalChange: actionTerm("cap_rent_increase_ordinance"),
+    },
+  };
+
+  const pkg: StatutePackage = {
+    lawSlug: "mod_test",
+    statuteId: "KR-MOD",
+    title: "수정 테스트",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [baseRule, modCapRule],
+  };
+
+  const report = evaluatePackageDetailed(pkg, "2026-06-01", { ok: true });
+  const rBase = report.results.find((r) => r.ruleId === "R-BASE")!;
+  assert.equal(rBase.finalEffective, true);
+  assert.equal(rBase.computedValues.maxCapWon?.value, 3_000_000);
+  assert.ok(rBase.effectiveModification);
+  const effAct = rBase.effectiveModification!.effectiveActionSpec;
+  assert.equal(typeof effAct === "object" ? effAct.qualifiers?.capPct : undefined, 3);
+
+  // Equal-priority conflicting `replace` modifiers are explicitly flagged in `modificationConflicts`
+  const repA: StatutoryRule = {
+    ...baseRule,
+    id: "R-REP-A",
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "R-BASE",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { quantitativeMods: [{ outputKey: "maxCapWon", strategy: "replace", constantValue: 2_000_000 }] },
+      },
+    ],
+    effect: { kind: "privilege", holder: "agencyA", counterparty: "landlord", action: actionTerm("mod_a") },
+  };
+  const repB: StatutoryRule = {
+    ...repA,
+    id: "R-REP-B",
+    overrides: [
+      {
+        targetRuleId: "R-BASE",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { quantitativeMods: [{ outputKey: "maxCapWon", strategy: "replace", constantValue: 4_000_000 }] },
+      },
+    ],
+    effect: { kind: "privilege", holder: "agencyB", counterparty: "landlord", action: actionTerm("mod_b") },
+  };
+  const repReport = evaluatePackageDetailed({ ...pkg, rules: [baseRule, repA, repB] }, "2026-06-01", { ok: true });
+  const rBaseRep = repReport.results.find((r) => r.ruleId === "R-BASE")!;
+  assert.equal(rBaseRep.modificationConflicts?.length, 1);
+
+  // `invalidate` with `invalidationScope: "abInitio"` records scope
+  const invRule: StatutoryRule = {
+    ...baseRule,
+    id: "R-INV",
+    rank: "constitution",
+    normCategory: "competence",
+    quantitativeOutputs: undefined,
+    overrides: [{ targetRuleId: "R-BASE", reason: "lexSuperior", kind: "invalidate", invalidationScope: "abInitio" }],
+    effect: { kind: "power", holder: "constitutionalCourt", subject: "legislature", legalChange: actionTerm("strike_down") },
+  };
+  const invReport = evaluatePackageDetailed({ ...pkg, rules: [baseRule, invRule] }, "2026-06-01", { ok: true });
+  const rBaseInv = invReport.results.find((r) => r.ruleId === "R-BASE")!;
+  assert.equal(rBaseInv.overrideStatus, "INVALIDATED");
+  assert.deepEqual(rBaseInv.invalidationScopes, ["abInitio"]);
+
+  // `conflict_detector.ts` MUST NOT treat `kind: "modify"` as defeating/resolving a Hohfeld contradiction!
+  const conflictingModifier: StatutoryRule = {
+    ...baseRule,
+    id: "R-CONFLICT-MOD",
+    quantitativeOutputs: undefined,
+    overrides: [{ targetRuleId: "R-BASE", reason: "lexSpecialis", kind: "modify" }],
+    effect: {
+      kind: "disability",
+      bearer: "landlord",
+      counterparty: "tenant",
+      blockedChange: actionTerm("increase_rent", "do", { qualifiers: { capPct: 5 } }),
+    },
+  };
+  const conflicts = detectImplicitConflicts([baseRule, conflictingModifier]);
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0]!.status, "UNRESOLVED", "kind='modify' must NOT mask an unresolved Hohfeld conflict");
+
+  // Gate 2 catches INVALID_RANK_FOR_INVALIDATION, INVALID_MODIFICATION_TARGET, and REBUT_WITHOUT_CONFLICT_USE_EXCLUDE
+  const badModPkg: StatutePackage = {
+    ...pkg,
+    rules: [
+      baseRule,
+      {
+        ...modCapRule,
+        id: "R-BAD-INV",
+        normCategory: "conduct",
+        overrides: [
+          { targetRuleId: "R-BASE", reason: "lexSpecialis", kind: "invalidate" },
+          {
+            targetRuleId: "R-BASE",
+            reason: "lexSpecialis",
+            kind: "modify",
+            modification: { quantitativeMods: [{ outputKey: "nonExistentKey", strategy: "capMin", constantValue: 1 }] },
+          },
+          { targetRuleId: "R-BASE", reason: "lexSpecialis", kind: "rebut" },
+        ],
+      },
+    ],
+  };
+  const diags = lintStatutePackage(badModPkg);
+  assert.ok(diags.some((d) => d.code === "INVALID_RANK_FOR_INVALIDATION"));
+  assert.ok(diags.some((d) => d.code === "INVALID_MODIFICATION_TARGET"));
+  assert.ok(diags.some((d) => d.code === "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE"));
 });

@@ -13,6 +13,7 @@ import test from "node:test";
 import {
   detectImplicitConflicts,
   evaluateLegalSystem,
+  evaluateMultiRelationCase,
   evaluatePackage,
   evaluatePackageDetailed,
   evaluateRule,
@@ -1550,4 +1551,156 @@ test("5.4 v0.5 P0-2: guardedFallback blocks ordinance & calendar bypasses, detec
   const unsafeDiags = lintStatutePackage(unsafePkg);
   assert.ok(unsafeDiags.some((d) => d.code === "UNSAFE_FALLBACK_OR"));
   assert.ok(unsafeDiags.some((d) => d.code === "INVALID_GUARDED_FALLBACK"));
+});
+
+test("5.5 v0.5 P1: RULE-HL-3_3-1-ORDER proponentParty='tenant' fixes court-vs-tenant Non Liquet inversion", () => {
+  const orderRule = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-3_3-1-ORDER")!;
+  assert.equal(orderRule.proponentParty, "tenant");
+
+  // If tenant's prima facie showing is `unproven`, the court MUST NOT issue the leasehold registration order!
+  const unprovenOrder = evaluateRule(orderRule, {
+    leaseholdRegApplicationFiled: true,
+    causePrimaFacieShown: { kind: "unproven", burdenBearer: "tenant", std: "primaFacie" },
+  });
+  assert.equal(unprovenOrder.epistemicTruth, "unknown");
+  assert.equal(unprovenOrder.burdenResolvedActive, false);
+  assert.equal(unprovenOrder.finalEffective, false);
+  assert.equal(unprovenOrder.burdenResolutionTrace[0]!.beneficiaryActor, "tenant");
+  assert.equal(unprovenOrder.burdenResolutionTrace[0]!.propositionRole, "constitutive");
+
+  // When tenant shows prima facie proof, court order power activates cleanly
+  const provedOrder = evaluateRule(orderRule, {
+    leaseholdRegApplicationFiled: true,
+    causePrimaFacieShown: { kind: "proved", std: "primaFacie" },
+  });
+  assert.equal(provedOrder.finalEffective, true);
+});
+
+test("5.6 v0.5 P1: Multi-entity & multi-property instantiation (evaluateMultiRelationCase) isolates distinct houses and detects same-house conflicts", () => {
+  const entities = [
+    { entityId: "ENT-LANDLORD-KIM", kind: "naturalPerson" as const, name: "임대인 김갑" },
+    { entityId: "ENT-TENANT-A", kind: "naturalPerson" as const, name: "선행 임차인 을" },
+    { entityId: "ENT-TENANT-B", kind: "naturalPerson" as const, name: "후속 임차인 병" },
+    { entityId: "ENT-COURT-SEOUL", kind: "court" as const, name: "서울중앙지방법원 경매계" },
+    { entityId: "PROP-APT-101", kind: "property" as const, name: "서울 강남구 아파트 101호" },
+    { entityId: "PROP-APT-202", kind: "property" as const, name: "서울 강남구 아파트 202호" },
+  ];
+
+  // 1) Two tenants in the SAME house (101호): prior tenant A keeps Art. 8 super-priority, subsequent tenant B is excluded by Art. 3-3(6)
+  const sameHouseReport = evaluateMultiRelationCase([hlMod.pkg], {
+    entities,
+    defaultTimeline: "2026-05-01",
+    relations: [
+      {
+        binding: {
+          relationId: "REL-PRIOR-A",
+          roleBindings: {
+            tenant: "ENT-TENANT-A",
+            landlord: "ENT-LANDLORD-KIM",
+            auctionCourt: "ENT-COURT-SEOUL",
+          },
+          objectBindings: { house: "PROP-APT-101" },
+        },
+        facts: {
+          leaseholdRegistrationCompleted: true,
+          isPriorRegisteredTenant: true,
+          subsequentToLeaseholdRegOrder: false,
+          hasOpposingPowerBeforeAuctionReg: true,
+          withinDecreeSmallTenantThreshold: true,
+        },
+      },
+      {
+        binding: {
+          relationId: "REL-SUBSEQ-B",
+          roleBindings: {
+            tenant: "ENT-TENANT-B",
+            landlord: "ENT-LANDLORD-KIM",
+            auctionCourt: "ENT-COURT-SEOUL",
+          },
+          objectBindings: { house: "PROP-APT-101" },
+        },
+        facts: {
+          leaseholdRegistrationCompleted: true,
+          subsequentToLeaseholdRegOrder: true,
+          hasOpposingPowerBeforeAuctionReg: true,
+          withinDecreeSmallTenantThreshold: true,
+        },
+      },
+    ],
+  });
+
+  // Bound effects properly reference concrete entity IDs
+  const aArt8 = sameHouseReport.effectsByEntity["ENT-TENANT-A"]?.find((e) => e.ruleId === "RULE-HL-8-1");
+  const bArt3_3_6 = sameHouseReport.effectsByEntity["ENT-TENANT-B"]?.find((e) => e.ruleId === "RULE-HL-3_3-6");
+  assert.ok(aArt8 && aArt8.boundEffect.kind === "claim" && aArt8.boundEffect.holder === "ENT-TENANT-A");
+  assert.ok(bArt3_3_6 && bArt3_3_6.boundEffect.kind === "noRight" && bArt3_3_6.boundEffect.bearer === "ENT-TENANT-B");
+  assert.ok((sameHouseReport.effectsByObject["PROP-APT-101"]?.length ?? 0) >= 2);
+  // Distinct tenants on same property do NOT conflict with each other
+  assert.equal(sameHouseReport.crossRelationConflicts.length, 0);
+
+  // 2) Same tenant A with contradictory Art. 8 claim vs Art. 3-3(6) noRight on the SAME property -> conflict DETECTED!
+  const samePropConflict = evaluateMultiRelationCase([hlMod.pkg], {
+    entities,
+    defaultTimeline: "2026-05-01",
+    relations: [
+      {
+        binding: {
+          relationId: "REL-CLAIM-A",
+          roleBindings: { tenant: "ENT-TENANT-A", auctionCourt: "ENT-COURT-SEOUL" },
+          objectBindings: { house: "PROP-APT-101" },
+        },
+        facts: {
+          hasOpposingPowerBeforeAuctionReg: true,
+          withinDecreeSmallTenantThreshold: true,
+          leaseholdRegistrationCompleted: false,
+        },
+      },
+      {
+        binding: {
+          relationId: "REL-NORIGHT-A",
+          roleBindings: { tenant: "ENT-TENANT-A", auctionCourt: "ENT-COURT-SEOUL" },
+          objectBindings: { house: "PROP-APT-101" },
+        },
+        facts: {
+          leaseholdRegistrationCompleted: true,
+          subsequentToLeaseholdRegOrder: true,
+        },
+      },
+    ],
+  });
+  assert.equal(samePropConflict.crossRelationConflicts.length, 1);
+  assert.equal(samePropConflict.crossRelationConflicts[0]!.conflictType, "DIRECT_OPPOSITE");
+  assert.deepEqual(samePropConflict.crossRelationConflicts[0]!.sharedObjectIds, ["PROP-APT-101"]);
+
+  // 3) Same tenant A on DIFFERENT properties (101호 vs 202호) -> ZERO cross-relation conflict!
+  const diffPropNoConflict = evaluateMultiRelationCase([hlMod.pkg], {
+    entities,
+    defaultTimeline: "2026-05-01",
+    relations: [
+      {
+        binding: {
+          relationId: "REL-HOUSE-101",
+          roleBindings: { tenant: "ENT-TENANT-A", auctionCourt: "ENT-COURT-SEOUL" },
+          objectBindings: { house: "PROP-APT-101" },
+        },
+        facts: {
+          hasOpposingPowerBeforeAuctionReg: true,
+          withinDecreeSmallTenantThreshold: true,
+          leaseholdRegistrationCompleted: false,
+        },
+      },
+      {
+        binding: {
+          relationId: "REL-HOUSE-202",
+          roleBindings: { tenant: "ENT-TENANT-A", auctionCourt: "ENT-COURT-SEOUL" },
+          objectBindings: { house: "PROP-APT-202" },
+        },
+        facts: {
+          leaseholdRegistrationCompleted: true,
+          subsequentToLeaseholdRegOrder: true,
+        },
+      },
+    ],
+  });
+  assert.equal(diffPropNoConflict.crossRelationConflicts.length, 0);
 });

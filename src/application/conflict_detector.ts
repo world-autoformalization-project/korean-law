@@ -104,7 +104,7 @@ function findOverrideResolution(
   }
 
   if (aBeatsB) {
-    const directAB = ruleA.overrides.find((o) => o.targetRuleId === ruleB.id);
+    const directAB = ruleA.overrides.find((o) => o.targetRuleId === ruleB.id && o.kind !== "modify");
     return {
       winnerRuleId: ruleA.id,
       loserRuleId: ruleB.id,
@@ -113,7 +113,7 @@ function findOverrideResolution(
   }
 
   if (bBeatsA) {
-    const directBA = ruleB.overrides.find((o) => o.targetRuleId === ruleA.id);
+    const directBA = ruleB.overrides.find((o) => o.targetRuleId === ruleA.id && o.kind !== "modify");
     return {
       winnerRuleId: ruleB.id,
       loserRuleId: ruleA.id,
@@ -148,9 +148,12 @@ export function detectImplicitConflicts(
   const conflicts: NormativeConflict[] = [];
   const overrideAdj = new Map<string, Array<{ readonly target: string; readonly reason: OverrideReason }>>();
   for (const r of rules) {
+    // v0.5 (P1): `kind === "modify"` is non-destructive and does NOT defeat a conflicting rule!
     overrideAdj.set(
       r.id,
-      r.overrides.map((o) => ({ target: o.targetRuleId, reason: o.reason })),
+      r.overrides
+        .filter((o) => o.kind !== "modify")
+        .map((o) => ({ target: o.targetRuleId, reason: o.reason })),
     );
   }
 

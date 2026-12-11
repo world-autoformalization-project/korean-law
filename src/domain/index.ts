@@ -1,6 +1,7 @@
 export * from "./value_objects.ts";
 export * from "./non_boolean.ts";
 export * from "./hohfeld.ts";
+export * from "./entity.ts";
 export * from "./temporal_calc.ts";
 export * from "./value_expr.ts";
 export * from "./condition.ts";
