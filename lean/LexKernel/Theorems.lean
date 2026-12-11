@@ -278,7 +278,7 @@ theorem generated_art6_3_expired_window_cannot_be_bypassed
   unfold LexKernel.Generated.HousingLease.evalActive_RULE_HL_6_3_1
   unfold LexKernel.Generated.HousingLease.evalPreconditions_RULE_HL_6_3_1
   rw [hHasExpiry, hExpired]
-  rfl
+  simp [Bool.true_or, evalGuardedFallback, optBoolToTruth3, k3And, k3And2]
 
 /-- 정리 21 (End-to-End 생성 IR 증명 — 시행령 제10·11조 후속 임차인 최우선변제 배제):
     임차권등기 완료 주택의 후속 임차인(`subsequentToLeaseholdRegOrder = some true`)에 대하여

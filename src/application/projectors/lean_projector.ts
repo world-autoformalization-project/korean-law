@@ -601,7 +601,11 @@ function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
   lines.push(`def evalPreconditions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
   lines.push(`  ${emitK3ConditionLean(rule.preconditions, fields)}`, "");
 
-  lines.push(`def evalExceptions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(
+    rule.exceptions
+      ? `def evalExceptions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`
+      : `def evalExceptions_${rIdent} (_ : Input_${rIdent}) : Truth3 :=`,
+  );
   lines.push(
     rule.exceptions ? `  ${emitK3ConditionLean(rule.exceptions, fields)}` : "  .tFalse",
     "",

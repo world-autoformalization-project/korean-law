@@ -607,7 +607,7 @@ structure Input_RULE_HL_3_1 where
 def evalPreconditions_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.housingDelivered), (optBoolToTruth3 inp.residentRegistrationFiled), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate)])
 
-def evalExceptions_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+def evalExceptions_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
@@ -627,7 +627,7 @@ structure Input_RULE_HL_3_4 where
 def evalPreconditions_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
   (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.ownershipTransferred)])
 
-def evalExceptions_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+def evalExceptions_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
@@ -648,7 +648,7 @@ structure Input_RULE_HL_3_2_2 where
 def evalPreconditions_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
   (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.hasFixedDate), (optBoolToTruth3 inp.auctionOrPublicSale)])
 
-def evalExceptions_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+def evalExceptions_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
@@ -667,7 +667,7 @@ structure Input_RULE_HL_3_3_1_APPLY where
 def evalPreconditions_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned), (optBoolToTruth3 inp.causePrimaFacieShown)])
 
-def evalExceptions_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+def evalExceptions_RULE_HL_3_3_1_APPLY (_ : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
@@ -685,7 +685,7 @@ structure Input_RULE_HL_3_3_1_ORDER where
 def evalPreconditions_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.leaseholdRegApplicationFiled), (optBoolToTruth3 inp.causePrimaFacieShown)])
 
-def evalExceptions_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+def evalExceptions_RULE_HL_3_3_1_ORDER (_ : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
@@ -722,7 +722,7 @@ structure Input_RULE_HL_3_3_5_PRESERVE where
 def evalPreconditions_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.isPriorRegisteredTenant)])
 
-def evalExceptions_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+def evalExceptions_RULE_HL_3_3_5_PRESERVE (_ : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
@@ -740,7 +740,7 @@ structure Input_RULE_HL_3_3_6 where
 def evalPreconditions_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)])
 
-def evalExceptions_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+def evalExceptions_RULE_HL_3_3_6 (_ : Input_RULE_HL_3_3_6) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
@@ -776,7 +776,7 @@ structure Input_RULE_HL_4_2 where
 def evalPreconditions_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned)])
 
-def evalExceptions_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+def evalExceptions_RULE_HL_4_2 (_ : Input_RULE_HL_4_2) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
@@ -814,7 +814,7 @@ structure Input_RULE_HL_6_2 where
 def evalPreconditions_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
   (k3Or [inp.eff_RULE_HL_6_1, (optBoolToTruth3 inp.renewedByImpliedRenewal)])
 
-def evalExceptions_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+def evalExceptions_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
@@ -833,7 +833,7 @@ structure Input_RULE_HL_6_2_1 where
 def evalPreconditions_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.renewedByImpliedRenewal), (optBoolToTruth3 inp.tenantSentTerminationNotice), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate)])
 
-def evalExceptions_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+def evalExceptions_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
@@ -881,7 +881,7 @@ structure Input_RULE_HL_6_3_4 where
 def evalPreconditions_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
   (optBoolToTruth3 inp.renewedByDemand)
 
-def evalExceptions_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+def evalExceptions_RULE_HL_6_3_4 (_ : Input_RULE_HL_6_3_4) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
@@ -924,7 +924,7 @@ structure Input_RULE_HL_7_1 where
 def evalPreconditions_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
   (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate) (optGe inp.monthsSinceLastIncrease.toOptionInt (some (12 : Int)))), (evalGuardedFallback (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent) (k3And [(optGe inp.requestedRentWon.toOptionInt inp.currentRentWon.toOptionInt), (optLe inp.requestedRentWon.toOptionInt (optAdd inp.currentRentWon.toOptionInt (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))) (optFloorDiv (optMul inp.currentRentWon.toOptionInt inp.localOrdinanceCapBps.toOptionInt) (some (10000 : Int)))) (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))))))]) (k3And [(optGe inp.requestedIncreaseRatioPct.toOptionInt (some (0 : Int))), (optLe (optMul inp.requestedIncreaseRatioPct.toOptionInt (some (100 : Int))) (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (some (500 : Int)) inp.localOrdinanceCapBps.toOptionInt) (some (500 : Int))))]))])
 
-def evalExceptions_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+def evalExceptions_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
@@ -942,7 +942,7 @@ structure Input_RULE_HL_7_1_REDUCE where
 def evalPreconditions_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
   (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (optBoolToTruth3 inp.requestingRentReduction)])
 
-def evalExceptions_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+def evalExceptions_RULE_HL_7_1_REDUCE (_ : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
@@ -960,7 +960,7 @@ structure Input_RULE_HL_8_1 where
 def evalPreconditions_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optBoolToTruth3 inp.withinDecreeSmallTenantThreshold)])
 
-def evalExceptions_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+def evalExceptions_RULE_HL_8_1 (_ : Input_RULE_HL_8_1) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
@@ -978,7 +978,7 @@ structure Input_RULE_HL_10 where
 def evalPreconditions_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.clauseViolatesHousingLeaseAct), (optBoolToTruth3 inp.clauseUnfavorableToTenant)])
 
-def evalExceptions_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+def evalExceptions_RULE_HL_10 (_ : Input_RULE_HL_10) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=

@@ -106,7 +106,7 @@ structure Input_RULE_CIVIL_618 where
 def evalPreconditions_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
   (k3And [(optBoolToTruth3 inp.agreedUseAndProfit), (optBoolToTruth3 inp.agreedRentPayment)])
 
-def evalExceptions_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+def evalExceptions_RULE_CIVIL_618 (_ : Input_RULE_CIVIL_618) : Truth3 :=
   .tFalse
 
 def evalActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
