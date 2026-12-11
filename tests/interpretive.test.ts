@@ -468,7 +468,7 @@ test("v0.6 P1-6 Adversarial Regression (C1/C2/H1/M1/M2): evaluatedFactors ceilin
       {
         ...baseRule,
         id: "R-EXPIRED",
-        source: { ...baseRule.source, effectiveFrom: "2020-01-01", effectiveTo: "2022-01-01" },
+        source: { ...baseRule.source, effectiveFrom: "2020-01-01" as const, effectiveTo: "2022-01-01" as const },
         slots: [expiredSlot],
         preconditions: { op: "slot" as const, slotId: "SLOT-EXPIRED-H", label: "만료 슬롯" },
         exceptions: undefined,
