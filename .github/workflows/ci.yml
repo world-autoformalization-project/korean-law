@@ -3,8 +3,7 @@ name: LexKernel Formal Verification CI
 on:
   push:
     branches: [main, master]
-  pull_request:
-    branches: [main, master]
+  pull_request: {}
 
 jobs:
   # Job 1: Static TypeScript Type Check + Architecture Fitness Tests + Unit Tests + 7-Gate Harness (incl. Zero-Drift)
