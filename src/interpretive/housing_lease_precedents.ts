@@ -7,8 +7,9 @@
  * Plane 1's empty `StatutorySlot`s using structured judicial factor models.
  */
 
-import type { FactMap, StatutorySlot } from "../domain/index.ts";
+import type { EpistemicStatus, FactMap, StatutorySlot } from "../domain/index.ts";
 import type {
+  InterpretiveOverlay,
   InterpretivePlugin,
   PrecedentFactor,
   SlotResolution,
@@ -96,11 +97,13 @@ function resolveInappropriateRentSlot(slot: StatutorySlot, facts: FactMap): Slot
     (cpiChangePct !== null && Math.abs(cpiChangePct) >= 3) ||
     (marketDivergencePct !== null && Math.abs(marketDivergencePct) >= 5);
 
-  return Object.freeze({
+  const resolvedStatus: EpistemicStatus = significantChange
+    ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:economic-change-threshold" }
+    : { kind: "unproven", burdenBearer: "requestingParty", std: "highProbability" };
+
+  return Object.freeze<SlotResolution>({
     slotId: slot.slotId,
-    resolvedStatus: significantChange
-      ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:economic-change-threshold" }
-      : { kind: "unproven", burdenBearer: "requestingParty", std: "highProbability" },
+    resolvedStatus,
     authority: "scholarlyDoctrine",
     citations: Object.freeze(["주택임대차보호법 제7조 경제사정 변동 기준(Plane 2 참조 플러그인)"]),
     rationale: significantChange
@@ -109,7 +112,7 @@ function resolveInappropriateRentSlot(slot: StatutorySlot, facts: FactMap): Slot
   });
 }
 
-export const housingLeasePrecedentPlugin: InterpretivePlugin = Object.freeze({
+export const housingLeasePrecedentPlugin: InterpretivePlugin = Object.freeze<InterpretivePlugin>({
   pluginId: "kr-housing-lease-precedents-v1",
   name: "대한민국 주택임대차보호법 판례·해석 참조 플러그인 (Plane 2)",
   targetLawSlug: "housing_lease",
@@ -124,7 +127,7 @@ export const housingLeasePrecedentPlugin: InterpretivePlugin = Object.freeze({
         return null;
     }
   },
-  overlays: Object.freeze([
+  overlays: Object.freeze<ReadonlyArray<InterpretiveOverlay>>([
     {
       overlayId: "OV-HL-6_3-1-ECONTRARIO",
       targetRuleId: "RULE-HL-6_3-1",
