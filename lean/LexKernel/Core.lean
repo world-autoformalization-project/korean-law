@@ -185,7 +185,7 @@ def allowInterpretiveOp (r : InterpretationRegime) (op : InterpretiveOp) (dir : 
   | _, .literal, _                            => true
   | .criminalStrict, .analogy, .disadvantageous => false
   | .criminalStrict, .teleologicalReduction, .disadvantageous => false
-  | .criminalStrict, _, .advantageous         => true
+  | .criminalStrict, _, _                     => true
   | .taxStrict, .analogy, _                   => false
   | .taxStrict, .teleologicalReduction, .disadvantageous => false
   | .taxStrict, _, _                          => true

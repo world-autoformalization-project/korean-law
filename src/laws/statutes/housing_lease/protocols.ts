@@ -17,7 +17,7 @@ function buildOpposingPowerProtocolIR(
   mode: "current_law" | "amendment_immediate",
 ): TemporalProtocolIR {
   const isImmediate = mode === "amendment_immediate";
-  return Object.freeze({
+  return Object.freeze<TemporalProtocolIR>({
     moduleName: isImmediate ? "HousingLeaseAmendment" : "HousingLeaseProtocol",
     description: isImmediate
       ? "개정안: 인도·전입신고 접수 시점 즉시 대항력이 발생하여 사후 당일 근저당 경합 취약점이 해소되는지 검증"
@@ -182,7 +182,7 @@ export const currentLawRaceProtocolIR: TemporalProtocolIR = buildOpposingPowerPr
 export const amendedLawRaceProtocolIR: TemporalProtocolIR =
   buildOpposingPowerProtocolIR("amendment_immediate");
 
-export const renewalLifecycleProtocolIR: TemporalProtocolIR = Object.freeze({
+export const renewalLifecycleProtocolIR: TemporalProtocolIR = Object.freeze<TemporalProtocolIR>({
   moduleName: "HousingLeaseRenewalLifecycle",
   description:
     "제6조·제6조의2·제6조의3 계약갱신요구권 1회 제한, 묵시적 갱신/갱신요구 후 3개월 해지 효력 발생 및 절차 교착 부재 검증",

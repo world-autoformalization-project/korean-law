@@ -21,7 +21,9 @@ jobs:
           node-version: "24"
 
       - name: Static TypeScript type-check (tsc --noEmit)
-        run: npx --yes -p typescript tsc --noEmit
+        run: |
+          npm install --no-save --no-package-lock typescript @types/node
+          npx tsc --noEmit
 
       - name: Run Architecture Fitness Tests (Hexagonal, DDD, Plane 1/2 Firewall, Registry)
         run: npm run test:arch
