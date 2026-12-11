@@ -12,6 +12,7 @@ import {
   areHohfeldPositionsEquivalent,
   collectConditionLabels,
   collectConditionTableRefs,
+  collectRuleEffectiveRefs,
   collectSlotIds,
   collectValueExprLabels,
   collectValueExprSlotIds,
@@ -357,6 +358,20 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `규칙 ${rule.id}가 존재하지 않는 규칙(${refId})을 참조합니다.`,
           fixHint: `references 배열에서 ${refId}를 수정하거나 대상 규칙을 정의하세요.`,
+        });
+      }
+    }
+
+    const ruleEffRefs = collectRuleEffectiveRefs(rule.preconditions);
+    collectRuleEffectiveRefs(rule.exceptions, ruleEffRefs);
+    for (const depRuleId of ruleEffRefs) {
+      if (!ruleById.has(depRuleId)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_RULE_EFFECTIVE_REF",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 ruleEffective 조건이 존재하지 않는 규칙(${depRuleId})을 참조합니다.`,
         });
       }
     }

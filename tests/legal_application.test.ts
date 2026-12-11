@@ -1006,6 +1006,26 @@ test("5.3 v0.4 Art. 7(1) rent reduction, Art. 7(2) municipal ordinance lower cap
   });
   assert.equal(procEval.results.find((r) => r.ruleId === "RULE-HL-3_3-1-APPLY")!.finalEffective, true);
   assert.equal(procEval.results.find((r) => r.ruleId === "RULE-HL-3_3-1-ORDER")!.finalEffective, true);
+
+  // 4) Generalized ruleEffective chaining: Art. 3(1) activating automatically drives Art. 3(4) transferee succession
+  //    & Art. 3-2(2) priority repayment WITHOUT manually setting `hasOpposingPower: true`!
+  const chainedEval = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2026-03-02", {
+      housingDeliveryDate: "2026-03-01",
+      residentRegistrationDate: "2026-03-01",
+    }),
+    {
+      housingDelivered: true,
+      residentRegistrationFiled: true,
+      ownershipTransferred: true,
+      hasFixedDate: true,
+      auctionOrPublicSale: true,
+    },
+  );
+  assert.equal(chainedEval.results.find((r) => r.ruleId === "RULE-HL-3-1")!.finalEffective, true);
+  assert.equal(chainedEval.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, true);
+  assert.equal(chainedEval.results.find((r) => r.ruleId === "RULE-HL-3_2-2")!.finalEffective, true);
 });
 
 // ============================================================================

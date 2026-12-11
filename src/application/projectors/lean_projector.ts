@@ -189,6 +189,9 @@ function collectCondParams(
     case "slot":
       boolKeys.add(toLeanIdent(expr.slotId));
       return;
+    case "ruleEffective":
+      boolKeys.add(`eff_${toLeanIdent(expr.ruleId)}`);
+      return;
     case "cmp":
       if (typeof expr.value === "number") numKeys.add(expr.key);
       else if (typeof expr.value === "string") strKeys.add(expr.key);
@@ -217,6 +220,8 @@ function emitLeanCondition(expr: ConditionExpr): string {
       return toLeanIdent(expr.key);
     case "slot":
       return toLeanIdent(expr.slotId);
+    case "ruleEffective":
+      return `eff_${toLeanIdent(expr.ruleId)}`;
     case "cmp": {
       const lhs = toLeanIdent(expr.key);
       const rhs =

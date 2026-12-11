@@ -99,7 +99,7 @@ function resolveInappropriateRentSlot(slot: StatutorySlot, facts: FactMap): Slot
 
   const resolvedStatus: EpistemicStatus = significantChange
     ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:economic-change-threshold" }
-    : { kind: "unproven", burdenBearer: "requestingParty", std: "highProbability" };
+    : { kind: "unproven", burdenBearer: "$proponent", std: "highProbability" };
 
   return Object.freeze<SlotResolution>({
     slotId: slot.slotId,

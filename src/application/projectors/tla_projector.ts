@@ -181,6 +181,8 @@ export function projectStatuteNormsToTla(pkg: StatutePackage): TlaProjectionResu
   const overridePairs: Array<readonly [string, string]> = [];
   for (const r of pkg.rules) {
     for (const ov of r.overrides) {
+      // Non-destructive `modify` edges annotate cumulative modifications rather than defeating the target rule
+      if (ov.kind === "modify") continue;
       if (ruleIds.includes(ov.targetRuleId)) {
         overridePairs.push([r.id, ov.targetRuleId]);
       }

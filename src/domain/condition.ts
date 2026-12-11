@@ -8,6 +8,7 @@ import {
   isEpistemicStatus,
   resolveEpistemic3Val,
   type EpistemicStatus,
+  type ProofStandard,
   type Truth3,
 } from "./non_boolean.ts";
 import {
@@ -97,8 +98,21 @@ export type TemporalConditionCheck =
     };
 
 export type ConditionExpr =
-  | { readonly op: "fact"; readonly key: string; readonly label: string; readonly clauseId?: string }
+  | {
+      readonly op: "fact";
+      readonly key: string;
+      readonly label: string;
+      /** v0.4: Minimum statutory ProofStandard required when fact is supplied as `EpistemicStatus` */
+      readonly requiredProofStandard?: ProofStandard;
+      readonly clauseId?: string;
+    }
   | { readonly op: "slot"; readonly slotId: string; readonly label: string; readonly clauseId?: string }
+  | {
+      readonly op: "ruleEffective";
+      readonly ruleId: string;
+      readonly label: string;
+      readonly clauseId?: string;
+    }
   | {
       readonly op: "cmp";
       readonly key: string;
@@ -129,6 +143,8 @@ export interface EvalConditionOptions {
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
+  /** v0.4: Set of upstream rule IDs currently `finalEffective` for generalized rule chaining (`op: "ruleEffective"`) */
+  readonly effectiveRuleIds?: ReadonlySet<string>;
 }
 
 export interface LiteralOccurrence {
@@ -159,6 +175,31 @@ export function collectLiteralOccurrences(
     case "cmp":
     case "cmpExpr":
     case "temporal":
+    case "ruleEffective":
+      return acc;
+  }
+}
+
+export function collectRuleEffectiveRefs(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "ruleEffective":
+      acc.add(expr.ruleId);
+      return acc;
+    case "not":
+      return collectRuleEffectiveRefs(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectRuleEffectiveRefs(a, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
       return acc;
   }
 }
@@ -182,6 +223,7 @@ export function collectFactKeys(
     case "slot":
     case "cmpExpr":
     case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
@@ -208,6 +250,7 @@ export function collectSlotIds(
     case "fact":
     case "cmp":
     case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
@@ -233,6 +276,7 @@ export function collectConditionLabels(
     case "slot":
     case "cmp":
     case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
@@ -257,11 +301,12 @@ export function collectConditionTableRefs(
     case "slot":
     case "cmp":
     case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
 
-/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`) */
+/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`, `ruleEffective.ruleId`) */
 export function collectConditionClauseTokens(
   expr: ConditionExpr | undefined,
   acc: Set<string> = new Set(),
@@ -274,6 +319,9 @@ export function collectConditionClauseTokens(
       return acc;
     case "slot":
       acc.add(expr.slotId);
+      return acc;
+    case "ruleEffective":
+      acc.add(expr.ruleId);
       return acc;
     case "cmp":
       acc.add(expr.key);
@@ -432,7 +480,7 @@ export function evalConditionExpr3Val(
     case "fact": {
       const raw = facts[expr.key];
       if (raw === undefined) return "unknown";
-      if (isEpistemicStatus(raw)) return resolveEpistemic3Val(raw);
+      if (isEpistemicStatus(raw)) return resolveEpistemic3Val(raw, expr.requiredProofStandard);
       return Boolean(raw) ? "true" : "false";
     }
     case "slot": {
@@ -440,6 +488,10 @@ export function evalConditionExpr3Val(
       if (s === undefined) return "unknown";
       if (typeof s === "boolean") return s ? "true" : "false";
       return s;
+    }
+    case "ruleEffective": {
+      if (!options.effectiveRuleIds) return "unknown";
+      return options.effectiveRuleIds.has(expr.ruleId) ? "true" : "false";
     }
     case "cmp": {
       const actual = facts[expr.key];

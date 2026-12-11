@@ -88,9 +88,13 @@ export function formatTemporalEffectKo(te: TemporalEffect): string {
 export function formatConditionKo(expr: ConditionExpr): string {
   switch (expr.op) {
     case "fact":
-      return `[사실: ${expr.label}]`;
+      return expr.requiredProofStandard
+        ? `[사실(${expr.requiredProofStandard}): ${expr.label}]`
+        : `[사실: ${expr.label}]`;
     case "slot":
       return `[빈 슬롯(${expr.slotId}): ${expr.label}]`;
+    case "ruleEffective":
+      return `[선행 규범 발동(\`${expr.ruleId}\`): ${expr.label}]`;
     case "cmp":
       return `[수치/조건: ${expr.label} (${expr.key} ${expr.comparator} ${String(expr.value)})]`;
     case "cmpExpr":
@@ -188,7 +192,7 @@ export function backtranslateRuleKo(rule: StatutoryRule): string {
   }
   if (rule.overrides.length > 0) {
     lines.push(
-      `- **우선순위(Override):** ${rule.overrides.map((o) => `\`${o.targetRuleId}\` (${o.reason})`).join(", ")}`,
+      `- **우선순위(Override):** ${rule.overrides.map((o) => `\`${o.targetRuleId}\` (${o.reason}${o.kind ? `:${o.kind}` : ""})`).join(", ")}`,
     );
   }
   if (rule.mutatisMutandis) {

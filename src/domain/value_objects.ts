@@ -66,17 +66,17 @@ export interface SourceSpan {
   readonly verbatimHash: string;
 }
 
+/**
+ * Law-agnostic temporal anchor keys in `EventTimeline`.
+ * Individual statutes may define domain-specific event keys via the open `(string & {})` extension.
+ */
 export type TemporalAnchorKey =
   | "asOf"
   | "contractDate"
-  | "deliveryDate"
-  | "residentRegistrationDate"
-  | "fixedDate"
-  | "earliestMortgageDate"
-  | "auctionRegistrationDate"
-  | "leaseExpiryDate"
-  | "noticeReachedDate"
-  | "renewalRequestDate"
+  | "actDate"
+  | "filingDate"
+  | "noticeReceiptDate"
+  | "effectiveEventDate"
   | "amendmentEffectiveDate"
   | (string & {});
 
