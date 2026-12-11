@@ -123,6 +123,44 @@ export interface InterpretiveCommitment {
   readonly status: "settledStatutory" | "modelingAssumption" | "openForPlane2";
 }
 
+/**
+ * v0.5 (P0-2): Declarative package-level input consistency constraints.
+ * Prevents redundant or contradictory fact/timeline encodings from silently bypassing
+ * canonical statutory caps or calendar windows.
+ */
+export type InputConstraint =
+  | {
+      readonly kind: "redundantRatioCheck";
+      readonly constraintId: string;
+      readonly baseKey: string;
+      readonly targetKey: string;
+      readonly ratioPctKey: string;
+      /** Maximum allowed discrepancy in percentage points (e.g., 0.5 for 0.5%p) */
+      readonly tolerancePct: number;
+      readonly label: string;
+    }
+  | {
+      readonly kind: "canonicalVsCoarseGroup";
+      readonly constraintId: string;
+      readonly canonicalKeys: ReadonlyArray<string>;
+      readonly coarseKeys: ReadonlyArray<string>;
+      readonly severity: "warning" | "error";
+      readonly label: string;
+    }
+  | {
+      readonly kind: "nonNegativeNumeric";
+      readonly constraintId: string;
+      readonly keys: ReadonlyArray<string>;
+      readonly label: string;
+    };
+
+export interface InputContradiction {
+  readonly constraintId: string;
+  readonly severity: "warning" | "error";
+  readonly keys: ReadonlyArray<string>;
+  readonly message: string;
+}
+
 export function isDateEffectiveOn(
   effectiveFrom: IsoDate,
   effectiveTo: IsoDate | null,

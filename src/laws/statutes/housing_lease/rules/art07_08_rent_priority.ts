@@ -56,6 +56,31 @@ const EFFECTIVE_MAX_RENT_INCREASE_EXPR: ValueExpr = {
   },
 };
 
+/**
+ * 제7조 제2항 본문(500 bps = 5%) 및 단서(시·도 조례 하향 상한, bps 단위) 통합 최대 증액 비율(bps) 수식.
+ * `guardedFallback` 보조 비율 경로에서도 시·도 조례 상한 우회를 원천 차단한다.
+ */
+const EFFECTIVE_MAX_CAP_BPS_EXPR: ValueExpr = {
+  op: "if",
+  label: "시·도 조례 하향 상한 지정 시 min(500bps, 조례 상한), 미제정(null) 시 500bps, 미입력(undefined) 시 K3 unknown",
+  condition: {
+    op: "cmp",
+    key: "localOrdinanceCapBps",
+    comparator: "!=",
+    value: null,
+    label: "관할 시·도 조례 증액 상한(bps) 제정 여부",
+  },
+  thenExpr: {
+    op: "min",
+    label: "법정 500bps와 시·도 조례 상한(bps) 중 낮은 비율",
+    args: [
+      { op: "const", value: 500, unit: "RATIO_BPS", label: "법정 5%(500bps) 상한" },
+      { op: "factNum", key: "localOrdinanceCapBps", unit: "RATIO_BPS", label: "시·도 조례 증액 상한(bps)" },
+    ],
+  },
+  elseExpr: { op: "const", value: 500, unit: "RATIO_BPS", label: "법정 5%(500bps) 상한" },
+};
+
 export function buildArt07_08RentPriorityRules(
   span: (sourceRecordId: string) => SourceSpan,
 ): ReadonlyArray<StatutoryRule> {
@@ -85,55 +110,88 @@ export function buildArt07_08RentPriorityRules(
             label: SLOTS.inappropriateRentArt7.label,
           },
           {
-            op: "or",
-            args: [
-              {
-                op: "temporal",
-                check: {
-                  kind: "periodElapsed",
-                  fromEventKey: "lastRentAgreementOrIncreaseDate",
-                  amount: 1,
-                  unit: "years",
-                  excludeStartDay: true,
-                  adjustHoliday: false,
-                  inclusiveOfExpiryDay: false,
-                },
-                label: "계약 또는 직전 증액일로부터 1년 경과 (민법 제157·160조)",
+            op: "guardedFallback",
+            label: "계약 또는 직전 증액 후 1년 경과 (정규 일자 기준 우선, 미제공 시 경과월수 보조)",
+            canonicalKeys: ["lastRentAgreementOrIncreaseDate"],
+            disablePolicy: "anyCanonicalPresent",
+            primary: {
+              op: "temporal",
+              check: {
+                kind: "periodElapsed",
+                fromEventKey: "lastRentAgreementOrIncreaseDate",
+                amount: 1,
+                unit: "years",
+                excludeStartDay: true,
+                adjustHoliday: false,
+                inclusiveOfExpiryDay: false,
               },
-              {
-                op: "cmp",
-                key: "monthsSinceLastIncrease",
-                comparator: ">=",
-                value: 12,
-                label: "직전 계약/증액 후 1년(12개월) 경과",
-              },
-            ],
+              label: "계약 또는 직전 증액일로부터 1년 경과 (민법 제157·160조)",
+            },
+            fallback: {
+              op: "cmp",
+              key: "monthsSinceLastIncrease",
+              comparator: ">=",
+              value: 12,
+              label: "직전 계약/증액 후 1년(12개월) 경과",
+            },
           },
           {
-            op: "or",
-            args: [
-              {
-                op: "cmpExpr",
-                left: { op: "factNum", key: "requestedRentWon", unit: "KRW", label: "증액 청구 차임·보증금" },
-                comparator: "<=",
-                right: {
-                  op: "add",
-                  label: "약정 금액 + 유효 증액 상한(법정 5% 또는 시·도 조례 하향 상한)",
-                  args: [
-                    { op: "factNum", key: "currentRentWon", unit: "KRW", label: "현재 약정 차임·보증금" },
-                    EFFECTIVE_MAX_RENT_INCREASE_EXPR,
-                  ],
+            op: "guardedFallback",
+            label: "증액 상한 준수 (정규 원화 금액 기준 우선, 미제공 시 조례 반영 bps 비율 보조)",
+            canonicalKeys: ["currentRentWon", "requestedRentWon"],
+            disablePolicy: "anyCanonicalPresent",
+            primary: {
+              op: "and",
+              args: [
+                {
+                  op: "cmpExpr",
+                  left: { op: "factNum", key: "requestedRentWon", unit: "KRW", label: "증액 청구 차임·보증금" },
+                  comparator: ">=",
+                  right: { op: "factNum", key: "currentRentWon", unit: "KRW", label: "현재 약정 차임·보증금" },
+                  label: "증액 청구액이 현재 약정액 이상 (감액 청구와 구분)",
                 },
-                label: "증액 청구액이 법정 20분의 1(또는 시·도 조례 하향 상한) 이하",
-              },
-              {
-                op: "cmp",
-                key: "requestedIncreaseRatioPct",
-                comparator: "<=",
-                value: 5,
-                label: "증액률 5%(20분의 1) 이하",
-              },
-            ],
+                {
+                  op: "cmpExpr",
+                  left: { op: "factNum", key: "requestedRentWon", unit: "KRW", label: "증액 청구 차임·보증금" },
+                  comparator: "<=",
+                  right: {
+                    op: "add",
+                    label: "약정 금액 + 유효 증액 상한(법정 5% 또는 시·도 조례 하향 상한)",
+                    args: [
+                      { op: "factNum", key: "currentRentWon", unit: "KRW", label: "현재 약정 차임·보증금" },
+                      EFFECTIVE_MAX_RENT_INCREASE_EXPR,
+                    ],
+                  },
+                  label: "증액 청구액이 법정 20분의 1(또는 시·도 조례 하향 상한) 이하",
+                },
+              ],
+            },
+            fallback: {
+              op: "and",
+              args: [
+                {
+                  op: "cmp",
+                  key: "requestedIncreaseRatioPct",
+                  comparator: ">=",
+                  value: 0,
+                  label: "증액률 0% 이상 (감액 청구와 구분)",
+                },
+                {
+                  op: "cmpExpr",
+                  left: {
+                    op: "mul",
+                    label: "증액 요청률(%) × 100 (bps 환산)",
+                    args: [
+                      { op: "factNum", key: "requestedIncreaseRatioPct", unit: "SCALAR", label: "증액 요청률(%)" },
+                      { op: "const", value: 100, unit: "SCALAR", label: "bps 환산 계수" },
+                    ],
+                  },
+                  comparator: "<=",
+                  right: EFFECTIVE_MAX_CAP_BPS_EXPR,
+                  label: "증액 요청률(bps)이 법정 5%(500bps) 및 시·도 조례 하향 상한 이하",
+                },
+              ],
+            },
           },
         ],
       },

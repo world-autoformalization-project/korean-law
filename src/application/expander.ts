@@ -252,6 +252,20 @@ function transformConditionExpr(
       if (args.length === 1) return args[0]!;
       return { ...expr, args };
     }
+    case "guardedFallback": {
+      const primary = transformConditionExpr(expr.primary, termSubs, factSubs, excluded);
+      const fallback = transformConditionExpr(expr.fallback, termSubs, factSubs, excluded);
+      if (!primary && !fallback) return null;
+      if (!primary) return fallback;
+      if (!fallback) return primary;
+      return {
+        ...expr,
+        canonicalKeys: expr.canonicalKeys.map((k) => subFactKey(k, factSubs)),
+        primary,
+        fallback,
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    }
   }
 }
 

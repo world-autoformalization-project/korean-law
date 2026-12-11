@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `guardedFallback` condition AST, declarative `InputConstraint` / `validateCaseInputs`, and Gate 2 `UNSAFE_FALLBACK_OR` lint blocking ordinance and calendar bypasses.
+- `ReasoningAuthority` and `AggregationMethod` on Plane 2 `SlotResolution` with anti-authority-laundering validation (`validateSlotResolution`).
 - Van Gelder Alternating Fixed-Point (Well-Founded Semantics) + Tarjan SCC convergence solver (`wfs_solver.ts`, `evaluatePackageDetailed`) detecting non-monotonic oscillation and unfounded self-loops.
 - Full 3-state K3 `ValueExpr` evaluation (`status: "known" | "unknown" | "error"`, `unknownDependencies`, Supervaluation on `if`, `null` fact support for 0 bps freeze vs. no ordinance).
 - Engine-level `ProofStandard` enforcement (`meetsProofStandard`), executable `OverrideKind` (`modify`/`invalidate`), `ruleEffective` fixed-point chaining, and law-agnostic `TemporalAnchorKey`/`BurdenRole`.
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Replaced raw fallback `OR` branches in `RULE-HL-7-1` and `RULE-HL-6_3-1` with `guardedFallback` and ordinance-aware bps cap checks, and separated heuristic authority in `housing_lease_precedents.ts`.
 - Removed spurious `RULE-CIVIL-618` overrides from `RULE-HL-3-1`, `RULE-HL-4-1`, and `RULE-HL-10` so Civil Code lease formation applies cumulatively with special Housing Lease norms.
 - Split Art. 3-3(5) into `ACQUIRE` (new acquisition) and `PRESERVE` (preservation), Art. 3-3(1)/(2) into tenant `APPLY` vs. court `ORDER`, and Art. 7 into `INCREASE` (with municipal ordinance cap) vs. `REDUCE`.
 - Updated Lean `evalArt10Validity` and `art10_favorable_clause_not_invalidated` to return `.notInvalidated` instead of conflating non-invalidation with global `.valid`.

@@ -12,6 +12,7 @@ import {
   areHohfeldPositionsEquivalent,
   collectConditionLabels,
   collectConditionTableRefs,
+  collectFactKeys,
   collectRuleEffectiveRefs,
   collectSlotIds,
   collectValueExprLabels,
@@ -398,10 +399,65 @@ export function lintStatutePackage(
         checkCmpExprRuleEffective(expr.arg);
       } else if (expr.op === "and" || expr.op === "or") {
         for (const a of expr.args) checkCmpExprRuleEffective(a);
+      } else if (expr.op === "guardedFallback") {
+        checkCmpExprRuleEffective(expr.primary);
+        checkCmpExprRuleEffective(expr.fallback);
       }
     };
     checkCmpExprRuleEffective(rule.preconditions);
     checkCmpExprRuleEffective(rule.exceptions);
+
+    // P0-2: GuardedFallback structural integrity & unsafe OR fallback detection
+    const checkFallbackSafety = (expr: StatutoryRule["preconditions"] | undefined): void => {
+      if (!expr) return;
+      if (expr.op === "guardedFallback") {
+        if (expr.canonicalKeys.length === 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_GUARDED_FALLBACK",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 guardedFallback에 canonicalKeys가 비어 있습니다.`,
+          });
+        } else {
+          const fallbackKeys = collectFactKeys(expr.fallback);
+          const overlap = expr.canonicalKeys.filter((k) => fallbackKeys.has(k));
+          if (overlap.length > 0) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "INVALID_GUARDED_FALLBACK",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 guardedFallback canonicalKeys(${overlap.join(", ")})가 fallback 키와 중복됩니다.`,
+            });
+          }
+        }
+        checkFallbackSafety(expr.primary);
+        checkFallbackSafety(expr.fallback);
+      } else if (expr.op === "or") {
+        const hasPrecise = expr.args.some((a) => a.op === "temporal" || a.op === "cmpExpr");
+        const hasCoarseCmp = expr.args.some(
+          (a) => a.op === "cmp" || (a.op === "and" && a.args.every((c) => c.op === "cmp")),
+        );
+        if (hasPrecise && hasCoarseCmp) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "UNSAFE_FALLBACK_OR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 OR 조건에 정밀 식(temporal/cmpExpr)과 거친 폴백(cmp)이 혼재되어 우회 가능성이 있습니다.`,
+            fixHint: `op: "or" 대신 op: "guardedFallback"으로 교체하여 정밀 입력 존재 시 폴백을 차단하세요.`,
+          });
+        }
+        for (const a of expr.args) checkFallbackSafety(a);
+      } else if (expr.op === "and") {
+        for (const a of expr.args) checkFallbackSafety(a);
+      } else if (expr.op === "not") {
+        checkFallbackSafety(expr.arg);
+      }
+    };
+    checkFallbackSafety(rule.preconditions);
+    checkFallbackSafety(rule.exceptions);
 
     for (const ov of rule.overrides) {
       const target = ruleById.get(ov.targetRuleId);

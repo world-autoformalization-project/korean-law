@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-11T14:40:45.891Z",
+  "timestamp": "2026-12-11T14:50:16.115Z",
   "strictMode": false,
   "registeredLaws": [
     "statutes/civil_code",
     "statutes/housing_lease",
     "decrees/housing_lease_decree"
   ],
-  "overallPassed": false,
+  "overallPassed": true,
   "gates": [
     {
       "gate": "GATE_1_PROVENANCE",
@@ -43,8 +43,8 @@
     },
     {
       "gate": "GATE_3_SEMANTIC_SCENARIOS",
-      "status": "FAIL",
-      "summary": "1개 시나리오 실패",
+      "status": "PASS",
+      "summary": "전체 5개 법령별 시맨틱·Cut-Set·Bi-Temporal·ValueExpr·준용 시나리오 모두 통과",
       "details": [
         {
           "lawPath": "statutes/civil_code",
@@ -68,8 +68,9 @@
           "lawPath": "statutes/housing_lease",
           "scenarioId": "HL-7-AND-6_3-6-VALUE-EXPR",
           "description": "제7조 5% 원단위 절사 상한 및 제6조의3 제6항 손해배상 ValueExpr 검증",
-          "passed": false,
+          "passed": true,
           "details": {
+            "maxRentAfterIncreaseWon": 105000019,
             "rentExceededBy1WonActive": false,
             "statutoryDamagesWon": 9600000
           }

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import test from "node:test";
-import { evaluatePackageWithPlugin } from "../src/application/index.ts";
+import { evaluatePackageWithPlugin, validatePlane2PluginCompatibility, validateSlotResolution } from "../src/application/index.ts";
 import { createEventTimeline } from "../src/domain/index.ts";
 import { FsSourceRepository } from "../src/infrastructure/fs_source_repository.ts";
 import { housingLeasePrecedentPlugin } from "../src/interpretive/index.ts";
 import { createHousingLeaseModule } from "../src/laws/statutes/housing_lease/index.ts";
-import type { InterpretivePlugin } from "../src/ports/index.ts";
+import type { InterpretivePlugin, SlotResolution } from "../src/ports/index.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const repo = new FsSourceRepository(ROOT);
@@ -92,4 +92,101 @@ test("evaluatePackageWithPlugin rejects Plane 2 plugins whose overlays violate P
     () => evaluatePackageWithPlugin(hlMod.pkg, "2026-08-01", {}, illegalPlugin),
     /violates Plane 1 regime guardrails/,
   );
+});
+
+test("v0.5 P0-3: housingLeasePrecedentPlugin separates judicial factors from experimentalHeuristic aggregation", () => {
+  assert.equal(validatePlane2PluginCompatibility(hlMod.pkg, housingLeasePrecedentPlugin).length, 0);
+
+  const tl = createEventTimeline("2026-08-01", {
+    leaseExpiryDate: "2026-12-31",
+    renewalDemandDate: "2026-08-01",
+  });
+  const report = evaluatePackageWithPlugin(
+    hlMod.pkg,
+    tl,
+    {
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+      landlordConcreteResidencePlan: true,
+      priorFalseRefusalHistory: true,
+      cpiOrTaxChangePct: 4,
+    },
+    housingLeasePrecedentPlugin,
+  );
+
+  const residenceRes = report.slotResolutions.find((r) => r.slotId === "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE")!;
+  assert.equal(residenceRes.authority, "experimentalHeuristic");
+  assert.equal(residenceRes.factorAuthority, "judicialHolding");
+  assert.equal(residenceRes.aggregationAuthority, "experimentalHeuristic");
+  assert.equal(residenceRes.aggregationMethod, "countScorecard");
+  assert.ok(residenceRes.heuristicWarning);
+  const judicialFactor = residenceRes.evaluatedFactors!.find((f) => f.name.includes("구체적 입주"));
+  const assumptionFactor = residenceRes.evaluatedFactors!.find((f) => f.name.includes("허위 거절 전력"));
+  assert.equal(judicialFactor?.factorAuthority, "judicialHolding");
+  assert.equal(assumptionFactor?.factorAuthority, "modelingAssumption");
+
+  const rentRes = report.slotResolutions.find((r) => r.slotId === "HL-SLOT-7-1-INAPPROPRIATE-RENT")!;
+  assert.equal(rentRes.authority, "experimentalHeuristic");
+  assert.equal(rentRes.factorAuthority, "modelingAssumption");
+  assert.equal(rentRes.aggregationAuthority, "experimentalHeuristic");
+  assert.equal(rentRes.aggregationMethod, "deterministicThreshold");
+
+  const overlay = housingLeasePrecedentPlugin.overlays.find((o) => o.overlayId === "OV-HL-6_3-1-ECONTRARIO")!;
+  assert.equal(overlay.authority, "statutoryText");
+  assert.equal(overlay.reasoningAuthority, "statutoryText");
+});
+
+test("v0.5 P0-3: anti-authority-laundering validator rejects heuristic scorecards claiming judicial authority or missing case citations", () => {
+  // 1) Heuristic countScorecard attempting to launder itself as supremeCourtPanel / judicialHolding
+  const launderedResolution: SlotResolution = {
+    slotId: "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
+    resolvedStatus: { kind: "proved", std: "highProbability" },
+    authority: "supremeCourtPanel",
+    factorAuthority: "judicialHolding",
+    aggregationAuthority: "judicialHolding",
+    aggregationMethod: "countScorecard",
+    citations: ["대법원 2022다279795 판결"],
+    rationale: "laundered scorecard",
+  };
+  const violations = validateSlotResolution(launderedResolution);
+  assert.ok(violations.length >= 2);
+  assert.ok(violations.some((v) => v.includes("Authority Laundering")));
+
+  // 2) Runtime enforcement in evaluatePackageWithPlugin rejects laundered plugin
+  const launderingPlugin: InterpretivePlugin = {
+    pluginId: "laundering-plugin",
+    name: "Laundering Test Plugin",
+    targetLawSlug: "housing_lease",
+    version: "0.1.0",
+    resolveSlot: (slot) =>
+      slot.slotId === "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE" ? launderedResolution : null,
+    overlays: [],
+  };
+  assert.throws(
+    () => evaluatePackageWithPlugin(hlMod.pkg, "2026-08-01", {}, launderingPlugin),
+    /authority integrity guardrails/,
+  );
+
+  // 3) Judicial overlay claiming supremeCourtPanel without a Korean court case number is rejected
+  const uncitedJudicialOverlayPlugin: InterpretivePlugin = {
+    pluginId: "uncited-judicial-overlay",
+    name: "Uncited Judicial Overlay Plugin",
+    targetLawSlug: "housing_lease",
+    version: "0.1.0",
+    resolveSlot: () => null,
+    overlays: [
+      {
+        overlayId: "OV-UNCITED",
+        targetRuleId: "RULE-HL-6_3-1",
+        op: "eContrario",
+        direction: "advantageous",
+        authority: "supremeCourtPanel",
+        citation: "주택임대차보호법 제6조의3 제1항 단서",
+        rationale: "사건번호 없이 판례 권위 주장",
+      },
+    ],
+  };
+  const overlayViolations = validatePlane2PluginCompatibility(hlMod.pkg, uncitedJudicialOverlayPlugin);
+  assert.ok(overlayViolations.some((v) => v.includes("판결 사건번호")));
 });
