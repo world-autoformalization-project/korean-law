@@ -14,9 +14,11 @@ import {
   detectImplicitConflicts,
   evaluateLegalSystem,
   evaluatePackage,
+  evaluatePackageDetailed,
   evaluateRule,
   expandMutatisMutandis,
   lintStatutePackage,
+  validateCaseInputs,
 } from "../src/application/index.ts";
 import {
   actionTerm,
@@ -1392,4 +1394,160 @@ test("8.1 Gate 5 back-translation, Lean 4 / TLA+ single-source sync, and full 7-
   for (const rec of decMod.pkg.sourceTexts) {
     assert.ok(leanDecree.includes(rec.verbatimHash), `Lean generated decree missing hash for ${rec.id}`);
   }
+});
+
+test("5.4 v0.5 P0-2: guardedFallback blocks ordinance & calendar bypasses, detects contradictory inputs, and Gate 2 flags unsafe OR", () => {
+  const provedArt7 = { [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved" as const, std: "highProbability" as const } };
+  const validTl = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2025-05-01" });
+
+  // 1) Bypass attack from v0.4 review: 3% ordinance cap + 4% requested amount + requestedIncreaseRatioPct: 4 -> MUST FAIL!
+  const bypassAttempt = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    {
+      currentRentWon: 1_000_000,
+      requestedRentWon: 1_040_000,
+      localOrdinanceCapBps: 300,
+      requestedIncreaseRatioPct: 4,
+    },
+    provedArt7,
+  );
+  assert.equal(bypassAttempt.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  // 2) Partial-input bypass attack: ratio-only (no amounts) with 3% ordinance cap and 4% ratio -> MUST FAIL (400 bps > 300 bps)!
+  const ratioOnlyExceed = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    { localOrdinanceCapBps: 300, requestedIncreaseRatioPct: 4 },
+    provedArt7,
+  );
+  assert.equal(ratioOnlyExceed.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  // Ratio-only within 3% ordinance cap -> MUST SUCCEED
+  const ratioOnlyOk = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    { localOrdinanceCapBps: 300, requestedIncreaseRatioPct: 3 },
+    provedArt7,
+  );
+  assert.equal(ratioOnlyOk.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, true);
+
+  // Ratio-only with omitted localOrdinanceCapBps (undefined) -> MUST stay K3 unknown & inactive
+  const ratioOnlyUnknownOrd = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    { requestedIncreaseRatioPct: 3 },
+    provedArt7,
+  );
+  const r7UnkOrd = ratioOnlyUnknownOrd.results.find((r) => r.ruleId === "RULE-HL-7-1")!;
+  assert.equal(r7UnkOrd.epistemicTruth, "unknown");
+  assert.equal(r7UnkOrd.finalEffective, false);
+
+  // 3) Negative increase blocked in both canonical and fallback paths
+  const negCanonical = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    { currentRentWon: 1_000_000, requestedRentWon: 900_000, localOrdinanceCapBps: null },
+    provedArt7,
+  );
+  assert.equal(negCanonical.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  const negRatio = evaluatePackageDetailed(
+    hlMod.pkg,
+    validTl,
+    { requestedIncreaseRatioPct: -5, localOrdinanceCapBps: null },
+    provedArt7,
+  );
+  assert.equal(negRatio.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  // 4) Calendar fallback bypass blocked on Art. 7 (1-year wait) & Art. 6-3 (6~2m window)
+  const earlyTl = createEventTimeline("2026-04-01", { lastRentAgreementOrIncreaseDate: "2025-05-01" });
+  const art7CalBypass = evaluatePackageDetailed(
+    hlMod.pkg,
+    earlyTl,
+    {
+      currentRentWon: 1_000_000,
+      requestedRentWon: 1_030_000,
+      localOrdinanceCapBps: null,
+      monthsSinceLastIncrease: 12,
+    },
+    provedArt7,
+  );
+  assert.equal(art7CalBypass.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+  assert.ok(art7CalBypass.inputContradictions.some((c) => c.constraintId === "HL-IC-ART7-DATE-VS-MONTHS"));
+
+  const expiredWindowTl = createEventTimeline("2026-07-01", {
+    leaseExpiryDate: "2026-08-31",
+    renewalDemandDate: "2026-07-01",
+  });
+  const art6_3CalBypass = evaluatePackageDetailed(
+    hlMod.pkg,
+    expiredWindowTl,
+    { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0, monthsBeforeExpiry: 3 },
+  );
+  assert.equal(art6_3CalBypass.results.find((r) => r.ruleId === "RULE-HL-6_3-1")!.finalEffective, false);
+  assert.ok(art6_3CalBypass.inputContradictions.some((c) => c.constraintId === "HL-IC-ART6_3-DATE-VS-MONTHS"));
+
+  // 5) Contradictory ratio & negative values detected by validateCaseInputs and rejected when requested
+  const contradictions = validateCaseInputs(
+    hlMod.pkg,
+    { currentRentWon: 1_000_000, requestedRentWon: 1_050_000, requestedIncreaseRatioPct: 2 },
+    validTl,
+  );
+  assert.ok(contradictions.some((c) => c.constraintId === "HL-IC-RENT-RATIO-CONSISTENCY" && c.severity === "error"));
+  assert.throws(
+    () =>
+      evaluatePackageDetailed(
+        hlMod.pkg,
+        validTl,
+        { currentRentWon: 1_000_000, requestedRentWon: 1_050_000, requestedIncreaseRatioPct: 2, localOrdinanceCapBps: null },
+        provedArt7,
+        { rejectContradictoryInputs: true },
+      ),
+    /Contradictory case inputs rejected/,
+  );
+
+  // 6) Gate 2 catches raw OR mixing temporal/cmpExpr with coarse cmp (UNSAFE_FALLBACK_OR) and empty canonicalKeys
+  const baseRule = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const unsafePkg = {
+    ...hlMod.pkg,
+    rules: [
+      {
+        ...baseRule,
+        preconditions: {
+          op: "or" as const,
+          args: [
+            {
+              op: "temporal" as const,
+              check: {
+                kind: "periodElapsed" as const,
+                fromEventKey: "lastRentAgreementOrIncreaseDate",
+                amount: 1,
+                unit: "years" as const,
+                excludeStartDay: true,
+                adjustHoliday: false,
+                inclusiveOfExpiryDay: false,
+              },
+              label: "1년 경과",
+            },
+            { op: "cmp" as const, key: "monthsSinceLastIncrease", comparator: ">=" as const, value: 12, label: "12개월" },
+          ],
+        },
+      },
+      {
+        ...baseRule,
+        id: "RULE-BAD-GF",
+        preconditions: {
+          op: "guardedFallback" as const,
+          canonicalKeys: [],
+          primary: { op: "fact" as const, key: "a", label: "a" },
+          fallback: { op: "fact" as const, key: "b", label: "b" },
+          label: "empty canonicalKeys",
+        },
+      },
+    ],
+  };
+  const unsafeDiags = lintStatutePackage(unsafePkg);
+  assert.ok(unsafeDiags.some((d) => d.code === "UNSAFE_FALLBACK_OR"));
+  assert.ok(unsafeDiags.some((d) => d.code === "INVALID_GUARDED_FALLBACK"));
 });

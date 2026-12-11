@@ -10,8 +10,8 @@
 import {
   allowEContrario,
   allowInterpretiveOp,
-  collectFactKeys,
   collectLiteralOccurrences,
+  collectMissingFactKeys,
   collectSlotIds,
   collectValueExprSlotIds,
   createEventTimeline,
@@ -20,6 +20,7 @@ import {
   evaluateTemporalEffect,
   getPositionBeneficiary,
   getSlotBurdenBearer,
+  isCanonicalInputPresent,
   isDateEffectiveOn,
   isEpistemicStatus,
   k3And,
@@ -36,6 +37,7 @@ import {
   type FactMap,
   type FactValue,
   type HolidayPredicate,
+  type InputContradiction,
   type IsoDate,
   type SlotAssignment3,
   type StatutePackage,
@@ -46,7 +48,13 @@ import {
   type ValueEvalStatus,
   type ValueUnit,
 } from "../domain/index.ts";
-import type { InterpretivePlugin, SlotResolution } from "../ports/index.ts";
+import type {
+  AggregationMethod,
+  InterpretiveAuthorityLevel,
+  InterpretivePlugin,
+  ReasoningAuthority,
+  SlotResolution,
+} from "../ports/index.ts";
 import { detectRuntimeConflicts, type NormativeConflict } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
 import {
@@ -90,6 +98,8 @@ export interface EvaluatePackageOptions {
   /** Automatically expand `mutatisMutandis` declarations into derived rules (default: true) */
   readonly expandMutatisMutandis?: boolean;
   readonly isHoliday?: HolidayPredicate;
+  /** v0.5 (P0-2): When true, throw if `validateCaseInputs` finds any `severity === "error"` contradiction */
+  readonly rejectContradictoryInputs?: boolean;
 }
 
 export type GroundedOverrideStatus =
@@ -139,6 +149,8 @@ export interface PackageEvaluationReport {
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedRuleIds: ReadonlyArray<string>;
   readonly iterations: number;
+  /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
+  readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
 
 export interface LegalSystemEvaluationReport {
@@ -153,6 +165,8 @@ export interface LegalSystemEvaluationReport {
   readonly convergenceStatus: ConvergenceStatus;
   readonly oscillatingCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
+  /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
+  readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
 
 /**
@@ -229,14 +243,8 @@ export function evaluateRule(
 
   const usedSlots = rule.slots.filter((s) => usedSlotIds.has(s.slotId));
 
-  // Track omitted precondition facts (never silently treated as false!)
-  const preFactKeys = collectFactKeys(rule.preconditions);
-  const missingPreconditionFacts: string[] = [];
-  for (const key of preFactKeys) {
-    if (facts[key] === undefined) {
-      missingPreconditionFacts.push(key);
-    }
-  }
+  // Track omitted precondition facts (never silently treated as false, respects guardedFallback active branch!)
+  const missingPreconditionFacts = [...collectMissingFactKeys(rule.preconditions, facts, timeline)];
 
   // 1) Pure K3 epistemic slot map (enforces `slot.proofStandard`; insufficient proof -> `"unknown"`)
   const pureK3Slots: Record<string, Truth3> = {};
@@ -630,6 +638,85 @@ function prepareRuleContextForWfs(
 }
 
 /**
+ * v0.5 (P0-2): Validates caller-supplied `facts` & `timeline` against a package's declarative
+ * `inputConstraints` to detect contradictory redundant encodings (e.g., canonical amounts vs
+ * conflicting coarse ratio, negative amounts, or mixed canonical+coarse inputs).
+ */
+export function validateCaseInputs(
+  pkg: StatutePackage,
+  facts: FactMap,
+  asOfOrTimeline: IsoDate | EventTimeline,
+): ReadonlyArray<InputContradiction> {
+  const constraints = pkg.inputConstraints;
+  if (!constraints || constraints.length === 0) return Object.freeze([]);
+  const timeline = normalizeTimeline(asOfOrTimeline);
+  const contradictions: InputContradiction[] = [];
+
+  for (const c of constraints) {
+    switch (c.kind) {
+      case "redundantRatioCheck": {
+        const base = facts[c.baseKey];
+        const target = facts[c.targetKey];
+        const ratio = facts[c.ratioPctKey];
+        if (typeof base === "number" && typeof target === "number" && typeof ratio === "number") {
+          if (base > 0) {
+            const actualRatioPct = ((target - base) / base) * 100;
+            if (Math.abs(actualRatioPct - ratio) > c.tolerancePct) {
+              contradictions.push(
+                Object.freeze({
+                  constraintId: c.constraintId,
+                  severity: "error",
+                  keys: Object.freeze([c.baseKey, c.targetKey, c.ratioPctKey]),
+                  message:
+                    `${c.label}: 정규 입력(${c.baseKey}=${base}, ${c.targetKey}=${target})의 실증감률(${actualRatioPct.toFixed(2)}%)이 ` +
+                    `보조 입력(${c.ratioPctKey}=${ratio}%)과 허용오차(±${c.tolerancePct}%p)를 초과하여 모순됩니다.`,
+                }),
+              );
+            }
+          }
+        }
+        break;
+      }
+      case "canonicalVsCoarseGroup": {
+        const hasCanonical = c.canonicalKeys.some((k) => isCanonicalInputPresent(k, facts, timeline));
+        const presentCoarse = c.coarseKeys.filter((k) => isCanonicalInputPresent(k, facts, timeline));
+        if (hasCanonical && presentCoarse.length > 0) {
+          contradictions.push(
+            Object.freeze({
+              constraintId: c.constraintId,
+              severity: c.severity,
+              keys: Object.freeze([...c.canonicalKeys, ...presentCoarse]),
+              message:
+                `${c.label}: 정규 입력(${c.canonicalKeys.join(", ")})과 근사 입력(${presentCoarse.join(", ")})이 함께 제공되었습니다. ` +
+                `guardedFallback 정책에 따라 정규 입력만 사용됩니다.`,
+            }),
+          );
+        }
+        break;
+      }
+      case "nonNegativeNumeric": {
+        for (const key of c.keys) {
+          const val = facts[key];
+          if (typeof val === "number" && val < 0) {
+            contradictions.push(
+              Object.freeze({
+                constraintId: c.constraintId,
+                severity: "error",
+                keys: Object.freeze([key]),
+                message: `${c.label}: '${key}' 값이 음수(${val})입니다.`,
+              }),
+            );
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  return Object.freeze(contradictions);
+}
+
+/**
  * v0.5: Evaluates a `StatutePackage` via Van Gelder Alternating Fixed-Point (Well-Founded Semantics)
  * + Tarjan SCC stratification and returns both per-rule results and formal convergence metadata.
  */
@@ -641,6 +728,15 @@ export function evaluatePackageDetailed(
   options: EvaluatePackageOptions = {},
 ): PackageEvaluationReport {
   const timeline = normalizeTimeline(asOfOrTimeline);
+  const inputContradictions = validateCaseInputs(pkg, facts, timeline);
+  if (options.rejectContradictoryInputs) {
+    const errors = inputContradictions.filter((c) => c.severity === "error");
+    if (errors.length > 0) {
+      throw new Error(
+        `Contradictory case inputs rejected for '${pkg.lawSlug}': ${errors.map((e) => e.message).join("; ")}`,
+      );
+    }
+  }
   const allTables = [...(pkg.tables ?? []), ...(options.tables ?? [])];
   const shouldExpand = options.expandMutatisMutandis ?? true;
 
@@ -726,6 +822,7 @@ export function evaluatePackageDetailed(
     undecidedCycles: wfs.undecidedCycles,
     undecidedRuleIds: [...wfs.undecidedSet],
     iterations: wfs.iterations,
+    inputContradictions,
   };
 }
 
@@ -771,6 +868,7 @@ export function evaluateLegalSystem(
     sourceTexts: packages.flatMap((p) => p.sourceTexts),
     rules: expansion.expandedRules,
     tables: allTables,
+    inputConstraints: packages.flatMap((p) => p.inputConstraints ?? []),
   };
 
   const pkgReport = evaluatePackageDetailed(syntheticPkg, timeline, facts, slotInputs, {
@@ -798,10 +896,120 @@ export function evaluateLegalSystem(
     convergenceStatus: pkgReport.convergenceStatus,
     oscillatingCycles: pkgReport.oscillatingCycles,
     undecidedCycles: pkgReport.undecidedCycles,
+    inputContradictions: pkgReport.inputContradictions,
   };
 }
 
-/** Validates that a Plane 2 InterpretivePlugin respects Plane 1's InterpretationRegime & ListNature guards */
+const JUDICIAL_AUTHORITY_LEVELS: ReadonlySet<InterpretiveAuthorityLevel> = new Set([
+  "supremeCourtEnBanc",
+  "supremeCourtPanel",
+  "constitutionalCourt",
+  "lowerCourt",
+]);
+
+const JUDICIAL_REASONING_AUTHORITIES: ReadonlySet<ReasoningAuthority> = new Set([
+  "judicialHolding",
+  "judicialReasoning",
+]);
+
+const HEURISTIC_AGGREGATION_METHODS: ReadonlySet<AggregationMethod> = new Set([
+  "countScorecard",
+  "weightedThreshold",
+  "deterministicThreshold",
+]);
+
+/** Recognizes Korean court case numbers (e.g., 2022다279795, 2020헌바123, 98도1234, 2023전합12). */
+const KOREAN_CASE_NUMBER_PATTERN =
+  /\d{2,4}(?:다|도|두|누|나|가합|가단|가소|헌바|헌마|헌가|헌라|헌사|스|마|자|재다|재도|전합)\d+/;
+
+function hasCourtCaseCitation(citations: ReadonlyArray<string>): boolean {
+  return citations.some((c) => KOREAN_CASE_NUMBER_PATTERN.test(c));
+}
+
+/**
+ * v0.5 (P0-3): Anti-authority-laundering validator for Plane 2 `SlotResolution`s and static
+ * `PluginSlotDeclaration`s. Guarantees that heuristic aggregation rules (e.g., factor counting
+ * or arbitrary numeric thresholds) cannot borrow judicial or statutory authority.
+ */
+export function validateSlotResolution(resolution: {
+  readonly slotId: string;
+  readonly authority: InterpretiveAuthorityLevel;
+  readonly factorAuthority: ReasoningAuthority;
+  readonly aggregationAuthority: ReasoningAuthority;
+  readonly aggregationMethod: AggregationMethod;
+  readonly citations: ReadonlyArray<string>;
+  readonly evaluatedFactors?: ReadonlyArray<{
+    readonly name: string;
+    readonly citation: string;
+    readonly factorAuthority: ReasoningAuthority;
+  }>;
+}): ReadonlyArray<string> {
+  const violations: string[] = [];
+
+  // 1) Heuristic aggregation methods cannot claim judicialHolding or statutoryText as aggregationAuthority
+  if (
+    HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod) &&
+    (resolution.aggregationAuthority === "judicialHolding" ||
+      resolution.aggregationAuthority === "statutoryText")
+  ) {
+    violations.push(
+      `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
+        `'${resolution.aggregationAuthority}' 권위를 부여할 수 없습니다(Authority Laundering 금지).`,
+    );
+  }
+
+  // 2) Top-level `authority` cannot claim judicial/statutory authority if aggregation is heuristic or modeling assumption
+  if (
+    (resolution.aggregationAuthority === "experimentalHeuristic" ||
+      resolution.aggregationAuthority === "modelingAssumption") &&
+    (JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority) || resolution.authority === "statutoryText")
+  ) {
+    violations.push(
+      `Slot ${resolution.slotId}: 집계 권위(${resolution.aggregationAuthority})가 사법·성문법 권위 미만인데 ` +
+        `최종 authority를 '${resolution.authority}'로 격상할 수 없습니다(Authority Laundering 금지).`,
+    );
+  }
+
+  // 3) Heuristic aggregation methods cannot claim judicial top-level authority
+  if (
+    HEURISTIC_AGGREGATION_METHODS.has(resolution.aggregationMethod) &&
+    JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority)
+  ) {
+    violations.push(
+      `Slot ${resolution.slotId}: 휴리스틱 집계 방식(${resolution.aggregationMethod})에 ` +
+        `사법부 판례 권위('${resolution.authority}')를 부여할 수 없습니다.`,
+    );
+  }
+
+  // 4) Any claim of judicial authority must cite an actual Korean court case number
+  const claimsJudicial =
+    JUDICIAL_AUTHORITY_LEVELS.has(resolution.authority) ||
+    JUDICIAL_REASONING_AUTHORITIES.has(resolution.factorAuthority) ||
+    JUDICIAL_REASONING_AUTHORITIES.has(resolution.aggregationAuthority);
+  if (claimsJudicial && !hasCourtCaseCitation(resolution.citations)) {
+    violations.push(
+      `Slot ${resolution.slotId}: 사법 판례 권위를 표기했으나 citations에 구체적 판결 사건번호가 없습니다.`,
+    );
+  }
+
+  // 5) Per-factor citation check when individual factors claim judicial authority
+  if (resolution.evaluatedFactors) {
+    for (const f of resolution.evaluatedFactors) {
+      if (
+        JUDICIAL_REASONING_AUTHORITIES.has(f.factorAuthority) &&
+        !KOREAN_CASE_NUMBER_PATTERN.test(f.citation)
+      ) {
+        violations.push(
+          `Slot ${resolution.slotId} factor '${f.name}': '${f.factorAuthority}' 권위를 표기했으나 판결 사건번호 출처가 없습니다.`,
+        );
+      }
+    }
+  }
+
+  return Object.freeze(violations);
+}
+
+/** Validates that a Plane 2 InterpretivePlugin respects Plane 1's Regime, ListNature & Anti-Authority-Laundering guards */
 export function validatePlane2PluginCompatibility(
   pkg: StatutePackage,
   plugin: InterpretivePlugin,
@@ -825,6 +1033,20 @@ export function validatePlane2PluginCompatibility(
         `Overlay ${ov.overlayId}: 예시열거(illustrative) 규칙 ${rule.id}에 반대해석(eContrario) 시도`,
       );
     }
+    const overlayClaimsJudicial =
+      JUDICIAL_AUTHORITY_LEVELS.has(ov.authority) ||
+      (ov.reasoningAuthority !== undefined && JUDICIAL_REASONING_AUTHORITIES.has(ov.reasoningAuthority));
+    if (overlayClaimsJudicial && !KOREAN_CASE_NUMBER_PATTERN.test(ov.citation)) {
+      violations.push(
+        `Overlay ${ov.overlayId}: 사법 판례 권위(${ov.authority})를 표기했으나 citation에 구체적 판결 사건번호가 없습니다.`,
+      );
+    }
+  }
+
+  if (plugin.slotDeclarations) {
+    for (const decl of plugin.slotDeclarations) {
+      violations.push(...validateSlotResolution(decl));
+    }
   }
 
   return violations;
@@ -839,9 +1061,10 @@ export interface PluginEvaluationReport {
 }
 
 /**
- * v0.4: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
- * 1) Validates Plane 1 regime & listNature guardrails (`validatePlane2PluginCompatibility`).
- * 2) Resolves open `StatutorySlot`s via `plugin.resolveSlot(slot, facts)` unless overridden by `manualSlotInputs`.
+ * v0.4/v0.5: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
+ * 1) Validates Plane 1 regime, listNature & static anti-authority-laundering guardrails.
+ * 2) Resolves open `StatutorySlot`s via `plugin.resolveSlot(slot, facts)` unless overridden by `manualSlotInputs`,
+ *    validating each runtime `SlotResolution` against anti-authority-laundering rules.
  * 3) Runs pure `evaluatePackage` with full Plane 2 resolution provenance.
  *
  * Throws if `compatibilityViolations.length > 0` unless `allowIncompatiblePlugin: true` is passed.
@@ -854,7 +1077,7 @@ export function evaluatePackageWithPlugin(
   manualSlotInputs: SlotInputMap = {},
   options: EvaluatePackageOptions & { readonly allowIncompatiblePlugin?: boolean } = {},
 ): PluginEvaluationReport {
-  const compatibilityViolations = validatePlane2PluginCompatibility(pkg, plugin);
+  const compatibilityViolations = [...validatePlane2PluginCompatibility(pkg, plugin)];
   if (compatibilityViolations.length > 0 && !options.allowIncompatiblePlugin) {
     throw new Error(
       `Plane 2 InterpretivePlugin '${plugin.pluginId}' violates Plane 1 regime guardrails: ${compatibilityViolations.join("; ")}`,
@@ -872,6 +1095,15 @@ export function evaluatePackageWithPlugin(
       if (manualSlotInputs[slot.slotId] !== undefined) continue;
       const resolved = plugin.resolveSlot(slot, facts);
       if (resolved) {
+        const resViolations = validateSlotResolution(resolved);
+        if (resViolations.length > 0) {
+          compatibilityViolations.push(...resViolations);
+          if (!options.allowIncompatiblePlugin) {
+            throw new Error(
+              `Plane 2 InterpretivePlugin '${plugin.pluginId}' violates Plane 1 authority integrity guardrails: ${resViolations.join("; ")}`,
+            );
+          }
+        }
         mergedSlots[slot.slotId] = resolved.resolvedStatus;
         slotResolutions.push(resolved);
       }

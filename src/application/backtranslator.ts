@@ -107,6 +107,8 @@ export function formatConditionKo(expr: ConditionExpr): string {
       return expr.args.map(formatConditionKo).join(" AND ");
     case "or":
       return `(${expr.args.map(formatConditionKo).join(" OR ")})`;
+    case "guardedFallback":
+      return `[배타적 정밀 우선(${expr.canonicalKeys.join(", ")} 존재 시 폴백 차단): ${formatConditionKo(expr.primary)} | 부재 시 폴백: ${formatConditionKo(expr.fallback)}]`;
   }
 }
 

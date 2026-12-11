@@ -314,27 +314,28 @@ export function buildArt04_06TermRenewalRules(
         op: "and",
         args: [
           {
-            op: "or",
-            args: [
-              {
-                op: "temporal",
-                check: {
-                  kind: "withinBackwardMonthWindow",
-                  referenceExpiryEventKey: "leaseExpiryDate",
-                  eventKey: "renewalDemandDate",
-                  startMonthsBefore: 6,
-                  endMonthsBefore: 2,
-                },
-                label: "임대차기간 만료 6개월 전부터 2개월 전까지 기간 내 요구 (역법 역산)",
+            op: "guardedFallback",
+            label: "임대차기간 만료 6~2개월 전 행사 기간 (정규 역법 일자 기준 우선, 미제공 시 잔여월수 보조)",
+            canonicalKeys: ["leaseExpiryDate", "renewalDemandDate"],
+            disablePolicy: "anyPresentDisablesFallback",
+            primary: {
+              op: "temporal",
+              check: {
+                kind: "withinBackwardMonthWindow",
+                referenceExpiryEventKey: "leaseExpiryDate",
+                eventKey: "renewalDemandDate",
+                startMonthsBefore: 6,
+                endMonthsBefore: 2,
               },
-              {
-                op: "and",
-                args: [
-                  { op: "cmp", key: "monthsBeforeExpiry", comparator: ">=", value: 2, label: "만료 2개월 전 이전" },
-                  { op: "cmp", key: "monthsBeforeExpiry", comparator: "<=", value: 6, label: "만료 6개월 전 이후" },
-                ],
-              },
-            ],
+              label: "임대차기간 만료 6개월 전부터 2개월 전까지 기간 내 요구 (역법 역산)",
+            },
+            fallback: {
+              op: "and",
+              args: [
+                { op: "cmp", key: "monthsBeforeExpiry", comparator: ">=", value: 2, label: "만료 2개월 전 이전" },
+                { op: "cmp", key: "monthsBeforeExpiry", comparator: "<=", value: 6, label: "만료 6개월 전 이후" },
+              ],
+            },
           },
           { op: "cmp", key: "renewalUsedCount", comparator: "<", value: 1, label: "갱신요구권 미사용 (1회 한도)" },
           { op: "fact", key: "tenantDemandedRenewal", label: "임차인 계약갱신 요구 행사" },

@@ -11,6 +11,7 @@ import type { EpistemicStatus, FactMap, StatutorySlot } from "../domain/index.ts
 import type {
   InterpretiveOverlay,
   InterpretivePlugin,
+  PluginSlotDeclaration,
   PrecedentFactor,
   SlotResolution,
 } from "../ports/index.ts";
@@ -36,53 +37,62 @@ function resolveActualResidenceSlot(slot: StatutorySlot, facts: FactMap): SlotRe
     factors.push({
       name: "구체적 입주·거주 계획 소명",
       polarity: "pro",
-      citation: "대법원 2023. 12. 7. 선고 2022다279795 판결 취지(실거주 의사 진정성 종합판단)",
+      citation: "대법원 2023. 12. 7. 선고 2022다279795 판결(실거주 의사 형성 경위·이사 준비 등 종합 고려)",
+      factorAuthority: "judicialHolding",
     });
   }
   if (hasCircumstantialNeed) {
     factors.push({
       name: "직장·통학·가족 돌봄 등 객관적 주거 필요성",
       polarity: "pro",
-      citation: "대법원 2022다279795 판결(주거 상황·사회적 환경 종합고려)",
+      citation: "대법원 2023. 12. 7. 선고 2022다279795 판결(임대인 및 가족의 주거 상황·직장·학교 등 종합 고려)",
+      factorAuthority: "judicialHolding",
     });
   }
   if (hasContradictoryListing) {
     factors.push({
       name: "거절 통지 전후 제3자 매도·신규 임대 중개 의뢰 정황",
       polarity: "con",
-      citation: "대법원 2022다279795 판결(실거주 의사 모순 정황)",
+      citation: "대법원 2023. 12. 7. 선고 2022다279795 판결(실거주 의사에 배치·모순되는 언동)",
+      factorAuthority: "judicialHolding",
     });
   }
   if (hasPriorFalseRefusal) {
     factors.push({
       name: "동일 임대인의 과거 실거주 허위 거절 전력",
       polarity: "con",
-      citation: "Plane 2 신빙성 감쇄 요소",
+      citation: "Plane 2 모델링 보조 신빙성 감쇄 요소 (2022다279795 직접 판시 아님)",
+      factorAuthority: "modelingAssumption",
     });
   }
 
   const proCount = factors.filter((f) => f.polarity === "pro").length;
   const conCount = factors.filter((f) => f.polarity === "con").length;
 
-  const resolvedStatus =
+  const resolvedStatus: EpistemicStatus =
     conCount > 0
-      ? ({ kind: "disproved", std: "highProbability", evidenceRef: "plane2:contradictory-factors" } as const)
+      ? { kind: "disproved", std: "highProbability", evidenceRef: "plane2:heuristic-contradictory-factors" }
       : proCount >= 2
-        ? ({ kind: "proved", std: "highProbability", evidenceRef: "plane2:corroborated-residence-factors" } as const)
-        : ({ kind: "unproven", burdenBearer: "landlord", std: "highProbability" } as const);
+        ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:heuristic-corroborated-factors" }
+        : { kind: "unproven", burdenBearer: "landlord", std: "highProbability" };
 
-  return Object.freeze({
+  return Object.freeze<SlotResolution>({
     slotId: slot.slotId,
     resolvedStatus,
-    authority: "supremeCourtPanel",
-    citations: Object.freeze(["대법원 2023. 12. 7. 선고 2022다279795 판결"]),
+    authority: "experimentalHeuristic",
+    factorAuthority: "judicialHolding",
+    aggregationAuthority: "experimentalHeuristic",
+    aggregationMethod: "countScorecard",
+    citations: Object.freeze(["대법원 2023. 12. 7. 선고 2022다279795 판결 (판단 요소 출처)"]),
     evaluatedFactors: Object.freeze(factors),
+    heuristicWarning:
+      "대법원 2022다279795 판결은 제반 사정의 종합적 고려와 임대인의 증명책임을 판시했을 뿐, '긍정 요소 >= 2 / 부정 요소 > 0' 자동 판정 규칙을 설정하지 않았습니다. 본 집계 결과는 experimentalHeuristic입니다.",
     rationale:
       resolvedStatus.kind === "proved"
-        ? "구체적 거주 계획과 객관적 주거 필요성이 모두 소명되고 모순 정황이 없어 실거주 의사 진정성 인정."
+        ? "[실험적 요소집계 휴리스틱] 대법원 2022다279795 판결의 긍정 판단 요소 2개 이상 확인 및 모순 요소 부재로 실거주 의사 증명 추정."
         : resolvedStatus.kind === "disproved"
-          ? "실거주 의사와 모순되는 매도·임대 의뢰 또는 허위 거절 정황이 확인되어 실거주 사유 불인정."
-          : "임대인의 주관적 의사 표명만으로는 고도의 개연성 기준에 미달하여 입증책임자(임대인) 불이익(Non Liquet) 귀결.",
+          ? "[실험적 요소집계 휴리스틱] 실거주 의사와 모순되는 정황 또는 허위 거절 전력이 확인되어 실거주 사유 반증 처리."
+          : "[실험적 요소집계 휴리스틱] 확인된 긍정 판단 요소가 기준 미만이어서 증명책임자(임대인) 불이익(Non Liquet) 귀결.",
   });
 }
 
@@ -98,25 +108,30 @@ function resolveInappropriateRentSlot(slot: StatutorySlot, facts: FactMap): Slot
     (marketDivergencePct !== null && Math.abs(marketDivergencePct) >= 5);
 
   const resolvedStatus: EpistemicStatus = significantChange
-    ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:economic-change-threshold" }
+    ? { kind: "proved", std: "highProbability", evidenceRef: "plane2:heuristic-economic-threshold" }
     : { kind: "unproven", burdenBearer: "$proponent", std: "highProbability" };
 
   return Object.freeze<SlotResolution>({
     slotId: slot.slotId,
     resolvedStatus,
-    authority: "scholarlyDoctrine",
-    citations: Object.freeze(["주택임대차보호법 제7조 경제사정 변동 기준(Plane 2 참조 플러그인)"]),
+    authority: "experimentalHeuristic",
+    factorAuthority: "modelingAssumption",
+    aggregationAuthority: "experimentalHeuristic",
+    aggregationMethod: "deterministicThreshold",
+    citations: Object.freeze(["주택임대차보호법 제7조 제1항 (Plane 2 실험적 수치 임계값 휴리스틱; 판례·학설 확정 수치 아님)"]),
+    heuristicWarning:
+      "물가·조세 3% 및 시세 괴리 5% 임계값은 판례나 통설이 확정한 기준이 아닌 Plane 2 참조용 experimentalHeuristic입니다.",
     rationale: significantChange
-      ? "물가·조세 변동(>=3%) 또는 시세 괴리(>=5%)가 확인되어 차임·보증금 부적절성 요건 충족."
-      : "유의미한 경제사정 변동 근거가 부족하여 증감 청구 당사자 입증 부족(Non Liquet).",
+      ? "[실험적 임계값 휴리스틱] 물가·조세 변동(>=3%) 또는 시세 괴리(>=5%) 임계값 충족으로 부적절성 인정."
+      : "[실험적 임계값 휴리스틱] 실험적 임계값 미달로 증감 청구 당사자 입증 부족(Non Liquet).",
   });
 }
 
 export const housingLeasePrecedentPlugin: InterpretivePlugin = Object.freeze<InterpretivePlugin>({
   pluginId: "kr-housing-lease-precedents-v1",
-  name: "대한민국 주택임대차보호법 판례·해석 참조 플러그인 (Plane 2)",
+  name: "대한민국 주택임대차보호법 판례 요소·실험적 휴리스틱 참조 플러그인 (Plane 2)",
   targetLawSlug: "housing_lease",
-  version: "0.4.0",
+  version: "0.5.0",
   resolveSlot(slot: StatutorySlot, facts: FactMap): SlotResolution | null {
     switch (slot.slotId) {
       case "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE":
@@ -127,14 +142,33 @@ export const housingLeasePrecedentPlugin: InterpretivePlugin = Object.freeze<Int
         return null;
     }
   },
+  slotDeclarations: Object.freeze<ReadonlyArray<PluginSlotDeclaration>>([
+    {
+      slotId: "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
+      authority: "experimentalHeuristic",
+      factorAuthority: "judicialHolding",
+      aggregationAuthority: "experimentalHeuristic",
+      aggregationMethod: "countScorecard",
+      citations: Object.freeze(["대법원 2023. 12. 7. 선고 2022다279795 판결"]),
+    },
+    {
+      slotId: "HL-SLOT-7-1-INAPPROPRIATE-RENT",
+      authority: "experimentalHeuristic",
+      factorAuthority: "modelingAssumption",
+      aggregationAuthority: "experimentalHeuristic",
+      aggregationMethod: "deterministicThreshold",
+      citations: Object.freeze(["주택임대차보호법 제7조 제1항"]),
+    },
+  ]),
   overlays: Object.freeze<ReadonlyArray<InterpretiveOverlay>>([
     {
       overlayId: "OV-HL-6_3-1-ECONTRARIO",
       targetRuleId: "RULE-HL-6_3-1",
       op: "eContrario",
       direction: "advantageous",
-      authority: "supremeCourtPanel",
-      citation: "주택임대차보호법 제6조의3 제1항 단서 한정열거 구조",
+      authority: "statutoryText",
+      reasoningAuthority: "statutoryText",
+      citation: "주택임대차보호법 제6조의3 제1항 단서 각 호 (한정열거 문언 구조)",
       rationale: "한정열거(exhaustive)된 제1~9호 거절사유 외의 사유로는 계약갱신요구를 거절할 수 없음.",
     },
   ]),

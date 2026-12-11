@@ -11,6 +11,7 @@ import type { TemporalEffect } from "./temporal_calc.ts";
 import type { BiTemporalTable, ValueExpr, ValueUnit } from "./value_expr.ts";
 import type {
   DerivedRuleProvenance,
+  InputConstraint,
   InterpretationRegime,
   InterpretiveCommitment,
   ListNature,
@@ -81,4 +82,6 @@ export interface StatutePackage {
   readonly rules: ReadonlyArray<StatutoryRule>;
   /** v0.3: Declarative Bi-Temporal statutory lookup tables (e.g., Decree Art. 10-11 brackets) */
   readonly tables?: ReadonlyArray<BiTemporalTable>;
+  /** v0.5 (P0-2): Declarative input normalization & contradiction constraints */
+  readonly inputConstraints?: ReadonlyArray<InputConstraint>;
 }

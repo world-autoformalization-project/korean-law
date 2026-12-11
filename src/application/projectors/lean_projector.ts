@@ -211,6 +211,9 @@ function collectCondParams(
     case "or":
       for (const a of expr.args) collectCondParams(a, numKeys, strKeys, boolKeys, needsDate);
       return;
+    case "guardedFallback":
+      collectCondParams(expr.primary, numKeys, strKeys, boolKeys, needsDate);
+      return;
   }
 }
 
@@ -249,6 +252,8 @@ function emitLeanCondition(expr: ConditionExpr): string {
       return expr.args.length === 0 ? "true" : `(${expr.args.map(emitLeanCondition).join(" && ")})`;
     case "or":
       return expr.args.length === 0 ? "false" : `(${expr.args.map(emitLeanCondition).join(" || ")})`;
+    case "guardedFallback":
+      return emitLeanCondition(expr.primary);
   }
 }
 

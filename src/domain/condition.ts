@@ -136,6 +136,19 @@ export type ConditionExpr =
       readonly label: string;
       readonly clauseId?: string;
     }
+  | {
+      readonly op: "guardedFallback";
+      /** Canonical precise condition (e.g., `temporal` calendar check or `cmpExpr` arithmetic check) */
+      readonly primary: ConditionExpr;
+      /** Canonical input keys (checked in both `FactMap` and `EventTimeline.events`); presence disables `fallback` */
+      readonly canonicalKeys: ReadonlyArray<string>;
+      /** Default `"anyPresentDisablesFallback"`: any canonical key present completely blocks `fallback` */
+      readonly disablePolicy?: "anyPresentDisablesFallback" | "allPresentDisablesFallback";
+      /** Coarse fallback condition evaluated ONLY when canonical inputs are absent */
+      readonly fallback: ConditionExpr;
+      readonly label: string;
+      readonly clauseId?: string;
+    }
   | { readonly op: "not"; readonly arg: ConditionExpr; readonly clauseId?: string }
   | { readonly op: "and"; readonly args: ReadonlyArray<ConditionExpr>; readonly clauseId?: string }
   | { readonly op: "or"; readonly args: ReadonlyArray<ConditionExpr>; readonly clauseId?: string };
@@ -175,6 +188,10 @@ export function collectLiteralOccurrences(
     case "or":
       for (const a of expr.args) collectLiteralOccurrences(a, negated, acc);
       return acc;
+    case "guardedFallback":
+      collectLiteralOccurrences(expr.primary, negated, acc);
+      collectLiteralOccurrences(expr.fallback, negated, acc);
+      return acc;
     case "cmp":
     case "cmpExpr":
     case "temporal":
@@ -204,6 +221,10 @@ export function collectRuleEffectiveOccurrences(
     case "or":
       for (const a of expr.args) collectRuleEffectiveOccurrences(a, negated, acc);
       return acc;
+    case "guardedFallback":
+      collectRuleEffectiveOccurrences(expr.primary, negated, acc);
+      collectRuleEffectiveOccurrences(expr.fallback, negated, acc);
+      return acc;
     case "fact":
     case "slot":
     case "cmp":
@@ -228,6 +249,10 @@ export function collectRuleEffectiveRefs(
     case "or":
       for (const a of expr.args) collectRuleEffectiveRefs(a, acc);
       return acc;
+    case "guardedFallback":
+      collectRuleEffectiveRefs(expr.primary, acc);
+      collectRuleEffectiveRefs(expr.fallback, acc);
+      return acc;
     case "cmpExpr":
       collectValueExprRuleEffectiveRefs(expr.left, acc);
       collectValueExprRuleEffectiveRefs(expr.right, acc);
@@ -236,6 +261,55 @@ export function collectRuleEffectiveRefs(
     case "slot":
     case "cmp":
     case "temporal":
+      return acc;
+  }
+}
+
+export function isCanonicalInputPresent(
+  key: string,
+  facts: FactMap,
+  timeline?: EventTimeline,
+): boolean {
+  return facts[key] !== undefined || timeline?.events[key] !== undefined;
+}
+
+export function isGuardedFallbackPrimaryActive(
+  expr: Extract<ConditionExpr, { readonly op: "guardedFallback" }>,
+  facts: FactMap,
+  timeline?: EventTimeline,
+): boolean {
+  const policy = expr.disablePolicy ?? "anyPresentDisablesFallback";
+  return policy === "allPresentDisablesFallback"
+    ? expr.canonicalKeys.every((k) => isCanonicalInputPresent(k, facts, timeline))
+    : expr.canonicalKeys.some((k) => isCanonicalInputPresent(k, facts, timeline));
+}
+
+export function collectMissingFactKeys(
+  expr: ConditionExpr | undefined,
+  facts: FactMap,
+  timeline?: EventTimeline,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "fact":
+    case "cmp":
+      if (facts[expr.key] === undefined) acc.add(expr.key);
+      return acc;
+    case "not":
+      return collectMissingFactKeys(expr.arg, facts, timeline, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectMissingFactKeys(a, facts, timeline, acc);
+      return acc;
+    case "guardedFallback": {
+      const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, timeline);
+      return collectMissingFactKeys(usePrimary ? expr.primary : expr.fallback, facts, timeline, acc);
+    }
+    case "slot":
+    case "cmpExpr":
+    case "temporal":
+    case "ruleEffective":
       return acc;
   }
 }
@@ -255,6 +329,10 @@ export function collectFactKeys(
     case "and":
     case "or":
       for (const a of expr.args) collectFactKeys(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectFactKeys(expr.primary, acc);
+      collectFactKeys(expr.fallback, acc);
       return acc;
     case "slot":
     case "cmpExpr":
@@ -278,6 +356,10 @@ export function collectSlotIds(
     case "and":
     case "or":
       for (const a of expr.args) collectSlotIds(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectSlotIds(expr.primary, acc);
+      collectSlotIds(expr.fallback, acc);
       return acc;
     case "cmpExpr":
       collectValueExprSlotIds(expr.left, acc);
@@ -304,6 +386,10 @@ export function collectConditionLabels(
     case "or":
       for (const a of expr.args) collectConditionLabels(a, acc);
       return acc;
+    case "guardedFallback":
+      collectConditionLabels(expr.primary, acc);
+      collectConditionLabels(expr.fallback, acc);
+      return acc;
     case "cmpExpr":
       collectValueExprLabels(expr.left, acc);
       collectValueExprLabels(expr.right, acc);
@@ -328,6 +414,10 @@ export function collectConditionTableRefs(
     case "and":
     case "or":
       for (const a of expr.args) collectConditionTableRefs(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectConditionTableRefs(expr.primary, acc);
+      collectConditionTableRefs(expr.fallback, acc);
       return acc;
     case "cmpExpr":
       collectValueExprTableRefs(expr.left, acc);
@@ -367,6 +457,10 @@ export function collectConditionClauseTokens(
     case "and":
     case "or":
       for (const a of expr.args) collectConditionClauseTokens(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectConditionClauseTokens(expr.primary, acc);
+      collectConditionClauseTokens(expr.fallback, acc);
       return acc;
     case "cmpExpr":
     case "temporal":
@@ -614,6 +708,15 @@ export function evalConditionExpr3ValDetailed(
         unknownDependencies: t3 === "unknown" ? [`temporal:${expr.check.kind}`] : [],
       };
     }
+    case "guardedFallback": {
+      const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, options.timeline);
+      return evalConditionExpr3ValDetailed(
+        usePrimary ? expr.primary : expr.fallback,
+        facts,
+        slotAssignment,
+        options,
+      );
+    }
     case "not": {
       const inner = evalConditionExpr3ValDetailed(expr.arg, facts, slotAssignment, options);
       return {
@@ -700,6 +803,18 @@ export function evalConditionExprSplitPolarity(
           evalConditionExprSplitPolarity(a, negContext, posSet, negSet, facts, slotAssignment, options),
         ),
       );
+    case "guardedFallback": {
+      const usePrimary = isGuardedFallbackPrimaryActive(expr, facts, options.timeline);
+      return evalConditionExprSplitPolarity(
+        usePrimary ? expr.primary : expr.fallback,
+        negContext,
+        posSet,
+        negSet,
+        facts,
+        slotAssignment,
+        options,
+      );
+    }
     case "fact":
     case "slot":
     case "cmp":
