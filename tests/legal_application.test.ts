@@ -5055,7 +5055,7 @@ test("5.21 v0.7 S1C Round 1 Adversarial Regressions (CoreProgram Hohfeld/rebut/g
     mkRule({ id: "R-NORIGHT", effect: noRightEffect, rebuts: [juralPositionKey(noRightEffect)] }),
     mkRule({
       id: "R-LEGACY-REB",
-      rank: "decree",
+      rank: "presidentialDecree",
       overrides: [{ targetRuleId: "R-CLAIM", reason: "lexSpecialis", kind: "rebut" }],
     }),
   ]);
@@ -5154,7 +5154,7 @@ test("5.21 v0.7 S1C Round 1 Adversarial Regressions (CoreProgram Hohfeld/rebut/g
             vectorId: "V_GF_PARAM_OK",
             description: "unproven canon fails L2/L3 while req<=param(cap) holds",
             ruleIds: ["R-GF-BURDEN"],
-            facts: { canon: { kind: "unproven", burdenBearer: "tenant" }, req: 80 },
+            facts: { canon: { kind: "unproven", burdenBearer: "tenant", std: "highProbability" }, req: 80 },
             expected: {
               epistemic: { rules: { "R-GF-BURDEN": "unknown" } },
               adjudicative: { rules: { "R-GF-BURDEN": "false" } },
