@@ -21,7 +21,7 @@
 import {
   NORM_RANK_LEVEL,
   collectRuleEffectiveOccurrences,
-  collectValueExprRuleEffectiveRefs,
+  collectValueExprRuleEffectiveOccurrences,
   evalConditionExprSplitPolarity,
   evalValueExpr,
   type ConditionExpr,
@@ -32,6 +32,7 @@ import {
   type NormDependency,
   type OverrideEdge,
   type QuantitativeOutputModification,
+  type RuleEffectiveOccurrence,
   type RuleEffectiveResolver,
   type SlotAssignment3,
   type SlotInputMap,
@@ -220,98 +221,176 @@ export function applyQuantitativeModificationsToMap(
   readonly conflicts: ReadonlyArray<QuantitativeModificationConflict>;
 } {
   const out: Record<string, ValueEvalResult> = { ...baseMap };
-  const replaceWriters = new Map<
-    string,
-    { readonly att: ActiveModifierAttachment; readonly result: ValueEvalResult }
-  >();
   const conflicts: QuantitativeModificationConflict[] = [];
+  const replaceLockedKeys = new Set<string>();
 
+  // Group attachments by priority tier `(NormRank, effectiveFrom)` descending so every intra-tier
+  // combination (replace, capMin, floorMax) is 100% commutative & invariant under modifierRule.id permutation!
+  const tiers: ActiveModifierAttachment[][] = [];
   for (const att of sortedAttachments) {
-    for (const mod of extractMods(att)) {
-      const cur = out[mod.outputKey];
-      if (!cur) continue;
+    const lastTier = tiers[tiers.length - 1];
+    if (lastTier && sameAttachmentPriority(lastTier[0]!, att)) {
+      lastTier.push(att);
+    } else {
+      tiers.push([att]);
+    }
+  }
 
-      // Guard BEFORE evaluation: lower-priority `replace` MUST NEVER clobber higher-priority `replace`!
-      const prevReplace = replaceWriters.get(mod.outputKey);
-      if (mod.strategy === "replace" && prevReplace && !sameAttachmentPriority(prevReplace.att, att)) {
-        continue;
+  const evalMod = (mod: QuantitativeOutputModification): ValueEvalResult | null => {
+    if (mod.expr) {
+      return evalValueExpr(mod.expr, {
+        facts,
+        timeline: evalOpts.timeline,
+        tables: evalOpts.tables,
+        slotAssignment,
+        isHoliday: evalOpts.isHoliday,
+        effectiveRuleIds: evalOpts.effectiveRuleIds,
+        undecidedRuleIds: evalOpts.undecidedRuleIds,
+        ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+        resolvedParameters: evalOpts.resolvedParameters,
+      });
+    }
+    if (mod.constantValue !== undefined) {
+      return {
+        status: "known",
+        ok: true,
+        value: mod.constantValue,
+        matchedTableRecordIds: [],
+        unknownDependencies: [],
+      };
+    }
+    return null;
+  };
+
+  for (const tier of tiers) {
+    // Collect per-outputKey entries inside this priority tier
+    const tierByKey = new Map<
+      string,
+      Array<{ readonly att: ActiveModifierAttachment; readonly mod: QuantitativeOutputModification }>
+    >();
+    for (const att of tier) {
+      for (const mod of extractMods(att)) {
+        if (!(mod.outputKey in out)) continue;
+        const list = tierByKey.get(mod.outputKey);
+        if (list) list.push({ att, mod });
+        else tierByKey.set(mod.outputKey, [{ att, mod }]);
       }
+    }
 
-      let modRes: ValueEvalResult;
-      if (mod.expr) {
-        modRes = evalValueExpr(mod.expr, {
-          facts,
-          timeline: evalOpts.timeline,
-          tables: evalOpts.tables,
-          slotAssignment,
-          isHoliday: evalOpts.isHoliday,
-          effectiveRuleIds: evalOpts.effectiveRuleIds,
-          undecidedRuleIds: evalOpts.undecidedRuleIds,
-          ruleDependencyTruths: evalOpts.ruleDependencyTruths,
-          resolvedParameters: evalOpts.resolvedParameters,
-        });
-      } else if (mod.constantValue !== undefined) {
-        modRes = {
-          status: "known",
-          ok: true,
-          value: mod.constantValue,
-          matchedTableRecordIds: [],
-          unknownDependencies: [],
-        };
-      } else {
-        continue;
-      }
-
-      if (mod.strategy === "replace") {
-        if (prevReplace) {
-          // Equal priority (higher priority already skipped above)
-          const differs =
-            prevReplace.result.status !== modRes.status ||
-            prevReplace.result.value !== modRes.value ||
-            prevReplace.result.status !== "known";
-          if (differs) {
-            conflicts.push(
-              Object.freeze({
-                targetRuleId,
-                key: mod.outputKey,
-                modifierAId: prevReplace.att.modifierRule.id,
-                modifierBId: att.modifierRule.id,
-                detail: `동일 우선순위 ${conflictPrefix === "paramConflict" ? "preActivation parameterMod" : "postActivation quantitativeMod"} '${mod.outputKey}' 충돌 (${String(prevReplace.result.value ?? prevReplace.result.status)} vs ${String(modRes.value ?? modRes.status)})`,
-              }),
-            );
-            out[mod.outputKey] = {
-              status: "unknown",
-              ok: false,
-              value: null,
-              matchedTableRecordIds: [],
-              unknownDependencies: [`${conflictPrefix}:${mod.outputKey}`],
-            };
+    for (const [outputKey, entries] of tierByKey.entries()) {
+      // Phase A: all `replace` modifiers in this tier (higher-tier replace locks out lower-tier replace!)
+      const replaceEntries = entries.filter((e) => e.mod.strategy === "replace");
+      if (replaceEntries.length > 0 && !replaceLockedKeys.has(outputKey)) {
+        let firstReplace: { att: ActiveModifierAttachment; result: ValueEvalResult } | null = null;
+        let replaceConflicted = false;
+        for (const e of replaceEntries) {
+          const res = evalMod(e.mod);
+          if (!res) continue;
+          if (!firstReplace) {
+            firstReplace = { att: e.att, result: res };
+          } else {
+            const differs =
+              firstReplace.result.status !== res.status ||
+              firstReplace.result.value !== res.value ||
+              firstReplace.result.status !== "known";
+            if (differs) {
+              conflicts.push(
+                Object.freeze({
+                  targetRuleId,
+                  key: outputKey,
+                  modifierAId: firstReplace.att.modifierRule.id,
+                  modifierBId: e.att.modifierRule.id,
+                  detail: `동일 우선순위 ${conflictPrefix === "paramConflict" ? "preActivation parameterMod" : "postActivation quantitativeMod"} '${outputKey}' 충돌 (${String(firstReplace.result.value ?? firstReplace.result.status)} vs ${String(res.value ?? res.status)})`,
+                }),
+              );
+              replaceConflicted = true;
+            }
           }
-        } else {
-          out[mod.outputKey] = modRes;
-          replaceWriters.set(mod.outputKey, { att, result: modRes });
         }
-        continue;
+        if (firstReplace) {
+          replaceLockedKeys.add(outputKey);
+          out[outputKey] = replaceConflicted
+            ? {
+                status: "unknown",
+                ok: false,
+                value: null,
+                matchedTableRecordIds: [],
+                unknownDependencies: [`${conflictPrefix}:${outputKey}`],
+              }
+            : firstReplace.result;
+        }
       }
 
-      // capMin / floorMax
-      if (modRes.status !== "known" || modRes.value === null) {
-        out[mod.outputKey] = {
-          status: modRes.status === "error" ? "error" : "unknown",
+      // Phase B: all `capMin` & `floorMax` modifiers in this tier (evaluated commutatively!)
+      const boundEntries = entries.filter(
+        (e) => e.mod.strategy === "capMin" || e.mod.strategy === "floorMax",
+      );
+      if (boundEntries.length === 0) continue;
+
+      let minCap: { value: number; att: ActiveModifierAttachment } | null = null;
+      let maxFloor: { value: number; att: ActiveModifierAttachment } | null = null;
+      let nonKnownStatus: "error" | "unknown" | null = null;
+      let nonKnownError: string | undefined;
+      const nonKnownDeps: string[] = [];
+
+      for (const e of boundEntries) {
+        const res = evalMod(e.mod);
+        if (!res) continue;
+        if (res.status !== "known" || res.value === null) {
+          if (res.status === "error") {
+            nonKnownStatus = "error";
+            if (!nonKnownError && res.error) nonKnownError = res.error;
+          } else if (nonKnownStatus !== "error") {
+            nonKnownStatus = "unknown";
+          }
+          nonKnownDeps.push(...res.unknownDependencies);
+          continue;
+        }
+        if (e.mod.strategy === "capMin") {
+          if (!minCap || res.value < minCap.value) minCap = { value: res.value, att: e.att };
+        } else {
+          if (!maxFloor || res.value > maxFloor.value) maxFloor = { value: res.value, att: e.att };
+        }
+      }
+
+      const cur = out[outputKey]!;
+      if (nonKnownStatus) {
+        out[outputKey] = {
+          status: nonKnownStatus,
           ok: false,
           value: null,
           matchedTableRecordIds: [],
-          unknownDependencies: [
-            ...new Set([...cur.unknownDependencies, ...modRes.unknownDependencies]),
-          ],
-          ...(modRes.error ? { error: modRes.error } : {}),
+          unknownDependencies: [...new Set([...cur.unknownDependencies, ...nonKnownDeps])],
+          ...(nonKnownError ? { error: nonKnownError } : {}),
         };
-      } else if (cur.status === "known" && cur.value !== null) {
-        const nextVal =
-          mod.strategy === "capMin"
-            ? Math.min(cur.value, modRes.value)
-            : Math.max(cur.value, modRes.value);
-        out[mod.outputKey] = {
+        continue;
+      }
+
+      if (minCap && maxFloor && maxFloor.value > minCap.value) {
+        conflicts.push(
+          Object.freeze({
+            targetRuleId,
+            key: outputKey,
+            modifierAId: maxFloor.att.modifierRule.id,
+            modifierBId: minCap.att.modifierRule.id,
+            detail: `동일 우선순위 floorMax(${maxFloor.value}) > capMin(${minCap.value}) 충돌 ('${outputKey}')`,
+          }),
+        );
+        out[outputKey] = {
+          status: "unknown",
+          ok: false,
+          value: null,
+          matchedTableRecordIds: [],
+          unknownDependencies: [`${conflictPrefix}:${outputKey}`],
+        };
+        continue;
+      }
+
+      if (cur.status === "known" && cur.value !== null) {
+        let nextVal = cur.value;
+        if (minCap) nextVal = Math.min(nextVal, minCap.value);
+        if (maxFloor) nextVal = Math.max(nextVal, maxFloor.value);
+        out[outputKey] = {
           ...cur,
           value: nextVal,
         };
@@ -697,6 +776,32 @@ export function buildComponentSignedDependencyGraph(
     }
   };
 
+  const emitValueExprEdges = (
+    occs: ReadonlyArray<RuleEffectiveOccurrence>,
+    targetVertex: string,
+  ): void => {
+    for (const occ of occs) {
+      if (!ruleIds.has(occ.ruleId)) continue;
+      const dep = occ.dependency ?? "normAccepted";
+      if (dep === "normValid") {
+        for (const invId of invalidatorsOf.get(occ.ruleId) ?? []) {
+          // ValueExpr.if can error on either branch -> emit conservative non-monotonic negative edge
+          edges.push({ from: `${invId}::A`, to: targetVertex, kind: "ruleEffective", sign: "neg" });
+        }
+      } else {
+        const srcComp: LatticeComponent =
+          dep === "conditionsSatisfied"
+            ? "C"
+            : dep === "procedurallyEstablished"
+              ? "P"
+              : dep === "legalEffectObtained"
+                ? "E"
+                : "A";
+        edges.push({ from: `${occ.ruleId}::${srcComp}`, to: targetVertex, kind: "ruleEffective", sign: "neg" });
+      }
+    }
+  };
+
   for (const rule of rules) {
     for (const comp of ["C", "P", "A"] as const) {
       emitCondEdges(rule.preconditions, `${rule.id}::${comp}`, false);
@@ -705,15 +810,11 @@ export function buildComponentSignedDependencyGraph(
     edges.push({ from: `${rule.id}::A`, to: `${rule.id}::E`, kind: "ruleEffective", sign: "pos" });
 
     if (rule.quantitativeOutputs) {
-      const qRefs = new Set<string>();
+      const qOccs: RuleEffectiveOccurrence[] = [];
       for (const spec of Object.values(rule.quantitativeOutputs)) {
-        collectValueExprRuleEffectiveRefs(spec.expr, qRefs);
+        collectValueExprRuleEffectiveOccurrences(spec.expr, qOccs);
       }
-      for (const depId of qRefs) {
-        if (ruleIds.has(depId)) {
-          edges.push({ from: `${depId}::A`, to: `${rule.id}::E`, kind: "ruleEffective", sign: "neg" });
-        }
-      }
+      emitValueExprEdges(qOccs, `${rule.id}::E`);
     }
 
     for (const ov of rule.overrides) {
@@ -723,25 +824,33 @@ export function buildComponentSignedDependencyGraph(
         const pre = mod?.preActivation;
         if (pre?.additionalPreconditions) {
           edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::A`, kind: "preModify", sign: "neg" });
+          edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::C`, kind: "preModify", sign: "neg" });
           emitCondEdges(pre.additionalPreconditions, `${ov.targetRuleId}::A`, false);
+          emitCondEdges(pre.additionalPreconditions, `${ov.targetRuleId}::C`, false);
         }
         if (pre?.additionalExceptions) {
           edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::A`, kind: "preModify", sign: "neg" });
+          edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::C`, kind: "preModify", sign: "neg" });
           emitCondEdges(pre.additionalExceptions, `${ov.targetRuleId}::A`, true);
+          emitCondEdges(pre.additionalExceptions, `${ov.targetRuleId}::C`, true);
         }
         if (pre?.parameterMods && pre.parameterMods.length > 0) {
           edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::A`, kind: "preModify", sign: "neg" });
+          edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::C`, kind: "preModify", sign: "neg" });
           edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::E`, kind: "preModify", sign: "neg" });
         }
         const post = mod?.postActivation;
+        const postQMods = [...(post?.quantitativeMods ?? []), ...(mod?.quantitativeMods ?? [])];
         const hasPost =
           post?.validityOverride !== undefined ||
           mod?.validityOverride !== undefined ||
-          (post?.quantitativeMods && post.quantitativeMods.length > 0) ||
-          (mod?.quantitativeMods && mod.quantitativeMods.length > 0) ||
+          postQMods.length > 0 ||
           Boolean(post?.actionPatch ?? mod?.actionPatch);
         if (hasPost) {
           edges.push({ from: `${rule.id}::A`, to: `${ov.targetRuleId}::E`, kind: "postModify", sign: "neg" });
+          const postQOccs: RuleEffectiveOccurrence[] = [];
+          for (const qm of postQMods) collectValueExprRuleEffectiveOccurrences(qm.expr, postQOccs);
+          emitValueExprEdges(postQOccs, `${ov.targetRuleId}::E`);
         }
         continue;
       }
@@ -1072,12 +1181,14 @@ export function solveWellFoundedPackage(
     ctx: PreparedRuleContext,
     posState: ProductState,
     negState: ProductState,
+    guardAttachments: ReadonlyArray<ActiveModifierAttachment>,
+    paramAttachments: ReadonlyArray<ActiveModifierAttachment>,
     bound: "lower" | "upper",
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
     const { params } = resolveParametersUnderModifiers(
       ctx.rule,
-      [],
+      paramAttachments,
       ctx.rawFacts,
       ctx.burdenAssignment,
       evalOpts,
@@ -1088,8 +1199,21 @@ export function solveWellFoundedPackage(
       rawSlotInputs: ctx.rawSlotInputs,
       slotsById: ctx.slotsById,
     };
+
+    const extraPres: ConditionExpr[] = [];
+    const extraExcs: ConditionExpr[] = [];
+    for (const att of guardAttachments) {
+      const pre = att.edge.modification?.preActivation;
+      if (pre?.additionalPreconditions) extraPres.push(pre.additionalPreconditions);
+      if (pre?.additionalExceptions) extraExcs.push(pre.additionalExceptions);
+    }
+    const effectivePre: ConditionExpr =
+      extraPres.length > 0
+        ? { op: "and", args: [ctx.rule.preconditions, ...extraPres] }
+        : ctx.rule.preconditions;
+
     const pre3 = evalConditionExprSplitPolarity(
-      ctx.rule.preconditions,
+      effectivePre,
       false,
       posState.A,
       negState.A,
@@ -1101,9 +1225,16 @@ export function solveWellFoundedPackage(
       resolver,
     );
     if (bound === "lower" ? pre3 !== "true" : pre3 === "false") return false;
-    if (!ctx.rule.exceptions) return true;
+
+    const excArgs: ConditionExpr[] = [];
+    if (ctx.rule.exceptions) excArgs.push(ctx.rule.exceptions);
+    excArgs.push(...extraExcs);
+    if (excArgs.length === 0) return true;
+
+    const effectiveExc: ConditionExpr =
+      excArgs.length === 1 ? excArgs[0]! : { op: "or", args: excArgs };
     const exc3 = evalConditionExprSplitPolarity(
-      ctx.rule.exceptions,
+      effectiveExc,
       true,
       posState.A,
       negState.A,
@@ -1117,12 +1248,65 @@ export function solveWellFoundedPackage(
     return bound === "lower" ? exc3 === "false" : exc3 !== "true";
   };
 
+  const evalQuantOutputsOnce = (
+    ctx: PreparedRuleContext,
+    sortedPost: ReadonlyArray<ActiveModifierAttachment>,
+    activeParamMods: ReadonlyArray<ActiveModifierAttachment>,
+    bound: "lower" | "upper",
+    depOpts: EvalConditionOptions,
+  ): boolean => {
+    const { params, conflicts: paramConflicts } = resolveParametersUnderModifiers(
+      ctx.rule,
+      activeParamMods,
+      ctx.rawFacts,
+      ctx.burdenAssignment,
+      depOpts,
+    );
+    if (paramConflicts.length > 0 && bound === "lower") return false;
+    const qEvalOpts: EvalConditionOptions = { ...depOpts, resolvedParameters: params };
+    const baseQuant: Record<string, ValueEvalResult> = {};
+    for (const [k, spec] of Object.entries(ctx.rule.quantitativeOutputs!)) {
+      baseQuant[k] = evalValueExpr(spec.expr, {
+        facts: ctx.rawFacts,
+        timeline: qEvalOpts.timeline,
+        tables: qEvalOpts.tables,
+        slotAssignment: ctx.burdenAssignment,
+        isHoliday: qEvalOpts.isHoliday,
+        effectiveRuleIds: qEvalOpts.effectiveRuleIds,
+        undecidedRuleIds: qEvalOpts.undecidedRuleIds,
+        ruleDependencyTruths: qEvalOpts.ruleDependencyTruths,
+        resolvedParameters: params,
+      });
+    }
+    const { values: finalQuant, conflicts: quantConflicts } = applyQuantitativeModificationsToMap(
+      ctx.rule.id,
+      baseQuant,
+      sortedPost,
+      (att) => [
+        ...(att.edge.modification?.postActivation?.quantitativeMods ?? []),
+        ...(att.edge.modification?.quantitativeMods ?? []),
+      ],
+      ctx.rawFacts,
+      ctx.burdenAssignment,
+      qEvalOpts,
+      "quantConflict",
+    );
+    if (quantConflicts.length > 0 && bound === "lower") return false;
+    for (const res of Object.values(finalQuant)) {
+      if (res.status === "error") return false;
+      if (bound === "lower" && res.status !== "known") return false;
+    }
+    return true;
+  };
+
   const checkLegalEffectObtained = (
     ctx: PreparedRuleContext,
     activePostMods: ReadonlyArray<ActiveModifierAttachment>,
     activeParamMods: ReadonlyArray<ActiveModifierAttachment>,
     bound: "lower" | "upper",
-    depOpts: EvalConditionOptions,
+    curState: ProductState,
+    negState: ProductState,
+    lowerStepDepOpts: EvalConditionOptions,
   ): boolean => {
     const sortedPost = [...activePostMods].sort(compareAttachmentPriority);
     const summary = analyzePostActivationValidityAndActionConflicts(ctx.rule, sortedPost);
@@ -1142,57 +1326,114 @@ export function solveWellFoundedPackage(
       return false;
     }
 
-    if (ctx.rule.quantitativeOutputs) {
-      const { params, conflicts: paramConflicts } = resolveParametersUnderModifiers(
-        ctx.rule,
-        activeParamMods,
-        ctx.rawFacts,
-        ctx.burdenAssignment,
-        depOpts,
-      );
-      if (paramConflicts.length > 0 && bound === "lower") return false;
-      const qEvalOpts: EvalConditionOptions = { ...depOpts, resolvedParameters: params };
-      const baseQuant: Record<string, ValueEvalResult> = {};
-      for (const [k, spec] of Object.entries(ctx.rule.quantitativeOutputs)) {
-        baseQuant[k] = evalValueExpr(spec.expr, {
-          facts: ctx.rawFacts,
-          timeline: qEvalOpts.timeline,
-          tables: qEvalOpts.tables,
-          slotAssignment: ctx.burdenAssignment,
-          isHoliday: qEvalOpts.isHoliday,
-          effectiveRuleIds: qEvalOpts.effectiveRuleIds,
-          undecidedRuleIds: qEvalOpts.undecidedRuleIds,
-          ruleDependencyTruths: qEvalOpts.ruleDependencyTruths,
-          resolvedParameters: params,
-        });
+    if (!ctx.rule.quantitativeOutputs) return true;
+
+    if (bound === "lower") {
+      return evalQuantOutputsOnce(ctx, sortedPost, activeParamMods, "lower", lowerStepDepOpts);
+    }
+
+    // bound === "upper": avoid passing `"unknown"` for `cur \ negState` into pessimistic `optIf`
+    // (which eagerly errors on either branch). Instead, existentially quantify over crisp 2-valued
+    // assignments for undecided `(ruleId, dep)` occurrences in `[negState, curState ∪ negState]`:
+    // strictly monotone in `curState` and anti-monotone in `negState`!
+    const qOccs: RuleEffectiveOccurrence[] = [];
+    for (const spec of Object.values(ctx.rule.quantitativeOutputs)) {
+      collectValueExprRuleEffectiveOccurrences(spec.expr, qOccs);
+    }
+    for (const att of sortedPost) {
+      const qMods = [
+        ...(att.edge.modification?.postActivation?.quantitativeMods ?? []),
+        ...(att.edge.modification?.quantitativeMods ?? []),
+      ];
+      for (const qm of qMods) collectValueExprRuleEffectiveOccurrences(qm.expr, qOccs);
+    }
+
+    // Deduplicate referenced `(ruleId, dep)` keys and separate fixed vs undecided over `[negState, curState ∪ negState]`
+    const undecidedDepKeys: Array<{ readonly ruleId: string; readonly dep: NormDependency }> = [];
+    const seenKeys = new Set<string>();
+    const readBounds = (
+      ruleId: string,
+      dep: NormDependency,
+    ): { readonly lo: boolean; readonly hi: boolean } => {
+      if (dep === "normValid") {
+        const invs = invalidatorsOf.get(ruleId) ?? [];
+        const loValid = !invs.some((a) => curState.A.has(a) || negState.A.has(a));
+        const hiValid = !invs.some((a) => negState.A.has(a));
+        return { lo: loValid, hi: hiValid };
       }
-      const { values: finalQuant, conflicts: quantConflicts } = applyQuantitativeModificationsToMap(
-        ctx.rule.id,
-        baseQuant,
-        sortedPost,
-        (att) => [
-          ...(att.edge.modification?.postActivation?.quantitativeMods ?? []),
-          ...(att.edge.modification?.quantitativeMods ?? []),
-        ],
-        ctx.rawFacts,
-        ctx.burdenAssignment,
-        qEvalOpts,
-        "quantConflict",
-      );
-      if (quantConflicts.length > 0 && bound === "lower") return false;
-      for (const res of Object.values(finalQuant)) {
-        if (res.status === "error") return false;
-        if (bound === "lower" && res.status !== "known") return false;
+      const negSet =
+        dep === "conditionsSatisfied"
+          ? negState.C
+          : dep === "procedurallyEstablished"
+            ? negState.P
+            : dep === "legalEffectObtained"
+              ? negState.E
+              : negState.A;
+      const curSet =
+        dep === "conditionsSatisfied"
+          ? curState.C
+          : dep === "procedurallyEstablished"
+            ? curState.P
+            : dep === "legalEffectObtained"
+              ? curState.E
+              : curState.A;
+      const lo = negSet.has(ruleId);
+      const hi = lo || curSet.has(ruleId);
+      return { lo, hi };
+    };
+
+    for (const occ of qOccs) {
+      const dep = occ.dependency ?? "normAccepted";
+      const key = `${occ.ruleId}::${dep}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      const { lo, hi } = readBounds(occ.ruleId, dep);
+      if (hi && !lo) {
+        undecidedDepKeys.push({ ruleId: occ.ruleId, dep });
       }
     }
-    return true;
+
+    if (undecidedDepKeys.length > 4) return true;
+
+    const baseTruths = buildIntervalDepTruths(negState, negState);
+    const subsets = getSubsets(undecidedDepKeys);
+    for (const chosenTrue of subsets) {
+      const overrideMap = new Map<string, Record<NormDependency, Truth3>>();
+      const effSet = new Set<string>(negState.A);
+      for (const u of undecidedDepKeys) {
+        const isTrue = chosenTrue.includes(u);
+        const existing =
+          overrideMap.get(u.ruleId) ??
+          ({ ...(baseTruths.get(u.ruleId) ?? { normValid: "true", conditionsSatisfied: "false", procedurallyEstablished: "false", normAccepted: "false", legalEffectObtained: "false" }) } as Record<NormDependency, Truth3>);
+        existing[u.dep] = isTrue ? "true" : "false";
+        overrideMap.set(u.ruleId, existing);
+        if (u.dep === "normAccepted") {
+          if (isTrue) effSet.add(u.ruleId);
+          else effSet.delete(u.ruleId);
+        }
+      }
+      const mergedTruths = new Map(baseTruths);
+      for (const [rid, rec] of overrideMap.entries()) {
+        mergedTruths.set(rid, Object.freeze(rec));
+      }
+      const concreteOpts: EvalConditionOptions = {
+        ...evalOpts,
+        effectiveRuleIds: effSet,
+        undecidedRuleIds: new Set(),
+        ruleDependencyTruths: mergedTruths,
+      };
+      if (evalQuantOutputsOnce(ctx, sortedPost, activeParamMods, "upper", concreteOpts)) {
+        return true;
+      }
+    }
+    return false;
   };
 
   /**
    * Knaster–Tarski interval duality for non-monotonic modifier predicates $f(M)$:
    *   - `lower` (in Γ_L(U), where `cur ⊆ U` inductively): `∀ M ∈ [cur ∩ rel, U ∩ rel]: f(M)`
-   *   - `upper` (in Γ_U(L)):                              `∃ M ∈ [L ∩ rel, cur ∩ rel]: f(M)`
-   * Strictly monotone in `cur` and strictly anti-monotone in `negState`.
+   *   - `upper` (in Γ_U(L)):                              `∃ M ∈ [L ∩ rel, (L ∪ cur) ∩ rel]: f(M)`
+   * Strictly monotone in `cur` and anti-monotone in `negState` at every inner step $i \ge 0$.
    */
   const evalModifierInterval = (
     relevantMods: ReadonlyArray<ActiveModifierAttachment>,
@@ -1208,9 +1449,8 @@ export function solveWellFoundedPackage(
       if (maybe.length > 4) return false;
       return getSubsets(maybe).every((sub) => predicate([...must, ...sub]));
     }
-    // bound === "upper"
+    // bound === "upper": `must = L ∩ rel` are already definitely accepted; `maybe = (cur \ L) ∩ rel`
     const must = relevantMods.filter((m) => negA.has(m.modifierRule.id));
-    if (must.some((m) => !curA.has(m.modifierRule.id))) return false;
     const maybe = relevantMods.filter((m) => curA.has(m.modifierRule.id) && !negA.has(m.modifierRule.id));
     if (maybe.length > 4) return true;
     return getSubsets(maybe).some((sub) => predicate([...must, ...sub]));
@@ -1246,10 +1486,17 @@ export function solveWellFoundedPackage(
 
       for (const ctx of prepared) {
         const id = ctx.rule.id;
+        const allGuards = preGuardModifiersOf.get(id) ?? [];
+        const activeGuards = allGuards.filter((m) => negState.A.has(m.modifierRule.id));
+        const allParamMods = preParamModifiersOf.get(id) ?? [];
 
-        // 1) Pure K3 `conditionsSatisfied` (C) & raw `procedurallyEstablished` (P, without overrides/preGuards)
-        if ((bound === "upper" || negState.C.has(id)) && evalEpistemicBody(ctx, cur, negState, bound)) {
-          nextC.add(id);
+        // 1) Pure K3 `conditionsSatisfied` (C, aligned with effective preActivation guards/params so epistemicTruth ≡ C)
+        //    & raw `procedurallyEstablished` (P, without overrides/preGuards)
+        if (bound === "upper" || negState.C.has(id)) {
+          const condOk = evalModifierInterval(allParamMods, cur.A, negState.A, bound, (chosenParams) =>
+            evalEpistemicBody(ctx, cur, negState, activeGuards, chosenParams, bound),
+          );
+          if (condOk) nextC.add(id);
         }
         if (
           (bound === "upper" || negState.P.has(id)) &&
@@ -1262,10 +1509,6 @@ export function solveWellFoundedPackage(
         if (bound === "lower" && !negState.A.has(id)) continue;
         const attackers = attackersOf.get(id) ?? [];
         if (attackers.some((a) => negState.A.has(a.attackerId))) continue;
-
-        const allGuards = preGuardModifiersOf.get(id) ?? [];
-        const activeGuards = allGuards.filter((m) => negState.A.has(m.modifierRule.id));
-        const allParamMods = preParamModifiersOf.get(id) ?? [];
 
         const accepted = evalModifierInterval(allParamMods, cur.A, negState.A, bound, (chosenParams) =>
           evalProceduralBody(ctx, cur, negState, activeGuards, chosenParams, bound),
@@ -1296,7 +1539,15 @@ export function solveWellFoundedPackage(
             (chosen) => {
               const chosenParams = chosen.filter((m) => paramModIdSet.has(m.modifierRule.id));
               const chosenPosts = chosen.filter((m) => postModIdSet.has(m.modifierRule.id));
-              return checkLegalEffectObtained(ctx, chosenPosts, chosenParams, bound, stepDepOpts);
+              return checkLegalEffectObtained(
+                ctx,
+                chosenPosts,
+                chosenParams,
+                bound,
+                cur,
+                negState,
+                stepDepOpts,
+              );
             },
           );
           if (effectOk) {
@@ -1447,14 +1698,15 @@ export function solveWellFoundedPackage(
   const evenNegativeCycles: ReadonlyArray<string>[] = [];
   const cycleAffectedRuleIds = new Set<string>();
 
-  if (undecidedSet.size > 0) {
-    const uCompSet = new Set<string>();
-    for (const id of allIds) {
-      if (upper.C.has(id) && !lower.C.has(id)) uCompSet.add(`${id}::C`);
-      if (upper.P.has(id) && !lower.P.has(id)) uCompSet.add(`${id}::P`);
-      if (upper.A.has(id) && !lower.A.has(id)) uCompSet.add(`${id}::A`);
-      if (upper.E.has(id) && !lower.E.has(id)) uCompSet.add(`${id}::E`);
-    }
+  const uCompSet = new Set<string>();
+  for (const id of allIds) {
+    if (upper.C.has(id) && !lower.C.has(id)) uCompSet.add(`${id}::C`);
+    if (upper.P.has(id) && !lower.P.has(id)) uCompSet.add(`${id}::P`);
+    if (upper.A.has(id) && !lower.A.has(id)) uCompSet.add(`${id}::A`);
+    if (upper.E.has(id) && !lower.E.has(id)) uCompSet.add(`${id}::E`);
+  }
+
+  if (undecidedSet.size > 0 || uCompSet.size > 0) {
     const uCompNodes = [...uCompSet];
     const uCompEdges = compEdges.filter((e) => uCompSet.has(e.from) && uCompSet.has(e.to));
     const uSccs = tarjanSCC(uCompNodes, uCompEdges);
@@ -1525,7 +1777,7 @@ export function solveWellFoundedPackage(
       convergenceStatus = "ODD_CYCLE_UNDECIDED";
     } else if (evenNegativeCycles.length > 0) {
       convergenceStatus = "WELL_FOUNDED_UNDECIDED";
-    } else {
+    } else if (undecidedSet.size > 0) {
       convergenceStatus = "EPISTEMICALLY_UNDECIDED";
     }
   }

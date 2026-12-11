@@ -7,12 +7,14 @@ import {
   collectConditionLabels,
   collectConditionParamKeys,
   collectConditionTableRefs,
+  collectRuleEffectiveOccurrences,
   collectRuleEffectiveRefs,
   collectSlotIds,
   evalConditionExpr3ValDetailed,
   type ConditionExpr,
   type FactMap,
   type NormDependency,
+  type RuleEffectiveOccurrence,
   type SlotAssignment3,
 } from "./condition.ts";
 import { isEpistemicStatus, resolveEpistemic3Val, type Truth3 } from "./non_boolean.ts";
@@ -523,6 +525,46 @@ export function collectValueExprRuleEffectiveRefs(
       collectRuleEffectiveRefs(expr.condition, acc);
       collectValueExprRuleEffectiveRefs(expr.thenExpr, acc);
       collectValueExprRuleEffectiveRefs(expr.elseExpr, acc);
+      return acc;
+  }
+}
+
+export function collectValueExprRuleEffectiveOccurrences(
+  expr: ValueExpr | undefined,
+  acc: RuleEffectiveOccurrence[] = [],
+): RuleEffectiveOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "const":
+    case "factNum":
+    case "tableLookup":
+      return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprRuleEffectiveOccurrences(expr.defaultExpr, acc) : acc;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectValueExprRuleEffectiveOccurrences(a, acc);
+      return acc;
+    case "sub":
+      collectValueExprRuleEffectiveOccurrences(expr.left, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.right, acc);
+      return acc;
+    case "divFloor":
+    case "divRatio":
+      collectValueExprRuleEffectiveOccurrences(expr.numerator, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.denominator, acc);
+      return acc;
+    case "clamp":
+      collectValueExprRuleEffectiveOccurrences(expr.value, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.minVal, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.maxVal, acc);
+      return acc;
+    case "if":
+      collectRuleEffectiveOccurrences(expr.condition, false, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.thenExpr, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.elseExpr, acc);
       return acc;
   }
 }

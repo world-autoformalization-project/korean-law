@@ -2666,3 +2666,232 @@ test("v0.6 Adversarial Round 1 Regressions (CE1-CE13): WFS interval monotonicity
   assert.ok(leanOut.artifact.content.includes("eff_R_B_normValid"));
   assert.ok(leanOut.artifact.content.includes("inp.eff_R_B)"));
 });
+
+test("v0.6 Adversarial Round 2 Regressions (R2-1 to R2-4): mutual parameterMods convergence, upper E interval duality, commutative tier mods, and L1/L2 preActivation alignment", () => {
+  const txt = "적대적 2라운드 회귀 테스트";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-ADV2",
+    statuteId: "KR-ADV2",
+    statuteTitle: "적대적 2라운드법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+  const mk = (id: string, partial: Partial<StatutoryRule>): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "on", label: "on" },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm(`act_${id}`) },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+    ...partial,
+  });
+
+  // R2-1 (CRITICAL): Mutual parameterMods between two IN rules MUST converge cleanly to {R1, R2} ACCEPTED!
+  const r1 = mk("R1", {
+    parameters: { p1: { op: "const", value: 100 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "param", key: "p1", label: "p1" },
+      comparator: ">=",
+      right: { op: "const", value: 100 },
+      label: "p1 >= 100",
+    },
+    overrides: [
+      {
+        targetRuleId: "R2",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "p2", strategy: "replace", constantValue: 200 }] } },
+      },
+    ],
+  });
+  const r2 = mk("R2", {
+    parameters: { p2: { op: "const", value: 100 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "param", key: "p2", label: "p2" },
+      comparator: ">=",
+      right: { op: "const", value: 100 },
+      label: "p2 >= 100",
+    },
+    overrides: [
+      {
+        targetRuleId: "R1",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "p1", strategy: "replace", constantValue: 200 }] } },
+      },
+    ],
+  });
+  const r21 = evaluatePackageDetailed(
+    { lawSlug: "r21", statuteId: "KR-ADV2", title: "R2-1", regime: "civilFlexible", sourceTexts: [src], rules: [r1, r2] },
+    "2024-01-01",
+    {},
+  );
+  assert.equal(r21.convergenceStatus, "CONVERGED");
+  assert.equal(r21.results.find((r) => r.ruleId === "R1")!.overrideStatus, "ACCEPTED");
+  assert.equal(r21.results.find((r) => r.ruleId === "R2")!.overrideStatus, "ACCEPTED");
+
+  // R2-2A (CRITICAL): ValueExpr.if(NOT ruleEffective(RZ2), 10, 1/0) MUST be phase-invariant under unrelated rules!
+  const makeR22A = (extraCount: number) => {
+    const rb = mk("RB", {
+      quantitativeOutputs: {
+        q: {
+          label: "q",
+          unit: "SCALAR",
+          expr: {
+            op: "if",
+            label: "cond",
+            condition: { op: "not", arg: { op: "ruleEffective", ruleId: "RZ2", label: "NOT RZ2" } },
+            thenExpr: { op: "const", value: 10 },
+            elseExpr: { op: "divFloor", numerator: { op: "const", value: 1 }, denominator: { op: "const", value: 0 } },
+          },
+        },
+      },
+    });
+    const rz1 = mk("RZ1", {
+      preconditions: { op: "ruleEffective", ruleId: "RB", dependency: "legalEffectObtained", label: "RB.E" },
+    });
+    const rz2 = mk("RZ2", {
+      preconditions: { op: "ruleEffective", ruleId: "RZ1", dependency: "normAccepted", label: "RZ1.A" },
+    });
+    const extras = Array.from({ length: extraCount }, (_, i) => mk(`UNREL_${i}`, {}));
+    return evaluatePackageDetailed(
+      { lawSlug: "r22a", statuteId: "KR-ADV2", title: "R2-2A", regime: "civilFlexible", sourceTexts: [src], rules: [rb, rz1, rz2, ...extras] },
+      "2024-01-01",
+      { on: true },
+    );
+  };
+  const r22a0 = makeR22A(0);
+  const r22a1 = makeR22A(1);
+  const r22a2 = makeR22A(2);
+  assert.equal(r22a0.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a1.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a2.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a0.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22a1.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22a2.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+
+  // R2-2B (CRITICAL): Symmetric 2-cycle via RB.E MUST be WELL_FOUNDED_UNDECIDED (never biased to CONVERGED!)
+  const rzOn = mk("RZ_ON", {});
+  const rbSym = mk("RB_SYM", {
+    quantitativeOutputs: {
+      q: {
+        label: "q",
+        unit: "SCALAR",
+        expr: {
+          op: "if",
+          label: "cond",
+          condition: { op: "ruleEffective", ruleId: "RZ_ON", label: "RZ_ON" },
+          thenExpr: { op: "const", value: 10 },
+          elseExpr: { op: "divFloor", numerator: { op: "const", value: 1 }, denominator: { op: "const", value: 0 } },
+        },
+      },
+    },
+  });
+  const rDep = mk("RDEP", {
+    preconditions: { op: "ruleEffective", ruleId: "RB_SYM", dependency: "legalEffectObtained", label: "RB_SYM.E" },
+  });
+  const rNotDepAtk = mk("R_NOT_DEP_ATK", {
+    preconditions: { op: "not", arg: { op: "ruleEffective", ruleId: "RDEP", label: "NOT RDEP" } },
+    overrides: [{ targetRuleId: "RZ_ON", reason: "lexSpecialis", kind: "exclude" }],
+  });
+  const r22b = evaluatePackageDetailed(
+    { lawSlug: "r22b", statuteId: "KR-ADV2", title: "R2-2B", regime: "civilFlexible", sourceTexts: [src], rules: [rzOn, rbSym, rDep, rNotDepAtk] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r22b.results.find((r) => r.ruleId === "RZ_ON")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22b.results.find((r) => r.ruleId === "R_NOT_DEP_ATK")!.overrideStatus, "CYCLE_UNDECIDED");
+
+  // R2-3 (HIGH): Equal-priority mixed replace+capMin and floorMax>capMin MUST be 100% permutation-invariant!
+  const runTierPerm = (idA: string, idB: string, modA: StatutoryRule["overrides"][number]["modification"], modB: StatutoryRule["overrides"][number]["modification"]) => {
+    const t = mk("T-TIER", {
+      quantitativeOutputs: { v: { label: "v", unit: "KRW", expr: { op: "const", value: 500 } } },
+    });
+    const mA = mk(idA, { overrides: [{ targetRuleId: "T-TIER", reason: "lexSpecialis", kind: "modify", modification: modA }] });
+    const mB = mk(idB, { overrides: [{ targetRuleId: "T-TIER", reason: "lexSpecialis", kind: "modify", modification: modB }] });
+    return evaluatePackageDetailed(
+      { lawSlug: "r23", statuteId: "KR-ADV2", title: "R2-3", regime: "civilFlexible", sourceTexts: [src], rules: [t, mA, mB] },
+      "2024-01-01",
+      { on: true },
+    ).results.find((r) => r.ruleId === "T-TIER")!;
+  };
+  const repCap1 = runTierPerm(
+    "A_REP",
+    "Z_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "replace", constantValue: 200 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 100 }] } },
+  );
+  const repCap2 = runTierPerm(
+    "Z_REP",
+    "A_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "replace", constantValue: 200 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 100 }] } },
+  );
+  assert.equal(repCap1.computedValues.v?.value, 100);
+  assert.equal(repCap2.computedValues.v?.value, 100);
+
+  const flrCap1 = runTierPerm(
+    "A_FLR",
+    "Z_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "floorMax", constantValue: 1000 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 300 }] } },
+  );
+  const flrCap2 = runTierPerm(
+    "Z_FLR",
+    "A_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "floorMax", constantValue: 1000 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 300 }] } },
+  );
+  assert.equal(flrCap1.computedValues.v?.status, "unknown");
+  assert.equal(flrCap2.computedValues.v?.status, "unknown");
+  assert.equal(flrCap1.modificationConflicts?.length, 1);
+  assert.equal(flrCap2.modificationConflicts?.length, 1);
+
+  // R2-4 (MEDIUM): Under active preActivation.parameterMods, epistemicTruth === adjudicativeTruth === "false" (no t !<= f violation!)
+  const rP = mk("R-P", {
+    parameters: { cap: { op: "const", value: 500 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "factNum", key: "req", label: "req" },
+      comparator: "<=",
+      right: { op: "param", key: "cap", label: "cap" },
+      label: "req <= cap",
+    },
+  });
+  const mP = mk("M-P", {
+    overrides: [
+      {
+        targetRuleId: "R-P",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "cap", strategy: "replace", constantValue: 300 }] } },
+      },
+    ],
+  });
+  const r24 = evaluatePackageDetailed(
+    { lawSlug: "r24", statuteId: "KR-ADV2", title: "R2-4", regime: "civilFlexible", sourceTexts: [src], rules: [rP, mP] },
+    "2024-01-01",
+    { on: true, req: 400 },
+  );
+  const rPRes = r24.results.find((r) => r.ruleId === "R-P")!;
+  assert.equal(rPRes.epistemicTruth, "false");
+  assert.equal(rPRes.adjudicativeTruth, "false");
+});

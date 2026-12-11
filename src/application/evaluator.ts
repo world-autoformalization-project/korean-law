@@ -41,6 +41,7 @@ import {
   type DerivedRuleProvenance,
   type EntityId,
   type EpistemicStatus,
+  type EvalConditionOptions,
   type EventTimeline,
   type FactMap,
   type HohfeldPosition,
@@ -108,19 +109,7 @@ export interface ComputedValueResult {
   readonly error?: string;
 }
 
-export interface EvaluateRuleOptions {
-  readonly timeline?: EventTimeline;
-  readonly tables?: ReadonlyArray<BiTemporalTable>;
-  readonly isHoliday?: HolidayPredicate;
-  /** v0.4: Upstream `finalEffective` rule IDs (WFS `IN`) for `ruleEffective` chaining */
-  readonly effectiveRuleIds?: ReadonlySet<string>;
-  /** v0.5: Upstream WFS `UNDECIDED` rule IDs (evaluate `ruleEffective` to `"unknown"`) */
-  readonly undecidedRuleIds?: ReadonlySet<string>;
-  /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
-  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
-  /** v0.6 (P0-3): Pre-resolved rule parameters (incorporating `preActivation.parameterMods`) */
-  readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
-}
+export type EvaluateRuleOptions = EvalConditionOptions;
 
 export interface EvaluatePackageOptions {
   readonly tables?: ReadonlyArray<BiTemporalTable>;
@@ -373,23 +362,22 @@ export function evaluateRule(
   }
   const resolvedParameters = options.resolvedParameters ?? baseStatutoryParams;
 
-  const epistemicEvalOpts: EvaluateRuleOptions = {
+  const evalOpts: EvaluateRuleOptions = {
     timeline,
     tables: options.tables ?? [],
     isHoliday: options.isHoliday,
     effectiveRuleIds: options.effectiveRuleIds,
     undecidedRuleIds: options.undecidedRuleIds,
     ruleDependencyTruths: options.ruleDependencyTruths,
-    resolvedParameters: baseStatutoryParams,
+    resolvedParameters,
     rawSlotInputs: slotInputs,
     slotsById,
   };
-  const evalOpts: EvaluateRuleOptions = {
-    ...epistemicEvalOpts,
-    resolvedParameters,
-  };
 
-  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, epistemicEvalOpts);
+  // Both Layer 1 (`epistemicTruth`) and Layer 2 (`adjudicativeTruth`) evaluate on the EXACT same
+  // effective rule & resolved parameters, guaranteeing `epistemicTruth ⊑_info adjudicativeTruth`
+  // AND `epistemicTruth ≡ ruleDependencyTruths.conditionsSatisfied` unconditionally!
+  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, evalOpts);
 
   // 2) Per-occurrence non-mutating adjudicative (L2) + procedural closure (L3) evaluation
   const burdenTrace: BurdenResolutionStep[] = [];

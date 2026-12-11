@@ -123,6 +123,7 @@ function transformValueExpr(
   termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   excluded: ReadonlySet<string>,
+  subRuleId?: (id: string) => string,
 ): ValueExpr {
   switch (expr.op) {
     case "const":
@@ -141,7 +142,7 @@ function transformValueExpr(
         ...expr,
         label: applyTermSubs(expr.label, termSubs),
         ...(expr.defaultExpr
-          ? { defaultExpr: transformValueExpr(expr.defaultExpr, termSubs, factSubs, excluded) }
+          ? { defaultExpr: transformValueExpr(expr.defaultExpr, termSubs, factSubs, excluded, subRuleId) }
           : {}),
       };
     case "add":
@@ -150,36 +151,36 @@ function transformValueExpr(
     case "max":
       return {
         ...expr,
-        args: expr.args.map((a) => transformValueExpr(a, termSubs, factSubs, excluded)),
+        args: expr.args.map((a) => transformValueExpr(a, termSubs, factSubs, excluded, subRuleId)),
         ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
       };
     case "sub":
       return {
         ...expr,
-        left: transformValueExpr(expr.left, termSubs, factSubs, excluded),
-        right: transformValueExpr(expr.right, termSubs, factSubs, excluded),
+        left: transformValueExpr(expr.left, termSubs, factSubs, excluded, subRuleId),
+        right: transformValueExpr(expr.right, termSubs, factSubs, excluded, subRuleId),
         ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
       };
     case "divFloor":
     case "divRatio":
       return {
         ...expr,
-        numerator: transformValueExpr(expr.numerator, termSubs, factSubs, excluded),
-        denominator: transformValueExpr(expr.denominator, termSubs, factSubs, excluded),
+        numerator: transformValueExpr(expr.numerator, termSubs, factSubs, excluded, subRuleId),
+        denominator: transformValueExpr(expr.denominator, termSubs, factSubs, excluded, subRuleId),
         ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
       };
     case "clamp":
       return {
         ...expr,
-        value: transformValueExpr(expr.value, termSubs, factSubs, excluded),
-        minVal: transformValueExpr(expr.minVal, termSubs, factSubs, excluded),
-        maxVal: transformValueExpr(expr.maxVal, termSubs, factSubs, excluded),
+        value: transformValueExpr(expr.value, termSubs, factSubs, excluded, subRuleId),
+        minVal: transformValueExpr(expr.minVal, termSubs, factSubs, excluded, subRuleId),
+        maxVal: transformValueExpr(expr.maxVal, termSubs, factSubs, excluded, subRuleId),
         ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
       };
     case "if": {
-      const cond = transformConditionExpr(expr.condition, termSubs, factSubs, excluded);
-      const thenExpr = transformValueExpr(expr.thenExpr, termSubs, factSubs, excluded);
-      const elseExpr = transformValueExpr(expr.elseExpr, termSubs, factSubs, excluded);
+      const cond = transformConditionExpr(expr.condition, termSubs, factSubs, excluded, subRuleId);
+      const thenExpr = transformValueExpr(expr.thenExpr, termSubs, factSubs, excluded, subRuleId);
+      const elseExpr = transformValueExpr(expr.elseExpr, termSubs, factSubs, excluded, subRuleId);
       if (!cond) return thenExpr;
       return {
         ...expr,
@@ -256,8 +257,8 @@ function transformConditionExpr(
     case "cmpExpr":
       return {
         ...expr,
-        left: transformValueExpr(expr.left, termSubs, factSubs, excluded),
-        right: transformValueExpr(expr.right, termSubs, factSubs, excluded),
+        left: transformValueExpr(expr.left, termSubs, factSubs, excluded, subRuleId),
+        right: transformValueExpr(expr.right, termSubs, factSubs, excluded, subRuleId),
         label: applyTermSubs(expr.label, termSubs),
       };
     case "temporal":
@@ -470,10 +471,13 @@ export function findUnmatchedExcludedClauses(
 function transformActionPatch(
   patch: ActionTermModification | undefined,
   termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
 ): ActionTermModification | undefined {
   if (!patch) return undefined;
   return {
     ...patch,
+    ...(patch.actionId ? { actionId: subFactKey(patch.actionId, factSubs) } : {}),
+    ...(patch.object ? { object: applyTermSubs(patch.object, termSubs) } : {}),
     ...(patch.label ? { label: applyTermSubs(patch.label, termSubs) } : {}),
   };
 }
@@ -483,11 +487,12 @@ function transformQuantMods(
   termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
   excluded: ReadonlySet<string>,
+  subRuleId?: (id: string) => string,
 ): ReadonlyArray<QuantitativeOutputModification> | undefined {
   if (!mods) return undefined;
   return mods.map((m) => ({
     ...m,
-    ...(m.expr ? { expr: transformValueExpr(m.expr, termSubs, factSubs, excluded) } : {}),
+    ...(m.expr ? { expr: transformValueExpr(m.expr, termSubs, factSubs, excluded, subRuleId) } : {}),
     ...(m.rationale ? { rationale: applyTermSubs(m.rationale, termSubs) } : {}),
   }));
 }
@@ -517,15 +522,15 @@ function transformRuleModification(
             })()
           : {}),
         ...(pre.parameterMods
-          ? { parameterMods: transformQuantMods(pre.parameterMods, termSubs, factSubs, excluded) }
+          ? { parameterMods: transformQuantMods(pre.parameterMods, termSubs, factSubs, excluded, subRuleId) }
           : {}),
       }
     : undefined;
   const transformedPost = post
     ? {
-        ...(post.actionPatch ? { actionPatch: transformActionPatch(post.actionPatch, termSubs) } : {}),
+        ...(post.actionPatch ? { actionPatch: transformActionPatch(post.actionPatch, termSubs, factSubs) } : {}),
         ...(post.quantitativeMods
-          ? { quantitativeMods: transformQuantMods(post.quantitativeMods, termSubs, factSubs, excluded) }
+          ? { quantitativeMods: transformQuantMods(post.quantitativeMods, termSubs, factSubs, excluded, subRuleId) }
           : {}),
         ...(post.validityOverride !== undefined ? { validityOverride: post.validityOverride } : {}),
       }
@@ -533,9 +538,9 @@ function transformRuleModification(
   return {
     ...(transformedPre ? { preActivation: transformedPre } : {}),
     ...(transformedPost ? { postActivation: transformedPost } : {}),
-    ...(mod.actionPatch ? { actionPatch: transformActionPatch(mod.actionPatch, termSubs) } : {}),
+    ...(mod.actionPatch ? { actionPatch: transformActionPatch(mod.actionPatch, termSubs, factSubs) } : {}),
     ...(mod.quantitativeMods
-      ? { quantitativeMods: transformQuantMods(mod.quantitativeMods, termSubs, factSubs, excluded) }
+      ? { quantitativeMods: transformQuantMods(mod.quantitativeMods, termSubs, factSubs, excluded, subRuleId) }
       : {}),
     ...(mod.validityOverride !== undefined ? { validityOverride: mod.validityOverride } : {}),
     ...(mod.note ? { note: applyTermSubs(mod.note, termSubs) } : {}),
