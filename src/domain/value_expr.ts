@@ -166,6 +166,8 @@ export interface ValueEvalResult {
   /** v0.5: All missing/unproven facts, slots, or undecided rules blocking determination */
   readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
+  /** v0.7 (S1): Exact AFT `ApproxResult<ApproxInt>` interval for integer-safe trees (1:1 with Lean `Approx.lean`) */
+  readonly approx?: ApproxResult<ApproxInt>;
 }
 
 function knownVal(value: number, recs: ReadonlyArray<string> = []): ValueEvalResult {
@@ -233,6 +235,63 @@ function isValueEvalContext(input: ValueEvalContext | FactMap): input is ValueEv
   );
 }
 
+const MIN_SAFE_BIGINT = BigInt(Number.MIN_SAFE_INTEGER);
+const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+
+/**
+ * Projects an integer-safe `ValueApproxEvalResult` into a backward-compatible `ValueEvalResult`
+ * while preserving the exact unbounded `BigInt` AFT interval in `.approx` and guarding against
+ * IEEE-754 float64 silent rounding beyond `Number.MAX_SAFE_INTEGER`.
+ */
+function projectApproxToValueEvalResult(ar: ValueApproxEvalResult): ValueEvalResult {
+  const { approx, matchedTableRecordIds, unknownDependencies, error } = ar;
+  if (approx.val === null) {
+    return {
+      status: "error",
+      ok: false,
+      value: null,
+      matchedTableRecordIds,
+      unknownDependencies,
+      error: error ?? approx.errReasons?.[0] ?? "VALUE_EXPR_ERROR",
+      approx,
+    };
+  }
+  if (!approx.canErr && approx.val.lo !== null && approx.val.hi !== null && approx.val.lo === approx.val.hi) {
+    if (approx.val.lo < MIN_SAFE_BIGINT || approx.val.lo > MAX_SAFE_BIGINT) {
+      return {
+        status: "error",
+        ok: false,
+        value: null,
+        matchedTableRecordIds,
+        unknownDependencies: [],
+        error: "SAFE_INT_OVERFLOW",
+        approx,
+      };
+    }
+    return {
+      status: "known",
+      ok: true,
+      value: Number(approx.val.lo),
+      matchedTableRecordIds,
+      unknownDependencies: [],
+      approx,
+    };
+  }
+  return {
+    status: "unknown",
+    ok: false,
+    value: null,
+    matchedTableRecordIds,
+    unknownDependencies:
+      unknownDependencies.length > 0
+        ? unknownDependencies
+        : approx.errReasons && approx.errReasons.length > 0
+          ? [...approx.errReasons]
+          : ["APPROX_INTERVAL_UNKNOWN"],
+    approx,
+  };
+}
+
 export function evalValueExpr(
   expr: ValueExpr,
   ctxOrFacts: ValueEvalContext | FactMap,
@@ -240,6 +299,17 @@ export function evalValueExpr(
   const ctx: ValueEvalContext = isValueEvalContext(ctxOrFacts)
     ? ctxOrFacts
     : { facts: ctxOrFacts };
+  const approxRes = evalValueExprApprox(expr, ctx);
+  if (!approxRes.hasFloat) {
+    return projectApproxToValueEvalResult(approxRes);
+  }
+  return evalValueExprFloatFallback(expr, ctx);
+}
+
+function evalValueExprFloatFallback(
+  expr: ValueExpr,
+  ctx: ValueEvalContext,
+): ValueEvalResult {
   const timeline = ctx.timeline ?? createEventTimeline("1970-01-01");
   const tables = ctx.tables ?? [];
   const slotAssignment = ctx.slotAssignment ?? {};
@@ -392,8 +462,15 @@ export function evalValueExpr(
         actValidityTruths: ctx.actValidityTruths,
         resolvedParameters: ctx.resolvedParameters,
       });
-      if (condRes.error) {
-        return errorVal(condRes.error);
+      if (condRes.approx?.val === null || (condRes.error && !condRes.approx)) {
+        return errorVal(condRes.error ?? condRes.approx?.errReasons?.[0] ?? "IF_COND_ERROR");
+      }
+      if (condRes.approx?.canErr) {
+        return unknownVal(
+          condRes.unknownDependencies.length > 0
+            ? condRes.unknownDependencies
+            : condRes.approx.errReasons ?? ["IF_COND_MAY_ERR"],
+        );
       }
       if (condRes.truth === "true") {
         return evalChild(expr.thenExpr);
@@ -541,6 +618,15 @@ export function evalValueExprApprox(
     case "param": {
       const resolved = ctx.resolvedParameters?.[expr.key];
       if (resolved) {
+        if (resolved.approx) {
+          return {
+            approx: resolved.approx,
+            matchedTableRecordIds: resolved.matchedTableRecordIds,
+            unknownDependencies: resolved.unknownDependencies,
+            ...(resolved.error && resolved.approx.val === null ? { error: resolved.error } : {}),
+            hasFloat: false,
+          };
+        }
         if (resolved.status === "error") return defErr(resolved.error ?? `PARAM_ERROR:${expr.key}`);
         if (resolved.status === "unknown" || resolved.value === null) {
           return unkTop(

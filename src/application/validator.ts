@@ -584,7 +584,11 @@ export function lintStatutePackage(
     }
   };
 
-  const validateConditionExprAst = (expr: ConditionExpr | undefined, ctx: ExprValidationContext): void => {
+  const validateConditionExprAst = (
+    expr: ConditionExpr | undefined,
+    ctx: ExprValidationContext,
+    inGuardedFallbackBranch: boolean = false,
+  ): void => {
     if (!expr) return;
     if (expr.op === "guardedFallback") {
       if (expr.canonicalKeys.length === 0) {
@@ -608,8 +612,8 @@ export function lintStatutePackage(
           });
         }
       }
-      validateConditionExprAst(expr.primary, ctx);
-      validateConditionExprAst(expr.fallback, ctx);
+      validateConditionExprAst(expr.primary, ctx, false);
+      validateConditionExprAst(expr.fallback, ctx, true);
       return;
     }
     if (expr.op === "or") {
@@ -627,15 +631,27 @@ export function lintStatutePackage(
           fixHint: `op: "or" 대신 op: "guardedFallback"으로 교체하여 정밀 입력 존재 시 폴백을 차단하세요.`,
         });
       }
-      for (const a of expr.args) validateConditionExprAst(a, ctx);
+      const hasJudgment = expr.args.some((a) => a.op === "judgment");
+      const hasCoarseFact = expr.args.some((a) => a.op === "fact");
+      if (!inGuardedFallbackBranch && hasJudgment && hasCoarseFact) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "UNSAFE_FALLBACK_OR",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 OR 조건에 상위 명제(judgment)와 거친 폴백 사실(fact)이 guardedFallback 없이 혼재되어 우회 가능성이 있습니다.`,
+          fixHint: `op: "or" 대신 op: "guardedFallback"으로 교체하여 정규 입력 존재 시 거친 사실 폴백을 차단하세요.`,
+        });
+      }
+      for (const a of expr.args) validateConditionExprAst(a, ctx, inGuardedFallbackBranch);
       return;
     }
     if (expr.op === "and") {
-      for (const a of expr.args) validateConditionExprAst(a, ctx);
+      for (const a of expr.args) validateConditionExprAst(a, ctx, inGuardedFallbackBranch);
       return;
     }
     if (expr.op === "not") {
-      validateConditionExprAst(expr.arg, ctx);
+      validateConditionExprAst(expr.arg, ctx, inGuardedFallbackBranch);
       return;
     }
     if (expr.op === "cmpExpr") {

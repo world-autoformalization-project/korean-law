@@ -23,6 +23,12 @@ const IMPLIED_LEASE_RENEWAL_KEY = institutionalFactKey("implied_lease_renewal", 
   "house",
 ]);
 
+const IMPLIED_RENEWAL_CANONICAL_KEYS = [
+  "landlordNotifiedIn6To2Months",
+  "tenantNotifiedBefore2Months",
+  "overdueRentMonths",
+] as const;
+
 export function buildArt04_06TermRenewalRules(
   span: (sourceRecordId: string) => SourceSpan,
 ): ReadonlyArray<StatutoryRule> {
@@ -199,15 +205,26 @@ export function buildArt04_06TermRenewalRules(
       references: ["RULE-HL-6-1"],
       slots: [],
       preconditions: {
-        op: "or",
-        args: [
-          {
-            op: "judgment",
-            key: IMPLIED_LEASE_RENEWAL_KEY,
-            label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
-          },
-          { op: "fact", key: "renewedByImpliedRenewal", label: "제6조 제1항에 따른 묵시적 갱신 성립" },
-        ],
+        op: "guardedFallback",
+        label: "제6조 제1항 묵시적 갱신 성립 (정규 통지·연체 사실 존재 시 implied_lease_renewal 명제 우선, 미제공 시 직접 사실 보조)",
+        canonicalKeys: [...IMPLIED_RENEWAL_CANONICAL_KEYS],
+        disablePolicy: "anyPresentDisablesFallback",
+        primary: {
+          op: "judgment",
+          key: IMPLIED_LEASE_RENEWAL_KEY,
+          label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
+        },
+        fallback: {
+          op: "or",
+          args: [
+            {
+              op: "judgment",
+              key: IMPLIED_LEASE_RENEWAL_KEY,
+              label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
+            },
+            { op: "fact", key: "renewedByImpliedRenewal", label: "제6조 제1항에 따른 묵시적 갱신 성립" },
+          ],
+        },
       },
       temporalEffect: {
         kind: "durationExtension",
@@ -251,10 +268,33 @@ export function buildArt04_06TermRenewalRules(
         op: "and",
         args: [
           {
-            op: "fact",
-            key: "renewedByImpliedRenewal",
-            label: "제6조 제1항에 따른 묵시적 갱신 상태",
+            op: "guardedFallback",
+            label: "제6조 제1항에 따른 묵시적 갱신 상태 (정규 통지·연체 사실 존재 시 implied_lease_renewal 명제 우선, 미제공 시 직접 사실 보조)",
             clauseId: "art6_1_implied_renewal",
+            canonicalKeys: [...IMPLIED_RENEWAL_CANONICAL_KEYS],
+            disablePolicy: "anyPresentDisablesFallback",
+            primary: {
+              op: "judgment",
+              key: IMPLIED_LEASE_RENEWAL_KEY,
+              label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
+              clauseId: "art6_1_implied_renewal_judgment",
+            },
+            fallback: {
+              op: "or",
+              args: [
+                {
+                  op: "judgment",
+                  key: IMPLIED_LEASE_RENEWAL_KEY,
+                  label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
+                  clauseId: "art6_1_implied_renewal_judgment",
+                },
+                {
+                  op: "fact",
+                  key: "renewedByImpliedRenewal",
+                  label: "제6조 제1항에 따른 묵시적 갱신 상태",
+                },
+              ],
+            },
           },
           {
             op: "fact",
@@ -424,7 +464,7 @@ export function buildArt04_06TermRenewalRules(
         overrideTargetSubstitutions: [
           { from: "RULE-HL-6-2", to: "RULE-HL-6_3-1" },
         ],
-        excludedClauses: [],
+        excludedClauses: ["art6_1_implied_renewal_judgment"],
       },
       overrides: [],
       references: ["RULE-HL-6_3-1", "RULE-HL-6_2-1"],

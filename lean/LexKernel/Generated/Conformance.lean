@@ -702,7 +702,7 @@ def coreProg_registered_korean_laws_3 : CoreProgram := {
       id          := "RULE-HL-6_3-1"
       rankLevel   := 5
       proponent   := "tenant"
-      pre         := (.cAnd (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and0" none none)) (.cAnd (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and1" none none)) (.atom (.fact "tenantDemandedRenewal" none none))))
+      pre         := (.cAnd (.cOr (.cAnd (.atom (.fact "__guard:RULE-HL-6_3-1:pre_and0" none none)) (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and0_pri" none none))) (.cAnd (.cNot (.atom (.fact "__guard:RULE-HL-6_3-1:pre_and0" none none))) (.cAnd (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and0_fb_and0" none none)) (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and0_fb_and1" none none))))) (.cAnd (.atom (.fact "__pred:RULE-HL-6_3-1:pre_and1" none none)) (.atom (.fact "tenantDemandedRenewal" none none))))
       exc         := some (.cOr (.atom (.fact "__pred:RULE-HL-6_3-1:exc_or0" none none)) (.cOr (.atom (.fact "fraudulentLease" none none)) (.cOr (.atom (.fact "agreedCompensation" none none)) (.cOr (.atom (.fact "unauthorizedSublease" none none)) (.cOr (.atom (.fact "grossNegligenceDamage" none none)) (.cOr (.atom (.fact "housingDestroyed" none none)) (.cOr (.atom (.fact "demolitionOrReconstruction" none none)) (.cOr (.atom (.slot "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE" .highProbability "landlord" none)) (.atom (.slot "HL-SLOT-6_3-1-9-SERIOUS-REASON" .highProbability "landlord" none))))))))))
       conclusions := []
       excludes    := [1]
@@ -724,7 +724,7 @@ def coreProg_registered_korean_laws_3 : CoreProgram := {
       id          := "RULE-HL-6-2"
       rankLevel   := 5
       proponent   := "tenant"
-      pre         := (.cOr (.atom (.judgment 0)) (.atom (.fact "renewedByImpliedRenewal" none none)))
+      pre         := (.cOr (.cAnd (.atom (.fact "__guard:RULE-HL-6-2:pre" none none)) (.atom (.judgment 0))) (.cAnd (.cNot (.atom (.fact "__guard:RULE-HL-6-2:pre" none none))) (.cOr (.atom (.judgment 0)) (.atom (.fact "renewedByImpliedRenewal" none none)))))
       exc         := none
       conclusions := []
       excludes    := []
@@ -735,7 +735,7 @@ def coreProg_registered_korean_laws_3 : CoreProgram := {
   judgments := [.institutionalFact "implied_lease_renewal" ["tenant", "landlord", "house"]]
 }
 
-/-- HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE: 임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항 false) / L3 true로 정확히 분기 -/
+/-- HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE: 임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항·제6조2항 false) / L3 true로 보조 사실 없이 정확히 분기 -/
 def coreEnv_HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE : CaseEnv := {
   factVal := fun
     | "agreedCompensation" => ApproxResult.ok .tFalse
@@ -744,14 +744,17 @@ def coreEnv_HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE : CaseEnv := {
     | "grossNegligenceDamage" => ApproxResult.ok .tFalse
     | "housingDestroyed" => ApproxResult.ok .tFalse
     | "landlordNotifiedIn6To2Months" => ApproxResult.ok .tFalse
-    | "renewedByImpliedRenewal" => ApproxResult.ok .tFalse
     | "tenantDemandedRenewal" => ApproxResult.ok .tTrue
     | "tenantNotifiedBefore2Months" => ApproxResult.ok .tFalse
     | "unauthorizedSublease" => ApproxResult.ok .tFalse
-    | "__pred:RULE-HL-6_3-1:pre_and0" => (ApproxResult.ok .tTrue)
+    | "__guard:RULE-HL-6_3-1:pre_and0" => ApproxResult.ok .tTrue
+    | "__pred:RULE-HL-6_3-1:pre_and0_pri" => (ApproxResult.ok .tTrue)
+    | "__pred:RULE-HL-6_3-1:pre_and0_fb_and0" => (ApproxResult.ok .tUnknown)
+    | "__pred:RULE-HL-6_3-1:pre_and0_fb_and1" => (ApproxResult.ok .tUnknown)
     | "__pred:RULE-HL-6_3-1:pre_and1" => (ApproxResult.ok .tTrue)
     | "__pred:RULE-HL-6_3-1:exc_or0" => (ApproxResult.ok .tFalse)
     | "__pred:RULE-HL-6-1:exc_or0" => (ApproxResult.ok .tFalse)
+    | "__guard:RULE-HL-6-2:pre" => ApproxResult.ok .tTrue
     | _ => ApproxResult.ok .tUnknown
   factExplicitUnproven := fun _ => false
   slotVal := fun
@@ -795,7 +798,7 @@ def coreProg_registered_korean_laws_4 : CoreProgram := {
       id          := "RULE-HL-6-2"
       rankLevel   := 5
       proponent   := "tenant"
-      pre         := (.cOr (.atom (.judgment 0)) (.atom (.fact "renewedByImpliedRenewal" none none)))
+      pre         := (.cOr (.cAnd (.atom (.fact "__guard:RULE-HL-6-2:pre" none none)) (.atom (.judgment 0))) (.cAnd (.cNot (.atom (.fact "__guard:RULE-HL-6-2:pre" none none))) (.cOr (.atom (.judgment 0)) (.atom (.fact "renewedByImpliedRenewal" none none)))))
       exc         := none
       conclusions := []
       excludes    := []
@@ -806,7 +809,7 @@ def coreProg_registered_korean_laws_4 : CoreProgram := {
       id          := "RULE-HL-6_2-1"
       rankLevel   := 5
       proponent   := "tenant"
-      pre         := (.cAnd (.atom (.fact "renewedByImpliedRenewal" none none)) (.cAnd (.atom (.fact "tenantSentTerminationNotice" none none)) (.atom (.fact "__pred:RULE-HL-6_2-1:pre_and2" none none))))
+      pre         := (.cAnd (.cOr (.cAnd (.atom (.fact "__guard:RULE-HL-6_2-1:pre_and0" none none)) (.atom (.judgment 0))) (.cAnd (.cNot (.atom (.fact "__guard:RULE-HL-6_2-1:pre_and0" none none))) (.cOr (.atom (.judgment 0)) (.atom (.fact "renewedByImpliedRenewal" none none))))) (.cAnd (.atom (.fact "tenantSentTerminationNotice" none none)) (.atom (.fact "__pred:RULE-HL-6_2-1:pre_and2" none none))))
       exc         := none
       conclusions := []
       excludes    := [1]
@@ -817,14 +820,15 @@ def coreProg_registered_korean_laws_4 : CoreProgram := {
   judgments := [.institutionalFact "implied_lease_renewal" ["tenant", "landlord", "house"]]
 }
 
-/-- HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE: 제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 연쇄가 제6조의2 3개월 경과 해지권(exclude)에 의해 전 계층 배제 -/
+/-- HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE: 제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 및 제6조의2 3개월 경과 해지권(exclude) 연쇄가 보조 사실 없이 전 계층 정합 -/
 def coreEnv_HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE : CaseEnv := {
   factVal := fun
     | "landlordNotifiedIn6To2Months" => ApproxResult.ok .tFalse
-    | "renewedByImpliedRenewal" => ApproxResult.ok .tTrue
     | "tenantNotifiedBefore2Months" => ApproxResult.ok .tFalse
     | "tenantSentTerminationNotice" => ApproxResult.ok .tTrue
     | "__pred:RULE-HL-6-1:exc_or0" => (ApproxResult.ok .tFalse)
+    | "__guard:RULE-HL-6-2:pre" => ApproxResult.ok .tTrue
+    | "__guard:RULE-HL-6_2-1:pre_and0" => ApproxResult.ok .tTrue
     | "__pred:RULE-HL-6_2-1:pre_and2" => (ApproxResult.ok .tTrue)
     | _ => ApproxResult.ok .tUnknown
   factExplicitUnproven := fun _ => false

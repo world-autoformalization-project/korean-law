@@ -417,7 +417,7 @@ export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanc
   {
     vectorId: "HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE",
     description:
-      "임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항 false) / L3 true로 정확히 분기",
+      "임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항·제6조2항 false) / L3 true로 보조 사실 없이 정확히 분기",
     ruleIds: ["RULE-HL-6_3-1", "RULE-HL-6-1", "RULE-HL-6-2"],
     timeline: TL_RENEWAL_IN_WINDOW,
     facts: {
@@ -427,7 +427,6 @@ export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanc
       ...NO_OTHER_REFUSAL_GROUNDS,
       landlordNotifiedIn6To2Months: false,
       tenantNotifiedBefore2Months: false,
-      renewedByImpliedRenewal: false,
     },
     slotInputs: {
       "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
@@ -441,7 +440,9 @@ export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanc
           "RULE-HL-6-1": "unknown",
           "RULE-HL-6-2": "unknown",
         },
-        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "unknown" },
+        judgments: {
+          [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "unknown",
+        },
       },
       adjudicative: {
         rules: {
@@ -449,7 +450,9 @@ export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanc
           "RULE-HL-6-1": "false",
           "RULE-HL-6-2": "false",
         },
-        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false" },
+        judgments: {
+          [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false",
+        },
       },
       pleadingClosure: {
         rules: {
@@ -457,21 +460,22 @@ export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanc
           "RULE-HL-6-1": "false",
           "RULE-HL-6-2": "false",
         },
-        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false" },
+        judgments: {
+          [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false",
+        },
       },
     },
   },
   {
     vectorId: "HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE",
     description:
-      "제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 연쇄가 제6조의2 3개월 경과 해지권(exclude)에 의해 전 계층 배제",
+      "제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 및 제6조의2 3개월 경과 해지권(exclude) 연쇄가 보조 사실 없이 전 계층 정합",
     ruleIds: ["RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1"],
     timeline: TL_TERMINATION_3M_ELAPSED,
     facts: {
       landlordNotifiedIn6To2Months: false,
       tenantNotifiedBefore2Months: false,
       overdueRentMonths: 0,
-      renewedByImpliedRenewal: true,
       tenantSentTerminationNotice: true,
     },
     slotInputs: {

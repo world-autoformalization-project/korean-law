@@ -78,6 +78,7 @@ import {
 import { describeValidityIncompatibility } from "./conflict_detector.ts";
 import {
   applyQuantitativeModificationsToMap,
+  assertNoNonMonotonicValueExprRefs,
   compareAttachmentPriority,
   type ActiveModifierAttachment,
   type PreparedRuleContext,
@@ -258,6 +259,7 @@ function joinApproxResultsInt(
 }
 
 function valueEvalToApproxInt(res: ValueEvalResult): ApproxResult<ApproxInt> {
+  if (res.approx) return res.approx;
   if (res.status === "error") {
     return approxDefinitelyErr([res.error ?? "VALUE_EXPR_ERROR"]);
   }
@@ -351,6 +353,7 @@ function buildJudgmentGraph(
   evalOpts: EvalConditionOptions,
   options: JudgmentWfsOptions,
 ): BuiltJudgmentGraph {
+  assertNoNonMonotonicValueExprRefs(contexts.map((c) => c.rule));
   const allRuleIds = new Set(contexts.map((c) => c.rule.id));
   const keyByCanonical = new Map<string, JudgmentKey>();
   const producersByCanonical = new Map<string, ProducerEntry[]>();

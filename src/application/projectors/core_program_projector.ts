@@ -15,18 +15,25 @@ import {
   actionTerm,
   canonicalActionKey,
   canonicalJudgmentKey,
+  collectValueExprJudgmentRefs,
+  collectValueExprParamKeys,
+  collectValueExprRuleEffectiveRefs,
+  collectValueExprSlotIds,
   conclusionSpecToKey,
   createEventTimeline,
   createSourceSpan,
   evalConditionExprApprox,
+  evalValueExpr,
   getEffectiveProofStandard,
   getPositionActors,
   getPositionAction,
   getPositionBeneficiary,
   institutionalFactKey,
+  isCanonicalInputPresent,
   isDateEffectiveOn,
   isEpistemicStatus,
   isGuardedFallbackPrimaryActive,
+  judgmentKeyMatchesRebut,
   judgmentValuePresence,
   juralPositionKey,
   normValidKey,
@@ -46,6 +53,8 @@ import {
   type StatutoryRule,
   type StatutorySlot,
   type Truth3,
+  type ValueEvalResult,
+  type ValueExpr,
 } from "../../domain/index.ts";
 import type { CoreProgramConformanceVector, CoreProgramExpectedLayer } from "../../ports/index.ts";
 import { evaluatePackageDetailed } from "../evaluator.ts";
@@ -60,10 +69,24 @@ export interface CoreProgramConformanceBundle {
 
 export interface CoreProgramPredicateLeaf {
   readonly leafKey: string;
+  readonly ownerRuleId: string;
   readonly kind: "expr" | "guardedFallbackGuard";
   readonly expr: ConditionExpr;
   readonly staticBearer: string | null;
   readonly burdenRole: PropositionRole | null;
+}
+
+export interface CoreProgramFactBinding {
+  readonly envKey: string;
+  readonly factKey: string;
+  readonly reqStd: ProofStandard | undefined;
+  readonly allOccurrencesHaveStaticBurden: boolean;
+}
+
+export interface CoreProgramSlotBinding {
+  readonly envKey: string;
+  readonly slotId: string;
+  readonly reqStd: ProofStandard | undefined;
 }
 
 export interface CompiledCoreProgramSlice {
@@ -73,6 +96,8 @@ export interface CompiledCoreProgramSlice {
   readonly ruleIndexById: ReadonlyMap<string, number>;
   readonly judgmentIndexByKey: ReadonlyMap<string, number>;
   readonly predicateLeaves: ReadonlyArray<CoreProgramPredicateLeaf>;
+  readonly factBindings: ReadonlyArray<CoreProgramFactBinding>;
+  readonly slotBindings: ReadonlyArray<CoreProgramSlotBinding>;
   readonly leanProgramDef: string;
 }
 
@@ -147,19 +172,53 @@ function leanJudgmentKeyIR(key: JudgmentKey): string {
   }
 }
 
-function containsDynamicRef(expr: ConditionExpr): boolean {
+function valueExprHasDynamicRef(
+  vExpr: ValueExpr | undefined,
+  ruleParams: Readonly<Record<string, ValueExpr>> | undefined,
+  visitedParams: Set<string>,
+): boolean {
+  if (!vExpr) return false;
+  if (
+    collectValueExprSlotIds(vExpr).size > 0 ||
+    collectValueExprJudgmentRefs(vExpr).size > 0 ||
+    collectValueExprRuleEffectiveRefs(vExpr).size > 0
+  ) {
+    return true;
+  }
+  if (ruleParams) {
+    for (const pKey of collectValueExprParamKeys(vExpr)) {
+      if (visitedParams.has(pKey)) continue;
+      visitedParams.add(pKey);
+      const pExpr = ruleParams[pKey];
+      if (pExpr && valueExprHasDynamicRef(pExpr, ruleParams, visitedParams)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function containsDynamicRef(
+  expr: ConditionExpr,
+  ruleParams?: Readonly<Record<string, ValueExpr>>,
+): boolean {
   switch (expr.op) {
     case "judgment":
     case "ruleEffective":
     case "slot":
       return true;
+    case "cmpExpr":
+      return (
+        valueExprHasDynamicRef(expr.left, ruleParams, new Set()) ||
+        valueExprHasDynamicRef(expr.right, ruleParams, new Set())
+      );
     case "not":
-      return containsDynamicRef(expr.arg);
+      return containsDynamicRef(expr.arg, ruleParams);
     case "and":
     case "or":
-      return expr.args.some(containsDynamicRef);
+      return expr.args.some((a) => containsDynamicRef(a, ruleParams));
     case "guardedFallback":
-      return containsDynamicRef(expr.primary) || containsDynamicRef(expr.fallback);
+      return containsDynamicRef(expr.primary, ruleParams) || containsDynamicRef(expr.fallback, ruleParams);
     default:
       return false;
   }
@@ -251,27 +310,23 @@ export function compileCoreProgramSlice(
     if (!judgmentByKey.has(ck)) judgmentByKey.set(ck, k);
   };
 
-  // Detect any juralPosition targeted by rebut so producer rules emit it automatically
+  // Detect any juralPosition targeted by judgment-level rebut (including Hohfeld contradiction matches!)
+  // Legacy rule-targeted `ov.kind === "rebut"` WITHOUT `targetJudgmentKey` acts as rule defeat (`excludes`),
+  // matching `judgment_wfs.ts:441-444` 1:1.
+  const allJudgmentRebutTargets: JudgmentKey[] = [];
   const rebuttedJuralKeys = new Set<string>();
   for (const r of sliceRules) {
     for (const reb of r.rebuts ?? []) {
       registerKey(reb);
+      allJudgmentRebutTargets.push(reb);
       if (reb.kind === "juralPosition") rebuttedJuralKeys.add(canonicalJudgmentKey(reb));
     }
     for (const ov of r.overrides) {
-      if (ov.kind === "rebut") {
-        if (ov.targetJudgmentKey) {
-          registerKey(ov.targetJudgmentKey);
-          if (ov.targetJudgmentKey.kind === "juralPosition") {
-            rebuttedJuralKeys.add(canonicalJudgmentKey(ov.targetJudgmentKey));
-          }
-        } else {
-          const target = ruleById.get(ov.targetRuleId);
-          if (target) {
-            const jp = juralPositionKey(target.effect);
-            registerKey(jp);
-            rebuttedJuralKeys.add(canonicalJudgmentKey(jp));
-          }
+      if (ov.kind === "rebut" && ov.targetJudgmentKey) {
+        registerKey(ov.targetJudgmentKey);
+        allJudgmentRebutTargets.push(ov.targetJudgmentKey);
+        if (ov.targetJudgmentKey.kind === "juralPosition") {
+          rebuttedJuralKeys.add(canonicalJudgmentKey(ov.targetJudgmentKey));
         }
       }
     }
@@ -289,6 +344,15 @@ export function compileCoreProgramSlice(
   for (const extra of extraJudgmentKeys) {
     registerKey(extra);
   }
+  // Register every slice rule's implicit `juralPosition(r.effect)` if any judgment-level rebut matches it
+  // (including Hohfeld opposite contradictions such as `noRight` rebutting `claim`!)
+  for (const r of sliceRules) {
+    const implicitJp = juralPositionKey(r.effect);
+    if (allJudgmentRebutTargets.some((t) => judgmentKeyMatchesRebut(implicitJp, t))) {
+      registerKey(implicitJp);
+      rebuttedJuralKeys.add(canonicalJudgmentKey(implicitJp));
+    }
+  }
 
   // Remove `normValid` keys of in-slice rules that are NOT explicitly concluded/rebutted/stipulated,
   // since `CoreAtom.normValid rIdx` directly models rule validity in `RefEvaluator.lean`.
@@ -304,6 +368,109 @@ export function compileCoreProgramSlice(
   const judgmentIndexByKey = new Map<string, number>();
   sortedJudgmentEntries.forEach(([ck], idx) => judgmentIndexByKey.set(ck, idx));
 
+  // Pre-scan all `fact` & `slot` occurrences across the slice to scope env keys by ProofStandard
+  // whenever multiple distinct ProofStandards appear on the same factKey or slotId.
+  const factStdSets = new Map<string, Set<string>>();
+  const factBurdenByKeyStd = new Map<string, { factKey: string; reqStd: ProofStandard | undefined; allHaveBurden: boolean }>();
+  const slotStdSets = new Map<string, Set<string>>();
+  const slotMetaByIdStd = new Map<string, { slotId: string; reqStd: ProofStandard | undefined }>();
+
+  const scanAtomStandards = (
+    expr: ConditionExpr | undefined,
+    rule: StatutoryRule,
+    slotsById: ReadonlyMap<string, StatutorySlot>,
+  ): void => {
+    if (!expr) return;
+    switch (expr.op) {
+      case "fact": {
+        const reqStd = getEffectiveProofStandard(expr);
+        const stdTag = reqStd ?? "default";
+        let set = factStdSets.get(expr.key);
+        if (!set) {
+          set = new Set();
+          factStdSets.set(expr.key, set);
+        }
+        set.add(stdTag);
+        const composite = `${expr.key}\0${stdTag}`;
+        const hasStaticBurden =
+          resolveCanonicalBurdenBearer(expr, undefined, null) !== null || expr.burdenOfProof?.role !== undefined;
+        const prev = factBurdenByKeyStd.get(composite);
+        factBurdenByKeyStd.set(composite, {
+          factKey: expr.key,
+          reqStd,
+          allHaveBurden: prev ? prev.allHaveBurden && hasStaticBurden : hasStaticBurden,
+        });
+        return;
+      }
+      case "slot": {
+        const slot = slotsById.get(expr.slotId);
+        if (!slot) {
+          throw new Error(`Rule '${rule.id}' references undeclared slot '${expr.slotId}'`);
+        }
+        const reqStd = getEffectiveProofStandard(expr, slot);
+        const stdTag = reqStd ?? "default";
+        let set = slotStdSets.get(expr.slotId);
+        if (!set) {
+          set = new Set();
+          slotStdSets.set(expr.slotId, set);
+        }
+        set.add(stdTag);
+        const composite = `${expr.slotId}\0${stdTag}`;
+        if (!slotMetaByIdStd.has(composite)) {
+          slotMetaByIdStd.set(composite, { slotId: expr.slotId, reqStd });
+        }
+        return;
+      }
+      case "not":
+        scanAtomStandards(expr.arg, rule, slotsById);
+        return;
+      case "and":
+      case "or":
+        for (const a of expr.args) scanAtomStandards(a, rule, slotsById);
+        return;
+      case "guardedFallback":
+        scanAtomStandards(expr.primary, rule, slotsById);
+        scanAtomStandards(expr.fallback, rule, slotsById);
+        return;
+      default:
+        return;
+    }
+  };
+
+  for (const r of sliceRules) {
+    const slotsById = new Map(r.slots.map((s) => [s.slotId, s]));
+    scanAtomStandards(r.preconditions, r, slotsById);
+    scanAtomStandards(r.exceptions, r, slotsById);
+  }
+
+  const factEnvKeyFor = (factKey: string, reqStd: ProofStandard | undefined): string => {
+    const stds = factStdSets.get(factKey);
+    if (!stds || stds.size <= 1) return factKey;
+    return `${factKey}@${reqStd ?? "default"}`;
+  };
+  const slotEnvKeyFor = (slotId: string, reqStd: ProofStandard | undefined): string => {
+    const stds = slotStdSets.get(slotId);
+    if (!stds || stds.size <= 1) return slotId;
+    return `${slotId}@${reqStd ?? "default"}`;
+  };
+
+  const factBindings: CoreProgramFactBinding[] = [...factBurdenByKeyStd.values()]
+    .map((b) => ({
+      envKey: factEnvKeyFor(b.factKey, b.reqStd),
+      factKey: b.factKey,
+      reqStd: b.reqStd,
+      allOccurrencesHaveStaticBurden: b.allHaveBurden,
+    }))
+    .sort((a, b) => a.envKey.localeCompare(b.envKey));
+
+  const slotBindings: CoreProgramSlotBinding[] = [...slotMetaByIdStd.values()]
+    .map((b) => ({
+      envKey: slotEnvKeyFor(b.slotId, b.reqStd),
+      slotId: b.slotId,
+      reqStd: b.reqStd,
+    }))
+    .sort((a, b) => a.envKey.localeCompare(b.envKey));
+
   const predicateLeaves: CoreProgramPredicateLeaf[] = [];
   const leafByKey = new Map<string, CoreProgramPredicateLeaf>();
 
@@ -315,19 +482,23 @@ export function compileCoreProgramSlice(
   ): string => {
     switch (expr.op) {
       case "fact": {
+        const reqStd = getEffectiveProofStandard(expr);
+        const envKey = factEnvKeyFor(expr.key, reqStd);
         const bearerOpt = resolveCanonicalBurdenBearer(expr, undefined, null);
         const roleOpt = expr.burdenOfProof?.role ?? null;
-        return `(.atom (.fact ${leanStr(expr.key)} ${leanOptStr(bearerOpt)} ${leanBurdenRoleOpt(roleOpt)}))`;
+        return `(.atom (.fact ${leanStr(envKey)} ${leanOptStr(bearerOpt)} ${leanBurdenRoleOpt(roleOpt)}))`;
       }
       case "slot": {
         const slot = slotsById.get(expr.slotId);
         if (!slot) {
           throw new Error(`Rule '${rule.id}' references undeclared slot '${expr.slotId}'`);
         }
-        const reqStd: ProofStandard = getEffectiveProofStandard(expr, slot) ?? "highProbability";
+        const reqStd = getEffectiveProofStandard(expr, slot);
+        const envKey = slotEnvKeyFor(expr.slotId, reqStd);
+        const leanStd: ProofStandard = reqStd ?? "highProbability";
         const bearer = resolveCanonicalBurdenBearer(expr, slot, null) ?? "$proponent";
         const roleOpt = expr.burdenOfProof?.role ?? null;
-        return `(.atom (.slot ${leanStr(expr.slotId)} .${reqStd} ${leanStr(bearer)} ${leanBurdenRoleOpt(roleOpt)}))`;
+        return `(.atom (.slot ${leanStr(envKey)} .${leanStd} ${leanStr(bearer)} ${leanBurdenRoleOpt(roleOpt)}))`;
       }
       case "judgment": {
         if (expr.key.kind === "normValid" && ruleIndexById.has(expr.key.normId)) {
@@ -353,27 +524,14 @@ export function compileCoreProgramSlice(
           .map((a, idx) => lowerCond(a, rule, slotsById, `${pathTag}_or${idx}`))
           .reduceRight((acc, cur) => `(.cOr ${cur} ${acc})`);
       case "guardedFallback": {
-        if (!containsDynamicRef(expr)) {
-          const leafKey = `__pred:${rule.id}:${pathTag}`;
-          if (!leafByKey.has(leafKey)) {
-            const leaf: CoreProgramPredicateLeaf = {
-              leafKey,
-              kind: "expr",
-              expr,
-              staticBearer: null,
-              burdenRole: null,
-            };
-            leafByKey.set(leafKey, leaf);
-            predicateLeaves.push(leaf);
-          }
-          return `(.atom (.fact ${leanStr(leafKey)} none none))`;
-        }
-        // Exact Kleene strict-false encoding over crisp boolean guard `g ∈ {ok .tTrue, ok .tFalse}`:
-        // `guardedFallback(g, P, F) ≡ (g ∧ P) ∨ (¬g ∧ F)` (keeps `CoreProgram` 100% statute-level!)
+        // Exact Kleene/AFT strict-false encoding over crisp boolean guard `g ∈ {ok .tTrue, ok .tFalse}`:
+        // `guardedFallback(g, P, F) ≡ (g ∧ P) ∨ (¬g ∧ F)`.
+        // ALWAYS lowered structurally so inner `fact`/`cmp`/`slot`/`judgment` burdenOfProof & ProofStandards are preserved!
         const guardKey = `__guard:${rule.id}:${pathTag}`;
         if (!leafByKey.has(guardKey)) {
           const leaf: CoreProgramPredicateLeaf = {
             leafKey: guardKey,
+            ownerRuleId: rule.id,
             kind: "guardedFallbackGuard",
             expr,
             staticBearer: null,
@@ -390,9 +548,9 @@ export function compileCoreProgramSlice(
       case "temporal":
       case "cmp":
       case "cmpExpr": {
-        if (containsDynamicRef(expr)) {
+        if (containsDynamicRef(expr, rule.parameters)) {
           throw new Error(
-            `CoreProgram '${programIdent}' rule '${rule.id}' has dynamic judgment/slot inside '${expr.op}' at '${pathTag}'`,
+            `CoreProgram '${programIdent}' rule '${rule.id}' has dynamic judgment/slot/ruleEffective inside '${expr.op}' (or its referenced parameters) at '${pathTag}'`,
           );
         }
         const leafKey = `__pred:${rule.id}:${pathTag}`;
@@ -402,6 +560,7 @@ export function compileCoreProgramSlice(
         if (!leafByKey.has(leafKey)) {
           const leaf: CoreProgramPredicateLeaf = {
             leafKey,
+            ownerRuleId: rule.id,
             kind: "expr",
             expr,
             staticBearer,
@@ -443,11 +602,8 @@ export function compileCoreProgramSlice(
     const excludeIndices = new Set<number>();
     const invalidateIndices = new Set<number>();
     const rebutIndices = new Set<number>();
+    const ruleRebutTargets: JudgmentKey[] = [...(rule.rebuts ?? [])];
 
-    for (const reb of rule.rebuts ?? []) {
-      const idx = judgmentIndexByKey.get(canonicalJudgmentKey(reb));
-      if (idx !== undefined) rebutIndices.add(idx);
-    }
     for (const ov of rule.overrides) {
       const kind = ov.kind ?? "exclude";
       if (kind === "exclude") {
@@ -457,16 +613,24 @@ export function compileCoreProgramSlice(
         const tIdx = ruleIndexById.get(ov.targetRuleId);
         if (tIdx !== undefined) invalidateIndices.add(tIdx);
       } else if (kind === "rebut") {
-        const targetKey =
-          ov.targetJudgmentKey ??
-          (ruleById.get(ov.targetRuleId)
-            ? juralPositionKey(ruleById.get(ov.targetRuleId)!.effect)
-            : undefined);
-        if (targetKey) {
-          const jIdx = judgmentIndexByKey.get(canonicalJudgmentKey(targetKey));
-          if (jIdx !== undefined) rebutIndices.add(jIdx);
+        if (ov.targetJudgmentKey) {
+          ruleRebutTargets.push(ov.targetJudgmentKey);
+        } else {
+          // Legacy rule-targeted `rebut` without `targetJudgmentKey`: rank-ignoring rule defeat (1:1 with `judgment_wfs.ts:441-444`)
+          const tIdx = ruleIndexById.get(ov.targetRuleId);
+          if (tIdx !== undefined) excludeIndices.add(tIdx);
         }
       }
+    }
+
+    // Match EVERY judgment in the slice against `ruleRebutTargets` via `judgmentKeyMatchesRebut`
+    // (covers exact key matches AND Hohfeld opposite contradictions like `noRight` rebutting `claim`!)
+    if (ruleRebutTargets.length > 0) {
+      judgments.forEach((jKey, jIdx) => {
+        if (ruleRebutTargets.some((t) => judgmentKeyMatchesRebut(jKey, t))) {
+          rebutIndices.add(jIdx);
+        }
+      });
     }
 
     const sortedList = (s: ReadonlySet<number>): string =>
@@ -503,41 +667,10 @@ export function compileCoreProgramSlice(
     ruleIndexById,
     judgmentIndexByKey,
     predicateLeaves,
+    factBindings,
+    slotBindings,
     leanProgramDef,
   };
-}
-
-function collectFactRequirementsInRule(
-  expr: ConditionExpr | undefined,
-  acc: Map<string, { reqStd?: ProofStandard; hasStaticBurden: boolean }>,
-): void {
-  if (!expr) return;
-  switch (expr.op) {
-    case "fact": {
-      const prev = acc.get(expr.key);
-      const reqStd = getEffectiveProofStandard(expr);
-      const hasStaticBurden =
-        resolveCanonicalBurdenBearer(expr, undefined, null) !== null || expr.burdenOfProof?.role !== undefined;
-      acc.set(expr.key, {
-        reqStd: reqStd ?? prev?.reqStd,
-        hasStaticBurden: hasStaticBurden || (prev?.hasStaticBurden ?? false),
-      });
-      return;
-    }
-    case "not":
-      collectFactRequirementsInRule(expr.arg, acc);
-      return;
-    case "and":
-    case "or":
-      for (const a of expr.args) collectFactRequirementsInRule(a, acc);
-      return;
-    case "guardedFallback":
-      collectFactRequirementsInRule(expr.primary, acc);
-      collectFactRequirementsInRule(expr.fallback, acc);
-      return;
-    default:
-      return;
-  }
 }
 
 function assertLayerOracle(
@@ -605,6 +738,15 @@ export function projectCoreProgramConformanceBlocks(
         }
       }
 
+      // Fail-closed: `normValid` cannot be overridden by `stipulatedJudgments` (governed strictly by rule existence & invalidation)
+      for (const stip of vec.stipulatedJudgments ?? []) {
+        if (stip.key.kind === "normValid") {
+          throw new Error(
+            `CoreProgramConformanceVector '${vec.vectorId}' forbids stipulating normValid('${stip.key.normId}') (norm validity is governed exclusively by rule existence and invalidation)`,
+          );
+        }
+      }
+
       const extraKeys = (vec.stipulatedJudgments ?? []).map((s) => s.key);
       // Compile judgment table signature canonically so vectors stipulating already-declared judgments share ONE CoreProgram
       const tempCompiled = compileCoreProgramSlice("__probe", bundle.packages, vec.ruleIds, extraKeys);
@@ -635,13 +777,23 @@ export function projectCoreProgramConformanceBlocks(
         }
       }
 
-      // Validate declared slots & static burden coverage
+      // Validate declared slots & pre-resolve pure rule.parameters for cmpExpr leaves
       const sliceSlotsById = new Map<string, StatutorySlot>();
-      const factReqs = new Map<string, { reqStd?: ProofStandard; hasStaticBurden: boolean }>();
+      const resolvedParamsByRuleId = new Map<string, Readonly<Record<string, ValueEvalResult>>>();
       for (const r of compiled.rules) {
         for (const s of r.slots) sliceSlotsById.set(s.slotId, s);
-        collectFactRequirementsInRule(r.preconditions, factReqs);
-        collectFactRequirementsInRule(r.exceptions, factReqs);
+        if (r.parameters) {
+          const resolved: Record<string, ValueEvalResult> = {};
+          for (const [pKey, pExpr] of Object.entries(r.parameters)) {
+            resolved[pKey] = evalValueExpr(pExpr, {
+              facts: vec.facts,
+              timeline,
+              tables: allTables,
+              slotAssignment: {},
+            });
+          }
+          resolvedParamsByRuleId.set(r.id, Object.freeze(resolved));
+        }
       }
       for (const slotId of Object.keys(vec.slotInputs ?? {})) {
         if (!sliceSlotsById.has(slotId)) {
@@ -722,31 +874,31 @@ export function projectCoreProgramConformanceBlocks(
       const factValArms: string[] = [];
       const factExplicitUnprovenArms: string[] = [];
 
-      // 1) Direct boolean / epistemic facts
-      for (const [k, req] of [...factReqs.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-        const raw = vec.facts[k];
+      // 1) Direct boolean / epistemic facts (per-occurrence ProofStandard scoped)
+      for (const binding of compiled.factBindings) {
+        const raw = vec.facts[binding.factKey];
         if (raw === undefined) continue;
         if (typeof raw === "boolean") {
-          factValArms.push(`    | ${leanStr(k)} => ApproxResult.ok ${raw ? ".tTrue" : ".tFalse"}`);
+          factValArms.push(`    | ${leanStr(binding.envKey)} => ApproxResult.ok ${raw ? ".tTrue" : ".tFalse"}`);
         } else if (isEpistemicStatus(raw)) {
-          const t3 = resolveEpistemic3Val(raw, req.reqStd);
-          factValArms.push(`    | ${leanStr(k)} => ApproxResult.ok ${leanTruth3(t3)}`);
+          const t3 = resolveEpistemic3Val(raw, binding.reqStd);
+          factValArms.push(`    | ${leanStr(binding.envKey)} => ApproxResult.ok ${leanTruth3(t3)}`);
           if (t3 === "unknown") {
-            if (!req.hasStaticBurden) {
+            if (!binding.allOccurrencesHaveStaticBurden) {
               throw new Error(
-                `CoreProgramConformanceVector '${vec.vectorId}' supplies unproven EpistemicStatus on fact '${k}' which has no static burdenOfProof on the rule (cannot align caller-only burden in statute-level CoreProgram)`,
+                `CoreProgramConformanceVector '${vec.vectorId}' supplies unproven EpistemicStatus on fact '${binding.factKey}' (envKey '${binding.envKey}') which lacks static burdenOfProof on at least one occurrence (cannot align caller-only burden in statute-level CoreProgram)`,
               );
             }
-            factExplicitUnprovenArms.push(`    | ${leanStr(k)} => true`);
+            factExplicitUnprovenArms.push(`    | ${leanStr(binding.envKey)} => true`);
           }
         } else {
           throw new Error(
-            `CoreProgramConformanceVector '${vec.vectorId}' fact '${k}' expects boolean/EpistemicStatus, received ${typeof raw}`,
+            `CoreProgramConformanceVector '${vec.vectorId}' fact '${binding.factKey}' expects boolean/EpistemicStatus, received ${typeof raw}`,
           );
         }
       }
 
-      // 2) Pre-evaluated pure predicate leaves (`temporal`, `cmp`, `cmpExpr`, `guardedFallback` & crisp guards)
+      // 2) Pre-evaluated pure predicate leaves (`temporal`, `cmp`, `cmpExpr` & crisp `guardedFallback` guards)
       for (const leaf of compiled.predicateLeaves) {
         if (leaf.kind === "guardedFallbackGuard" && leaf.expr.op === "guardedFallback") {
           const usePrimary = isGuardedFallbackPrimaryActive(leaf.expr, vec.facts, timeline);
@@ -755,7 +907,11 @@ export function projectCoreProgramConformanceBlocks(
           );
           continue;
         }
-        const approxVal = evalConditionExprApprox(leaf.expr, vec.facts, {}, { timeline, tables: allTables });
+        const approxVal = evalConditionExprApprox(leaf.expr, vec.facts, {}, {
+          timeline,
+          tables: allTables,
+          resolvedParameters: resolvedParamsByRuleId.get(leaf.ownerRuleId),
+        });
         factValArms.push(`    | ${leanStr(leaf.leafKey)} => ${leanApproxBoolResult(approxVal)}`);
         if (leaf.expr.op === "cmp") {
           const raw = vec.facts[leaf.expr.key];
@@ -773,22 +929,26 @@ export function projectCoreProgramConformanceBlocks(
         }
       }
 
-      // 3) Slots
+      // 3) Slots (per-occurrence ProofStandard scoped via `getEffectiveProofStandard(expr, slot)`)
       const slotValArms: string[] = [];
       const slotExplicitUnprovenArms: string[] = [];
-      for (const [slotId, slot] of [...sliceSlotsById.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-        const inp = vec.slotInputs?.[slotId];
+      for (const binding of compiled.slotBindings) {
+        const inp = vec.slotInputs?.[binding.slotId];
         if (!inp || inp === "undecided") continue;
-        const t3 = resolveEpistemic3Val(inp, slot.proofStandard);
-        slotValArms.push(`    | ${leanStr(slotId)} => ApproxResult.ok ${leanTruth3(t3)}`);
+        const t3 = resolveEpistemic3Val(inp, binding.reqStd);
+        slotValArms.push(`    | ${leanStr(binding.envKey)} => ApproxResult.ok ${leanTruth3(t3)}`);
         if (t3 === "unknown") {
-          slotExplicitUnprovenArms.push(`    | ${leanStr(slotId)} => true`);
+          slotExplicitUnprovenArms.push(`    | ${leanStr(binding.envKey)} => true`);
         }
       }
 
-      // 4) Stipulated judgments
+      // 4) Stipulated judgments (honoring `canonicalGuardKeys` 1:1 with `judgment_wfs.ts:475-490`)
       const stipArms: string[] = [];
       for (const stip of vec.stipulatedJudgments ?? []) {
+        const blockedByCanonical = (stip.canonicalGuardKeys ?? []).some((k) =>
+          isCanonicalInputPresent(k, vec.facts, timeline),
+        );
+        if (blockedByCanonical) continue;
         const ck = canonicalJudgmentKey(stip.key);
         const jIdx = compiled.judgmentIndexByKey.get(ck);
         if (jIdx === undefined) {

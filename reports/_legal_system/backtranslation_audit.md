@@ -229,7 +229,7 @@
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법
 - **시행 기간 / 기준 시점 키:** 2020-12-10 ~ 현행 (기준 키: `asOf`)
 - **시간 효력(TemporalEffect):** 존속기간 연장/간주(2년) — 묵시적 갱신 임대차의 존속기간 2년 간주
-- **구성요건(전제):** ([선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] OR [사실: 제6조 제1항에 따른 묵시적 갱신 성립])
+- **구성요건(전제):** [배타적 정밀 우선(landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, overdueRentMonths 존재 시 폴백 차단): [선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] | 부재 시 폴백: ([선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] OR [사실: 제6조 제1항에 따른 묵시적 갱신 성립])]
 - **법정 입증·간주 장치:** [legalFiction] 제1항의 경우 임대차의 존속기간은 2년으로 본다
 - **법적 효과(호펠드):** 면제(Immunity): tenant vs landlord [묵시적 갱신 2년 존속기간 (implied_renewal_two_year_term, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
@@ -247,7 +247,7 @@
 - **시행 기간 / 기준 시점 키:** 2008-03-21 ~ 현행 (기준 키: `asOf`)
 - **우선순위(Override):** `RULE-HL-6-2` (notwithstandingClause:exclude)
 - **시간 효력(TemporalEffect):** 기간 경과 효력(terminationNoticeReceiptDate + 3개월, 제157조 초일 불산입) — 해지 통지 임대인 도달일로부터 3개월 경과 시 해지 효력 발생
-- **구성요건(전제):** [사실: 제6조 제1항에 따른 묵시적 갱신 상태] AND [사실: 임차인의 계약해지 통지 임대인 도달] AND [기간/시점: 임대인이 해지 통지를 받은 날부터 3개월 경과 (민법 제157·160조) — 기간 경과(terminationNoticeReceiptDate + 3개월, 초일 불산입)]
+- **구성요건(전제):** [배타적 정밀 우선(landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, overdueRentMonths 존재 시 폴백 차단): [선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] | 부재 시 폴백: ([선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] OR [사실: 제6조 제1항에 따른 묵시적 갱신 상태])] AND [사실: 임차인의 계약해지 통지 임대인 도달] AND [기간/시점: 임대인이 해지 통지를 받은 날부터 3개월 경과 (민법 제157·160조) — 기간 경과(terminationNoticeReceiptDate + 3개월, 초일 불산입)]
 - **법적 효과(호펠드):** 권능/형성권(Power): tenant → landlord [갱신 임대차 3개월 경과 해지 (terminate_renewed_lease_after_3_months, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 - **명시적 기저 해석 커밋먼트(1개):** `IC-HL-6_2-CALENDAR-3M`[settledStatutory] "통지를 받은 날부터 3개월이 지나면" → 민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용 (90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택)
@@ -283,7 +283,7 @@
 ### 2) IR 결정론적 한글 역번역
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법
 - **시행 기간 / 기준 시점 키:** 2020-07-31 ~ 현행 (기준 키: `asOf`)
-- **준용(Mutatis Mutandis):** `RULE-HL-6_2-1` (치환: 제6조 제1항에 따른 묵시적 갱신→제6조의3 제1항에 따른 계약갱신요구 갱신, 제6조 제2항→제6조의3 제2항, 묵시적 갱신→계약갱신요구 갱신; 제외: 없음)
+- **준용(Mutatis Mutandis):** `RULE-HL-6_2-1` (치환: 제6조 제1항에 따른 묵시적 갱신→제6조의3 제1항에 따른 계약갱신요구 갱신, 제6조 제2항→제6조의3 제2항, 묵시적 갱신→계약갱신요구 갱신; 제외: art6_1_implied_renewal_judgment)
 - **구성요건(전제):** [사실: 제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차]
 - **법적 효과(호펠드):** 권능/형성권(Power): tenant → landlord [계약갱신요구 임대차에 제6조의2 해지 규정 준용 (invoke_art6_2_termination_mutatis_mutandis, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
@@ -383,7 +383,7 @@
 ### 2) IR 결정론적 한글 역번역
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법
 - **시행 기간 / 기준 시점 키:** 2020-07-31 ~ 현행 (기준 키: `asOf`)
-- **준용 파생 출처:** `RULE-HL-6_3-4` → `RULE-HL-6_2-1` (치환: 제6조 제1항에 따른 묵시적 갱신→제6조의3 제1항에 따른 계약갱신요구 갱신, 제6조 제2항→제6조의3 제2항, 묵시적 갱신→계약갱신요구 갱신 / 제외: 없음)
+- **준용 파생 출처:** `RULE-HL-6_3-4` → `RULE-HL-6_2-1` (치환: 제6조 제1항에 따른 묵시적 갱신→제6조의3 제1항에 따른 계약갱신요구 갱신, 제6조 제2항→제6조의3 제2항, 묵시적 갱신→계약갱신요구 갱신 / 제외: art6_1_implied_renewal_judgment)
 - **우선순위(Override):** `RULE-HL-6_3-1` (notwithstandingClause:exclude)
 - **시간 효력(TemporalEffect):** 기간 경과 효력(terminationNoticeReceiptDate + 3개월, 제157조 초일 불산입) — 해지 통지 임대인 도달일로부터 3개월 경과 시 해지 효력 발생
 - **구성요건(전제):** [사실: 제6조의3 제1항에 따른 계약갱신요구 갱신 상태] AND [사실: 임차인의 계약해지 통지 임대인 도달] AND [기간/시점: 임대인이 해지 통지를 받은 날부터 3개월 경과 (민법 제157·160조) — 기간 경과(terminationNoticeReceiptDate + 3개월, 초일 불산입)]

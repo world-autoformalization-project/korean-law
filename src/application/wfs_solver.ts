@@ -25,10 +25,15 @@ import {
   approxBoolCanBeTrue,
   approxBoolIsDefFalse,
   approxBoolIsDefTrue,
+  approxIntExact,
+  approxIntMax,
+  approxIntMin,
+  approxOk,
   canonicalJudgmentKey,
   collectConditionValueExprJudgmentRefs,
   collectJudgmentOccurrences,
   collectRuleEffectiveOccurrences,
+  collectValueExprJudgmentRefs,
   collectValueExprRuleEffectiveOccurrences,
   conclusionSpecToKey,
   evalConditionExprSplitPolarityDetailed,
@@ -58,6 +63,7 @@ import {
   type StipulatedJudgmentInput,
   type Truth3,
   type ValueEvalResult,
+  type ValueExpr,
 } from "../domain/index.ts";
 
 export type ConvergenceStatus =
@@ -281,6 +287,9 @@ export function applyQuantitativeModificationsToMap(
         value: mod.constantValue,
         matchedTableRecordIds: [],
         unknownDependencies: [],
+        ...(Number.isSafeInteger(mod.constantValue)
+          ? { approx: approxOk(approxIntExact(mod.constantValue)) }
+          : {}),
       };
     }
     return null;
@@ -468,17 +477,50 @@ export function applyQuantitativeModificationsToMap(
     }
   }
 
-  // Apply final hierarchical `[effectiveFloor, effectiveCap]` clamp onto each `known` output
+  // Apply final hierarchical `[effectiveFloor, effectiveCap]` clamp onto each output (and its AFT `.approx` interval)
+  const minSafeBig = BigInt(Number.MIN_SAFE_INTEGER);
+  const maxSafeBig = BigInt(Number.MAX_SAFE_INTEGER);
   for (const outputKey of Object.keys(out)) {
     const cur = out[outputKey]!;
-    if (cur.status !== "known" || cur.value === null) continue;
-    let nextVal = cur.value;
     const cap = effectiveCapByKey.get(outputKey);
     const flr = effectiveFloorByKey.get(outputKey);
-    if (cap !== undefined) nextVal = Math.min(nextVal, cap);
-    if (flr !== undefined) nextVal = Math.max(nextVal, flr);
-    if (nextVal !== cur.value) {
-      out[outputKey] = { ...cur, value: nextVal };
+    if (cap === undefined && flr === undefined) continue;
+    if (cur.status === "known" && cur.value !== null) {
+      let nextVal = cur.value;
+      if (cap !== undefined) nextVal = Math.min(nextVal, cap);
+      if (flr !== undefined) nextVal = Math.max(nextVal, flr);
+      if (nextVal !== cur.value) {
+        const nextApprox = Number.isSafeInteger(nextVal) ? approxOk(approxIntExact(nextVal)) : undefined;
+        out[outputKey] = { ...cur, value: nextVal, ...(nextApprox ? { approx: nextApprox } : {}) };
+      }
+    } else if (cur.approx) {
+      let nextApprox = cur.approx;
+      if (cap !== undefined && Number.isSafeInteger(cap)) {
+        nextApprox = approxIntMin(nextApprox, approxOk(approxIntExact(cap)));
+      }
+      if (flr !== undefined && Number.isSafeInteger(flr)) {
+        nextApprox = approxIntMax(nextApprox, approxOk(approxIntExact(flr)));
+      }
+      if (
+        !nextApprox.canErr &&
+        nextApprox.val !== null &&
+        nextApprox.val.lo !== null &&
+        nextApprox.val.hi !== null &&
+        nextApprox.val.lo === nextApprox.val.hi &&
+        nextApprox.val.lo >= minSafeBig &&
+        nextApprox.val.lo <= maxSafeBig
+      ) {
+        out[outputKey] = {
+          ...cur,
+          status: "known",
+          ok: true,
+          value: Number(nextApprox.val.lo),
+          unknownDependencies: [],
+          approx: nextApprox,
+        };
+      } else {
+        out[outputKey] = { ...cur, approx: nextApprox };
+      }
     }
   }
 
@@ -1111,35 +1153,35 @@ export interface EpistemicBoundsInput {
 }
 
 /**
- * Computes exact 3-valued Well-Founded Semantics via Van Gelder's Alternating Fixed-Point (AFP)
- * over the 4-component product lattice `(A, P, C, E)` with interval-monotonic `preActivation` &
- * `postActivation` modification and component-indexed parity-exact Tarjan SCC cycle classification.
+ * Defense-in-depth invariant (Gate 2 + v0.7 S2): rejects non-monotonic `ruleEffective` or `judgment`
+ * inside `cmpExpr` (`ValueExpr.if`), `rule.parameters`, and `preActivation` guards/parameterMods.
  */
-export function solveWellFoundedPackage(
-  prepared: ReadonlyArray<PreparedRuleContext>,
-  evalOpts: EvalConditionOptions,
-  stipulatedJudgments: ReadonlyArray<StipulatedJudgmentInput> = [],
-  rawFacts?: FactMap,
-  epistemicBounds?: EpistemicBoundsInput,
-): WellFoundedResolution {
-  const rules = prepared.map((p) => p.rule);
-  const allIds = rules.map((r) => r.id);
-  const idSet = new Set(allIds);
+export function assertNoNonMonotonicValueExprRefs(rules: ReadonlyArray<StatutoryRule>): void {
+  const assertNoDynamicRefInValueExpr = (
+    vExpr: ValueExpr | undefined,
+    ownerRuleId: string,
+    contextLabel: string,
+  ): void => {
+    if (!vExpr) return;
+    const occs = collectValueExprRuleEffectiveOccurrences(vExpr);
+    if (occs.length > 0) {
+      throw new Error(
+        `NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds ruleEffective(${occs.map((o) => o.ruleId).join(", ")}) inside ${contextLabel}`,
+      );
+    }
+    const jRefs = collectValueExprJudgmentRefs(vExpr);
+    if (jRefs.size > 0) {
+      throw new Error(
+        `NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds judgment(${[...jRefs].join(", ")}) inside ${contextLabel}`,
+      );
+    }
+  };
 
-  // Defense-in-depth (R3-3 + v0.7 S2): enforce Gate 2 invariant rejecting non-monotonic `ruleEffective`
-  // or `judgment` inside `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions/preActivation guards.
   const assertNoRuleEffectiveInCmpExpr = (expr: ConditionExpr | undefined, ownerRuleId: string): void => {
     if (!expr) return;
     if (expr.op === "cmpExpr") {
-      const occs = [
-        ...collectValueExprRuleEffectiveOccurrences(expr.left),
-        ...collectValueExprRuleEffectiveOccurrences(expr.right),
-      ];
-      if (occs.length > 0) {
-        throw new Error(
-          `NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds ruleEffective(${occs.map((o) => o.ruleId).join(", ")}) inside cmpExpr`,
-        );
-      }
+      assertNoDynamicRefInValueExpr(expr.left, ownerRuleId, "cmpExpr");
+      assertNoDynamicRefInValueExpr(expr.right, ownerRuleId, "cmpExpr");
       const jRefs = collectConditionValueExprJudgmentRefs(expr);
       if (jRefs.size > 0) {
         throw new Error(
@@ -1155,14 +1197,42 @@ export function solveWellFoundedPackage(
       assertNoRuleEffectiveInCmpExpr(expr.fallback, ownerRuleId);
     }
   };
+
   for (const r of rules) {
     assertNoRuleEffectiveInCmpExpr(r.preconditions, r.id);
     assertNoRuleEffectiveInCmpExpr(r.exceptions, r.id);
+    if (r.parameters) {
+      for (const [pKey, pExpr] of Object.entries(r.parameters)) {
+        assertNoDynamicRefInValueExpr(pExpr, r.id, `parameters['${pKey}']`);
+      }
+    }
     for (const ov of r.overrides) {
       assertNoRuleEffectiveInCmpExpr(ov.modification?.preActivation?.additionalPreconditions, r.id);
       assertNoRuleEffectiveInCmpExpr(ov.modification?.preActivation?.additionalExceptions, r.id);
+      for (const pm of ov.modification?.preActivation?.parameterMods ?? []) {
+        assertNoDynamicRefInValueExpr(pm.expr, r.id, `preActivation.parameterMods['${pm.outputKey}']`);
+      }
     }
   }
+}
+
+/**
+ * Computes exact 3-valued Well-Founded Semantics via Van Gelder's Alternating Fixed-Point (AFP)
+ * over the 4-component product lattice `(A, P, C, E)` with interval-monotonic `preActivation` &
+ * `postActivation` modification and component-indexed parity-exact Tarjan SCC cycle classification.
+ */
+export function solveWellFoundedPackage(
+  prepared: ReadonlyArray<PreparedRuleContext>,
+  evalOpts: EvalConditionOptions,
+  stipulatedJudgments: ReadonlyArray<StipulatedJudgmentInput> = [],
+  rawFacts?: FactMap,
+  epistemicBounds?: EpistemicBoundsInput,
+): WellFoundedResolution {
+  const rules = prepared.map((p) => p.rule);
+  const allIds = rules.map((r) => r.id);
+  const idSet = new Set(allIds);
+
+  assertNoNonMonotonicValueExprRefs(rules);
 
   const attackersOf = new Map<
     string,
