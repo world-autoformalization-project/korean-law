@@ -5,6 +5,12 @@
  */
 
 import {
+  isEpistemicStatus,
+  resolveEpistemic3Val,
+  type EpistemicStatus,
+  type Truth3,
+} from "./non_boolean.ts";
+import {
   isNextDayZeroHourReached,
   isPeriodElapsedCivilCode,
   isWithinBackwardMonthWindow,
@@ -27,7 +33,32 @@ import {
   type IsoDate,
 } from "./value_objects.ts";
 
-export type FactMap = Readonly<Record<string, boolean | number | string>>;
+export type FactValue = boolean | number | string | EpistemicStatus;
+export type FactMap = Readonly<Record<string, FactValue>>;
+
+export function k3Not(v: Truth3): Truth3 {
+  if (v === "true") return "false";
+  if (v === "false") return "true";
+  return "unknown";
+}
+
+export function k3And(values: ReadonlyArray<Truth3>): Truth3 {
+  let hasUnknown = false;
+  for (const v of values) {
+    if (v === "false") return "false";
+    if (v === "unknown") hasUnknown = true;
+  }
+  return hasUnknown ? "unknown" : "true";
+}
+
+export function k3Or(values: ReadonlyArray<Truth3>): Truth3 {
+  let hasUnknown = false;
+  for (const v of values) {
+    if (v === "true") return "true";
+    if (v === "unknown") hasUnknown = true;
+  }
+  return hasUnknown ? "unknown" : "false";
+}
 
 export type Comparator = "<" | "<=" | ">" | ">=" | "==" | "!=";
 
@@ -98,6 +129,61 @@ export interface EvalConditionOptions {
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
+}
+
+export interface LiteralOccurrence {
+  readonly kind: "fact" | "slot";
+  readonly id: string;
+  readonly negated: boolean;
+}
+
+export function collectLiteralOccurrences(
+  expr: ConditionExpr | undefined,
+  negated: boolean = false,
+  acc: LiteralOccurrence[] = [],
+): LiteralOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "fact":
+      acc.push({ kind: "fact", id: expr.key, negated });
+      return acc;
+    case "slot":
+      acc.push({ kind: "slot", id: expr.slotId, negated });
+      return acc;
+    case "not":
+      return collectLiteralOccurrences(expr.arg, !negated, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectLiteralOccurrences(a, negated, acc);
+      return acc;
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+      return acc;
+  }
+}
+
+export function collectFactKeys(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "fact":
+    case "cmp":
+      acc.add(expr.key);
+      return acc;
+    case "not":
+      return collectFactKeys(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectFactKeys(a, acc);
+      return acc;
+    case "slot":
+    case "cmpExpr":
+    case "temporal":
+      return acc;
+  }
 }
 
 export function collectSlotIds(
@@ -240,34 +326,34 @@ function resolveEventDateFromContext(
   return null;
 }
 
-function evalTemporalCheck(
+function evalTemporalCheck3Val(
   check: TemporalConditionCheck,
   facts: FactMap,
   options: EvalConditionOptions,
-): boolean {
+): Truth3 {
   const timeline = options.timeline ?? createEventTimeline("1970-01-01");
   switch (check.kind) {
     case "nextDayZeroHourReached": {
       const dates: IsoDate[] = [];
       for (const k of check.requiredEventKeys) {
         const dt = resolveEventDateFromContext(k, facts, timeline);
-        if (!dt) return false;
+        if (!dt) return "unknown";
         dates.push(dt);
       }
       const refDate = check.asOfEventKey
         ? resolveEventDateFromContext(check.asOfEventKey, facts, timeline)
         : resolveAnchorDate(timeline, "asOf");
-      if (!refDate) return false;
-      return isNextDayZeroHourReached(dates, refDate);
+      if (!refDate) return "unknown";
+      return isNextDayZeroHourReached(dates, refDate) ? "true" : "false";
     }
 
     case "periodElapsed": {
       const fromDate = resolveEventDateFromContext(check.fromEventKey, facts, timeline);
-      if (!fromDate) return false;
+      if (!fromDate) return "unknown";
       const asOfDate = check.asOfEventKey
         ? resolveEventDateFromContext(check.asOfEventKey, facts, timeline)
         : resolveAnchorDate(timeline, "asOf");
-      if (!asOfDate) return false;
+      if (!asOfDate) return "unknown";
       return isPeriodElapsedCivilCode({
         startDate: fromDate,
         amount: check.amount,
@@ -277,22 +363,26 @@ function evalTemporalCheck(
         isHoliday: options.isHoliday,
         asOf: asOfDate,
         inclusiveOfExpiryDay: check.inclusiveOfExpiryDay ?? false,
-      });
+      })
+        ? "true"
+        : "false";
     }
 
     case "withinBackwardMonthWindow": {
       const refExpiry = resolveEventDateFromContext(check.referenceExpiryEventKey, facts, timeline);
-      if (!refExpiry) return false;
+      if (!refExpiry) return "unknown";
       const evDate = check.eventKey
         ? resolveEventDateFromContext(check.eventKey, facts, timeline)
         : resolveAnchorDate(timeline, "asOf");
-      if (!evDate) return false;
+      if (!evDate) return "unknown";
       return isWithinBackwardMonthWindow(
         evDate,
         refExpiry,
         check.startMonthsBefore,
         check.endMonthsBefore,
-      );
+      )
+        ? "true"
+        : "false";
     }
 
     case "dateBefore":
@@ -301,59 +391,97 @@ function evalTemporalCheck(
     case "dateOnOrAfter": {
       const l = resolveEventDateFromContext(check.leftEventKey, facts, timeline);
       const r = resolveEventDateFromContext(check.rightEventKey, facts, timeline);
-      if (!l || !r) return false;
+      if (!l || !r) return "unknown";
       switch (check.kind) {
         case "dateBefore":
-          return l < r;
+          return l < r ? "true" : "false";
         case "dateOnOrBefore":
-          return l <= r;
+          return l <= r ? "true" : "false";
         case "dateAfter":
-          return l > r;
+          return l > r ? "true" : "false";
         case "dateOnOrAfter":
-          return l >= r;
+          return l >= r ? "true" : "false";
       }
     }
   }
 }
 
-export function evalConditionExpr(
+export type SlotAssignment3 = Readonly<Record<string, Truth3 | boolean>>;
+
+function toSlotAssignmentBool(slotAssignment: SlotAssignment3): Readonly<Record<string, boolean>> {
+  const out: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(slotAssignment)) {
+    out[k] = v === true || v === "true";
+  }
+  return out;
+}
+
+/**
+ * Kleene 3-valued (K3) Condition Expression Evaluator.
+ * - Missing facts (`facts[key] === undefined`) evaluate to `"unknown"` (never silently `false`).
+ * - `EpistemicStatus` facts with `kind: "unproven"` evaluate to `"unknown"`.
+ * - `NOT("unknown") === "unknown"` (prevents spurious rule activation on omitted facts).
+ */
+export function evalConditionExpr3Val(
   expr: ConditionExpr,
   facts: FactMap,
-  slotAssignment: Readonly<Record<string, boolean>>,
+  slotAssignment: SlotAssignment3,
   options: EvalConditionOptions = {},
-): boolean {
+): Truth3 {
   switch (expr.op) {
-    case "fact":
-      return Boolean(facts[expr.key]);
-    case "slot":
-      return Boolean(slotAssignment[expr.slotId]);
+    case "fact": {
+      const raw = facts[expr.key];
+      if (raw === undefined) return "unknown";
+      if (isEpistemicStatus(raw)) return resolveEpistemic3Val(raw);
+      return Boolean(raw) ? "true" : "false";
+    }
+    case "slot": {
+      const s = slotAssignment[expr.slotId];
+      if (s === undefined) return "unknown";
+      if (typeof s === "boolean") return s ? "true" : "false";
+      return s;
+    }
     case "cmp": {
       const actual = facts[expr.key];
-      if (actual === undefined) return false;
-      return compareValues(actual, expr.comparator, expr.value);
+      if (actual === undefined) return "unknown";
+      if (isEpistemicStatus(actual)) {
+        const t3 = resolveEpistemic3Val(actual);
+        if (t3 === "unknown") return "unknown";
+        return compareValues(t3 === "true", expr.comparator, expr.value) ? "true" : "false";
+      }
+      return compareValues(actual, expr.comparator, expr.value) ? "true" : "false";
     }
     case "cmpExpr": {
       const evalCtx = {
         facts,
         timeline: options.timeline,
         tables: options.tables,
-        slotAssignment,
+        slotAssignment: toSlotAssignmentBool(slotAssignment),
         isHoliday: options.isHoliday,
       };
       const leftRes = evalValueExpr(expr.left, evalCtx);
       const rightRes = evalValueExpr(expr.right, evalCtx);
       if (!leftRes.ok || leftRes.value === null || !rightRes.ok || rightRes.value === null) {
-        return false;
+        return "unknown";
       }
-      return compareValues(leftRes.value, expr.comparator, rightRes.value);
+      return compareValues(leftRes.value, expr.comparator, rightRes.value) ? "true" : "false";
     }
     case "temporal":
-      return evalTemporalCheck(expr.check, facts, options);
+      return evalTemporalCheck3Val(expr.check, facts, options);
     case "not":
-      return !evalConditionExpr(expr.arg, facts, slotAssignment, options);
+      return k3Not(evalConditionExpr3Val(expr.arg, facts, slotAssignment, options));
     case "and":
-      return expr.args.every((a) => evalConditionExpr(a, facts, slotAssignment, options));
+      return k3And(expr.args.map((a) => evalConditionExpr3Val(a, facts, slotAssignment, options)));
     case "or":
-      return expr.args.some((a) => evalConditionExpr(a, facts, slotAssignment, options));
+      return k3Or(expr.args.map((a) => evalConditionExpr3Val(a, facts, slotAssignment, options)));
   }
+}
+
+export function evalConditionExpr(
+  expr: ConditionExpr,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+): boolean {
+  return evalConditionExpr3Val(expr, facts, slotAssignment, options) === "true";
 }

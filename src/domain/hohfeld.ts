@@ -116,6 +116,27 @@ export function getPositionAction(p: HohfeldPosition): ActionSpec {
   }
 }
 
+/**
+ * Returns the actor who benefits from (seeks activation of) a Hohfeldian position.
+ * Used by procedural Non Liquet burden resolution to distinguish asserting party vs opponent.
+ */
+export function getPositionBeneficiary(p: HohfeldPosition): string {
+  switch (p.kind) {
+    case "claim":
+    case "privilege":
+    case "power":
+    case "immunity":
+      return p.holder;
+    case "duty":
+      return p.beneficiary;
+    case "noRight":
+    case "disability":
+      return p.counterparty;
+    case "liability":
+      return p.actor;
+  }
+}
+
 export function getPositionActors(p: HohfeldPosition): {
   readonly primary: string;
   readonly counterparty: string;

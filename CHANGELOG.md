@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Kleene 3-valued (`Truth3`) condition evaluation (`evalConditionExpr3Val`), `burdenBearer`-aware `Non Liquet` resolution, and Dung Grounded Extension override solver in TS and TLA+.
 - `InterpretiveCommitment` domain metadata (`StatutoryRule.interpretiveCommitments`) with Gate 5 Korean back-translation rendering and Gate 2 Plane 1 purity linting.
 - Prominent top-level `DISCLAIMER` notice in `README.md` and `README.en.md` disclosing the AI-native workflow, potential inaccuracies, and lack of professional legal philosopher review.
 - Bilingual root documentation (`README.md` in Korean and `README.en.md` in English) with language switchers.
