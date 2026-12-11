@@ -1,5 +1,6 @@
 import { createSourceSpan, type InputConstraint, type SourceSpan, type StatutePackage } from "../../../domain/index.ts";
 import type { LawModule, SourceRepositoryPort } from "../../../ports/index.ts";
+import { housingLeaseConformanceVectors } from "./conformance.ts";
 import { housingLeaseDeclarativeProtocols, housingLeaseProtocols } from "./protocols.ts";
 import { buildHousingLeaseRules } from "./rules/index.ts";
 import { housingLeaseScenarios } from "./scenarios.ts";
@@ -76,5 +77,6 @@ export function createHousingLeaseModule(repo: SourceRepositoryPort): LawModule 
         sourceRecordId: "HL-ART-6_3-1-2",
       },
     ]),
+    conformanceVectors: housingLeaseConformanceVectors,
   });
 }

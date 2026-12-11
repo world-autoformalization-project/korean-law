@@ -20,6 +20,7 @@ import {
   expandMutatisMutandis,
   generateBacktranslationAuditMarkdown,
   lintStatutePackage,
+  projectConformanceToLean4,
   validateCaseInputs,
 } from "../src/application/index.ts";
 import {
@@ -1400,17 +1401,28 @@ test("8.1 Gate 5 back-translation, Lean 4 / TLA+ single-source sync, and full 7-
     assert.ok(leanDecree.includes(rec.verbatimHash), `Lean generated decree missing hash for ${rec.id}`);
   }
 
-  // v0.5 P1: Generated Lean 4 modules include projected K3 rule evaluators & guardedFallback
+  // v0.6 P0-1: Generated Lean 4 modules include pruned 1:1 4-layer evaluators (`evalEpistemic_*`, `evalAdjudicative_*`, `evalBurdenActive_*`)
   const leanHL = readFileSync(resolve(ROOT, "lean/LexKernel/Generated/HousingLease.lean"), "utf-8");
   for (const marker of [
     "structure Input_RULE_HL_7_1",
-    "def evalActive_RULE_HL_7_1",
-    "def evalActive_RULE_HL_6_3_1",
+    "def evalEpistemic_RULE_HL_7_1",
+    "def evalAdjudicative_RULE_HL_7_1",
+    "def evalBurdenActive_RULE_HL_7_1",
+    "def evalEpistemic_RULE_HL_6_3_1",
+    "def evalAdjudicative_RULE_HL_6_3_1",
     "evalGuardedFallback",
   ]) {
-    assert.ok(leanHL.includes(marker), `Lean generated HousingLease missing K3 evaluator marker: ${marker}`);
+    assert.ok(leanHL.includes(marker), `Lean generated HousingLease missing 4-layer evaluator marker: ${marker}`);
   }
-  assert.ok(leanDecree.includes("def evalActive_RULE_HL_DEC_10_11_2023"));
+  assert.ok(leanDecree.includes("def evalEpistemic_RULE_HL_DEC_10_11_2023"));
+  assert.ok(leanDecree.includes("def evalAdjudicative_RULE_HL_DEC_10_11_2023"));
+  assert.ok(leanDecree.includes("def evalBurdenActive_RULE_HL_DEC_10_11_2023"));
+
+  const leanConformance = readFileSync(resolve(ROOT, "lean/LexKernel/Generated/Conformance.lean"), "utf-8");
+  assert.ok(leanConformance.includes("theorem conformance_CIVIL_618_UNPROVEN_TENANT_NON_LIQUET"));
+  assert.ok(leanConformance.includes("theorem conformance_HL_3_3_1_ORDER_TENANT_UNPROVEN_FAILS"));
+  assert.ok(leanConformance.includes("theorem conformance_HL_6_3_1_PRIMA_FACIE_RESIDENCE_UNDERPROVED"));
+  assert.ok(leanConformance.includes("theorem conformance_HL_DEC_2023_SEOUL_CLIFF_PLUS_1_EXCLUDED"));
 });
 
 test("5.4 v0.5 P0-2: guardedFallback blocks ordinance & calendar bypasses, detects contradictory inputs, and Gate 2 flags unsafe OR", () => {
@@ -2171,4 +2183,60 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
   assert.deepEqual(sameRelRep.globalConstraintResults[0]!.participatingRelationIds, ["REL-1"]);
   const auditMd = generateBacktranslationAuditMarkdown(decMod.pkg);
   assert.ok(auditMd.includes("HL-DEC-10-2-HALF-HOUSE-CAP"), "L1: Gate 5 backtranslator MUST render pkg.globalConstraints");
+});
+
+test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer discipline, unique vectorIds, valid ruleIds, and deterministic output", () => {
+  const art1 = projectConformanceToLean4([civilMod, hlMod, decMod]);
+  const art2 = projectConformanceToLean4([civilMod, hlMod, decMod]);
+  assert.equal(art1.content, art2.content, "Conformance projection MUST be 100% deterministic");
+  assert.ok(art1.content.includes("theorem conformance_HL_10_UNFAVORABLE_CLAUSE_VOID_ACTIVE"));
+  assert.ok(art1.content.includes("Total kernel-verified conformance vectors: 30"));
+
+  // Reject non-integer floats (backend-conformance.md §4.1)
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...hlMod,
+          conformanceVectors: [
+            {
+              vectorId: "BAD_FLOAT_VEC",
+              ruleId: "RULE-HL-7-1",
+              description: "non-integer float must be rejected",
+              facts: { currentRentWon: 1_000_000.5, requestedRentWon: 1_030_000 },
+            },
+          ],
+        },
+      ]),
+    /non-safe-integer/,
+  );
+
+  // Reject duplicate vectorId
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...civilMod,
+          conformanceVectors: [
+            { vectorId: "DUP_VEC", ruleId: "RULE-CIVIL-618", description: "a", facts: {} },
+            { vectorId: "DUP_VEC", ruleId: "RULE-CIVIL-618", description: "b", facts: {} },
+          ],
+        },
+      ]),
+    /Duplicate ConformanceTestVector ID/,
+  );
+
+  // Reject unknown ruleId
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...civilMod,
+          conformanceVectors: [
+            { vectorId: "GHOST_RULE_VEC", ruleId: "RULE-NO-SUCH-RULE", description: "ghost", facts: {} },
+          ],
+        },
+      ]),
+    /unknown rule/,
+  );
 });

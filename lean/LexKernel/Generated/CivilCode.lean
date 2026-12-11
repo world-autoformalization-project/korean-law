@@ -97,23 +97,32 @@ def allRules : List (StatutoryRule String String) := [rule_RULE_CIVIL_618]
 
 /-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
 
-/-- RULE-CIVIL-618 (제3편 제2장 제7절 제618조 (임대차의 의의)): Projected K3 Rule Input -/
+/-- RULE-CIVIL-618 (제3편 제2장 제7절 제618조 (임대차의 의의)): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_CIVIL_618 where
-  agreedRentPayment : Option Bool := none
-  agreedUseAndProfit : Option Bool := none
+  agreedRentPayment : EpistemicInput := .omitted
+  agreedUseAndProfit : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.agreedUseAndProfit), (optBoolToTruth3 inp.agreedRentPayment)])
+def evalPreconditionsEpistemic_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  (k3And [(inp.agreedUseAndProfit.evalEpistemic none), (inp.agreedRentPayment.evalEpistemic none)])
 
-def evalExceptions_RULE_CIVIL_618 (_ : Input_RULE_CIVIL_618) : Truth3 :=
+def evalExceptionsEpistemic_RULE_CIVIL_618 (_ : Input_RULE_CIVIL_618) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_CIVIL_618 inp) (k3Not (evalExceptions_RULE_CIVIL_618 inp))
+def evalEpistemic_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_CIVIL_618 inp) (k3Not (evalExceptionsEpistemic_RULE_CIVIL_618 inp))
 
-def evalProceduralActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Bool :=
-  (evalPreconditions_RULE_CIVIL_618 inp == .tTrue) && (evalExceptions_RULE_CIVIL_618 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  (k3And [(inp.agreedUseAndProfit.evalAdjudicative none none "tenant" .preconditions false none), (inp.agreedRentPayment.evalAdjudicative none none "tenant" .preconditions false none)])
+
+def evalExceptionsAdjudicative_RULE_CIVIL_618 (_ : Input_RULE_CIVIL_618) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_CIVIL_618 inp) (k3Not (evalExceptionsAdjudicative_RULE_CIVIL_618 inp))
+
+def evalBurdenActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_CIVIL_618 inp) (evalExceptionsAdjudicative_RULE_CIVIL_618 inp)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

@@ -19,5 +19,6 @@ Stateless application use cases implementing Gates 1–6 of the LexKernel verifi
 | `model_checker.ts` | **Gate 4** | Explicit-state BFS temporal model checker producing shortest counterexample traces and deadlock checks. |
 | `backtranslator.ts` | **Gate 5** | Deterministic Korean back-translator rendering IR rules (incl. `ValueExpr`, `TemporalEffect`, derived rules, `ActionTerm`, empty slots) 1:1 alongside verbatim statutory text. |
 | `projection.ts` | **Gate 6** | Unified cross-statute dependency/override/delegation/mutatis-mutandis graph projection, cycle detection, and Mermaid rendering. |
-| `projectors/lean_projector.ts` | **Gate 6 (Codegen)** | Deterministically projects `StatutePackage` → `lean/LexKernel/Generated/*.lean`. |
+| `projectors/lean_projector.ts` | **Gate 6 (Codegen)** | Deterministically projects `StatutePackage` → `lean/LexKernel/Generated/*.lean` (incl. 4-layer `evalEpistemic_*` / `evalAdjudicative_*` / `evalBurdenActive_*`). |
+| `projectors/conformance_projector.ts` | **Gate 6/7 (Conformance)** | Projects `LawModule.conformanceVectors` + TypeScript `evaluateRule` ground truth → `lean/LexKernel/Generated/Conformance.lean` (`by decide`). |
 | `projectors/tla_projector.ts` | **Gate 6 (Codegen)** | Deterministically projects `TemporalProtocolIR` and normative conflict invariants → `tla/generated/*.{tla,cfg}`. |

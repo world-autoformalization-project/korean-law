@@ -10,16 +10,23 @@
 
 import {
   canonicalActionKey,
+  getEffectiveProofStandard,
   getPositionAction,
+  getPositionBeneficiary,
   parseIsoDate,
+  resolveBurdenRoleFromProposition,
+  resolveCanonicalBurdenBearer,
   type BiTemporalTable,
   type ConditionExpr,
   type HohfeldPosition,
   type IsoDate,
   type LegalValidity,
+  type NormDependency,
+  type ProofStandard,
   type StatutePackage,
   type StatutoryRule,
   type StatutorySlot,
+  type TemporalAnchorKey,
   type TemporalConditionCheck,
   type ValueExpr,
 } from "../../domain/index.ts";
@@ -44,7 +51,7 @@ export function toPascalCase(slug: string): string {
     .join("");
 }
 
-function toLeanIdent(raw: string): string {
+export function toLeanIdent(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_]/g, "_");
   return /^[0-9]/.test(cleaned) ? `n_${cleaned}` : cleaned;
 }
@@ -333,25 +340,56 @@ function emitLeanValueExpr(
   }
 }
 
-type K3FieldKind = "nullableInt" | "optString" | "optBool" | "truth3" | "bool" | "date";
+export type LeanRuleFieldKind =
+  | "date"
+  | "nullableInt"
+  | "stringFact"
+  | "epistemicInput"
+  | "slotInput"
+  | "optBool"
+  | "truth3"
+  | "bool";
 
-const K3_FIELD_PRIORITY: Readonly<Record<K3FieldKind, number>> = {
-  nullableInt: 5,
-  optString: 4,
-  optBool: 3,
-  truth3: 2,
-  bool: 1,
-  date: 6,
+export interface RuleLeanInputField {
+  readonly fieldName: string;
+  readonly kind: LeanRuleFieldKind;
+  readonly sourceKind:
+    | "fact"
+    | "slot"
+    | "ruleEffective"
+    | "temporal"
+    | "hasEvent"
+    | "anchorDate"
+    | "param";
+  readonly rawKey: string;
+  readonly temporalCheck?: TemporalConditionCheck;
+  readonly dependency?: NormDependency;
+  readonly tableId?: string;
+  readonly temporalAnchorKey?: TemporalAnchorKey;
+}
+
+const LEAN_FIELD_PRIORITY: Readonly<Record<LeanRuleFieldKind, number>> = {
+  date: 7,
+  nullableInt: 6,
+  stringFact: 5,
+  epistemicInput: 4,
+  slotInput: 3,
+  optBool: 2,
+  truth3: 1,
+  bool: 0,
 };
 
-function setK3Field(fields: Map<string, K3FieldKind>, name: string, kind: K3FieldKind): void {
-  const existing = fields.get(name);
-  if (!existing || K3_FIELD_PRIORITY[kind] > K3_FIELD_PRIORITY[existing]) {
-    fields.set(name, kind);
+function setRuleField(
+  fields: Map<string, RuleLeanInputField>,
+  entry: RuleLeanInputField,
+): void {
+  const existing = fields.get(entry.fieldName);
+  if (!existing || LEAN_FIELD_PRIORITY[entry.kind] > LEAN_FIELD_PRIORITY[existing.kind]) {
+    fields.set(entry.fieldName, entry);
   }
 }
 
-function temporalFieldName(check: TemporalConditionCheck): string {
+export function temporalFieldName(check: TemporalConditionCheck): string {
   switch (check.kind) {
     case "nextDayZeroHourReached":
       return `temporal_nextDay_${check.requiredEventKeys.map(toLeanIdent).join("_")}`;
@@ -367,23 +405,37 @@ function temporalFieldName(check: TemporalConditionCheck): string {
   }
 }
 
+function anchorDateFieldName(anchorKey?: TemporalAnchorKey): string {
+  return anchorKey ? `anchorDate_${toLeanIdent(anchorKey)}` : "anchorDate";
+}
+
 function collectK3ValueExprFields(
   expr: ValueExpr,
-  fields: Map<string, K3FieldKind>,
+  fields: Map<string, RuleLeanInputField>,
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): void {
   switch (expr.op) {
     case "const":
       return;
     case "factNum":
-      setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
+      setRuleField(fields, {
+        fieldName: toLeanIdent(expr.key),
+        kind: "nullableInt",
+        sourceKind: "fact",
+        rawKey: expr.key,
+      });
       return;
     case "param": {
       const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
       if (bound) {
         collectK3ValueExprFields(bound, fields, ruleParameters);
       } else {
-        setK3Field(fields, `param_${toLeanIdent(expr.key)}`, "nullableInt");
+        setRuleField(fields, {
+          fieldName: `param_${toLeanIdent(expr.key)}`,
+          kind: "nullableInt",
+          sourceKind: "param",
+          rawKey: expr.key,
+        });
       }
       return;
     }
@@ -413,9 +465,21 @@ function collectK3ValueExprFields(
       collectK3ValueExprFields(expr.elseExpr, fields, ruleParameters);
       return;
     case "tableLookup":
-      setK3Field(fields, "anchorDate", "date");
+      setRuleField(fields, {
+        fieldName: anchorDateFieldName(expr.temporalAnchorKey),
+        kind: "date",
+        sourceKind: "anchorDate",
+        rawKey: expr.temporalAnchorKey ?? "asOf",
+        tableId: expr.tableId,
+        temporalAnchorKey: expr.temporalAnchorKey,
+      });
       for (const fk of Object.values(expr.matchFactKeys)) {
-        setK3Field(fields, toLeanIdent(fk), "optString");
+        setRuleField(fields, {
+          fieldName: toLeanIdent(fk),
+          kind: "stringFact",
+          sourceKind: "fact",
+          rawKey: fk,
+        });
       }
       return;
   }
@@ -423,30 +487,61 @@ function collectK3ValueExprFields(
 
 function collectK3ConditionFields(
   expr: ConditionExpr | undefined,
-  fields: Map<string, K3FieldKind>,
+  fields: Map<string, RuleLeanInputField>,
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): void {
   if (!expr) return;
   switch (expr.op) {
     case "fact":
-      setK3Field(fields, toLeanIdent(expr.key), "optBool");
+      setRuleField(fields, {
+        fieldName: toLeanIdent(expr.key),
+        kind: "epistemicInput",
+        sourceKind: "fact",
+        rawKey: expr.key,
+      });
       return;
     case "slot":
-      setK3Field(fields, `slot_${toLeanIdent(expr.slotId)}`, "truth3");
+      setRuleField(fields, {
+        fieldName: `slot_${toLeanIdent(expr.slotId)}`,
+        kind: "slotInput",
+        sourceKind: "slot",
+        rawKey: expr.slotId,
+      });
       return;
     case "ruleEffective": {
-      const depSuffix =
-        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
-      setK3Field(fields, `eff_${toLeanIdent(expr.ruleId)}${depSuffix}`, "truth3");
+      const dep: NormDependency = expr.dependency ?? "normAccepted";
+      const depSuffix = dep !== "normAccepted" ? `_${toLeanIdent(dep)}` : "";
+      setRuleField(fields, {
+        fieldName: `eff_${toLeanIdent(expr.ruleId)}${depSuffix}`,
+        kind: "truth3",
+        sourceKind: "ruleEffective",
+        rawKey: expr.ruleId,
+        dependency: dep,
+      });
       return;
     }
     case "cmp":
       if (typeof expr.value === "number" || expr.value === null) {
-        setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
+        setRuleField(fields, {
+          fieldName: toLeanIdent(expr.key),
+          kind: "nullableInt",
+          sourceKind: "fact",
+          rawKey: expr.key,
+        });
       } else if (typeof expr.value === "string") {
-        setK3Field(fields, toLeanIdent(expr.key), "optString");
+        setRuleField(fields, {
+          fieldName: toLeanIdent(expr.key),
+          kind: "stringFact",
+          sourceKind: "fact",
+          rawKey: expr.key,
+        });
       } else {
-        setK3Field(fields, toLeanIdent(expr.key), "optBool");
+        setRuleField(fields, {
+          fieldName: toLeanIdent(expr.key),
+          kind: "epistemicInput",
+          sourceKind: "fact",
+          rawKey: expr.key,
+        });
       }
       return;
     case "cmpExpr":
@@ -454,7 +549,13 @@ function collectK3ConditionFields(
       collectK3ValueExprFields(expr.right, fields, ruleParameters);
       return;
     case "temporal":
-      setK3Field(fields, temporalFieldName(expr.check), "optBool");
+      setRuleField(fields, {
+        fieldName: temporalFieldName(expr.check),
+        kind: "optBool",
+        sourceKind: "temporal",
+        rawKey: temporalFieldName(expr.check),
+        temporalCheck: expr.check,
+      });
       return;
     case "guardedFallback":
       collectK3ConditionFields(expr.primary, fields, ruleParameters);
@@ -472,7 +573,7 @@ function collectK3ConditionFields(
 
 function ensureGuardedFallbackEventFlagsInValueExpr(
   expr: ValueExpr | undefined,
-  fields: Map<string, K3FieldKind>,
+  fields: Map<string, RuleLeanInputField>,
 ): void {
   if (!expr) return;
   switch (expr.op) {
@@ -511,7 +612,7 @@ function ensureGuardedFallbackEventFlagsInValueExpr(
 
 function ensureGuardedFallbackEventFlags(
   expr: ConditionExpr | undefined,
-  fields: Map<string, K3FieldKind>,
+  fields: Map<string, RuleLeanInputField>,
 ): void {
   if (!expr) return;
   switch (expr.op) {
@@ -519,7 +620,12 @@ function ensureGuardedFallbackEventFlags(
       for (const k of expr.canonicalKeys) {
         const ident = toLeanIdent(k);
         if (!fields.has(ident)) {
-          setK3Field(fields, `hasEvent_${ident}`, "bool");
+          setRuleField(fields, {
+            fieldName: `hasEvent_${ident}`,
+            kind: "bool",
+            sourceKind: "hasEvent",
+            rawKey: k,
+          });
         }
       }
       ensureGuardedFallbackEventFlags(expr.primary, fields);
@@ -541,9 +647,51 @@ function ensureGuardedFallbackEventFlags(
   }
 }
 
+/**
+ * Single Source of Truth for a rule's projected Lean 4 `Input_<R>` field schema.
+ * Shared by `projectToLean4` and `projectConformanceToLean4` (zero schema drift).
+ */
+export function collectRuleLeanInputSpec(rule: StatutoryRule): ReadonlyArray<RuleLeanInputField> {
+  const fields = new Map<string, RuleLeanInputField>();
+  collectK3ConditionFields(rule.preconditions, fields, rule.parameters);
+  collectK3ConditionFields(rule.exceptions, fields, rule.parameters);
+  ensureGuardedFallbackEventFlags(rule.preconditions, fields);
+  ensureGuardedFallbackEventFlags(rule.exceptions, fields);
+  return Object.freeze(
+    Array.from(fields.values()).sort((a, b) => a.fieldName.localeCompare(b.fieldName)),
+  );
+}
+
+function leanOptProofStd(std: ProofStandard | undefined): string {
+  return std ? `(some .${std})` : "none";
+}
+
+function leanOptStringArg(s: string | null | undefined): string {
+  return s ? `(some ${leanStr(s)})` : "none";
+}
+
+function leanIntCmpOp(op: string): string {
+  switch (op) {
+    case "<":
+      return ".lt";
+    case "<=":
+      return ".le";
+    case ">":
+      return ".gt";
+    case ">=":
+      return ".ge";
+    case "==":
+      return ".eq";
+    default:
+      return ".ne";
+  }
+}
+
 function emitK3ValueExprLean(
   expr: ValueExpr,
-  fields: ReadonlyMap<string, K3FieldKind>,
+  fields: ReadonlyMap<string, RuleLeanInputField>,
+  proponentActor: string,
+  slotsById: ReadonlyMap<string, StatutorySlot>,
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): string {
   switch (expr.op) {
@@ -554,58 +702,60 @@ function emitK3ValueExprLean(
     case "param": {
       const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
       return bound
-        ? emitK3ValueExprLean(bound, fields, ruleParameters)
+        ? emitK3ValueExprLean(bound, fields, proponentActor, slotsById, ruleParameters)
         : `inp.param_${toLeanIdent(expr.key)}.toOptionInt`;
     }
     case "add":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
-            ? emitK3ValueExprLean(cur, fields, ruleParameters)
-            : `(optAdd ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
+            ? emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)
+            : `(optAdd ${acc} ${emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)})`,
         "(some (0 : Int))",
       );
     case "sub":
-      return `(optSub ${emitK3ValueExprLean(expr.left, fields, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, ruleParameters)})`;
+      return `(optSub ${emitK3ValueExprLean(expr.left, fields, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, proponentActor, slotsById, ruleParameters)})`;
     case "mul":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
-            ? emitK3ValueExprLean(cur, fields, ruleParameters)
-            : `(optMul ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
+            ? emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)
+            : `(optMul ${acc} ${emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)})`,
         "(some (1 : Int))",
       );
     case "divFloor":
     case "divRatio":
-      return `(optFloorDiv ${emitK3ValueExprLean(expr.numerator, fields, ruleParameters)} ${emitK3ValueExprLean(expr.denominator, fields, ruleParameters)})`;
+      return `(optFloorDiv ${emitK3ValueExprLean(expr.numerator, fields, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.denominator, fields, proponentActor, slotsById, ruleParameters)})`;
     case "min":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
-            ? emitK3ValueExprLean(cur, fields, ruleParameters)
-            : `(optMin ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
+            ? emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)
+            : `(optMin ${acc} ${emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)})`,
         "none",
       );
     case "max":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
-            ? emitK3ValueExprLean(cur, fields, ruleParameters)
-            : `(optMax ${acc} ${emitK3ValueExprLean(cur, fields, ruleParameters)})`,
+            ? emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)
+            : `(optMax ${acc} ${emitK3ValueExprLean(cur, fields, proponentActor, slotsById, ruleParameters)})`,
         "none",
       );
     case "clamp":
-      return `(optMin ${emitK3ValueExprLean(expr.maxVal, fields, ruleParameters)} (optMax ${emitK3ValueExprLean(expr.minVal, fields, ruleParameters)} ${emitK3ValueExprLean(expr.value, fields, ruleParameters)}))`;
+      return `(optMin ${emitK3ValueExprLean(expr.maxVal, fields, proponentActor, slotsById, ruleParameters)} (optMax ${emitK3ValueExprLean(expr.minVal, fields, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.value, fields, proponentActor, slotsById, ruleParameters)}))`;
     case "if":
-      return `(optIf ${emitK3ConditionLean(expr.condition, fields, ruleParameters)} ${emitK3ValueExprLean(expr.thenExpr, fields, ruleParameters)} ${emitK3ValueExprLean(expr.elseExpr, fields, ruleParameters)})`;
+      // Mirrors TS `value_expr.ts`: `ValueExpr.if` ALWAYS evaluates its condition in pure Epistemic (L1) K3 mode!
+      return `(optIf ${emitRuleConditionLean(expr.condition, fields, "epistemic", "preconditions", false, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.thenExpr, fields, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.elseExpr, fields, proponentActor, slotsById, ruleParameters)})`;
     case "tableLookup": {
       const tblIdent = `table_${toLeanIdent(expr.tableId)}`;
+      const dateField = anchorDateFieldName(expr.temporalAnchorKey);
       const keysList = Object.entries(expr.matchFactKeys)
-        .map(([col, fk]) => `(${leanStr(col)}, inp.${toLeanIdent(fk)})`)
+        .map(([col, fk]) => `(${leanStr(col)}, inp.${toLeanIdent(fk)}.toOptionString)`)
         .join(", ");
       const fallback =
         expr.defaultValue !== undefined ? `(some (${Math.trunc(expr.defaultValue)} : Int))` : "none";
-      return `(lookupTableOptInt ${tblIdent} inp.anchorDate [${keysList}] ${leanStr(expr.valueColumn)} ${fallback})`;
+      return `(lookupTableOptInt ${tblIdent} inp.${dateField} [${keysList}] ${leanStr(expr.valueColumn)} ${fallback})`;
     }
   }
 }
@@ -627,121 +777,214 @@ function intCmpFn(op: string): string {
   }
 }
 
-function emitK3ConditionLean(
+/**
+ * Unified 1:1 Lean 4 ConditionExpr emitter mirroring TypeScript `evalConditionCore`
+ * across both Layer 1 (`"epistemic"`) and Layer 2 (`"adjudicative"`) with exact
+ * per-occurrence polarity (`branch`, `negatedInBranch`) and canonical 3-tier burden precedence.
+ */
+function emitRuleConditionLean(
   expr: ConditionExpr,
-  fields: ReadonlyMap<string, K3FieldKind>,
+  fields: ReadonlyMap<string, RuleLeanInputField>,
+  mode: "epistemic" | "adjudicative",
+  branch: "preconditions" | "exceptions",
+  negatedInBranch: boolean,
+  proponentActor: string,
+  slotsById: ReadonlyMap<string, StatutorySlot>,
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
 ): string {
+  const leanBranch = `.${branch}`;
+  const leanNeg = negatedInBranch ? "true" : "false";
+  const leanProp = leanStr(proponentActor);
+
   switch (expr.op) {
-    case "fact":
-      return `(optBoolToTruth3 inp.${toLeanIdent(expr.key)})`;
-    case "slot":
-      return `inp.slot_${toLeanIdent(expr.slotId)}`;
+    case "fact": {
+      const reqStd = leanOptProofStd(getEffectiveProofStandard(expr));
+      const field = `inp.${toLeanIdent(expr.key)}`;
+      if (mode === "epistemic") {
+        return `(${field}.evalEpistemic ${reqStd})`;
+      }
+      const staticBearer = leanOptStringArg(resolveCanonicalBurdenBearer(expr, undefined, null));
+      const explicitRole = expr.burdenOfProof
+        ? `(some .${resolveBurdenRoleFromProposition(expr.burdenOfProof.role)})`
+        : "none";
+      return `(${field}.evalAdjudicative ${reqStd} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
+    }
+    case "slot": {
+      const slot = slotsById.get(expr.slotId);
+      const reqStd = leanOptProofStd(getEffectiveProofStandard(expr, slot));
+      const field = `inp.slot_${toLeanIdent(expr.slotId)}`;
+      if (mode === "epistemic") {
+        return `(${field}.evalEpistemic ${reqStd})`;
+      }
+      const staticBearer = leanOptStringArg(resolveCanonicalBurdenBearer(expr, slot, null));
+      const explicitRole = expr.burdenOfProof
+        ? `(some .${resolveBurdenRoleFromProposition(expr.burdenOfProof.role)})`
+        : "none";
+      return `(${field}.evalAdjudicative ${reqStd} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
+    }
     case "ruleEffective": {
-      const depSuffix =
-        expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
+      const dep: NormDependency = expr.dependency ?? "normAccepted";
+      const depSuffix = dep !== "normAccepted" ? `_${toLeanIdent(dep)}` : "";
       return `inp.eff_${toLeanIdent(expr.ruleId)}${depSuffix}`;
     }
     case "cmp": {
-      const field = toLeanIdent(expr.key);
+      const field = `inp.${toLeanIdent(expr.key)}`;
+      const reqStd = leanOptProofStd(getEffectiveProofStandard(expr));
+      const staticBearer = leanOptStringArg(resolveCanonicalBurdenBearer(expr, undefined, null));
+      const explicitRole = expr.burdenOfProof
+        ? `(some .${resolveBurdenRoleFromProposition(expr.burdenOfProof.role)})`
+        : "none";
+
       if (expr.value === null) {
-        if (expr.comparator === "!=") return `(evalNullableIntNeNull inp.${field})`;
-        if (expr.comparator === "==") return `(evalNullableIntEqNull inp.${field})`;
-        return ".tUnknown";
+        if (expr.comparator !== "!=" && expr.comparator !== "==") return ".tUnknown";
+        const isNe = expr.comparator === "!=" ? "true" : "false";
+        return mode === "epistemic"
+          ? `(${field}.evalNullCmpEpistemic ${reqStd} ${isNe})`
+          : `(${field}.evalNullCmpAdjudicative ${reqStd} ${isNe} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
       }
       if (typeof expr.value === "number") {
-        return `(${intCmpFn(expr.comparator)} inp.${field}.toOptionInt (some (${Math.trunc(expr.value)} : Int)))`;
+        const op = leanIntCmpOp(expr.comparator);
+        const rhs = `(${Math.trunc(expr.value)} : Int)`;
+        return mode === "epistemic"
+          ? `(${field}.evalIntCmpEpistemic ${reqStd} ${op} ${rhs})`
+          : `(${field}.evalIntCmpAdjudicative ${reqStd} ${op} ${rhs} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
       }
       if (typeof expr.value === "string") {
-        const fn = expr.comparator === "==" ? "optEqStr" : "optNeStr";
-        return `(${fn} inp.${field} (some ${leanStr(expr.value)}))`;
+        const isEq = expr.comparator === "==" ? "true" : "false";
+        const rhs = leanStr(expr.value);
+        return mode === "epistemic"
+          ? `(${field}.evalCmpStrEpistemic ${reqStd} ${isEq} ${rhs})`
+          : `(${field}.evalCmpStrAdjudicative ${reqStd} ${isEq} ${rhs} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
       }
-      const fn = expr.comparator === "==" ? "optEqBool" : "optNeBool";
-      return `(${fn} inp.${field} (some ${expr.value ? "true" : "false"}))`;
+      const isEq = expr.comparator === "==" ? "true" : "false";
+      const rhs = expr.value ? "true" : "false";
+      return mode === "epistemic"
+        ? `(${field}.evalCmpBoolEpistemic ${reqStd} ${isEq} ${rhs})`
+        : `(${field}.evalCmpBoolAdjudicative ${reqStd} ${isEq} ${rhs} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
     }
     case "cmpExpr":
-      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, ruleParameters)})`;
+      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, proponentActor, slotsById, ruleParameters)} ${emitK3ValueExprLean(expr.right, fields, proponentActor, slotsById, ruleParameters)})`;
     case "temporal":
       return `(optBoolToTruth3 inp.${temporalFieldName(expr.check)})`;
     case "guardedFallback": {
       const joiner = expr.disablePolicy === "allPresentDisablesFallback" ? " && " : " || ";
       const checks = expr.canonicalKeys.map((k) => {
         const ident = toLeanIdent(k);
-        const kind = fields.get(ident);
-        if (kind === "nullableInt") return `inp.${ident}.isPresent`;
-        if (kind === "optBool" || kind === "optString") return `inp.${ident}.isSome`;
+        const fieldDef = fields.get(ident);
+        if (
+          fieldDef &&
+          (fieldDef.kind === "nullableInt" ||
+            fieldDef.kind === "epistemicInput" ||
+            fieldDef.kind === "stringFact")
+        ) {
+          return `inp.${ident}.isPresent`;
+        }
+        if (fieldDef && fieldDef.kind === "optBool") return `inp.${ident}.isSome`;
         return `inp.hasEvent_${ident}`;
       });
       const guardExpr = checks.length === 0 ? "false" : `(${checks.join(joiner)})`;
-      return `(evalGuardedFallback ${guardExpr} ${emitK3ConditionLean(expr.primary, fields, ruleParameters)} ${emitK3ConditionLean(expr.fallback, fields, ruleParameters)})`;
+      return `(evalGuardedFallback ${guardExpr} ${emitRuleConditionLean(expr.primary, fields, mode, branch, negatedInBranch, proponentActor, slotsById, ruleParameters)} ${emitRuleConditionLean(expr.fallback, fields, mode, branch, negatedInBranch, proponentActor, slotsById, ruleParameters)})`;
     }
     case "not":
-      return `(k3Not ${emitK3ConditionLean(expr.arg, fields, ruleParameters)})`;
+      return `(k3Not ${emitRuleConditionLean(expr.arg, fields, mode, branch, !negatedInBranch, proponentActor, slotsById, ruleParameters)})`;
     case "and":
       return expr.args.length === 0
         ? ".tTrue"
-        : `(k3And [${expr.args.map((a) => emitK3ConditionLean(a, fields, ruleParameters)).join(", ")}])`;
+        : `(k3And [${expr.args.map((a) => emitRuleConditionLean(a, fields, mode, branch, negatedInBranch, proponentActor, slotsById, ruleParameters)).join(", ")}])`;
     case "or":
       return expr.args.length === 0
         ? ".tFalse"
-        : `(k3Or [${expr.args.map((a) => emitK3ConditionLean(a, fields, ruleParameters)).join(", ")}])`;
+        : `(k3Or [${expr.args.map((a) => emitRuleConditionLean(a, fields, mode, branch, negatedInBranch, proponentActor, slotsById, ruleParameters)).join(", ")}])`;
   }
 }
 
-function fieldTypeAndDefault(kind: K3FieldKind): string {
+function fieldTypeAndDefault(kind: LeanRuleFieldKind): string {
   switch (kind) {
+    case "date":
+      return "Date := { year := 1970, month := 1, day := 1 }";
     case "nullableInt":
       return "NullableInt := .missing";
-    case "optString":
-      return "Option String := none";
+    case "stringFact":
+      return "StringFactInput := .omitted";
+    case "epistemicInput":
+      return "EpistemicInput := .omitted";
+    case "slotInput":
+      return "SlotInput := .undecided";
     case "optBool":
       return "Option Bool := none";
     case "truth3":
       return "Truth3 := .tUnknown";
     case "bool":
       return "Bool := false";
-    case "date":
-      return "Date := { year := 1970, month := 1, day := 1 }";
   }
 }
 
 function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
   const rIdent = toLeanIdent(rule.id);
-  const fields = new Map<string, K3FieldKind>();
-  collectK3ConditionFields(rule.preconditions, fields, rule.parameters);
-  collectK3ConditionFields(rule.exceptions, fields, rule.parameters);
-  ensureGuardedFallbackEventFlags(rule.preconditions, fields);
-  ensureGuardedFallbackEventFlags(rule.exceptions, fields);
+  const specList = collectRuleLeanInputSpec(rule);
+  const fields = new Map(specList.map((f) => [f.fieldName, f]));
+  const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
+  const slotsById = new Map(rule.slots.map((s) => [s.slotId, s]));
 
-  const sortedFields = Array.from(fields.entries()).sort(([a], [b]) => a.localeCompare(b));
   const lines: string[] = [
-    `/-- ${rule.id} (${rule.source.articlePath}): Projected K3 Rule Input -/`,
+    `/-- ${rule.id} (${rule.source.articlePath}): Projected 4-Layer Rule Input (proponent: ${proponentActor}) -/`,
     `structure Input_${rIdent} where`,
   ];
-  for (const [name, kind] of sortedFields) {
-    lines.push(`  ${name} : ${fieldTypeAndDefault(kind)}`);
+  for (const f of specList) {
+    lines.push(`  ${f.fieldName} : ${fieldTypeAndDefault(f.kind)}`);
   }
   lines.push("  deriving Repr, DecidableEq", "");
 
-  lines.push(`def evalPreconditions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
-  lines.push(`  ${emitK3ConditionLean(rule.preconditions, fields, rule.parameters)}`, "");
-
+  // Layer 1: Pure Kleene K3 Epistemic
+  lines.push(`def evalPreconditionsEpistemic_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
   lines.push(
-    rule.exceptions
-      ? `def evalExceptions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`
-      : `def evalExceptions_${rIdent} (_ : Input_${rIdent}) : Truth3 :=`,
+    `  ${emitRuleConditionLean(rule.preconditions, fields, "epistemic", "preconditions", false, proponentActor, slotsById, rule.parameters)}`,
+    "",
   );
   lines.push(
-    rule.exceptions ? `  ${emitK3ConditionLean(rule.exceptions, fields, rule.parameters)}` : "  .tFalse",
+    rule.exceptions
+      ? `def evalExceptionsEpistemic_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`
+      : `def evalExceptionsEpistemic_${rIdent} (_ : Input_${rIdent}) : Truth3 :=`,
+  );
+  lines.push(
+    rule.exceptions
+      ? `  ${emitRuleConditionLean(rule.exceptions, fields, "epistemic", "exceptions", false, proponentActor, slotsById, rule.parameters)}`
+      : "  .tFalse",
+    "",
+  );
+  lines.push(`def evalEpistemic_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(
+    `  k3And2 (evalPreconditionsEpistemic_${rIdent} inp) (k3Not (evalExceptionsEpistemic_${rIdent} inp))`,
     "",
   );
 
-  lines.push(`def evalActive_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
-  lines.push(`  k3And2 (evalPreconditions_${rIdent} inp) (k3Not (evalExceptions_${rIdent} inp))`, "");
-
-  lines.push(`def evalProceduralActive_${rIdent} (inp : Input_${rIdent}) : Bool :=`);
+  // Layer 2: Per-Occurrence Rosenberg Adjudicative K3
+  lines.push(`def evalPreconditionsAdjudicative_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
   lines.push(
-    `  (evalPreconditions_${rIdent} inp == .tTrue) && (evalExceptions_${rIdent} inp != .tTrue)`,
+    `  ${emitRuleConditionLean(rule.preconditions, fields, "adjudicative", "preconditions", false, proponentActor, slotsById, rule.parameters)}`,
+    "",
+  );
+  lines.push(
+    rule.exceptions
+      ? `def evalExceptionsAdjudicative_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`
+      : `def evalExceptionsAdjudicative_${rIdent} (_ : Input_${rIdent}) : Truth3 :=`,
+  );
+  lines.push(
+    rule.exceptions
+      ? `  ${emitRuleConditionLean(rule.exceptions, fields, "adjudicative", "exceptions", false, proponentActor, slotsById, rule.parameters)}`
+      : "  .tFalse",
+    "",
+  );
+  lines.push(`def evalAdjudicative_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(
+    `  k3And2 (evalPreconditionsAdjudicative_${rIdent} inp) (k3Not (evalExceptionsAdjudicative_${rIdent} inp))`,
+    "",
+  );
+
+  // Layer 3: Civil Pleading Closure
+  lines.push(`def evalBurdenActive_${rIdent} (inp : Input_${rIdent}) : Bool :=`);
+  lines.push(
+    `  isBurdenActive (evalPreconditionsAdjudicative_${rIdent} inp) (evalExceptionsAdjudicative_${rIdent} inp)`,
     "",
   );
 

@@ -170,47 +170,65 @@ def calc_RULE_HL_DEC_10_11_2021_protectedAmountWon (anchorDate : Date) (depositW
 
 /-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
 
-/-- RULE-HL-DEC-10-11-2023 (제10조·제11조 (2023.2.21. 시행)): Projected K3 Rule Input -/
+/-- RULE-HL-DEC-10-11-2023 (제10조·제11조 (2023.2.21. 시행)): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_DEC_10_11_2023 where
-  anchorDate : Date := { year := 1970, month := 1, day := 1 }
+  anchorDate_earliestMortgageDate : Date := { year := 1970, month := 1, day := 1 }
   depositWon : NullableInt := .missing
-  hasOpposingPowerBeforeAuctionReg : Option Bool := none
-  region : Option String := none
-  subsequentToLeaseholdRegOrder : Option Bool := none
+  hasOpposingPowerBeforeAuctionReg : EpistemicInput := .omitted
+  region : StringFactInput := .omitted
+  subsequentToLeaseholdRegOrder : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate [("region", inp.region)] "maxDepositWon" none))])
+def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
 
-def evalExceptions_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
 
-def evalActive_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptions_RULE_HL_DEC_10_11_2023 inp))
+def evalEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 inp))
 
-def evalProceduralActive_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Bool :=
-  (evalPreconditions_RULE_HL_DEC_10_11_2023 inp == .tTrue) && (evalExceptions_RULE_HL_DEC_10_11_2023 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
 
-/-- RULE-HL-DEC-10-11-2021 (제10조·제11조 (2021.5.11. 시행)): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
+
+def evalAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2023 inp))
+
+def evalBurdenActive_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2023 inp) (evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2023 inp)
+
+/-- RULE-HL-DEC-10-11-2021 (제10조·제11조 (2021.5.11. 시행)): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_DEC_10_11_2021 where
-  anchorDate : Date := { year := 1970, month := 1, day := 1 }
+  anchorDate_earliestMortgageDate : Date := { year := 1970, month := 1, day := 1 }
   depositWon : NullableInt := .missing
-  hasOpposingPowerBeforeAuctionReg : Option Bool := none
-  region : Option String := none
-  subsequentToLeaseholdRegOrder : Option Bool := none
+  hasOpposingPowerBeforeAuctionReg : EpistemicInput := .omitted
+  region : StringFactInput := .omitted
+  subsequentToLeaseholdRegOrder : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate [("region", inp.region)] "maxDepositWon" none))])
+def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
 
-def evalExceptions_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
 
-def evalActive_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptions_RULE_HL_DEC_10_11_2021 inp))
+def evalEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 inp))
 
-def evalProceduralActive_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Bool :=
-  (evalPreconditions_RULE_HL_DEC_10_11_2021 inp == .tTrue) && (evalExceptions_RULE_HL_DEC_10_11_2021 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
+
+def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
+
+def evalAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2021 inp))
+
+def evalBurdenActive_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2021 inp) (evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2021 inp)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

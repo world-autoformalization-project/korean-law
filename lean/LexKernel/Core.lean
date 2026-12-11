@@ -403,11 +403,12 @@ theorem k3Or2_eq_false_right {a b : Truth3} (h : k3Or2 a b = .tFalse) : b = .tFa
 theorem evalGuardedFallback_canonical_eq (p f : Truth3) :
     evalGuardedFallback true p f = p := rfl
 
-/-- 3-state nullable Int input encoding matching TS `undefined` vs `null` vs `number`. -/
+/-- 4-state nullable Int input encoding matching TS `undefined` vs `null` vs integer `number` vs `EpistemicStatus`. -/
 inductive NullableInt where
-  | missing        -- TypeScript `undefined` (unknown / omitted)
-  | nullVal        -- TypeScript `null` (confirmed absent, e.g. no municipal ordinance)
-  | num (v : Int)  -- TypeScript concrete `number` (incl. 0 bps rent freeze)
+  | missing                                 -- TypeScript `undefined` (unknown / omitted)
+  | nullVal                                 -- TypeScript `null` (confirmed absent, e.g. no municipal ordinance)
+  | num (v : Int)                           -- TypeScript concrete integer `number` (incl. 0 bps rent freeze)
+  | epistemic (s : EpistemicStatus String)  -- TypeScript `EpistemicStatus` on a numeric `cmp` key
   deriving Repr, DecidableEq
 
 def NullableInt.toOptionInt : NullableInt -> Option Int
@@ -419,14 +420,22 @@ def NullableInt.isPresent : NullableInt -> Bool
   | _        => true
 
 def evalNullableIntNeNull : NullableInt -> Truth3
-  | .missing => .tUnknown
-  | .nullVal => .tFalse
-  | .num _   => .tTrue
+  | .missing     => .tUnknown
+  | .nullVal     => .tFalse
+  | .num _       => .tTrue
+  | .epistemic s =>
+    match s.resolvesTo3 .primaFacie with
+    | .tUnknown => .tUnknown
+    | _         => .tTrue
 
 def evalNullableIntEqNull : NullableInt -> Truth3
-  | .missing => .tUnknown
-  | .nullVal => .tTrue
-  | .num _   => .tFalse
+  | .missing     => .tUnknown
+  | .nullVal     => .tTrue
+  | .num _       => .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3 .primaFacie with
+    | .tUnknown => .tUnknown
+    | _         => .tFalse
 
 def optAdd (a b : Option Int) : Option Int :=
   match a, b with
@@ -576,5 +585,399 @@ theorem optBoolToTruth3_eq_true_iff {b : Option Bool} (h : optBoolToTruth3 b = .
   cases b with
   | none => cases h
   | some v => cases v <;> first | rfl | cases h
+
+/-! ## v0.6: 4-Layer Epistemic / Adjudicative / Procedural Burden Algebra (1:1 TS Conformance) -/
+
+inductive BranchKind where
+  | preconditions
+  | exceptions
+  deriving Repr, DecidableEq
+
+inductive BurdenRole where
+  | proponent
+  | opponent
+  deriving Repr, DecidableEq
+
+inductive PropositionRole where
+  | constitutive
+  | impeditive
+  | extinctive
+  | inhibitive
+  deriving Repr, DecidableEq
+
+def PropositionRole.toBurdenRole : PropositionRole -> BurdenRole
+  | .constitutive => .proponent
+  | .impeditive   => .opponent
+  | .extinctive   => .opponent
+  | .inhibitive   => .opponent
+
+inductive IntCmpOp where
+  | lt
+  | le
+  | gt
+  | ge
+  | eq
+  | ne
+  deriving Repr, DecidableEq
+
+/-- Kleene K3 information ordering (`tUnknown` ⊑ `tTrue`, `tUnknown` ⊑ `tFalse`). -/
+def Truth3.infoLe : Truth3 -> Truth3 -> Bool
+  | .tUnknown, _     => true
+  | .tTrue, .tTrue   => true
+  | .tFalse, .tFalse => true
+  | _, _             => false
+
+/-- Layer 3: Civil pleading closure (`preAdj = tTrue ∧ excAdj ≠ tTrue`). -/
+def isBurdenActive (preAdj excAdj : Truth3) : Bool :=
+  (preAdj == .tTrue) && (excAdj != .tTrue)
+
+def normalizeBearer : Option String -> Option String
+  | some s => if s.trim.isEmpty then none else some s
+  | none   => none
+
+/-- Canonical non-overlapping burden bearer precedence: static Tier 1/2 > caller Tier 3. -/
+def resolveEffectiveBearer (staticBearer inputBearer : Option String) : Option String :=
+  match normalizeBearer staticBearer with
+  | some b => some b
+  | none   => normalizeBearer inputBearer
+
+/-- Mirrors TypeScript `resolveUnprovenUnderBurden` bit-for-bit. -/
+def resolveUnprovenUnderBurden
+    (burdenBearer : Option String)
+    (proponentActor : String)
+    (branch : BranchKind)
+    (negatedInBranch : Bool)
+    (explicitRole : Option BurdenRole := none) : Bool :=
+  match burdenBearer, explicitRole with
+  | none, none => false
+  | _, _ =>
+    let wantsRuleActive :=
+      match explicitRole with
+      | some r => r == .proponent
+      | none =>
+        match burdenBearer with
+        | some "$proponent" => true
+        | some "$opponent"  => false
+        | some b            => b == proponentActor
+        | none              => false
+    let effectiveNegated := (branch == .exceptions) != negatedInBranch
+    if wantsRuleActive then effectiveNegated else !effectiveNegated
+
+/-- Optional ProofStandard-aware pure K3 mapping (matches TS `resolveEpistemic3Val(status, reqStd?)`). -/
+def EpistemicStatus.resolvesTo3Opt {Actor : Type}
+    (s : EpistemicStatus Actor) (req : Option ProofStandard) : Truth3 :=
+  match s with
+  | .proved std =>
+    match req with
+    | some r => if meetsProofStandard std r then .tTrue else .tUnknown
+    | none   => .tTrue
+  | .disproved std =>
+    match req with
+    | some r => if meetsProofStandard std r then .tFalse else .tUnknown
+    | none   => .tFalse
+  | .legalFiction _ => .tTrue
+  | .presumed _ _   => .tTrue
+  | .unproven _ _   => .tUnknown
+
+/-- Canonical adjudicative Non Liquet resolution for any `EpistemicStatus String`. -/
+def EpistemicStatus.evalAdjudicative
+    (s : EpistemicStatus String)
+    (req : Option ProofStandard)
+    (staticBearer : Option String)
+    (proponentActor : String)
+    (branch : BranchKind)
+    (negatedInBranch : Bool)
+    (explicitRole : Option BurdenRole) : Truth3 :=
+  match s.resolvesTo3Opt req with
+  | .tTrue  => .tTrue
+  | .tFalse => .tFalse
+  | .tUnknown =>
+    let inputBearer := match s with | .unproven b _ => some b | _ => none
+    let effBearer := resolveEffectiveBearer staticBearer inputBearer
+    if resolveUnprovenUnderBurden effBearer proponentActor branch negatedInBranch explicitRole
+    then .tTrue else .tFalse
+
+/-- Mirrors TS `boolean | EpistemicStatus | undefined` on a boolean fact leaf. -/
+inductive EpistemicInput where
+  | omitted
+  | boolVal (b : Bool)
+  | epistemic (s : EpistemicStatus String)
+  deriving Repr, DecidableEq
+
+def EpistemicInput.isPresent : EpistemicInput -> Bool
+  | .omitted => false
+  | _        => true
+
+def EpistemicInput.evalEpistemic (inp : EpistemicInput) (req : Option ProofStandard) : Truth3 :=
+  match inp with
+  | .omitted     => .tUnknown
+  | .boolVal b   => if b then .tTrue else .tFalse
+  | .epistemic s => s.resolvesTo3Opt req
+
+def EpistemicInput.evalAdjudicative
+    (inp : EpistemicInput)
+    (req : Option ProofStandard)
+    (staticBearer : Option String)
+    (proponentActor : String)
+    (branch : BranchKind)
+    (negatedInBranch : Bool)
+    (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .omitted     => .tUnknown
+  | .boolVal b   => if b then .tTrue else .tFalse
+  | .epistemic s => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+
+def EpistemicInput.evalCmpBoolEpistemic
+    (inp : EpistemicInput) (req : Option ProofStandard) (isEq : Bool) (rhs : Bool) : Truth3 :=
+  match inp.evalEpistemic req with
+  | .tTrue    => if (if isEq then true == rhs else true != rhs) then .tTrue else .tFalse
+  | .tFalse   => if (if isEq then false == rhs else false != rhs) then .tTrue else .tFalse
+  | .tUnknown => .tUnknown
+
+def EpistemicInput.evalCmpBoolAdjudicative
+    (inp : EpistemicInput) (req : Option ProofStandard) (isEq : Bool) (rhs : Bool)
+    (staticBearer : Option String) (proponentActor : String)
+    (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .omitted   => .tUnknown
+  | .boolVal b => if (if isEq then b == rhs else b != rhs) then .tTrue else .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tTrue  => if (if isEq then true == rhs else true != rhs) then .tTrue else .tFalse
+    | .tFalse => if (if isEq then false == rhs else false != rhs) then .tTrue else .tFalse
+    | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+
+/-- Mirrors TS `EpistemicStatus | "undecided"` on a Plane 1 `StatutorySlot`. -/
+inductive SlotInput where
+  | undecided
+  | epistemic (s : EpistemicStatus String)
+  deriving Repr, DecidableEq
+
+def SlotInput.evalEpistemic (inp : SlotInput) (req : Option ProofStandard) : Truth3 :=
+  match inp with
+  | .undecided   => .tUnknown
+  | .epistemic s => s.resolvesTo3Opt req
+
+def SlotInput.evalAdjudicative
+    (inp : SlotInput)
+    (req : Option ProofStandard)
+    (staticBearer : Option String)
+    (proponentActor : String)
+    (branch : BranchKind)
+    (negatedInBranch : Bool)
+    (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .undecided   => .tUnknown
+  | .epistemic s => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+
+/-- Mirrors TS `string | EpistemicStatus | undefined` on a string `cmp` / `tableLookup` key. -/
+inductive StringFactInput where
+  | omitted
+  | strVal (v : String)
+  | epistemic (s : EpistemicStatus String)
+  deriving Repr, DecidableEq
+
+def StringFactInput.toOptionString : StringFactInput -> Option String
+  | .strVal v => some v
+  | _         => none
+
+def StringFactInput.isPresent : StringFactInput -> Bool
+  | .omitted => false
+  | _        => true
+
+def StringFactInput.evalCmpStrEpistemic
+    (inp : StringFactInput) (req : Option ProofStandard) (isEq : Bool) (rhs : String) : Truth3 :=
+  match inp with
+  | .omitted  => .tUnknown
+  | .strVal v => if (if isEq then v == rhs else v != rhs) then .tTrue else .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .tUnknown
+    | _         => if isEq then .tFalse else .tTrue
+
+def StringFactInput.evalCmpStrAdjudicative
+    (inp : StringFactInput) (req : Option ProofStandard) (isEq : Bool) (rhs : String)
+    (staticBearer : Option String) (proponentActor : String)
+    (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .omitted  => .tUnknown
+  | .strVal v => if (if isEq then v == rhs else v != rhs) then .tTrue else .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+    | _         => if isEq then .tFalse else .tTrue
+
+def evalIntCmp (op : IntCmpOp) (x y : Int) : Truth3 :=
+  let ok :=
+    match op with
+    | .lt => x < y
+    | .le => x <= y
+    | .gt => x > y
+    | .ge => x >= y
+    | .eq => x == y
+    | .ne => x != y
+  if ok then .tTrue else .tFalse
+
+def NullableInt.evalNullCmpEpistemic
+    (inp : NullableInt) (req : Option ProofStandard) (isNe : Bool) : Truth3 :=
+  match inp with
+  | .missing => .tUnknown
+  | .nullVal => if isNe then .tFalse else .tTrue
+  | .num _   => if isNe then .tTrue else .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .tUnknown
+    | _         => if isNe then .tTrue else .tFalse
+
+def NullableInt.evalNullCmpAdjudicative
+    (inp : NullableInt) (req : Option ProofStandard) (isNe : Bool)
+    (staticBearer : Option String) (proponentActor : String)
+    (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .missing => .tUnknown
+  | .nullVal => if isNe then .tFalse else .tTrue
+  | .num _   => if isNe then .tTrue else .tFalse
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+    | _         => if isNe then .tTrue else .tFalse
+
+def NullableInt.evalIntCmpEpistemic
+    (inp : NullableInt) (req : Option ProofStandard) (op : IntCmpOp) (rhs : Int) : Truth3 :=
+  match inp with
+  | .missing => .tUnknown
+  | .nullVal =>
+    match op with
+    | .eq => .tFalse
+    | .ne => .tTrue
+    | _   => .tUnknown
+  | .num x => evalIntCmp op x rhs
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .tUnknown
+    | _ =>
+      match op with
+      | .eq => .tFalse
+      | .ne => .tTrue
+      | _   => .tUnknown
+
+def NullableInt.evalIntCmpAdjudicative
+    (inp : NullableInt) (req : Option ProofStandard) (op : IntCmpOp) (rhs : Int)
+    (staticBearer : Option String) (proponentActor : String)
+    (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
+  match inp with
+  | .missing => .tUnknown
+  | .nullVal =>
+    match op with
+    | .eq => .tFalse
+    | .ne => .tTrue
+    | _   => .tUnknown
+  | .num x => evalIntCmp op x rhs
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
+    | _ =>
+      match op with
+      | .eq => .tFalse
+      | .ne => .tTrue
+      | _   => .tUnknown
+
+/-! ## v0.6 Core Conformance Meta-Theorems (Kernel-Verified) -/
+
+theorem epistemicInput_omitted_preserves_unknown
+    (req : Option ProofStandard) (sb : Option String) (prop : String)
+    (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    EpistemicInput.omitted.evalEpistemic req = .tUnknown ∧
+    EpistemicInput.omitted.evalAdjudicative req sb prop br neg role = .tUnknown :=
+  ⟨rfl, rfl⟩
+
+theorem slotInput_undecided_preserves_unknown
+    (req : Option ProofStandard) (sb : Option String) (prop : String)
+    (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    SlotInput.undecided.evalEpistemic req = .tUnknown ∧
+    SlotInput.undecided.evalAdjudicative req sb prop br neg role = .tUnknown :=
+  ⟨rfl, rfl⟩
+
+theorem epistemicStatus_epistemic_refines_adjudicative
+    (s : EpistemicStatus String) (req : Option ProofStandard)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (s.resolvesTo3Opt req).infoLe (s.evalAdjudicative req sb prop br neg role) = true := by
+  unfold EpistemicStatus.evalAdjudicative
+  cases s.resolvesTo3Opt req <;> rfl
+
+theorem epistemicInput_epistemic_refines_adjudicative
+    (inp : EpistemicInput) (req : Option ProofStandard)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalEpistemic req).infoLe (inp.evalAdjudicative req sb prop br neg role) = true := by
+  cases inp with
+  | omitted => rfl
+  | boolVal b => cases b <;> rfl
+  | epistemic s => exact epistemicStatus_epistemic_refines_adjudicative s req sb prop br neg role
+
+theorem slotInput_epistemic_refines_adjudicative
+    (inp : SlotInput) (req : Option ProofStandard)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalEpistemic req).infoLe (inp.evalAdjudicative req sb prop br neg role) = true := by
+  cases inp with
+  | undecided => rfl
+  | epistemic s => exact epistemicStatus_epistemic_refines_adjudicative s req sb prop br neg role
+
+theorem k3_not_info_monotone {a a' : Truth3} (h : a.infoLe a' = true) :
+    (k3Not a).infoLe (k3Not a') = true := by
+  cases a <;> cases a' <;> first | rfl | cases h
+
+theorem k3_and2_info_monotone {a a' b b' : Truth3}
+    (ha : a.infoLe a' = true) (hb : b.infoLe b' = true) :
+    (k3And2 a b).infoLe (k3And2 a' b') = true := by
+  cases a <;> cases a' <;> cases b <;> cases b' <;> first | rfl | cases ha | cases hb
+
+theorem k3_or2_info_monotone {a a' b b' : Truth3}
+    (ha : a.infoLe a' = true) (hb : b.infoLe b' = true) :
+    (k3Or2 a b).infoLe (k3Or2 a' b') = true := by
+  cases a <;> cases a' <;> cases b <;> cases b' <;> first | rfl | cases ha | cases hb
+
+theorem adjudicative_unproven_constitutive_fails
+    (bearer prop : String) (std : ProofStandard) (req : Option ProofStandard) :
+    (EpistemicStatus.unproven bearer std).evalAdjudicative
+      req none prop .preconditions false (some .proponent) = .tFalse := rfl
+
+theorem adjudicative_unproven_impeditive_in_exceptions_fails_exception
+    (bearer prop : String) (std : ProofStandard) (req : Option ProofStandard) :
+    (EpistemicStatus.unproven bearer std).evalAdjudicative
+      req none prop .exceptions false (some .opponent) = .tFalse := rfl
+
+theorem epistemicInput_evalEpistemic_eq_true_elim {inp : EpistemicInput} {req : Option ProofStandard}
+    (h : inp.evalEpistemic req = .tTrue) :
+    inp ≠ .omitted := by
+  intro hOm
+  rw [hOm] at h
+  cases h
+
+theorem nullableInt_evalIntCmpEpistemic_lt_eq_true_elim
+    {inp : NullableInt} {req : Option ProofStandard} {y : Int}
+    (h : inp.evalIntCmpEpistemic req .lt y = .tTrue) :
+    ∃ x, inp = .num x ∧ x < y := by
+  cases inp with
+  | missing => cases h
+  | nullVal => cases h
+  | num x =>
+    dsimp [NullableInt.evalIntCmpEpistemic, evalIntCmp] at h
+    split at h
+    · exact ⟨x, rfl, by assumption⟩
+    · cases h
+  | epistemic s =>
+    dsimp [NullableInt.evalIntCmpEpistemic] at h
+    cases s.resolvesTo3Opt req <;> cases h
+
+theorem nullableInt_evalIntCmpEpistemic_ge_eq_false_elim
+    {inp : NullableInt} {req : Option ProofStandard} {y x : Int}
+    (hNum : inp = .num x)
+    (h : inp.evalIntCmpEpistemic req .ge y = .tFalse) :
+    x < y := by
+  rw [hNum] at h
+  dsimp [NullableInt.evalIntCmpEpistemic, evalIntCmp] at h
+  split at h
+  · cases h
+  · omega
 
 end LexKernel

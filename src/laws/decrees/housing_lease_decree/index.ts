@@ -6,6 +6,7 @@ import {
 } from "../../../domain/index.ts";
 import type { LawModule, SourceRepositoryPort } from "../../../ports/index.ts";
 import { SUPER_PRIORITY_BI_TEMPORAL_TABLE } from "./brackets.ts";
+import { housingLeaseDecreeConformanceVectors } from "./conformance.ts";
 import { housingLeaseDecreeProtocols } from "./protocols.ts";
 import { buildHousingLeaseDecreeRules } from "./rules/index.ts";
 import { housingLeaseDecreeScenarios } from "./scenarios.ts";
@@ -52,5 +53,6 @@ export function createHousingLeaseDecreeModule(repo: SourceRepositoryPort): LawM
     protocols: housingLeaseDecreeProtocols,
     semanticScenarios: housingLeaseDecreeScenarios,
     leanHashBindings: [],
+    conformanceVectors: housingLeaseDecreeConformanceVectors,
   });
 }
