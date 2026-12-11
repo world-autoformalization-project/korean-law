@@ -72,7 +72,7 @@ def src_HL_ART_3_3_1_2 : SourceSpan := {
   articlePath   := "제3조의3 제1항·제2항"
   effectiveFrom := { year := 2013, month := 8, day := 13 }
   effectiveTo   := none
-  verbatimHash  := "78066690b326de90b693d1c6169d4f2c5abbb73a4074a16fce2c44d625713fbf"
+  verbatimHash  := "afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1"
 }
 
 def src_HL_ART_3_3_5 : SourceSpan := {
@@ -80,7 +80,7 @@ def src_HL_ART_3_3_5 : SourceSpan := {
   articlePath   := "제3조의3 제5항"
   effectiveFrom := { year := 2013, month := 8, day := 13 }
   effectiveTo   := none
-  verbatimHash  := "87d5bd9df1a1b5ce982ccda71d6529054990f0c22ce10ad491c10642d5fe8c53"
+  verbatimHash  := "e2cb841ca46687d363ba9aebccd3c9a6bc565d8399ab1afe1d634cd96e2fbe10"
 }
 
 def src_HL_ART_3_3_6 : SourceSpan := {
@@ -112,7 +112,7 @@ def src_HL_ART_6_1_3 : SourceSpan := {
   articlePath   := "제6조 제1항·제3항"
   effectiveFrom := { year := 2020, month := 12, day := 10 }
   effectiveTo   := none
-  verbatimHash  := "52bc8fbc5d147b2d99a35b11ebb6a567fa3f6861f928fce88dbd2082beb46e9a"
+  verbatimHash  := "1af50e519863c9ddcb3edaa16065aa49bfdf8560ab20a0bd43f45b35bf612dbf"
 }
 
 def src_HL_ART_6_2 : SourceSpan := {
@@ -128,7 +128,7 @@ def src_HL_ART_6_2_1_2 : SourceSpan := {
   articlePath   := "제6조의2 제1항·제2항"
   effectiveFrom := { year := 2008, month := 3, day := 21 }
   effectiveTo   := none
-  verbatimHash  := "83f488c412db4652bd162fa4e883391bbac29a777385fb61a77c9203cc1ae99c"
+  verbatimHash  := "8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1"
 }
 
 def src_HL_ART_6_3_1_2 : SourceSpan := {
@@ -136,7 +136,7 @@ def src_HL_ART_6_3_1_2 : SourceSpan := {
   articlePath   := "제6조의3 제1항·제2항"
   effectiveFrom := { year := 2020, month := 7, day := 31 }
   effectiveTo   := none
-  verbatimHash  := "f040d2d72439cc48bc837c2067e6579ec883b4ce5ceab8353d771af50c6796c4"
+  verbatimHash  := "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0"
 }
 
 def src_HL_ART_6_3_4 : SourceSpan := {
@@ -152,7 +152,7 @@ def src_HL_ART_6_3_5_6 : SourceSpan := {
   articlePath   := "제6조의3 제5항·제6항"
   effectiveFrom := { year := 2020, month := 7, day := 31 }
   effectiveTo   := none
-  verbatimHash  := "1a544aaaa8ae55197af3325d62f8ca73d965c9d8b9f55e253f8c5bd4801d3c5f"
+  verbatimHash  := "cee6108bb9b2fe4e782b7775cf79e72b6bd79dbb15fd7ca285805347daf2f424"
 }
 
 def src_HL_ART_7_1_2 : SourceSpan := {
@@ -160,7 +160,7 @@ def src_HL_ART_7_1_2 : SourceSpan := {
   articlePath   := "제7조 제1항·제2항"
   effectiveFrom := { year := 2020, month := 7, day := 31 }
   effectiveTo   := none
-  verbatimHash  := "163b6ceccc6473c067315ccd06bc63f95203929033bf1a4e8953ef740e3317ca"
+  verbatimHash  := "20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9"
 }
 
 def src_HL_ART_8_1_3 : SourceSpan := {
@@ -168,7 +168,7 @@ def src_HL_ART_8_1_3 : SourceSpan := {
   articlePath   := "제8조 제1항·제3항"
   effectiveFrom := { year := 2015, month := 1, day := 6 }
   effectiveTo   := none
-  verbatimHash  := "655ecdbe74c377405fee4556f90f3475c410cd9c1f98c5e96252199398065788"
+  verbatimHash  := "61611c4b159c0ed174c7bbe5e98ac60dd46cefa0e7f611c9ae404d8e646abb6e"
 }
 
 def src_HL_ART_10 : SourceSpan := {

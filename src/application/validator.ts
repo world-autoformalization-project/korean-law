@@ -116,6 +116,13 @@ function collectRulePlane1Texts(rule: StatutoryRule): ReadonlyArray<{ readonly f
       }
     }
   }
+  if (rule.interpretiveCommitments) {
+    for (const c of rule.interpretiveCommitments) {
+      texts.push({ field: `interpretiveCommitments.${c.id}.statutoryPhrase`, text: c.statutoryPhrase });
+      texts.push({ field: `interpretiveCommitments.${c.id}.formalizationChoice`, text: c.formalizationChoice });
+      texts.push({ field: `interpretiveCommitments.${c.id}.rationale`, text: c.rationale });
+    }
+  }
   return texts;
 }
 

@@ -902,3 +902,93 @@ test("Codegen Projectors (Lean 4 & TLA+) and TemporalProtocolIR guarantee 0% dri
     rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
+
+test("InterpretiveCommitment renders in Gate 5 back-translation and is checked by Gate 2 purity linter", () => {
+  const txt = "그 다음 날부터 효력이 생긴다.";
+  const hash = sha256Verbatim(txt);
+  const baseRule: StatutoryRule = {
+    id: "RULE-IC-TEST",
+    title: "해석 커밋먼트 테스트",
+    rank: "statute",
+    regime: "protectiveTeleological",
+    source: {
+      sourceRecordId: "SRC-IC-1",
+      statuteId: "KR-TEST-IC",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: hash,
+    },
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "completed", label: "요건 완료" },
+    effect: {
+      kind: "immunity",
+      holder: "tenant",
+      counterparty: "thirdParty",
+      protectedStatus: actionTerm("opposing_power", "do", { label: "대항력" }),
+    },
+    validityEffect: null,
+    interpretiveCommitments: [
+      {
+        id: "IC-1",
+        statutoryPhrase: "그 다음 날부터",
+        formalizationChoice: "익일 0시 기준 적용",
+        rationale: "일자 경계 확정",
+        status: "settledStatutory",
+      },
+    ],
+    koreanSummaryTemplate: "요건 완료 익일 0시부터 효력 발생.",
+  };
+
+  const rendered = backtranslateRuleKo(baseRule);
+  assert.ok(rendered.includes("명시적 기저 해석 커밋먼트(1개)"));
+  assert.ok(rendered.includes("IC-1"));
+  assert.ok(rendered.includes("익일 0시 기준 적용"));
+
+  const cleanPkg: StatutePackage = {
+    lawSlug: "test_ic",
+    statuteId: "KR-TEST-IC",
+    title: "커밋먼트 테스트법",
+    regime: "protectiveTeleological",
+    sourceTexts: [
+      {
+        id: "SRC-IC-1",
+        statuteId: "KR-TEST-IC",
+        statuteTitle: "커밋먼트 테스트법",
+        articlePath: "제1조 제1항",
+        rank: "statute",
+        effectiveFrom: "2020-01-01",
+        effectiveTo: null,
+        verbatimText: txt,
+        verbatimHash: hash,
+      },
+    ],
+    rules: [baseRule],
+  };
+  assert.equal(
+    lintStatutePackage(cleanPkg).filter((d) => d.severity === "error").length,
+    0,
+  );
+
+  // Case-number leakage inside interpretiveCommitments rationale MUST be blocked by Gate 2
+  const leakedRule: StatutoryRule = {
+    ...baseRule,
+    interpretiveCommitments: [
+      {
+        id: "IC-LEAK",
+        statutoryPhrase: "그 다음 날부터",
+        formalizationChoice: "익일 0시",
+        rationale: "대법원 2020다12345 판례 기준",
+        status: "settledStatutory",
+      },
+    ],
+  };
+  const leakedDiags = lintStatutePackage({ ...cleanPkg, rules: [leakedRule] });
+  assert.ok(leakedDiags.some((d) => d.code === "PLANE_2_INTERPRETIVE_LEAKAGE"));
+});

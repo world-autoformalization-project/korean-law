@@ -16,9 +16,9 @@
 
 ## 2. Hard Architectural Invariants (Mechanically Enforced)
 
-1. **Zero Interpretive Leakage (Plane 1 Purity):**
-   * `src/laws/**` and `lean/LexKernel/**` encode **ONLY 1st-order enacted statutory meaning**.
-   * **NEVER** include case law citations (`대법원`, `전원합의체`, `헌재`, `판례`, `2020다12345`) or scholarly doctrine (`다수설`, `소수설`, `통설`, `학설`) in *any* string field (`title`, `label`, `koreanSummaryTemplate`, `slots`).
+1. **Explicit Interpretive Commitments & Case-Law Isolation (Plane 1 Discipline):**
+   * `src/laws/**` and `lean/LexKernel/**` encode **enacted statutory rules** with **explicit, traceable baseline `interpretiveCommitments`** whenever prose formalization requires a concrete modeling choice (e.g., `익일 0시`, `divFloor`).
+   * **NEVER** leak case law citations (`대법원`, `전원합의체`, `헌재`, `판례`, `2020다12345`) or scholarly doctrine (`다수설`, `소수설`, `통설`, `학설`) into *any* Plane 1 string field (`title`, `label`, `koreanSummaryTemplate`, `slots`, `interpretiveCommitments`).
    * Keep open-textured concepts as empty `StatutorySlot`s in `slots.ts`; Plane 2 plugins belong exclusively in `src/interpretive/`.
 
 2. **Korean Legal Hierarchy & Atomic Rules (`src/laws/<tier>/<slug>/`):**

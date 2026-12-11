@@ -144,6 +144,15 @@ export function buildArt07_08RentPriorityRules(
         }),
       },
       validityEffect: { kind: "valid" },
+      interpretiveCommitments: [
+        {
+          id: "IC-HL-7-2-FLOOR-KRW",
+          statutoryPhrase: "약정한 차임이나 보증금의 20분의 1의 금액을 초과하지 못한다",
+          formalizationChoice: "원 단위 미만 버림(divFloor(currentRentWon, 20))을 상한으로 채택",
+          rationale: "상한 '초과 금지' 문언에 부합하도록 올림으로 인한 1원 초과를 방지하는 정수 연산 선택",
+          status: "modelingAssumption",
+        },
+      ],
       koreanSummaryTemplate:
         "차임·보증금 증액청구는 계약·증액 후 1년 경과 및 약정액의 20분의 1(5%, 원단위 절사) 한도 내에서만 가능하다.",
     },

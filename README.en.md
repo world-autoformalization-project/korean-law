@@ -27,12 +27,13 @@ Existing legal AI and formalization projects tend to fall into one of two failur
 1. **Shallow Structural Linkers:** Wrapping statutory prose as opaque strings checks cross-references, but leaves operative rules, quantities, deadlines, and normative conflicts untouched.
 2. **Unstructured Legal RAG / End-to-End LLMs:** Chunking severs statutory rules from their provisos (`다만`) and exceptions, while multi-step statutory reasoning hits a sharp accuracy ceiling and hallucinates legal premises.
 
-**LexKernel** resolves both through two architectural commitments:
+**LexKernel** addresses both through two architectural commitments:
 
-* **2-Plane Separation (`Zero Interpretive Leakage`):**
-  * **Plane 1 (`LexKernel Core` + `src/laws/`):** Encodes *only* what enacted statutes explicitly state. Open-textured concepts (*"정당한 사유"*, *"실제 거주 목적"*, *"현저한 위반"*) are isolated as typed empty slots (`StatutorySlot`)—never contaminated with case law or commentary.
-  * **Plane 2 (`src/interpretive/`):** Supreme Court precedents, judicial factor tests, and scholarly doctrines attach externally via the [`InterpretivePlugin`](src/ports/interpretive_plugin.ts) port without modifying a single line of Plane 1 statutory code.
-* **Single Source of Truth → Multi-Backend Verification:** One declarative Normative IR drives static linting, quantitative `ValueExpr` evaluation, Korean Civil Code period computation (Art. 157–161), `MutatisMutandis` (준용) expansion, Hohfeldian implicit conflict detection, explicit-state BFS model checking, and **zero-drift codegen** to Lean 4 and TLA+.
+* **2-Plane Separation — Explicit Interpretive Commitments (Plane 1) + Case-Law Isolation (Plane 2):**
+  * Formalizing statutory prose inevitably involves baseline interpretive choices (e.g., *"그 다음 날부터"* → next day 00:00, *"20분의 1"* → KRW floor truncation). Rather than pretending to achieve zero interpretation, **Plane 1 (`LexKernel Core` + `src/laws/`)** records baseline formalization choices explicitly in `interpretiveCommitments` for auditability while isolating open-textured concepts (*"정당한 사유"*, *"실제 거주 목적"*, *"현저한 위반"*) as typed empty slots (`StatutorySlot`) free of case-law contamination.
+  * **Plane 2 (`src/interpretive/`):** Supreme Court precedents, judicial factor tests, and scholarly doctrines attach externally via the [`InterpretivePlugin`](src/ports/interpretive_plugin.ts) port without modifying Plane 1 statutory code.
+* **Single Source of Truth → Multi-Backend Verification (`0% IR-to-Artifact Sync Drift`):** One declarative Normative IR drives static linting, quantitative `ValueExpr` evaluation, Korean Civil Code period computation (Art. 157–161), `MutatisMutandis` (준용) expansion, Hohfeldian implicit conflict detection, explicit-state BFS model checking, and synchronized codegen to Lean 4 and TLA+.
+  * *Three Kinds of Correctness:* Codegen sync and SHA-256 locking guarantee **syntactic soundness** and **0% IR-to-artifact sync drift**; Lean 4 and TLA+ verify **internal logical soundness** of the formal model. **Semantic fidelity** between real Korean law and the IR remains an independent legal-audit obligation supported by Gate 5 back-translation and expert review.
 
 ---
 

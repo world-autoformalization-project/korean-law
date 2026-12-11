@@ -280,6 +280,15 @@ export function buildArt04_06TermRenewalRules(
         }),
       },
       validityEffect: { kind: "valid" },
+      interpretiveCommitments: [
+        {
+          id: "IC-HL-6_2-CALENDAR-3M",
+          statutoryPhrase: "통지를 받은 날부터 3개월이 지나면",
+          formalizationChoice: "민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용",
+          rationale: "90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택",
+          status: "settledStatutory",
+        },
+      ],
       koreanSummaryTemplate:
         "제6조 제1항에 따른 묵시적 갱신 시 같은 조 제2항에도 불구하고 임차인은 언제든지 해지 통지할 수 있으며, 임대인 도달 후 3개월 경과 시 효력이 발생한다.",
     },

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `InterpretiveCommitment` domain metadata (`StatutoryRule.interpretiveCommitments`) with Gate 5 Korean back-translation rendering and Gate 2 Plane 1 purity linting.
 - Prominent top-level `DISCLAIMER` notice in `README.md` and `README.en.md` disclosing the AI-native workflow, potential inaccuracies, and lack of professional legal philosopher review.
 - Bilingual root documentation (`README.md` in Korean and `README.en.md` in English) with language switchers.
 - Distributed module `README.md` files across `src/domain`, `src/ports`, `src/application`, `src/infrastructure`, `src/laws`, `src/harness`, `lean`, and `tla`.
@@ -17,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Restored full verbatim `law.go.kr` texts in `housing_lease` and `housing_lease_decree` `source_texts.json`, re-locked SHA-256 hashes, and resynced projections.
+- Reframed docs from "Zero Interpretive Leakage" to explicit `interpretiveCommitments` and clarified syntactic, logical, and semantic correctness.
 - Made Korean the primary root documentation (`README.md`) and moved the English edition to `README.en.md`.
 - Rewrote root `README.md` with project motivation, architecture overview, engine pillars, quickstart, and distributed module map.
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.

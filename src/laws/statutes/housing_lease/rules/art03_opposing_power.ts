@@ -60,6 +60,15 @@ export function buildArt03OpposingPowerRules(
         }),
       },
       validityEffect: { kind: "relativeValid", interPartesValid: true, opposableToThirdParty: true },
+      interpretiveCommitments: [
+        {
+          id: "IC-HL-3-1-NEXT-DAY-ZERO",
+          statutoryPhrase: "그 다음 날부터 제삼자에 대하여 효력이 생긴다",
+          formalizationChoice: "주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용)",
+          rationale: "대항력 발생 시점을 일자 경계(익일 0시)로 확정하여 당일 설정 담보물권과의 시간 경합을 모델링하기 위한 기저 형식화 선택",
+          status: "settledStatutory",
+        },
+      ],
       koreanSummaryTemplate:
         "주택 인도와 전입신고(주민등록 간주)를 마친 그 다음 날 0시부터 등기 없이도 제3자에 대한 대항력이 생긴다.",
     },

@@ -174,7 +174,7 @@ def slotActualResidence : StatutorySlot := {
     articlePath   := "제6조의3 제1항 제8호"
     effectiveFrom := { year := 2020, month := 7, day := 31 }
     effectiveTo   := none
-    verbatimHash  := "f040d2d72439cc48bc837c2067e6579ec883b4ce5ceab8353d771af50c6796c4"
+    verbatimHash  := "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0"
   }
 }
 

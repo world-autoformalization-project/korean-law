@@ -12,6 +12,7 @@ import type { BiTemporalTable, ValueExpr, ValueUnit } from "./value_expr.ts";
 import type {
   DerivedRuleProvenance,
   InterpretationRegime,
+  InterpretiveCommitment,
   ListNature,
   MutatisMutandis,
   NormRank,
@@ -64,6 +65,8 @@ export interface StatutoryRule {
   readonly derivedFrom?: DerivedRuleProvenance;
   /** v0.3: Explicit justification when an inseparable atomic norm spans adjacent articles/paragraphs (e.g., Decree Art. 10-11 table) */
   readonly coupledArticleJustification?: string;
+  /** v0.4: Explicit, auditable baseline interpretive commitments made during Plane 1 formalization */
+  readonly interpretiveCommitments?: ReadonlyArray<InterpretiveCommitment>;
 }
 
 export interface StatutePackage {

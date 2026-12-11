@@ -6,9 +6,10 @@
 
 ## 0. 절대 원칙 (Plane 1 Golden Rules)
 
-1. **Zero Interpretive Leakage (전 필드 해석 오염 금지):**
-   * Plane 1(`src/laws/**`, `lean/LexKernel/**`)에는 **오직 공포된 성문법 원문 텍스트에 명시된 1차 규범 의미**만 인코딩합니다.
-   * 대법원·헌재 판례 사건번호(`2020다12345` 등), 학설(`다수설/소수설/통설`), 판례 하위 판단 요소(Factors)는 `slot.label`뿐 아니라 `title`, `koreanSummaryTemplate`, `condition.label`, `valueExpr.label`, `epistemicDevice.statement`, `validityEffect.reason` 어디에도 혼입할 수 없으며, Gate 2 린터가 전수 차단합니다.
+1. **명시적 기저 해석 커밋먼트 및 판례·학설 격리 (Explicit Interpretive Commitments & Plane 2 Isolation):**
+   * 조문을 형식 언어로 옮기는 과정에서 불가피한 기저 형식화 선택(예: `"그 다음 날부터"` → 익일 0시, `"20분의 1"` → 원단위 절사)은 숨기지 않고 `StatutoryRule.interpretiveCommitments`에 출처 문언·선택·근거·상태(`settledStatutory` | `modelingAssumption` | `openForPlane2`)로 명시하여 Gate 5 감사 리포트에 노출합니다.
+   * 대법원·헌재 판례 사건번호(`2020다12345` 등), 학설(`다수설/소수설/통설`), 판례 하위 판단 요소(Factors)는 `slot.label`뿐 아니라 `title`, `koreanSummaryTemplate`, `condition.label`, `valueExpr.label`, `epistemicDevice.statement`, `validityEffect.reason`, `interpretiveCommitments` 어디에도 혼입할 수 없으며, Gate 2 린터가 전수 차단합니다.
+   * `source_texts.json`의 `verbatimText`는 반드시 국가법령정보센터(law.go.kr) 공포 원문 **전문**을 축약 없이 입력합니다(본문·단서·각 호·조례 위임 단서 누락 금지).
    * 모든 불확정 개념은 `slots.ts`의 빈 `StatutorySlot`으로 선언하되, 조건식·수식에서 실제 사용되지 않는 유령 슬롯은 `UNUSED_DECLARED_SLOT` 에러로 즉시 차단됩니다.
 2. **1항 = 1원자규범 & 1:1 Provenance Lock:**
    * 주체·호펠드 지위·시행시점·우선순위·준용 관계가 다른 항은 반드시 개별 `StatutoryRule`로 분리합니다(복수 항 병합 시 `MULTI_PARAGRAPH_AGGREGATION` 차단; 불가분 정량 표 등 제한적 예외는 `coupledArticleJustification` 명시 필수).
