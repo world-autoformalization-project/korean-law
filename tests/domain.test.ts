@@ -2894,4 +2894,87 @@ test("v0.6 Adversarial Round 2 Regressions (R2-1 to R2-4): mutual parameterMods 
   const rPRes = r24.results.find((r) => r.ruleId === "R-P")!;
   assert.equal(rPRes.epistemicTruth, "false");
   assert.equal(rPRes.adjudicativeTruth, "false");
+
+  // R3-1 (HIGH): Deterministic IN quantConflict rejects legalEffectObtained cleanly (CONVERGED/INACTIVE, not EPISTEMICALLY_UNDECIDED),
+  //              and identical unknown replaces do NOT emit a spurious ModificationConflict!
+  const tConf = mk("T_CONF", {
+    quantitativeOutputs: { amt: { label: "amt", unit: "KRW", expr: { op: "const", value: 500 } } },
+  });
+  const m1 = mk("M1", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 100 }] } } }],
+  });
+  const m2 = mk("M2", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 200 }] } } }],
+  });
+  const rAfter = mk("R_AFTER", {
+    preconditions: { op: "ruleEffective", ruleId: "T_CONF", dependency: "legalEffectObtained", label: "T_CONF.E" },
+  });
+  const r31a = evaluatePackageDetailed(
+    { lawSlug: "r31a", statuteId: "KR-ADV2", title: "R3-1A", regime: "civilFlexible", sourceTexts: [src], rules: [tConf, m1, m2, rAfter] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r31a.convergenceStatus, "CONVERGED");
+  assert.equal(r31a.results.find((r) => r.ruleId === "R_AFTER")!.overrideStatus, "INACTIVE");
+
+  const mu1 = mk("MU1", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", expr: { op: "factNum", key: "missingX", label: "x" } }] } } }],
+  });
+  const mu2 = mk("MU2", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", expr: { op: "factNum", key: "missingX", label: "x" } }] } } }],
+  });
+  const r31b = evaluatePackageDetailed(
+    { lawSlug: "r31b", statuteId: "KR-ADV2", title: "R3-1B", regime: "civilFlexible", sourceTexts: [src], rules: [tConf, mu1, mu2] },
+    "2024-01-01",
+    { on: true },
+  );
+  const tConfUnk = r31b.results.find((r) => r.ruleId === "T_CONF")!;
+  assert.equal(tConfUnk.modificationConflicts ?? undefined, undefined, "Identical unknown replaces MUST NOT emit spurious conflict");
+  assert.deepEqual(tConfUnk.computedValues.amt?.unknownDependencies, ["missingX"]);
+
+  // R3-2 (MEDIUM): Higher-rank constitutional capMin(300) MUST NOT be bypassed by lower-rank localOrdinance replace(1000)!
+  const tHier = mk("T_HIER", {
+    quantitativeOutputs: { amt: { label: "amt", unit: "KRW", expr: { op: "const", value: 200 } } },
+  });
+  const mConstCap = mk("M_CONST_CAP", {
+    rank: "constitution",
+    overrides: [{ targetRuleId: "T_HIER", reason: "lexSuperior", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "capMin", constantValue: 300 }] } } }],
+  });
+  const mOrdRep = mk("M_ORD_REP", {
+    rank: "localOrdinance",
+    delegatedFrom: "T_HIER",
+    overrides: [{ targetRuleId: "T_HIER", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 1000 }] } } }],
+  });
+  const r32 = evaluatePackageDetailed(
+    { lawSlug: "r32", statuteId: "KR-ADV2", title: "R3-2", regime: "civilFlexible", sourceTexts: [src], rules: [tHier, mConstCap, mOrdRep] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r32.results.find((r) => r.ruleId === "T_HIER")!.computedValues.amt?.value, 300);
+
+  // R3-3 (Defense-in-depth): Un-linted cmpExpr embedding ruleEffective throws explicit NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR
+  const rBadCmp = mk("R_BAD_CMP", {
+    preconditions: {
+      op: "cmpExpr",
+      left: {
+        op: "if",
+        label: "bad",
+        condition: { op: "ruleEffective", ruleId: "T_HIER", label: "ref" },
+        thenExpr: { op: "const", value: 100 },
+        elseExpr: { op: "const", value: 10 },
+      },
+      comparator: ">=",
+      right: { op: "const", value: 50 },
+      label: "non-monotonic",
+    },
+  });
+  assert.throws(
+    () =>
+      evaluatePackageDetailed(
+        { lawSlug: "r33", statuteId: "KR-ADV2", title: "R3-3", regime: "civilFlexible", sourceTexts: [src], rules: [tHier, rBadCmp] },
+        "2024-01-01",
+        { on: true },
+      ),
+    /NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR/,
+  );
 });

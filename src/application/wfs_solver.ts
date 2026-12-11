@@ -262,66 +262,108 @@ export function applyQuantitativeModificationsToMap(
     return null;
   };
 
-  for (const tier of tiers) {
-    // Collect per-outputKey entries inside this priority tier
-    const tierByKey = new Map<
+  // Phase A: Process ALL `replace` modifiers across priority tiers first (highest-priority tier wins & locks key).
+  // Phase B: Process ALL `capMin` / `floorMax` modifiers across priority tiers (highest tier bounds dominate lower tiers,
+  //          so a lower-rank `replace` or `capMin`/`floorMax` can NEVER bypass a higher-rank constitutional bound!).
+  const tierEntriesByKey = tiers.map((tier) => {
+    const byKey = new Map<
       string,
       Array<{ readonly att: ActiveModifierAttachment; readonly mod: QuantitativeOutputModification }>
     >();
     for (const att of tier) {
       for (const mod of extractMods(att)) {
         if (!(mod.outputKey in out)) continue;
-        const list = tierByKey.get(mod.outputKey);
+        const list = byKey.get(mod.outputKey);
         if (list) list.push({ att, mod });
-        else tierByKey.set(mod.outputKey, [{ att, mod }]);
+        else byKey.set(mod.outputKey, [{ att, mod }]);
       }
     }
+    return byKey;
+  });
 
+  // Phase A across all tiers (highest priority first)
+  for (const tierByKey of tierEntriesByKey) {
     for (const [outputKey, entries] of tierByKey.entries()) {
-      // Phase A: all `replace` modifiers in this tier (higher-tier replace locks out lower-tier replace!)
+      if (replaceLockedKeys.has(outputKey)) continue;
       const replaceEntries = entries.filter((e) => e.mod.strategy === "replace");
-      if (replaceEntries.length > 0 && !replaceLockedKeys.has(outputKey)) {
-        let firstReplace: { att: ActiveModifierAttachment; result: ValueEvalResult } | null = null;
-        let replaceConflicted = false;
-        for (const e of replaceEntries) {
-          const res = evalMod(e.mod);
-          if (!res) continue;
-          if (!firstReplace) {
-            firstReplace = { att: e.att, result: res };
-          } else {
-            const differs =
-              firstReplace.result.status !== res.status ||
-              firstReplace.result.value !== res.value ||
-              firstReplace.result.status !== "known";
-            if (differs) {
-              conflicts.push(
-                Object.freeze({
-                  targetRuleId,
-                  key: outputKey,
-                  modifierAId: firstReplace.att.modifierRule.id,
-                  modifierBId: e.att.modifierRule.id,
-                  detail: `동일 우선순위 ${conflictPrefix === "paramConflict" ? "preActivation parameterMod" : "postActivation quantitativeMod"} '${outputKey}' 충돌 (${String(firstReplace.result.value ?? firstReplace.result.status)} vs ${String(res.value ?? res.status)})`,
-                }),
-              );
-              replaceConflicted = true;
-            }
-          }
-        }
-        if (firstReplace) {
-          replaceLockedKeys.add(outputKey);
-          out[outputKey] = replaceConflicted
-            ? {
-                status: "unknown",
-                ok: false,
-                value: null,
-                matchedTableRecordIds: [],
-                unknownDependencies: [`${conflictPrefix}:${outputKey}`],
-              }
-            : firstReplace.result;
+      if (replaceEntries.length === 0) continue;
+
+      const knownReplaces: Array<{ att: ActiveModifierAttachment; result: ValueEvalResult }> = [];
+      let errorResult: ValueEvalResult | null = null;
+      const unknownDeps: string[] = [];
+      let sawUnknown = false;
+
+      for (const e of replaceEntries) {
+        const res = evalMod(e.mod);
+        if (!res) continue;
+        if (res.status === "error") {
+          if (!errorResult) errorResult = res;
+        } else if (res.status === "known" && res.value !== null) {
+          knownReplaces.push({ att: e.att, result: res });
+        } else {
+          sawUnknown = true;
+          unknownDeps.push(...res.unknownDependencies);
         }
       }
 
-      // Phase B: all `capMin` & `floorMax` modifiers in this tier (evaluated commutatively!)
+      if (!errorResult && knownReplaces.length === 0 && !sawUnknown) continue;
+      replaceLockedKeys.add(outputKey);
+
+      if (errorResult) {
+        out[outputKey] = errorResult;
+        continue;
+      }
+
+      // Check deterministic disagreement among concrete `known` replaces in the same tier
+      let replaceConflicted = false;
+      if (knownReplaces.length >= 2) {
+        const first = knownReplaces[0]!;
+        for (let i = 1; i < knownReplaces.length; i++) {
+          const curRep = knownReplaces[i]!;
+          if (curRep.result.value !== first.result.value) {
+            conflicts.push(
+              Object.freeze({
+                targetRuleId,
+                key: outputKey,
+                modifierAId: first.att.modifierRule.id,
+                modifierBId: curRep.att.modifierRule.id,
+                detail: `동일 우선순위 ${conflictPrefix === "paramConflict" ? "preActivation parameterMod" : "postActivation quantitativeMod"} '${outputKey}' 충돌 (${String(first.result.value)} vs ${String(curRep.result.value)})`,
+              }),
+            );
+            replaceConflicted = true;
+          }
+        }
+      }
+
+      if (replaceConflicted) {
+        out[outputKey] = {
+          status: "unknown",
+          ok: false,
+          value: null,
+          matchedTableRecordIds: [],
+          unknownDependencies: [`${conflictPrefix}:${outputKey}`],
+        };
+      } else if (sawUnknown) {
+        // Genuine unknown replace(s) without known disagreement -> propagate unknownDependencies without spurious conflict!
+        out[outputKey] = {
+          status: "unknown",
+          ok: false,
+          value: null,
+          matchedTableRecordIds: [],
+          unknownDependencies: [...new Set(unknownDeps)],
+        };
+      } else {
+        out[outputKey] = knownReplaces[0]!.result;
+      }
+    }
+  }
+
+  // Phase B across all tiers (highest priority first): higher-tier bounds strictly constrain lower-tier bounds!
+  const effectiveCapByKey = new Map<string, number>();
+  const effectiveFloorByKey = new Map<string, number>();
+
+  for (const tierByKey of tierEntriesByKey) {
+    for (const [outputKey, entries] of tierByKey.entries()) {
       const boundEntries = entries.filter(
         (e) => e.mod.strategy === "capMin" || e.mod.strategy === "floorMax",
       );
@@ -386,15 +428,33 @@ export function applyQuantitativeModificationsToMap(
         continue;
       }
 
-      if (cur.status === "known" && cur.value !== null) {
-        let nextVal = cur.value;
-        if (minCap) nextVal = Math.min(nextVal, minCap.value);
-        if (maxFloor) nextVal = Math.max(nextVal, maxFloor.value);
-        out[outputKey] = {
-          ...cur,
-          value: nextVal,
-        };
+      // Clamp this tier's bounds inside higher-priority tiers' already-established `[higherFloor, higherCap]`
+      const higherFloor = effectiveFloorByKey.get(outputKey);
+      const higherCap = effectiveCapByKey.get(outputKey);
+      if (minCap) {
+        const clampedCap = higherFloor !== undefined ? Math.max(minCap.value, higherFloor) : minCap.value;
+        const nextCap = higherCap !== undefined ? Math.min(higherCap, clampedCap) : clampedCap;
+        effectiveCapByKey.set(outputKey, nextCap);
       }
+      if (maxFloor) {
+        const clampedFloor = higherCap !== undefined ? Math.min(maxFloor.value, higherCap) : maxFloor.value;
+        const nextFloor = higherFloor !== undefined ? Math.max(higherFloor, clampedFloor) : clampedFloor;
+        effectiveFloorByKey.set(outputKey, nextFloor);
+      }
+    }
+  }
+
+  // Apply final hierarchical `[effectiveFloor, effectiveCap]` clamp onto each `known` output
+  for (const outputKey of Object.keys(out)) {
+    const cur = out[outputKey]!;
+    if (cur.status !== "known" || cur.value === null) continue;
+    let nextVal = cur.value;
+    const cap = effectiveCapByKey.get(outputKey);
+    const flr = effectiveFloorByKey.get(outputKey);
+    if (cap !== undefined) nextVal = Math.min(nextVal, cap);
+    if (flr !== undefined) nextVal = Math.max(nextVal, flr);
+    if (nextVal !== cur.value) {
+      out[outputKey] = { ...cur, value: nextVal };
     }
   }
 
@@ -962,6 +1022,38 @@ export function solveWellFoundedPackage(
   const allIds = rules.map((r) => r.id);
   const idSet = new Set(allIds);
 
+  // Defense-in-depth (R3-3): enforce Gate 2 invariant rejecting non-monotonic `ruleEffective` inside
+  // `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions/preActivation guards even if called un-linted.
+  const assertNoRuleEffectiveInCmpExpr = (expr: ConditionExpr | undefined, ownerRuleId: string): void => {
+    if (!expr) return;
+    if (expr.op === "cmpExpr") {
+      const occs = [
+        ...collectValueExprRuleEffectiveOccurrences(expr.left),
+        ...collectValueExprRuleEffectiveOccurrences(expr.right),
+      ];
+      if (occs.length > 0) {
+        throw new Error(
+          `NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds ruleEffective(${occs.map((o) => o.ruleId).join(", ")}) inside cmpExpr`,
+        );
+      }
+    } else if (expr.op === "not") {
+      assertNoRuleEffectiveInCmpExpr(expr.arg, ownerRuleId);
+    } else if (expr.op === "and" || expr.op === "or") {
+      for (const a of expr.args) assertNoRuleEffectiveInCmpExpr(a, ownerRuleId);
+    } else if (expr.op === "guardedFallback") {
+      assertNoRuleEffectiveInCmpExpr(expr.primary, ownerRuleId);
+      assertNoRuleEffectiveInCmpExpr(expr.fallback, ownerRuleId);
+    }
+  };
+  for (const r of rules) {
+    assertNoRuleEffectiveInCmpExpr(r.preconditions, r.id);
+    assertNoRuleEffectiveInCmpExpr(r.exceptions, r.id);
+    for (const ov of r.overrides) {
+      assertNoRuleEffectiveInCmpExpr(ov.modification?.preActivation?.additionalPreconditions, r.id);
+      assertNoRuleEffectiveInCmpExpr(ov.modification?.preActivation?.additionalExceptions, r.id);
+    }
+  }
+
   const attackersOf = new Map<
     string,
     Array<{
@@ -1262,7 +1354,7 @@ export function solveWellFoundedPackage(
       ctx.burdenAssignment,
       depOpts,
     );
-    if (paramConflicts.length > 0 && bound === "lower") return false;
+    if (paramConflicts.length > 0) return false;
     const qEvalOpts: EvalConditionOptions = { ...depOpts, resolvedParameters: params };
     const baseQuant: Record<string, ValueEvalResult> = {};
     for (const [k, spec] of Object.entries(ctx.rule.quantitativeOutputs!)) {
@@ -1291,7 +1383,7 @@ export function solveWellFoundedPackage(
       qEvalOpts,
       "quantConflict",
     );
-    if (quantConflicts.length > 0 && bound === "lower") return false;
+    if (quantConflicts.length > 0) return false;
     for (const res of Object.values(finalQuant)) {
       if (res.status === "error") return false;
       if (bound === "lower" && res.status !== "known") return false;
@@ -1356,6 +1448,7 @@ export function solveWellFoundedPackage(
       dep: NormDependency,
     ): { readonly lo: boolean; readonly hi: boolean } => {
       if (dep === "normValid") {
+        if (!idSet.has(ruleId)) return { lo: false, hi: false };
         const invs = invalidatorsOf.get(ruleId) ?? [];
         const loValid = !invs.some((a) => curState.A.has(a) || negState.A.has(a));
         const hiValid = !invs.some((a) => negState.A.has(a));
@@ -1395,7 +1488,21 @@ export function solveWellFoundedPackage(
 
     if (undecidedDepKeys.length > 4) return true;
 
-    const baseTruths = buildIntervalDepTruths(negState, negState);
+    const baseTruths = new Map(buildIntervalDepTruths(negState, negState));
+    for (const occ of qOccs) {
+      if (!idSet.has(occ.ruleId) && !baseTruths.has(occ.ruleId)) {
+        baseTruths.set(
+          occ.ruleId,
+          Object.freeze({
+            normValid: "false",
+            conditionsSatisfied: "false",
+            procedurallyEstablished: "false",
+            normAccepted: "false",
+            legalEffectObtained: "false",
+          }),
+        );
+      }
+    }
     const subsets = getSubsets(undecidedDepKeys);
     for (const chosenTrue of subsets) {
       const overrideMap = new Map<string, Record<NormDependency, Truth3>>();
