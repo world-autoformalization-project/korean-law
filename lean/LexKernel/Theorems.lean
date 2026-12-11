@@ -235,7 +235,9 @@ theorem generated_art7_unknown_ordinance_stays_not_active
     rw [evalLe_not_known_right _ _ hIfNotKnown] at hRatio
     cases hRatio
   · rw [hGuard] at hCap
-    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC, NullableInt.toEvalInt] at hCap
+    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC] at hCap
+    have hMiss : NullableInt.missing.toEvalInt = .unknown := rfl
+    rw [hMiss] at hCap
     have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCap)
     have hMulNotKnown := evalMul_not_known_right inp.currentRentWon.toEvalInt
     have hDivNotKnown := evalFloorDiv_not_known_left _ (.known (10000 : Int)) hMulNotKnown
