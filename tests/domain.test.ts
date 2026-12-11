@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   backtranslateRuleKo,
   detectImplicitConflicts,
+  evaluateLegalSystem,
   evaluatePackage,
   evaluateRule,
   expandMutatisMutandis,
@@ -13,6 +14,7 @@ import {
   projectStatuteNormsToTla,
   projectToLean4,
   projectToTlaPlus,
+  resolveGroundedOverrides,
   runModelCheck,
   validatePlane2PluginCompatibility,
   verifySourceProvenance,
@@ -30,6 +32,7 @@ import {
   computeNextDayZeroHour,
   createEventTimeline,
   createHolidayPredicate,
+  evalConditionExpr3Val,
   evalValueExpr,
   evaluateTemporalEffect,
   hohfeldCorrelative,
@@ -37,7 +40,12 @@ import {
   isPeriodElapsedCivilCode,
   isRebuttable,
   isWithinBackwardMonthWindow,
+  k3And,
+  k3Not,
+  k3Or,
+  resolveEpistemic3Val,
   resolveEpistemicToBool,
+  resolveUnprovenUnderBurden,
   type BiTemporalTable,
   type HohfeldPosition,
   type StatutePackage,
@@ -991,4 +999,180 @@ test("InterpretiveCommitment renders in Gate 5 back-translation and is checked b
   };
   const leakedDiags = lintStatutePackage({ ...cleanPkg, rules: [leakedRule] });
   assert.ok(leakedDiags.some((d) => d.code === "PLANE_2_INTERPRETIVE_LEAKAGE"));
+});
+
+test("Kleene K3 3-valued logic prevents NOT(missing_fact) false positives and resolves Non Liquet by burdenBearer polarity", () => {
+  // 1) Kleene K3 truth table checks
+  assert.equal(k3Not("true"), "false");
+  assert.equal(k3Not("false"), "true");
+  assert.equal(k3Not("unknown"), "unknown");
+  assert.equal(k3And(["false", "unknown"]), "false");
+  assert.equal(k3And(["true", "unknown"]), "unknown");
+  assert.equal(k3Or(["true", "unknown"]), "true");
+  assert.equal(k3Or(["false", "unknown"]), "unknown");
+  assert.equal(
+    resolveEpistemic3Val({ kind: "unproven", burdenBearer: "landlord", std: "highProbability" }),
+    "unknown",
+  );
+
+  // 2) Negated precondition with omitted fact MUST remain "unknown", NEVER activate rule
+  const negExpr = {
+    op: "and" as const,
+    args: [
+      { op: "not" as const, arg: { op: "fact" as const, key: "landlordNotified", label: "임대인 통지" } },
+      { op: "not" as const, arg: { op: "fact" as const, key: "tenantNotified", label: "임차인 통지" } },
+    ],
+  };
+  assert.equal(evalConditionExpr3Val(negExpr, {}, {}), "unknown");
+  assert.equal(
+    evalConditionExpr3Val(negExpr, { landlordNotified: false, tenantNotified: false }, {}),
+    "true",
+  );
+
+  const rule: StatutoryRule = {
+    id: "RULE-K3-IMPLIED",
+    title: "묵시적 갱신 K3 테스트",
+    rank: "statute",
+    regime: "protectiveTeleological",
+    source: {
+      sourceRecordId: "SRC-K3",
+      statuteId: "KR-TEST-K3",
+      articlePath: "제6조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: sha256Verbatim("test"),
+    },
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: negExpr,
+    effect: {
+      kind: "claim",
+      holder: "tenant",
+      counterparty: "landlord",
+      action: actionTerm("implied_renewal", "do", { label: "묵시적 갱신" }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: "양당사자 미통지 시 묵시적 갱신",
+  };
+
+  // Empty facts={} -> MUST NOT activate!
+  const emptyRes = evaluateRule(rule, {});
+  assert.equal(emptyRes.epistemicTruth, "unknown");
+  assert.equal(emptyRes.burdenResolvedActive, false);
+  assert.deepEqual([...emptyRes.missingPreconditionFacts].sort(), ["landlordNotified", "tenantNotified"]);
+
+  // Explicit Non Liquet: landlord (opponent) fails to prove they sent notice -> resolves against landlord (rule activates!)
+  const oppUnprovenRes = evaluateRule(rule, {
+    landlordNotified: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+    tenantNotified: false,
+  });
+  assert.equal(oppUnprovenRes.epistemicTruth, "unknown");
+  assert.equal(oppUnprovenRes.burdenResolvedActive, true);
+  assert.equal(oppUnprovenRes.burdenResolutionTrace.length, 1);
+  assert.equal(oppUnprovenRes.burdenResolutionTrace[0]!.resolvedTo, false);
+
+  // Explicit Non Liquet: tenant (beneficiary) bears burden on negated precondition -> resolves against tenant (rule fails!)
+  const benUnprovenRes = evaluateRule(rule, {
+    landlordNotified: false,
+    tenantNotified: { kind: "unproven", burdenBearer: "tenant", std: "highProbability" },
+  });
+  assert.equal(benUnprovenRes.epistemicTruth, "unknown");
+  assert.equal(benUnprovenRes.burdenResolvedActive, false);
+  assert.equal(benUnprovenRes.burdenResolutionTrace[0]!.resolvedTo, true);
+
+  // Reversed burden polarity check helper
+  assert.equal(resolveUnprovenUnderBurden("landlord", "tenant", "preconditions", false), true);
+  assert.equal(resolveUnprovenUnderBurden("tenant", "tenant", "preconditions", false), false);
+  assert.equal(resolveUnprovenUnderBurden("landlord", "tenant", "exceptions", false), false);
+  assert.equal(resolveUnprovenUnderBurden("tenant", "tenant", "exceptions", false), true);
+});
+
+test("Dung Grounded Extension solver supports chained override reinstatement (C -> B -> A) and flags override cycles", () => {
+  const hash = sha256Verbatim("override test");
+  const mkRule = (id: string, overrides: StatutoryRule["overrides"]): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: {
+      sourceRecordId: `SRC-${id}`,
+      statuteId: "KR-TEST-OV",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: hash,
+    },
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides,
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: `on_${id}`, label: id },
+    effect: {
+      kind: "claim",
+      holder: "tenant",
+      counterparty: "landlord",
+      action: actionTerm(`act_${id}`, "do", { label: id }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+  });
+
+  // Chain: C -> B -> A
+  const ruleA = mkRule("A", []);
+  const ruleB = mkRule("B", [{ targetRuleId: "A", reason: "lexSpecialis" }]);
+  const ruleC = mkRule("C", [{ targetRuleId: "B", reason: "notwithstandingClause" }]);
+
+  const pkg: StatutePackage = {
+    lawSlug: "override_chain",
+    statuteId: "KR-TEST-OV",
+    title: "연쇄 예외 테스트법",
+    regime: "civilFlexible",
+    sourceTexts: [],
+    rules: [ruleA, ruleB, ruleC],
+  };
+
+  // When C, B, A are all active: C defeats B, so A is REINSTATED!
+  const allActive = evaluatePackage(pkg, "2024-01-01", { on_A: true, on_B: true, on_C: true });
+  const byId = new Map(allActive.map((r) => [r.ruleId, r]));
+  assert.equal(byId.get("C")!.finalEffective, true);
+  assert.equal(byId.get("C")!.overrideStatus, "ACCEPTED");
+  assert.equal(byId.get("B")!.finalEffective, false);
+  assert.equal(byId.get("B")!.overrideStatus, "OVERRIDDEN");
+  assert.equal(byId.get("A")!.finalEffective, true);
+  assert.equal(byId.get("A")!.overrideStatus, "ACCEPTED");
+
+  // When C is inactive and B, A are active: B defeats A
+  const bcOnly = evaluatePackage(pkg, "2024-01-01", { on_A: true, on_B: true, on_C: false });
+  const byId2 = new Map(bcOnly.map((r) => [r.ruleId, r]));
+  assert.equal(byId2.get("B")!.finalEffective, true);
+  assert.equal(byId2.get("A")!.finalEffective, false);
+  assert.equal(byId2.get("A")!.overrideStatus, "OVERRIDDEN");
+
+  // Mutual override cycle: X <-> Y -> both marked CYCLE_UNDECIDED
+  const ruleX = mkRule("X", [{ targetRuleId: "Y", reason: "lexSpecialis" }]);
+  const ruleY = mkRule("Y", [{ targetRuleId: "X", reason: "lexSpecialis" }]);
+  const cycleRes = resolveGroundedOverrides([ruleX, ruleY], new Set(["X", "Y"]));
+  assert.equal(cycleRes.acceptedIds.size, 0);
+  assert.deepEqual([...cycleRes.cycleUndecidedIds].sort(), ["X", "Y"]);
+
+  const sysReport = evaluateLegalSystem(
+    [{ ...pkg, rules: [ruleX, ruleY] }],
+    "2024-01-01",
+    { on_X: true, on_Y: true },
+  );
+  assert.deepEqual([...sysReport.overrideCycleRuleIds].sort(), ["X", "Y"]);
+  assert.equal(sysReport.results.every((r) => !r.finalEffective && r.overrideStatus === "CYCLE_UNDECIDED"), true);
+
+  // Projected TLA+ Norms spec uses GroundedIter fixed-point
+  const tlaNorms = projectStatuteNormsToTla(pkg);
+  assert.ok(tlaNorms.specArtifact.content.includes("RECURSIVE GroundedIter"));
+  assert.ok(tlaNorms.specArtifact.content.includes("FinalEffectiveSet"));
 });

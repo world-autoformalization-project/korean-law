@@ -4,7 +4,7 @@
  * Verifies defeasible override resolution and conflict-freedom across all activation subsets.
  *)
 
-EXTENDS FiniteSets
+EXTENDS FiniteSets, Integers
 
 Rules == {"RULE-HL-3-1", "RULE-HL-3-4", "RULE-HL-3_2-2", "RULE-HL-3_3-1", "RULE-HL-3_3-5", "RULE-HL-3_3-6", "RULE-HL-4-1", "RULE-HL-4-2", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-4", "RULE-HL-6_3-5", "RULE-HL-7-1", "RULE-HL-8-1", "RULE-HL-10"}
 OverrideEdges == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-6_2-1", "RULE-HL-6-2">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1">>}
@@ -27,9 +27,22 @@ Next ==
 
 Spec == Init /\ [][Next]_activeRules
 
+\* Dung Grounded Extension Fixed-Point (supports chained override reinstatement & cycles)
+RECURSIVE GroundedIter(_, _, _)
+GroundedIter(k, inS, outS) ==
+    IF k = 0 THEN inS
+    ELSE LET newIn == inS \cup { r \in activeRules \ (inS \cup outS) :
+                                   \A w \in activeRules : <<w, r>> \in OverrideEdges => w \in outS }
+             newOut == outS \cup { r \in activeRules \ (newIn \cup outS) :
+                                     \E w \in newIn : <<w, r>> \in OverrideEdges }
+         IN IF newIn = inS /\ newOut = outS THEN newIn
+            ELSE GroundedIter(k - 1, newIn, newOut)
+
+FinalEffectiveSet ==
+    GroundedIter(Cardinality(activeRules) + 1, {}, {})
+
 FinalEffective(r) ==
-    /\ r \in activeRules
-    /\ ~(\E w \in activeRules : <<w, r>> \in OverrideEdges)
+    r \in FinalEffectiveSet
 
 \* Safety Invariant: No two conflicting rules are simultaneously FinalEffective
 NoUnresolvedNormConflict ==

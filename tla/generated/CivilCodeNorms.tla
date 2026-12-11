@@ -4,7 +4,7 @@
  * Verifies defeasible override resolution and conflict-freedom across all activation subsets.
  *)
 
-EXTENDS FiniteSets
+EXTENDS FiniteSets, Integers
 
 Rules == {"RULE-CIVIL-618"}
 OverrideEdges == {}
@@ -27,9 +27,22 @@ Next ==
 
 Spec == Init /\ [][Next]_activeRules
 
+\* Dung Grounded Extension Fixed-Point (supports chained override reinstatement & cycles)
+RECURSIVE GroundedIter(_, _, _)
+GroundedIter(k, inS, outS) ==
+    IF k = 0 THEN inS
+    ELSE LET newIn == inS \cup { r \in activeRules \ (inS \cup outS) :
+                                   \A w \in activeRules : <<w, r>> \in OverrideEdges => w \in outS }
+             newOut == outS \cup { r \in activeRules \ (newIn \cup outS) :
+                                     \E w \in newIn : <<w, r>> \in OverrideEdges }
+         IN IF newIn = inS /\ newOut = outS THEN newIn
+            ELSE GroundedIter(k - 1, newIn, newOut)
+
+FinalEffectiveSet ==
+    GroundedIter(Cardinality(activeRules) + 1, {}, {})
+
 FinalEffective(r) ==
-    /\ r \in activeRules
-    /\ ~(\E w \in activeRules : <<w, r>> \in OverrideEdges)
+    r \in FinalEffectiveSet
 
 \* Safety Invariant: No two conflicting rules are simultaneously FinalEffective
 NoUnresolvedNormConflict ==

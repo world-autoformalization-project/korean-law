@@ -48,10 +48,57 @@ export interface StatutorySlot {
   readonly proofStandard: ProofStandard;
 }
 
+export type Truth3 = "true" | "false" | "unknown";
+
+export interface BurdenResolutionStep {
+  readonly targetId: string;
+  readonly targetKind: "slot" | "fact";
+  readonly burdenBearer: string | null;
+  readonly beneficiaryActor: string;
+  readonly branch: "preconditions" | "exceptions";
+  readonly negatedInBranch: boolean;
+  readonly resolvedTo: boolean;
+  readonly rationale: string;
+}
+
+export function isEpistemicStatus(value: unknown): value is EpistemicStatus {
+  if (typeof value !== "object" || value === null || !("kind" in value)) return false;
+  const k = (value as { kind?: unknown }).kind;
+  return (
+    k === "proved" ||
+    k === "disproved" ||
+    k === "legalFiction" ||
+    k === "presumed" ||
+    k === "unproven"
+  );
+}
+
 export function isRebuttable(status: EpistemicStatus): boolean {
   return status.kind !== "legalFiction";
 }
 
+/**
+ * Pure epistemic 3-valued truth mapping (Kleene K3):
+ * preserves `unproven` (Non Liquet) as `"unknown"` rather than collapsing it to `false`.
+ */
+export function resolveEpistemic3Val(status: EpistemicStatus): Truth3 {
+  switch (status.kind) {
+    case "proved":
+    case "legalFiction":
+    case "presumed":
+      return "true";
+    case "disproved":
+      return "false";
+    case "unproven":
+      return "unknown";
+  }
+}
+
+/**
+ * Legacy/procedural default when asserting party bears the burden of proof on a positive literal.
+ * For general evaluation (including negated propositions and reversed burdens), use
+ * `resolveEpistemic3Val` + `resolveUnprovenUnderBurden`.
+ */
 export function resolveEpistemicToBool(status: EpistemicStatus): boolean {
   switch (status.kind) {
     case "proved":
@@ -62,6 +109,33 @@ export function resolveEpistemicToBool(status: EpistemicStatus): boolean {
     case "unproven":
       return false;
   }
+}
+
+/**
+ * Resolves an `unproven` (Non Liquet) proposition against the party bearing the objective
+ * burden of proof (`burdenBearer`).
+ *
+ * - If `burdenBearer === beneficiaryActor` (the party seeking rule activation bears the burden),
+ *   Non Liquet resolves so the rule FAILS (raw literal = `effectiveNegated`).
+ * - If `burdenBearer !== beneficiaryActor` (the opposing party bears the burden, e.g., proving
+ *   an exception or proving a refusal notice in a negated precondition), Non Liquet resolves
+ *   against the opponent so the rule SUCCEEDS (raw literal = `!effectiveNegated`).
+ * - If `burdenBearer === null` (e.g., undecided empirical slot), defaults to failing the branch's
+ *   asserting literal (`false`).
+ */
+export function resolveUnprovenUnderBurden(
+  burdenBearer: string | null,
+  beneficiaryActor: string,
+  branch: "preconditions" | "exceptions",
+  negatedInBranch: boolean,
+): boolean {
+  if (!burdenBearer) return false;
+  const wantsRuleActive =
+    burdenBearer === beneficiaryActor ||
+    burdenBearer === "claimingParty" ||
+    burdenBearer === "requestingParty";
+  const effectiveNegated = (branch === "exceptions") !== negatedInBranch;
+  return wantsRuleActive ? effectiveNegated : !effectiveNegated;
 }
 
 export function getSlotBurdenBearer(slot: StatutorySlot): string | null {
