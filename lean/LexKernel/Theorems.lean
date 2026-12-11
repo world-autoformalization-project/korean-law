@@ -1,10 +1,15 @@
 import LexKernel.Core
 import LexKernel.HousingLease
+import LexKernel.Generated.HousingLease
+import LexKernel.Generated.HousingLeaseDecree
 
 /-!
 # LexKernel.Theorems — 「주택임대차보호법」 Plane 1 기계 검증 정리 (Lean 4)
 
 모든 정리는 Lean 4 커널이 기계적으로 검증합니다 (`lake build`).
+v0.4: 수기 모델(`LexKernel.HousingLease`)뿐 아니라 TS IR에서 자동 투영된
+`LexKernel.Generated.HousingLease` 및 `LexKernel.Generated.HousingLeaseDecree`에 대해
+직접 핵심 성문법 불변식을 증명하여 TS IR ↔ Lean 증명 간 단절을 제거합니다.
 -/
 
 namespace LexKernel.Theorems
@@ -98,5 +103,62 @@ theorem art6_3_damages_ge_all_floors (monthly diff actual : Nat) :
     Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
     Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)
   ⟩
+
+/-!
+## v0.4: TS IR → Lean 4 자동 투영 모듈(`LexKernel.Generated.*`) 직접 증명 정리
+-/
+
+/-- 정리 11 (생성 IR 직접 증명 — 제7조 제2항 조례 하향 상한):
+    자동 생성된 `calc_RULE_HL_7_1_maxRentIncreaseWon`은 관할 시·도 조례가 어떤 상한(`localOrdinanceCapBps`)을
+    정하더라도 법률 본문의 5%(20분의 1, 원단위 절사) 상한을 결코 초과하지 않는다("본문의 범위에서"). -/
+theorem generated_art7_ordinance_never_exceeds_5pct
+    (currentRentWon localOrdinanceCapBps : Int) :
+    LexKernel.Generated.HousingLease.calc_RULE_HL_7_1_maxRentIncreaseWon currentRentWon localOrdinanceCapBps <=
+      intFloorDiv currentRentWon 20 := by
+  unfold LexKernel.Generated.HousingLease.calc_RULE_HL_7_1_maxRentIncreaseWon
+  split
+  · exact intMin_le_left _ _
+  · exact Int.le_refl _
+
+/-- 정리 12 (생성 IR 직접 증명 — 제6조의3 제6항 3중 하한):
+    자동 생성된 `calc_RULE_HL_6_3_5_statutoryDamagesWon`은 1호(3개월분), 2호(차액 2년분), 3호(실제손해액)
+    세 하한 이상임을 Lean 커널이 TS IR 투영 함수 자체에 대해 직접 검증한다. -/
+theorem generated_art6_3_6_damages_ge_all_three_floors
+    (actual monthly diff : Int) :
+    monthly * 3 <= LexKernel.Generated.HousingLease.calc_RULE_HL_6_3_5_statutoryDamagesWon actual monthly diff ∧
+    intMax 0 diff * 24 <= LexKernel.Generated.HousingLease.calc_RULE_HL_6_3_5_statutoryDamagesWon actual monthly diff ∧
+    intMax 0 actual <= LexKernel.Generated.HousingLease.calc_RULE_HL_6_3_5_statutoryDamagesWon actual monthly diff := by
+  unfold LexKernel.Generated.HousingLease.calc_RULE_HL_6_3_5_statutoryDamagesWon
+  exact ⟨
+    Int.le_trans (intMax_le_left _ _) (intMax_le_left _ _),
+    Int.le_trans (intMax_le_right _ _) (intMax_le_left _ _),
+    intMax_le_right _ _
+  ⟩
+
+/-- 정리 13 (생성 IR 직접 증명 — 문제 1 회귀 방지):
+    자동 생성된 `RULE-HL-3-1`, `RULE-HL-4-1`, `RULE-HL-10`은 민법 제618조(`RULE-CIVIL-618`)를
+    억제(override)하지 않고 누적 적용된다. -/
+theorem generated_housing_lease_does_not_suppress_civil_618 :
+    LexKernel.Generated.HousingLease.rule_RULE_HL_3_1.overrides = [] ∧
+    LexKernel.Generated.HousingLease.rule_RULE_HL_4_1.overrides = [] ∧
+    LexKernel.Generated.HousingLease.rule_RULE_HL_10.overrides = [] :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- 정리 14 (생성 IR 직접 증명 — 문제 7 회귀 방지):
+    자동 생성된 제3조의3 제1·2항은 임차인의 절차적 신청권(`tenant → court`)과
+    법원의 명령 발령 권한(`court → landlord`)을 별도 규범으로 분리한다. -/
+theorem generated_art3_3_1_separates_applicant_and_court_powers :
+    LexKernel.Generated.HousingLease.rule_RULE_HL_3_3_1_APPLY.effect =
+      .power "tenant" "court" "do:initiate_leasehold_registration_proceeding" ∧
+    LexKernel.Generated.HousingLease.rule_RULE_HL_3_3_1_ORDER.effect =
+      .power "court" "landlord" "do:issue_leasehold_registration_order" :=
+  ⟨rfl, rfl⟩
+
+/-- 정리 15 (생성 IR 직접 증명 — 문제 2 회귀 방지):
+    제3조의3 제5항 본문(신규 취득)과 단서(기존 유지)가 모두 자동 투영 규칙에 포함된다. -/
+theorem generated_art3_3_5_contains_acquire_and_preserve :
+    LexKernel.Generated.HousingLease.allRules.any (fun r => r.id == "RULE-HL-3_3-5-ACQUIRE") = true ∧
+    LexKernel.Generated.HousingLease.allRules.any (fun r => r.id == "RULE-HL-3_3-5-PRESERVE") = true := by
+  decide
 
 end LexKernel.Theorems

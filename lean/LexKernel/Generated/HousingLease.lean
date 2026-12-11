@@ -11,10 +11,6 @@ namespace LexKernel.Generated.HousingLease
 
 open LexKernel
 
-private def intMin (a b : Int) : Int := if a <= b then a else b
-private def intMax (a b : Int) : Int := if a >= b then a else b
-private def intFloorDiv (a b : Int) : Int := if b == 0 then 0 else Int.ediv a b
-
 structure BiTemporalRow where
   sourceRecordId : String
   effectiveFrom  : Date

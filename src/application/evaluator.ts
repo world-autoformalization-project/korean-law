@@ -45,7 +45,7 @@ import {
   type Truth3,
   type ValueUnit,
 } from "../domain/index.ts";
-import type { InterpretivePlugin } from "../ports/index.ts";
+import type { InterpretivePlugin, SlotResolution } from "../ports/index.ts";
 import { detectRuntimeConflicts, type NormativeConflict } from "./conflict_detector.ts";
 import { expandRulesMutatisMutandis } from "./expander.ts";
 
@@ -625,4 +625,62 @@ export function validatePlane2PluginCompatibility(
   }
 
   return violations;
+}
+
+export interface PluginEvaluationReport {
+  readonly pluginId: string;
+  readonly pluginVersion: string;
+  readonly compatibilityViolations: ReadonlyArray<string>;
+  readonly slotResolutions: ReadonlyArray<SlotResolution>;
+  readonly results: ReadonlyArray<RuleEvaluationResult>;
+}
+
+/**
+ * v0.4: Evaluates a `StatutePackage` with a Plane 2 `InterpretivePlugin` attached through the Port.
+ * 1) Validates Plane 1 regime & listNature guardrails (`validatePlane2PluginCompatibility`).
+ * 2) Resolves open `StatutorySlot`s via `plugin.resolveSlot(slot, facts)` unless overridden by `manualSlotInputs`.
+ * 3) Runs pure `evaluatePackage` with full Plane 2 resolution provenance.
+ *
+ * Throws if `compatibilityViolations.length > 0` unless `allowIncompatiblePlugin: true` is passed.
+ */
+export function evaluatePackageWithPlugin(
+  pkg: StatutePackage,
+  asOfOrTimeline: IsoDate | EventTimeline,
+  facts: FactMap,
+  plugin: InterpretivePlugin,
+  manualSlotInputs: SlotInputMap = {},
+  options: EvaluatePackageOptions & { readonly allowIncompatiblePlugin?: boolean } = {},
+): PluginEvaluationReport {
+  const compatibilityViolations = validatePlane2PluginCompatibility(pkg, plugin);
+  if (compatibilityViolations.length > 0 && !options.allowIncompatiblePlugin) {
+    throw new Error(
+      `Plane 2 InterpretivePlugin '${plugin.pluginId}' violates Plane 1 regime guardrails: ${compatibilityViolations.join("; ")}`,
+    );
+  }
+
+  const mergedSlots: Record<string, EpistemicStatus | "undecided"> = { ...manualSlotInputs };
+  const slotResolutions: SlotResolution[] = [];
+  const seenSlots = new Set<string>();
+
+  for (const rule of pkg.rules) {
+    for (const slot of rule.slots) {
+      if (seenSlots.has(slot.slotId)) continue;
+      seenSlots.add(slot.slotId);
+      if (manualSlotInputs[slot.slotId] !== undefined) continue;
+      const resolved = plugin.resolveSlot(slot, facts);
+      if (resolved) {
+        mergedSlots[slot.slotId] = resolved.resolvedStatus;
+        slotResolutions.push(resolved);
+      }
+    }
+  }
+
+  const results = evaluatePackage(pkg, asOfOrTimeline, facts, mergedSlots, options);
+  return Object.freeze({
+    pluginId: plugin.pluginId,
+    pluginVersion: plugin.version,
+    compatibilityViolations: Object.freeze(compatibilityViolations),
+    slotResolutions: Object.freeze(slotResolutions),
+    results,
+  });
 }

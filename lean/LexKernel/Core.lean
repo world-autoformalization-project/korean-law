@@ -275,4 +275,33 @@ theorem a_fortiori_monotone (prohibited : Nat -> Prop)
     prohibited b :=
   hMono a b hLe hA
 
+/-- v0.4: Shared integer arithmetic helpers & soundness lemmas for generated ValueExpr codegen -/
+def intMin (a b : Int) : Int := if a <= b then a else b
+def intMax (a b : Int) : Int := if a >= b then a else b
+def intFloorDiv (a b : Int) : Int := if b == 0 then 0 else Int.ediv a b
+
+theorem intMin_le_left (a b : Int) : intMin a b <= a := by
+  unfold intMin
+  split
+  · exact Int.le_refl _
+  · omega
+
+theorem intMin_le_right (a b : Int) : intMin a b <= b := by
+  unfold intMin
+  split
+  · assumption
+  · exact Int.le_refl _
+
+theorem intMax_le_left (a b : Int) : a <= intMax a b := by
+  unfold intMax
+  split
+  · exact Int.le_refl _
+  · omega
+
+theorem intMax_le_right (a b : Int) : b <= intMax a b := by
+  unfold intMax
+  split
+  · omega
+  · exact Int.le_refl _
+
 end LexKernel
