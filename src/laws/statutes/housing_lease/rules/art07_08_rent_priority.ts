@@ -15,13 +15,13 @@ import { HOUSING_LEASE_SLOTS as SLOTS } from "../slots.ts";
  */
 const EFFECTIVE_MAX_RENT_INCREASE_EXPR: ValueExpr = {
   op: "if",
-  label: "시·도 조례 하향 상한 존재 시 min(법정 5%, 조례 상한), 미지정 시 법정 5%",
+  label: "시·도 조례 하향 상한 지정 시 min(법정 5%, 조례 상한), 미제정(null) 확정 시 법정 5%, 미입력(undefined) 시 K3 unknown",
   condition: {
     op: "cmp",
     key: "localOrdinanceCapBps",
-    comparator: ">",
-    value: 0,
-    label: "관할 시·도 조례 증액 상한(bps) 지정 여부",
+    comparator: "!=",
+    value: null,
+    label: "관할 시·도 조례 증액 상한(bps) 제정 여부 (null = 미제정 확정, 0 = 동결 조례)",
   },
   thenExpr: {
     op: "min",

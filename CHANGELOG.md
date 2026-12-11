@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Van Gelder Alternating Fixed-Point (Well-Founded Semantics) + Tarjan SCC convergence solver (`wfs_solver.ts`, `evaluatePackageDetailed`) detecting non-monotonic oscillation and unfounded self-loops.
+- Full 3-state K3 `ValueExpr` evaluation (`status: "known" | "unknown" | "error"`, `unknownDependencies`, Supervaluation on `if`, `null` fact support for 0 bps freeze vs. no ordinance).
 - Engine-level `ProofStandard` enforcement (`meetsProofStandard`), executable `OverrideKind` (`modify`/`invalidate`), `ruleEffective` fixed-point chaining, and law-agnostic `TemporalAnchorKey`/`BurdenRole`.
 - Direct Lean 4 proofs over `Generated.HousingLease`, non-tautological `(day, seq)` TLA+ amendment & pre-delivery gap specs, and Plane 2 `evaluatePackageWithPlugin`.
 - Orthogonal `NormCategory` (`conduct`/`constitutive`/`competence`/`evidentiary`), `OverrideEdge.kind`, `NormRank.localOrdinance`, and `LegalValidity.notInvalidated` (TS + Lean 4).

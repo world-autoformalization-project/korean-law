@@ -6,11 +6,14 @@
 import {
   collectConditionLabels,
   collectConditionTableRefs,
+  collectRuleEffectiveRefs,
   collectSlotIds,
-  evalConditionExpr,
+  evalConditionExpr3ValDetailed,
   type ConditionExpr,
   type FactMap,
+  type SlotAssignment3,
 } from "./condition.ts";
+import { isEpistemicStatus, resolveEpistemic3Val } from "./non_boolean.ts";
 import type { HolidayPredicate } from "./temporal_calc.ts";
 import {
   createEventTimeline,
@@ -104,19 +107,60 @@ export type ValueExpr =
       readonly label: string;
     };
 
+export type ValueEvalStatus = "known" | "unknown" | "error";
+
 export interface ValueEvalContext {
   readonly facts: FactMap;
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
-  readonly slotAssignment?: Readonly<Record<string, boolean>>;
+  readonly slotAssignment?: SlotAssignment3;
   readonly isHoliday?: HolidayPredicate;
+  readonly effectiveRuleIds?: ReadonlySet<string>;
+  readonly undecidedRuleIds?: ReadonlySet<string>;
 }
 
 export interface ValueEvalResult {
+  /** v0.5: Exact 3-state K3 value status (`known` vs `unknown` missing/unproven deps vs `error`) */
+  readonly status: ValueEvalStatus;
+  /** Backward-compatible flag (`status === "known"`) */
   readonly ok: boolean;
   readonly value: number | null;
   readonly matchedTableRecordIds: ReadonlyArray<string>;
+  /** v0.5: All missing/unproven facts, slots, or undecided rules blocking determination */
+  readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
+}
+
+function knownVal(value: number, recs: ReadonlyArray<string> = []): ValueEvalResult {
+  return {
+    status: "known",
+    ok: true,
+    value,
+    matchedTableRecordIds: recs,
+    unknownDependencies: [],
+  };
+}
+
+function unknownVal(deps: ReadonlyArray<string>): ValueEvalResult {
+  const unique = deps.length <= 1 ? deps : [...new Set(deps)];
+  return {
+    status: "unknown",
+    ok: false,
+    value: null,
+    matchedTableRecordIds: [],
+    unknownDependencies: unique,
+  };
+}
+
+function errorVal(error: string): ValueEvalResult {
+  return {
+    status: "error",
+    ok: false,
+    value: null,
+    matchedTableRecordIds: [],
+    unknownDependencies: [],
+    error,
+  };
 }
 
 export function lookupBiTemporalTableRow(
@@ -167,134 +211,189 @@ export function evalValueExpr(
 
   switch (expr.op) {
     case "const":
-      return { ok: true, value: expr.value, matchedTableRecordIds: [] };
+      return knownVal(expr.value);
 
     case "factNum": {
       const raw = ctx.facts[expr.key];
-      if (typeof raw !== "number" || !Number.isFinite(raw)) {
-        return {
-          ok: false,
-          value: null,
-          matchedTableRecordIds: [],
-          error: `MISSING_NUMERIC_FACT:${expr.key}`,
-        };
+      if (raw === undefined) {
+        return unknownVal([expr.key]);
       }
-      return { ok: true, value: raw, matchedTableRecordIds: [] };
+      if (isEpistemicStatus(raw)) {
+        if (resolveEpistemic3Val(raw) === "unknown") return unknownVal([expr.key]);
+        return errorVal(`NON_NUMERIC_EPISTEMIC_FACT:${expr.key}`);
+      }
+      if (typeof raw !== "number" || !Number.isFinite(raw)) {
+        return errorVal(`INVALID_NUMERIC_FACT:${expr.key}`);
+      }
+      return knownVal(raw);
     }
 
     case "add": {
       let sum = 0;
       const recs: string[] = [];
+      const deps: string[] = [];
       for (const a of expr.args) {
         const r = evalChild(a);
-        if (!r.ok || r.value === null) return r;
-        sum += r.value;
-        recs.push(...r.matchedTableRecordIds);
+        if (r.status === "error") return r;
+        if (r.status === "unknown" || r.value === null) {
+          deps.push(...r.unknownDependencies);
+        } else {
+          sum += r.value;
+          recs.push(...r.matchedTableRecordIds);
+        }
       }
-      return { ok: true, value: sum, matchedTableRecordIds: recs };
+      return deps.length > 0 ? unknownVal(deps) : knownVal(sum, recs);
     }
 
     case "sub": {
       const l = evalChild(expr.left);
-      if (!l.ok || l.value === null) return l;
       const r = evalChild(expr.right);
-      if (!r.ok || r.value === null) return r;
-      return {
-        ok: true,
-        value: l.value - r.value,
-        matchedTableRecordIds: [...l.matchedTableRecordIds, ...r.matchedTableRecordIds],
-      };
+      if (l.status === "error") return l;
+      if (r.status === "error") return r;
+      if (l.status === "unknown" || r.status === "unknown" || l.value === null || r.value === null) {
+        return unknownVal([...l.unknownDependencies, ...r.unknownDependencies]);
+      }
+      return knownVal(l.value - r.value, [...l.matchedTableRecordIds, ...r.matchedTableRecordIds]);
     }
 
     case "mul": {
       let prod = 1;
       const recs: string[] = [];
+      const deps: string[] = [];
       for (const a of expr.args) {
         const r = evalChild(a);
-        if (!r.ok || r.value === null) return r;
-        prod *= r.value;
-        recs.push(...r.matchedTableRecordIds);
+        if (r.status === "error") return r;
+        if (r.status === "unknown" || r.value === null) {
+          deps.push(...r.unknownDependencies);
+        } else {
+          prod *= r.value;
+          recs.push(...r.matchedTableRecordIds);
+        }
       }
-      return { ok: true, value: prod, matchedTableRecordIds: recs };
+      return deps.length > 0 ? unknownVal(deps) : knownVal(prod, recs);
     }
 
     case "divFloor":
     case "divRatio": {
       const num = evalChild(expr.numerator);
-      if (!num.ok || num.value === null) return num;
       const den = evalChild(expr.denominator);
-      if (!den.ok || den.value === null) return den;
-      if (den.value === 0) {
-        return { ok: false, value: null, matchedTableRecordIds: [], error: "DIVISION_BY_ZERO" };
+      if (num.status === "error") return num;
+      if (den.status === "error") return den;
+      if (den.status === "known" && den.value === 0) {
+        return errorVal("DIVISION_BY_ZERO");
+      }
+      if (num.status === "unknown" || den.status === "unknown" || num.value === null || den.value === null) {
+        return unknownVal([...num.unknownDependencies, ...den.unknownDependencies]);
       }
       const val =
         expr.op === "divFloor" ? Math.floor(num.value / den.value) : num.value / den.value;
-      return {
-        ok: true,
-        value: val,
-        matchedTableRecordIds: [...num.matchedTableRecordIds, ...den.matchedTableRecordIds],
-      };
+      return knownVal(val, [...num.matchedTableRecordIds, ...den.matchedTableRecordIds]);
     }
 
     case "min":
     case "max": {
       if (expr.args.length === 0) {
-        return { ok: false, value: null, matchedTableRecordIds: [], error: `EMPTY_${expr.op.toUpperCase()}` };
+        return errorVal(`EMPTY_${expr.op.toUpperCase()}`);
       }
       const vals: number[] = [];
       const recs: string[] = [];
+      const deps: string[] = [];
       for (const a of expr.args) {
         const r = evalChild(a);
-        if (!r.ok || r.value === null) return r;
-        vals.push(r.value);
-        recs.push(...r.matchedTableRecordIds);
+        if (r.status === "error") return r;
+        if (r.status === "unknown" || r.value === null) {
+          deps.push(...r.unknownDependencies);
+        } else {
+          vals.push(r.value);
+          recs.push(...r.matchedTableRecordIds);
+        }
       }
-      return {
-        ok: true,
-        value: expr.op === "min" ? Math.min(...vals) : Math.max(...vals),
-        matchedTableRecordIds: recs,
-      };
+      if (deps.length > 0) return unknownVal(deps);
+      return knownVal(expr.op === "min" ? Math.min(...vals) : Math.max(...vals), recs);
     }
 
     case "clamp": {
       const v = evalChild(expr.value);
-      if (!v.ok || v.value === null) return v;
       const lo = evalChild(expr.minVal);
-      if (!lo.ok || lo.value === null) return lo;
       const hi = evalChild(expr.maxVal);
-      if (!hi.ok || hi.value === null) return hi;
-      return {
-        ok: true,
-        value: Math.min(hi.value, Math.max(lo.value, v.value)),
-        matchedTableRecordIds: [
-          ...v.matchedTableRecordIds,
-          ...lo.matchedTableRecordIds,
-          ...hi.matchedTableRecordIds,
-        ],
-      };
+      if (v.status === "error") return v;
+      if (lo.status === "error") return lo;
+      if (hi.status === "error") return hi;
+      if (
+        v.status === "unknown" ||
+        lo.status === "unknown" ||
+        hi.status === "unknown" ||
+        v.value === null ||
+        lo.value === null ||
+        hi.value === null
+      ) {
+        return unknownVal([...v.unknownDependencies, ...lo.unknownDependencies, ...hi.unknownDependencies]);
+      }
+      return knownVal(Math.min(hi.value, Math.max(lo.value, v.value)), [
+        ...v.matchedTableRecordIds,
+        ...lo.matchedTableRecordIds,
+        ...hi.matchedTableRecordIds,
+      ]);
     }
 
     case "if": {
-      const condVal = evalConditionExpr(expr.condition, ctx.facts, slotAssignment, {
+      const condRes = evalConditionExpr3ValDetailed(expr.condition, ctx.facts, slotAssignment, {
         timeline,
         tables,
         isHoliday: ctx.isHoliday,
+        effectiveRuleIds: ctx.effectiveRuleIds,
+        undecidedRuleIds: ctx.undecidedRuleIds,
       });
-      return condVal ? evalChild(expr.thenExpr) : evalChild(expr.elseExpr);
+      if (condRes.error) {
+        return errorVal(condRes.error);
+      }
+      if (condRes.truth === "true") {
+        return evalChild(expr.thenExpr);
+      }
+      if (condRes.truth === "false") {
+        return evalChild(expr.elseExpr);
+      }
+      // Kleene K3 Supervaluation: if BOTH branches are known and yield the exact same value,
+      // the expression is determinately known despite the unknown condition!
+      const thenRes = evalChild(expr.thenExpr);
+      const elseRes = evalChild(expr.elseExpr);
+      if (thenRes.status === "error") return thenRes;
+      if (elseRes.status === "error") return elseRes;
+      if (
+        thenRes.status === "known" &&
+        elseRes.status === "known" &&
+        thenRes.value !== null &&
+        thenRes.value === elseRes.value
+      ) {
+        return knownVal(thenRes.value, [
+          ...new Set([...thenRes.matchedTableRecordIds, ...elseRes.matchedTableRecordIds]),
+        ]);
+      }
+      return unknownVal([
+        ...condRes.unknownDependencies,
+        ...thenRes.unknownDependencies,
+        ...elseRes.unknownDependencies,
+      ]);
     }
 
     case "tableLookup": {
       const table = tables.find((t) => t.tableId === expr.tableId);
       if (!table) {
         if (expr.defaultValue !== undefined) {
-          return { ok: true, value: expr.defaultValue, matchedTableRecordIds: [] };
+          return knownVal(expr.defaultValue);
         }
-        return {
-          ok: false,
-          value: null,
-          matchedTableRecordIds: [],
-          error: `UNKNOWN_TABLE:${expr.tableId}`,
-        };
+        return errorVal(`UNKNOWN_TABLE:${expr.tableId}`);
+      }
+      // Distinguish missing/unproven match keys (`unknown`) from invalid key values (`error`)
+      const missingKeys: string[] = [];
+      for (const factKey of Object.values(expr.matchFactKeys)) {
+        const fv = ctx.facts[factKey];
+        if (fv === undefined || (isEpistemicStatus(fv) && resolveEpistemic3Val(fv) === "unknown")) {
+          missingKeys.push(factKey);
+        }
+      }
+      if (missingKeys.length > 0) {
+        return unknownVal(missingKeys);
       }
       const row = lookupBiTemporalTableRow(
         table,
@@ -305,25 +404,15 @@ export function evalValueExpr(
       );
       if (!row) {
         if (expr.defaultValue !== undefined) {
-          return { ok: true, value: expr.defaultValue, matchedTableRecordIds: [] };
+          return knownVal(expr.defaultValue);
         }
-        return {
-          ok: false,
-          value: null,
-          matchedTableRecordIds: [],
-          error: `TABLE_ROW_NOT_FOUND:${expr.tableId}`,
-        };
+        return errorVal(`TABLE_ROW_NOT_FOUND:${expr.tableId}`);
       }
       const val = row.values[expr.valueColumn];
       if (typeof val !== "number") {
-        return {
-          ok: false,
-          value: null,
-          matchedTableRecordIds: [],
-          error: `UNKNOWN_TABLE_COLUMN:${expr.tableId}.${expr.valueColumn}`,
-        };
+        return errorVal(`UNKNOWN_TABLE_COLUMN:${expr.tableId}.${expr.valueColumn}`);
       }
-      return { ok: true, value: val, matchedTableRecordIds: [row.sourceRecordId] };
+      return knownVal(val, [row.sourceRecordId]);
     }
   }
 }
@@ -331,6 +420,44 @@ export function evalValueExpr(
 export interface TableReferenceUsage {
   readonly tableId: string;
   readonly valueColumn: string;
+}
+
+export function collectValueExprRuleEffectiveRefs(
+  expr: ValueExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "const":
+    case "factNum":
+    case "tableLookup":
+      return acc;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectValueExprRuleEffectiveRefs(a, acc);
+      return acc;
+    case "sub":
+      collectValueExprRuleEffectiveRefs(expr.left, acc);
+      collectValueExprRuleEffectiveRefs(expr.right, acc);
+      return acc;
+    case "divFloor":
+    case "divRatio":
+      collectValueExprRuleEffectiveRefs(expr.numerator, acc);
+      collectValueExprRuleEffectiveRefs(expr.denominator, acc);
+      return acc;
+    case "clamp":
+      collectValueExprRuleEffectiveRefs(expr.value, acc);
+      collectValueExprRuleEffectiveRefs(expr.minVal, acc);
+      collectValueExprRuleEffectiveRefs(expr.maxVal, acc);
+      return acc;
+    case "if":
+      collectRuleEffectiveRefs(expr.condition, acc);
+      collectValueExprRuleEffectiveRefs(expr.thenExpr, acc);
+      collectValueExprRuleEffectiveRefs(expr.elseExpr, acc);
+      return acc;
+  }
 }
 
 export function collectValueExprTableRefs(

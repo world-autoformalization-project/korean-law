@@ -8,6 +8,7 @@ import {
   detectImplicitConflicts,
   evaluateLegalSystem,
   evaluatePackage,
+  evaluatePackageDetailed,
   evaluateRule,
   expandMutatisMutandis,
   lintStatutePackage,
@@ -1345,4 +1346,171 @@ test("Generalized engine primitives: ProofStandard thresholds, executable Overri
   });
   const brokenDiags = lintStatutePackage({ ...pkg, rules: [brokenDownstream] });
   assert.ok(brokenDiags.some((d) => d.code === "BROKEN_RULE_EFFECTIVE_REF"));
+});
+
+test("Van Gelder WFS + Tarjan SCC detects oscillation (A active, B requires A and overrides A), unfounded self-loops, and UNDECIDED K3 propagation", () => {
+  const hash = sha256Verbatim("wfs test");
+  const mk = (
+    id: string,
+    preconditions: StatutoryRule["preconditions"],
+    overrides: StatutoryRule["overrides"] = [],
+  ): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: {
+      sourceRecordId: `SRC-${id}`,
+      statuteId: "KR-TEST-WFS",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: hash,
+    },
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides,
+    references: [],
+    slots: [],
+    preconditions,
+    effect: {
+      kind: "claim",
+      holder: "partyA",
+      counterparty: "partyB",
+      action: actionTerm(`act_${id}`, "do", { label: id }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+  });
+
+  // 1) P0-1 canonical counterexample: A always active, B requires ruleEffective(A) & overrides A
+  const ruleA = mk("A", { op: "fact", key: "on", label: "on" });
+  const ruleB = mk(
+    "B",
+    { op: "ruleEffective", ruleId: "A", label: "A 발동" },
+    [{ targetRuleId: "A", reason: "lexSpecialis", kind: "exclude" }],
+  );
+  // C depends on NOT(ruleEffective(A)) -> MUST stay unknown/inactive when A is UNDECIDED!
+  const ruleC = mk("C", { op: "not", arg: { op: "ruleEffective", ruleId: "A", label: "A 미발동" } });
+
+  const oscPkg: StatutePackage = {
+    lawSlug: "wfs_osc",
+    statuteId: "KR-TEST-WFS",
+    title: "WFS 진동 테스트",
+    regime: "civilFlexible",
+    sourceTexts: [],
+    rules: [ruleA, ruleB, ruleC],
+  };
+
+  const rep1 = evaluatePackageDetailed(oscPkg, "2024-01-01", { on: true });
+  assert.equal(rep1.isStratified, false);
+  assert.equal(rep1.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.ok(rep1.oscillatingCycles.length >= 1);
+  assert.deepEqual([...rep1.undecidedRuleIds].sort(), ["A", "B", "C"]);
+  assert.equal(rep1.results.find((r) => r.ruleId === "A")!.finalEffective, false);
+  assert.equal(rep1.results.find((r) => r.ruleId === "B")!.finalEffective, false);
+  assert.equal(rep1.results.find((r) => r.ruleId === "C")!.finalEffective, false);
+
+  // Parity invariance: adding an unrelated rule D MUST NOT flip A or B!
+  const ruleD = mk("D", { op: "fact", key: "on", label: "unrelated" });
+  const rep2 = evaluatePackageDetailed({ ...oscPkg, rules: [ruleA, ruleB, ruleC, ruleD] }, "2024-01-01", { on: true });
+  assert.equal(rep2.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.equal(rep2.results.find((r) => r.ruleId === "A")!.finalEffective, false);
+  assert.equal(rep2.results.find((r) => r.ruleId === "B")!.finalEffective, false);
+  assert.equal(rep2.results.find((r) => r.ruleId === "D")!.finalEffective, true);
+
+  // 2) Positive unfounded self-loop: S :- ruleEffective(S) -> OUT (CONVERGED, not UNDECIDED!)
+  const selfPos = mk("SELF-POS", { op: "ruleEffective", ruleId: "SELF-POS", label: "자기참조" });
+  const selfRep = evaluatePackageDetailed({ ...oscPkg, rules: [selfPos] }, "2024-01-01", {});
+  assert.equal(selfRep.convergenceStatus, "CONVERGED");
+  assert.equal(selfRep.results[0]!.finalEffective, false);
+  assert.equal(selfRep.results[0]!.overrideStatus, "INACTIVE");
+
+  // 3) Asymmetric negative feedback: B requires NOT(ruleEffective(A)) & overrides A -> UNDECIDED (never biased to {B}!)
+  const negB = mk(
+    "NEG-B",
+    { op: "not", arg: { op: "ruleEffective", ruleId: "A", label: "A 미발동" } },
+    [{ targetRuleId: "A", reason: "lexSpecialis", kind: "exclude" }],
+  );
+  const negRep = evaluatePackageDetailed({ ...oscPkg, rules: [ruleA, negB] }, "2024-01-01", { on: true });
+  assert.equal(negRep.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.deepEqual([...negRep.undecidedRuleIds].sort(), ["A", "NEG-B"]);
+
+  // 4) Pure override cycle X <-> Y -> WELL_FOUNDED_UNDECIDED (distinct from ruleEffective oscillation)
+  const x = mk("X", { op: "fact", key: "on", label: "on" }, [{ targetRuleId: "Y", reason: "lexSpecialis" }]);
+  const y = mk("Y", { op: "fact", key: "on", label: "on" }, [{ targetRuleId: "X", reason: "lexSpecialis" }]);
+  const pureCycle = evaluatePackageDetailed({ ...oscPkg, rules: [x, y] }, "2024-01-01", { on: true });
+  assert.equal(pureCycle.convergenceStatus, "WELL_FOUNDED_UNDECIDED");
+  assert.equal(pureCycle.oscillatingCycles.length, 0);
+  assert.ok(pureCycle.undecidedCycles.length >= 1);
+});
+
+test("K3 ValueExpr propagates unknownDependencies, performs Supervaluation on if(), and handles 0 bps vs null vs undefined", () => {
+  // 1) Supervaluation: unknown condition where BOTH branches equal 500 -> known(500)
+  const sameBranches: ValueExpr = {
+    op: "if",
+    label: "supervaluation same",
+    condition: { op: "slot", slotId: "OPEN-SLOT", label: "미확정" },
+    thenExpr: { op: "const", value: 500, unit: "KRW" },
+    elseExpr: { op: "const", value: 500, unit: "KRW" },
+  };
+  const sameRes = evalValueExpr(sameBranches, { facts: {}, slotAssignment: { "OPEN-SLOT": "unknown" } });
+  assert.equal(sameRes.status, "known");
+  assert.equal(sameRes.value, 500);
+
+  // 2) Divergent branches on unknown slot -> MUST stay unknown (NEVER collapse unknown slot to false!)
+  const diffBranches: ValueExpr = {
+    op: "if",
+    label: "supervaluation diff",
+    condition: { op: "slot", slotId: "OPEN-SLOT", label: "미확정" },
+    thenExpr: { op: "const", value: 300, unit: "KRW" },
+    elseExpr: { op: "const", value: 500, unit: "KRW" },
+  };
+  const diffRes = evalValueExpr(diffBranches, { facts: {}, slotAssignment: { "OPEN-SLOT": "unknown" } });
+  assert.equal(diffRes.status, "unknown");
+  assert.equal(diffRes.ok, false);
+  assert.deepEqual(diffRes.unknownDependencies, ["OPEN-SLOT"]);
+
+  // 3) 0 bps rent-freeze ordinance vs null (no ordinance) vs undefined (unknown ordinance)
+  const capExpr: ValueExpr = {
+    op: "if",
+    label: "ordinance cap",
+    condition: { op: "cmp", key: "localOrdinanceCapBps", comparator: "!=", value: null, label: "조례 제정" },
+    thenExpr: {
+      op: "min",
+      label: "min(5%, ord)",
+      args: [
+        { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW", label: "임대료" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
+        {
+          op: "divFloor",
+          numerator: {
+            op: "mul",
+            args: [
+              { op: "factNum", key: "rent", unit: "KRW", label: "임대료" },
+              { op: "factNum", key: "localOrdinanceCapBps", unit: "RATIO_BPS", label: "조례상한" },
+            ],
+          },
+          denominator: { op: "const", value: 10000, unit: "SCALAR" },
+        },
+      ],
+    },
+    elseExpr: { op: "divFloor", numerator: { op: "factNum", key: "rent", unit: "KRW", label: "임대료" }, denominator: { op: "const", value: 20, unit: "SCALAR" } },
+  };
+
+  // 0 bps freeze ordinance -> cap MUST be 0 (not 5%!)
+  const freezeRes = evalValueExpr(capExpr, { rent: 100_000_000, localOrdinanceCapBps: 0 });
+  assert.equal(freezeRes.status, "known");
+  assert.equal(freezeRes.value, 0);
+
+  // null (confirmed no ordinance) -> 5% statutory cap
+  const noOrdRes = evalValueExpr(capExpr, { rent: 100_000_000, localOrdinanceCapBps: null });
+  assert.equal(noOrdRes.status, "known");
+  assert.equal(noOrdRes.value, 5_000_000);
+
+  // undefined (unknown whether ordinance exists) -> MUST be unknown with dependency ["localOrdinanceCapBps"]
+  const unkOrdRes = evalValueExpr(capExpr, { rent: 100_000_000 });
+  assert.equal(unkOrdRes.status, "unknown");
+  assert.ok(unkOrdRes.unknownDependencies.includes("localOrdinanceCapBps"));
 });

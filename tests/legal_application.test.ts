@@ -415,7 +415,7 @@ test("1.6 Housing Lease Art. 6-3: exact 6-to-2 months backward renewal demand wi
 
 test("1.7 Housing Lease Art. 7(2): exact 1-year waiting boundary under Civil Code Art. 157 & 160", () => {
   const rule7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
-  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000 };
+  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000, localOrdinanceCapBps: null };
   const provedSlot = {
     [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved" as const, std: "highProbability" as const },
   };
@@ -637,7 +637,7 @@ test("3.2 Housing Lease Art. 7(2) 5% (1/20) cap with KRW floor truncation (100,0
 
     const allowed = evaluateRule(
       rule7_1,
-      { currentRentWon: c.current, requestedRentWon: maxAllowed },
+      { currentRentWon: c.current, requestedRentWon: maxAllowed, localOrdinanceCapBps: null },
       provedSlot,
       { timeline: tl },
     );
@@ -647,7 +647,7 @@ test("3.2 Housing Lease Art. 7(2) 5% (1/20) cap with KRW floor truncation (100,0
 
     const rejected = evaluateRule(
       rule7_1,
-      { currentRentWon: c.current, requestedRentWon: maxAllowed + 1 },
+      { currentRentWon: c.current, requestedRentWon: maxAllowed + 1, localOrdinanceCapBps: null },
       provedSlot,
       { timeline: tl },
     );
@@ -1284,7 +1284,7 @@ test("7.2 Non Liquet burden direction contrast: Art. 6-3(5) exception slot vs Ar
   assert.equal(dmgProved.burdenResolvedActive, false);
 
   const rule7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
-  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000 };
+  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000, localOrdinanceCapBps: null };
   const tl = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2024-06-01" });
   // Precondition slot unproven -> claimant fails to prove economic change -> rent increase DENIED!
   const rentUnproven = evaluateRule(

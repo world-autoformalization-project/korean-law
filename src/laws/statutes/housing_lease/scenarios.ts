@@ -67,7 +67,7 @@ export const housingLeaseScenarios: ReadonlyArray<SemanticVerificationScenario> 
 
       const rentOk = evaluateRule(
         rule7,
-        { currentRentWon: 100_000_019, requestedRentWon: 105_000_019 },
+        { currentRentWon: 100_000_019, requestedRentWon: 105_000_019, localOrdinanceCapBps: null },
         { [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved", std: "highProbability" } },
         {
           timeline: createEventTimeline("2026-03-02", {
@@ -77,7 +77,7 @@ export const housingLeaseScenarios: ReadonlyArray<SemanticVerificationScenario> 
       );
       const rentExceededBy1Won = evaluateRule(
         rule7,
-        { currentRentWon: 100_000_019, requestedRentWon: 105_000_020 },
+        { currentRentWon: 100_000_019, requestedRentWon: 105_000_020, localOrdinanceCapBps: null },
         { [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved", std: "highProbability" } },
         {
           timeline: createEventTimeline("2026-03-02", {

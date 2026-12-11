@@ -113,7 +113,7 @@ test("ValueExpr IR formulas: Art. 7 5% KRW floor cap & Art. 6-3(6) 3-formula dam
   const rule7 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
   const okRent = evaluateRule(
     rule7,
-    { currentRentWon: 100_000_010, requestedRentWon: 105_000_010 },
+    { currentRentWon: 100_000_010, requestedRentWon: 105_000_010, localOrdinanceCapBps: null },
     { [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved", std: "highProbability" } },
     { timeline: createEventTimeline("2026-03-02", { lastRentAgreementOrIncreaseDate: "2025-03-01" }) },
   );
@@ -123,7 +123,7 @@ test("ValueExpr IR formulas: Art. 7 5% KRW floor cap & Art. 6-3(6) 3-formula dam
 
   const overBy1Won = evaluateRule(
     rule7,
-    { currentRentWon: 100_000_010, requestedRentWon: 105_000_011 },
+    { currentRentWon: 100_000_010, requestedRentWon: 105_000_011, localOrdinanceCapBps: null },
     { [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved", std: "highProbability" } },
     { timeline: createEventTimeline("2026-03-02", { lastRentAgreementOrIncreaseDate: "2025-03-01" }) },
   );
