@@ -1083,7 +1083,8 @@ private theorem fdiv_spec_pos {a b : Int} (hb : 0 < b) :
         have hNegQ : Int.negSucc q = -Int.ofNat (q + 1) := rfl
         have hNegM : Int.negSucc m = -Int.ofNat (m + 1) := rfl
         have hNegQ1 : Int.negSucc q + 1 = -Int.ofNat q := by
-          rw [hNegQ, Int.ofNat_add]; omega
+          have hQ1 : Int.ofNat (q + 1) = Int.ofNat q + 1 := rfl
+          rw [hNegQ, hQ1]; omega
         have hL : Int.ofNat (k + 1) * Int.negSucc q = -Int.ofNat ((k + 1) * (q + 1)) := by
           rw [hNegQ, Int.mul_neg]; rfl
         have hR : Int.ofNat (k + 1) * (Int.negSucc q + 1) = -Int.ofNat ((k + 1) * q) := by
@@ -1119,7 +1120,8 @@ private theorem fdiv_spec_neg {a b : Int} (hb : b < 0) :
         have hsucc : (k + 1) * (q + 1) = (k + 1) * q + (k + 1) := Nat.mul_succ (k + 1) q
         have hNegQ : Int.negSucc q = -Int.ofNat (q + 1) := rfl
         have hNegQ1 : Int.negSucc q + 1 = -Int.ofNat q := by
-          rw [hNegQ, Int.ofNat_add]; omega
+          have hQ1 : Int.ofNat (q + 1) = Int.ofNat q + 1 := rfl
+          rw [hNegQ, hQ1]; omega
         have hL : Int.negSucc k * Int.negSucc q = Int.ofNat ((k + 1) * (q + 1)) := by
           rw [hNegK, hNegQ, Int.neg_mul_neg]; rfl
         have hR : Int.negSucc k * (Int.negSucc q + 1) = Int.ofNat ((k + 1) * q) := by
