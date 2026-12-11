@@ -5696,4 +5696,86 @@ test("5.22 v0.7 S1C Round 2 Adversarial Regressions (AFT parameterMods canErr/in
   });
   assert.ok(atProj.content.includes('"__std:a@primaFacie#1"'));
   assert.ok(atProj.content.includes('"__std:s@primaFacie#1"'));
+
+  // 4) [Round 3 HIGH-1 & HIGH-2] Same-tier interval `floorMax > capMin` conflict monotonicity & float `capMin` (`divRatio`)
+  const sameTierConflictPkg = mkPkg([
+    mkRule({
+      id: "R-TGT-50",
+      parameters: { p: { op: "const", value: 10 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: ">=", right: { op: "const", value: 50 }, label: "p >= 50" },
+    }),
+    mkRule({
+      id: "R-MOD-FL50",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-50",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: {
+              parameterMods: [
+                {
+                  outputKey: "p",
+                  strategy: "floorMax",
+                  expr: { op: "if", condition: { op: "fact", key: "f", label: "f" }, thenExpr: { op: "const", value: 50 }, elseExpr: { op: "const", value: 100 } },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+    mkRule({
+      id: "R-MOD-CAP20",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-50",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: { preActivation: { parameterMods: [{ outputKey: "p", strategy: "capMin", constantValue: 20 }] } },
+        },
+      ],
+    }),
+  ]);
+  const stPartial = evaluatePackageDetailed(sameTierConflictPkg, "2026-06-01", { go: true });
+  const stRefined = evaluatePackageDetailed(sameTierConflictPkg, "2026-06-01", { go: true, f: true });
+  assert.equal(stPartial.results.find((r) => r.ruleId === "R-TGT-50")!.epistemicTruth, "unknown", "Same-tier [50,100] > 20 conflict MUST be unknown on omitted f");
+  assert.equal(stRefined.results.find((r) => r.ruleId === "R-TGT-50")!.epistemicTruth, "unknown", "Refining f=true stays unknown monotonically (no true->unknown flip)");
+
+  const floatCapPkg = mkPkg([
+    mkRule({
+      id: "R-TGT-FCAP",
+      parameters: { p: { op: "const", value: 10 } },
+      preconditions: { op: "cmpExpr", left: { op: "param", key: "p", label: "p" }, comparator: "<=", right: { op: "const", value: 5 }, label: "p <= 5" },
+      quantitativeOutputs: { q: { label: "q", unit: "SCALAR", expr: { op: "const", value: 10 } } },
+    }),
+    mkRule({
+      id: "R-MOD-FCAP",
+      overrides: [
+        {
+          targetRuleId: "R-TGT-FCAP",
+          reason: "lexSpecialis",
+          kind: "modify",
+          modification: {
+            preActivation: {
+              parameterMods: [
+                { outputKey: "p", strategy: "capMin", expr: { op: "divRatio", numerator: { op: "const", value: 3 }, denominator: { op: "const", value: 2 } } },
+              ],
+            },
+            postActivation: {
+              quantitativeMods: [
+                { outputKey: "q", strategy: "capMin", expr: { op: "divRatio", numerator: { op: "const", value: 3 }, denominator: { op: "const", value: 2 } } },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+  ]);
+  const fcapRep = evaluatePackageDetailed(floatCapPkg, "2026-06-01", { go: true });
+  const rFcap = fcapRep.results.find((r) => r.ruleId === "R-TGT-FCAP")!;
+  assert.equal(rFcap.epistemicTruth, "true", "Float capMin(1.5) MUST clamp p=10 to 1.5 <= 5");
+  assert.equal(rFcap.finalEffective, true);
+  assert.equal(rFcap.computedValues.q?.value, 1.5, "Float postActivation capMin(1.5) MUST clamp q=10 to 1.5");
+  assert.equal(rFcap.computedValues.q?.interval, undefined, "Non-integer float result MUST NOT carry stale integer interval");
 });

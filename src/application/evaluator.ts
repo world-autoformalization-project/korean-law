@@ -1882,6 +1882,11 @@ export function evaluateMultiRelationCase(
               unit: spec.unit,
               status: valRes.status,
               value: valRes.value,
+              ...(valRes.approx?.val ? { interval: valRes.approx.val } : {}),
+              ...(valRes.approx?.canErr ? { canErr: true } : {}),
+              ...(valRes.approx?.canErr && valRes.approx.errReasons && valRes.approx.errReasons.length > 0
+                ? { possibleErrors: valRes.approx.errReasons }
+                : {}),
               matchedTableRecordIds: valRes.matchedTableRecordIds,
               unknownDependencies: valRes.unknownDependencies,
               ...(valRes.error ? { error: valRes.error } : {}),
