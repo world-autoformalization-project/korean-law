@@ -44,7 +44,7 @@ By Knaster–Tarski on the finite product lattice $\mathcal{P}(R)^4$, alternatin
 
 $$\emptyset = L_0 \subseteq L_1 \subseteq \dots \subseteq L^* \subseteq U^* \subseteq \dots \subseteq U_1 \subseteq U_0 \subseteq R$$
 
-and terminates in at most $|R| + 1$ outer iterations with zero parity bias.
+and terminates in at most $4|R| + 1$ outer iterations on the 4-component product lattice $\mathcal{P}(R)^4$ (height $4|R|$) with zero parity bias; the implementation enforces a fail-fast convergence assertion at ceiling $4|R| + 2$.
 
 ---
 
@@ -56,5 +56,5 @@ Tarjan SCC decomposition over the signed dependency graph (`pos` vs `neg` edges)
 |---|---|
 | `"CONVERGED"` | `undecidedSet` is empty ($L_A^* = U_A^*$). |
 | `"EPISTEMICALLY_UNDECIDED"` | `undecidedSet` is non-empty, with **zero** negative cycles inside `undecidedSet` (caused purely by omitted facts / undecided slots). |
-| `"WELL_FOUNDED_UNDECIDED"` | Every negative SCC in `undecidedSet` contains **only even-parity negative cycles** (may admit 2-valued stable models, e.g., mutual defeat $A \leftrightarrow B$). |
-| `"ODD_CYCLE_UNDECIDED"` | At least one SCC in `undecidedSet` contains an **odd-parity negative cycle** (admits zero 2-valued stable models on that cycle, e.g., $A \xrightarrow{+} B \xrightarrow{-} A$). |
+| `"WELL_FOUNDED_UNDECIDED"` | Every negative SCC in `undecidedSet` contains **only even-parity negative cycles** (may admit multiple 2-valued total stable models, e.g., mutual defeat $A \leftrightarrow B$). |
+| `"ODD_CYCLE_UNDECIDED"` | At least one SCC in the converged `undecidedSet` contains an **odd-parity negative cycle** (e.g., $A \xrightarrow{+} B \xrightarrow{-} A$). Note: in general logic programs, an odd negative cycle does not by itself rule out a global 2-valued stable model when an external `IN` or undecided branch breaks the cycle; however, any node already defeated by a definitely `IN` attacker is eliminated from `undecidedSet` prior to classification, so `ODD_CYCLE_UNDECIDED` specifically flags an undefeated residual odd negative cycle inside the well-founded undecided core. |
