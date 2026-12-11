@@ -458,7 +458,7 @@ def optMax (a b : Option Int) : Option Int :=
   | some x, some y => some (intMax x y)
   | _, _           => none
 
-/-- K3 Supervaluation for `ValueExpr.if`: returns shared value if both branches agree under unknown condition. -/
+/-- K3 conservative partial evaluation with identical-branch collapse (NOT full supervaluation). -/
 def optIf (cond : Truth3) (t e : Option Int) : Option Int :=
   match cond with
   | .tTrue  => t

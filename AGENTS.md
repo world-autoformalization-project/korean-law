@@ -7,6 +7,7 @@
 ## 1. Mandatory Reference Documents (Do Not Duplicate — Always Consult)
 
 * **Git, Branch Protection (`main` push forbidden) & Functional PR Splitting:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+* **Formal Semantic Specifications (Single Mathematical Source of Truth):** [`docs/semantics/normative-semantics.md`](docs/semantics/normative-semantics.md), [`epistemic-semantics.md`](docs/semantics/epistemic-semantics.md), [`burden-of-proof.md`](docs/semantics/burden-of-proof.md), [`well-founded-semantics.md`](docs/semantics/well-founded-semantics.md), [`backend-conformance.md`](docs/semantics/backend-conformance.md)
 * **Modular README & Keep a Changelog Rules:** [`docs/DOCUMENTATION_GUIDELINES.md`](docs/DOCUMENTATION_GUIDELINES.md)
 * **7-Stage Korean Statute Porting SOP:** [`docs/LAW_PORTING_PROCEDURE.md`](docs/LAW_PORTING_PROCEDURE.md)
 * **Release & Unreleased Change History:** [`CHANGELOG.md`](CHANGELOG.md)

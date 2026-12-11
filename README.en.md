@@ -107,6 +107,7 @@ Documentation is intentionally distributed to each architectural boundary so eve
 | `src/harness/` | Law-agnostic 7-Gate CLI & `port-law` / `sync-projections` tooling | [`src/harness/README.md`](src/harness/README.md) |
 | `lean/` | Lean 4 core kernel, Housing Lease theorems & zero-drift generated modules | [`lean/README.md`](lean/README.md) |
 | `tla/` | TLA+ temporal protocol specs (handcrafted & auto-projected) | [`tla/README.md`](tla/README.md) |
+| `docs/semantics/` | Formal mathematical specifications (Normative, K3 Epistemic, Burden, WFS, Backend Conformance) | [`normative-semantics.md`](docs/semantics/normative-semantics.md) · [`backend-conformance.md`](docs/semantics/backend-conformance.md) |
 
 ---
 
