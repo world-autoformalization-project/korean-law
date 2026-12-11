@@ -1734,7 +1734,7 @@ test("5.6 v0.5 P1: Multi-entity & multi-property instantiation (evaluateMultiRel
   assert.equal(diffPropNoConflict.crossRelationConflicts.length, 0);
 });
 
-test("5.7 v0.6 P1-5: GlobalConstraintSpec executes Decree Art. 10(2) multi-tenant 1/2 pro-rata cap, BigInt precision, CAP_DISAGREEMENT, separate-house isolation & exclusivityMutex", () => {
+test("5.7 v0.6 P1-5: GlobalConstraintSpec executes Decree Art. 10(3) multi-tenant 1/2 pro-rata cap, BigInt precision, CAP_DISAGREEMENT, separate-house isolation & exclusivityMutex", () => {
   const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
   const entities: ReadonlyArray<LegalEntity> = [
     { entityId: "ENT-T1", kind: "naturalPerson", name: "임차인 A" },
@@ -1766,7 +1766,7 @@ test("5.7 v0.6 P1-5: GlobalConstraintSpec executes Decree Art. 10(2) multi-tenan
     ],
   });
   assert.equal(threeTenants.globalConstraintViolations.length, 0);
-  const gcRes = threeTenants.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-2-HALF-HOUSE-CAP")!;
+  const gcRes = threeTenants.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-3-HALF-HOUSE-CAP")!;
   assert.equal(gcRes.status, "PRO_RATA_REDUCED");
   assert.equal(gcRes.rawSum, 90_000_000);
   assert.equal(gcRes.effectiveCap, 50_000_000);
@@ -2183,7 +2183,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
   });
   assert.deepEqual(sameRelRep.globalConstraintResults[0]!.participatingRelationIds, ["REL-1"]);
   const auditMd = generateBacktranslationAuditMarkdown(decMod.pkg);
-  assert.ok(auditMd.includes("HL-DEC-10-2-HALF-HOUSE-CAP"), "L1: Gate 5 backtranslator MUST render pkg.globalConstraints");
+  assert.ok(auditMd.includes("HL-DEC-10-3-HALF-HOUSE-CAP"), "L1: Gate 5 backtranslator MUST render pkg.globalConstraints");
 });
 
 test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer discipline, unique vectorIds, valid ruleIds, and deterministic output", () => {

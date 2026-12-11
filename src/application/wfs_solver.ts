@@ -1570,6 +1570,7 @@ export function solveWellFoundedPackage(
   const gamma = (negState: ProductState, bound: "lower" | "upper"): ProductState => {
     let cur = emptyProductState();
     const maxInner = Math.max(1, prepared.length * 4 + 2);
+    let innerConverged = false;
 
     for (let i = 0; i < maxInner; i++) {
       const nextA = new Set<string>();
@@ -1664,8 +1665,17 @@ export function solveWellFoundedPackage(
       }
 
       const next: ProductState = { A: nextA, P: nextP, C: nextC, E: nextE };
-      if (productStatesEqual(cur, next)) break;
+      if (productStatesEqual(cur, next)) {
+        innerConverged = true;
+        break;
+      }
       cur = next;
+    }
+
+    if (!innerConverged) {
+      throw new Error(
+        `WFS internal invariant violation: inner ${bound} fixed-point failed to converge within ${maxInner} iterations (|R|=${prepared.length})`,
+      );
     }
 
     return cur;
@@ -1677,6 +1687,7 @@ export function solveWellFoundedPackage(
   let upper = emptyProductState();
   let iterations = 0;
   const maxOuter = Math.max(1, prepared.length * 4 + 2);
+  let outerConverged = false;
 
   for (let k = 0; k < maxOuter; k++) {
     iterations++;
@@ -1684,9 +1695,15 @@ export function solveWellFoundedPackage(
     const nextLower = gamma(upper, "lower");
     if (productStatesEqual(lower, nextLower)) {
       lower = nextLower;
+      outerConverged = true;
       break;
     }
     lower = nextLower;
+  }
+  if (!outerConverged) {
+    throw new Error(
+      `WFS internal invariant violation: alternating fixed-point failed to converge within ${maxOuter} iterations (|R|=${prepared.length})`,
+    );
   }
   upper = gamma(lower, "upper");
 

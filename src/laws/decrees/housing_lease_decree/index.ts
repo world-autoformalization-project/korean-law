@@ -32,8 +32,8 @@ export function createHousingLeaseDecreeModule(repo: SourceRepositoryPort): LawM
     globalConstraints: Object.freeze<ReadonlyArray<GlobalConstraintSpec>>([
       {
         kind: "proRataAggregateCap",
-        constraintId: "HL-DEC-10-2-HALF-HOUSE-CAP",
-        label: "주택임대차보호법 시행령 제10조 제2항 복수 소액임차인 주택가액 1/2 합산 상한 비례배분",
+        constraintId: "HL-DEC-10-3-HALF-HOUSE-CAP",
+        label: "주택임대차보호법 시행령 제10조 제3항 복수 소액임차인 주택가액 1/2 합산 상한 비례배분",
         sourceRecordId: "HL-DEC-10-11-2023",
         scopeObjectRole: "house",
         targetRuleIds: Object.freeze(["RULE-HL-DEC-10-11-2021", "RULE-HL-DEC-10-11-2023"]),
