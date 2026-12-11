@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Bilingual root documentation (`README.md` in English and `README.ko.md` in Korean) with language switchers.
 - Distributed module `README.md` files across `src/domain`, `src/ports`, `src/application`, `src/infrastructure`, `src/laws`, `src/harness`, `lean`, and `tla`.
 - Contributor governance in `CONTRIBUTING.md` (no direct pushes to `main`, functional PR splitting policy, stacked PR workflow, Conventional Commits).
 - Documentation standards in `docs/DOCUMENTATION_GUIDELINES.md` and `CHANGELOG.md` compliance checker (`scripts/check-changelog.mjs`).

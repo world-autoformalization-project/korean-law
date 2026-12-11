@@ -6,6 +6,8 @@
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B_(Zero_Deps)-339933.svg)](package.json)
 [![Keep a Changelog](https://img.shields.io/badge/changelog-Keep_a_Changelog_1.1-E05735.svg)](CHANGELOG.md)
 
+**English** | [한국어](README.ko.md)
+
 **Machine-checked, jurisprudentially grounded formalization of the statutory laws of the Republic of Korea.**
 
 `world-autoformalization-project/korean-law` moves beyond shallow statutory link-checkers and unstructured legal RAG. It formalizes the **first-order normative meaning** of enacted Korean statutes into a single, immutable **Normative IR**—and projects that single source of truth into **Lean 4 proofs**, **TLA+ temporal models**, **Dispositive Cut-Set analyzers**, and **1:1 Korean back-translations** with **zero drift**.
