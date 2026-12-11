@@ -207,7 +207,7 @@ test("ArchRule 7 & 8: Every law directory matches Korean legal hierarchy, SRP la
 test("ArchRule 10: Distributed module READMEs, governance docs, pre-commit hooks, and Keep a Changelog hygiene", () => {
   const requiredDocsAndHooks = [
     "README.md",
-    "README.ko.md",
+    "README.en.md",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
