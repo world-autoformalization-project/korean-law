@@ -113,7 +113,7 @@ export function buildArt07_08RentPriorityRules(
             op: "guardedFallback",
             label: "계약 또는 직전 증액 후 1년 경과 (정규 일자 기준 우선, 미제공 시 경과월수 보조)",
             canonicalKeys: ["lastRentAgreementOrIncreaseDate"],
-            disablePolicy: "anyCanonicalPresent",
+            disablePolicy: "anyPresentDisablesFallback",
             primary: {
               op: "temporal",
               check: {
@@ -139,7 +139,7 @@ export function buildArt07_08RentPriorityRules(
             op: "guardedFallback",
             label: "증액 상한 준수 (정규 원화 금액 기준 우선, 미제공 시 조례 반영 bps 비율 보조)",
             canonicalKeys: ["currentRentWon", "requestedRentWon"],
-            disablePolicy: "anyCanonicalPresent",
+            disablePolicy: "anyPresentDisablesFallback",
             primary: {
               op: "and",
               args: [

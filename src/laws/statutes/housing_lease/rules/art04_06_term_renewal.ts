@@ -317,7 +317,7 @@ export function buildArt04_06TermRenewalRules(
             op: "guardedFallback",
             label: "임대차기간 만료 6~2개월 전 행사 기간 (정규 역법 일자 기준 우선, 미제공 시 잔여월수 보조)",
             canonicalKeys: ["leaseExpiryDate", "renewalDemandDate"],
-            disablePolicy: "anyCanonicalPresent",
+            disablePolicy: "anyPresentDisablesFallback",
             primary: {
               op: "temporal",
               check: {

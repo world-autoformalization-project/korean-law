@@ -1,4 +1,4 @@
-import { createSourceSpan, type SourceSpan, type StatutePackage } from "../../../domain/index.ts";
+import { createSourceSpan, type InputConstraint, type SourceSpan, type StatutePackage } from "../../../domain/index.ts";
 import type { LawModule, SourceRepositoryPort } from "../../../ports/index.ts";
 import { housingLeaseDeclarativeProtocols, housingLeaseProtocols } from "./protocols.ts";
 import { buildHousingLeaseRules } from "./rules/index.ts";
@@ -21,7 +21,7 @@ export function createHousingLeaseModule(repo: SourceRepositoryPort): LawModule 
     regime: "protectiveTeleological",
     sourceTexts,
     rules: buildHousingLeaseRules(span),
-    inputConstraints: Object.freeze([
+    inputConstraints: Object.freeze<ReadonlyArray<InputConstraint>>([
       {
         kind: "redundantRatioCheck",
         constraintId: "HL-IC-RENT-RATIO-CONSISTENCY",
