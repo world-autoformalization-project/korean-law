@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Bilingual root documentation (`README.md` in English and `README.ko.md` in Korean) with language switchers.
+- Bilingual root documentation (`README.md` in Korean and `README.en.md` in English) with language switchers.
 - Distributed module `README.md` files across `src/domain`, `src/ports`, `src/application`, `src/infrastructure`, `src/laws`, `src/harness`, `lean`, and `tla`.
 - Contributor governance in `CONTRIBUTING.md` (no direct pushes to `main`, functional PR splitting policy, stacked PR workflow, Conventional Commits).
 - Documentation standards in `docs/DOCUMENTATION_GUIDELINES.md` and `CHANGELOG.md` compliance checker (`scripts/check-changelog.mjs`).
@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Made Korean the primary root documentation (`README.md`) and moved the English edition to `README.en.md`.
 - Rewrote root `README.md` with project motivation, architecture overview, engine pillars, quickstart, and distributed module map.
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
