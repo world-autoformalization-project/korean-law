@@ -425,14 +425,14 @@ test("v0.6 P1-6 Adversarial Regression (C1/C2/H1/M1/M2): evaluatedFactors ceilin
     slotId: "SLOT-MOD-H",
     label: "수정 슬롯",
     sourceRecordId: baseRule.source.sourceRecordId,
-    slotKind: { kind: "openConcept" as const, concept: "상당한 사유" },
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
     proofStandard: "highProbability" as const,
   };
   const expiredSlot = {
     slotId: "SLOT-EXPIRED-H",
     label: "만료 슬롯",
     sourceRecordId: baseRule.source.sourceRecordId,
-    slotKind: { kind: "openConcept" as const, concept: "구법 사유" },
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
     proofStandard: "highProbability" as const,
   };
   const synPkg = {
