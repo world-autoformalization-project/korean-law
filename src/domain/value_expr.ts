@@ -7,6 +7,7 @@ import {
   collectConditionLabels,
   collectConditionParamKeys,
   collectConditionTableRefs,
+  collectJudgmentRefs,
   collectRuleEffectiveOccurrences,
   collectRuleEffectiveRefs,
   collectSlotIds,
@@ -17,7 +18,7 @@ import {
   type RuleEffectiveOccurrence,
   type SlotAssignment3,
 } from "./condition.ts";
-import { isEpistemicStatus, resolveEpistemic3Val, type Truth3 } from "./non_boolean.ts";
+import { isEpistemicStatus, resolveEpistemic3Val, type LegalValidity, type Truth3 } from "./non_boolean.ts";
 import type { HolidayPredicate } from "./temporal_calc.ts";
 import {
   createEventTimeline,
@@ -131,6 +132,10 @@ export interface ValueEvalContext {
   readonly undecidedRuleIds?: ReadonlySet<string>;
   /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.7 (S2): Per-JudgmentKey canonical truth map */
+  readonly judgmentTruths?: ReadonlyMap<string, Truth3>;
+  /** v0.7 (S2): Per-`actValidity` canonical key truth map split by `LegalValidity["kind"]` */
+  readonly actValidityTruths?: ReadonlyMap<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
 }
@@ -367,6 +372,8 @@ export function evalValueExpr(
         effectiveRuleIds: ctx.effectiveRuleIds,
         undecidedRuleIds: ctx.undecidedRuleIds,
         ruleDependencyTruths: ctx.ruleDependencyTruths,
+        judgmentTruths: ctx.judgmentTruths,
+        actValidityTruths: ctx.actValidityTruths,
         resolvedParameters: ctx.resolvedParameters,
       });
       if (condRes.error) {
@@ -607,6 +614,46 @@ export function collectValueExprTableRefs(
       return acc;
     case "tableLookup":
       acc.push({ tableId: expr.tableId, valueColumn: expr.valueColumn });
+      return acc;
+  }
+}
+
+export function collectValueExprJudgmentRefs(
+  expr: ValueExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "const":
+    case "factNum":
+    case "tableLookup":
+      return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprJudgmentRefs(expr.defaultExpr, acc) : acc;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectValueExprJudgmentRefs(a, acc);
+      return acc;
+    case "sub":
+      collectValueExprJudgmentRefs(expr.left, acc);
+      collectValueExprJudgmentRefs(expr.right, acc);
+      return acc;
+    case "divFloor":
+    case "divRatio":
+      collectValueExprJudgmentRefs(expr.numerator, acc);
+      collectValueExprJudgmentRefs(expr.denominator, acc);
+      return acc;
+    case "clamp":
+      collectValueExprJudgmentRefs(expr.value, acc);
+      collectValueExprJudgmentRefs(expr.minVal, acc);
+      collectValueExprJudgmentRefs(expr.maxVal, acc);
+      return acc;
+    case "if":
+      collectJudgmentRefs(expr.condition, acc);
+      collectValueExprJudgmentRefs(expr.thenExpr, acc);
+      collectValueExprJudgmentRefs(expr.elseExpr, acc);
       return acc;
   }
 }

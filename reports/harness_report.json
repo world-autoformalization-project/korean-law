@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T16:02:11.561Z",
+  "timestamp": "2026-12-11T22:01:10.456Z",
   "strictMode": false,
   "registeredLaws": [
     "statutes/civil_code",
@@ -154,12 +154,12 @@
     {
       "gate": "GATE_6_GRAPH_PROJECTION",
       "status": "PASS",
-      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 17개 드리프트 0건 검증 완료",
+      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 18개 드리프트 0건 검증 완료",
       "details": {
         "graphNodes": 23,
         "graphEdges": 38,
         "hasDelegationCycle": false,
-        "checkedArtifacts": 17,
+        "checkedArtifacts": 18,
         "driftedArtifacts": []
       }
     },

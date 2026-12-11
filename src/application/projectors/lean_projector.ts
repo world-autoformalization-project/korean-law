@@ -10,6 +10,7 @@
 
 import {
   canonicalActionKey,
+  canonicalJudgmentKey,
   getEffectiveProofStandard,
   getPositionAction,
   getPositionBeneficiary,
@@ -223,6 +224,9 @@ function collectCondParams(
       boolKeys.add(`eff_${toLeanIdent(expr.ruleId)}${depSuffix}`);
       return;
     }
+    case "judgment":
+      boolKeys.add(`j_${toLeanIdent(canonicalJudgmentKey(expr.key))}`);
+      return;
     case "cmp":
       if (typeof expr.value === "number" || expr.value === null) numKeys.add(expr.key);
       else if (typeof expr.value === "string") strKeys.add(expr.key);
@@ -262,6 +266,8 @@ function emitLeanCondition(
         expr.dependency && expr.dependency !== "normAccepted" ? `_${toLeanIdent(expr.dependency)}` : "";
       return `eff_${toLeanIdent(expr.ruleId)}${depSuffix}`;
     }
+    case "judgment":
+      return `j_${toLeanIdent(canonicalJudgmentKey(expr.key))}`;
     case "cmp": {
       const lhs = toLeanIdent(expr.key);
       if (expr.value === null) {
@@ -390,6 +396,7 @@ export interface RuleLeanInputField {
     | "fact"
     | "slot"
     | "ruleEffective"
+    | "judgment"
     | "temporal"
     | "hasEvent"
     | "anchorDate"
@@ -585,6 +592,16 @@ function collectK3ConditionFields(
         sourceKind: "ruleEffective",
         rawKey: expr.ruleId,
         dependency: dep,
+      });
+      return;
+    }
+    case "judgment": {
+      const ck = canonicalJudgmentKey(expr.key);
+      setRuleField(fields, {
+        fieldName: `j_${toLeanIdent(ck)}`,
+        kind: "truth3",
+        sourceKind: "judgment",
+        rawKey: ck,
       });
       return;
     }
@@ -1020,6 +1037,8 @@ function emitRuleConditionLean(
       const depSuffix = dep !== "normAccepted" ? `_${toLeanIdent(dep)}` : "";
       return `inp.eff_${toLeanIdent(expr.ruleId)}${depSuffix}`;
     }
+    case "judgment":
+      return `inp.j_${toLeanIdent(canonicalJudgmentKey(expr.key))}`;
     case "cmp": {
       const field = `inp.${toLeanIdent(expr.key)}`;
       const reqStd = leanOptProofStd(getEffectiveProofStandard(expr));

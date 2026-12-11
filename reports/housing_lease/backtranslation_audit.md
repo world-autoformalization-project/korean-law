@@ -3,7 +3,7 @@
 > **목적 (Gate 5 Validation):** Plane 1 Normative IR을 결정론적으로 한글 역번역하여 공포된 성문법 원문과 1:1 대조합니다.
 
 - **법령 슬러그:** `housing_lease`
-- **원자 규칙 수:** 20개 | **준용 전개 파생 규칙 수:** 1개 | **Bi-Temporal 표:** 0개 | **원문 조항 레코드 수:** 17개
+- **원자 규칙 수:** 20개 | **준용 전개 파생 규칙 수:** 1개 | **Bi-Temporal 표:** 0개 | **전역 제약조건:** 0개 | **원문 조항 레코드 수:** 17개
 
 ---
 
@@ -20,6 +20,7 @@
 - **구성요건(전제):** [사실: 주택 인도 완료] AND [사실: 전입신고 완료 (주민등록 간주)] AND [기간/시점: 주택 인도일·전입신고일 중 늦은 날의 익일 0시 도래 (제3조 제1항) — 익일 0시 도래(housingDeliveryDate, residentRegistrationDate → asOf)]
 - **법정 입증·간주 장치:** [legalFiction] 전입신고를 한 때에 주민등록이 된 것으로 본다
 - **법적 효과(호펠드):** 면제(Immunity): tenant vs thirdParty [제3자에 대한 임차권 대항력 (opposing_power_against_third_party, 작위)]
+- **도출 법적 명제(Judgments):** 제도사실(opposing_power[tenant, house])
 - **효력 격자:** 상대적 효력(RelativeValid — 당사자간=true, 제3자대항=true)
 - **명시적 기저 해석 커밋먼트(1개):** `IC-HL-3-1-NEXT-DAY-ZERO`[settledStatutory] "그 다음 날부터 제삼자에 대하여 효력이 생긴다" → 주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용) (대항력 발생 시점을 일자 경계(익일 0시)로 확정하여 당일 설정 담보물권과의 시간 경합을 모델링하기 위한 기저 형식화 선택)
 
@@ -34,7 +35,7 @@
 ### 2) IR 결정론적 한글 역번역
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법 | 구성규범(Constitutive)
 - **시행 기간 / 기준 시점 키:** 2013-08-13 ~ 현행 (기준 키: `asOf`)
-- **구성요건(전제):** ([선행 규범 발동(`RULE-HL-3-1`): 제3조 제1항 대항력 취득 발동] OR [선행 규범 발동(`RULE-HL-3_3-5-ACQUIRE`): 제3조의3 제5항 임차권등기 대항력 취득 발동] OR [사실: 대항력 구비]) AND [사실: 임차주택 양도]
+- **구성요건(전제):** [배타적 정밀 우선(housingDelivered, residentRegistrationFiled, housingDeliveryDate, residentRegistrationDate, leaseholdRegistrationCompleted 존재 시 폴백 차단): [선행 법적 명제(제도사실(opposing_power[tenant, house])): 임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)] | 부재 시 폴백: ([선행 법적 명제(제도사실(opposing_power[tenant, house])): 임차권 대항력 구비 (직접 지정 명제 또는 타 법령 경로)] OR [사실: 대항력 구비])] AND [사실: 임차주택 양도]
 - **법정 입증·간주 장치:** [legalFiction] 임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다
 - **법적 효과(호펠드):** 의무(Duty): transferee → tenant [임대인 지위 승계 및 보증금 반환 (assume_landlord_position_and_return_deposit, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
@@ -50,7 +51,7 @@
 ### 2) IR 결정론적 한글 역번역
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법 | 행위규범(Conduct)
 - **시행 기간 / 기준 시점 키:** 2013-08-13 ~ 현행 (기준 키: `asOf`)
-- **구성요건(전제):** ([선행 규범 발동(`RULE-HL-3-1`): 제3조 제1항 대항력 취득 발동] OR [선행 규범 발동(`RULE-HL-3_3-5-ACQUIRE`): 제3조의3 제5항 임차권등기 대항력 취득 발동] OR [사실: 제3조 제1항 대항요건 구비]) AND [사실: 임대차계약증서 확정일자 구비] AND [사실: 경매 또는 공매 개시]
+- **구성요건(전제):** [배타적 정밀 우선(housingDelivered, residentRegistrationFiled, housingDeliveryDate, residentRegistrationDate, leaseholdRegistrationCompleted 존재 시 폴백 차단): [선행 법적 명제(제도사실(opposing_power[tenant, house])): 임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)] | 부재 시 폴백: ([선행 법적 명제(제도사실(opposing_power[tenant, house])): 임차권 대항력 구비 (직접 지정 명제 또는 타 법령 경로)] OR [사실: 제3조 제1항 대항요건 구비])] AND [사실: 임대차계약증서 확정일자 구비] AND [사실: 경매 또는 공매 개시]
 - **법적 효과(호펠드):** 청구권(Claim): tenant → auctionCourt [후순위권리자 우선 보증금 변제 (priority_deposit_repayment_over_junior_creditors, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 
@@ -101,6 +102,7 @@
 - **구성요건(전제):** [사실: 임차권등기명령 집행에 따른 임차권등기 완료] AND (NOT [사실: 임차권등기 이전 대항력·우선변제권 기취득 여부])
 - **단서/예외(배제):** [사실: 임차권등기 완료 이후 해당 주택을 임차한 후속 임차인]
 - **법적 효과(호펠드):** 면제(Immunity): tenant vs thirdParty [임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (acquire_opposing_and_priority_via_registration, 작위)]
+- **도출 법적 명제(Judgments):** 제도사실(opposing_power[tenant, house]), 제도사실(priority_repayment_qualification[tenant, house])
 - **효력 격자:** 상대적 효력(RelativeValid — 당사자간=true, 제3자대항=true)
 
 ---
@@ -116,6 +118,7 @@
 - **시행 기간 / 기준 시점 키:** 2013-08-13 ~ 현행 (기준 키: `asOf`)
 - **구성요건(전제):** [사실: 임차권등기명령 집행 완료] AND [사실: 임차권등기 이전 이미 대항력·우선변제권을 취득한 임차인]
 - **법적 효과(호펠드):** 면제(Immunity): tenant vs thirdParty [퇴거 후 기존 대항력·우선변제권 유지 (preserve_opposing_and_priority_after_move_out, 작위)]
+- **도출 법적 명제(Judgments):** 제도사실(opposing_power[tenant, house]), 제도사실(priority_repayment_qualification[tenant, house])
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 
 ---
@@ -132,6 +135,7 @@
 - **우선순위(Override):** `RULE-HL-8-1` (lexSpecialis:exclude)
 - **구성요건(전제):** [사실: 임차권등기명령 집행 완료 주택] AND [사실: 임차권등기 완료 이후 임차한 후속 임차인]
 - **법적 효과(호펠드):** 무권리(NoRight): tenant / auctionCourt [제8조 소액임차인 최우선변제 (super_priority_deposit_repayment, 작위)]
+- **반박 대상 명제(Rebuts):** 제도사실(super_priority_eligible[tenant, house])
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 
 ---
@@ -324,6 +328,7 @@
 - **시행 기간 / 기준 시점 키:** 2015-01-06 ~ 현행 (기준 키: `asOf`)
 - **구성요건(전제):** [사실: 경매신청 등기 전 제3조 제1항 대항요건 구비] AND [사실: 대통령령 소액임차인 보증금 기준 충족]
 - **법적 효과(호펠드):** 청구권(Claim): tenant → auctionCourt [제8조 소액임차인 최우선변제 (super_priority_deposit_repayment, 작위)]
+- **도출 법적 명제(Judgments):** 제도사실(super_priority_eligible[tenant, house])
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 
 ---

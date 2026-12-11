@@ -7,7 +7,9 @@
  */
 
 import {
+  conclusionSpecToKey,
   formatActionSpecText,
+  formatJudgmentKeyKo,
   formatValueExprKo,
   type BiTemporalTable,
   type ConditionExpr,
@@ -98,6 +100,8 @@ export function formatConditionKo(expr: ConditionExpr): string {
         expr.dependency && expr.dependency !== "normAccepted" ? `:${expr.dependency}` : "";
       return `[선행 규범 발동(\`${expr.ruleId}\`${depTag}): ${expr.label}]`;
     }
+    case "judgment":
+      return `[선행 법적 명제(${formatJudgmentKeyKo(expr.key)}): ${expr.label}]`;
     case "cmp":
       return `[수치/조건: ${expr.label} (${expr.key} ${expr.comparator} ${String(expr.value)})]`;
     case "cmpExpr":
@@ -240,6 +244,16 @@ export function backtranslateRuleKo(rule: StatutoryRule): string {
     lines.push(`- **법정 입증·간주 장치:** [${rule.epistemicDevice.kind}] ${rule.epistemicDevice.statement}`);
   }
   lines.push(`- **법적 효과(호펠드):** ${formatHohfeldKo(rule.effect)}`);
+  if (rule.conclusions && rule.conclusions.length > 0) {
+    lines.push(
+      `- **도출 법적 명제(Judgments):** ${rule.conclusions.map((c) => formatJudgmentKeyKo(conclusionSpecToKey(c))).join(", ")}`,
+    );
+  }
+  if (rule.rebuts && rule.rebuts.length > 0) {
+    lines.push(
+      `- **반박 대상 명제(Rebuts):** ${rule.rebuts.map((k) => formatJudgmentKeyKo(k)).join(", ")}`,
+    );
+  }
   lines.push(`- **효력 격자:** ${formatValidityKo(rule.validityEffect)}`);
   if (rule.quantitativeOutputs && Object.keys(rule.quantitativeOutputs).length > 0) {
     const rendered = Object.entries(rule.quantitativeOutputs)

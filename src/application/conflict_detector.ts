@@ -11,12 +11,15 @@
  */
 
 import {
+  NORM_RANK_LEVEL,
   canonicalActionKey,
   checkHohfeldContradiction,
   doDateRangesOverlap,
   formatActionSpecText,
   getPositionAction,
   getPositionActors,
+  judgmentKeyMatchesRebut,
+  juralPositionKey,
   type ActionSpec,
   type HohfeldContradictionKind,
   type LegalValidity,
@@ -146,15 +149,40 @@ export function detectImplicitConflicts(
   options: { readonly ignoreTemporalOverlap?: boolean } = {},
 ): ReadonlyArray<NormativeConflict> {
   const conflicts: NormativeConflict[] = [];
+  const ruleById = new Map(rules.map((r) => [r.id, r]));
   const overrideAdj = new Map<string, Array<{ readonly target: string; readonly reason: OverrideReason }>>();
   for (const r of rules) {
     // v0.5 (P1): `kind === "modify"` is non-destructive and does NOT defeat a conflicting rule!
-    overrideAdj.set(
-      r.id,
-      r.overrides
-        .filter((o) => o.kind !== "modify")
-        .map((o) => ({ target: o.targetRuleId, reason: o.reason })),
-    );
+    // v0.7 (S2): A judgment-targeted `rebut` (`ov.targetJudgmentKey` OR `r.rebuts`) resolves a Hohfeld
+    // conflict against `target` iff the rebutted key matches `juralPosition(target.effect)` at >= NormRank.
+    const edges: Array<{ readonly target: string; readonly reason: OverrideReason }> = r.overrides
+      .filter((o) => {
+        if (o.kind === "modify") return false;
+        if (o.kind === "rebut" && o.targetJudgmentKey) {
+          const targetRule = ruleById.get(o.targetRuleId);
+          if (!targetRule) return false;
+          return (
+            NORM_RANK_LEVEL[r.rank] >= NORM_RANK_LEVEL[targetRule.rank] &&
+            judgmentKeyMatchesRebut(juralPositionKey(targetRule.effect), o.targetJudgmentKey)
+          );
+        }
+        return true;
+      })
+      .map((o) => ({ target: o.targetRuleId, reason: o.reason }));
+
+    if (r.rebuts && r.rebuts.length > 0) {
+      const seenTargets = new Set(edges.map((e) => e.target));
+      for (const targetRule of rules) {
+        if (targetRule.id === r.id || seenTargets.has(targetRule.id)) continue;
+        if (NORM_RANK_LEVEL[r.rank] < NORM_RANK_LEVEL[targetRule.rank]) continue;
+        const targetPosKey = juralPositionKey(targetRule.effect);
+        if (r.rebuts.some((rebKey) => judgmentKeyMatchesRebut(targetPosKey, rebKey))) {
+          edges.push({ target: targetRule.id, reason: "lexSpecialis" });
+          seenTargets.add(targetRule.id);
+        }
+      }
+    }
+    overrideAdj.set(r.id, edges);
   }
 
   for (let i = 0; i < rules.length; i++) {

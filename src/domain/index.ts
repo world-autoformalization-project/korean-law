@@ -5,6 +5,7 @@ export * from "./hohfeld.ts";
 export * from "./entity.ts";
 export * from "./temporal_calc.ts";
 export * from "./value_expr.ts";
+export * from "./judgment.ts";
 export * from "./condition.ts";
 export * from "./regime_guard.ts";
 export * from "./norm.ts";

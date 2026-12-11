@@ -146,6 +146,22 @@ export function approxBoolOr(
   return Object.freeze(errReasons ? { val, canErr, errReasons } : { val, canErr });
 }
 
+export function approxBoolIsDefTrue(a: ApproxResult<ApproxBool>): boolean {
+  return a.val === "true" && !a.canErr;
+}
+
+export function approxBoolCanBeTrue(a: ApproxResult<ApproxBool>): boolean {
+  return a.val === "true" || a.val === "unknown";
+}
+
+export function approxBoolIsDefFalse(a: ApproxResult<ApproxBool>): boolean {
+  return a.val === "false" && !a.canErr;
+}
+
+export function approxBoolCanBeFalse(a: ApproxResult<ApproxBool>): boolean {
+  return a.val === "false" || a.val === "unknown";
+}
+
 /* ============================================================================
  * 3. Domain 2: `ApproxInt` (`BigInt` Extended Integer Interval `[lo, hi]`)
  * ============================================================================ */

@@ -6,7 +6,13 @@
  *  - 문제 4 수정: 일반 권능·청구권 규범의 `validityEffect`를 `null`로 정정
  */
 
-import { actionTerm, type SourceSpan, type StatutoryRule, type ValueExpr } from "../../../../domain/index.ts";
+import {
+  actionTerm,
+  institutionalFactKey,
+  type SourceSpan,
+  type StatutoryRule,
+  type ValueExpr,
+} from "../../../../domain/index.ts";
 import { HOUSING_LEASE_SLOTS as SLOTS } from "../slots.ts";
 
 /**
@@ -329,6 +335,7 @@ export function buildArt07_08RentPriorityRules(
           label: "제8조 소액임차인 최우선변제",
         }),
       },
+      conclusions: [institutionalFactKey("super_priority_eligible", ["tenant", "house"])],
       validityEffect: null,
       koreanSummaryTemplate:
         "경매신청 등기 전 대항요건을 갖춘 소액임차인은 다른 담보물권자보다 보증금 중 대통령령이 정한 일정액을 최우선 변제받을 권리가 있다(후속 임차인 배제는 제3조의3 제6항 lexSpecialis로 규율).",

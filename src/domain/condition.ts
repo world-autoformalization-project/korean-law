@@ -5,6 +5,19 @@
  */
 
 import {
+  approxBoolAnd,
+  approxBoolNot,
+  approxBoolOr,
+  approxDefinitelyErr,
+  approxOk,
+  type ApproxBool,
+  type ApproxResult,
+} from "./approx.ts";
+import {
+  canonicalJudgmentKey,
+  type JudgmentKey,
+} from "./judgment.ts";
+import {
   getSlotBurdenBearer,
   isEpistemicStatus,
   resolveBurdenRoleFromProposition,
@@ -13,6 +26,7 @@ import {
   type BurdenOfProofSpec,
   type BurdenResolutionStep,
   type EpistemicStatus,
+  type LegalValidity,
   type ProofStandard,
   type SlotInputMap,
   type StatutorySlot,
@@ -26,6 +40,7 @@ import {
   type PeriodUnit,
 } from "./temporal_calc.ts";
 import {
+  collectValueExprJudgmentRefs,
   collectValueExprLabels,
   collectValueExprParamKeys,
   collectValueExprRuleEffectiveRefs,
@@ -147,6 +162,18 @@ export type ConditionExpr =
       readonly clauseId?: string;
     }
   | {
+      /** v0.7 (S2): Typed Judgment premise decoupled from concrete producer rule IDs */
+      readonly op: "judgment";
+      readonly key: JudgmentKey;
+      /**
+       * Optional validity discriminator when querying an `actValidity` JudgmentKey
+       * (e.g., `"valid"` vs `"void"`), preventing conflation of opposite validity statuses.
+       */
+      readonly expectedValidityKind?: LegalValidity["kind"];
+      readonly label: string;
+      readonly clauseId?: string;
+    }
+  | {
       readonly op: "cmp";
       readonly key: string;
       readonly comparator: Comparator;
@@ -197,6 +224,10 @@ export interface EvalConditionOptions {
   readonly undecidedRuleIds?: ReadonlySet<string>;
   /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.7 (S2): Per-JudgmentKey canonical truth map from converged Judgment-WFS */
+  readonly judgmentTruths?: ReadonlyMap<string, Truth3>;
+  /** v0.7 (S2): Per-`actValidity` canonical key truth map split by `LegalValidity["kind"]` */
+  readonly actValidityTruths?: ReadonlyMap<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
   /** v0.6: Optional raw slot inputs & slot declarations so epistemic `op: "slot"` enforces per-occurrence `burdenOfProof.standard` */
@@ -237,6 +268,111 @@ export function collectLiteralOccurrences(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
+      return acc;
+  }
+}
+
+export interface JudgmentOccurrence {
+  readonly key: JudgmentKey;
+  readonly canonicalKey: string;
+  readonly negated: boolean;
+  readonly expectedValidityKind?: LegalValidity["kind"];
+}
+
+export function collectJudgmentOccurrences(
+  expr: ConditionExpr | undefined,
+  negated: boolean = false,
+  acc: JudgmentOccurrence[] = [],
+): JudgmentOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "judgment":
+      acc.push({
+        key: expr.key,
+        canonicalKey: canonicalJudgmentKey(expr.key),
+        negated,
+        ...(expr.expectedValidityKind !== undefined
+          ? { expectedValidityKind: expr.expectedValidityKind }
+          : {}),
+      });
+      return acc;
+    case "not":
+      return collectJudgmentOccurrences(expr.arg, !negated, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectJudgmentOccurrences(a, negated, acc);
+      return acc;
+    case "guardedFallback":
+      collectJudgmentOccurrences(expr.primary, negated, acc);
+      collectJudgmentOccurrences(expr.fallback, negated, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+    case "ruleEffective":
+      return acc;
+  }
+}
+
+export function collectJudgmentRefs(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "judgment":
+      acc.add(canonicalJudgmentKey(expr.key));
+      return acc;
+    case "not":
+      return collectJudgmentRefs(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectJudgmentRefs(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectJudgmentRefs(expr.primary, acc);
+      collectJudgmentRefs(expr.fallback, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+    case "ruleEffective":
+      return acc;
+  }
+}
+
+/** Collects `op: "judgment"` references nested inside any `cmpExpr` (`ValueExpr.if`). */
+export function collectConditionValueExprJudgmentRefs(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "cmpExpr":
+      collectValueExprJudgmentRefs(expr.left, acc);
+      collectValueExprJudgmentRefs(expr.right, acc);
+      return acc;
+    case "not":
+      return collectConditionValueExprJudgmentRefs(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectConditionValueExprJudgmentRefs(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectConditionValueExprJudgmentRefs(expr.primary, acc);
+      collectConditionValueExprJudgmentRefs(expr.fallback, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "temporal":
+    case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -272,6 +408,7 @@ export function collectRuleEffectiveOccurrences(
     case "cmp":
     case "cmpExpr":
     case "temporal":
+    case "judgment":
       return acc;
   }
 }
@@ -301,6 +438,7 @@ export function collectConditionParamKeys(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -332,6 +470,7 @@ export function collectRuleEffectiveRefs(
     case "slot":
     case "cmp":
     case "temporal":
+    case "judgment":
       return acc;
   }
 }
@@ -381,6 +520,7 @@ export function collectMissingFactKeys(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -409,6 +549,7 @@ export function collectFactKeys(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -440,6 +581,7 @@ export function collectSlotIds(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -470,6 +612,7 @@ export function collectConditionLabels(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -499,11 +642,12 @@ export function collectConditionTableRefs(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
 
-/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`, `ruleEffective.ruleId`) */
+/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`, `ruleEffective.ruleId`, `judgment` canonicalKey) */
 export function collectConditionClauseTokens(
   expr: ConditionExpr | undefined,
   acc: Set<string> = new Set(),
@@ -519,6 +663,9 @@ export function collectConditionClauseTokens(
       return acc;
     case "ruleEffective":
       acc.add(expr.ruleId);
+      return acc;
+    case "judgment":
+      acc.add(canonicalJudgmentKey(expr.key));
       return acc;
     case "cmp":
       acc.add(expr.key);
@@ -660,8 +807,16 @@ export type SlotAssignment3 = Readonly<Record<string, Truth3 | boolean>>;
 
 export interface ConditionEvalDetailedResult {
   readonly truth: Truth3;
+  /** Exact AFT orthogonal product value `P(Bool ⊎ {⊥_err})`, 1:1 with Lean `Approx.lean` (`abNot`/`abAnd`/`abOr`) */
+  readonly approx?: ApproxResult<ApproxBool>;
   readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
+}
+
+export function getConditionEvalApprox(res: ConditionEvalDetailedResult): ApproxResult<ApproxBool> {
+  if (res.approx) return res.approx;
+  if (res.error !== undefined) return approxDefinitelyErr([res.error]);
+  return approxOk(res.truth);
 }
 
 function dedupeStrings(items: ReadonlyArray<string>): ReadonlyArray<string> {
@@ -732,11 +887,60 @@ export type RuleEffectiveResolver = (
   negContext: boolean,
 ) => ConditionEvalDetailedResult;
 
+export type JudgmentResolver = (
+  key: JudgmentKey,
+  canonicalKey: string,
+  negContext: boolean,
+  expectedValidityKind?: LegalValidity["kind"],
+) => ConditionEvalDetailedResult;
+
 interface UnifiedEvalConfig {
   readonly mode: "epistemic" | "procedural";
   readonly proceduralCtx?: ProceduralBurdenContext;
   readonly resolveRuleEffective?: RuleEffectiveResolver;
+  readonly resolveJudgment?: JudgmentResolver;
   readonly shortCircuit: boolean;
+}
+
+function defaultJudgmentResolver(
+  key: JudgmentKey,
+  canonicalKey: string,
+  options: EvalConditionOptions,
+  expectedValidityKind?: LegalValidity["kind"],
+): ConditionEvalDetailedResult {
+  if (key.kind === "actValidity" && expectedValidityKind !== undefined) {
+    const byKindMap = options.actValidityTruths?.get(canonicalKey);
+    const byKind = byKindMap?.[expectedValidityKind];
+    if (byKind !== undefined) {
+      return byKind === "unknown"
+        ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] }
+        : { truth: byKind, approx: approxOk(byKind), unknownDependencies: [] };
+    }
+    // If converged WFS evaluated this `actValidity` key and emitted no producer for `expectedValidityKind`, it is definitively `"false"`.
+    if (byKindMap !== undefined || options.judgmentTruths?.has(canonicalKey)) {
+      return { truth: "false", approx: approxOk("false"), unknownDependencies: [] };
+    }
+    return {
+      truth: "unknown",
+      approx: approxOk("unknown"),
+      unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`],
+    };
+  }
+  const mapped = options.judgmentTruths?.get(canonicalKey);
+  if (mapped !== undefined) {
+    return mapped === "unknown"
+      ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] }
+      : { truth: mapped, approx: approxOk(mapped), unknownDependencies: [] };
+  }
+  if (key.kind === "normValid") {
+    const dep = options.ruleDependencyTruths?.get(key.normId)?.normValid;
+    if (dep !== undefined) {
+      return dep === "unknown"
+        ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] }
+        : { truth: dep, approx: approxOk(dep), unknownDependencies: [] };
+    }
+  }
+  return { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] };
 }
 
 function defaultRuleEffectiveResolver(
@@ -1028,6 +1232,13 @@ export function evalConditionCore(
       }
       return defaultRuleEffectiveResolver(expr.ruleId, dep, options);
     }
+    case "judgment": {
+      const canonicalKey = canonicalJudgmentKey(expr.key);
+      if (config.resolveJudgment) {
+        return config.resolveJudgment(expr.key, canonicalKey, negContext, expr.expectedValidityKind);
+      }
+      return defaultJudgmentResolver(expr.key, canonicalKey, options, expr.expectedValidityKind);
+    }
     case "cmpExpr": {
       const evalCtx = {
         facts,
@@ -1038,18 +1249,22 @@ export function evalConditionCore(
         effectiveRuleIds: options.effectiveRuleIds,
         undecidedRuleIds: options.undecidedRuleIds,
         ruleDependencyTruths: options.ruleDependencyTruths,
+        judgmentTruths: options.judgmentTruths,
+        actValidityTruths: options.actValidityTruths,
         resolvedParameters: options.resolvedParameters,
       };
       const leftRes = evalValueExpr(expr.left, evalCtx);
       const rightRes = evalValueExpr(expr.right, evalCtx);
       if (leftRes.status === "error" || rightRes.status === "error") {
+        const err = leftRes.error ?? rightRes.error ?? "VALUE_EXPR_ERROR";
         return {
           truth: "unknown",
+          approx: approxDefinitelyErr([err]),
           unknownDependencies: dedupeStrings([
             ...leftRes.unknownDependencies,
             ...rightRes.unknownDependencies,
           ]),
-          error: leftRes.error ?? rightRes.error,
+          error: err,
         };
       }
       if (
@@ -1060,6 +1275,7 @@ export function evalConditionCore(
       ) {
         return {
           truth: "unknown",
+          approx: approxOk("unknown"),
           unknownDependencies: dedupeStrings([
             ...leftRes.unknownDependencies,
             ...rightRes.unknownDependencies,
@@ -1068,14 +1284,21 @@ export function evalConditionCore(
       }
       const cmpBool = compareValues(leftRes.value, expr.comparator, rightRes.value);
       if (cmpBool === null) {
-        return { truth: "unknown", unknownDependencies: [], error: "INCOMPATIBLE_EXPR_COMPARISON" };
+        return {
+          truth: "unknown",
+          approx: approxDefinitelyErr(["INCOMPATIBLE_EXPR_COMPARISON"]),
+          unknownDependencies: [],
+          error: "INCOMPATIBLE_EXPR_COMPARISON",
+        };
       }
-      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+      const t: Truth3 = cmpBool ? "true" : "false";
+      return { truth: t, approx: approxOk(t), unknownDependencies: [] };
     }
     case "temporal": {
       const t3 = evalTemporalCheck3Val(expr.check, facts, options);
       return {
         truth: t3,
+        approx: approxOk(t3),
         unknownDependencies: t3 === "unknown" ? [`temporal:${expr.check.kind}`] : [],
       };
     }
@@ -1101,8 +1324,10 @@ export function evalConditionCore(
         !negContext,
         `${path}.not`,
       );
+      const approx = approxBoolNot(getConditionEvalApprox(inner));
       return {
         truth: k3Not(inner.truth),
+        approx,
         unknownDependencies: inner.unknownDependencies,
         ...(inner.error ? { error: inner.error } : {}),
       };
@@ -1112,6 +1337,7 @@ export function evalConditionCore(
       let hasFalse = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
+      let accApprox: ApproxResult<ApproxBool> = approxOk("true");
       for (let idx = 0; idx < expr.args.length; idx++) {
         const res = evalConditionCore(
           expr.args[idx]!,
@@ -1122,8 +1348,12 @@ export function evalConditionCore(
           negContext,
           `${path}.and[${idx}]`,
         );
+        const childApprox = getConditionEvalApprox(res);
+        accApprox = approxBoolAnd(accApprox, childApprox);
         if (res.truth === "false") {
-          if (config.shortCircuit) return { truth: "false", unknownDependencies: [] };
+          if (config.shortCircuit) {
+            return { truth: "false", approx: approxOk("false"), unknownDependencies: [] };
+          }
           hasFalse = true;
         } else if (res.truth === "unknown") {
           hasUnknown = true;
@@ -1131,9 +1361,10 @@ export function evalConditionCore(
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
-      if (hasFalse) return { truth: "false", unknownDependencies: [] };
+      if (hasFalse) return { truth: "false", approx: accApprox, unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "true",
+        approx: accApprox,
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
         ...(hasUnknown && firstErr ? { error: firstErr } : {}),
       };
@@ -1143,6 +1374,7 @@ export function evalConditionCore(
       let hasTrue = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
+      let accApprox: ApproxResult<ApproxBool> = approxOk("false");
       for (let idx = 0; idx < expr.args.length; idx++) {
         const res = evalConditionCore(
           expr.args[idx]!,
@@ -1153,8 +1385,12 @@ export function evalConditionCore(
           negContext,
           `${path}.or[${idx}]`,
         );
+        const childApprox = getConditionEvalApprox(res);
+        accApprox = approxBoolOr(accApprox, childApprox);
         if (res.truth === "true") {
-          if (config.shortCircuit) return { truth: "true", unknownDependencies: [] };
+          if (config.shortCircuit) {
+            return { truth: "true", approx: approxOk("true"), unknownDependencies: [] };
+          }
           hasTrue = true;
         } else if (res.truth === "unknown") {
           hasUnknown = true;
@@ -1162,9 +1398,10 @@ export function evalConditionCore(
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
-      if (hasTrue) return { truth: "true", unknownDependencies: [] };
+      if (hasTrue) return { truth: "true", approx: accApprox, unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "false",
+        approx: accApprox,
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
         ...(hasUnknown && firstErr ? { error: firstErr } : {}),
       };
@@ -1219,6 +1456,47 @@ export function evalConditionExprProcedural(
 }
 
 /**
+ * Detailed split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics),
+ * preserving `error` diagnostics (e.g., `DIVISION_BY_ZERO`) for 1:1 parity with Lean `RefEvaluator.lean`.
+ */
+export function evalConditionExprSplitPolarityDetailed(
+  expr: ConditionExpr,
+  negContext: boolean,
+  posSet: ReadonlySet<string>,
+  negSet: ReadonlySet<string>,
+  facts: FactMap,
+  slotAssignment: SlotAssignment3,
+  options: EvalConditionOptions = {},
+  proceduralCtx?: ProceduralBurdenContext,
+  path: string = "$",
+  customRuleResolver?: RuleEffectiveResolver,
+  customJudgmentResolver?: JudgmentResolver,
+): ConditionEvalDetailedResult {
+  const resolveRuleEffective: RuleEffectiveResolver =
+    customRuleResolver ??
+    ((ruleId, _dep, isNeg) => ({
+      truth: (isNeg ? negSet.has(ruleId) : posSet.has(ruleId)) ? "true" : "false",
+      unknownDependencies: [],
+    }));
+  const resolveJudgment: JudgmentResolver | undefined = customJudgmentResolver;
+  return evalConditionCore(
+    expr,
+    facts,
+    slotAssignment,
+    options,
+    {
+      mode: proceduralCtx ? "procedural" : "epistemic",
+      proceduralCtx,
+      resolveRuleEffective,
+      resolveJudgment,
+      shortCircuit: false,
+    },
+    negContext,
+    path,
+  );
+}
+
+/**
  * Split-polarity K3 evaluator for Van Gelder Alternating Fixed-Point (Well-Founded Semantics).
  * Positive `ruleEffective` occurrences read from `posSet` (monotonic in `posSet`),
  * negative `ruleEffective` occurrences read from `negSet` (anti-monotonic in `negSet`).
@@ -1234,26 +1512,20 @@ export function evalConditionExprSplitPolarity(
   proceduralCtx?: ProceduralBurdenContext,
   path: string = "$",
   customRuleResolver?: RuleEffectiveResolver,
+  customJudgmentResolver?: JudgmentResolver,
 ): Truth3 {
-  const resolveRuleEffective: RuleEffectiveResolver =
-    customRuleResolver ??
-    ((ruleId, _dep, isNeg) => ({
-      truth: (isNeg ? negSet.has(ruleId) : posSet.has(ruleId)) ? "true" : "false",
-      unknownDependencies: [],
-    }));
-  return evalConditionCore(
+  return evalConditionExprSplitPolarityDetailed(
     expr,
+    negContext,
+    posSet,
+    negSet,
     facts,
     slotAssignment,
     options,
-    {
-      mode: proceduralCtx ? "procedural" : "epistemic",
-      proceduralCtx,
-      resolveRuleEffective,
-      shortCircuit: false,
-    },
-    negContext,
+    proceduralCtx,
     path,
+    customRuleResolver,
+    customJudgmentResolver,
   ).truth;
 }
 

@@ -11,20 +11,26 @@ import {
   NORM_RANK_LEVEL,
   areHohfeldPositionsEquivalent,
   canonicalActionKey,
+  canonicalJudgmentKey,
   checkHohfeldContradiction,
   collectConditionLabels,
   collectFactKeys,
+  collectJudgmentOccurrences,
   collectRuleAstReferences,
+  collectValueExprJudgmentRefs,
   collectValueExprLabels,
   collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   collectValueExprTableRefs,
+  conclusionSpecToKey,
   getPositionAction,
   getPositionActors,
   getPositionBeneficiary,
   hohfeldCorrelative,
   hohfeldOpposite,
   isActionTerm,
+  judgmentKeyMatchesRebut,
+  juralPositionKey,
   type BiTemporalTable,
   type ConditionExpr,
   type NormRank,
@@ -159,6 +165,30 @@ function collectRulePlane1Texts(rule: StatutoryRule): ReadonlyArray<{ readonly f
       if (qm.rationale) texts.push({ field: `overrides(${ov.targetRuleId}).quantitativeMods.${qm.outputKey}.rationale`, text: qm.rationale });
       for (const vl of collectValueExprLabels(qm.expr)) {
         texts.push({ field: `overrides(${ov.targetRuleId}).quantitativeMods.${qm.outputKey}.expr`, text: vl });
+      }
+    }
+  }
+  if (rule.conclusions) {
+    for (let idx = 0; idx < rule.conclusions.length; idx++) {
+      const concl = rule.conclusions[idx]!;
+      if (concl.kind === "measure") {
+        if (concl.label) {
+          texts.push({ field: `conclusions[${idx}].label`, text: concl.label });
+        }
+        for (const vl of collectValueExprLabels(concl.expr)) {
+          texts.push({ field: `conclusions[${idx}].expr`, text: vl });
+        }
+      } else if (concl.kind === "actValidity") {
+        if (concl.validity.kind === "void" || concl.validity.kind === "unenforceable") {
+          texts.push({ field: `conclusions[${idx}].validity.reason`, text: concl.validity.reason });
+        } else if (concl.validity.kind === "pendingVoid") {
+          texts.push({ field: `conclusions[${idx}].validity.cureCondition`, text: concl.validity.cureCondition });
+        }
+      } else if (concl.kind === "juralPosition") {
+        const cAct = getPositionAction(concl.position);
+        if (isActionTerm(cAct) && cAct.label) {
+          texts.push({ field: `conclusions[${idx}].position.action.label`, text: cAct.label });
+        }
       }
     }
   }
@@ -725,7 +755,7 @@ export function lintStatutePackage(
       }
     }
 
-    // Disallow non-monotonic `ruleEffective` inside `cmpExpr` / `ValueExpr.if` within preconditions/exceptions/parameters/preActivation
+    // Disallow non-monotonic `ruleEffective` or `judgment` inside `cmpExpr` / `ValueExpr.if`
     const checkValueExprNoRuleEffective = (expr: ValueExpr | undefined, contextLabel: string): void => {
       if (!expr) return;
       const innerRefs = new Set<string>();
@@ -738,6 +768,18 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `규칙 ${rule.id}의 ${contextLabel} 내 ValueExpr에 ruleEffective(${[...innerRefs].join(", ")})가 사용되었습니다.`,
           fixHint: "WFS 극성 단조성을 보장하려면 ruleEffective를 최상위 ConditionExpr로 올리세요.",
+        });
+      }
+      const innerJudgmentRefs = new Set<string>();
+      collectValueExprJudgmentRefs(expr, innerJudgmentRefs);
+      if (innerJudgmentRefs.size > 0) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 ${contextLabel} 내 ValueExpr에 op:"judgment"(${[...innerJudgmentRefs].join(", ")})가 사용되었습니다.`,
+          fixHint: "WFS 단조성을 보장하려면 op:\"judgment\"를 ValueExpr.if 내부가 아닌 최상위 ConditionExpr로 올리세요.",
         });
       }
     };
@@ -760,6 +802,100 @@ export function lintStatutePackage(
     if (rule.parameters) {
       for (const [k, pExpr] of Object.entries(rule.parameters)) {
         checkValueExprNoRuleEffective(pExpr, `parameters.${k}`);
+      }
+    }
+    if (rule.quantitativeOutputs) {
+      for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
+        const innerJ = collectValueExprJudgmentRefs(spec.expr);
+        if (innerJ.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 quantitativeOutputs.${k} 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+            fixHint: "op:\"judgment\"는 ValueExpr 내부가 아닌 최상위 ConditionExpr에서만 참조하세요.",
+          });
+        }
+      }
+    }
+    if (rule.conclusions) {
+      for (const concl of rule.conclusions) {
+        if (concl.kind === "measure") {
+          const innerJ = collectValueExprJudgmentRefs(concl.expr);
+          if (innerJ.size > 0) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 conclusions.measure(${concl.measureId}) 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+              fixHint: "measure conclusion ValueExpr 내부에서 op:\"judgment\"를 참조하지 마세요.",
+            });
+          }
+        }
+      }
+    }
+
+    // Gate 2 (v0.7 S2): Forbid direct self-rebutting stratification cycle across preconditions, exceptions, and preActivation guards
+    const ruleRebutTargets = [
+      ...(rule.rebuts ?? []),
+      ...rule.overrides
+        .filter((ov) => ov.kind === "rebut" && ov.targetJudgmentKey !== undefined)
+        .map((ov) => ov.targetJudgmentKey!),
+    ];
+    if (ruleRebutTargets.length > 0) {
+      const posPremiseJudgments = [
+        ...collectJudgmentOccurrences(rule.preconditions, false).filter((o) => !o.negated),
+        ...collectJudgmentOccurrences(rule.exceptions, true).filter((o) => !o.negated),
+      ];
+      for (const ov of rule.overrides) {
+        if (ov.targetRuleId !== rule.id) continue;
+        const preMod = ov.modification?.preActivation;
+        if (preMod?.additionalPreconditions) {
+          posPremiseJudgments.push(
+            ...collectJudgmentOccurrences(preMod.additionalPreconditions, false).filter((o) => !o.negated),
+          );
+        }
+        if (preMod?.additionalExceptions) {
+          posPremiseJudgments.push(
+            ...collectJudgmentOccurrences(preMod.additionalExceptions, true).filter((o) => !o.negated),
+          );
+        }
+      }
+      for (const occ of posPremiseJudgments) {
+        if (ruleRebutTargets.some((t) => judgmentKeyMatchesRebut(occ.key, t))) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "SELF_REBUTTING_JUDGMENT_CYCLE",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}가 스스로 반박(rebut)하는 명제(${canonicalJudgmentKey(occ.key)})를 전제조건/예외에서 긍정 참조합니다.`,
+            fixHint: "자신이 반박하는 명제를 전제로 삼는 비층화 순환을 제거하세요.",
+          });
+        }
+      }
+    }
+
+    // Gate 2 (v0.7 S2): Validate `normValid` JudgmentKey references exist in package/external rules
+    const allJudgmentOccsForRule = [
+      ...collectJudgmentOccurrences(rule.preconditions, false),
+      ...collectJudgmentOccurrences(rule.exceptions, false),
+      ...rule.overrides.flatMap((ov) => [
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalPreconditions, false),
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalExceptions, false),
+      ]),
+    ];
+    for (const jOcc of allJudgmentOccsForRule) {
+      if (jOcc.key.kind === "normValid" && !ruleById.has(jOcc.key.normId)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_JUDGMENT_NORM_REF",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 op:"judgment"(normValid:${jOcc.key.normId})가 존재하지 않는 규칙을 참조합니다.`,
+          fixHint: `normId('${jOcc.key.normId}')를 유효한 규칙 ID로 수정하거나 대상 규칙을 포함하세요.`,
+        });
       }
     }
 
@@ -791,6 +927,11 @@ export function lintStatutePackage(
     }
     if (rule.quantitativeOutputs) {
       for (const spec of Object.values(rule.quantitativeOutputs)) validateValueExprAst(spec.expr, ruleExprCtx);
+    }
+    if (rule.conclusions) {
+      for (const concl of rule.conclusions) {
+        if (concl.kind === "measure") validateValueExprAst(concl.expr, ruleExprCtx);
+      }
     }
 
     // Inspect override modification ASTs (preActivation & postActivation) against target's parameters/proponent/slots
@@ -825,6 +966,17 @@ export function lintStatutePackage(
         validateValueExprAst(pm.expr, modCtx);
       }
       for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        const innerJ = collectValueExprJudgmentRefs(qm.expr);
+        if (innerJ.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 overrides(${ov.targetRuleId}).postActivation.quantitativeMods.${qm.outputKey} 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+            fixHint: "postActivation.quantitativeMods ValueExpr 내부에서 op:\"judgment\"를 참조하지 마세요.",
+          });
+        }
         validateValueExprAst(qm.expr, modCtx);
       }
     }
@@ -904,13 +1056,19 @@ export function lintStatutePackage(
           sameActorPair &&
           sameBaseAction &&
           describeValidityIncompatibility(rule.validityEffect, target.validityEffect) !== null;
-        if (!hasHohfeldConflict && !hasValidityConflict) {
+        const hasTargetedConclusionMatch =
+          ov.targetJudgmentKey !== undefined &&
+          [
+            ...(target.conclusions ?? []).map((c) => conclusionSpecToKey(c)),
+            juralPositionKey(target.effect),
+          ].some((ck) => judgmentKeyMatchesRebut(ck, ov.targetJudgmentKey!));
+        if (!hasHohfeldConflict && !hasValidityConflict && !hasTargetedConclusionMatch) {
           diagnostics.push({
             gate: "GATE_2_LINTER",
             severity: "warning",
             code: "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE",
             ruleId: rule.id,
-            message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과 또는 효력 격자 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
+            message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과·효력 격자 또는 targetJudgmentKey 대상 결론 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
           });
         }
       }
@@ -1314,6 +1472,16 @@ export function lintStatutePackage(
             });
           }
         }
+        const capJudgmentRefs = collectValueExprJudgmentRefs(gc.capExpr);
+        if (capJudgmentRefs.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+            message: `${gcOwner} 내부에 op:"judgment"(${[...capJudgmentRefs].join(", ")})가 사용되었습니다.`,
+            fixHint: "globalConstraints[*].capExpr 내부에서 op:\"judgment\"를 참조하지 마세요.",
+          });
+        }
         const capSlotRefs = new Set<string>();
         collectValueExprSlotIds(gc.capExpr, capSlotRefs);
         for (const sid of capSlotRefs) {
@@ -1361,6 +1529,72 @@ export function lintStatutePackage(
           code: "PLANE_2_INTERPRETIVE_LEAKAGE",
           message: `Plane 1 순수성 위반: 전역 제약조건 ${gc.constraintId}.label("${gc.label}")에 판례·학설 표현(${pat})이 혼입되었습니다.`,
         });
+      }
+    }
+  }
+
+  // Gate 2 (v0.7 S2): Detect incompatible `measure` unit/aggregation specs sharing the same `(measureId, args)`
+  const measureSpecRegistry = new Map<
+    string,
+    { readonly unit: string; readonly aggregation: string; readonly ruleId: string }
+  >();
+  const registerMeasureKey = (
+    ruleId: string,
+    measureId: string,
+    args: ReadonlyArray<string>,
+    unit: string,
+    aggregation: string,
+  ): void => {
+    const baseKey = `${measureId}(${args.join(",")})`;
+    const prev = measureSpecRegistry.get(baseKey);
+    if (!prev) {
+      measureSpecRegistry.set(baseKey, { unit, aggregation, ruleId });
+      return;
+    }
+    if (prev.unit !== unit || prev.aggregation !== aggregation) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INCOMPATIBLE_MEASURE_SPEC",
+        ruleId: localRuleIds.has(ruleId) ? ruleId : prev.ruleId,
+        message:
+          `정량 명제 '${baseKey}'의 단위/집계 정책이 불일치합니다: ` +
+          `${prev.ruleId}[${prev.unit}:${prev.aggregation}] vs ${ruleId}[${unit}:${aggregation}].`,
+        fixHint: "동일한 (measureId, args)를 공유하는 모든 규칙은 동일한 unit과 aggregation을 선언해야 합니다.",
+      });
+    }
+  };
+  for (const r of allRules) {
+    for (const c of r.conclusions ?? []) {
+      if (c.kind === "measure") {
+        registerMeasureKey(r.id, c.measureId, c.args, c.unit, c.aggregation);
+      }
+    }
+    for (const reb of r.rebuts ?? []) {
+      if (reb.kind === "measure") {
+        registerMeasureKey(r.id, reb.measureId, reb.args, reb.unit, reb.aggregation);
+      }
+    }
+    for (const ov of r.overrides) {
+      if (ov.targetJudgmentKey?.kind === "measure") {
+        const mk = ov.targetJudgmentKey;
+        registerMeasureKey(r.id, mk.measureId, mk.args, mk.unit, mk.aggregation);
+      }
+      for (const jOcc of [
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalPreconditions, false),
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalExceptions, false),
+      ]) {
+        if (jOcc.key.kind === "measure") {
+          registerMeasureKey(r.id, jOcc.key.measureId, jOcc.key.args, jOcc.key.unit, jOcc.key.aggregation);
+        }
+      }
+    }
+    for (const jOcc of [
+      ...collectJudgmentOccurrences(r.preconditions, false),
+      ...collectJudgmentOccurrences(r.exceptions, false),
+    ]) {
+      if (jOcc.key.kind === "measure") {
+        registerMeasureKey(r.id, jOcc.key.measureId, jOcc.key.args, jOcc.key.unit, jOcc.key.aggregation);
       }
     }
   }

@@ -1,5 +1,8 @@
 import LexKernel.Core
 import LexKernel.Semantics.Approx
+import LexKernel.Semantics.JudgmentIR
+import LexKernel.Semantics.RefEvaluator
+import LexKernel.Semantics.KernelTheorems
 import LexKernel.HousingLease
 import LexKernel.Theorems
 import LexKernel.Generated.CivilCode

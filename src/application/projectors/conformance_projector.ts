@@ -135,6 +135,10 @@ function serializeFieldValue(
       );
       return leanTruth3(t3);
     }
+    case "judgment": {
+      const t3: Truth3 = vec.judgmentTruths?.[f.rawKey] ?? "unknown";
+      return leanTruth3(t3);
+    }
     case "temporal": {
       if (!f.temporalCheck) return "none";
       const t3 = evalConditionExpr3Val(
@@ -221,6 +225,9 @@ export function projectConformanceToLean4(
       const timeline = vec.timeline ?? createEventTimeline("1970-01-01");
       const effectiveRuleIds = vec.effectiveRuleIds ? new Set(vec.effectiveRuleIds) : undefined;
       const undecidedRuleIds = vec.undecidedRuleIds ? new Set(vec.undecidedRuleIds) : undefined;
+      const judgmentTruths = vec.judgmentTruths
+        ? new Map<string, Truth3>(Object.entries(vec.judgmentTruths))
+        : undefined;
 
       // Ground-truth TypeScript evaluation across Layers 1, 2, and 3
       const tsRes = evaluateRule(rule, vec.facts, vec.slotInputs ?? {}, {
@@ -228,6 +235,7 @@ export function projectConformanceToLean4(
         tables: mod.pkg.tables,
         effectiveRuleIds,
         undecidedRuleIds,
+        judgmentTruths,
       });
 
       // Verify explicit semantic oracle BEFORE emitting Lean theorems (prevents tautological TS-bug mirroring)
