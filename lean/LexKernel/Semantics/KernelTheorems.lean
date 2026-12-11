@@ -515,7 +515,7 @@ private theorem evalAtomPolarity_truthLe
     | false =>
       simp only [evalAtomPolarity, Bool.false_eq_true, ↓reduceIte]
       by_cases hLt : rIdx < prog.rules.length
-      · simp only [hLt, ↓reduceIte]
+      · simp only [hLt, Bool.false_eq_true, ↓reduceIte]
         have hMonoInv :
             ((List.range prog.rules.length).any (fun k =>
               match prog.rules[k]? with
@@ -532,23 +532,34 @@ private theorem evalAtomPolarity_truthLe
           | some rk =>
             simp only [hrule, Bool.and_eq_true] at hk ⊢
             exact ⟨stateLe_getBool hnegLen hneg k hk.1, hk.2⟩
-        cases h2 : ((List.range prog.rules.length).any (fun k =>
+        by_cases h2 : ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
             | none => false
-            | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) with
-        | true =>
-          rw [hMonoInv h2]; exact truthLe_refl _
-        | false =>
-          cases h1 : ((List.range prog.rules.length).any (fun k =>
+            | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) = true
+        · have h1 := hMonoInv h2
+          simp only [h1, h2, ↓reduceIte]
+          exact truthLe_refl _
+        · have h2f : ((List.range prog.rules.length).any (fun k =>
               match prog.rules[k]? with
               | none => false
-              | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) with
-          | false => exact truthLe_refl _
-          | true =>
+              | some rk => getBool neg2 k && rk.invalidates.contains rIdx)) = false :=
+            Bool.eq_false_iff.mpr h2
+          by_cases h1 : ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) = true
+          · simp only [h1, h2f, Bool.false_eq_true, ↓reduceIte]
             refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
                     fun h => by simp [canBeTrue, ApproxResult.ok] at h,
                     fun h => by simp [isDefFalse, ApproxResult.ok] at h,
                     fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
+          · have h1f : ((List.range prog.rules.length).any (fun k =>
+                match prog.rules[k]? with
+                | none => false
+                | some rk => getBool neg1 k && rk.invalidates.contains rIdx)) = false :=
+              Bool.eq_false_iff.mpr h1
+            simp only [h1f, h2f, Bool.false_eq_true, ↓reduceIte]
+            exact truthLe_refl _
       · simp only [hLt, ↓reduceIte]
         exact truthLe_refl _
     | true =>
@@ -571,23 +582,34 @@ private theorem evalAtomPolarity_truthLe
           | some rk =>
             simp only [hrule, Bool.and_eq_true] at hk ⊢
             exact ⟨stateLe_getBool hposLen hpos k hk.1, hk.2⟩
-        cases h1 : ((List.range prog.rules.length).any (fun k =>
+        by_cases h1 : ((List.range prog.rules.length).any (fun k =>
             match prog.rules[k]? with
             | none => false
-            | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) with
-        | true =>
-          rw [hMonoInv h1]; exact truthLe_refl _
-        | false =>
-          cases h2 : ((List.range prog.rules.length).any (fun k =>
+            | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) = true
+        · have h2 := hMonoInv h1
+          simp only [h1, h2, ↓reduceIte]
+          exact truthLe_refl _
+        · have h1f : ((List.range prog.rules.length).any (fun k =>
               match prog.rules[k]? with
               | none => false
-              | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) with
-          | false => exact truthLe_refl _
-          | true =>
+              | some rk => getBool pos1 k && rk.invalidates.contains rIdx)) = false :=
+            Bool.eq_false_iff.mpr h1
+          by_cases h2 : ((List.range prog.rules.length).any (fun k =>
+              match prog.rules[k]? with
+              | none => false
+              | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) = true
+          · simp only [h1f, h2, Bool.false_eq_true, ↓reduceIte]
             refine ⟨fun h => by simp [isDefTrue, ApproxResult.ok] at h,
                     fun h => by simp [canBeTrue, ApproxResult.ok] at h,
                     fun h => by simp [isDefFalse, ApproxResult.ok] at h,
                     fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
+          · have h2f : ((List.range prog.rules.length).any (fun k =>
+                match prog.rules[k]? with
+                | none => false
+                | some rk => getBool pos2 k && rk.invalidates.contains rIdx)) = false :=
+              Bool.eq_false_iff.mpr h2
+            simp only [h1f, h2f, Bool.false_eq_true, ↓reduceIte]
+            exact truthLe_refl _
       · simp only [hLt, ↓reduceIte]
         exact truthLe_refl _
 
@@ -1718,15 +1740,14 @@ theorem conflict_safety_rebut_domination
     have hNotLt : ¬ (prog.rules.length + j < prog.rules.length) := by omega
     rw [if_neg hNotLt]
     dsimp only
-    rw [Nat.add_sub_cancel_left]
+    simp only [Nat.add_sub_cancel_left]
     cases env.stipulated j with
     | none =>
       dsimp only
       exact hDerFalse
     | some stipVal =>
       dsimp only
-      rw [hRank0Reb, hDerFalse]
-      simp only [Bool.not_true, Bool.false_or, Bool.and_false]
+      simp only [hRank0Reb, hDerFalse, Bool.not_true, Bool.false_or, Bool.and_false]
   have hLowerFalse : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = false := by
     cases hL : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) with
     | false => rfl
