@@ -203,3 +203,41 @@ test("ArchRule 7 & 8: Every law directory matches Korean legal hierarchy, SRP la
     }
   }
 });
+
+test("ArchRule 10: Distributed module READMEs, governance docs, pre-commit hooks, and Keep a Changelog hygiene", () => {
+  const requiredDocsAndHooks = [
+    "README.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "docs/DOCUMENTATION_GUIDELINES.md",
+    "docs/LAW_PORTING_PROCEDURE.md",
+    ".githooks/pre-commit",
+    ".githooks/commit-msg",
+    ".pre-commit-config.yaml",
+    "src/domain/README.md",
+    "src/ports/README.md",
+    "src/application/README.md",
+    "src/infrastructure/README.md",
+    "src/laws/README.md",
+    "src/interpretive/README.md",
+    "src/harness/README.md",
+    "lean/README.md",
+    "tla/README.md",
+  ];
+
+  for (const rel of requiredDocsAndHooks) {
+    assert.equal(
+      existsSync(join(ROOT, rel)),
+      true,
+      `Documentation/Governance hygiene violation: missing required file "${rel}" (see docs/DOCUMENTATION_GUIDELINES.md)`,
+    );
+  }
+
+  const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf-8");
+  assert.equal(
+    changelog.includes("## [Unreleased]"),
+    true,
+    'CHANGELOG.md must contain a "## [Unreleased]" section (Keep a Changelog 1.1.0)',
+  );
+});

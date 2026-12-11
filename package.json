@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node --test tests/*.test.ts",
     "test:arch": "node --test tests/architecture.test.ts",
+    "check:changelog": "node scripts/check-changelog.mjs",
+    "hooks:install": "node scripts/setup-hooks.mjs",
     "harness": "node src/harness/runner.ts",
     "harness:strict": "node src/harness/runner.ts --strict",
     "port-law": "node src/harness/port_law.ts",
