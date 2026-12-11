@@ -40,6 +40,7 @@ import {
   conclusionSpecToKey,
   evalConditionExprSplitPolarityDetailed,
   evalValueExpr,
+  evaluateRuleBaseParameters,
   evaluateTemporalEffect,
   getConditionEvalApprox,
   intersectApproxInt,
@@ -282,24 +283,21 @@ function resolveLayerParameters(
   const baseParams = ctx.rule.parameters;
   if (!baseParams) return Object.freeze({});
 
-  const baseMap: Record<string, ValueEvalResult> = {};
-  for (const [k, expr] of Object.entries(baseParams)) {
-    baseMap[k] = evalValueExpr(expr, {
-      facts: ctx.rawFacts,
-      timeline: evalOpts.timeline,
-      tables: evalOpts.tables,
-      slotAssignment: ctx.burdenAssignment,
-      isHoliday: evalOpts.isHoliday,
-      effectiveRuleIds: evalOpts.effectiveRuleIds,
-      undecidedRuleIds: evalOpts.undecidedRuleIds,
-      ruleDependencyTruths: evalOpts.ruleDependencyTruths,
-      judgmentTruths: evalOpts.judgmentTruths,
-      actValidityTruths: evalOpts.actValidityTruths,
-    });
-  }
+  const baseMap = evaluateRuleBaseParameters(baseParams, {
+    facts: ctx.rawFacts,
+    timeline: evalOpts.timeline,
+    tables: evalOpts.tables,
+    slotAssignment: ctx.burdenAssignment,
+    isHoliday: evalOpts.isHoliday,
+    effectiveRuleIds: evalOpts.effectiveRuleIds,
+    undecidedRuleIds: evalOpts.undecidedRuleIds,
+    ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+    judgmentTruths: evalOpts.judgmentTruths,
+    actValidityTruths: evalOpts.actValidityTruths,
+  });
 
   if (activeParamAttachments.length === 0) {
-    return Object.freeze(baseMap);
+    return baseMap;
   }
 
   const sorted = [...activeParamAttachments].sort(compareAttachmentPriority);

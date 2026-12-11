@@ -20,14 +20,17 @@
 
 import {
   ALL_LEGAL_VALIDITY_KINDS,
+  APPROX_INT_TOP,
   NORM_RANK_LEVEL,
   approxBoolCanBeFalse,
   approxBoolCanBeTrue,
   approxBoolIsDefFalse,
   approxBoolIsDefTrue,
+  approxDefinitelyErr,
   approxIntExact,
   approxIntMax,
   approxIntMin,
+  approxMayErr,
   approxOk,
   canonicalJudgmentKey,
   collectConditionValueExprJudgmentRefs,
@@ -38,11 +41,16 @@ import {
   conclusionSpecToKey,
   evalConditionExprSplitPolarityDetailed,
   evalValueExpr,
+  evaluateRuleBaseParameters,
   getConditionEvalApprox,
   isCanonicalInputPresent,
+  joinApproxInt,
   judgmentKeyMatchesRebut,
   juralPositionKey,
+  projectApproxToValueEvalResult,
   type ApproxBool,
+  type ApproxInt,
+  type ApproxResult,
   type ConditionExpr,
   type EvalConditionOptions,
   type FactMap,
@@ -314,6 +322,31 @@ export function applyQuantitativeModificationsToMap(
     return byKey;
   });
 
+  const joinApproxIntRes = (
+    a: ApproxResult<ApproxInt>,
+    b: ApproxResult<ApproxInt>,
+  ): ApproxResult<ApproxInt> => {
+    const val = joinApproxInt(a.val, b.val);
+    const reasons = [...new Set([...(a.errReasons ?? []), ...(b.errReasons ?? [])])].sort();
+    return Object.freeze({
+      val,
+      canErr: a.canErr || b.canErr,
+      ...(reasons.length > 0 ? { errReasons: Object.freeze(reasons) } : {}),
+    });
+  };
+
+  const toConservativeApproxInt = (res: ValueEvalResult): ApproxResult<ApproxInt> | null => {
+    if (res.approx) return res.approx;
+    if (res.status === "error") return approxDefinitelyErr([res.error ?? "VALUE_EXPR_ERROR"]);
+    if (res.status === "known" && res.value !== null) {
+      return Number.isSafeInteger(res.value) ? approxOk(approxIntExact(res.value)) : null;
+    }
+    return approxMayErr(
+      APPROX_INT_TOP,
+      res.unknownDependencies.length > 0 ? res.unknownDependencies : ["UNKNOWN_MODIFIER_VALUE"],
+    );
+  };
+
   // Phase A across all tiers (highest priority first)
   for (const tierByKey of tierEntriesByKey) {
     for (const [outputKey, entries] of tierByKey.entries()) {
@@ -322,13 +355,17 @@ export function applyQuantitativeModificationsToMap(
       if (replaceEntries.length === 0) continue;
 
       const knownReplaces: Array<{ att: ActiveModifierAttachment; result: ValueEvalResult }> = [];
+      const evaluatedReplaces: ValueEvalResult[] = [];
       let errorResult: ValueEvalResult | null = null;
       const unknownDeps: string[] = [];
+      const matchedRecs: string[] = [];
       let sawUnknown = false;
 
       for (const e of replaceEntries) {
         const res = evalMod(e.mod);
         if (!res) continue;
+        evaluatedReplaces.push(res);
+        matchedRecs.push(...res.matchedTableRecordIds);
         if (res.status === "error") {
           if (!errorResult) errorResult = res;
         } else if (res.status === "known" && res.value !== null) {
@@ -368,22 +405,37 @@ export function applyQuantitativeModificationsToMap(
         }
       }
 
+      const foldEvaluatedApproxs = (): ApproxResult<ApproxInt> | undefined => {
+        let acc: ApproxResult<ApproxInt> | undefined;
+        for (const r of evaluatedReplaces) {
+          const ar = toConservativeApproxInt(r);
+          if (!ar) return undefined;
+          acc = acc ? joinApproxIntRes(acc, ar) : ar;
+        }
+        return acc;
+      };
+
       if (replaceConflicted) {
+        const joinedApprox = foldEvaluatedApproxs();
         out[outputKey] = {
           status: "unknown",
           ok: false,
           value: null,
           matchedTableRecordIds: [],
           unknownDependencies: [`${conflictPrefix}:${outputKey}`],
+          ...(joinedApprox ? { approx: joinedApprox } : {}),
         };
       } else if (sawUnknown) {
-        // Genuine unknown replace(s) without known disagreement -> propagate unknownDependencies without spurious conflict!
+        // Genuine unknown replace(s) without known disagreement -> preserve exact AFT `.approx` & `canErr`!
+        const joinedApprox = foldEvaluatedApproxs();
+        const dedupDeps = [...new Set(unknownDeps)];
         out[outputKey] = {
           status: "unknown",
           ok: false,
           value: null,
-          matchedTableRecordIds: [],
-          unknownDependencies: [...new Set(unknownDeps)],
+          matchedTableRecordIds: [...new Set(matchedRecs)],
+          unknownDependencies: dedupDeps,
+          ...(joinedApprox ? { approx: joinedApprox } : {}),
         };
       } else {
         out[outputKey] = knownReplaces[0]!.result;
@@ -392,11 +444,20 @@ export function applyQuantitativeModificationsToMap(
   }
 
   // Phase B across all tiers (highest priority first): higher-tier bounds strictly constrain lower-tier bounds!
+  // Uses exact AFT `ApproxResult<ApproxInt>` interval algebra (`approxIntMin` / `approxIntMax`) so unknown &
+  // `mayErr` modifiers NEVER drop `canErr`, interval precision, or higher-tier constitutional bounds!
   const effectiveCapByKey = new Map<string, number>();
   const effectiveFloorByKey = new Map<string, number>();
+  const effectiveCapApproxByKey = new Map<string, ApproxResult<ApproxInt>>();
+  const effectiveFloorApproxByKey = new Map<string, ApproxResult<ApproxInt>>();
+  const phaseBUnknownDepsByKey = new Map<string, string[]>();
+  const phaseBMatchedRecsByKey = new Map<string, string[]>();
+  const phaseBFloatUnknownByKey = new Set<string>();
+  const phaseBLockedKeys = new Set<string>();
 
   for (const tierByKey of tierEntriesByKey) {
     for (const [outputKey, entries] of tierByKey.entries()) {
+      if (phaseBLockedKeys.has(outputKey)) continue;
       const boundEntries = entries.filter(
         (e) => e.mod.strategy === "capMin" || e.mod.strategy === "floorMax",
       );
@@ -404,44 +465,57 @@ export function applyQuantitativeModificationsToMap(
 
       let minCap: { value: number; att: ActiveModifierAttachment } | null = null;
       let maxFloor: { value: number; att: ActiveModifierAttachment } | null = null;
-      let nonKnownStatus: "error" | "unknown" | null = null;
-      let nonKnownError: string | undefined;
-      const nonKnownDeps: string[] = [];
+      let tierCapApprox: ApproxResult<ApproxInt> | null = null;
+      let tierFloorApprox: ApproxResult<ApproxInt> | null = null;
+      let tierErrorRes: ValueEvalResult | null = null;
+      const tierDeps: string[] = [];
+      const tierRecs: string[] = [];
 
       for (const e of boundEntries) {
         const res = evalMod(e.mod);
         if (!res) continue;
-        if (res.status !== "known" || res.value === null) {
-          if (res.status === "error") {
-            nonKnownStatus = "error";
-            if (!nonKnownError && res.error) nonKnownError = res.error;
-          } else if (nonKnownStatus !== "error") {
-            nonKnownStatus = "unknown";
-          }
-          nonKnownDeps.push(...res.unknownDependencies);
+        tierRecs.push(...res.matchedTableRecordIds);
+        if (res.status === "error") {
+          if (!tierErrorRes) tierErrorRes = res;
           continue;
         }
-        if (e.mod.strategy === "capMin") {
+        if (res.status !== "known" || res.value === null) {
+          tierDeps.push(...res.unknownDependencies);
+          if (!res.approx) {
+            phaseBFloatUnknownByKey.add(outputKey);
+          }
+        } else if (e.mod.strategy === "capMin") {
           if (!minCap || res.value < minCap.value) minCap = { value: res.value, att: e.att };
         } else {
           if (!maxFloor || res.value > maxFloor.value) maxFloor = { value: res.value, att: e.att };
         }
+        const ar = toConservativeApproxInt(res);
+        if (ar) {
+          if (e.mod.strategy === "capMin") {
+            tierCapApprox = tierCapApprox ? approxIntMin(tierCapApprox, ar) : ar;
+          } else {
+            tierFloorApprox = tierFloorApprox ? approxIntMax(tierFloorApprox, ar) : ar;
+          }
+        }
       }
 
       const cur = out[outputKey]!;
-      if (nonKnownStatus) {
+      if (tierErrorRes) {
+        phaseBLockedKeys.add(outputKey);
         out[outputKey] = {
-          status: nonKnownStatus,
+          status: "error",
           ok: false,
           value: null,
           matchedTableRecordIds: [],
-          unknownDependencies: [...new Set([...cur.unknownDependencies, ...nonKnownDeps])],
-          ...(nonKnownError ? { error: nonKnownError } : {}),
+          unknownDependencies: [...new Set([...cur.unknownDependencies, ...tierDeps])],
+          ...(tierErrorRes.error ? { error: tierErrorRes.error } : {}),
+          approx: tierErrorRes.approx ?? approxDefinitelyErr([tierErrorRes.error ?? "VALUE_EXPR_ERROR"]),
         };
         continue;
       }
 
       if (minCap && maxFloor && maxFloor.value > minCap.value) {
+        phaseBLockedKeys.add(outputKey);
         conflicts.push(
           Object.freeze({
             targetRuleId,
@@ -451,17 +525,28 @@ export function applyQuantitativeModificationsToMap(
             detail: `동일 우선순위 floorMax(${maxFloor.value}) > capMin(${minCap.value}) 충돌 ('${outputKey}')`,
           }),
         );
+        const conflictDep = `${conflictPrefix}:${outputKey}`;
         out[outputKey] = {
           status: "unknown",
           ok: false,
           value: null,
           matchedTableRecordIds: [],
-          unknownDependencies: [`${conflictPrefix}:${outputKey}`],
+          unknownDependencies: [conflictDep],
+          approx: approxMayErr(APPROX_INT_TOP, [conflictDep]),
         };
         continue;
       }
 
-      // Clamp this tier's bounds inside higher-priority tiers' already-established `[higherFloor, higherCap]`
+      if (tierDeps.length > 0) {
+        const prevDeps = phaseBUnknownDepsByKey.get(outputKey) ?? [];
+        phaseBUnknownDepsByKey.set(outputKey, [...prevDeps, ...tierDeps]);
+      }
+      if (tierRecs.length > 0) {
+        const prevRecs = phaseBMatchedRecsByKey.get(outputKey) ?? [];
+        phaseBMatchedRecsByKey.set(outputKey, [...prevRecs, ...tierRecs]);
+      }
+
+      // Clamp this tier's numeric bounds inside higher-priority tiers' already-established `[higherFloor, higherCap]`
       const higherFloor = effectiveFloorByKey.get(outputKey);
       const higherCap = effectiveCapByKey.get(outputKey);
       if (minCap) {
@@ -474,17 +559,64 @@ export function applyQuantitativeModificationsToMap(
         const nextFloor = higherFloor !== undefined ? Math.max(higherFloor, clampedFloor) : clampedFloor;
         effectiveFloorByKey.set(outputKey, nextFloor);
       }
+
+      // Clamp this tier's AFT interval bounds inside higher-priority tiers' `[higherFloorApprox, higherCapApprox]`
+      const higherFloorApprox = effectiveFloorApproxByKey.get(outputKey);
+      const higherCapApprox = effectiveCapApproxByKey.get(outputKey);
+      if (tierCapApprox) {
+        const clampedCapA = higherFloorApprox ? approxIntMax(tierCapApprox, higherFloorApprox) : tierCapApprox;
+        const nextCapA = higherCapApprox ? approxIntMin(higherCapApprox, clampedCapA) : clampedCapA;
+        effectiveCapApproxByKey.set(outputKey, nextCapA);
+      }
+      if (tierFloorApprox) {
+        const clampedFloorA = higherCapApprox ? approxIntMin(tierFloorApprox, higherCapApprox) : tierFloorApprox;
+        const nextFloorA = higherFloorApprox ? approxIntMax(higherFloorApprox, clampedFloorA) : clampedFloorA;
+        effectiveFloorApproxByKey.set(outputKey, nextFloorA);
+      }
     }
   }
 
-  // Apply final hierarchical `[effectiveFloor, effectiveCap]` clamp onto each output (and its AFT `.approx` interval)
-  const minSafeBig = BigInt(Number.MIN_SAFE_INTEGER);
-  const maxSafeBig = BigInt(Number.MAX_SAFE_INTEGER);
+  // Apply final hierarchical `[effectiveFloor, effectiveCap]` clamp onto each output (preserving exact AFT `.approx` & `canErr`)
   for (const outputKey of Object.keys(out)) {
+    if (phaseBLockedKeys.has(outputKey)) continue;
     const cur = out[outputKey]!;
+    const capApprox = effectiveCapApproxByKey.get(outputKey);
+    const flrApprox = effectiveFloorApproxByKey.get(outputKey);
     const cap = effectiveCapByKey.get(outputKey);
     const flr = effectiveFloorByKey.get(outputKey);
-    if (cap === undefined && flr === undefined) continue;
+    const extraDeps = phaseBUnknownDepsByKey.get(outputKey) ?? [];
+    const extraRecs = phaseBMatchedRecsByKey.get(outputKey) ?? [];
+
+    if (capApprox === undefined && flrApprox === undefined && cap === undefined && flr === undefined) {
+      continue;
+    }
+
+    if (cur.approx && !phaseBFloatUnknownByKey.has(outputKey)) {
+      let nextApprox = cur.approx;
+      if (capApprox) nextApprox = approxIntMin(nextApprox, capApprox);
+      if (flrApprox) nextApprox = approxIntMax(nextApprox, flrApprox);
+      out[outputKey] = projectApproxToValueEvalResult({
+        approx: nextApprox,
+        matchedTableRecordIds: [...new Set([...cur.matchedTableRecordIds, ...extraRecs])],
+        unknownDependencies: [...new Set([...cur.unknownDependencies, ...extraDeps])],
+        ...(nextApprox.canErr && nextApprox.errReasons?.[0] ? { error: nextApprox.errReasons[0] } : {}),
+        hasFloat: false,
+      });
+      continue;
+    }
+
+    // Float fallback path (when base value or a bound is non-integer float)
+    if (cur.status === "error") continue;
+    if (phaseBFloatUnknownByKey.has(outputKey) || extraDeps.length > 0) {
+      out[outputKey] = {
+        status: "unknown",
+        ok: false,
+        value: null,
+        matchedTableRecordIds: [],
+        unknownDependencies: [...new Set([...cur.unknownDependencies, ...extraDeps])],
+      };
+      continue;
+    }
     if (cur.status === "known" && cur.value !== null) {
       let nextVal = cur.value;
       if (cap !== undefined) nextVal = Math.min(nextVal, cap);
@@ -492,34 +624,6 @@ export function applyQuantitativeModificationsToMap(
       if (nextVal !== cur.value) {
         const nextApprox = Number.isSafeInteger(nextVal) ? approxOk(approxIntExact(nextVal)) : undefined;
         out[outputKey] = { ...cur, value: nextVal, ...(nextApprox ? { approx: nextApprox } : {}) };
-      }
-    } else if (cur.approx) {
-      let nextApprox = cur.approx;
-      if (cap !== undefined && Number.isSafeInteger(cap)) {
-        nextApprox = approxIntMin(nextApprox, approxOk(approxIntExact(cap)));
-      }
-      if (flr !== undefined && Number.isSafeInteger(flr)) {
-        nextApprox = approxIntMax(nextApprox, approxOk(approxIntExact(flr)));
-      }
-      if (
-        !nextApprox.canErr &&
-        nextApprox.val !== null &&
-        nextApprox.val.lo !== null &&
-        nextApprox.val.hi !== null &&
-        nextApprox.val.lo === nextApprox.val.hi &&
-        nextApprox.val.lo >= minSafeBig &&
-        nextApprox.val.lo <= maxSafeBig
-      ) {
-        out[outputKey] = {
-          ...cur,
-          status: "known",
-          ok: true,
-          value: Number(nextApprox.val.lo),
-          unknownDependencies: [],
-          approx: nextApprox,
-        };
-      } else {
-        out[outputKey] = { ...cur, approx: nextApprox };
       }
     }
   }
@@ -1088,24 +1192,21 @@ function resolveParametersUnderModifiers(
   const baseParams = rule.parameters;
   if (!baseParams) return { params: Object.freeze({}), conflicts: Object.freeze([]) };
 
-  const baseMap: Record<string, ValueEvalResult> = {};
-  for (const [k, expr] of Object.entries(baseParams)) {
-    baseMap[k] = evalValueExpr(expr, {
-      facts,
-      timeline: evalOpts.timeline,
-      tables: evalOpts.tables,
-      slotAssignment,
-      isHoliday: evalOpts.isHoliday,
-      effectiveRuleIds: evalOpts.effectiveRuleIds,
-      undecidedRuleIds: evalOpts.undecidedRuleIds,
-      ruleDependencyTruths: evalOpts.ruleDependencyTruths,
-      judgmentTruths: evalOpts.judgmentTruths,
-      actValidityTruths: evalOpts.actValidityTruths,
-    });
-  }
+  const baseMap = evaluateRuleBaseParameters(baseParams, {
+    facts,
+    timeline: evalOpts.timeline,
+    tables: evalOpts.tables,
+    slotAssignment,
+    isHoliday: evalOpts.isHoliday,
+    effectiveRuleIds: evalOpts.effectiveRuleIds,
+    undecidedRuleIds: evalOpts.undecidedRuleIds,
+    ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+    judgmentTruths: evalOpts.judgmentTruths,
+    actValidityTruths: evalOpts.actValidityTruths,
+  });
 
   if (activeParamAttachments.length === 0) {
-    return { params: Object.freeze(baseMap), conflicts: Object.freeze([]) };
+    return { params: baseMap, conflicts: Object.freeze([]) };
   }
 
   const sorted = [...activeParamAttachments].sort(compareAttachmentPriority);

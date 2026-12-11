@@ -12,6 +12,10 @@ import {
   NORM_RANK_LEVEL,
   allowEContrario,
   allowInterpretiveOp,
+  approxDefinitelyErr,
+  approxIntExact,
+  approxMayErr,
+  approxOk,
   bindHohfeldPosition,
   canonicalActionKey,
   canonicalJudgmentKey,
@@ -26,6 +30,7 @@ import {
   evalConditionExpr3Val,
   evalConditionExprProcedural,
   evalValueExpr,
+  evaluateRuleBaseParameters,
   evaluateTemporalEffect,
   getPositionAction,
   getPositionActors,
@@ -45,6 +50,7 @@ import {
   withReplacedPositionAction,
   type ActionSpec,
   type ApproxInt,
+  type ApproxResult,
   type BiTemporalTable,
   type BurdenResolutionStep,
   type ConditionExpr,
@@ -433,12 +439,9 @@ export function evaluateRule(
     }
   }
 
-  // Evaluate unmodified base statutory parameters (for Layer 1 `epistemicTruth ≡ conditionsSatisfied` & standalone fallback)
-  let baseStatutoryParams: Readonly<Record<string, ValueEvalResult>> | undefined;
-  if (rule.parameters) {
-    const baseParams: Record<string, ValueEvalResult> = {};
-    for (const [k, expr] of Object.entries(rule.parameters)) {
-      baseParams[k] = evalValueExpr(expr, {
+  // Evaluate unmodified base statutory parameters in dependency order (cycle-safe DFS matching Lean 1:1)
+  const baseStatutoryParams: Readonly<Record<string, ValueEvalResult>> | undefined = rule.parameters
+    ? evaluateRuleBaseParameters(rule.parameters, {
         facts,
         timeline,
         tables: options.tables ?? [],
@@ -449,10 +452,8 @@ export function evaluateRule(
         ruleDependencyTruths: options.ruleDependencyTruths,
         judgmentTruths: options.judgmentTruths,
         actValidityTruths: options.actValidityTruths,
-      });
-    }
-    baseStatutoryParams = Object.freeze(baseParams);
-  }
+      })
+    : undefined;
   const resolvedParameters = options.resolvedParameters ?? baseStatutoryParams;
 
   const evalOpts: EvaluateRuleOptions = {
@@ -600,6 +601,11 @@ export function evaluateRule(
         unit: spec.unit,
         status: res.status,
         value: res.value,
+        ...(res.approx?.val ? { interval: res.approx.val } : {}),
+        ...(res.approx?.canErr ? { canErr: true } : {}),
+        ...(res.approx?.canErr && res.approx.errReasons && res.approx.errReasons.length > 0
+          ? { possibleErrors: res.approx.errReasons }
+          : {}),
         matchedTableRecordIds: res.matchedTableRecordIds,
         unknownDependencies: res.unknownDependencies,
         ...(res.error ? { error: res.error } : {}),
@@ -900,9 +906,19 @@ function applyRuleModifications(
     }
   }
 
-  // 3) Quantitative output modifications via shared priority-safe helper (prevents lower-priority clobber + equal-priority -> unknown)
+  // 3) Quantitative output modifications via shared priority-safe helper (preserves exact AFT `.approx` intervals & `canErr`)
   const baseValueMap: Record<string, ValueEvalResult> = {};
   for (const [k, cv] of Object.entries(baseResult.computedValues)) {
+    let reconstructedApprox: ApproxResult<ApproxInt> | undefined;
+    if (cv.status === "error" && cv.error !== "SAFE_INT_OVERFLOW") {
+      reconstructedApprox = approxDefinitelyErr([cv.error ?? "VALUE_EXPR_ERROR"]);
+    } else if (cv.interval) {
+      reconstructedApprox = cv.canErr
+        ? approxMayErr(cv.interval, cv.possibleErrors ?? (cv.error ? [cv.error] : []))
+        : approxOk(cv.interval);
+    } else if (cv.status === "known" && cv.value !== null && Number.isSafeInteger(cv.value)) {
+      reconstructedApprox = approxOk(approxIntExact(cv.value));
+    }
     baseValueMap[k] = {
       status: cv.status,
       ok: cv.status === "known",
@@ -910,6 +926,7 @@ function applyRuleModifications(
       matchedTableRecordIds: cv.matchedTableRecordIds,
       unknownDependencies: cv.unknownDependencies,
       ...(cv.error ? { error: cv.error } : {}),
+      ...(reconstructedApprox ? { approx: reconstructedApprox } : {}),
     };
   }
   const quantApplied = applyQuantitativeModificationsToMap(
@@ -944,9 +961,15 @@ function applyRuleModifications(
       continue;
     }
     nextComputed[k] = Object.freeze({
-      ...cv,
+      label: cv.label,
+      unit: cv.unit,
       status: updated.status,
       value: updated.value,
+      ...(updated.approx?.val ? { interval: updated.approx.val } : {}),
+      ...(updated.approx?.canErr ? { canErr: true } : {}),
+      ...(updated.approx?.canErr && updated.approx.errReasons && updated.approx.errReasons.length > 0
+        ? { possibleErrors: updated.approx.errReasons }
+        : {}),
       matchedTableRecordIds: updated.matchedTableRecordIds,
       unknownDependencies: updated.unknownDependencies,
       ...(updated.error ? { error: updated.error } : {}),

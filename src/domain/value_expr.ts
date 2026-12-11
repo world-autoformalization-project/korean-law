@@ -14,6 +14,7 @@ import {
   approxIntMin,
   approxIntMul,
   approxIntSub,
+  approxMayErr,
   approxOk,
   type ApproxInt,
   type ApproxResult,
@@ -243,7 +244,7 @@ const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
  * while preserving the exact unbounded `BigInt` AFT interval in `.approx` and guarding against
  * IEEE-754 float64 silent rounding beyond `Number.MAX_SAFE_INTEGER`.
  */
-function projectApproxToValueEvalResult(ar: ValueApproxEvalResult): ValueEvalResult {
+export function projectApproxToValueEvalResult(ar: ValueApproxEvalResult): ValueEvalResult {
   const { approx, matchedTableRecordIds, unknownDependencies, error } = ar;
   if (approx.val === null) {
     return {
@@ -629,11 +630,16 @@ export function evalValueExprApprox(
         }
         if (resolved.status === "error") return defErr(resolved.error ?? `PARAM_ERROR:${expr.key}`);
         if (resolved.status === "unknown" || resolved.value === null) {
-          return unkTop(
+          const deps =
             resolved.unknownDependencies.length > 0
               ? resolved.unknownDependencies
-              : [`param:${expr.key}`],
-          );
+              : [`param:${expr.key}`];
+          return {
+            approx: approxMayErr(APPROX_INT_TOP, deps),
+            matchedTableRecordIds: [],
+            unknownDependencies: deps,
+            hasFloat: false,
+          };
         }
         return okExact(resolved.value, resolved.matchedTableRecordIds);
       }
@@ -859,6 +865,40 @@ export function evalValueExprApprox(
       return okExact(val, [row.sourceRecordId]);
     }
   }
+}
+
+/**
+ * Evaluates a rule's `parameters` map in dependency order (cycle-safe DFS, matching Lean
+ * `emitK3ValueExprLean`'s recursive parameter inlining 1:1), preserving exact AFT `.approx` intervals.
+ */
+export function evaluateRuleBaseParameters(
+  parameters: Readonly<Record<string, ValueExpr>>,
+  baseCtx: ValueEvalContext,
+): Readonly<Record<string, ValueEvalResult>> {
+  const resolved: Record<string, ValueEvalResult> = {};
+  const visiting = new Set<string>();
+
+  const evalParam = (key: string): void => {
+    if (key in resolved || visiting.has(key)) return;
+    const expr = parameters[key];
+    if (!expr) return;
+    visiting.add(key);
+    for (const dep of collectValueExprParamKeys(expr)) {
+      if (dep !== key && dep in parameters && !visiting.has(dep) && !(dep in resolved)) {
+        evalParam(dep);
+      }
+    }
+    resolved[key] = evalValueExpr(expr, {
+      ...baseCtx,
+      resolvedParameters: resolved,
+    });
+    visiting.delete(key);
+  };
+
+  for (const key of Object.keys(parameters)) {
+    evalParam(key);
+  }
+  return Object.freeze(resolved);
 }
 
 export interface TableReferenceUsage {

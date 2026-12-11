@@ -23,7 +23,7 @@ import {
   createEventTimeline,
   createSourceSpan,
   evalConditionExprApprox,
-  evalValueExpr,
+  evaluateRuleBaseParameters,
   getEffectiveProofStandard,
   getPositionActors,
   getPositionAction,
@@ -443,16 +443,61 @@ export function compileCoreProgramSlice(
     scanAtomStandards(r.exceptions, r, slotsById);
   }
 
-  const factEnvKeyFor = (factKey: string, reqStd: ProofStandard | undefined): string => {
-    const stds = factStdSets.get(factKey);
-    if (!stds || stds.size <= 1) return factKey;
-    return `${factKey}@${reqStd ?? "default"}`;
+  // Assign mathematically injective, collision-free env keys for all `(factKey, reqStd)` and `(slotId, reqStd)` pairs
+  // (protects against literal keys containing `@` colliding with multi-standard disambiguated keys!).
+  const allLiteralFactKeys = new Set(factStdSets.keys());
+  const allLiteralSlotIds = new Set(slotStdSets.keys());
+  const usedFactEnvKeys = new Set<string>();
+  const usedSlotEnvKeys = new Set<string>();
+  const factEnvKeyByComposite = new Map<string, string>();
+  const slotEnvKeyByComposite = new Map<string, string>();
+
+  const allocateScopedEnvKey = (
+    baseKey: string,
+    stdTag: string,
+    multiStd: boolean,
+    allLiteralKeys: ReadonlySet<string>,
+    usedKeys: Set<string>,
+  ): string => {
+    if (!multiStd && !usedKeys.has(baseKey)) {
+      usedKeys.add(baseKey);
+      return baseKey;
+    }
+    let candidate = `${baseKey}@${stdTag}`;
+    if (!allLiteralKeys.has(candidate) && !usedKeys.has(candidate)) {
+      usedKeys.add(candidate);
+      return candidate;
+    }
+    let suffix = 1;
+    do {
+      candidate = `__std:${baseKey}@${stdTag}#${suffix}`;
+      suffix++;
+    } while (allLiteralKeys.has(candidate) || usedKeys.has(candidate));
+    usedKeys.add(candidate);
+    return candidate;
   };
-  const slotEnvKeyFor = (slotId: string, reqStd: ProofStandard | undefined): string => {
-    const stds = slotStdSets.get(slotId);
-    if (!stds || stds.size <= 1) return slotId;
-    return `${slotId}@${reqStd ?? "default"}`;
-  };
+
+  for (const [composite, b] of [...factBurdenByKeyStd.entries()].sort(([a], [c]) => a.localeCompare(c))) {
+    const stdTag = b.reqStd ?? "default";
+    const multiStd = (factStdSets.get(b.factKey)?.size ?? 0) > 1;
+    factEnvKeyByComposite.set(
+      composite,
+      allocateScopedEnvKey(b.factKey, stdTag, multiStd, allLiteralFactKeys, usedFactEnvKeys),
+    );
+  }
+  for (const [composite, b] of [...slotMetaByIdStd.entries()].sort(([a], [c]) => a.localeCompare(c))) {
+    const stdTag = b.reqStd ?? "default";
+    const multiStd = (slotStdSets.get(b.slotId)?.size ?? 0) > 1;
+    slotEnvKeyByComposite.set(
+      composite,
+      allocateScopedEnvKey(b.slotId, stdTag, multiStd, allLiteralSlotIds, usedSlotEnvKeys),
+    );
+  }
+
+  const factEnvKeyFor = (factKey: string, reqStd: ProofStandard | undefined): string =>
+    factEnvKeyByComposite.get(`${factKey}\0${reqStd ?? "default"}`) ?? factKey;
+  const slotEnvKeyFor = (slotId: string, reqStd: ProofStandard | undefined): string =>
+    slotEnvKeyByComposite.get(`${slotId}\0${reqStd ?? "default"}`) ?? slotId;
 
   const factBindings: CoreProgramFactBinding[] = [...factBurdenByKeyStd.values()]
     .map((b) => ({
@@ -470,6 +515,17 @@ export function compileCoreProgramSlice(
       reqStd: b.reqStd,
     }))
     .sort((a, b) => a.envKey.localeCompare(b.envKey));
+
+  const allocateLeafKey = (preferred: string): string => {
+    let candidate = preferred;
+    let suffix = 1;
+    while (usedFactEnvKeys.has(candidate) || allLiteralFactKeys.has(candidate)) {
+      candidate = `${preferred}#${suffix}`;
+      suffix++;
+    }
+    usedFactEnvKeys.add(candidate);
+    return candidate;
+  };
 
   const predicateLeaves: CoreProgramPredicateLeaf[] = [];
   const leafByKey = new Map<string, CoreProgramPredicateLeaf>();
@@ -527,7 +583,7 @@ export function compileCoreProgramSlice(
         // Exact Kleene/AFT strict-false encoding over crisp boolean guard `g ∈ {ok .tTrue, ok .tFalse}`:
         // `guardedFallback(g, P, F) ≡ (g ∧ P) ∨ (¬g ∧ F)`.
         // ALWAYS lowered structurally so inner `fact`/`cmp`/`slot`/`judgment` burdenOfProof & ProofStandards are preserved!
-        const guardKey = `__guard:${rule.id}:${pathTag}`;
+        const guardKey = allocateLeafKey(`__guard:${rule.id}:${pathTag}`);
         if (!leafByKey.has(guardKey)) {
           const leaf: CoreProgramPredicateLeaf = {
             leafKey: guardKey,
@@ -553,7 +609,7 @@ export function compileCoreProgramSlice(
             `CoreProgram '${programIdent}' rule '${rule.id}' has dynamic judgment/slot/ruleEffective inside '${expr.op}' (or its referenced parameters) at '${pathTag}'`,
           );
         }
-        const leafKey = `__pred:${rule.id}:${pathTag}`;
+        const leafKey = allocateLeafKey(`__pred:${rule.id}:${pathTag}`);
         const staticBearer =
           expr.op === "cmp" ? resolveCanonicalBurdenBearer(expr, undefined, null) : null;
         const burdenRole = expr.op === "cmp" ? (expr.burdenOfProof?.role ?? null) : null;
@@ -783,16 +839,15 @@ export function projectCoreProgramConformanceBlocks(
       for (const r of compiled.rules) {
         for (const s of r.slots) sliceSlotsById.set(s.slotId, s);
         if (r.parameters) {
-          const resolved: Record<string, ValueEvalResult> = {};
-          for (const [pKey, pExpr] of Object.entries(r.parameters)) {
-            resolved[pKey] = evalValueExpr(pExpr, {
+          resolvedParamsByRuleId.set(
+            r.id,
+            evaluateRuleBaseParameters(r.parameters, {
               facts: vec.facts,
               timeline,
               tables: allTables,
               slotAssignment: {},
-            });
-          }
-          resolvedParamsByRuleId.set(r.id, Object.freeze(resolved));
+            }),
+          );
         }
       }
       for (const slotId of Object.keys(vec.slotInputs ?? {})) {
