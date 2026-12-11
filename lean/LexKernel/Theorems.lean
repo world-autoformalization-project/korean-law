@@ -185,14 +185,15 @@ theorem generated_art7_active_implies_within_legal_and_ordinance_cap
   have hTail2 := k3And2_eq_true_right hTail1
   have hCapBranch := k3And2_eq_true_left hTail2
   rw [hCurr, hReq, hOrd] at hCapBranch
-  dsimp [NullableInt.isPresent, evalGuardedFallback, NullableInt.toOptionInt, NullableInt.evalNullCmpEpistemic, optIf, optMul] at hCapBranch
+  dsimp [NullableInt.isPresent, NullableInt.toEvalInt, NullableInt.evalNullCmpEpistemicC, evalMismatchCmpC] at hCapBranch
+  simp only [Bool.true_or, evalGuardedFallback, evalIf, evalMul] at hCapBranch
   have hGe := k3And2_eq_true_left hCapBranch
   have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCapBranch)
-  rw [optFloorDiv_some_nonzero curr 20 rfl, optFloorDiv_some_nonzero (curr * ordBps) 10000 rfl] at hLe
-  dsimp [optMin, optAdd] at hLe
-  have hGeInt : req >= curr := optGe_eq_true_iff hGe
+  rw [evalFloorDiv_known_nonzero curr 20 rfl, evalFloorDiv_known_nonzero (curr * ordBps) 10000 rfl] at hLe
+  dsimp [evalMin, evalAdd] at hLe
+  have hGeInt : req >= curr := evalGe_known_iff hGe
   have hLeInt : req <= curr + intMin (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000) :=
-    optLe_eq_true_iff hLe
+    evalLe_known_iff hLe
   have hMinL := intMin_le_left (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   have hMinR := intMin_le_right (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   refine ⟨by omega, by omega, by omega⟩
@@ -225,28 +226,35 @@ theorem generated_art7_unknown_ordinance_stays_not_active
   unfold LexKernel.Generated.HousingLease.evalPreconditionsEpistemic_RULE_HL_7_1 at hPre
   have hCap := k3And2_eq_true_left (k3And2_eq_true_right (k3And2_eq_true_right hPre))
   rw [hOrdMissing] at hCap
-  cases hGuard : (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent)
+  cases hGuard : ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon))
   · rw [hGuard] at hCap
-    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemic, NullableInt.toOptionInt] at hCap
+    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC, NullableInt.toEvalInt] at hCap
     have hRatio := k3And2_eq_true_left (k3And2_eq_true_right hCap)
-    rw [optMin_none_right, optIf_unknown_none_left, optLe_none_right] at hRatio
+    have hMinNotKnown := evalMin_not_known_right (.known (500 : Int)) .unknown (fun _ h => by cases h)
+    have hIfNotKnown := evalIf_unknown_not_known_left _ (.known (500 : Int)) hMinNotKnown
+    rw [evalLe_not_known_right _ _ hIfNotKnown] at hRatio
     cases hRatio
   · rw [hGuard] at hCap
-    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemic, NullableInt.toOptionInt] at hCap
+    dsimp [evalGuardedFallback, NullableInt.evalNullCmpEpistemicC, NullableInt.toEvalInt] at hCap
     have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCap)
-    rw [optMul_none_right, optFloorDiv_none_left, optMin_none_right, optIf_unknown_none_left, optAdd_none_right, optLe_none_right] at hLe
+    have hMulNotKnown := evalMul_not_known_right inp.currentRentWon.toEvalInt
+    have hDivNotKnown := evalFloorDiv_not_known_left _ (.known (10000 : Int)) hMulNotKnown
+    have hMinNotKnown := evalMin_not_known_right _ _ hDivNotKnown
+    have hIfNotKnown := evalIf_unknown_not_known_left _ _ hMinNotKnown
+    have hAddNotKnown := evalAdd_not_known_right _ _ hIfNotKnown
+    rw [evalLe_not_known_right _ _ hAddNotKnown] at hLe
     cases hLe
 
 /-- 정리 19 (End-to-End 생성 IR 증명 — 제6조의3 제1·2항 활성화 불변식):
     자동 투영된 `evalEpistemic_RULE_HL_6_3_1`이 참(`.tTrue`)으로 활성화되면,
-    임차인의 갱신요구 의사표시가 성립하고(`≠ .omitted`), 1회 미만 사용(`u < 1`),
-    그리고 2기 미만 연체(`m < 2`)가 반드시 성립한다. -/
+    임차인의 갱신요구 의사표시가 성립하고(`evalEpistemic = .tTrue`), 1회 미만 사용(`∃ u, u < 1`),
+    그리고 2기 미만 연체(`∃ m, m < 2`)가 반드시 성립한다. -/
 theorem generated_art6_3_active_implies_once_and_no_overdue
     (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_6_3_1)
     (hAct : LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1 inp = .tTrue) :
     inp.tenantDemandedRenewal.evalEpistemic none = .tTrue ∧
     (∃ u, inp.renewalUsedCount = .num u ∧ u < 1) ∧
-    (∀ m, inp.overdueRentMonths = .num m -> m < 2) := by
+    (∃ m, inp.overdueRentMonths = .num m ∧ m < 2) := by
   unfold LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1 at hAct
   have hPre := k3And2_eq_true_left hAct
   have hExcFalse := k3Not_eq_true_iff (k3And2_eq_true_right hAct)
@@ -255,9 +263,11 @@ theorem generated_art6_3_active_implies_once_and_no_overdue
   have hDem := k3And2_eq_true_left (k3And2_eq_true_right (k3And2_eq_true_right hPre))
   unfold LexKernel.Generated.HousingLease.evalExceptionsEpistemic_RULE_HL_6_3_1 at hExcFalse
   have hOverdueFalse := k3Or2_eq_false_left hExcFalse
-  refine ⟨hDem, nullableInt_evalIntCmpEpistemic_lt_eq_true_elim hUsed, ?_⟩
-  intro m hM
-  exact nullableInt_evalIntCmpEpistemic_ge_eq_false_elim hM hOverdueFalse
+  exact ⟨
+    hDem,
+    nullableInt_evalIntCmpEpistemic_lt_eq_true_elim hUsed,
+    nullableInt_evalIntCmpEpistemic_ge_eq_false_elim_ex hOverdueFalse
+  ⟩
 
 /-- 정리 20 (End-to-End 생성 IR 증명 — 제6조의3 역법 기간 도과 우회 불가, L1·L2·L3 동시 증명):
     만료일이 제공되어 정규 역법 기간(만료 6~2개월 전) 검사가 거짓(`some false`)이면,
@@ -265,7 +275,7 @@ theorem generated_art6_3_active_implies_once_and_no_overdue
 theorem generated_art6_3_expired_window_cannot_be_bypassed
     (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_6_3_1)
     (hHasExpiry : inp.hasEvent_leaseExpiryDate = true)
-    (hExpired : inp.temporal_window_leaseExpiryDate_renewalDemandDate = some false) :
+    (hExpired : inp.temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2 = some false) :
     LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1 inp = .tFalse ∧
     LexKernel.Generated.HousingLease.evalAdjudicative_RULE_HL_6_3_1 inp = .tFalse ∧
     LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_6_3_1 inp = false := by
@@ -321,30 +331,68 @@ theorem generated_art3_3_1_order_tenant_unproven_not_active
   rw [hUnproven]
   cases hApp : (inp.leaseholdRegApplicationFiled.evalAdjudicative none none "tenant" .preconditions false none) <;> decide
 
-/-- 정리 23 (v0.6 End-to-End Layer 1 vs Layer 2/3 분리 증명 — 제6조의3 제1항 제8·9호 증명책임 귀결):
-    임차인이 갱신요구 요건을 모두 구비하고 1~7호 거절사유가 부존재할 때,
-    임대인의 실거주·중대사유 슬롯이 진위불명(`.unproven`)이면
-    L1 Epistemic은 `.tUnknown`을 정직하게 보존하되, L2 Adjudicative는 `.tTrue`, L3는 `true`로 갱신된다. -/
-theorem generated_art6_3_unproven_residence_adjudicative_active :
+/-- 정리 23 (v0.6 보편 양화 End-to-End Layer 1 vs Layer 2/3 분리 증명 — 제6조의3 제1항 제8·9호 증명책임 귀결):
+    임차인이 임의의 1회 미만 갱신횟수(`u < 1`), 2기 미만 연체(`m < 2`) 및 1~7호 거절사유 부존재 하에
+    갱신요구를 행사할 때, 임대인의 실거주·중대사유 슬롯이 임의의 증명도·호출자 부담자로 `.unproven`이면
+    (법정 제2계층 부담자 `"landlord"` 우선), L1은 `.tUnknown`을 보존하되 L2는 `.tTrue`, L3는 `true`이다. -/
+theorem generated_art6_3_unproven_residence_adjudicative_active
+    (u m : Int) (hU : u < 1) (hM : m < 2)
+    (hasDemandEvent : Bool) (mbExp : NullableInt)
+    (b1 b2 : String) (std1 std2 : ProofStandard) :
     let inp : LexKernel.Generated.HousingLease.Input_RULE_HL_6_3_1 := {
       hasEvent_leaseExpiryDate := true
-      temporal_window_leaseExpiryDate_renewalDemandDate := some true
-      renewalUsedCount := .num 0
+      hasEvent_renewalDemandDate := hasDemandEvent
+      temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2 := some true
+      monthsBeforeExpiry := mbExp
+      renewalUsedCount := .num u
       tenantDemandedRenewal := .boolVal true
-      overdueRentMonths := .num 0
+      overdueRentMonths := .num m
       fraudulentLease := .boolVal false
       agreedCompensation := .boolVal false
       unauthorizedSublease := .boolVal false
       grossNegligenceDamage := .boolVal false
       housingDestroyed := .boolVal false
       demolitionOrReconstruction := .boolVal false
-      slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE := .epistemic (.unproven "landlord" .highProbability)
-      slot_HL_SLOT_6_3_1_9_SERIOUS_REASON := .epistemic (.unproven "landlord" .highProbability)
+      slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE := .epistemic (.unproven b1 std1)
+      slot_HL_SLOT_6_3_1_9_SERIOUS_REASON := .epistemic (.unproven b2 std2)
     }
     LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1 inp = .tUnknown ∧
     LexKernel.Generated.HousingLease.evalAdjudicative_RULE_HL_6_3_1 inp = .tTrue ∧
     LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_6_3_1 inp = true := by
-  decide
+  have hLt : (if u < (1 : Int) then Truth3.tTrue else .tFalse) = .tTrue := if_pos hU
+  have hGe : (if m >= (2 : Int) then Truth3.tTrue else .tFalse) = .tFalse := if_neg (by omega)
+  refine ⟨?_, ?_, ?_⟩
+  · simp [
+      LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalPreconditionsEpistemic_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalExceptionsEpistemic_RULE_HL_6_3_1,
+      Bool.true_or, evalGuardedFallback, optBoolToTruth3,
+      NullableInt.evalIntCmpEpistemic, evalIntCmp,
+      EpistemicInput.evalEpistemic, SlotInput.evalEpistemic, EpistemicStatus.resolvesTo3Opt,
+      hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
+    ]
+  · simp [
+      LexKernel.Generated.HousingLease.evalAdjudicative_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalPreconditionsAdjudicative_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalExceptionsAdjudicative_RULE_HL_6_3_1,
+      Bool.true_or, evalGuardedFallback, optBoolToTruth3,
+      NullableInt.evalIntCmpAdjudicative, evalIntCmp,
+      EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
+      EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
+      resolveEffectiveBearer, normalizeBearer, resolveUnprovenUnderBurden,
+      hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
+    ]
+  · simp [
+      LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalPreconditionsAdjudicative_RULE_HL_6_3_1,
+      LexKernel.Generated.HousingLease.evalExceptionsAdjudicative_RULE_HL_6_3_1,
+      isBurdenActive, Bool.true_or, evalGuardedFallback, optBoolToTruth3,
+      NullableInt.evalIntCmpAdjudicative, evalIntCmp,
+      EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
+      EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
+      resolveEffectiveBearer, normalizeBearer, resolveUnprovenUnderBurden,
+      hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
+    ]
 
 /-- 정리 24 (v0.6 End-to-End Adjudicative 증명 — 제7조 제2항 조례 상한은 절차적 증명책임 해소 하에서도 불변):
     Layer 2 `evalAdjudicative_RULE_HL_7_1` 또는 Layer 3 `evalBurdenActive_RULE_HL_7_1`이 활성화되면,
@@ -369,14 +417,15 @@ theorem generated_art7_ordinance_cap_holds_adjudicative
   have hTail2 := k3And2_eq_true_right hTail1
   have hCapBranch := k3And2_eq_true_left hTail2
   rw [hCurr, hReq, hOrd] at hCapBranch
-  dsimp [NullableInt.isPresent, evalGuardedFallback, NullableInt.toOptionInt, NullableInt.evalNullCmpEpistemic, optIf, optMul] at hCapBranch
+  dsimp [NullableInt.isPresent, NullableInt.toEvalInt, NullableInt.evalNullCmpEpistemicC, evalMismatchCmpC] at hCapBranch
+  simp only [Bool.true_or, evalGuardedFallback, evalIf, evalMul] at hCapBranch
   have hGe := k3And2_eq_true_left hCapBranch
   have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCapBranch)
-  rw [optFloorDiv_some_nonzero curr 20 rfl, optFloorDiv_some_nonzero (curr * ordBps) 10000 rfl] at hLe
-  dsimp [optMin, optAdd] at hLe
-  have hGeInt : req >= curr := optGe_eq_true_iff hGe
+  rw [evalFloorDiv_known_nonzero curr 20 rfl, evalFloorDiv_known_nonzero (curr * ordBps) 10000 rfl] at hLe
+  dsimp [evalMin, evalAdd] at hLe
+  have hGeInt : req >= curr := evalGe_known_iff hGe
   have hLeInt : req <= curr + intMin (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000) :=
-    optLe_eq_true_iff hLe
+    evalLe_known_iff hLe
   have hMinL := intMin_le_left (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   have hMinR := intMin_le_right (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
   refine ⟨by omega, by omega, by omega⟩

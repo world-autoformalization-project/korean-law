@@ -11,55 +11,6 @@ namespace LexKernel.Generated.HousingLease
 
 open LexKernel
 
-structure BiTemporalRow where
-  sourceRecordId : String
-  effectiveFrom  : Date
-  effectiveTo    : Option Date
-  matchKeys      : List (String × String)
-  values         : List (String × Int)
-  deriving Repr, DecidableEq
-
-private def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool :=
-  keys.all fun (k, v) =>
-    match row.matchKeys.find? (fun p => p.1 == k) with
-    | some (_, rv) => rv == v
-    | none => false
-
-def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
-  let matched := rows.find? fun r =>
-    Date.le r.effectiveFrom asOf &&
-    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-    rowMatchesKeys r keys
-  match matched with
-  | none => fallback
-  | some r =>
-    match r.values.find? (fun p => p.1 == col) with
-    | some (_, v) => v
-    | none => fallback
-
-private def extractAllSome : List (String × Option String) -> Option (List (String × String))
-  | [] => some []
-  | (k, some v) :: rest =>
-    match extractAllSome rest with
-    | some tail => some ((k, v) :: tail)
-    | none => none
-  | (_, none) :: _ => none
-
-def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
-  match extractAllSome keys with
-  | none => none
-  | some resolvedKeys =>
-    let matched := rows.find? fun r =>
-      Date.le r.effectiveFrom asOf &&
-      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-      rowMatchesKeys r resolvedKeys
-    match matched with
-    | none => fallback
-    | some r =>
-      match r.values.find? (fun p => p.1 == col) with
-      | some (_, v) => some v
-      | none => fallback
-
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_HL_ART_3_1 : SourceSpan := {
@@ -595,17 +546,17 @@ def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) (localOrdinanceCa
 def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
   (currentRentWon + (if (localOrdinanceCapBps >= (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
 
-/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+/-! ## 5b. Projected 4-Layer Rule Evaluators (End-to-End Rule Semantics) -/
 
 /-- RULE-HL-3-1 (제3조 제1항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_1 where
   housingDelivered : EpistemicInput := .omitted
   residentRegistrationFiled : EpistemicInput := .omitted
-  temporal_nextDay_housingDeliveryDate_residentRegistrationDate : Option Bool := none
+  temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf : Option Bool := none
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
-  (k3And [(inp.housingDelivered.evalEpistemic none), (inp.residentRegistrationFiled.evalEpistemic none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate)])
+  (k3And [(inp.housingDelivered.evalEpistemic none), (inp.residentRegistrationFiled.evalEpistemic none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf)])
 
 def evalExceptionsEpistemic_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
   .tFalse
@@ -614,7 +565,7 @@ def evalEpistemic_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_3_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_1 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
-  (k3And [(inp.housingDelivered.evalAdjudicative none none "tenant" .preconditions false none), (inp.residentRegistrationFiled.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate)])
+  (k3And [(inp.housingDelivered.evalAdjudicative none none "tenant" .preconditions false none), (inp.residentRegistrationFiled.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf)])
 
 def evalExceptionsAdjudicative_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
   .tFalse
@@ -934,12 +885,12 @@ def evalBurdenActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Bool :=
 /-- RULE-HL-6_2-1 (제6조의2 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_2_1 where
   renewedByImpliedRenewal : EpistemicInput := .omitted
-  temporal_periodElapsed_terminationNoticeReceiptDate : Option Bool := none
+  temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf : Option Bool := none
   tenantSentTerminationNotice : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
-  (k3And [(inp.renewedByImpliedRenewal.evalEpistemic none), (inp.tenantSentTerminationNotice.evalEpistemic none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate)])
+  (k3And [(inp.renewedByImpliedRenewal.evalEpistemic none), (inp.tenantSentTerminationNotice.evalEpistemic none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf)])
 
 def evalExceptionsEpistemic_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
   .tFalse
@@ -948,7 +899,7 @@ def evalEpistemic_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_6_2_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_2_1 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
-  (k3And [(inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none), (inp.tenantSentTerminationNotice.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate)])
+  (k3And [(inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none), (inp.tenantSentTerminationNotice.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf)])
 
 def evalExceptionsAdjudicative_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
   .tFalse
@@ -973,13 +924,13 @@ structure Input_RULE_HL_6_3_1 where
   renewalUsedCount : NullableInt := .missing
   slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE : SlotInput := .undecided
   slot_HL_SLOT_6_3_1_9_SERIOUS_REASON : SlotInput := .undecided
-  temporal_window_leaseExpiryDate_renewalDemandDate : Option Bool := none
+  temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2 : Option Bool := none
   tenantDemandedRenewal : EpistemicInput := .omitted
   unauthorizedSublease : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
-  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate) (k3And [(inp.monthsBeforeExpiry.evalIntCmpEpistemic none .ge (2 : Int)), (inp.monthsBeforeExpiry.evalIntCmpEpistemic none .le (6 : Int))])), (inp.renewalUsedCount.evalIntCmpEpistemic none .lt (1 : Int)), (inp.tenantDemandedRenewal.evalEpistemic none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2) (k3And [(inp.monthsBeforeExpiry.evalIntCmpEpistemic none .ge (2 : Int)), (inp.monthsBeforeExpiry.evalIntCmpEpistemic none .le (6 : Int))])), (inp.renewalUsedCount.evalIntCmpEpistemic none .lt (1 : Int)), (inp.tenantDemandedRenewal.evalEpistemic none)])
 
 def evalExceptionsEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
   (k3Or [(inp.overdueRentMonths.evalIntCmpEpistemic none .ge (2 : Int)), (inp.fraudulentLease.evalEpistemic none), (inp.agreedCompensation.evalEpistemic none), (inp.unauthorizedSublease.evalEpistemic none), (inp.grossNegligenceDamage.evalEpistemic none), (inp.housingDestroyed.evalEpistemic none), (inp.demolitionOrReconstruction.evalEpistemic none), (inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE.evalEpistemic (some .highProbability)), (inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON.evalEpistemic (some .highProbability))])
@@ -988,7 +939,7 @@ def evalEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_6_3_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_3_1 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
-  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate) (k3And [(inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .preconditions false none), (inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .le (6 : Int) none "tenant" .preconditions false none)])), (inp.renewalUsedCount.evalIntCmpAdjudicative none .lt (1 : Int) none "tenant" .preconditions false none), (inp.tenantDemandedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
+  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2) (k3And [(inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .preconditions false none), (inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .le (6 : Int) none "tenant" .preconditions false none)])), (inp.renewalUsedCount.evalIntCmpAdjudicative none .lt (1 : Int) none "tenant" .preconditions false none), (inp.tenantDemandedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
 
 def evalExceptionsAdjudicative_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
   (k3Or [(inp.overdueRentMonths.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .exceptions false none), (inp.fraudulentLease.evalAdjudicative none none "tenant" .exceptions false none), (inp.agreedCompensation.evalAdjudicative none none "tenant" .exceptions false none), (inp.unauthorizedSublease.evalAdjudicative none none "tenant" .exceptions false none), (inp.grossNegligenceDamage.evalAdjudicative none none "tenant" .exceptions false none), (inp.housingDestroyed.evalAdjudicative none none "tenant" .exceptions false none), (inp.demolitionOrReconstruction.evalAdjudicative none none "tenant" .exceptions false none), (inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none), (inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none)])
@@ -1056,17 +1007,19 @@ def evalBurdenActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Bool :=
 /-- RULE-HL-7-1 (제7조 제1항·제2항): Projected 4-Layer Rule Input (proponent: landlord) -/
 structure Input_RULE_HL_7_1 where
   currentRentWon : NullableInt := .missing
+  hasEvent_currentRentWon : Bool := false
   hasEvent_lastRentAgreementOrIncreaseDate : Bool := false
+  hasEvent_requestedRentWon : Bool := false
   localOrdinanceCapBps : NullableInt := .missing
   monthsSinceLastIncrease : NullableInt := .missing
   requestedIncreaseRatioPct : NullableInt := .missing
   requestedRentWon : NullableInt := .missing
   slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : SlotInput := .undecided
-  temporal_periodElapsed_lastRentAgreementOrIncreaseDate : Option Bool := none
+  temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf : Option Bool := none
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate) (inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge (12 : Int))), (evalGuardedFallback (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent) (k3And [(optGe inp.requestedRentWon.toOptionInt inp.currentRentWon.toOptionInt), (optLe inp.requestedRentWon.toOptionInt (optAdd inp.currentRentWon.toOptionInt (optIf (inp.localOrdinanceCapBps.evalNullCmpEpistemic none true) (optMin (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))) (optFloorDiv (optMul inp.currentRentWon.toOptionInt inp.localOrdinanceCapBps.toOptionInt) (some (10000 : Int)))) (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpEpistemic none .ge (0 : Int)), (optLe (optMul inp.requestedIncreaseRatioPct.toOptionInt (some (100 : Int))) (optIf (inp.localOrdinanceCapBps.evalNullCmpEpistemic none true) (optMin (some (500 : Int)) inp.localOrdinanceCapBps.toOptionInt) (some (500 : Int))))]))])
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge (12 : Int))), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpEpistemic none .ge (0 : Int)), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
 
 def evalExceptionsEpistemic_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse
@@ -1075,7 +1028,7 @@ def evalEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_7_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_7_1 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "landlord" .preconditions false none), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate) (inp.monthsSinceLastIncrease.evalIntCmpAdjudicative none .ge (12 : Int) none "landlord" .preconditions false none)), (evalGuardedFallback (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent) (k3And [(optGe inp.requestedRentWon.toOptionInt inp.currentRentWon.toOptionInt), (optLe inp.requestedRentWon.toOptionInt (optAdd inp.currentRentWon.toOptionInt (optIf (inp.localOrdinanceCapBps.evalNullCmpEpistemic none true) (optMin (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))) (optFloorDiv (optMul inp.currentRentWon.toOptionInt inp.localOrdinanceCapBps.toOptionInt) (some (10000 : Int)))) (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpAdjudicative none .ge (0 : Int) none "landlord" .preconditions false none), (optLe (optMul inp.requestedIncreaseRatioPct.toOptionInt (some (100 : Int))) (optIf (inp.localOrdinanceCapBps.evalNullCmpEpistemic none true) (optMin (some (500 : Int)) inp.localOrdinanceCapBps.toOptionInt) (some (500 : Int))))]))])
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "landlord" .preconditions false none), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpAdjudicative none .ge (12 : Int) none "landlord" .preconditions false none)), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpAdjudicative none .ge (0 : Int) none "landlord" .preconditions false none), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
 
 def evalExceptionsAdjudicative_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse

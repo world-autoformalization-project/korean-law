@@ -21,6 +21,7 @@ import {
   generateBacktranslationAuditMarkdown,
   lintStatutePackage,
   projectConformanceToLean4,
+  projectToLean4,
   validateCaseInputs,
 } from "../src/application/index.ts";
 import {
@@ -2211,7 +2212,7 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
     /non-safe-integer/,
   );
 
-  // Reject duplicate vectorId
+  // Reject duplicate or Lean-ident-colliding vectorId
   assert.throws(
     () =>
       projectConformanceToLean4([
@@ -2219,11 +2220,11 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
           ...civilMod,
           conformanceVectors: [
             { vectorId: "DUP_VEC", ruleId: "RULE-CIVIL-618", description: "a", facts: {} },
-            { vectorId: "DUP_VEC", ruleId: "RULE-CIVIL-618", description: "b", facts: {} },
+            { vectorId: "DUP-VEC", ruleId: "RULE-CIVIL-618", description: "b", facts: {} },
           ],
         },
       ]),
-    /Duplicate ConformanceTestVector ID/,
+    /Duplicate\/colliding ConformanceTestVector identifier/,
   );
 
   // Reject unknown ruleId
@@ -2239,4 +2240,202 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
       ]),
     /unknown rule/,
   );
+
+  // HIGH-1: Reject oracle mismatch before emitting Lean
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...civilMod,
+          conformanceVectors: [
+            {
+              vectorId: "ORACLE_MISMATCH_VEC",
+              ruleId: "RULE-CIVIL-618",
+              description: "deliberate oracle mismatch",
+              facts: { agreedUseAndProfit: true, agreedRentPayment: true },
+              expected: { epistemicTruth: "false" },
+            },
+          ],
+        },
+      ]),
+    /oracle mismatch/,
+  );
+
+  // MEDIUM-1: Reject unknown slotId in vec.slotInputs
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...hlMod,
+          conformanceVectors: [
+            {
+              vectorId: "BAD_SLOT_VEC",
+              ruleId: "RULE-HL-6_3-1",
+              description: "typo in slotId",
+              facts: {},
+              slotInputs: { "HL-SLOT-NON-EXISTENT": { kind: "proved", std: "highProbability" } },
+            },
+          ],
+        },
+      ]),
+    /undeclared slot/,
+  );
+
+  // CRITICAL-1: Reject cross-type primitive coercion on epistemicInput / nullableInt / stringFact
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...civilMod,
+          conformanceVectors: [
+            {
+              vectorId: "CROSS_TYPE_BOOL_VEC",
+              ruleId: "RULE-CIVIL-618",
+              description: "string passed to boolean fact",
+              facts: { agreedUseAndProfit: "yes", agreedRentPayment: true },
+            },
+          ],
+        },
+      ]),
+    /expects boolean\/EpistemicStatus/,
+  );
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...hlMod,
+          conformanceVectors: [
+            {
+              vectorId: "CROSS_TYPE_INT_VEC",
+              ruleId: "RULE-HL-4-1",
+              description: "boolean passed to numeric fact",
+              facts: { contractTermMonths: true },
+            },
+          ],
+        },
+      ]),
+    /expects numeric\/null\/EpistemicStatus/,
+  );
+  assert.throws(
+    () =>
+      projectConformanceToLean4([
+        {
+          ...decMod,
+          conformanceVectors: [
+            {
+              vectorId: "CROSS_TYPE_STR_VEC",
+              ruleId: "RULE-HL-DEC-10-11-2023",
+              description: "number passed to string tableLookup fact",
+              facts: { region: 123, depositWon: 50_000_000, hasOpposingPowerBeforeAuctionReg: true },
+            },
+          ],
+        },
+      ]),
+    /expects string\/EpistemicStatus/,
+  );
+  assert.ok(art1.content.includes("theorem conformance_vector_count : allConformanceVectorIds.length = 30 := rfl"));
+});
+
+test("5.10 v0.6 Round 1 Adversarial Hardening: strict Lean projector & Gate 2 AST invariants (CRITICAL-2..4, HIGH-2..5, MEDIUM-2)", () => {
+  const basePkg = civilMod.pkg;
+
+  // CRITICAL-2: Mixed fact-key primitive types rejected by BOTH Gate 2 and projectToLean4
+  const mixedTypeRule = makeTestRule({
+    id: "RULE-MIXED-KEY",
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "fact", key: "k", label: "bool usage" },
+        { op: "cmp", key: "k", comparator: ">=", value: 1, label: "int usage" },
+      ],
+    },
+  });
+  const mixedPkg: StatutePackage = { ...basePkg, rules: [mixedTypeRule] };
+  assert.ok(
+    lintStatutePackage(mixedPkg).some((d) => d.code === "INCOMPATIBLE_FACT_KEY_TYPES"),
+    "Gate 2 MUST emit INCOMPATIBLE_FACT_KEY_TYPES",
+  );
+  assert.throws(() => projectToLean4(mixedPkg), /Input schema conflict/);
+
+  // CRITICAL-3: divRatio and non-safe-integer constants rejected by projectToLean4
+  const divRatioRule = makeTestRule({
+    id: "RULE-DIV-RATIO",
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "divRatio", numerator: { op: "const", value: 1 }, denominator: { op: "const", value: 2 } },
+      comparator: ">=",
+      right: { op: "const", value: 0 },
+      label: "ratio",
+    },
+  });
+  assert.throws(() => projectToLean4({ ...basePkg, rules: [divRatioRule] }), /divRatio/);
+
+  const floatConstRule = makeTestRule({
+    id: "RULE-FLOAT-CONST",
+    preconditions: {
+      op: "cmp",
+      key: "x",
+      comparator: "<=",
+      value: 1.5,
+      label: "float",
+    },
+  });
+  assert.throws(() => projectToLean4({ ...basePkg, rules: [floatConstRule] }), /safe integers/);
+
+  // CRITICAL-4: String & boolean relational cmp emit full 6-op CmpOp (.lt / .ge), never collapsed to !=
+  const relCmpRule = makeTestRule({
+    id: "RULE-REL-CMP",
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "cmp", key: "grade", comparator: "<", value: "B", label: "str <" },
+        { op: "cmp", key: "flag", comparator: ">=", value: false, label: "bool >=" },
+      ],
+    },
+  });
+  const relLean = projectToLean4({ ...basePkg, rules: [relCmpRule] }).artifact.content;
+  assert.ok(relLean.includes('evalCmpStrEpistemic none .lt "B"'));
+  assert.ok(relLean.includes("evalCmpBoolEpistemic none .ge false"));
+
+  // HIGH-4 & MEDIUM-2: Gate 2 catches PARAM_CROSS_REFERENCE and INVALID_NULL_RELATIONAL_CMP
+  const paramRefRule = makeTestRule({
+    id: "RULE-PARAM-XREF",
+    parameters: {
+      a: { op: "const", value: 10 },
+      b: { op: "param", key: "a", label: "cross ref" },
+    },
+    preconditions: {
+      op: "cmp",
+      key: "nullableAmt",
+      comparator: "<",
+      value: null,
+      label: "invalid null rel cmp",
+    },
+  });
+  const paramDiags = lintStatutePackage({ ...basePkg, rules: [paramRefRule] });
+  assert.ok(paramDiags.some((d) => d.code === "PARAM_CROSS_REFERENCE"));
+  assert.ok(paramDiags.some((d) => d.code === "INVALID_NULL_RELATIONAL_CMP"));
+
+  // HIGH-5: Gate 2 catches non-string BiTemporalTableRow.matchKey
+  const badTablePkg: StatutePackage = {
+    ...decMod.pkg,
+    tables: [
+      {
+        tableId: "BAD-TBL",
+        title: "Non-string key table",
+        temporalAnchorKey: "asOf",
+        rows: [
+          {
+            sourceRecordId: decMod.pkg.sourceTexts[0]!.id,
+            effectiveFrom: "2020-01-01",
+            effectiveTo: null,
+            matchKey: { tier: 1 },
+            values: { cap: 100 },
+          },
+        ],
+      },
+    ],
+  };
+  assert.ok(lintStatutePackage(badTablePkg).some((d) => d.code === "INVALID_TABLE_MATCH_KEY"));
+  assert.throws(() => projectToLean4(badTablePkg), /string BiTemporalTableRow\.matchKey/);
 });

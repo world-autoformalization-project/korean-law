@@ -406,6 +406,8 @@ export function lintStatutePackage(
 
   // Reusable structural AST validator shared across ALL rule expressions, modification payloads,
   // and package-level `globalConstraints[*].capExpr` (Single Source of Truth — zero duplicated walkers).
+  type FactKeyPrimitiveKind = "numeric" | "string" | "boolean";
+
   interface ExprValidationContext {
     readonly ownerLabel: string;
     readonly ruleId?: string;
@@ -413,6 +415,52 @@ export function lintStatutePackage(
     readonly activeProponent?: string;
     readonly activeSlotMap: ReadonlyMap<string, StatutoryRule["slots"][number]>;
     readonly checkBurdenAndStandard: boolean;
+    /** When true (inside `rule.parameters` definitions), forbids inter-parameter `op: "param"` refs */
+    readonly disallowParamRef?: boolean;
+    /** Per-rule fact key primitive-type consistency map (prevents TS↔Lean schema conflicts) */
+    readonly factKeyTypes?: Map<string, FactKeyPrimitiveKind>;
+    readonly reportedFactKeyConflicts?: Set<string>;
+  }
+
+  const recordFactKeyKind = (
+    key: string,
+    kind: FactKeyPrimitiveKind,
+    ctx: ExprValidationContext,
+  ): void => {
+    if (!ctx.factKeyTypes) return;
+    const prev = ctx.factKeyTypes.get(key);
+    if (!prev) {
+      ctx.factKeyTypes.set(key, kind);
+      return;
+    }
+    if (prev !== kind && !ctx.reportedFactKeyConflicts?.has(key)) {
+      ctx.reportedFactKeyConflicts?.add(key);
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INCOMPATIBLE_FACT_KEY_TYPES",
+        ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+        message: `${ctx.ownerLabel}에서 사실 키('${key}')가 서로 호환되지 않는 원시 타입(${prev} vs ${kind})으로 혼용되었습니다.`,
+        fixHint: "동일 규칙 내에서 하나의 사실 키는 숫자(numeric), 문자열(string), 불리언(boolean) 중 단일 타입으로만 사용하세요.",
+      });
+    }
+  };
+
+  // Validate Bi-Temporal table matchKeys are string-typed (matches Lean 4 `BiTemporalRow`)
+  for (const table of pkg.tables ?? []) {
+    for (const row of table.rows) {
+      for (const [col, val] of Object.entries(row.matchKey)) {
+        if (typeof val !== "string") {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_TABLE_MATCH_KEY",
+            message: `Bi-Temporal 표 ${table.tableId}의 행(${row.sourceRecordId}) matchKey['${col}'] 값이 문자열이 아닙니다(${typeof val}).`,
+            fixHint: "Lean 4 투영 호환을 위해 BiTemporalTableRow.matchKey 값은 문자열로 선언하세요.",
+          });
+        }
+      }
+    }
   }
 
   const validateTableRefs = (
@@ -446,8 +494,25 @@ export function lintStatutePackage(
   const validateValueExprAst = (expr: ValueExpr | undefined, ctx: ExprValidationContext): void => {
     if (!expr) return;
     switch (expr.op) {
+      case "factNum":
+        recordFactKeyKind(expr.key, "numeric", ctx);
+        return;
+      case "tableLookup":
+        for (const fk of Object.values(expr.matchFactKeys)) {
+          recordFactKeyKind(fk, "string", ctx);
+        }
+        return;
       case "param":
-        if (!ctx.activeParams.has(expr.key) && !expr.defaultExpr) {
+        if (ctx.disallowParamRef) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "PARAM_CROSS_REFERENCE",
+            ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+            message: `${ctx.ownerLabel}의 rule.parameters 정의 내부에서 다른 파라미터('${expr.key}')를 참조할 수 없습니다.`,
+            fixHint: "파라미터 정의는 다른 파라미터를 참조하지 않는 독립 ValueExpr로 작성하세요.",
+          });
+        } else if (!ctx.activeParams.has(expr.key) && !expr.defaultExpr) {
           diagnostics.push({
             gate: "GATE_2_LINTER",
             severity: "error",
@@ -547,6 +612,27 @@ export function lintStatutePackage(
       validateValueExprAst(expr.left, ctx);
       validateValueExprAst(expr.right, ctx);
       return;
+    }
+    if (expr.op === "fact") {
+      recordFactKeyKind(expr.key, "boolean", ctx);
+    } else if (expr.op === "cmp") {
+      if (expr.value === null && expr.comparator !== "==" && expr.comparator !== "!=") {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_NULL_RELATIONAL_CMP",
+          ...(ctx.ruleId ? { ruleId: ctx.ruleId } : {}),
+          message: `${ctx.ownerLabel}의 cmp('${expr.key}' ${expr.comparator} null)에서 null에 대한 순서 비교는 허용되지 않습니다.`,
+          fixHint: "null 비교에는 '==' 또는 '!=' 연산자만 사용하세요.",
+        });
+      }
+      const kind: FactKeyPrimitiveKind =
+        typeof expr.value === "number" || expr.value === null
+          ? "numeric"
+          : typeof expr.value === "string"
+            ? "string"
+            : "boolean";
+      recordFactKeyKind(expr.key, kind, ctx);
     }
     if (!ctx.checkBurdenAndStandard) return;
 
@@ -681,6 +767,8 @@ export function lintStatutePackage(
     const slotById = new Map(rule.slots.map((s) => [s.slotId, s]));
     const proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect);
     const declaredParams = new Set(Object.keys(rule.parameters ?? {}));
+    const factKeyTypes = new Map<string, FactKeyPrimitiveKind>();
+    const reportedFactKeyConflicts = new Set<string>();
     const ruleExprCtx: ExprValidationContext = {
       ownerLabel: `규칙 ${rule.id}`,
       ruleId: rule.id,
@@ -688,12 +776,18 @@ export function lintStatutePackage(
       activeProponent: proponentActor,
       activeSlotMap: slotById,
       checkBurdenAndStandard: true,
+      factKeyTypes,
+      reportedFactKeyConflicts,
     };
 
     validateConditionExprAst(rule.preconditions, ruleExprCtx);
     validateConditionExprAst(rule.exceptions, ruleExprCtx);
     if (rule.parameters) {
-      for (const pExpr of Object.values(rule.parameters)) validateValueExprAst(pExpr, ruleExprCtx);
+      const paramDefCtx: ExprValidationContext = {
+        ...ruleExprCtx,
+        disallowParamRef: true,
+      };
+      for (const pExpr of Object.values(rule.parameters)) validateValueExprAst(pExpr, paramDefCtx);
     }
     if (rule.quantitativeOutputs) {
       for (const spec of Object.values(rule.quantitativeOutputs)) validateValueExprAst(spec.expr, ruleExprCtx);

@@ -11,55 +11,6 @@ namespace LexKernel.Generated.HousingLeaseDecree
 
 open LexKernel
 
-structure BiTemporalRow where
-  sourceRecordId : String
-  effectiveFrom  : Date
-  effectiveTo    : Option Date
-  matchKeys      : List (String × String)
-  values         : List (String × Int)
-  deriving Repr, DecidableEq
-
-private def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool :=
-  keys.all fun (k, v) =>
-    match row.matchKeys.find? (fun p => p.1 == k) with
-    | some (_, rv) => rv == v
-    | none => false
-
-def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
-  let matched := rows.find? fun r =>
-    Date.le r.effectiveFrom asOf &&
-    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-    rowMatchesKeys r keys
-  match matched with
-  | none => fallback
-  | some r =>
-    match r.values.find? (fun p => p.1 == col) with
-    | some (_, v) => v
-    | none => fallback
-
-private def extractAllSome : List (String × Option String) -> Option (List (String × String))
-  | [] => some []
-  | (k, some v) :: rest =>
-    match extractAllSome rest with
-    | some tail => some ((k, v) :: tail)
-    | none => none
-  | (_, none) :: _ => none
-
-def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
-  match extractAllSome keys with
-  | none => none
-  | some resolvedKeys =>
-    let matched := rows.find? fun r =>
-      Date.le r.effectiveFrom asOf &&
-      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-      rowMatchesKeys r resolvedKeys
-    match matched with
-    | none => fallback
-    | some r =>
-      match r.values.find? (fun p => p.1 == col) with
-      | some (_, v) => some v
-      | none => fallback
-
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_HL_DEC_10_11_2023 : SourceSpan := {
@@ -168,7 +119,7 @@ def calc_RULE_HL_DEC_10_11_2021_halfHouseValueCapWon (houseValueWon : Int) : Int
 def calc_RULE_HL_DEC_10_11_2021_protectedAmountWon (anchorDate : Date) (depositWon : Int) (houseValueWon : Int) (region : String) : Int :=
   (intMin (intMin depositWon (lookupTableInt table_HL_DEC_SUPER_PRIORITY anchorDate [("region", region)] "maxProtectedWon" (0 : Int))) (intFloorDiv houseValueWon (2 : Int)))
 
-/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+/-! ## 5b. Projected 4-Layer Rule Evaluators (End-to-End Rule Semantics) -/
 
 /-- RULE-HL-DEC-10-11-2023 (제10조·제11조 (2023.2.21. 시행)): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_DEC_10_11_2023 where
@@ -180,7 +131,7 @@ structure Input_RULE_HL_DEC_10_11_2023 where
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
 
 def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
@@ -189,7 +140,7 @@ def evalEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : 
   k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
 
 def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
@@ -210,7 +161,7 @@ structure Input_RULE_HL_DEC_10_11_2021 where
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
 
 def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
@@ -219,7 +170,7 @@ def evalEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : 
   k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toOptionString)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
 
 def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)

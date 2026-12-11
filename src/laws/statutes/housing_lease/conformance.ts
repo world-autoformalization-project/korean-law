@@ -27,7 +27,18 @@ const TL_RENT_1YR_OK = createEventTimeline("2026-06-01", {
   lastRentAgreementOrIncreaseDate: "2025-05-01",
 });
 
-export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector> = Object.freeze([
+const NO_OTHER_REFUSAL_GROUNDS = {
+  fraudulentLease: false,
+  agreedCompensation: false,
+  unauthorizedSublease: false,
+  grossNegligenceDamage: false,
+  housingDestroyed: false,
+  demolitionOrReconstruction: false,
+} as const;
+
+export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector> = Object.freeze<
+  ReadonlyArray<ConformanceTestVector>
+>([
   // Art. 3(1) Opposing Power
   {
     vectorId: "HL_3_1_NEXT_DAY_ACTIVE",
@@ -35,6 +46,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "인도·전입신고 완료 익일 0시 도래 시 대항력 L1/L2 tTrue, L3 true",
     timeline: TL_NEXT_DAY_OK,
     facts: { housingDelivered: true, residentRegistrationFiled: true },
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_3_1_SAME_DAY_INACTIVE",
@@ -42,12 +54,14 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "인도·전입신고 당일에는 익일 0시 미도래로 L1/L2 tFalse, L3 false",
     timeline: TL_SAME_DAY_NOT_YET,
     facts: { housingDelivered: true, residentRegistrationFiled: true },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_3_1_MISSING_DATE_UNKNOWN",
     ruleId: "RULE-HL-3-1",
     description: "인도·전입일자 미입력 시 시간 조건 미확정(L1/L2 tUnknown, L3 false)",
     facts: { housingDelivered: true, residentRegistrationFiled: true },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
 
   // Art. 3-3(1) Applicant vs Court Power + proponentParty + primaFacie ProofStandard
@@ -59,6 +73,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
       leaseholdRegApplicationFiled: true,
       causePrimaFacieShown: { kind: "proved", std: "primaFacie" },
     },
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_3_3_1_ORDER_TENANT_UNPROVEN_FAILS",
@@ -68,12 +83,14 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
       leaseholdRegApplicationFiled: true,
       causePrimaFacieShown: { kind: "unproven", burdenBearer: "tenant", std: "primaFacie" },
     },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_3_3_1_APPLY_OMITTED_UNKNOWN",
     ruleId: "RULE-HL-3_3-1-APPLY",
     description: "소명 사실 미입력(omitted) 시 L1/L2 모두 tUnknown, L3 false",
     facts: { leaseEnded: true, depositUnreturned: true },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
 
   // Art. 3-4 ruleEffective dependency
@@ -83,6 +100,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "RULE-HL-3-1 활성 의존성 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue",
     facts: { ownershipTransferred: true },
     effectiveRuleIds: ["RULE-HL-3-1"],
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_3_4_UNDECIDED_DEP_UNKNOWN",
@@ -90,6 +108,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "의존 규칙이 undecided이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown",
     facts: { ownershipTransferred: true },
     undecidedRuleIds: ["RULE-HL-3-1", "RULE-HL-3_3-5-ACQUIRE"],
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
 
   // Art. 6-3(1) Renewal Demand — L1 vs L2 vs L3 Divergence + Slot ProofStandard + guardedFallback
@@ -99,28 +118,41 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "예외 슬롯 undecided 시 L1/L2 tUnknown이나 L3 민사 변론주의 종결(true) 성립",
     timeline: TL_RENEWAL_IN_WINDOW,
     facts: { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0 },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_6_3_1_UNPROVEN_RESIDENCE_ADJUDICATIVE_TRUE",
     ruleId: "RULE-HL-6_3-1",
-    description: "임대인(opponent) 실거주·중대사유 모두 unproven 시 L1 tUnknown, L2 tTrue, L3 true",
+    description: "1~7호 거절사유 부존재 + 임대인(opponent) 실거주·중대사유 모두 unproven 시 L1 tUnknown, L2 tTrue, L3 true",
     timeline: TL_RENEWAL_IN_WINDOW,
-    facts: { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0 },
+    facts: {
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+      ...NO_OTHER_REFUSAL_GROUNDS,
+    },
     slotInputs: {
       "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
       "HL-SLOT-6_3-1-9-SERIOUS-REASON": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
     },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_6_3_1_PRIMA_FACIE_RESIDENCE_UNDERPROVED",
     ruleId: "RULE-HL-6_3-1",
-    description: "고도의 개연성(highProbability) 요건 슬롯에 소명(primaFacie)만 제출 시 증명도 미달 -> L1 tUnknown, L2 tTrue",
+    description: "1~7호 거절사유 부존재 + highProbability 요건 슬롯에 primaFacie만 제출 시 증명도 미달 -> L1 tUnknown, L2 tTrue, L3 true",
     timeline: TL_RENEWAL_IN_WINDOW,
-    facts: { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0 },
+    facts: {
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+      ...NO_OTHER_REFUSAL_GROUNDS,
+    },
     slotInputs: {
       "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": { kind: "proved", std: "primaFacie" },
       "HL-SLOT-6_3-1-9-SERIOUS-REASON": { kind: "disproved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_6_3_1_PROVED_RESIDENCE_DEFEATS_RENEWAL",
@@ -131,6 +163,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": { kind: "proved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_6_3_1_EXPIRED_WINDOW_BLOCKS_FALLBACK",
@@ -143,6 +176,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
       overdueRentMonths: 0,
       monthsBeforeExpiry: 4,
     },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
 
   // Art. 7(1) Rent Increase — Ordinance Cap, Ratio Bypass Blocked, Unknown vs Null Ordinance, Precondition Slot
@@ -159,6 +193,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_7_1_ORDINANCE_EXCEEDED_RATIO_BYPASS_BLOCKED",
@@ -174,6 +209,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_7_1_MISSING_ORDINANCE_UNKNOWN",
@@ -187,6 +223,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_7_1_NULL_ORDINANCE_5PCT_CAP_ACTIVE",
@@ -201,6 +238,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
     },
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_7_1_UNPROVEN_SLOT_PROPONENT_FAILS",
@@ -215,6 +253,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     slotInputs: {
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
     },
+    expected: { epistemicTruth: "unknown", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
 
   // Art. 10 Mandatory Asymmetric Protection
@@ -223,11 +262,13 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     ruleId: "RULE-HL-10",
     description: "법 위반 및 임차인 불리 약정 시 강행무효 규범 L1/L2 tTrue, L3 true",
     facts: { clauseViolatesHousingLeaseAct: true, clauseUnfavorableToTenant: true },
+    expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_10_FAVORABLE_CLAUSE_INACTIVE",
     ruleId: "RULE-HL-10",
     description: "임차인에게 유리한 약정 시 제10조 무효 규범 미적용(L1/L2 tFalse)",
     facts: { clauseViolatesHousingLeaseAct: true, clauseUnfavorableToTenant: false },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
 ]);

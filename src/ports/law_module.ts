@@ -13,12 +13,19 @@ import type {
   SlotInputMap,
   StatutePackage,
   TemporalProtocolIR,
+  Truth3,
 } from "../domain/index.ts";
 
 /**
  * v0.6 (P0-1): Declarative cross-backend conformance test vector verified simultaneously by
  * TypeScript (`evaluateRule`) and Lean 4 kernel (`LexKernel.Generated.Conformance`, `by decide`).
  */
+export interface ConformanceExpectedOutcome {
+  readonly epistemicTruth?: Truth3;
+  readonly adjudicativeTruth?: Truth3;
+  readonly burdenResolvedActive?: boolean;
+}
+
 export interface ConformanceTestVector {
   readonly vectorId: string;
   readonly ruleId: string;
@@ -28,6 +35,8 @@ export interface ConformanceTestVector {
   readonly timeline?: EventTimeline;
   readonly effectiveRuleIds?: ReadonlyArray<string>;
   readonly undecidedRuleIds?: ReadonlyArray<string>;
+  /** Explicit semantic oracle asserted against TS `evaluateRule` before emitting Lean `by decide` proofs */
+  readonly expected?: ConformanceExpectedOutcome;
 }
 
 export interface ScenarioCheckResult {

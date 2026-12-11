@@ -133,15 +133,6 @@ def EpistemicStatus.resolvesTo {Actor : Type} : EpistemicStatus Actor -> Bool
   | .presumed _ _   => true    -- 반증이 없는 한 참으로 취급
   | .unproven _ _   => false   -- 입증책임자 불이익(요건 미충족) 귀결
 
-/-- v0.5: Kleene K3 순수 인식론적 진리값 매핑 (증명도 미달 및 unproven -> tUnknown 보존) -/
-def EpistemicStatus.resolvesTo3 {Actor : Type} (s : EpistemicStatus Actor) (req : ProofStandard) : Truth3 :=
-  match s with
-  | .proved std     => if meetsProofStandard std req then .tTrue else .tUnknown
-  | .disproved std  => if meetsProofStandard std req then .tFalse else .tUnknown
-  | .legalFiction _ => .tTrue
-  | .presumed _ _   => .tTrue
-  | .unproven _ _   => .tUnknown
-
 /-- C4 (축 3): 불확정개념의 '빈 슬롯' 유형 선언 (구체 판단 기준은 Plane 2에서 주입) -/
 inductive SlotKind where
   | empiricalSlot     (unit : String)          -- 예: "상당한 기간"
@@ -333,10 +324,10 @@ theorem a_fortiori_monotone (prohibited : Nat -> Prop)
     prohibited b :=
   hMono a b hLe hA
 
-/-- v0.4: Shared integer arithmetic helpers & soundness lemmas for generated ValueExpr codegen -/
+/-- v0.4/v0.6: Shared integer arithmetic helpers using mathematical floor division (`Int.fdiv`, exact for all `b ≠ 0`) -/
 def intMin (a b : Int) : Int := if a <= b then a else b
 def intMax (a b : Int) : Int := if a >= b then a else b
-def intFloorDiv (a b : Int) : Int := if b == 0 then 0 else Int.ediv a b
+def intFloorDiv (a b : Int) : Int := if b == 0 then 0 else Int.fdiv a b
 
 theorem intMin_le_left (a b : Int) : intMin a b <= a := by
   unfold intMin
@@ -411,180 +402,349 @@ inductive NullableInt where
   | epistemic (s : EpistemicStatus String)  -- TypeScript `EpistemicStatus` on a numeric `cmp` key
   deriving Repr, DecidableEq
 
-def NullableInt.toOptionInt : NullableInt -> Option Int
-  | .num v => some v
-  | _      => none
+/-- 3-state quantitative ValueExpr outcome mirroring TS `ValueEvalStatus` (`known | unknown | error`). -/
+inductive EvalInt where
+  | known (v : Int)
+  | unknown
+  | err
+  deriving Repr, DecidableEq
 
 def NullableInt.isPresent : NullableInt -> Bool
   | .missing => false
   | _        => true
 
-def evalNullableIntNeNull : NullableInt -> Truth3
-  | .missing     => .tUnknown
-  | .nullVal     => .tFalse
-  | .num _       => .tTrue
-  | .epistemic s =>
-    match s.resolvesTo3 .primaFacie with
-    | .tUnknown => .tUnknown
-    | _         => .tTrue
-
-def evalNullableIntEqNull : NullableInt -> Truth3
-  | .missing     => .tUnknown
-  | .nullVal     => .tTrue
-  | .num _       => .tFalse
-  | .epistemic s =>
-    match s.resolvesTo3 .primaFacie with
-    | .tUnknown => .tUnknown
-    | _         => .tFalse
-
-def optAdd (a b : Option Int) : Option Int :=
+def evalAdd (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => some (x + y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => .known (x + y)
+  | _, _               => .unknown
 
-def optSub (a b : Option Int) : Option Int :=
+def evalSub (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => some (x - y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => .known (x - y)
+  | _, _               => .unknown
 
-def optMul (a b : Option Int) : Option Int :=
+def evalMul (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => some (x * y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => .known (x * y)
+  | _, _               => .unknown
 
-def optFloorDiv (a b : Option Int) : Option Int :=
+def evalFloorDiv (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => if y == 0 then none else some (Int.ediv x y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => if y == 0 then .err else .known (Int.fdiv x y)
+  | _, _               => .unknown
 
-def optMin (a b : Option Int) : Option Int :=
+def evalMin (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => some (intMin x y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => .known (intMin x y)
+  | _, _               => .unknown
 
-def optMax (a b : Option Int) : Option Int :=
+def evalMax (a b : EvalInt) : EvalInt :=
   match a, b with
-  | some x, some y => some (intMax x y)
-  | _, _           => none
+  | .err, _            => .err
+  | _, .err            => .err
+  | .known x, .known y => .known (intMax x y)
+  | _, _               => .unknown
 
-/-- K3 conservative partial evaluation with identical-branch collapse (NOT full supervaluation). -/
-def optIf (cond : Truth3) (t e : Option Int) : Option Int :=
+/-- 4-state condition outcome for `ValueExpr.if` (`Truth3` + explicit error channel mirroring TS `condRes.error`). -/
+inductive CondEval where
+  | cTrue
+  | cFalse
+  | cUnknown
+  | cErr
+  deriving Repr, DecidableEq
+
+def CondEval.ofTruth3 : Truth3 -> CondEval
+  | .tTrue    => .cTrue
+  | .tFalse   => .cFalse
+  | .tUnknown => .cUnknown
+
+def cNot : CondEval -> CondEval
+  | .cTrue    => .cFalse
+  | .cFalse   => .cTrue
+  | .cUnknown => .cUnknown
+  | .cErr     => .cErr
+
+def cAnd2 : CondEval -> CondEval -> CondEval
+  | .cFalse, _        => .cFalse
+  | _, .cFalse        => .cFalse
+  | .cErr, _          => .cErr
+  | _, .cErr          => .cErr
+  | .cUnknown, _      => .cUnknown
+  | _, .cUnknown      => .cUnknown
+  | .cTrue, .cTrue    => .cTrue
+
+def cAnd : List CondEval -> CondEval
+  | []      => .cTrue
+  | x :: xs => cAnd2 x (cAnd xs)
+
+def cOr2 : CondEval -> CondEval -> CondEval
+  | .cTrue, _         => .cTrue
+  | _, .cTrue         => .cTrue
+  | .cErr, _          => .cErr
+  | _, .cErr          => .cErr
+  | .cUnknown, _      => .cUnknown
+  | _, .cUnknown      => .cUnknown
+  | .cFalse, .cFalse  => .cFalse
+
+def cOr : List CondEval -> CondEval
+  | []      => .cFalse
+  | x :: xs => cOr2 x (cOr xs)
+
+def cGuardedFallback (usePrimary : Bool) (primary fallback : CondEval) : CondEval :=
+  if usePrimary then primary else fallback
+
+/-- K3 conservative partial evaluation with identical-branch collapse (error dominates collapse). -/
+def evalIf (cond : CondEval) (t e : EvalInt) : EvalInt :=
   match cond with
-  | .tTrue  => t
-  | .tFalse => e
-  | .tUnknown =>
+  | .cErr   => .err
+  | .cTrue  => t
+  | .cFalse => e
+  | .cUnknown =>
     match t, e with
-    | some x, some y => if x == y then some x else none
-    | _, _           => none
+    | .err, _            => .err
+    | _, .err            => .err
+    | .known x, .known y => if x == y then .known x else .unknown
+    | _, _               => .unknown
 
-def optLe (a b : Option Int) : Truth3 :=
+def evalLe (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x <= y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x <= y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optLt (a b : Option Int) : Truth3 :=
+def evalLt (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x < y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x < y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optGe (a b : Option Int) : Truth3 :=
+def evalGe (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x >= y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x >= y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optGt (a b : Option Int) : Truth3 :=
+def evalGt (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x > y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x > y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optEqInt (a b : Option Int) : Truth3 :=
+def evalEqInt (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x == y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x == y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optNeInt (a b : Option Int) : Truth3 :=
+def evalNeInt (a b : EvalInt) : Truth3 :=
   match a, b with
-  | some x, some y => if x != y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .known x, .known y => if x != y then .tTrue else .tFalse
+  | _, _               => .tUnknown
 
-def optEqStr (a b : Option String) : Truth3 :=
+def evalLeC (a b : EvalInt) : CondEval :=
   match a, b with
-  | some x, some y => if x == y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x <= y then .cTrue else .cFalse
+  | _, _               => .cUnknown
 
-def optNeStr (a b : Option String) : Truth3 :=
+def evalLtC (a b : EvalInt) : CondEval :=
   match a, b with
-  | some x, some y => if x != y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x < y then .cTrue else .cFalse
+  | _, _               => .cUnknown
 
-def optEqBool (a b : Option Bool) : Truth3 :=
+def evalGeC (a b : EvalInt) : CondEval :=
   match a, b with
-  | some x, some y => if x == y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x >= y then .cTrue else .cFalse
+  | _, _               => .cUnknown
 
-def optNeBool (a b : Option Bool) : Truth3 :=
+def evalGtC (a b : EvalInt) : CondEval :=
   match a, b with
-  | some x, some y => if x != y then .tTrue else .tFalse
-  | _, _           => .tUnknown
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x > y then .cTrue else .cFalse
+  | _, _               => .cUnknown
 
-theorem optLe_eq_true_iff {x y : Int} (h : optLe (some x) (some y) = .tTrue) : x <= y := by
-  dsimp [optLe] at h
+def evalEqIntC (a b : EvalInt) : CondEval :=
+  match a, b with
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x == y then .cTrue else .cFalse
+  | _, _               => .cUnknown
+
+def evalNeIntC (a b : EvalInt) : CondEval :=
+  match a, b with
+  | .err, _            => .cErr
+  | _, .err            => .cErr
+  | .known x, .known y => if x != y then .cTrue else .cFalse
+  | _, _               => .cUnknown
+
+/-- Shared Bi-Temporal statutory table representation (Single Source of Truth across all Generated modules). -/
+structure BiTemporalRow where
+  sourceRecordId : String
+  effectiveFrom  : Date
+  effectiveTo    : Option Date
+  matchKeys      : List (String × String)
+  values         : List (String × Int)
+  deriving Repr, DecidableEq
+
+def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool :=
+  keys.all fun (k, v) =>
+    match row.matchKeys.find? (fun p => p.1 == k) with
+    | some (_, rv) => rv == v
+    | none => false
+
+def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
+  let matched := rows.find? fun r =>
+    Date.le r.effectiveFrom asOf &&
+    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+    rowMatchesKeys r keys
+  match matched with
+  | none => fallback
+  | some r =>
+    match r.values.find? (fun p => p.1 == col) with
+    | some (_, v) => v
+    | none => fallback
+
+/-- 3-state lookup key distinguishing missing/unproven (`unknown`) from resolved non-string (`no row match`). -/
+inductive LookupKeyVal where
+  | missing
+  | strVal (v : String)
+  | nonString
+  deriving Repr, DecidableEq
+
+private def anyKeyMissing : List (String × LookupKeyVal) -> Bool
+  | [] => false
+  | (_, .missing) :: _ => true
+  | _ :: rest => anyKeyMissing rest
+
+private def extractStringKeys : List (String × LookupKeyVal) -> Option (List (String × String))
+  | [] => some []
+  | (k, .strVal v) :: rest =>
+    match extractStringKeys rest with
+    | some tail => some ((k, v) :: tail)
+    | none => none
+  | _ :: _ => none
+
+def lookupTableEvalInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × LookupKeyVal)) (col : String) (fallback : Option Int) : EvalInt :=
+  if anyKeyMissing keys then
+    .unknown
+  else
+    match extractStringKeys keys with
+    | none =>
+      match fallback with
+      | some v => .known v
+      | none   => .err
+    | some resolvedKeys =>
+      let matched := rows.find? fun r =>
+        Date.le r.effectiveFrom asOf &&
+        (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+        rowMatchesKeys r resolvedKeys
+      match matched with
+      | none =>
+        match fallback with
+        | some v => .known v
+        | none   => .err
+      | some r =>
+        match r.values.find? (fun p => p.1 == col) with
+        | some (_, v) => .known v
+        | none        => .err
+
+theorem evalLe_known_iff {x y : Int} (h : evalLe (.known x) (.known y) = .tTrue) : x <= y := by
+  dsimp [evalLe] at h
   split at h
   · assumption
   · cases h
 
-theorem optLt_eq_true_iff {x y : Int} (h : optLt (some x) (some y) = .tTrue) : x < y := by
-  dsimp [optLt] at h
+theorem evalGe_known_iff {x y : Int} (h : evalGe (.known x) (.known y) = .tTrue) : x >= y := by
+  dsimp [evalGe] at h
   split at h
   · assumption
   · cases h
 
-theorem optGe_eq_true_iff {x y : Int} (h : optGe (some x) (some y) = .tTrue) : x >= y := by
-  dsimp [optGe] at h
-  split at h
-  · assumption
-  · cases h
-
-theorem optGe_eq_false_iff {x y : Int} (h : optGe (some x) (some y) = .tFalse) : x < y := by
-  dsimp [optGe] at h
-  split at h
-  · cases h
-  · omega
-
-theorem optLt_eq_true_elim {a : Option Int} {y : Int} (h : optLt a (some y) = .tTrue) :
-    ∃ x, a = some x ∧ x < y := by
-  cases a with
-  | none => cases h
-  | some x => exact ⟨x, rfl, optLt_eq_true_iff h⟩
-
-theorem optFloorDiv_some_nonzero (a b : Int) (hb : (b == 0) = false) :
-    optFloorDiv (some a) (some b) = some (intFloorDiv a b) := by
-  dsimp [optFloorDiv, intFloorDiv]
+theorem evalFloorDiv_known_nonzero (a b : Int) (hb : (b == 0) = false) :
+    evalFloorDiv (.known a) (.known b) = .known (intFloorDiv a b) := by
+  dsimp [evalFloorDiv, intFloorDiv]
   rw [hb]
   rfl
 
-theorem optMul_none_right (a : Option Int) : optMul a none = none := by
-  cases a <;> rfl
+theorem evalMul_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalMul a .unknown = .unknown := by
+  cases a with
+  | known _ => rfl
+  | unknown => rfl
+  | err => exact absurd rfl hNe
 
-theorem optFloorDiv_none_left (b : Option Int) : optFloorDiv none b = none := by
-  cases b <;> rfl
-
-theorem optMin_none_right (a : Option Int) : optMin a none = none := by
-  cases a <;> rfl
-
-theorem optAdd_none_right (a : Option Int) : optAdd a none = none := by
-  cases a <;> rfl
-
-theorem optIf_unknown_none_left (e : Option Int) : optIf .tUnknown none e = none := rfl
-
-theorem optLe_none_right (a : Option Int) : optLe a none = .tUnknown := by
-  cases a <;> rfl
-
-theorem optBoolToTruth3_eq_true_iff {b : Option Bool} (h : optBoolToTruth3 b = .tTrue) :
-    b = some true := by
+theorem evalFloorDiv_unknown_left (b : EvalInt) (hNe : b ≠ .err) : evalFloorDiv .unknown b = .unknown := by
   cases b with
-  | none => cases h
-  | some v => cases v <;> first | rfl | cases h
+  | known _ => rfl
+  | unknown => rfl
+  | err => exact absurd rfl hNe
+
+theorem evalMin_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalMin a .unknown = .unknown := by
+  cases a with
+  | known _ => rfl
+  | unknown => rfl
+  | err => exact absurd rfl hNe
+
+theorem evalAdd_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalAdd a .unknown = .unknown := by
+  cases a with
+  | known _ => rfl
+  | unknown => rfl
+  | err => exact absurd rfl hNe
+
+theorem evalIf_unknown_not_known_left (a e : EvalInt) (hNotKnown : ∀ v, a ≠ .known v) :
+    ∀ v, evalIf .cUnknown a e ≠ .known v := by
+  intro v hEq
+  cases a with
+  | known x => exact hNotKnown x rfl
+  | unknown =>
+    cases e <;> dsimp [evalIf] at hEq <;> cases hEq
+  | err =>
+    cases e <;> dsimp [evalIf] at hEq <;> cases hEq
+
+theorem evalLe_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
+    evalLe a b = .tUnknown := by
+  cases b with
+  | known x => exact absurd rfl (hNotKnown x)
+  | unknown => cases a <;> rfl
+  | err => cases a <;> rfl
+
+theorem evalMul_not_known_right (a : EvalInt) : ∀ v, evalMul a .unknown ≠ .known v := by
+  intro v hEq
+  cases a <;> dsimp [evalMul] at hEq <;> cases hEq
+
+theorem evalFloorDiv_not_known_left (a b : EvalInt) (hNotKnown : ∀ v, a ≠ .known v) :
+    ∀ v, evalFloorDiv a b ≠ .known v := by
+  intro v hEq
+  cases a with
+  | known x => exact hNotKnown x rfl
+  | unknown => cases b <;> dsimp [evalFloorDiv] at hEq <;> cases hEq
+  | err => cases b <;> dsimp [evalFloorDiv] at hEq <;> cases hEq
+
+theorem evalMin_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
+    ∀ v, evalMin a b ≠ .known v := by
+  intro v hEq
+  cases b with
+  | known x => exact hNotKnown x rfl
+  | unknown => cases a <;> dsimp [evalMin] at hEq <;> cases hEq
+  | err => cases a <;> dsimp [evalMin] at hEq <;> cases hEq
+
+theorem evalAdd_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
+    ∀ v, evalAdd a b ≠ .known v := by
+  intro v hEq
+  cases b with
+  | known x => exact hNotKnown x rfl
+  | unknown => cases a <;> dsimp [evalAdd] at hEq <;> cases hEq
+  | err => cases a <;> dsimp [evalAdd] at hEq <;> cases hEq
 
 /-! ## v0.6: 4-Layer Epistemic / Adjudicative / Procedural Burden Algebra (1:1 TS Conformance) -/
 
@@ -611,7 +771,8 @@ def PropositionRole.toBurdenRole : PropositionRole -> BurdenRole
   | .extinctive   => .opponent
   | .inhibitive   => .opponent
 
-inductive IntCmpOp where
+/-- Unified 6-operator comparator matching TypeScript `Comparator` (`< | <= | > | >= | == | !=`). -/
+inductive CmpOp where
   | lt
   | le
   | gt
@@ -651,7 +812,7 @@ def resolveUnprovenUnderBurden
   match burdenBearer, explicitRole with
   | none, none => false
   | _, _ =>
-    let wantsRuleActive :=
+    let wantsRuleActive : Bool :=
       match explicitRole with
       | some r => r == .proponent
       | none =>
@@ -660,7 +821,7 @@ def resolveUnprovenUnderBurden
         | some "$opponent"  => false
         | some b            => b == proponentActor
         | none              => false
-    let effectiveNegated := (branch == .exceptions) != negatedInBranch
+    let effectiveNegated : Bool := (branch == .exceptions) != negatedInBranch
     if wantsRuleActive then effectiveNegated else !effectiveNegated
 
 /-- Optional ProofStandard-aware pure K3 mapping (matches TS `resolveEpistemic3Val(status, reqStd?)`). -/
@@ -697,6 +858,56 @@ def EpistemicStatus.evalAdjudicative
     if resolveUnprovenUnderBurden effBearer proponentActor branch negatedInBranch explicitRole
     then .tTrue else .tFalse
 
+def NullableInt.toEvalInt : NullableInt -> EvalInt
+  | .num v       => .known v
+  | .missing     => .unknown
+  | .nullVal     => .err
+  | .epistemic s =>
+    match s.resolvesTo3Opt none with
+    | .tUnknown => .unknown
+    | _         => .err
+
+def evalIntCmp (op : CmpOp) (x y : Int) : Truth3 :=
+  match op with
+  | .lt => if x < y then .tTrue else .tFalse
+  | .le => if x <= y then .tTrue else .tFalse
+  | .gt => if x > y then .tTrue else .tFalse
+  | .ge => if x >= y then .tTrue else .tFalse
+  | .eq => if x == y then .tTrue else .tFalse
+  | .ne => if x != y then .tTrue else .tFalse
+
+def evalStrCmp (op : CmpOp) (x y : String) : Truth3 :=
+  match op with
+  | .lt => if x < y then .tTrue else .tFalse
+  | .le => if x <= y then .tTrue else .tFalse
+  | .gt => if y < x then .tTrue else .tFalse
+  | .ge => if y <= x then .tTrue else .tFalse
+  | .eq => if x == y then .tTrue else .tFalse
+  | .ne => if x != y then .tTrue else .tFalse
+
+def boolToNat : Bool -> Nat
+  | false => 0
+  | true  => 1
+
+def evalBoolCmp (op : CmpOp) (x y : Bool) : Truth3 :=
+  match op with
+  | .lt => if boolToNat x < boolToNat y then .tTrue else .tFalse
+  | .le => if boolToNat x <= boolToNat y then .tTrue else .tFalse
+  | .gt => if boolToNat x > boolToNat y then .tTrue else .tFalse
+  | .ge => if boolToNat x >= boolToNat y then .tTrue else .tFalse
+  | .eq => if x == y then .tTrue else .tFalse
+  | .ne => if x != y then .tTrue else .tFalse
+
+def evalMismatchCmp : CmpOp -> Truth3
+  | .eq => .tFalse
+  | .ne => .tTrue
+  | _   => .tUnknown
+
+def evalMismatchCmpC : CmpOp -> CondEval
+  | .eq => .cFalse
+  | .ne => .cTrue
+  | _   => .cErr
+
 /-- Mirrors TS `boolean | EpistemicStatus | undefined` on a boolean fact leaf. -/
 inductive EpistemicInput where
   | omitted
@@ -728,23 +939,23 @@ def EpistemicInput.evalAdjudicative
   | .epistemic s => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
 
 def EpistemicInput.evalCmpBoolEpistemic
-    (inp : EpistemicInput) (req : Option ProofStandard) (isEq : Bool) (rhs : Bool) : Truth3 :=
+    (inp : EpistemicInput) (req : Option ProofStandard) (op : CmpOp) (rhs : Bool) : Truth3 :=
   match inp.evalEpistemic req with
-  | .tTrue    => if (if isEq then true == rhs else true != rhs) then .tTrue else .tFalse
-  | .tFalse   => if (if isEq then false == rhs else false != rhs) then .tTrue else .tFalse
+  | .tTrue    => evalBoolCmp op true rhs
+  | .tFalse   => evalBoolCmp op false rhs
   | .tUnknown => .tUnknown
 
 def EpistemicInput.evalCmpBoolAdjudicative
-    (inp : EpistemicInput) (req : Option ProofStandard) (isEq : Bool) (rhs : Bool)
+    (inp : EpistemicInput) (req : Option ProofStandard) (op : CmpOp) (rhs : Bool)
     (staticBearer : Option String) (proponentActor : String)
     (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
   match inp with
   | .omitted   => .tUnknown
-  | .boolVal b => if (if isEq then b == rhs else b != rhs) then .tTrue else .tFalse
+  | .boolVal b => evalBoolCmp op b rhs
   | .epistemic s =>
     match s.resolvesTo3Opt req with
-    | .tTrue  => if (if isEq then true == rhs else true != rhs) then .tTrue else .tFalse
-    | .tFalse => if (if isEq then false == rhs else false != rhs) then .tTrue else .tFalse
+    | .tTrue    => evalBoolCmp op true rhs
+    | .tFalse   => evalBoolCmp op false rhs
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
 
 /-- Mirrors TS `EpistemicStatus | "undecided"` on a Plane 1 `StatutorySlot`. -/
@@ -777,112 +988,136 @@ inductive StringFactInput where
   | epistemic (s : EpistemicStatus String)
   deriving Repr, DecidableEq
 
-def StringFactInput.toOptionString : StringFactInput -> Option String
-  | .strVal v => some v
-  | _         => none
+def StringFactInput.toLookupKey : StringFactInput -> LookupKeyVal
+  | .omitted     => .missing
+  | .strVal v    => .strVal v
+  | .epistemic s =>
+    match s.resolvesTo3Opt none with
+    | .tUnknown => .missing
+    | _         => .nonString
 
 def StringFactInput.isPresent : StringFactInput -> Bool
   | .omitted => false
   | _        => true
 
 def StringFactInput.evalCmpStrEpistemic
-    (inp : StringFactInput) (req : Option ProofStandard) (isEq : Bool) (rhs : String) : Truth3 :=
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) : Truth3 :=
   match inp with
   | .omitted  => .tUnknown
-  | .strVal v => if (if isEq then v == rhs else v != rhs) then .tTrue else .tFalse
+  | .strVal v => evalStrCmp op v rhs
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => .tUnknown
-    | _         => if isEq then .tFalse else .tTrue
+    | _         => evalMismatchCmp op
+
+def StringFactInput.evalCmpStrEpistemicC
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) : CondEval :=
+  match inp with
+  | .omitted  => .cUnknown
+  | .strVal v => CondEval.ofTruth3 (evalStrCmp op v rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .cUnknown
+    | _         => evalMismatchCmpC op
 
 def StringFactInput.evalCmpStrAdjudicative
-    (inp : StringFactInput) (req : Option ProofStandard) (isEq : Bool) (rhs : String)
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String)
     (staticBearer : Option String) (proponentActor : String)
     (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
   match inp with
   | .omitted  => .tUnknown
-  | .strVal v => if (if isEq then v == rhs else v != rhs) then .tTrue else .tFalse
+  | .strVal v => evalStrCmp op v rhs
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
-    | _         => if isEq then .tFalse else .tTrue
-
-def evalIntCmp (op : IntCmpOp) (x y : Int) : Truth3 :=
-  let ok :=
-    match op with
-    | .lt => x < y
-    | .le => x <= y
-    | .gt => x > y
-    | .ge => x >= y
-    | .eq => x == y
-    | .ne => x != y
-  if ok then .tTrue else .tFalse
+    | _         => evalMismatchCmp op
 
 def NullableInt.evalNullCmpEpistemic
-    (inp : NullableInt) (req : Option ProofStandard) (isNe : Bool) : Truth3 :=
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) : Truth3 :=
   match inp with
   | .missing => .tUnknown
-  | .nullVal => if isNe then .tFalse else .tTrue
-  | .num _   => if isNe then .tTrue else .tFalse
+  | .nullVal =>
+    match op with
+    | .eq => .tTrue
+    | .ne => .tFalse
+    | _   => .tUnknown
+  | .num _   => evalMismatchCmp op
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => .tUnknown
-    | _         => if isNe then .tTrue else .tFalse
+    | _         => evalMismatchCmp op
+
+def NullableInt.evalNullCmpEpistemicC
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) : CondEval :=
+  match inp with
+  | .missing => .cUnknown
+  | .nullVal =>
+    match op with
+    | .eq => .cTrue
+    | .ne => .cFalse
+    | _   => .cErr
+  | .num _   => evalMismatchCmpC op
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .cUnknown
+    | _         => evalMismatchCmpC op
 
 def NullableInt.evalNullCmpAdjudicative
-    (inp : NullableInt) (req : Option ProofStandard) (isNe : Bool)
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp)
     (staticBearer : Option String) (proponentActor : String)
     (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
   match inp with
   | .missing => .tUnknown
-  | .nullVal => if isNe then .tFalse else .tTrue
-  | .num _   => if isNe then .tTrue else .tFalse
+  | .nullVal =>
+    match op with
+    | .eq => .tTrue
+    | .ne => .tFalse
+    | _   => .tUnknown
+  | .num _   => evalMismatchCmp op
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
-    | _         => if isNe then .tTrue else .tFalse
+    | _         => evalMismatchCmp op
 
 def NullableInt.evalIntCmpEpistemic
-    (inp : NullableInt) (req : Option ProofStandard) (op : IntCmpOp) (rhs : Int) : Truth3 :=
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) : Truth3 :=
   match inp with
   | .missing => .tUnknown
-  | .nullVal =>
-    match op with
-    | .eq => .tFalse
-    | .ne => .tTrue
-    | _   => .tUnknown
-  | .num x => evalIntCmp op x rhs
+  | .nullVal => evalMismatchCmp op
+  | .num x   => evalIntCmp op x rhs
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => .tUnknown
-    | _ =>
-      match op with
-      | .eq => .tFalse
-      | .ne => .tTrue
-      | _   => .tUnknown
+    | _         => evalMismatchCmp op
+
+def NullableInt.evalIntCmpEpistemicC
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) : CondEval :=
+  match inp with
+  | .missing => .cUnknown
+  | .nullVal => evalMismatchCmpC op
+  | .num x   => CondEval.ofTruth3 (evalIntCmp op x rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => .cUnknown
+    | _         => evalMismatchCmpC op
 
 def NullableInt.evalIntCmpAdjudicative
-    (inp : NullableInt) (req : Option ProofStandard) (op : IntCmpOp) (rhs : Int)
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int)
     (staticBearer : Option String) (proponentActor : String)
     (branch : BranchKind) (negatedInBranch : Bool) (explicitRole : Option BurdenRole) : Truth3 :=
   match inp with
   | .missing => .tUnknown
-  | .nullVal =>
-    match op with
-    | .eq => .tFalse
-    | .ne => .tTrue
-    | _   => .tUnknown
-  | .num x => evalIntCmp op x rhs
+  | .nullVal => evalMismatchCmp op
+  | .num x   => evalIntCmp op x rhs
   | .epistemic s =>
     match s.resolvesTo3Opt req with
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
-    | _ =>
-      match op with
-      | .eq => .tFalse
-      | .ne => .tTrue
-      | _   => .tUnknown
+    | _         => evalMismatchCmp op
 
 /-! ## v0.6 Core Conformance Meta-Theorems (Kernel-Verified) -/
+
+theorem truth3_infoLe_refl (a : Truth3) : a.infoLe a = true := by
+  cases a <;> rfl
 
 theorem epistemicInput_omitted_preserves_unknown
     (req : Option ProofStandard) (sb : Option String) (prop : String)
@@ -914,6 +1149,20 @@ theorem epistemicInput_epistemic_refines_adjudicative
   | boolVal b => cases b <;> rfl
   | epistemic s => exact epistemicStatus_epistemic_refines_adjudicative s req sb prop br neg role
 
+theorem epistemicInput_cmpBool_refines_adjudicative
+    (inp : EpistemicInput) (req : Option ProofStandard) (op : CmpOp) (rhs : Bool)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalCmpBoolEpistemic req op rhs).infoLe
+      (inp.evalCmpBoolAdjudicative req op rhs sb prop br neg role) = true := by
+  cases inp with
+  | omitted => rfl
+  | boolVal b =>
+    dsimp [EpistemicInput.evalCmpBoolEpistemic, EpistemicInput.evalCmpBoolAdjudicative, EpistemicInput.evalEpistemic]
+    cases b <;> exact truth3_infoLe_refl _
+  | epistemic s =>
+    dsimp [EpistemicInput.evalCmpBoolEpistemic, EpistemicInput.evalCmpBoolAdjudicative, EpistemicInput.evalEpistemic]
+    cases s.resolvesTo3Opt req <;> first | rfl | exact truth3_infoLe_refl _
+
 theorem slotInput_epistemic_refines_adjudicative
     (inp : SlotInput) (req : Option ProofStandard)
     (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
@@ -922,36 +1171,104 @@ theorem slotInput_epistemic_refines_adjudicative
   | undecided => rfl
   | epistemic s => exact epistemicStatus_epistemic_refines_adjudicative s req sb prop br neg role
 
+theorem stringFactInput_cmpStr_refines_adjudicative
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalCmpStrEpistemic req op rhs).infoLe
+      (inp.evalCmpStrAdjudicative req op rhs sb prop br neg role) = true := by
+  cases inp with
+  | omitted => rfl
+  | strVal v => exact truth3_infoLe_refl _
+  | epistemic s =>
+    dsimp [StringFactInput.evalCmpStrEpistemic, StringFactInput.evalCmpStrAdjudicative]
+    cases s.resolvesTo3Opt req <;> first | rfl | exact truth3_infoLe_refl _
+
+theorem nullableInt_nullCmp_refines_adjudicative
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalNullCmpEpistemic req op).infoLe
+      (inp.evalNullCmpAdjudicative req op sb prop br neg role) = true := by
+  cases inp with
+  | missing => rfl
+  | nullVal => exact truth3_infoLe_refl _
+  | num _ => exact truth3_infoLe_refl _
+  | epistemic s =>
+    dsimp [NullableInt.evalNullCmpEpistemic, NullableInt.evalNullCmpAdjudicative]
+    cases s.resolvesTo3Opt req <;> first | rfl | exact truth3_infoLe_refl _
+
+theorem nullableInt_intCmp_refines_adjudicative
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int)
+    (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
+    (inp.evalIntCmpEpistemic req op rhs).infoLe
+      (inp.evalIntCmpAdjudicative req op rhs sb prop br neg role) = true := by
+  cases inp with
+  | missing => rfl
+  | nullVal => exact truth3_infoLe_refl _
+  | num _ => exact truth3_infoLe_refl _
+  | epistemic s =>
+    dsimp [NullableInt.evalIntCmpEpistemic, NullableInt.evalIntCmpAdjudicative]
+    cases s.resolvesTo3Opt req <;> first | rfl | exact truth3_infoLe_refl _
+
 theorem k3_not_info_monotone {a a' : Truth3} (h : a.infoLe a' = true) :
     (k3Not a).infoLe (k3Not a') = true := by
-  cases a <;> cases a' <;> first | rfl | cases h
+  cases a <;> cases a' <;> simp_all [Truth3.infoLe, k3Not]
 
 theorem k3_and2_info_monotone {a a' b b' : Truth3}
     (ha : a.infoLe a' = true) (hb : b.infoLe b' = true) :
     (k3And2 a b).infoLe (k3And2 a' b') = true := by
-  cases a <;> cases a' <;> cases b <;> cases b' <;> first | rfl | cases ha | cases hb
+  cases a <;> cases a' <;> cases b <;> cases b' <;> simp_all [Truth3.infoLe, k3And2]
 
 theorem k3_or2_info_monotone {a a' b b' : Truth3}
     (ha : a.infoLe a' = true) (hb : b.infoLe b' = true) :
     (k3Or2 a b).infoLe (k3Or2 a' b') = true := by
-  cases a <;> cases a' <;> cases b <;> cases b' <;> first | rfl | cases ha | cases hb
+  cases a <;> cases a' <;> cases b <;> cases b' <;> simp_all [Truth3.infoLe, k3Or2]
+
+theorem k3_and_info_monotone :
+    ∀ {xs ys : List Truth3},
+      xs.length = ys.length ->
+      (∀ i (hx : i < xs.length) (hy : i < ys.length), (xs[i]'hx).infoLe (ys[i]'hy) = true) ->
+      (k3And xs).infoLe (k3And ys) = true
+  | [], [], _, _ => rfl
+  | x :: xs, y :: ys, hLen, hElem => by
+    dsimp [k3And]
+    apply k3_and2_info_monotone
+    · exact hElem 0 (by simp) (by simp)
+    · apply k3_and_info_monotone (by simp at hLen; exact hLen)
+      intro i hx hy
+      exact hElem (i + 1) (by omega) (by omega)
+
+theorem k3_or_info_monotone :
+    ∀ {xs ys : List Truth3},
+      xs.length = ys.length ->
+      (∀ i (hx : i < xs.length) (hy : i < ys.length), (xs[i]'hx).infoLe (ys[i]'hy) = true) ->
+      (k3Or xs).infoLe (k3Or ys) = true
+  | [], [], _, _ => rfl
+  | x :: xs, y :: ys, hLen, hElem => by
+    dsimp [k3Or]
+    apply k3_or2_info_monotone
+    · exact hElem 0 (by simp) (by simp)
+    · apply k3_or_info_monotone (by simp at hLen; exact hLen)
+      intro i hx hy
+      exact hElem (i + 1) (by omega) (by omega)
+
+theorem evalGuardedFallback_info_monotone (g : Bool) {p p' f f' : Truth3}
+    (hp : p.infoLe p' = true) (hf : f.infoLe f' = true) :
+    (evalGuardedFallback g p f).infoLe (evalGuardedFallback g p' f') = true := by
+  cases g <;> assumption
 
 theorem adjudicative_unproven_constitutive_fails
-    (bearer prop : String) (std : ProofStandard) (req : Option ProofStandard) :
+    (bearer prop : String) (sb : Option String) (std : ProofStandard) (req : Option ProofStandard) :
     (EpistemicStatus.unproven bearer std).evalAdjudicative
-      req none prop .preconditions false (some .proponent) = .tFalse := rfl
+      req sb prop .preconditions false (some .proponent) = .tFalse := by
+  unfold EpistemicStatus.evalAdjudicative EpistemicStatus.resolvesTo3Opt resolveUnprovenUnderBurden
+  cases resolveEffectiveBearer sb (some bearer) <;> rfl
 
 theorem adjudicative_unproven_impeditive_in_exceptions_fails_exception
-    (bearer prop : String) (std : ProofStandard) (req : Option ProofStandard) :
+    (bearer prop : String) (sb : Option String) (std : ProofStandard) (req : Option ProofStandard) :
     (EpistemicStatus.unproven bearer std).evalAdjudicative
-      req none prop .exceptions false (some .opponent) = .tFalse := rfl
-
-theorem epistemicInput_evalEpistemic_eq_true_elim {inp : EpistemicInput} {req : Option ProofStandard}
-    (h : inp.evalEpistemic req = .tTrue) :
-    inp ≠ .omitted := by
-  intro hOm
-  rw [hOm] at h
-  cases h
+      req sb prop .exceptions false (some .opponent) = .tFalse := by
+  unfold EpistemicStatus.evalAdjudicative EpistemicStatus.resolvesTo3Opt resolveUnprovenUnderBurden
+  cases resolveEffectiveBearer sb (some bearer) <;> rfl
 
 theorem nullableInt_evalIntCmpEpistemic_lt_eq_true_elim
     {inp : NullableInt} {req : Option ProofStandard} {y : Int}
@@ -966,18 +1283,23 @@ theorem nullableInt_evalIntCmpEpistemic_lt_eq_true_elim
     · exact ⟨x, rfl, by assumption⟩
     · cases h
   | epistemic s =>
-    dsimp [NullableInt.evalIntCmpEpistemic] at h
-    cases s.resolvesTo3Opt req <;> cases h
+    dsimp [NullableInt.evalIntCmpEpistemic, evalMismatchCmp] at h
+    cases hS : s.resolvesTo3Opt req <;> rw [hS] at h <;> cases h
 
-theorem nullableInt_evalIntCmpEpistemic_ge_eq_false_elim
-    {inp : NullableInt} {req : Option ProofStandard} {y x : Int}
-    (hNum : inp = .num x)
+theorem nullableInt_evalIntCmpEpistemic_ge_eq_false_elim_ex
+    {inp : NullableInt} {req : Option ProofStandard} {y : Int}
     (h : inp.evalIntCmpEpistemic req .ge y = .tFalse) :
-    x < y := by
-  rw [hNum] at h
-  dsimp [NullableInt.evalIntCmpEpistemic, evalIntCmp] at h
-  split at h
-  · cases h
-  · omega
+    ∃ x, inp = .num x ∧ x < y := by
+  cases inp with
+  | missing => cases h
+  | nullVal => cases h
+  | num x =>
+    dsimp [NullableInt.evalIntCmpEpistemic, evalIntCmp] at h
+    split at h
+    · cases h
+    · exact ⟨x, rfl, by omega⟩
+  | epistemic s =>
+    dsimp [NullableInt.evalIntCmpEpistemic, evalMismatchCmp] at h
+    cases hS : s.resolvesTo3Opt req <;> rw [hS] at h <;> cases h
 
 end LexKernel

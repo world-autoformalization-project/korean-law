@@ -73,7 +73,7 @@ function leanEpistemicStatus(s: EpistemicStatus): string {
 }
 
 function formatLeanIntLiteral(v: number): string {
-  return v < 0 ? `(${v} : Int)` : `(${v} : Int)`;
+  return `(${v} : Int)`;
 }
 
 function serializeFieldValue(
@@ -91,20 +91,34 @@ function serializeFieldValue(
       if (f.kind === "nullableInt") {
         if (raw === undefined) return ".missing";
         if (raw === null) return ".nullVal";
-        if (typeof raw === "number") return `.num ${formatLeanIntLiteral(raw)}`;
+        if (typeof raw === "number") {
+          if (!Number.isSafeInteger(raw)) {
+            throw new Error(
+              `ConformanceTestVector '${vec.vectorId}' has non-safe-integer numeric fact '${f.rawKey}'=${raw}`,
+            );
+          }
+          return `.num ${formatLeanIntLiteral(raw)}`;
+        }
         if (isEpistemicStatus(raw)) return `.epistemic (${leanEpistemicStatus(raw)})`;
-        return ".missing";
+        throw new Error(
+          `ConformanceTestVector '${vec.vectorId}' fact '${f.rawKey}' expects numeric/null/EpistemicStatus (Lean NullableInt), received ${typeof raw} (${JSON.stringify(raw)})`,
+        );
       }
       if (f.kind === "stringFact") {
         if (raw === undefined) return ".omitted";
         if (typeof raw === "string") return `.strVal ${leanStr(raw)}`;
         if (isEpistemicStatus(raw)) return `.epistemic (${leanEpistemicStatus(raw)})`;
-        return ".omitted";
+        throw new Error(
+          `ConformanceTestVector '${vec.vectorId}' fact '${f.rawKey}' expects string/EpistemicStatus (Lean StringFactInput), received ${typeof raw} (${JSON.stringify(raw)})`,
+        );
       }
       // epistemicInput
       if (raw === undefined) return ".omitted";
+      if (typeof raw === "boolean") return `.boolVal ${raw ? "true" : "false"}`;
       if (isEpistemicStatus(raw)) return `.epistemic (${leanEpistemicStatus(raw)})`;
-      return `.boolVal ${Boolean(raw) ? "true" : "false"}`;
+      throw new Error(
+        `ConformanceTestVector '${vec.vectorId}' fact '${f.rawKey}' expects boolean/EpistemicStatus (Lean EpistemicInput), received ${typeof raw} (${JSON.stringify(raw)})`,
+      );
     }
     case "slot": {
       const slotInp = vec.slotInputs?.[f.rawKey];
@@ -112,13 +126,14 @@ function serializeFieldValue(
       return `.epistemic (${leanEpistemicStatus(slotInp)})`;
     }
     case "ruleEffective": {
-      const dep = f.dependency ?? "normAccepted";
-      if (undecidedRuleIds?.has(f.rawKey)) return ".tUnknown";
-      if (effectiveRuleIds) {
-        if (effectiveRuleIds.has(f.rawKey)) return ".tTrue";
-        return dep === "normAccepted" || dep === "legalEffectObtained" ? ".tFalse" : ".tUnknown";
-      }
-      return ".tUnknown";
+      // Single Source of Truth: delegate directly to domain `evalConditionExpr3Val` (`defaultRuleEffectiveResolver`)
+      const t3 = evalConditionExpr3Val(
+        { op: "ruleEffective", ruleId: f.rawKey, dependency: f.dependency, label: "" },
+        vec.facts,
+        {},
+        { timeline, effectiveRuleIds, undecidedRuleIds },
+      );
+      return leanTruth3(t3);
     }
     case "temporal": {
       if (!f.temporalCheck) return "none";
@@ -152,7 +167,8 @@ export function projectConformanceToLean4(
 ): GeneratedArtifact {
   const importedModules = new Set<string>();
   const theoremBlocks: string[] = [];
-  const seenVectorIds = new Set<string>();
+  const emittedVectorIds: string[] = [];
+  const seenVectorIdents = new Map<string, string>();
   let totalVectors = 0;
 
   for (const mod of modules) {
@@ -164,16 +180,32 @@ export function projectConformanceToLean4(
     const ruleById = new Map(mod.pkg.rules.map((r) => [r.id, r]));
 
     for (const vec of vectors) {
-      if (seenVectorIds.has(vec.vectorId)) {
-        throw new Error(`Duplicate ConformanceTestVector ID: '${vec.vectorId}'`);
+      const vIdent = toLeanIdent(vec.vectorId);
+      const existingId = seenVectorIdents.get(vIdent);
+      if (existingId !== undefined) {
+        throw new Error(
+          `Duplicate/colliding ConformanceTestVector identifier: '${vec.vectorId}' collides with '${existingId}' (Lean ident '${vIdent}')`,
+        );
       }
-      seenVectorIds.add(vec.vectorId);
+      seenVectorIdents.set(vIdent, vec.vectorId);
 
       const rule = ruleById.get(vec.ruleId);
       if (!rule) {
         throw new Error(
           `ConformanceTestVector '${vec.vectorId}' references unknown rule '${vec.ruleId}' in '${mod.lawSlug}'`,
         );
+      }
+
+      // Reject unknown slotIds in vec.slotInputs (prevent silent typos hiding broken vectors)
+      if (vec.slotInputs) {
+        const declaredSlots = new Set(rule.slots.map((s) => s.slotId));
+        for (const slotId of Object.keys(vec.slotInputs)) {
+          if (!declaredSlots.has(slotId)) {
+            throw new Error(
+              `ConformanceTestVector '${vec.vectorId}' references undeclared slot '${slotId}' on rule '${rule.id}'`,
+            );
+          }
+        }
       }
 
       // Strict integer discipline (`docs/semantics/backend-conformance.md` §4.1): reject non-integer floats!
@@ -185,7 +217,8 @@ export function projectConformanceToLean4(
         }
       }
 
-      const timeline = vec.timeline ?? createEventTimeline("2026-05-01");
+      // Match `evaluateRule` default timeline (`"1970-01-01"`) when omitted
+      const timeline = vec.timeline ?? createEventTimeline("1970-01-01");
       const effectiveRuleIds = vec.effectiveRuleIds ? new Set(vec.effectiveRuleIds) : undefined;
       const undecidedRuleIds = vec.undecidedRuleIds ? new Set(vec.undecidedRuleIds) : undefined;
 
@@ -197,9 +230,36 @@ export function projectConformanceToLean4(
         undecidedRuleIds,
       });
 
+      // Verify explicit semantic oracle BEFORE emitting Lean theorems (prevents tautological TS-bug mirroring)
+      if (vec.expected) {
+        if (
+          vec.expected.epistemicTruth !== undefined &&
+          tsRes.epistemicTruth !== vec.expected.epistemicTruth
+        ) {
+          throw new Error(
+            `ConformanceTestVector '${vec.vectorId}' oracle mismatch on epistemicTruth: expected=${vec.expected.epistemicTruth}, actual=${tsRes.epistemicTruth}`,
+          );
+        }
+        if (
+          vec.expected.adjudicativeTruth !== undefined &&
+          tsRes.adjudicativeTruth !== vec.expected.adjudicativeTruth
+        ) {
+          throw new Error(
+            `ConformanceTestVector '${vec.vectorId}' oracle mismatch on adjudicativeTruth: expected=${vec.expected.adjudicativeTruth}, actual=${tsRes.adjudicativeTruth}`,
+          );
+        }
+        if (
+          vec.expected.burdenResolvedActive !== undefined &&
+          tsRes.burdenResolvedActive !== vec.expected.burdenResolvedActive
+        ) {
+          throw new Error(
+            `ConformanceTestVector '${vec.vectorId}' oracle mismatch on burdenResolvedActive: expected=${vec.expected.burdenResolvedActive}, actual=${tsRes.burdenResolvedActive}`,
+          );
+        }
+      }
+
       const rIdent = toLeanIdent(rule.id);
-      const vIdent = toLeanIdent(vec.vectorId);
-      const specFields = collectRuleLeanInputSpec(rule);
+      const specFields = collectRuleLeanInputSpec(rule, mod.pkg.tables);
       const fieldAssignments = specFields.map((f) => {
         const val = serializeFieldValue(f, vec, mod, rule, timeline, effectiveRuleIds, undecidedRuleIds);
         return `  ${f.fieldName} := ${val}`;
@@ -220,11 +280,13 @@ export function projectConformanceToLean4(
         "  decide",
         "",
       );
+      emittedVectorIds.push(vec.vectorId);
       totalVectors++;
     }
   }
 
   const sortedImports = Array.from(importedModules).sort();
+  const vectorIdListLiteral = emittedVectorIds.map(leanStr).join(", ");
   const lines: string[] = [
     "import LexKernel.Core",
     ...sortedImports.map((m) => `import LexKernel.Generated.${m}`),
@@ -250,7 +312,9 @@ export function projectConformanceToLean4(
     "}",
     "",
     ...theoremBlocks,
-    `theorem conformance_vector_count : (${totalVectors} : Nat) = ${totalVectors} := rfl`,
+    `def allConformanceVectorIds : List String := [${vectorIdListLiteral}]`,
+    "",
+    `theorem conformance_vector_count : allConformanceVectorIds.length = ${totalVectors} := rfl`,
     "",
     "end LexKernel.Generated.Conformance",
     "",
