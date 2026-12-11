@@ -3450,11 +3450,13 @@ test("5.16 v0.7 S1B Round 1 Adversarial Regressions (Epistemic/Authority Launder
     {
       id: "TEST-SRC-1",
       statuteId: "KR-TEST",
+      statuteTitle: "테스트 법률",
       articlePath: "제1조 제1항",
       rank: "statute" as const,
       effectiveFrom: "2020-01-01" as const,
       effectiveTo: null,
       verbatimText: "임대인은 정당한 사유 없이 계약을 해지하지 못한다.",
+      verbatimHash: sha256Verbatim("임대인은 정당한 사유 없이 계약을 해지하지 못한다."),
     },
   ];
   const makePkg = (rules: ReadonlyArray<StatutoryRule>, slug = "syn_r1"): StatutePackage => ({
@@ -3646,7 +3648,7 @@ test("5.16 v0.7 S1B Round 1 Adversarial Regressions (Epistemic/Authority Launder
             args: ["lease"],
             unit: "KRW",
             aggregation: "sum",
-            expr: { op: "divFloor", numerator: { op: "const", value: 100 }, denominator: { op: "factNum", key: "missingDiv" } },
+            expr: { op: "divFloor", numerator: { op: "const", value: 100 }, denominator: { op: "factNum", key: "missingDiv", label: "누락 제수" } },
           },
         ],
       }),
@@ -3700,7 +3702,7 @@ test("5.16 v0.7 S1B Round 1 Adversarial Regressions (Epistemic/Authority Launder
         preconditions: { op: "fact", key: "claimOk", label: "청구 요건" },
         conclusions: [jAlloc],
         quantitativeOutputs: {
-          payout: { label: "배당액", unit: "KRW", expr: { op: "factNum", key: "amt" } },
+          payout: { label: "배당액", unit: "KRW", expr: { op: "factNum", key: "amt", label: "배당액" } },
         },
       }),
       makeTestRule({

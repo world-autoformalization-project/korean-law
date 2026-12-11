@@ -400,7 +400,7 @@ private theorem infoLe_canBeTrue {r1 r2 : ApproxResult ApproxBool}
   | none => simp [canBeTrue] at h
   | some b2 =>
     rcases hle.2 b2 rfl with ⟨b1, hb1, hble⟩
-    change canBeTrue { val := v1, canErr := e1 } = true
+    dsimp only at hb1
     rw [hb1]
     cases b2 <;> cases b1 <;> simp_all [canBeTrue, ApproxBool.le, Truth3.infoLe]
 
@@ -412,7 +412,7 @@ private theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
   | none => simp [canBeFalse] at h
   | some b2 =>
     rcases hle.2 b2 rfl with ⟨b1, hb1, hble⟩
-    change canBeFalse { val := v1, canErr := e1 } = true
+    dsimp only at hb1
     rw [hb1]
     cases b2 <;> cases b1 <;> simp_all [canBeFalse, ApproxBool.le, Truth3.infoLe]
 
@@ -424,22 +424,24 @@ private theorem evalAtomPolarity_nonEmpty
     (evalAtomPolarity prog env layer proponent negated pos neg a).nonEmpty := by
   cases a with
   | fact k b r =>
-    unfold evalAtomPolarity
-    dsimp only
     cases layer with
-    | epistemic => exact henv.1 k
+    | epistemic =>
+      simp only [evalAtomPolarity]
+      exact henv.1 k
     | adjudicative | pleadingClosure =>
+      simp only [evalAtomPolarity]
       split
       · split
         · exact henv.1 k
         · exact Or.inl rfl
       · exact henv.1 k
   | slot s st b r =>
-    unfold evalAtomPolarity
-    dsimp only
     cases layer with
-    | epistemic => exact henv.2.1 s
+    | epistemic =>
+      simp only [evalAtomPolarity]
+      exact henv.2.1 s
     | adjudicative | pleadingClosure =>
+      simp only [evalAtomPolarity]
       split
       · exact Or.inl rfl
       · exact henv.2.1 s
@@ -512,7 +514,6 @@ private theorem evalAtomPolarity_truthLe
     cases negated with
     | false =>
       simp only [evalAtomPolarity, Bool.false_eq_true, ↓reduceIte]
-      dsimp only
       split
       · have hMonoInv :
             ((List.range prog.rules.length).any (fun k =>
@@ -550,7 +551,6 @@ private theorem evalAtomPolarity_truthLe
       · exact truthLe_refl _
     | true =>
       simp only [evalAtomPolarity, ↓reduceIte]
-      dsimp only
       split
       · have hMonoInv :
             ((List.range prog.rules.length).any (fun k =>
@@ -1036,12 +1036,14 @@ private theorem refWfsLoop_spec
           have hTrue : ((L' == L) && (U' == U)) = true := by
             simp [hLEq, hUEq]
           rw [hTrue] at hStop; cases hStop
-        · dsimp only [N] at hcLL' hcL'U' hcU'U hBothEq ⊢
+        · change countUpTo N L ≤ countUpTo N L' at hcLL'
+          change countUpTo N L' ≤ countUpTo N U' at hcL'U'
+          change countUpTo N U' ≤ countUpTo N U at hcU'U
           omega
       have hNextFuel : countUpTo (prog.rules.length + prog.judgments.length) U' -
                        countUpTo (prog.rules.length + prog.judgments.length) L' ≤ fuel := by
-        dsimp only [N] at hStrictGap
-        dsimp only at hFuel
+        change countUpTo N U' - countUpTo N L' ≤ fuel
+        change countUpTo N U - countUpTo N L ≤ fuel + 1 at hFuel
         omega
       exact refWfsLoop_spec prog hprog env henv layer fuel L' U'
         hL'Spec.1 hU'Spec.1 hL'LeU' hL'Inc hU'Dec hNextFuel
@@ -1716,7 +1718,8 @@ theorem conflict_safety_rebut_domination
     cases env.stipulated j with
     | none => exact hDerFalse
     | some stipVal =>
-      simp only [hRank0Reb, hDerFalse, Bool.not_true, Bool.or_false, Bool.and_false]
+      rw [hRank0Reb, hDerFalse]
+      simp only [Bool.not_true, Bool.false_or, Bool.and_false]
   have hLowerFalse : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = false := by
     cases hL : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) with
     | false => rfl

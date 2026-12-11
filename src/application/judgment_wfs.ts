@@ -863,6 +863,7 @@ export function solveJudgmentWFSForLayer(
       for (const att of undecidedMods) {
         for (const pm of att.edge.modification?.preActivation?.parameterMods ?? []) {
           resolved[pm.outputKey] = Object.freeze({
+            ok: false,
             status: "unknown",
             value: null,
             matchedTableRecordIds: [],
