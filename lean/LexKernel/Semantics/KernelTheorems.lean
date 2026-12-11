@@ -514,8 +514,9 @@ private theorem evalAtomPolarity_truthLe
     cases negated with
     | false =>
       simp only [evalAtomPolarity, Bool.false_eq_true, ↓reduceIte]
-      split
-      · have hMonoInv :
+      by_cases hLt : rIdx < prog.rules.length
+      · simp only [hLt, ↓reduceIte]
+        have hMonoInv :
             ((List.range prog.rules.length).any (fun k =>
               match prog.rules[k]? with
               | none => false
@@ -548,11 +549,13 @@ private theorem evalAtomPolarity_truthLe
                     fun h => by simp [canBeTrue, ApproxResult.ok] at h,
                     fun h => by simp [isDefFalse, ApproxResult.ok] at h,
                     fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
-      · exact truthLe_refl _
+      · simp only [hLt, ↓reduceIte]
+        exact truthLe_refl _
     | true =>
       simp only [evalAtomPolarity, ↓reduceIte]
-      split
-      · have hMonoInv :
+      by_cases hLt : rIdx < prog.rules.length
+      · simp only [hLt, ↓reduceIte]
+        have hMonoInv :
             ((List.range prog.rules.length).any (fun k =>
               match prog.rules[k]? with
               | none => false
@@ -585,7 +588,8 @@ private theorem evalAtomPolarity_truthLe
                     fun h => by simp [canBeTrue, ApproxResult.ok] at h,
                     fun h => by simp [isDefFalse, ApproxResult.ok] at h,
                     fun h => by simp [canBeFalse, ApproxResult.ok] at h⟩
-      · exact truthLe_refl _
+      · simp only [hLt, ↓reduceIte]
+        exact truthLe_refl _
 
 private theorem evalCondPolarity_truthLe
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
@@ -1716,8 +1720,11 @@ theorem conflict_safety_rebut_domination
     dsimp only
     rw [Nat.add_sub_cancel_left]
     cases env.stipulated j with
-    | none => exact hDerFalse
+    | none =>
+      dsimp only
+      exact hDerFalse
     | some stipVal =>
+      dsimp only
       rw [hRank0Reb, hDerFalse]
       simp only [Bool.not_true, Bool.false_or, Bool.and_false]
   have hLowerFalse : getBool (refEvalProgram prog env layer).lower (prog.rules.length + j) = false := by
