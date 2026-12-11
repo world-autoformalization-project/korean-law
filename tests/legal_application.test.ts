@@ -43,6 +43,7 @@ import {
   isPeriodElapsedCivilCode,
   isWithinBackwardMonthWindow,
   judgmentValuePresence,
+  juralPositionKey,
   measureKey,
   normValidKey,
   type IsoDate,
@@ -3934,4 +3935,462 @@ test("5.16 v0.7 S1B Round 1 Adversarial Regressions (Epistemic/Authority Launder
   assert.equal(derParamP.op, "if");
   assert.equal(derParamP.condition.op, "ruleEffective");
   assert.equal(derParamP.condition.ruleId, "RULE-NEW");
+});
+
+test("5.17 v0.7 S1B Round 2 Adversarial Regressions (PROBE 1A/1B, 2A/2B, 3, 4A/4B, 5, Authority H1, actValidity H2, NormDep H4, Rebut H5, Stip M1, Gate 2 M2)", () => {
+  const baseSourceTexts = [
+    {
+      id: "TEST-SRC-1",
+      statuteId: "KR-TEST",
+      statuteTitle: "테스트 법률",
+      articlePath: "제1조 제1항",
+      rank: "statute" as const,
+      effectiveFrom: "2020-01-01" as const,
+      effectiveTo: null,
+      verbatimText: "임대인은 정당한 사유 없이 계약을 해지하지 못한다.",
+      verbatimHash: sha256Verbatim("임대인은 정당한 사유 없이 계약을 해지하지 못한다."),
+    },
+  ];
+  const makePkg = (rules: ReadonlyArray<StatutoryRule>, slug = "syn_r2"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-TEST",
+    title: "Round 2 적대적 회귀 테스트 법령",
+    regime: "protectiveTeleological",
+    sourceTexts: baseSourceTexts,
+    rules,
+  });
+
+  // 1) [PROBE 1A & 1B] `uniqueOrPriority` `measure` `canErr` precision monotonicity (never jumps false -> true!)
+  const priK = measureKey("cap_r2", ["a"], "KRW", "uniqueOrPriority");
+  const p1 = makeTestRule({
+    id: "RULE-P1A-MUST",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [{ kind: "measure", measureId: "cap_r2", args: ["a"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 100 } }],
+  });
+  const p2 = makeTestRule({
+    id: "RULE-P1A-MAY",
+    preconditions: { op: "fact", key: "opt", label: "opt" },
+    conclusions: [{ kind: "measure", measureId: "cap_r2", args: ["a"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 200 } }],
+  });
+  const p1aPartial = evaluatePackageDetailed(makePkg([p1, p2]), "2026-06-01", { go: true });
+  const p1aSt = p1aPartial.judgments!.get(canonicalJudgmentKey(priK))!;
+  assert.equal(p1aSt.epistemic.kind, "measure");
+  assert.deepEqual(p1aSt.epistemic.amount.val, { lo: 100n, hi: 200n });
+  assert.equal(p1aSt.epistemic.amount.canErr, true, "PROBE 1A: equal-rank may conflict MUST set canErr=true");
+  assert.equal(p1aSt.epistemic.conflicted, undefined);
+  assert.equal(p1aSt.epistemic.mayConflicted, true);
+
+  // PROBE 1B: both `may` (activeItems = [])
+  const p1bPartial = evaluatePackageDetailed(makePkg([p1, p2]), "2026-06-01", {});
+  const p1bSt = p1bPartial.judgments!.get(canonicalJudgmentKey(priK))!;
+  assert.equal(p1bSt.epistemic.kind, "measure");
+  assert.equal(p1bSt.epistemic.amount.canErr, true, "PROBE 1B: may-only equal-rank conflict MUST set canErr=true");
+
+  // 2) [PROBE 2A & 2B] Kleene ApproxBool error parity (`unknown || ⊥_err = mayErr true`, `unknown && ⊥_err = mayErr false`)
+  const divZeroCmp = {
+    op: "cmpExpr" as const,
+    left: { op: "divFloor" as const, numerator: { op: "const" as const, value: 100 }, denominator: { op: "const" as const, value: 0 } },
+    comparator: ">=" as const,
+    right: { op: "const" as const, value: 1 },
+    label: "0 나눗셈",
+  };
+  const j2a = institutionalFactKey("j_2a", ["x"]);
+  const r2a = makeTestRule({
+    id: "RULE-P2A",
+    preconditions: { op: "or", args: [{ op: "fact", key: "mPre", label: "mPre" }, divZeroCmp] },
+    conclusions: [j2a],
+  });
+  const r2aPartial = evaluatePackageDetailed(makePkg([r2a]), "2026-06-01", {});
+  assert.equal(r2aPartial.results[0]!.epistemicTruth, "unknown", "PROBE 2A: (unknown || err) MUST be unknown, never false");
+  assert.equal(judgmentValuePresence(r2aPartial.judgments!.get(canonicalJudgmentKey(j2a))!.epistemic).val, "unknown");
+  const r2aRefined = evaluatePackageDetailed(makePkg([r2a]), "2026-06-01", { mPre: true });
+  assert.equal(r2aRefined.results[0]!.epistemicTruth, "true");
+  assert.equal(r2aRefined.results[0]!.finalEffective, true);
+
+  const j2b = institutionalFactKey("j_2b", ["x"]);
+  const r2b = makeTestRule({
+    id: "RULE-P2B",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    exceptions: { op: "and", args: [{ op: "fact", key: "mExc", label: "mExc" }, divZeroCmp] },
+    conclusions: [j2b],
+  });
+  const r2bPartial = evaluatePackageDetailed(makePkg([r2b]), "2026-06-01", { go: true });
+  assert.equal(r2bPartial.results[0]!.epistemicTruth, "unknown", "PROBE 2B: L1 exc=(unknown && err) MUST be unknown");
+  assert.equal(r2bPartial.results[0]!.finalEffective, true, "PROBE 2B: L3 pleadingClosure exc=(unknown && err) admits false");
+  assert.equal(judgmentValuePresence(r2bPartial.judgments!.get(canonicalJudgmentKey(j2b))!.pleadingClosure).val, "true");
+
+  // 3) [PROBE 3 & PROBE 5 & M1] Split-polarity `stipulated: "unknown"` / `"false"` parity across `wfs_solver` & `judgment_wfs`
+  const jStip3 = institutionalFactKey("stip_3", ["x"]);
+  const jConcl3 = institutionalFactKey("concl_3", ["x"]);
+  const r3 = makeTestRule({
+    id: "RULE-P3-EXC",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    exceptions: { op: "judgment", key: jStip3, label: "미확정 지정 예외" },
+    conclusions: [jConcl3],
+  });
+  const p3Rep = evaluatePackageDetailed(makePkg([r3]), "2026-06-01", { go: true }, {}, {
+    stipulatedJudgments: [{ key: jStip3, value: "unknown" }],
+  });
+  assert.equal(p3Rep.results[0]!.finalEffective, false, "PROBE 3: wfs_solver MUST NOT accept rule with unknown stipulated exception");
+  assert.equal(p3Rep.results[0]!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(judgmentValuePresence(p3Rep.judgments!.get(canonicalJudgmentKey(jConcl3))!.pleadingClosure).val, "unknown");
+
+  // Stipulated `"unknown"` with active statutory producer stays `"unknown"` in BOTH solvers
+  const r3Prod = makeTestRule({
+    id: "RULE-P3-PROD",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [jStip3],
+  });
+  const r3Cons = makeTestRule({
+    id: "RULE-P3-CONS",
+    preconditions: { op: "judgment", key: jStip3, label: "지정 명제 소비" },
+  });
+  const p3ProdRep = evaluatePackageDetailed(makePkg([r3Prod, r3Cons]), "2026-06-01", { go: true }, {}, {
+    stipulatedJudgments: [{ key: jStip3, value: "unknown" }],
+  });
+  assert.equal(p3ProdRep.results.find((r) => r.ruleId === "RULE-P3-CONS")!.finalEffective, false);
+  assert.equal(judgmentValuePresence(p3ProdRep.judgments!.get(canonicalJudgmentKey(jStip3))!.pleadingClosure).val, "unknown");
+
+  // PROBE 5 & M1: `stipulated: "false"` suppresses `expectedValidityKind`, `validities`, and `measure.amount`
+  const actS = actValidityKey("act_s");
+  const r5Void = makeTestRule({
+    id: "RULE-P5-VOID",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [
+      { kind: "actValidity", targetAct: "act_s", validity: { kind: "void", reason: "무효" } },
+      { kind: "measure", measureId: "cap_r2", args: ["a"], unit: "KRW", aggregation: "uniqueOrPriority", expr: { op: "const", value: 999 } },
+    ],
+  });
+  const r5Cons = makeTestRule({
+    id: "RULE-P5-CONS",
+    preconditions: { op: "judgment", key: actS, expectedValidityKind: "void", label: "무효 소비" },
+  });
+  const p5Rep = evaluatePackageDetailed(makePkg([r5Void, r5Cons]), "2026-06-01", { go: true }, {}, {
+    stipulatedJudgments: [
+      { key: actS, value: "false" },
+      { key: priK, value: "false" },
+    ],
+  });
+  assert.equal(p5Rep.results.find((r) => r.ruleId === "RULE-P5-CONS")!.finalEffective, false, "PROBE 5: stipulated=false MUST block expectedValidityKind");
+  const actSSt = p5Rep.judgments!.get(canonicalJudgmentKey(actS))!;
+  assert.equal(actSSt.pleadingClosure.kind, "actValidity");
+  assert.equal(actSSt.pleadingClosure.validities.length, 0, "M1: stipulated=false MUST suppress validities");
+  const priFalseSt = p5Rep.judgments!.get(canonicalJudgmentKey(priK))!;
+  assert.equal(priFalseSt.pleadingClosure.kind, "measure");
+  assert.deepEqual(priFalseSt.pleadingClosure.amount.val, { lo: null, hi: null }, "M1: stipulated=false MUST suppress measure amount");
+
+  // 4) [H2 & PROBE 4A] Unproduced `expectedValidityKind` resolves to `"false"` inside `evaluateRule` (quantitativeOutputs + Cut-Set),
+  //    AND `actValidityTruths`/`judgmentTruths` propagate into `ValueExpr.if`!
+  const actQ = actValidityKey("act_q");
+  const qSlot = {
+    slotId: "R2_Q_SLOT",
+    label: "열린 슬롯",
+    sourceRecordId: "TEST-SRC-1",
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+    proofStandard: "highProbability" as const,
+  };
+  const r4aVoid = makeTestRule({
+    id: "RULE-P4A-VOID",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [{ kind: "actValidity", targetAct: "act_q", validity: { kind: "void", reason: "무효" } }],
+  });
+  const r4aNotValid = makeTestRule({
+    id: "RULE-P4A-NOT-VALID",
+    slots: [qSlot],
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "not", arg: { op: "judgment", key: actQ, expectedValidityKind: "valid", label: "유효 부존재" } },
+        { op: "slot", slotId: qSlot.slotId, label: qSlot.label },
+      ],
+    },
+    quantitativeOutputs: {
+      damages: {
+        label: "손해배상",
+        unit: "KRW",
+        expr: {
+          op: "if",
+          condition: { op: "judgment", key: actQ, expectedValidityKind: "void", label: "무효 분기" },
+          thenExpr: { op: "const", value: 100_000 },
+          elseExpr: { op: "const", value: 0 },
+        },
+      },
+    },
+  });
+  const p4aRep = evaluatePackageDetailed(
+    makePkg([r4aVoid, r4aNotValid]),
+    "2026-06-01",
+    { go: true },
+    { [qSlot.slotId]: { kind: "proved", std: "highProbability" } },
+  );
+  const r4aRes = p4aRep.results.find((r) => r.ruleId === "RULE-P4A-NOT-VALID")!;
+  assert.equal(r4aRes.finalEffective, true);
+  assert.equal(r4aRes.computedValues.damages?.value, 100_000, "H2 & PROBE 4A: unproduced valid=false & ValueExpr.if actValidityTruths=100,000");
+
+  // 5) [PROBE 4B & H4] `ruleDependencyTruths.conditionsSatisfied` isolated from L3 guard laundering + `procedurallyEstablished` parity
+  const r4bGuard = makeTestRule({
+    id: "RULE-P4B-GUARD",
+    preconditions: { op: "fact", key: "mPre", label: "mPre" },
+    exceptions: { op: "fact", key: "mExc", label: "mExc" },
+    overrides: [
+      {
+        targetRuleId: "RULE-P4B-TGT",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { additionalPreconditions: { op: "fact", key: "extra", label: "extra" } } },
+      },
+    ],
+  });
+  const r4bTgt = makeTestRule({
+    id: "RULE-P4B-TGT",
+    preconditions: { op: "fact", key: "tPre", label: "tPre" },
+  });
+  const p4bRep = evaluatePackageDetailed(
+    makePkg([r4bGuard, r4bTgt]),
+    "2026-06-01",
+    { mPre: true, tPre: true, extra: false },
+  );
+  assert.equal(p4bRep.results.find((r) => r.ruleId === "RULE-P4B-TGT")!.epistemicTruth, "unknown");
+  assert.equal(p4bRep.ruleDependencyTruths!.get("RULE-P4B-TGT")!.conditionsSatisfied, "unknown", "PROBE 4B: C MUST match epistemicTruth");
+
+  // 6) [H1] Authority Laundering: L3-masking blocked, `expectedValidityKind` filtered, & rank-inferior rebutter does NOT over-taint
+  const hSlot2 = {
+    slotId: "R2_HEUR_SLOT",
+    label: "휴리스틱",
+    sourceRecordId: "TEST-SRC-1",
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+    proofStandard: "highProbability" as const,
+  };
+  const r2Plugin: InterpretivePlugin = {
+    pluginId: "r2-heur-plugin",
+    name: "R2 Heuristic Plugin",
+    version: "1.0.0",
+    targetLawSlug: "syn_r2",
+    overlays: [],
+    resolveSlot: (slot) =>
+      slot.slotId === hSlot2.slotId
+        ? {
+            slotId: slot.slotId,
+            resolvedStatus: { kind: "proved", std: "highProbability" },
+            sourceTier: "pluginInternal",
+            factorAuthority: "experimentalHeuristic",
+            aggregationAuthority: "experimentalHeuristic",
+            effectiveAuthority: "experimentalHeuristic",
+            aggregationMethod: "countScorecard",
+            citations: ["test"],
+            rationale: "experimental",
+          }
+        : null,
+  };
+  const jMask = institutionalFactKey("l3_mask", ["x"]);
+  const maskRep = evaluatePackageWithPlugin(
+    makePkg([
+      makeTestRule({
+        id: "RULE-STAT-L3-ONLY",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        exceptions: { op: "fact", key: "omittedExc", label: "미제출 예외" },
+        conclusions: [jMask],
+      }),
+      makeTestRule({
+        id: "RULE-HEUR-ALL-LAYERS",
+        slots: [hSlot2],
+        preconditions: { op: "slot", slotId: hSlot2.slotId, label: hSlot2.label },
+        conclusions: [jMask],
+      }),
+      makeTestRule({
+        id: "RULE-MASK-CONS",
+        preconditions: { op: "judgment", key: jMask, label: "소비자" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+    r2Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  assert.equal(
+    maskRep.results.find((r) => r.ruleId === "RULE-MASK-CONS")!.effectiveAuthorityCeiling,
+    "experimentalHeuristic",
+    "H1 Defect 1: L3-only statutory derivation MUST NOT mask L1/L2 heuristic dependence",
+  );
+
+  // H1 Defect 2: `actValidity` `expectedValidityKind` authority separation
+  const actH1 = actValidityKey("clause_h1");
+  const avAuthRep = evaluatePackageWithPlugin(
+    makePkg([
+      makeTestRule({
+        id: "RULE-AV-PURE-VOID",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [{ kind: "actValidity", targetAct: "clause_h1", validity: { kind: "void", reason: "무효" } }],
+      }),
+      makeTestRule({
+        id: "RULE-AV-HEUR-VALID",
+        slots: [hSlot2],
+        preconditions: { op: "slot", slotId: hSlot2.slotId, label: hSlot2.label },
+        conclusions: [{ kind: "actValidity", targetAct: "clause_h1", validity: { kind: "valid" } }],
+      }),
+      makeTestRule({
+        id: "RULE-AV-NEED-VALID",
+        preconditions: { op: "judgment", key: actH1, expectedValidityKind: "valid", label: "유효 필요" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+    r2Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  assert.equal(
+    avAuthRep.results.find((r) => r.ruleId === "RULE-AV-NEED-VALID")!.effectiveAuthorityCeiling,
+    "experimentalHeuristic",
+    "H1 Defect 2: pure void producer MUST NOT launder heuristic valid consumer",
+  );
+
+  // H1 Defect 3: rank-inferior heuristic rebutter MUST NOT over-taint statute consumer
+  const jRankSafe = institutionalFactKey("rank_safe", ["x"]);
+  const rankAuthRep = evaluatePackageWithPlugin(
+    makePkg([
+      makeTestRule({
+        id: "RULE-STAT-PROD",
+        rank: "statute",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        conclusions: [jRankSafe],
+      }),
+      makeTestRule({
+        id: "RULE-ORD-HEUR-REB",
+        rank: "localOrdinance",
+        slots: [hSlot2],
+        preconditions: { op: "slot", slotId: hSlot2.slotId, label: hSlot2.label },
+        rebuts: [jRankSafe],
+      }),
+      makeTestRule({
+        id: "RULE-STAT-CONS",
+        preconditions: { op: "judgment", key: jRankSafe, label: "상위법 소비" },
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+    r2Plugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  assert.equal(
+    rankAuthRep.results.find((r) => r.ruleId === "RULE-STAT-CONS")!.effectiveAuthorityCeiling,
+    "statutoryText",
+    "H1 Defect 3: rank-inferior localOrdinance rebutter MUST NOT over-taint statute consumer",
+  );
+
+  // 7) [H5] Pure `rebuts: [juralPositionKey(claim)]` resolves Gate 2 & Gate 3 conflicts AND excludes rebutted claimant from GlobalConstraintSpec
+  const claimEff = {
+    kind: "claim" as const,
+    holder: "tenant",
+    counterparty: "auctionCourt",
+    action: actionTerm("r2_payout_claim", "do", { label: "배당 청구" }),
+  };
+  const noRightEff = {
+    kind: "noRight" as const,
+    bearer: "tenant",
+    counterparty: "auctionCourt",
+    action: actionTerm("r2_payout_claim", "do", { label: "배당 청구 불가" }),
+  };
+  const pureRebutPkg: StatutePackage = {
+    ...makePkg([
+      makeTestRule({
+        id: "RULE-PURE-CLAIM",
+        preconditions: { op: "fact", key: "ok", label: "ok" },
+        effect: claimEff,
+        quantitativeOutputs: { amt: { label: "금액", unit: "KRW", expr: { op: "const", value: 30_000 } } },
+      }),
+      makeTestRule({
+        id: "RULE-PURE-REBUTTER",
+        preconditions: { op: "fact", key: "barred", label: "barred" },
+        effect: noRightEff,
+        rebuts: [juralPositionKey(claimEff)],
+      }),
+    ]),
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "GC-PURE-REBUT",
+        label: "공동 상한",
+        scopeObjectRole: "pool",
+        targetRuleIds: ["RULE-PURE-CLAIM"],
+        amountOutputKey: "amt",
+        capConstant: 50_000,
+        rounding: "floor",
+      },
+    ],
+  };
+  assert.equal(
+    detectImplicitConflicts(pureRebutPkg.rules).filter((c) => c.status === "UNRESOLVED").length,
+    0,
+    "H5: pure S2 rebuts MUST resolve Gate 2 Hohfeld conflict",
+  );
+  const sysPureRebut = evaluateLegalSystem([pureRebutPkg], "2026-06-01", { ok: true, barred: true });
+  assert.equal(sysPureRebut.runtimeConflicts.length, 0, "H5: pure S2 rebuts MUST resolve Gate 3 runtimeConflicts");
+  const mrPureRebut = evaluateMultiRelationCase([pureRebutPkg], {
+    entities: [
+      { entityId: "E1", kind: "naturalPerson", name: "T1" },
+      { entityId: "E2", kind: "naturalPerson", name: "T2" },
+      { entityId: "EC", kind: "stateOrgan", name: "Court" },
+      { entityId: "EP", kind: "property", name: "Pool" },
+    ],
+    defaultTimeline: "2026-06-01",
+    relations: [
+      { binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "EC" }, objectBindings: { pool: "EP" } }, facts: { ok: true, barred: false } },
+      { binding: { relationId: "R2", roleBindings: { tenant: "E2", auctionCourt: "EC" }, objectBindings: { pool: "EP" } }, facts: { ok: true, barred: true } },
+    ],
+  });
+  assert.equal(
+    mrPureRebut.instantiatedEffects.find((e) => e.relationId === "R1" && e.ruleId === "RULE-PURE-CLAIM")!.computedValues.amt?.value,
+    30_000,
+    "H5: implicit juralPosition rebut MUST exclude R2 from GlobalConstraintSpec",
+  );
+
+  // 8) [M2] Gate 2 catches `NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR` on `postActivation.quantitativeMods` & `INCOMPATIBLE_MEASURE_SPEC` on `targetJudgmentKey`
+  const r2M2Tgt = makeTestRule({
+    id: "RULE-M2-TGT",
+    quantitativeOutputs: { q: { label: "q", unit: "KRW", expr: { op: "const", value: 1 } } },
+    conclusions: [{ kind: "measure", measureId: "m2_cap", args: ["a"], unit: "KRW", aggregation: "capMin", expr: { op: "const", value: 10 } }],
+  });
+  const r2M2Mod = makeTestRule({
+    id: "RULE-M2-MOD",
+    overrides: [
+      {
+        targetRuleId: "RULE-M2-TGT",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          postActivation: {
+            quantitativeMods: [
+              {
+                outputKey: "q",
+                op: "replace",
+                expr: {
+                  op: "if",
+                  condition: { op: "judgment", key: jStip3, label: "불법 중첩" },
+                  thenExpr: { op: "const", value: 1 },
+                  elseExpr: { op: "const", value: 2 },
+                },
+              },
+            ],
+          },
+        },
+      },
+    ],
+  });
+  const r2M2Reb = makeTestRule({
+    id: "RULE-M2-REB",
+    overrides: [
+      {
+        targetRuleId: "RULE-M2-TGT",
+        reason: "lexSpecialis",
+        kind: "rebut",
+        targetJudgmentKey: measureKey("m2_cap", ["a"], "KRW", "sum"),
+      },
+    ],
+  });
+  const m2Diags = lintStatutePackage(makePkg([r2M2Tgt, r2M2Mod, r2M2Reb]));
+  assert.ok(m2Diags.some((d) => d.code === "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR" && d.ruleId === "RULE-M2-MOD"));
+  assert.ok(m2Diags.some((d) => d.code === "INCOMPATIBLE_MEASURE_SPEC"));
 });

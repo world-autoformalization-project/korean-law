@@ -22,6 +22,7 @@ import {
   collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
   collectValueExprTableRefs,
+  conclusionSpecToKey,
   getPositionAction,
   getPositionActors,
   getPositionBeneficiary,
@@ -29,6 +30,7 @@ import {
   hohfeldOpposite,
   isActionTerm,
   judgmentKeyMatchesRebut,
+  juralPositionKey,
   type BiTemporalTable,
   type ConditionExpr,
   type NormRank,
@@ -959,6 +961,17 @@ export function lintStatutePackage(
         validateValueExprAst(pm.expr, modCtx);
       }
       for (const qm of [...(mod.postActivation?.quantitativeMods ?? []), ...(mod.quantitativeMods ?? [])]) {
+        const innerJ = collectValueExprJudgmentRefs(qm.expr);
+        if (innerJ.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 overrides(${ov.targetRuleId}).postActivation.quantitativeMods.${qm.outputKey} 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+            fixHint: "postActivation.quantitativeMods ValueExpr 내부에서 op:\"judgment\"를 참조하지 마세요.",
+          });
+        }
         validateValueExprAst(qm.expr, modCtx);
       }
     }
@@ -1038,13 +1051,19 @@ export function lintStatutePackage(
           sameActorPair &&
           sameBaseAction &&
           describeValidityIncompatibility(rule.validityEffect, target.validityEffect) !== null;
-        if (!hasHohfeldConflict && !hasValidityConflict) {
+        const hasTargetedConclusionMatch =
+          ov.targetJudgmentKey !== undefined &&
+          [
+            ...(target.conclusions ?? []).map((c) => conclusionSpecToKey(c)),
+            juralPositionKey(target.effect),
+          ].some((ck) => judgmentKeyMatchesRebut(ck, ov.targetJudgmentKey!));
+        if (!hasHohfeldConflict && !hasValidityConflict && !hasTargetedConclusionMatch) {
           diagnostics.push({
             gate: "GATE_2_LINTER",
             severity: "warning",
             code: "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE",
             ruleId: rule.id,
-            message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과 또는 효력 격자 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
+            message: `규칙 ${rule.id}가 ${target.id}에 kind="rebut"을 지정했으나 양 규범의 호펠드 효과·효력 격자 또는 targetJudgmentKey 대상 결론 간 직접 충돌이 없습니다. 적용 배제라면 kind="exclude"를 사용하세요.`,
           });
         }
       }
@@ -1549,6 +1568,20 @@ export function lintStatutePackage(
     for (const reb of r.rebuts ?? []) {
       if (reb.kind === "measure") {
         registerMeasureKey(r.id, reb.measureId, reb.args, reb.unit, reb.aggregation);
+      }
+    }
+    for (const ov of r.overrides) {
+      if (ov.targetJudgmentKey?.kind === "measure") {
+        const mk = ov.targetJudgmentKey;
+        registerMeasureKey(r.id, mk.measureId, mk.args, mk.unit, mk.aggregation);
+      }
+      for (const jOcc of [
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalPreconditions, false),
+        ...collectJudgmentOccurrences(ov.modification?.preActivation?.additionalExceptions, false),
+      ]) {
+        if (jOcc.key.kind === "measure") {
+          registerMeasureKey(r.id, jOcc.key.measureId, jOcc.key.args, jOcc.key.unit, jOcc.key.aggregation);
+        }
       }
     }
     for (const jOcc of [

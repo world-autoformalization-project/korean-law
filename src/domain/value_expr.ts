@@ -18,7 +18,7 @@ import {
   type RuleEffectiveOccurrence,
   type SlotAssignment3,
 } from "./condition.ts";
-import { isEpistemicStatus, resolveEpistemic3Val, type Truth3 } from "./non_boolean.ts";
+import { isEpistemicStatus, resolveEpistemic3Val, type LegalValidity, type Truth3 } from "./non_boolean.ts";
 import type { HolidayPredicate } from "./temporal_calc.ts";
 import {
   createEventTimeline,
@@ -134,6 +134,8 @@ export interface ValueEvalContext {
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
   /** v0.7 (S2): Per-JudgmentKey canonical truth map */
   readonly judgmentTruths?: ReadonlyMap<string, Truth3>;
+  /** v0.7 (S2): Per-`actValidity` canonical key truth map split by `LegalValidity["kind"]` */
+  readonly actValidityTruths?: ReadonlyMap<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
 }
@@ -371,6 +373,7 @@ export function evalValueExpr(
         undecidedRuleIds: ctx.undecidedRuleIds,
         ruleDependencyTruths: ctx.ruleDependencyTruths,
         judgmentTruths: ctx.judgmentTruths,
+        actValidityTruths: ctx.actValidityTruths,
         resolvedParameters: ctx.resolvedParameters,
       });
       if (condRes.error) {

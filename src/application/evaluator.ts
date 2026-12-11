@@ -9,6 +9,7 @@
 
 import {
   APPROX_INT_TOP,
+  NORM_RANK_LEVEL,
   allowEContrario,
   allowInterpretiveOp,
   bindHohfeldPosition,
@@ -33,6 +34,7 @@ import {
   isCanonicalInputPresent,
   isDateEffectiveOn,
   judgmentKeyMatchesRebut,
+  judgmentValuePresence,
   juralPositionKey,
   k3And,
   k3Not,
@@ -432,6 +434,8 @@ export function evaluateRule(
         effectiveRuleIds: options.effectiveRuleIds,
         undecidedRuleIds: options.undecidedRuleIds,
         ruleDependencyTruths: options.ruleDependencyTruths,
+        judgmentTruths: options.judgmentTruths,
+        actValidityTruths: options.actValidityTruths,
       });
     }
     baseStatutoryParams = Object.freeze(baseParams);
@@ -574,6 +578,8 @@ export function evaluateRule(
         effectiveRuleIds: evalOpts.effectiveRuleIds,
         undecidedRuleIds: evalOpts.undecidedRuleIds,
         ruleDependencyTruths: evalOpts.ruleDependencyTruths,
+        judgmentTruths: evalOpts.judgmentTruths,
+        actValidityTruths: evalOpts.actValidityTruths,
         resolvedParameters,
       });
       computedValues[key] = Object.freeze({
@@ -1108,6 +1114,7 @@ export function evaluatePackageDetailed(
   const judgmentWfs = solveJudgmentWFS(prepared, baseEvalOpts, {
     stipulatedJudgments: options.stipulatedJudgments,
     rawFacts: facts,
+    externalRuleDependencyTruths: wfs.ruleDependencyTruths,
   });
 
   const finalEvalOptsBase: EvaluateRuleOptions = {
@@ -1161,14 +1168,21 @@ export function evaluatePackageDetailed(
     };
     const rBase = evaluateRule(effectiveRuleForEval, facts, slotInputs, ruleEvalOpts);
     // Guarantee L1/L2 truths come strictly from layer-isolated Judgment-WFS (never tainted by L3 preActivation mods!)
+    // Collect rebutted conclusions across BOTH declared `rule.conclusions` AND implicit `juralPosition(rule.effect)`.
     const rebuttedConclusions: string[] = [];
-    for (const spec of rule.conclusions ?? []) {
-      const ck = canonicalJudgmentKey(conclusionSpecToKey(spec));
+    const checkedConclKeys = new Set<string>();
+    const checkRebuttedCk = (ck: string): void => {
+      if (checkedConclKeys.has(ck)) return;
+      checkedConclKeys.add(ck);
       const jState = judgmentWfs.judgments.get(ck);
       if (jState?.derivations.some((d) => d.derivingRuleId === rule.id && d.defeatStatus === "rebutted")) {
         rebuttedConclusions.push(ck);
       }
+    };
+    for (const spec of rule.conclusions ?? []) {
+      checkRebuttedCk(canonicalJudgmentKey(conclusionSpecToKey(spec)));
     }
+    checkRebuttedCk(canonicalJudgmentKey(juralPositionKey(rule.effect)));
     const r: RuleEvaluationResult = {
       ...rBase,
       epistemicTruth: judgmentWfs.epistemic.bodyRuleTruths.get(rule.id) ?? rBase.epistemicTruth,
@@ -1348,9 +1362,16 @@ export function evaluateLegalSystem(
   const results = pkgReport.results;
 
   const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
-  // v0.6 (P1-4): Run runtime conflict detection on POST-MODIFICATION effective effects & validities!
+  // v0.6 (P1-4) + v0.7 (S2): Run runtime conflict detection on POST-MODIFICATION effective effects & validities,
+  // excluding rules whose implicit `juralPosition(rule.effect)` was definitively rebutted!
   const finalEffectiveRules = results
-    .filter((r) => r.finalEffective)
+    .filter((r) => {
+      if (!r.finalEffective) return false;
+      const base = ruleById.get(r.ruleId);
+      if (!base) return false;
+      const effCk = canonicalJudgmentKey(juralPositionKey(base.effect));
+      return !(r.rebuttedConclusions?.includes(effCk) ?? false);
+    })
     .map((r) => {
       const base = ruleById.get(r.ruleId);
       if (!base) return null;
@@ -1640,12 +1661,9 @@ export function evaluateMultiRelationCase(
       const rule = ruleById.get(res.ruleId);
       if (!rule) continue;
 
-      // v0.7 (S2): If all explicitly declared conclusions of a producer rule were definitively rebutted,
-      // exclude it from GlobalConstraint allocations so a rebutted claimant never steals pro-rata cap share.
-      const allDeclaredConclusionsRebutted =
-        (rule.conclusions?.length ?? 0) > 0 &&
-        (res.rebuttedConclusions?.length ?? 0) === rule.conclusions!.length;
-      if (allDeclaredConclusionsRebutted) continue;
+      // v0.7 (S2): Exclude any producer rule whose implicit `juralPosition(rule.effect)` OR any
+      // explicitly declared conclusion was definitively rebutted so a rebutted claimant never steals pro-rata share.
+      if ((res.rebuttedConclusions?.length ?? 0) > 0) continue;
 
       if (res.finalEffective) {
         // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
@@ -1688,12 +1706,23 @@ export function evaluateMultiRelationCase(
                     effectiveRuleIds: relEffectiveRuleIds,
                     undecidedRuleIds: relUndecidedRuleIds,
                     ruleDependencyTruths: report.ruleDependencyTruths,
+                    judgmentTruths: report.judgments
+                      ? new Map([...report.judgments.entries()].map(([k, v]) => [k, judgmentValuePresence(v.pleadingClosure).val ?? "unknown"]))
+                      : undefined,
                   });
                 }
                 return Object.freeze(out);
               })()
             : undefined);
 
+        const relJudgmentTruths = report.judgments
+          ? new Map(
+              [...report.judgments.entries()].map(([k, v]) => [
+                k,
+                judgmentValuePresence(v.pleadingClosure).val ?? ("unknown" as Truth3),
+              ]),
+            )
+          : undefined;
         const rawQuantMap: Record<string, ValueEvalResult> = {};
         if (rule.quantitativeOutputs) {
           for (const [key, spec] of Object.entries(rule.quantitativeOutputs)) {
@@ -1706,6 +1735,7 @@ export function evaluateMultiRelationCase(
               effectiveRuleIds: relEffectiveRuleIds,
               undecidedRuleIds: relUndecidedRuleIds,
               ruleDependencyTruths: report.ruleDependencyTruths,
+              judgmentTruths: relJudgmentTruths,
               resolvedParameters: resolvedParams,
             });
           }
@@ -1730,6 +1760,7 @@ export function evaluateMultiRelationCase(
                   effectiveRuleIds: relEffectiveRuleIds,
                   undecidedRuleIds: relUndecidedRuleIds,
                   ruleDependencyTruths: report.ruleDependencyTruths,
+                  judgmentTruths: relJudgmentTruths,
                   resolvedParameters: resolvedParams,
                 },
                 "quantConflict",
@@ -2172,8 +2203,13 @@ function propagateAuthorityCeilings(
   rules: ReadonlyArray<StatutoryRule>,
   acceptedSlotAuthority: ReadonlyMap<string, ReasoningAuthority>,
   judgments?: ReadonlyMap<string, JudgmentState>,
+  ruleResults?: ReadonlyArray<RuleEvaluationResult>,
+  facts?: FactMap,
+  timeline?: EventTimeline,
 ): ReadonlyMap<string, ReasoningAuthority> {
   const ceilingByRule = new Map<string, ReasoningAuthority>();
+  const ruleById = new Map(rules.map((r) => [r.id, r]));
+  const ruleResultById = new Map((ruleResults ?? []).map((r) => [r.ruleId, r]));
   const ruleIds = new Set(rules.map((r) => r.id));
   const astRefsByRule = new Map(rules.map((r) => [r.id, collectRuleAstReferences(r)]));
 
@@ -2187,8 +2223,11 @@ function propagateAuthorityCeilings(
     ceilingByRule.set(ruleId, minReasoningAuthority(cur, auth));
   };
 
-  // Build static producer & rebutter index per canonical JudgmentKey
-  const producersByJudgment = new Map<string, Set<string>>();
+  // Build static producer & rebutter index per canonical JudgmentKey (including `actValidity` kind metadata)
+  const producersByJudgment = new Map<
+    string,
+    Array<{ readonly ruleId: string; readonly validityKind?: LegalValidity["kind"] }>
+  >();
   const rebuttersByJudgment = new Map<string, Set<string>>();
   const trackedJudgmentKeys = new Map<string, JudgmentState["key"]>();
   const addMapSet = (map: Map<string, Set<string>>, k: string, v: string): void => {
@@ -2198,6 +2237,16 @@ function propagateAuthorityCeilings(
       map.set(k, bucket);
     }
     bucket.add(v);
+  };
+  const addProdEntry = (ck: string, ruleId: string, validityKind?: LegalValidity["kind"]): void => {
+    let list = producersByJudgment.get(ck);
+    if (!list) {
+      list = [];
+      producersByJudgment.set(ck, list);
+    }
+    if (!list.some((x) => x.ruleId === ruleId && x.validityKind === validityKind)) {
+      list.push({ ruleId, ...(validityKind !== undefined ? { validityKind } : {}) });
+    }
   };
 
   if (judgments) {
@@ -2210,12 +2259,12 @@ function propagateAuthorityCeilings(
       const k = conclusionSpecToKey(spec);
       const ck = canonicalJudgmentKey(k);
       trackedJudgmentKeys.set(ck, k);
-      addMapSet(producersByJudgment, ck, rule.id);
+      addProdEntry(ck, rule.id, spec.kind === "actValidity" ? spec.validity.kind : undefined);
     }
     const effKey = juralPositionKey(rule.effect);
     const effCk = canonicalJudgmentKey(effKey);
     trackedJudgmentKeys.set(effCk, effKey);
-    addMapSet(producersByJudgment, effCk, rule.id);
+    addProdEntry(effCk, rule.id);
   }
   for (const [ck, key] of trackedJudgmentKeys.entries()) {
     for (const rule of rules) {
@@ -2233,7 +2282,11 @@ function propagateAuthorityCeilings(
 
   // Seed direct slot taint from both own AST and `overrides[*].modification` payloads onto targets
   const edges: Array<{ readonly from: string; readonly to: string }> = [];
-  const judgmentConsumerEdges: Array<{ readonly judgmentCk: string; readonly to: string }> = [];
+  const judgmentConsumerEdges: Array<{
+    readonly judgmentCk: string;
+    readonly expectedValidityKind?: LegalValidity["kind"];
+    readonly to: string;
+  }> = [];
   for (const rule of rules) {
     const astRefs = astRefsByRule.get(rule.id)!;
     for (const sid of astRefs.ownSlots) {
@@ -2256,13 +2309,25 @@ function propagateAuthorityCeilings(
         if (ruleIds.has(srcId)) edges.push({ from: srcId, to: targetId });
       }
     }
-    for (const jCk of astRefs.ownJudgmentRefs) {
-      judgmentConsumerEdges.push({ judgmentCk: jCk, to: rule.id });
+    for (const jOcc of astRefs.ownJudgmentOccurrences) {
+      judgmentConsumerEdges.push({
+        judgmentCk: jOcc.canonicalKey,
+        ...(jOcc.expectedValidityKind !== undefined
+          ? { expectedValidityKind: jOcc.expectedValidityKind }
+          : {}),
+        to: rule.id,
+      });
     }
-    for (const [targetId, modJRefs] of astRefs.modJudgmentRefsByTarget.entries()) {
+    for (const [targetId, modJOccs] of astRefs.modJudgmentOccurrencesByTarget.entries()) {
       if (!ruleIds.has(targetId)) continue;
-      for (const jCk of modJRefs) {
-        judgmentConsumerEdges.push({ judgmentCk: jCk, to: targetId });
+      for (const jOcc of modJOccs) {
+        judgmentConsumerEdges.push({
+          judgmentCk: jOcc.canonicalKey,
+          ...(jOcc.expectedValidityKind !== undefined
+            ? { expectedValidityKind: jOcc.expectedValidityKind }
+            : {}),
+          to: targetId,
+        });
       }
     }
     for (const ov of rule.overrides) {
@@ -2272,47 +2337,101 @@ function propagateAuthorityCeilings(
     }
   }
 
-  const computeJudgmentEffectiveAuth = (ck: string): ReasoningAuthority => {
+  const producerMatchesValidityKind = (
+    ck: string,
+    ruleId: string,
+    expectedValidityKind?: LegalValidity["kind"],
+  ): boolean => {
+    if (expectedValidityKind === undefined) return true;
+    const entries = producersByJudgment.get(ck) ?? [];
+    return entries.some((e) => e.ruleId === ruleId && e.validityKind === expectedValidityKind);
+  };
+
+  // Pre-check whether a rebutter is statically blocked purely by non-slot statutory facts (so inactive statutory rebutters do not over-taint).
+  const isRebutterBlockedByPureFacts = (rebRule: StatutoryRule): boolean => {
+    if (!facts) return false;
+    const preNoSlots = evalConditionExpr3Val(rebRule.preconditions, facts, {}, { timeline });
+    return preNoSlots === "false";
+  };
+
+  const computeJudgmentEffectiveAuth = (
+    ck: string,
+    expectedValidityKind?: LegalValidity["kind"],
+  ): ReasoningAuthority => {
     const jState = judgments?.get(ck);
+    const matchingProdIds = (producersByJudgment.get(ck) ?? [])
+      .filter((e) => expectedValidityKind === undefined || e.validityKind === expectedValidityKind)
+      .map((e) => e.ruleId);
+
     let supportAuth: ReasoningAuthority = "statutoryText";
+    let minActiveProducerRank = Infinity;
 
     if (jState) {
-      const activeDerivs = jState.derivations.filter((d) => d.defeatStatus === "active");
-      if (activeDerivs.length > 0) {
-        // Lossless alternative statutory path preservation: MAX authority across active un-rebutted derivations!
-        let best: ReasoningAuthority = ceilingByRule.get(activeDerivs[0]!.derivingRuleId) ?? "statutoryText";
-        for (let i = 1; i < activeDerivs.length; i++) {
-          best = maxReasoningAuthority(
-            best,
-            ceilingByRule.get(activeDerivs[i]!.derivingRuleId) ?? "statutoryText",
+      const matchingDerivs = jState.derivations.filter((d) =>
+        producerMatchesValidityKind(ck, d.derivingRuleId, expectedValidityKind),
+      );
+      const layers: ReadonlyArray<"epistemic" | "adjudicative" | "pleadingClosure"> = [
+        "epistemic",
+        "adjudicative",
+        "pleadingClosure",
+      ];
+      // Prevent L3-only statutory activation from masking L1/L2 heuristic dependence:
+      // for every layer where at least one matching derivation is `"active"`, compute MAX authority
+      // across that layer's active derivations, then take MIN across all active layers!
+      let sawAnyActiveLayer = false;
+      for (const layer of layers) {
+        const layerActive = matchingDerivs.filter(
+          (d) => (d.defeatStatusByLayer?.[layer] ?? d.defeatStatus) === "active",
+        );
+        if (layerActive.length === 0) continue;
+        sawAnyActiveLayer = true;
+        let bestInLayer: ReasoningAuthority =
+          ceilingByRule.get(layerActive[0]!.derivingRuleId) ?? "statutoryText";
+        for (const d of layerActive) {
+          const rObj = ruleById.get(d.derivingRuleId);
+          if (rObj) minActiveProducerRank = Math.min(minActiveProducerRank, NORM_RANK_LEVEL[rObj.rank]);
+          bestInLayer = maxReasoningAuthority(
+            bestInLayer,
+            ceilingByRule.get(d.derivingRuleId) ?? "statutoryText",
           );
         }
-        supportAuth = best;
-      } else {
-        // No active derivation: conservatively propagate lowest ceiling of producers (failed/undecided/rebutted)
-        const prodIds = producersByJudgment.get(ck);
-        if (prodIds) {
-          for (const pid of prodIds) {
-            supportAuth = minReasoningAuthority(supportAuth, ceilingByRule.get(pid) ?? "statutoryText");
-          }
-        }
+        supportAuth = minReasoningAuthority(supportAuth, bestInLayer);
       }
-    } else {
-      const prodIds = producersByJudgment.get(ck);
-      if (prodIds) {
-        for (const pid of prodIds) {
+
+      if (!sawAnyActiveLayer) {
+        for (const pid of matchingProdIds) {
           supportAuth = minReasoningAuthority(supportAuth, ceilingByRule.get(pid) ?? "statutoryText");
         }
       }
+    } else {
+      for (const pid of matchingProdIds) {
+        supportAuth = minReasoningAuthority(supportAuth, ceilingByRule.get(pid) ?? "statutoryText");
+      }
     }
 
-    // Rebutter taint: any rebutter capable of defeating `ck` (active, or statically present when no active derivation survived)
+    // Rebutter taint: propagate ONLY from rank-eligible rebutters that actually fired, stayed UNDECIDED,
+    // or were suppressed by a non-statutory plugin slot (never over-taint from rank-inferior or statically fact-false rebutters).
     let rebutterAuth: ReasoningAuthority = "statutoryText";
-    const activeRebutters = jState?.rebuttedBy ?? [];
-    const rebCandidates =
-      activeRebutters.length > 0 ? activeRebutters : [...(rebuttersByJudgment.get(ck) ?? [])];
-    for (const rid of rebCandidates) {
-      rebutterAuth = minReasoningAuthority(rebutterAuth, ceilingByRule.get(rid) ?? "statutoryText");
+    const activeRebutterSet = new Set(jState?.rebuttedBy ?? []);
+    const staticRebs = rebuttersByJudgment.get(ck) ?? new Set<string>();
+    const minEligibleRank = Number.isFinite(minActiveProducerRank) ? minActiveProducerRank : 0;
+
+    for (const rid of staticRebs) {
+      const rebRule = ruleById.get(rid);
+      if (rebRule && NORM_RANK_LEVEL[rebRule.rank] < minEligibleRank) continue;
+      const rebRes = ruleResultById.get(rid);
+      const isActive = activeRebutterSet.has(rid);
+      const isUndecided =
+        rebRes?.overrideStatus === "EPISTEMICALLY_UNDECIDED" ||
+        rebRes?.overrideStatus === "CYCLE_UNDECIDED";
+      const rebAuth = ceilingByRule.get(rid) ?? "statutoryText";
+      const suppressedByHeuristicSlot =
+        REASONING_AUTHORITY_RANK[rebAuth] < REASONING_AUTHORITY_RANK.statutoryText &&
+        rebRule !== undefined &&
+        !isRebutterBlockedByPureFacts(rebRule);
+      if (isActive || isUndecided || suppressedByHeuristicSlot) {
+        rebutterAuth = minReasoningAuthority(rebutterAuth, rebAuth);
+      }
     }
 
     return minReasoningAuthority(supportAuth, rebutterAuth);
@@ -2332,7 +2451,7 @@ function propagateAuthorityCeilings(
       }
     }
     for (const je of judgmentConsumerEdges) {
-      const jAuth = computeJudgmentEffectiveAuth(je.judgmentCk);
+      const jAuth = computeJudgmentEffectiveAuth(je.judgmentCk, je.expectedValidityKind);
       const dstAuth = ceilingByRule.get(je.to)!;
       const next = minReasoningAuthority(dstAuth, jAuth);
       if (next !== dstAuth) {
@@ -2433,6 +2552,9 @@ export function evaluatePackageWithPlugin(
     effectiveRules,
     acceptedSlotAuthority,
     detailedReport.judgments,
+    detailedReport.results,
+    facts,
+    timeline,
   );
   const results = detailedReport.results.map((r) => {
     const ceiling = ceilingByRule.get(r.ruleId) ?? "statutoryText";

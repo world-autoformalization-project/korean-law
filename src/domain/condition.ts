@@ -5,6 +5,15 @@
  */
 
 import {
+  approxBoolAnd,
+  approxBoolNot,
+  approxBoolOr,
+  approxDefinitelyErr,
+  approxOk,
+  type ApproxBool,
+  type ApproxResult,
+} from "./approx.ts";
+import {
   canonicalJudgmentKey,
   type JudgmentKey,
 } from "./judgment.ts";
@@ -268,6 +277,7 @@ export interface JudgmentOccurrence {
   readonly key: JudgmentKey;
   readonly canonicalKey: string;
   readonly negated: boolean;
+  readonly expectedValidityKind?: LegalValidity["kind"];
 }
 
 export function collectJudgmentOccurrences(
@@ -278,7 +288,14 @@ export function collectJudgmentOccurrences(
   if (!expr) return acc;
   switch (expr.op) {
     case "judgment":
-      acc.push({ key: expr.key, canonicalKey: canonicalJudgmentKey(expr.key), negated });
+      acc.push({
+        key: expr.key,
+        canonicalKey: canonicalJudgmentKey(expr.key),
+        negated,
+        ...(expr.expectedValidityKind !== undefined
+          ? { expectedValidityKind: expr.expectedValidityKind }
+          : {}),
+      });
       return acc;
     case "not":
       return collectJudgmentOccurrences(expr.arg, !negated, acc);
@@ -790,8 +807,16 @@ export type SlotAssignment3 = Readonly<Record<string, Truth3 | boolean>>;
 
 export interface ConditionEvalDetailedResult {
   readonly truth: Truth3;
+  /** Exact AFT orthogonal product value `P(Bool ⊎ {⊥_err})`, 1:1 with Lean `Approx.lean` (`abNot`/`abAnd`/`abOr`) */
+  readonly approx?: ApproxResult<ApproxBool>;
   readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
+}
+
+export function getConditionEvalApprox(res: ConditionEvalDetailedResult): ApproxResult<ApproxBool> {
+  if (res.approx) return res.approx;
+  if (res.error !== undefined) return approxDefinitelyErr([res.error]);
+  return approxOk(res.truth);
 }
 
 function dedupeStrings(items: ReadonlyArray<string>): ReadonlyArray<string> {
@@ -884,29 +909,38 @@ function defaultJudgmentResolver(
   expectedValidityKind?: LegalValidity["kind"],
 ): ConditionEvalDetailedResult {
   if (key.kind === "actValidity" && expectedValidityKind !== undefined) {
-    const byKind = options.actValidityTruths?.get(canonicalKey)?.[expectedValidityKind];
+    const byKindMap = options.actValidityTruths?.get(canonicalKey);
+    const byKind = byKindMap?.[expectedValidityKind];
     if (byKind !== undefined) {
       return byKind === "unknown"
-        ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] }
-        : { truth: byKind, unknownDependencies: [] };
+        ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] }
+        : { truth: byKind, approx: approxOk(byKind), unknownDependencies: [] };
     }
-    return { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`] };
+    // If converged WFS evaluated this `actValidity` key and emitted no producer for `expectedValidityKind`, it is definitively `"false"`.
+    if (byKindMap !== undefined || options.judgmentTruths?.has(canonicalKey)) {
+      return { truth: "false", approx: approxOk("false"), unknownDependencies: [] };
+    }
+    return {
+      truth: "unknown",
+      approx: approxOk("unknown"),
+      unknownDependencies: [`judgment:${canonicalKey}:${expectedValidityKind}`],
+    };
   }
   const mapped = options.judgmentTruths?.get(canonicalKey);
   if (mapped !== undefined) {
     return mapped === "unknown"
-      ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] }
-      : { truth: mapped, unknownDependencies: [] };
+      ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] }
+      : { truth: mapped, approx: approxOk(mapped), unknownDependencies: [] };
   }
   if (key.kind === "normValid") {
     const dep = options.ruleDependencyTruths?.get(key.normId)?.normValid;
     if (dep !== undefined) {
       return dep === "unknown"
-        ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] }
-        : { truth: dep, unknownDependencies: [] };
+        ? { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] }
+        : { truth: dep, approx: approxOk(dep), unknownDependencies: [] };
     }
   }
-  return { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] };
+  return { truth: "unknown", approx: approxOk("unknown"), unknownDependencies: [`judgment:${canonicalKey}`] };
 }
 
 function defaultRuleEffectiveResolver(
@@ -1216,18 +1250,21 @@ export function evalConditionCore(
         undecidedRuleIds: options.undecidedRuleIds,
         ruleDependencyTruths: options.ruleDependencyTruths,
         judgmentTruths: options.judgmentTruths,
+        actValidityTruths: options.actValidityTruths,
         resolvedParameters: options.resolvedParameters,
       };
       const leftRes = evalValueExpr(expr.left, evalCtx);
       const rightRes = evalValueExpr(expr.right, evalCtx);
       if (leftRes.status === "error" || rightRes.status === "error") {
+        const err = leftRes.error ?? rightRes.error ?? "VALUE_EXPR_ERROR";
         return {
           truth: "unknown",
+          approx: approxDefinitelyErr([err]),
           unknownDependencies: dedupeStrings([
             ...leftRes.unknownDependencies,
             ...rightRes.unknownDependencies,
           ]),
-          error: leftRes.error ?? rightRes.error,
+          error: err,
         };
       }
       if (
@@ -1238,6 +1275,7 @@ export function evalConditionCore(
       ) {
         return {
           truth: "unknown",
+          approx: approxOk("unknown"),
           unknownDependencies: dedupeStrings([
             ...leftRes.unknownDependencies,
             ...rightRes.unknownDependencies,
@@ -1246,14 +1284,21 @@ export function evalConditionCore(
       }
       const cmpBool = compareValues(leftRes.value, expr.comparator, rightRes.value);
       if (cmpBool === null) {
-        return { truth: "unknown", unknownDependencies: [], error: "INCOMPATIBLE_EXPR_COMPARISON" };
+        return {
+          truth: "unknown",
+          approx: approxDefinitelyErr(["INCOMPATIBLE_EXPR_COMPARISON"]),
+          unknownDependencies: [],
+          error: "INCOMPATIBLE_EXPR_COMPARISON",
+        };
       }
-      return { truth: cmpBool ? "true" : "false", unknownDependencies: [] };
+      const t: Truth3 = cmpBool ? "true" : "false";
+      return { truth: t, approx: approxOk(t), unknownDependencies: [] };
     }
     case "temporal": {
       const t3 = evalTemporalCheck3Val(expr.check, facts, options);
       return {
         truth: t3,
+        approx: approxOk(t3),
         unknownDependencies: t3 === "unknown" ? [`temporal:${expr.check.kind}`] : [],
       };
     }
@@ -1279,8 +1324,10 @@ export function evalConditionCore(
         !negContext,
         `${path}.not`,
       );
+      const approx = approxBoolNot(getConditionEvalApprox(inner));
       return {
         truth: k3Not(inner.truth),
+        approx,
         unknownDependencies: inner.unknownDependencies,
         ...(inner.error ? { error: inner.error } : {}),
       };
@@ -1290,6 +1337,7 @@ export function evalConditionCore(
       let hasFalse = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
+      let accApprox: ApproxResult<ApproxBool> = approxOk("true");
       for (let idx = 0; idx < expr.args.length; idx++) {
         const res = evalConditionCore(
           expr.args[idx]!,
@@ -1300,8 +1348,12 @@ export function evalConditionCore(
           negContext,
           `${path}.and[${idx}]`,
         );
+        const childApprox = getConditionEvalApprox(res);
+        accApprox = approxBoolAnd(accApprox, childApprox);
         if (res.truth === "false") {
-          if (config.shortCircuit) return { truth: "false", unknownDependencies: [] };
+          if (config.shortCircuit) {
+            return { truth: "false", approx: approxOk("false"), unknownDependencies: [] };
+          }
           hasFalse = true;
         } else if (res.truth === "unknown") {
           hasUnknown = true;
@@ -1309,9 +1361,10 @@ export function evalConditionCore(
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
-      if (hasFalse) return { truth: "false", unknownDependencies: [] };
+      if (hasFalse) return { truth: "false", approx: accApprox, unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "true",
+        approx: accApprox,
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
         ...(hasUnknown && firstErr ? { error: firstErr } : {}),
       };
@@ -1321,6 +1374,7 @@ export function evalConditionCore(
       let hasTrue = false;
       let hasUnknown = false;
       let firstErr: string | undefined;
+      let accApprox: ApproxResult<ApproxBool> = approxOk("false");
       for (let idx = 0; idx < expr.args.length; idx++) {
         const res = evalConditionCore(
           expr.args[idx]!,
@@ -1331,8 +1385,12 @@ export function evalConditionCore(
           negContext,
           `${path}.or[${idx}]`,
         );
+        const childApprox = getConditionEvalApprox(res);
+        accApprox = approxBoolOr(accApprox, childApprox);
         if (res.truth === "true") {
-          if (config.shortCircuit) return { truth: "true", unknownDependencies: [] };
+          if (config.shortCircuit) {
+            return { truth: "true", approx: approxOk("true"), unknownDependencies: [] };
+          }
           hasTrue = true;
         } else if (res.truth === "unknown") {
           hasUnknown = true;
@@ -1340,9 +1398,10 @@ export function evalConditionCore(
           if (!firstErr && res.error) firstErr = res.error;
         }
       }
-      if (hasTrue) return { truth: "true", unknownDependencies: [] };
+      if (hasTrue) return { truth: "true", approx: accApprox, unknownDependencies: [] };
       return {
         truth: hasUnknown ? "unknown" : "false",
+        approx: accApprox,
         unknownDependencies: hasUnknown ? dedupeStrings(deps) : [],
         ...(hasUnknown && firstErr ? { error: firstErr } : {}),
       };

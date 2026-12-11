@@ -19,8 +19,13 @@
  */
 
 import {
+  ALL_LEGAL_VALIDITY_KINDS,
   APPROX_INT_TOP,
   NORM_RANK_LEVEL,
+  approxBoolCanBeFalse,
+  approxBoolCanBeTrue,
+  approxBoolIsDefFalse,
+  approxBoolIsDefTrue,
   approxDefinitelyErr,
   approxIntAdd,
   approxIntExact,
@@ -36,6 +41,7 @@ import {
   evalConditionExprSplitPolarityDetailed,
   evalValueExpr,
   evaluateTemporalEffect,
+  getConditionEvalApprox,
   intersectApproxInt,
   isCanonicalInputPresent,
   joinApproxInt,
@@ -61,6 +67,7 @@ import {
   type JudgmentState,
   type JudgmentValue,
   type LegalValidity,
+  type NormDependency,
   type ProceduralBurdenContext,
   type RuleEffectiveResolver,
   type StatutoryRule,
@@ -81,6 +88,8 @@ export interface JudgmentWfsOptions {
   /** Explicit raw case facts used for `canonicalGuardKeys` even when `contexts` is empty */
   readonly rawFacts?: FactMap;
   readonly ruleAuthorityCeilingById?: ReadonlyMap<string, JudgmentAuthority>;
+  /** Optional converged L3 `ruleDependencyTruths` from `wfs_solver` for `legalEffectObtained` (E) parity */
+  readonly externalRuleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
 }
 
 export interface LayerWfsResult {
@@ -248,6 +257,7 @@ function resolveLayerParameters(
       undecidedRuleIds: evalOpts.undecidedRuleIds,
       ruleDependencyTruths: evalOpts.ruleDependencyTruths,
       judgmentTruths: evalOpts.judgmentTruths,
+      actValidityTruths: evalOpts.actValidityTruths,
     });
   }
 
@@ -496,6 +506,7 @@ export function solveJudgmentWFSForLayer(
   evalOpts: EvalConditionOptions,
   options: JudgmentWfsOptions = {},
   prebuiltGraph?: BuiltJudgmentGraph,
+  epistemicLayerRef?: LayerWfsResult,
 ): LayerWfsResult {
   const graph = prebuiltGraph ?? buildJudgmentGraph(contexts, evalOpts, options);
   const {
@@ -596,15 +607,44 @@ export function solveJudgmentWFSForLayer(
     const effectiveExc: ConditionExpr | undefined =
       excList.length === 0 ? undefined : excList.length === 1 ? excList[0]! : { op: "or", args: excList };
 
-    const resolvedParams = resolveLayerParameters(ctx, chosenParamMods, evalOpts);
-    const ruleOpts: EvalConditionOptions = {
+    const stepL = isUpper ? negState : posState;
+    const stepU = isUpper ? posState : negState;
+    const stepJudgmentTruths = new Map<string, Truth3>();
+    for (const ck of allJudgmentKeys) {
+      stepJudgmentTruths.set(ck, boundsToTruth3(stepL.judgments.has(ck), stepU.judgments.has(ck)));
+    }
+    const stepActValidityTruths = new Map<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>();
+    for (const [ck, key] of keyByCanonical.entries()) {
+      if (key.kind !== "actValidity") continue;
+      const stipVal = stipulatedByCanonical.get(ck);
+      const mapForKey: Partial<Record<LegalValidity["kind"], Truth3>> = {};
+      for (const vk of ALL_LEGAL_VALIDITY_KINDS) {
+        if (stipVal === "false") {
+          mapForKey[vk] = "false";
+        } else {
+          const inL = stipVal === "unknown" ? false : isJudgmentDerivedFromRules(ck, stepL.rules, stepU.rules, vk);
+          const inU = isJudgmentDerivedFromRules(ck, stepU.rules, stepL.rules, vk);
+          mapForKey[vk] = boundsToTruth3(inL, inU);
+        }
+      }
+      stepActValidityTruths.set(ck, Object.freeze(mapForKey));
+    }
+    const paramEvalOpts: EvalConditionOptions = {
       ...evalOpts,
+      effectiveRuleIds: stepL.rules,
+      judgmentTruths: stepJudgmentTruths,
+      actValidityTruths: stepActValidityTruths,
+    };
+    const resolvedParams = resolveLayerParameters(ctx, chosenParamMods, paramEvalOpts);
+    const ruleOpts: EvalConditionOptions = {
+      ...paramEvalOpts,
       resolvedParameters: resolvedParams,
       rawSlotInputs: ctx.rawSlotInputs,
       slotsById: ctx.slotsById,
     };
 
     const resolveRuleEffective: RuleEffectiveResolver = (targetId, dep, isNeg) => {
+      const isUpperForOcc = isNeg ? !isUpper : isUpper;
       if (dep === "normValid") {
         const attackerState = isNeg ? posState.rules : negState.rules;
         const known = allRuleIds.has(targetId);
@@ -613,10 +653,33 @@ export function solveJudgmentWFSForLayer(
           unknownDependencies: [],
         };
       }
-      const posSet = dep === "conditionsSatisfied" ? posState.bodies : posState.rules;
-      const negSet = dep === "conditionsSatisfied" ? negState.bodies : negState.rules;
+      if (dep === "conditionsSatisfied") {
+        if (epistemicLayerRef) {
+          const inSet = isUpperForOcc
+            ? epistemicLayerRef.upperBodies.has(targetId)
+            : epistemicLayerRef.lowerBodies.has(targetId);
+          return { truth: inSet ? "true" : "false", unknownDependencies: [] };
+        }
+        return {
+          truth: (isNeg ? negState.bodies.has(targetId) : posState.bodies.has(targetId)) ? "true" : "false",
+          unknownDependencies: [],
+        };
+      }
+      if (dep === "procedurallyEstablished") {
+        return {
+          truth: (isNeg ? negState.bodies.has(targetId) : posState.bodies.has(targetId)) ? "true" : "false",
+          unknownDependencies: [],
+        };
+      }
+      if (dep === "legalEffectObtained" && layer === "pleadingClosure" && options.externalRuleDependencyTruths) {
+        const ext = options.externalRuleDependencyTruths.get(targetId)?.legalEffectObtained;
+        if (ext !== undefined) {
+          const holds = isUpperForOcc ? ext !== "false" : ext === "true";
+          return { truth: holds ? "true" : "false", unknownDependencies: [] };
+        }
+      }
       return {
-        truth: (isNeg ? negSet.has(targetId) : posSet.has(targetId)) ? "true" : "false",
+        truth: (isNeg ? negState.rules.has(targetId) : posState.rules.has(targetId)) ? "true" : "false",
         unknownDependencies: [],
       };
     };
@@ -633,6 +696,14 @@ export function solveJudgmentWFSForLayer(
         };
       }
       if (key.kind === "actValidity" && expectedValidityKind !== undefined) {
+        const stipVal = stipulatedByCanonical.get(ck);
+        if (stipVal === "false") {
+          return { truth: "false", unknownDependencies: [] };
+        }
+        const isUpperForOcc = isNeg ? !isUpper : isUpper;
+        if (stipVal === "unknown" && !isUpperForOcc) {
+          return { truth: "false", unknownDependencies: [] };
+        }
         const prodSet = isNeg ? negState.rules : posState.rules;
         const rebSet = isNeg ? posState.rules : negState.rules;
         const ok = isJudgmentDerivedFromRules(ck, prodSet, rebSet, expectedValidityKind);
@@ -668,9 +739,9 @@ export function solveJudgmentWFSForLayer(
       resolveJudgment,
     );
 
-    // 1:1 parity with Lean RefEvaluator.lean: definite condition evaluation error (e.g., DIVISION_BY_ZERO) fails closed in all layers
-    if (preRes.error !== undefined) return false;
-    const preOk = isUpper ? preRes.truth !== "false" : preRes.truth === "true";
+    // 1:1 parity with Lean RefEvaluator.lean (`isDefTrue` / `canBeTrue` over `ApproxResult ApproxBool`)
+    const preApprox = getConditionEvalApprox(preRes);
+    const preOk = isUpper ? approxBoolCanBeTrue(preApprox) : approxBoolIsDefTrue(preApprox);
     if (!preOk) return false;
 
     if (!effectiveExc) return true;
@@ -700,11 +771,11 @@ export function solveJudgmentWFSForLayer(
       resolveJudgment,
     );
 
-    if (excRes.error !== undefined) return false;
+    const excApprox = getConditionEvalApprox(excRes);
     if (layer === "pleadingClosure") {
-      return excRes.truth !== "true";
+      return approxBoolCanBeFalse(excApprox);
     }
-    return isUpper ? excRes.truth !== "true" : excRes.truth === "false";
+    return isUpper ? approxBoolCanBeFalse(excApprox) : approxBoolIsDefFalse(excApprox);
   };
 
   const evalRuleBody = (
@@ -820,20 +891,21 @@ export function solveJudgmentWFSForLayer(
     judgmentTruths.set(ck, boundsToTruth3(L.judgments.has(ck), U.judgments.has(ck)));
   }
 
-  // Compute per-`actValidity` kind-discriminated truths for `expectedValidityKind` queries
+  // Compute complete per-`actValidity` kind-discriminated truths across ALL LegalValidity kinds
+  // so unproduced kinds resolve deterministically to `"false"` (never `"unknown"`).
   const actValidityTruths = new Map<string, Readonly<Partial<Record<LegalValidity["kind"], Truth3>>>>();
   for (const [ck, key] of keyByCanonical.entries()) {
     if (key.kind !== "actValidity") continue;
-    const producers = producersByCanonical.get(ck) ?? [];
-    const kinds = new Set<LegalValidity["kind"]>();
-    for (const p of producers) {
-      if (p.spec.kind === "actValidity") kinds.add(p.spec.validity.kind);
-    }
+    const stipVal = stipulatedByCanonical.get(ck);
     const mapForKey: Partial<Record<LegalValidity["kind"], Truth3>> = {};
-    for (const vk of kinds) {
-      const inL = isJudgmentDerivedFromRules(ck, L.rules, U.rules, vk);
-      const inU = isJudgmentDerivedFromRules(ck, U.rules, L.rules, vk);
-      mapForKey[vk] = boundsToTruth3(inL, inU);
+    for (const vk of ALL_LEGAL_VALIDITY_KINDS) {
+      if (stipVal === "false") {
+        mapForKey[vk] = "false";
+      } else {
+        const inL = stipVal === "unknown" ? false : isJudgmentDerivedFromRules(ck, L.rules, U.rules, vk);
+        const inU = isJudgmentDerivedFromRules(ck, U.rules, L.rules, vk);
+        mapForKey[vk] = boundsToTruth3(inL, inU);
+      }
     }
     actValidityTruths.set(ck, Object.freeze(mapForKey));
   }
@@ -892,12 +964,29 @@ export function solveJudgmentWFSForLayer(
   };
 }
 
+function hasEqualRankDisjointConflict(
+  items: ReadonlyArray<{ readonly rank: number; readonly val: ApproxResult<ApproxInt> }>,
+): boolean {
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      if (items[i]!.rank !== items[j]!.rank) continue;
+      const aVal = items[i]!.val.val;
+      const bVal = items[j]!.val.val;
+      if (aVal !== null && bVal !== null && intersectApproxInt(aVal, bVal) === null) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function buildJudgmentValueForLayer(
   key: JudgmentKey,
   ck: string,
   layerRes: LayerWfsResult,
   producers: ReadonlyArray<ProducerEntry>,
   rebutters: ReadonlyArray<StatutoryRule>,
+  stipVal: ApproxBool | undefined,
   evalOpts: EvalConditionOptions,
 ): JudgmentValue {
   const truth = layerRes.judgmentTruths.get(ck) ?? "false";
@@ -910,17 +999,24 @@ function buildJudgmentValueForLayer(
   const isRebuttedAt = (rankLevel: number, activeSet: ReadonlySet<string>): boolean =>
     rebutters.some((rk) => activeSet.has(rk.id) && NORM_RANK_LEVEL[rk.rank] >= rankLevel);
 
-  const activeProducers = producers.filter(
-    (p) =>
-      layerRes.lowerRules.has(p.rule.id) &&
-      !isRebuttedAt(NORM_RANK_LEVEL[p.rule.rank], layerRes.upperRules),
-  );
-  const mayOnlyProducers = producers.filter(
-    (p) =>
-      !activeProducers.includes(p) &&
-      layerRes.upperRules.has(p.rule.id) &&
-      !isRebuttedAt(NORM_RANK_LEVEL[p.rule.rank], layerRes.lowerRules),
-  );
+  // When stipulated `"false"`, suppress all producer validities/amounts so `present = "false"` never leaks producer values.
+  const activeProducers =
+    stipVal === "false"
+      ? []
+      : producers.filter(
+          (p) =>
+            layerRes.lowerRules.has(p.rule.id) &&
+            !isRebuttedAt(NORM_RANK_LEVEL[p.rule.rank], layerRes.upperRules),
+        );
+  const mayOnlyProducers =
+    stipVal === "false"
+      ? []
+      : producers.filter(
+          (p) =>
+            !activeProducers.includes(p) &&
+            layerRes.upperRules.has(p.rule.id) &&
+            !isRebuttedAt(NORM_RANK_LEVEL[p.rule.rank], layerRes.lowerRules),
+        );
 
   if (key.kind === "actValidity") {
     const validities: LegalValidity[] = [];
@@ -978,6 +1074,7 @@ function buildJudgmentValueForLayer(
       effectiveRuleIds: layerRes.lowerRules,
       undecidedRuleIds: layerUndecidedRules,
       judgmentTruths: layerRes.judgmentTruths,
+      actValidityTruths: layerRes.actValidityTruths,
       resolvedParameters: layerRes.resolvedParametersByRule.get(p.rule.id),
     });
     return valueEvalToApproxInt(res);
@@ -1000,44 +1097,48 @@ function buildJudgmentValueForLayer(
     val: evalProducerMeasure(p),
   }));
 
-  // When no producer is definitely active (`activeItems.length === 0`), `mayOnlyItems` can still realize errors: preserve `canErr`!
+  // When no producer is definitely active (`activeItems.length === 0`), preserve BOTH `mayOnly` `canErr`
+  // AND realizable equal-rank `uniqueOrPriority` conflicts (AFT `canErr` precision monotonicity!).
   if (activeItems.length === 0) {
-    const anyErr = mayOnlyItems.some((m) => m.val.canErr);
-    const reasons = [...new Set(mayOnlyItems.flatMap((m) => m.val.errReasons ?? []))].sort();
+    const mayConflict =
+      key.aggregation === "uniqueOrPriority" && hasEqualRankDisjointConflict(mayOnlyItems);
+    const anyErr = mayConflict || mayOnlyItems.some((m) => m.val.canErr);
+    const reasons = [
+      ...new Set([
+        ...mayOnlyItems.flatMap((m) => m.val.errReasons ?? []),
+        ...(mayConflict ? ["MEASURE_PRIORITY_CONFLICT"] : []),
+      ]),
+    ].sort();
     return Object.freeze({
       kind: "measure",
       present: presence,
       amount: anyErr ? approxMayErr(APPROX_INT_TOP, reasons) : approxOk(APPROX_INT_TOP),
+      ...(mayConflict ? { mayConflicted: true } : {}),
     });
   }
 
   // γ-sound O(k) interval aggregation across `(activeItems, mayOnlyItems)` for every aggregation mode
   let amount: ApproxResult<ApproxInt>;
   let conflicted = false;
+  let mayConflicted = false;
 
   if (key.aggregation === "uniqueOrPriority") {
     const maxActiveRank = Math.max(...activeItems.map((x) => x.rank));
     const topActive = activeItems.filter((x) => x.rank === maxActiveRank);
-    // Check equal-rank conflict among definitely active producers (disjoint intervals)
-    for (let i = 0; i < topActive.length; i++) {
-      for (let j = i + 1; j < topActive.length; j++) {
-        const aVal = topActive[i]!.val.val;
-        const bVal = topActive[j]!.val.val;
-        if (aVal !== null && bVal !== null && intersectApproxInt(aVal, bVal) === null) {
-          conflicted = true;
-        }
-      }
-    }
-    // Every `mayOnly` producer with `rank >= maxActiveRank` can win in some world (even intermediate ranks!)
+    // Every `mayOnly` producer with `rank >= maxActiveRank` can win in some world (including intermediate ranks!)
     const winningCandidates = [
       ...topActive,
       ...mayOnlyItems.filter((m) => m.rank >= maxActiveRank),
     ];
+    // Definite conflict strictly among `topActive`; possible conflict across ALL realizable equal-rank winning pairs
+    conflicted = hasEqualRankDisjointConflict(topActive);
+    mayConflicted = conflicted || hasEqualRankDisjointConflict(winningCandidates);
+
     let acc = winningCandidates[0]!.val;
     for (let i = 1; i < winningCandidates.length; i++) {
       acc = joinApproxResultsInt(acc, winningCandidates[i]!.val);
     }
-    if (conflicted) {
+    if (mayConflicted) {
       const mergedReasons = [...new Set([...(acc.errReasons ?? []), "MEASURE_PRIORITY_CONFLICT"])].sort();
       acc = Object.freeze({
         val: acc.val,
@@ -1084,6 +1185,7 @@ function buildJudgmentValueForLayer(
     present: presence,
     amount,
     ...(conflicted ? { conflicted: true } : {}),
+    ...(mayConflicted ? { mayConflicted: true } : {}),
   });
 }
 
@@ -1178,8 +1280,8 @@ export function solveJudgmentWFS(
   const graph = buildJudgmentGraph(contexts, evalOpts, options);
 
   const epistemic = solveJudgmentWFSForLayer(contexts, "epistemic", evalOpts, options, graph);
-  const adjudicative = solveJudgmentWFSForLayer(contexts, "adjudicative", evalOpts, options, graph);
-  const pleadingClosure = solveJudgmentWFSForLayer(contexts, "pleadingClosure", evalOpts, options, graph);
+  const adjudicative = solveJudgmentWFSForLayer(contexts, "adjudicative", evalOpts, options, graph, epistemic);
+  const pleadingClosure = solveJudgmentWFSForLayer(contexts, "pleadingClosure", evalOpts, options, graph, epistemic);
 
   const judgments = new Map<string, JudgmentState>();
   const sortedKeys = [...graph.keyByCanonical.keys()].sort();
@@ -1235,12 +1337,13 @@ export function solveJudgmentWFS(
       evalOpts,
     );
 
+    const stipVal = graph.stipulatedByCanonical.get(ck);
     const state: JudgmentState = Object.freeze({
       key,
       canonicalKey: ck,
-      epistemic: buildJudgmentValueForLayer(key, ck, epistemic, producers, rebutters, evalOpts),
-      adjudicative: buildJudgmentValueForLayer(key, ck, adjudicative, producers, rebutters, evalOpts),
-      pleadingClosure: buildJudgmentValueForLayer(key, ck, pleadingClosure, producers, rebutters, evalOpts),
+      epistemic: buildJudgmentValueForLayer(key, ck, epistemic, producers, rebutters, stipVal, evalOpts),
+      adjudicative: buildJudgmentValueForLayer(key, ck, adjudicative, producers, rebutters, stipVal, evalOpts),
+      pleadingClosure: buildJudgmentValueForLayer(key, ck, pleadingClosure, producers, rebutters, stipVal, evalOpts),
       ...(effectiveFrom ? { effectiveFrom } : {}),
       derivations: Object.freeze(derivations),
       rebuttedBy: Object.freeze(activeRebuttersL3),

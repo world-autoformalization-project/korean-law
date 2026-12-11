@@ -7,10 +7,12 @@
 import {
   collectConditionTableRefs,
   collectConditionValueExprJudgmentRefs,
+  collectJudgmentOccurrences,
   collectJudgmentRefs,
   collectRuleEffectiveRefs,
   collectSlotIds,
   type ConditionExpr,
+  type JudgmentOccurrence,
 } from "./condition.ts";
 import type { HohfeldPosition } from "./hohfeld.ts";
 import type { JudgmentConclusionSpec, JudgmentKey } from "./judgment.ts";
@@ -216,6 +218,8 @@ export interface RuleAstReferences {
   readonly ownRuleRefs: ReadonlySet<string>;
   /** v0.7 (S2): Canonical `JudgmentKey` strings referenced in the rule's own `preconditions` & `exceptions` */
   readonly ownJudgmentRefs: ReadonlySet<string>;
+  /** v0.7 (S2): Detailed `op: "judgment"` occurrences (preserving `expectedValidityKind`) in own `preconditions` & `exceptions` */
+  readonly ownJudgmentOccurrences: ReadonlyArray<JudgmentOccurrence>;
   /** v0.7 (S2): Canonical `JudgmentKey` strings illegally referenced inside `ValueExpr.if` / `cmpExpr` (Gate 2 lint) */
   readonly ownValueExprJudgmentRefs: ReadonlySet<string>;
   /** Slots referenced inside `overrides[*].modification` (preActivation & postActivation), grouped by `targetRuleId` */
@@ -224,6 +228,8 @@ export interface RuleAstReferences {
   readonly modRuleRefsByTarget: ReadonlyMap<string, ReadonlySet<string>>;
   /** v0.7 (S2): Canonical `JudgmentKey` strings referenced inside `overrides[*].modification` preActivation guards, grouped by `targetRuleId` */
   readonly modJudgmentRefsByTarget: ReadonlyMap<string, ReadonlySet<string>>;
+  /** v0.7 (S2): Detailed `op: "judgment"` occurrences inside `overrides[*].modification` preActivation guards, grouped by `targetRuleId` */
+  readonly modJudgmentOccurrencesByTarget: ReadonlyMap<string, ReadonlyArray<JudgmentOccurrence>>;
   /** v0.7 (S2): Canonical `JudgmentKey` strings illegally referenced inside `overrides[*].modification` `ValueExpr`s */
   readonly modValueExprJudgmentRefsByTarget: ReadonlyMap<string, ReadonlySet<string>>;
   /** All Bi-Temporal table references across both own AST and override modification payloads */
@@ -237,6 +243,9 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
   collectRuleEffectiveRefs(rule.exceptions, ownRuleRefs);
   const ownJudgmentRefs = collectJudgmentRefs(rule.preconditions);
   collectJudgmentRefs(rule.exceptions, ownJudgmentRefs);
+  const ownJudgmentOccurrences: JudgmentOccurrence[] = [];
+  collectJudgmentOccurrences(rule.preconditions, false, ownJudgmentOccurrences);
+  collectJudgmentOccurrences(rule.exceptions, true, ownJudgmentOccurrences);
   const ownValueExprJudgmentRefs = collectConditionValueExprJudgmentRefs(rule.preconditions);
   collectConditionValueExprJudgmentRefs(rule.exceptions, ownValueExprJudgmentRefs);
   const tableRefs: TableReferenceUsage[] = [
@@ -274,6 +283,7 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
   const modSlotsByTarget = new Map<string, Set<string>>();
   const modRuleRefsByTarget = new Map<string, Set<string>>();
   const modJudgmentRefsByTarget = new Map<string, Set<string>>();
+  const modJudgmentOccurrencesByTarget = new Map<string, JudgmentOccurrence[]>();
   const modValueExprJudgmentRefsByTarget = new Map<string, Set<string>>();
   const addTargetSet = (map: Map<string, Set<string>>, targetId: string, values: ReadonlySet<string>): void => {
     if (values.size === 0) return;
@@ -291,11 +301,13 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
     const mSlots = new Set<string>();
     const mRefs = new Set<string>();
     const mJRefs = new Set<string>();
+    const mJOccs: JudgmentOccurrence[] = [];
     const mValJRefs = new Set<string>();
     if (mod.preActivation?.additionalPreconditions) {
       collectSlotIds(mod.preActivation.additionalPreconditions, mSlots);
       collectRuleEffectiveRefs(mod.preActivation.additionalPreconditions, mRefs);
       collectJudgmentRefs(mod.preActivation.additionalPreconditions, mJRefs);
+      collectJudgmentOccurrences(mod.preActivation.additionalPreconditions, false, mJOccs);
       collectConditionValueExprJudgmentRefs(mod.preActivation.additionalPreconditions, mValJRefs);
       tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalPreconditions));
     }
@@ -303,6 +315,7 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
       collectSlotIds(mod.preActivation.additionalExceptions, mSlots);
       collectRuleEffectiveRefs(mod.preActivation.additionalExceptions, mRefs);
       collectJudgmentRefs(mod.preActivation.additionalExceptions, mJRefs);
+      collectJudgmentOccurrences(mod.preActivation.additionalExceptions, true, mJOccs);
       collectConditionValueExprJudgmentRefs(mod.preActivation.additionalExceptions, mValJRefs);
       tableRefs.push(...collectConditionTableRefs(mod.preActivation.additionalExceptions));
     }
@@ -321,6 +334,11 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
     addTargetSet(modSlotsByTarget, ov.targetRuleId, mSlots);
     addTargetSet(modRuleRefsByTarget, ov.targetRuleId, mRefs);
     addTargetSet(modJudgmentRefsByTarget, ov.targetRuleId, mJRefs);
+    if (mJOccs.length > 0) {
+      const existing = modJudgmentOccurrencesByTarget.get(ov.targetRuleId) ?? [];
+      existing.push(...mJOccs);
+      modJudgmentOccurrencesByTarget.set(ov.targetRuleId, existing);
+    }
     addTargetSet(modValueExprJudgmentRefsByTarget, ov.targetRuleId, mValJRefs);
   }
 
@@ -328,10 +346,12 @@ export function collectRuleAstReferences(rule: StatutoryRule): RuleAstReferences
     ownSlots,
     ownRuleRefs,
     ownJudgmentRefs,
+    ownJudgmentOccurrences: Object.freeze(ownJudgmentOccurrences),
     ownValueExprJudgmentRefs,
     modSlotsByTarget,
     modRuleRefsByTarget,
     modJudgmentRefsByTarget,
+    modJudgmentOccurrencesByTarget,
     modValueExprJudgmentRefsByTarget,
     tableRefs: Object.freeze(tableRefs),
   });

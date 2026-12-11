@@ -121,7 +121,19 @@ export type JudgmentValue =
       readonly amount: ApproxResult<ApproxInt>;
       /** True when equal-priority active producers yield disjoint intervals under `uniqueOrPriority` */
       readonly conflicted?: boolean;
+      /** True when a realizable equal-priority `may` producer could cause a disjoint conflict under `uniqueOrPriority` */
+      readonly mayConflicted?: boolean;
     };
+
+export const ALL_LEGAL_VALIDITY_KINDS: ReadonlyArray<LegalValidity["kind"]> = Object.freeze([
+  "valid",
+  "notInvalidated",
+  "void",
+  "voidable",
+  "pendingVoid",
+  "relativeValid",
+  "unenforceable",
+]);
 
 export type DerivationDefeatStatus =
   | "active"
