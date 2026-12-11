@@ -143,6 +143,7 @@ function collectValueExprParams(
   boolKeys: Set<string>,
   needsDate: { value: boolean },
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
+  visitedParams: ReadonlySet<string> = new Set(),
 ): void {
   switch (expr.op) {
     case "const":
@@ -151,9 +152,14 @@ function collectValueExprParams(
       numKeys.add(expr.key);
       return;
     case "param": {
+      if (visitedParams.has(expr.key)) {
+        throw new Error(`Cyclic ValueExpr.param reference detected: '${expr.key}'`);
+      }
       const bound = ruleParameters?.[expr.key] ?? expr.defaultExpr;
       if (bound) {
-        collectValueExprParams(bound, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+        const nextVisited = new Set(visitedParams);
+        nextVisited.add(expr.key);
+        collectValueExprParams(bound, numKeys, strKeys, boolKeys, needsDate, ruleParameters, nextVisited);
       } else {
         numKeys.add(`param_${expr.key}`);
       }
@@ -164,27 +170,27 @@ function collectValueExprParams(
     case "min":
     case "max":
       for (const a of expr.args) {
-        collectValueExprParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+        collectValueExprParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       }
       return;
     case "sub":
-      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "divFloor":
     case "divRatio":
-      collectValueExprParams(expr.numerator, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.denominator, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.numerator, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.denominator, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "clamp":
-      collectValueExprParams(expr.value, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.minVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.maxVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.value, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.minVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.maxVal, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "if":
-      collectCondParams(expr.condition, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.thenExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.elseExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectCondParams(expr.condition, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.thenExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.elseExpr, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "tableLookup":
       needsDate.value = true;
@@ -202,6 +208,7 @@ function collectCondParams(
   boolKeys: Set<string>,
   needsDate: { value: boolean },
   ruleParameters?: Readonly<Record<string, ValueExpr>>,
+  visitedParams: ReadonlySet<string> = new Set(),
 ): void {
   switch (expr.op) {
     case "fact":
@@ -222,21 +229,21 @@ function collectCondParams(
       else boolKeys.add(expr.key);
       return;
     case "cmpExpr":
-      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
-      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectValueExprParams(expr.left, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
+      collectValueExprParams(expr.right, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "temporal":
       boolKeys.add("temporalCheckPassed");
       return;
     case "not":
-      collectCondParams(expr.arg, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectCondParams(expr.arg, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "and":
     case "or":
-      for (const a of expr.args) collectCondParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      for (const a of expr.args) collectCondParams(a, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
     case "guardedFallback":
-      collectCondParams(expr.primary, numKeys, strKeys, boolKeys, needsDate, ruleParameters);
+      collectCondParams(expr.primary, numKeys, strKeys, boolKeys, needsDate, ruleParameters, visitedParams);
       return;
   }
 }
@@ -1255,11 +1262,23 @@ export function projectToLean4(
     "",
   ];
 
+  const moduleDeclOwners = new Map<string, string>();
+  const registerModuleIdent = (ident: string, owner: string): void => {
+    const existing = moduleDeclOwners.get(ident);
+    if (existing !== undefined && existing !== owner) {
+      throw new Error(
+        `Lean 4 module identifier collision in '${pkg.lawSlug}': '${ident}' claimed by both ${existing} and ${owner}`,
+      );
+    }
+    moduleDeclOwners.set(ident, owner);
+  };
+
   const sourceIdentById = new Map<string, string>();
   const embeddedHashes: Array<{ readonly sourceRecordId: string; readonly verbatimHash: string }> = [];
 
   for (const src of pkg.sourceTexts) {
     const ident = `src_${toLeanIdent(src.id)}`;
+    registerModuleIdent(ident, `sourceText(${src.id})`);
     sourceIdentById.set(src.id, ident);
     embeddedHashes.push({ sourceRecordId: src.id, verbatimHash: src.verbatimHash });
     lines.push(`def ${ident} : SourceSpan := {`);
@@ -1286,6 +1305,7 @@ export function projectToLean4(
   }
   for (const slot of uniqueSlots.values()) {
     const ident = `slot_${toLeanIdent(slot.slotId)}`;
+    registerModuleIdent(ident, `slot(${slot.slotId})`);
     const srcRef = sourceIdentById.get(slot.sourceRecordId) ?? `{ statuteId := ${leanStr(pkg.statuteId)}, articlePath := "", effectiveFrom := { year := 1970, month := 1, day := 1 }, effectiveTo := none, verbatimHash := "" }`;
     lines.push(`def ${ident} : StatutorySlot := {`);
     lines.push(`  slotId := ${leanStr(slot.slotId)}`);
@@ -1298,12 +1318,14 @@ export function projectToLean4(
   if (pkg.tables && pkg.tables.length > 0) {
     lines.push("/-! ## 3. Declarative Bi-Temporal Statutory Tables -/", "");
     for (const t of pkg.tables) {
+      registerModuleIdent(`table_${toLeanIdent(t.tableId)}`, `table(${t.tableId})`);
       lines.push(...emitBiTemporalTableLean(t));
     }
   }
 
   lines.push("/-! ## 4. Atomic Statutory Rules -/", "");
   for (const rule of pkg.rules) {
+    registerModuleIdent(`rule_${toLeanIdent(rule.id)}`, `rule(${rule.id})`);
     lines.push(...emitRuleLean(rule, sourceIdentById));
   }
   lines.push(
@@ -1329,6 +1351,7 @@ export function projectToLean4(
       for (const k of Array.from(boolKeys).sort()) params.push(`(${toLeanIdent(k)} : Bool)`);
 
       const fnName = `calc_${toLeanIdent(rule.id)}_${toLeanIdent(outKey)}`;
+      registerModuleIdent(fnName, `quantitativeOutput(${rule.id}.${outKey})`);
       quantLines.push(`/-- ${rule.id} (${rule.source.articlePath}): ${spec.label} [${spec.unit}] -/`);
       quantLines.push(`def ${fnName} ${params.join(" ")} : Int :=`);
       quantLines.push(`  ${emitLeanValueExpr(spec.expr, rule.parameters)}`);

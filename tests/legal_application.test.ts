@@ -2438,4 +2438,23 @@ test("5.10 v0.6 Round 1 Adversarial Hardening: strict Lean projector & Gate 2 AS
   };
   assert.ok(lintStatutePackage(badTablePkg).some((d) => d.code === "INVALID_TABLE_MATCH_KEY"));
   assert.throws(() => projectToLean4(badTablePkg), /string BiTemporalTableRow\.matchKey/);
+
+  // Round 2 LOW-1 & LOW-2: cyclic param in quantitativeOutputs & module-level Lean ident collision
+  const cyclicQuantRule = makeTestRule({
+    id: "RULE-CYCLIC-QUANT",
+    parameters: {
+      a: { op: "param", key: "b", label: "a->b" },
+      b: { op: "param", key: "a", label: "b->a" },
+    },
+    quantitativeOutputs: {
+      amt: { label: "금액", unit: "KRW", expr: { op: "param", key: "a", label: "a" } },
+    },
+  });
+  assert.throws(() => projectToLean4({ ...basePkg, rules: [cyclicQuantRule] }), /Cyclic ValueExpr\.param/);
+
+  const collidingRulesPkg: StatutePackage = {
+    ...basePkg,
+    rules: [makeTestRule({ id: "RULE-DUP-1" }), makeTestRule({ id: "RULE_DUP_1" })],
+  };
+  assert.throws(() => projectToLean4(collidingRulesPkg), /module identifier collision/);
 });

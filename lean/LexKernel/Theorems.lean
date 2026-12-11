@@ -363,6 +363,7 @@ theorem generated_art6_3_unproven_residence_adjudicative_active
     LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_6_3_1 inp = true := by
   have hLt : (if u < (1 : Int) then Truth3.tTrue else .tFalse) = .tTrue := if_pos hU
   have hGe : (if m >= (2 : Int) then Truth3.tTrue else .tFalse) = .tFalse := if_neg (by omega)
+  have hLandlord : normalizeBearer (some "landlord") = some "landlord" := by decide
   refine ⟨?_, ?_, ?_⟩
   · simp [
       LexKernel.Generated.HousingLease.evalEpistemic_RULE_HL_6_3_1,
@@ -381,8 +382,7 @@ theorem generated_art6_3_unproven_residence_adjudicative_active
       NullableInt.evalIntCmpAdjudicative, evalIntCmp,
       EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
       EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
-      resolveEffectiveBearer, normalizeBearer, isBlankString, isWhitespaceChar,
-      resolveUnprovenUnderBurden,
+      resolveEffectiveBearer, hLandlord, resolveUnprovenUnderBurden,
       hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
     ]
   · simp [
@@ -393,8 +393,7 @@ theorem generated_art6_3_unproven_residence_adjudicative_active
       NullableInt.evalIntCmpAdjudicative, evalIntCmp,
       EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
       EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
-      resolveEffectiveBearer, normalizeBearer, isBlankString, isWhitespaceChar,
-      resolveUnprovenUnderBurden,
+      resolveEffectiveBearer, hLandlord, resolveUnprovenUnderBurden,
       hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
     ]
 

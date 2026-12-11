@@ -438,7 +438,12 @@ def evalFloorDiv (a b : EvalInt) : EvalInt :=
   match a, b with
   | .err, _            => .err
   | _, .err            => .err
-  | .known x, .known y => if y == 0 then .err else .known (Int.fdiv x y)
+  | _, .known y        =>
+    if y == 0 then .err
+    else
+      match a with
+      | .known x => .known (Int.fdiv x y)
+      | _        => .unknown
   | _, _               => .unknown
 
 def evalMin (a b : EvalInt) : EvalInt :=
@@ -683,9 +688,20 @@ theorem evalMul_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalMul a .unkn
   | unknown => rfl
   | err => exact absurd rfl hNe
 
-theorem evalFloorDiv_unknown_left (b : EvalInt) (hNe : b ≠ .err) : evalFloorDiv .unknown b = .unknown := by
+theorem evalFloorDiv_div_zero_err (a : EvalInt) : evalFloorDiv a (.known 0) = .err := by
+  cases a <;> rfl
+
+theorem evalFloorDiv_unknown_left (b : EvalInt) (hNe : b ≠ .err) (hNz : b ≠ .known 0) :
+    evalFloorDiv .unknown b = .unknown := by
   cases b with
-  | known _ => rfl
+  | known y =>
+    dsimp [evalFloorDiv]
+    have hBy : (y == 0) = false := by
+      cases h : (y == 0)
+      · rfl
+      · exact absurd (congrArg EvalInt.known (eq_of_beq h)) hNz
+    rw [hBy]
+    rfl
   | unknown => rfl
   | err => exact absurd rfl hNe
 
@@ -727,7 +743,13 @@ theorem evalFloorDiv_not_known_left (a b : EvalInt) (hNotKnown : ∀ v, a ≠ .k
   intro v hEq
   cases a with
   | known x => exact hNotKnown x rfl
-  | unknown => cases b <;> dsimp [evalFloorDiv] at hEq <;> cases hEq
+  | unknown =>
+    cases b with
+    | known y =>
+      dsimp [evalFloorDiv] at hEq
+      split at hEq <;> cases hEq
+    | unknown => dsimp [evalFloorDiv] at hEq; cases hEq
+    | err => dsimp [evalFloorDiv] at hEq; cases hEq
   | err => cases b <;> dsimp [evalFloorDiv] at hEq <;> cases hEq
 
 theorem evalMin_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
@@ -792,8 +814,14 @@ def Truth3.infoLe : Truth3 -> Truth3 -> Bool
 def isBurdenActive (preAdj excAdj : Truth3) : Bool :=
   (preAdj == .tTrue) && (excAdj != .tTrue)
 
+/-- Exact ECMA-262 WhiteSpace ∪ LineTerminator predicate (matches JS `String.prototype.trim()`). -/
 def isWhitespaceChar (c : Char) : Bool :=
-  c == ' ' || c == '\t' || c == '\n' || c == '\r'
+  let n : Nat := c.toNat
+  n == 0x0009 || n == 0x000A || n == 0x000B || n == 0x000C || n == 0x000D ||
+  n == 0x0020 || n == 0x00A0 || n == 0x1680 ||
+  (Nat.ble 0x2000 n && Nat.ble n 0x200A) ||
+  n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F ||
+  n == 0x3000 || n == 0xFEFF
 
 def isBlankString (s : String) : Bool :=
   s.data.all isWhitespaceChar
@@ -801,6 +829,10 @@ def isBlankString (s : String) : Bool :=
 def normalizeBearer : Option String -> Option String
   | some s => if isBlankString s then none else some s
   | none   => none
+
+theorem normalizeBearer_extended_whitespace :
+    normalizeBearer (some "\u00A0\u3000\uFEFF") = none := by
+  decide
 
 /-- Canonical non-overlapping burden bearer precedence: static Tier 1/2 > caller Tier 3. -/
 def resolveEffectiveBearer (staticBearer inputBearer : Option String) : Option String :=
