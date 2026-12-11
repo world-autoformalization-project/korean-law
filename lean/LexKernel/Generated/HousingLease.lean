@@ -11,55 +11,6 @@ namespace LexKernel.Generated.HousingLease
 
 open LexKernel
 
-structure BiTemporalRow where
-  sourceRecordId : String
-  effectiveFrom  : Date
-  effectiveTo    : Option Date
-  matchKeys      : List (String × String)
-  values         : List (String × Int)
-  deriving Repr, DecidableEq
-
-private def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool :=
-  keys.all fun (k, v) =>
-    match row.matchKeys.find? (fun p => p.1 == k) with
-    | some (_, rv) => rv == v
-    | none => false
-
-def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
-  let matched := rows.find? fun r =>
-    Date.le r.effectiveFrom asOf &&
-    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-    rowMatchesKeys r keys
-  match matched with
-  | none => fallback
-  | some r =>
-    match r.values.find? (fun p => p.1 == col) with
-    | some (_, v) => v
-    | none => fallback
-
-private def extractAllSome : List (String × Option String) -> Option (List (String × String))
-  | [] => some []
-  | (k, some v) :: rest =>
-    match extractAllSome rest with
-    | some tail => some ((k, v) :: tail)
-    | none => none
-  | (_, none) :: _ => none
-
-def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
-  match extractAllSome keys with
-  | none => none
-  | some resolvedKeys =>
-    let matched := rows.find? fun r =>
-      Date.le r.effectiveFrom asOf &&
-      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-      rowMatchesKeys r resolvedKeys
-    match matched with
-    | none => fallback
-    | some r =>
-      match r.values.find? (fun p => p.1 == col) with
-      | some (_, v) => some v
-      | none => fallback
-
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_HL_ART_3_1 : SourceSpan := {
@@ -595,397 +546,579 @@ def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) (localOrdinanceCa
 def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
   (currentRentWon + (if (localOrdinanceCapBps >= (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
 
-/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+/-! ## 5b. Projected 4-Layer Rule Evaluators (End-to-End Rule Semantics) -/
 
-/-- RULE-HL-3-1 (제3조 제1항): Projected K3 Rule Input -/
+/-- RULE-HL-3-1 (제3조 제1항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_1 where
-  housingDelivered : Option Bool := none
-  residentRegistrationFiled : Option Bool := none
-  temporal_nextDay_housingDeliveryDate_residentRegistrationDate : Option Bool := none
+  housingDelivered : EpistemicInput := .omitted
+  residentRegistrationFiled : EpistemicInput := .omitted
+  temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf : Option Bool := none
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.housingDelivered), (optBoolToTruth3 inp.residentRegistrationFiled), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate)])
+def evalPreconditionsEpistemic_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  (k3And [(inp.housingDelivered.evalEpistemic none), (inp.residentRegistrationFiled.evalEpistemic none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf)])
 
-def evalExceptions_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_1 inp) (k3Not (evalExceptions_RULE_HL_3_1 inp))
+def evalEpistemic_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_1 inp))
 
-def evalProceduralActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Bool :=
-  (evalPreconditions_RULE_HL_3_1 inp == .tTrue) && (evalExceptions_RULE_HL_3_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  (k3And [(inp.housingDelivered.evalAdjudicative none none "tenant" .preconditions false none), (inp.residentRegistrationFiled.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate_asOf_asOf)])
 
-/-- RULE-HL-3-4 (제3조 제4항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_1 (_ : Input_RULE_HL_3_1) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_1 inp))
+
+def evalBurdenActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_1 inp) (evalExceptionsAdjudicative_RULE_HL_3_1 inp)
+
+/-- RULE-HL-3-4 (제3조 제4항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_4 where
   eff_RULE_HL_3_1 : Truth3 := .tUnknown
   eff_RULE_HL_3_3_5_ACQUIRE : Truth3 := .tUnknown
-  hasOpposingPower : Option Bool := none
-  ownershipTransferred : Option Bool := none
+  hasOpposingPower : EpistemicInput := .omitted
+  ownershipTransferred : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
-  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.ownershipTransferred)])
+def evalPreconditionsEpistemic_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (inp.hasOpposingPower.evalEpistemic none)]), (inp.ownershipTransferred.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_4 inp) (k3Not (evalExceptions_RULE_HL_3_4 inp))
+def evalEpistemic_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_4 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_4 inp))
 
-def evalProceduralActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Bool :=
-  (evalPreconditions_RULE_HL_3_4 inp == .tTrue) && (evalExceptions_RULE_HL_3_4 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)]), (inp.ownershipTransferred.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-3_2-2 (제3조의2 제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_4 (_ : Input_RULE_HL_3_4) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_4 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_4 inp))
+
+def evalBurdenActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_4 inp) (evalExceptionsAdjudicative_RULE_HL_3_4 inp)
+
+/-- RULE-HL-3_2-2 (제3조의2 제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_2_2 where
-  auctionOrPublicSale : Option Bool := none
+  auctionOrPublicSale : EpistemicInput := .omitted
   eff_RULE_HL_3_1 : Truth3 := .tUnknown
   eff_RULE_HL_3_3_5_ACQUIRE : Truth3 := .tUnknown
-  hasFixedDate : Option Bool := none
-  hasOpposingPower : Option Bool := none
+  hasFixedDate : EpistemicInput := .omitted
+  hasOpposingPower : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
-  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.hasFixedDate), (optBoolToTruth3 inp.auctionOrPublicSale)])
+def evalPreconditionsEpistemic_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (inp.hasOpposingPower.evalEpistemic none)]), (inp.hasFixedDate.evalEpistemic none), (inp.auctionOrPublicSale.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_2_2 inp) (k3Not (evalExceptions_RULE_HL_3_2_2 inp))
+def evalEpistemic_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_2_2 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_2_2 inp))
 
-def evalProceduralActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Bool :=
-  (evalPreconditions_RULE_HL_3_2_2 inp == .tTrue) && (evalExceptions_RULE_HL_3_2_2 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (inp.hasOpposingPower.evalAdjudicative none none "tenant" .preconditions false none)]), (inp.hasFixedDate.evalAdjudicative none none "tenant" .preconditions false none), (inp.auctionOrPublicSale.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-3_3-1-APPLY (제3조의3 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_2_2 (_ : Input_RULE_HL_3_2_2) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_2_2 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_2_2 inp))
+
+def evalBurdenActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_2_2 inp) (evalExceptionsAdjudicative_RULE_HL_3_2_2 inp)
+
+/-- RULE-HL-3_3-1-APPLY (제3조의3 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_3_1_APPLY where
-  causePrimaFacieShown : Option Bool := none
-  depositUnreturned : Option Bool := none
-  leaseEnded : Option Bool := none
+  causePrimaFacieShown : EpistemicInput := .omitted
+  depositUnreturned : EpistemicInput := .omitted
+  leaseEnded : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned), (optBoolToTruth3 inp.causePrimaFacieShown)])
+def evalPreconditionsEpistemic_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  (k3And [(inp.leaseEnded.evalEpistemic none), (inp.depositUnreturned.evalEpistemic none), (inp.causePrimaFacieShown.evalEpistemic (some .primaFacie))])
 
-def evalExceptions_RULE_HL_3_3_1_APPLY (_ : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_3_1_APPLY (_ : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_3_1_APPLY inp) (k3Not (evalExceptions_RULE_HL_3_3_1_APPLY inp))
+def evalEpistemic_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_3_1_APPLY inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_3_1_APPLY inp))
 
-def evalProceduralActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Bool :=
-  (evalPreconditions_RULE_HL_3_3_1_APPLY inp == .tTrue) && (evalExceptions_RULE_HL_3_3_1_APPLY inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  (k3And [(inp.leaseEnded.evalAdjudicative none none "tenant" .preconditions false none), (inp.depositUnreturned.evalAdjudicative none none "tenant" .preconditions false none), (inp.causePrimaFacieShown.evalAdjudicative (some .primaFacie) (some "tenant") "tenant" .preconditions false (some .proponent))])
 
-/-- RULE-HL-3_3-1-ORDER (제3조의3 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_3_1_APPLY (_ : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_3_1_APPLY inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_3_1_APPLY inp))
+
+def evalBurdenActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_3_1_APPLY inp) (evalExceptionsAdjudicative_RULE_HL_3_3_1_APPLY inp)
+
+/-- RULE-HL-3_3-1-ORDER (제3조의3 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_3_1_ORDER where
-  causePrimaFacieShown : Option Bool := none
-  leaseholdRegApplicationFiled : Option Bool := none
+  causePrimaFacieShown : EpistemicInput := .omitted
+  leaseholdRegApplicationFiled : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseholdRegApplicationFiled), (optBoolToTruth3 inp.causePrimaFacieShown)])
+def evalPreconditionsEpistemic_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  (k3And [(inp.leaseholdRegApplicationFiled.evalEpistemic none), (inp.causePrimaFacieShown.evalEpistemic (some .primaFacie))])
 
-def evalExceptions_RULE_HL_3_3_1_ORDER (_ : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_3_1_ORDER (_ : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_3_1_ORDER inp) (k3Not (evalExceptions_RULE_HL_3_3_1_ORDER inp))
+def evalEpistemic_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_3_1_ORDER inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_3_1_ORDER inp))
 
-def evalProceduralActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Bool :=
-  (evalPreconditions_RULE_HL_3_3_1_ORDER inp == .tTrue) && (evalExceptions_RULE_HL_3_3_1_ORDER inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  (k3And [(inp.leaseholdRegApplicationFiled.evalAdjudicative none none "tenant" .preconditions false none), (inp.causePrimaFacieShown.evalAdjudicative (some .primaFacie) (some "tenant") "tenant" .preconditions false (some .proponent))])
 
-/-- RULE-HL-3_3-5-ACQUIRE (제3조의3 제5항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_3_1_ORDER (_ : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_3_1_ORDER inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_3_1_ORDER inp))
+
+def evalBurdenActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_3_1_ORDER inp) (evalExceptionsAdjudicative_RULE_HL_3_3_1_ORDER inp)
+
+/-- RULE-HL-3_3-5-ACQUIRE (제3조의3 제5항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_3_5_ACQUIRE where
-  isPriorRegisteredTenant : Option Bool := none
-  leaseholdRegistrationCompleted : Option Bool := none
-  subsequentToLeaseholdRegOrder : Option Bool := none
+  isPriorRegisteredTenant : EpistemicInput := .omitted
+  leaseholdRegistrationCompleted : EpistemicInput := .omitted
+  subsequentToLeaseholdRegOrder : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (k3Not (optBoolToTruth3 inp.isPriorRegisteredTenant))])
+def evalPreconditionsEpistemic_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalEpistemic none), (k3Not (inp.isPriorRegisteredTenant.evalEpistemic none))])
 
-def evalExceptions_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
-  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+def evalExceptionsEpistemic_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
 
-def evalActive_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_3_5_ACQUIRE inp) (k3Not (evalExceptions_RULE_HL_3_3_5_ACQUIRE inp))
+def evalEpistemic_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_3_5_ACQUIRE inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_3_5_ACQUIRE inp))
 
-def evalProceduralActive_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Bool :=
-  (evalPreconditions_RULE_HL_3_3_5_ACQUIRE inp == .tTrue) && (evalExceptions_RULE_HL_3_3_5_ACQUIRE inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalAdjudicative none none "tenant" .preconditions false none), (k3Not (inp.isPriorRegisteredTenant.evalAdjudicative none none "tenant" .preconditions true none))])
 
-/-- RULE-HL-3_3-5-PRESERVE (제3조의3 제5항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
+
+def evalAdjudicative_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_3_5_ACQUIRE inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_3_5_ACQUIRE inp))
+
+def evalBurdenActive_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_3_5_ACQUIRE inp) (evalExceptionsAdjudicative_RULE_HL_3_3_5_ACQUIRE inp)
+
+/-- RULE-HL-3_3-5-PRESERVE (제3조의3 제5항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_3_3_5_PRESERVE where
-  isPriorRegisteredTenant : Option Bool := none
-  leaseholdRegistrationCompleted : Option Bool := none
+  isPriorRegisteredTenant : EpistemicInput := .omitted
+  leaseholdRegistrationCompleted : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.isPriorRegisteredTenant)])
+def evalPreconditionsEpistemic_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalEpistemic none), (inp.isPriorRegisteredTenant.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_3_3_5_PRESERVE (_ : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_3_5_PRESERVE (_ : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_3_5_PRESERVE inp) (k3Not (evalExceptions_RULE_HL_3_3_5_PRESERVE inp))
+def evalEpistemic_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_3_5_PRESERVE inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_3_5_PRESERVE inp))
 
-def evalProceduralActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Bool :=
-  (evalPreconditions_RULE_HL_3_3_5_PRESERVE inp == .tTrue) && (evalExceptions_RULE_HL_3_3_5_PRESERVE inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalAdjudicative none none "tenant" .preconditions false none), (inp.isPriorRegisteredTenant.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-3_3-6 (제3조의3 제6항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_3_5_PRESERVE (_ : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_3_5_PRESERVE inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_3_5_PRESERVE inp))
+
+def evalBurdenActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_3_5_PRESERVE inp) (evalExceptionsAdjudicative_RULE_HL_3_3_5_PRESERVE inp)
+
+/-- RULE-HL-3_3-6 (제3조의3 제6항): Projected 4-Layer Rule Input (proponent: auctionCourt) -/
 structure Input_RULE_HL_3_3_6 where
-  leaseholdRegistrationCompleted : Option Bool := none
-  subsequentToLeaseholdRegOrder : Option Bool := none
+  leaseholdRegistrationCompleted : EpistemicInput := .omitted
+  subsequentToLeaseholdRegOrder : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)])
+def evalPreconditionsEpistemic_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalEpistemic none), (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_3_3_6 (_ : Input_RULE_HL_3_3_6) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_3_3_6 (_ : Input_RULE_HL_3_3_6) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_3_3_6 inp) (k3Not (evalExceptions_RULE_HL_3_3_6 inp))
+def evalEpistemic_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_3_3_6 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_3_3_6 inp))
 
-def evalProceduralActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Bool :=
-  (evalPreconditions_RULE_HL_3_3_6 inp == .tTrue) && (evalExceptions_RULE_HL_3_3_6 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  (k3And [(inp.leaseholdRegistrationCompleted.evalAdjudicative none none "auctionCourt" .preconditions false none), (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "auctionCourt" .preconditions false none)])
 
-/-- RULE-HL-4-1 (제4조 제1항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_3_3_6 (_ : Input_RULE_HL_3_3_6) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_3_3_6 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_3_3_6 inp))
+
+def evalBurdenActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_3_3_6 inp) (evalExceptionsAdjudicative_RULE_HL_3_3_6 inp)
+
+/-- RULE-HL-4-1 (제4조 제1항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_4_1 where
   contractTermMonths : NullableInt := .missing
-  tenantClaimsShorterTermValid : Option Bool := none
+  tenantClaimsShorterTermValid : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
-  (optLt inp.contractTermMonths.toOptionInt (some (24 : Int)))
+def evalPreconditionsEpistemic_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (inp.contractTermMonths.evalIntCmpEpistemic none .lt (24 : Int))
 
-def evalExceptions_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
-  (optBoolToTruth3 inp.tenantClaimsShorterTermValid)
+def evalExceptionsEpistemic_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (inp.tenantClaimsShorterTermValid.evalEpistemic none)
 
-def evalActive_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_4_1 inp) (k3Not (evalExceptions_RULE_HL_4_1 inp))
+def evalEpistemic_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_4_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_4_1 inp))
 
-def evalProceduralActive_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Bool :=
-  (evalPreconditions_RULE_HL_4_1 inp == .tTrue) && (evalExceptions_RULE_HL_4_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (inp.contractTermMonths.evalIntCmpAdjudicative none .lt (24 : Int) none "tenant" .preconditions false none)
 
-/-- RULE-HL-4-2 (제4조 제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (inp.tenantClaimsShorterTermValid.evalAdjudicative none none "tenant" .exceptions false none)
+
+def evalAdjudicative_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_4_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_4_1 inp))
+
+def evalBurdenActive_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_4_1 inp) (evalExceptionsAdjudicative_RULE_HL_4_1 inp)
+
+/-- RULE-HL-4-2 (제4조 제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_4_2 where
-  depositUnreturned : Option Bool := none
-  leaseEnded : Option Bool := none
+  depositUnreturned : EpistemicInput := .omitted
+  leaseEnded : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned)])
+def evalPreconditionsEpistemic_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  (k3And [(inp.leaseEnded.evalEpistemic none), (inp.depositUnreturned.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_4_2 (_ : Input_RULE_HL_4_2) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_4_2 (_ : Input_RULE_HL_4_2) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_4_2 inp) (k3Not (evalExceptions_RULE_HL_4_2 inp))
+def evalEpistemic_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_4_2 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_4_2 inp))
 
-def evalProceduralActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Bool :=
-  (evalPreconditions_RULE_HL_4_2 inp == .tTrue) && (evalExceptions_RULE_HL_4_2 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  (k3And [(inp.leaseEnded.evalAdjudicative none none "tenant" .preconditions false none), (inp.depositUnreturned.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-6-1 (제6조 제1항·제3항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_4_2 (_ : Input_RULE_HL_4_2) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_4_2 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_4_2 inp))
+
+def evalBurdenActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_4_2 inp) (evalExceptionsAdjudicative_RULE_HL_4_2 inp)
+
+/-- RULE-HL-6-1 (제6조 제1항·제3항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_1 where
-  landlordNotifiedIn6To2Months : Option Bool := none
+  landlordNotifiedIn6To2Months : EpistemicInput := .omitted
   overdueRentMonths : NullableInt := .missing
-  slot_HL_SLOT_6_3_MATERIAL_BREACH : Truth3 := .tUnknown
-  tenantNotifiedBefore2Months : Option Bool := none
+  slot_HL_SLOT_6_3_MATERIAL_BREACH : SlotInput := .undecided
+  tenantNotifiedBefore2Months : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
-  (k3And [(k3Not (optBoolToTruth3 inp.landlordNotifiedIn6To2Months)), (k3Not (optBoolToTruth3 inp.tenantNotifiedBefore2Months))])
+def evalPreconditionsEpistemic_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3And [(k3Not (inp.landlordNotifiedIn6To2Months.evalEpistemic none)), (k3Not (inp.tenantNotifiedBefore2Months.evalEpistemic none))])
 
-def evalExceptions_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
-  (k3Or [(optGe inp.overdueRentMonths.toOptionInt (some (2 : Int))), inp.slot_HL_SLOT_6_3_MATERIAL_BREACH])
+def evalExceptionsEpistemic_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3Or [(inp.overdueRentMonths.evalIntCmpEpistemic none .ge (2 : Int)), (inp.slot_HL_SLOT_6_3_MATERIAL_BREACH.evalEpistemic (some .highProbability))])
 
-def evalActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_1 inp) (k3Not (evalExceptions_RULE_HL_6_1 inp))
+def evalEpistemic_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_1 inp))
 
-def evalProceduralActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Bool :=
-  (evalPreconditions_RULE_HL_6_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3And [(k3Not (inp.landlordNotifiedIn6To2Months.evalAdjudicative none none "tenant" .preconditions true none)), (k3Not (inp.tenantNotifiedBefore2Months.evalAdjudicative none none "tenant" .preconditions true none))])
 
-/-- RULE-HL-6-2 (제6조 제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3Or [(inp.overdueRentMonths.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .exceptions false none), (inp.slot_HL_SLOT_6_3_MATERIAL_BREACH.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none)])
+
+def evalAdjudicative_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_1 inp))
+
+def evalBurdenActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_1 inp) (evalExceptionsAdjudicative_RULE_HL_6_1 inp)
+
+/-- RULE-HL-6-2 (제6조 제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_2 where
   eff_RULE_HL_6_1 : Truth3 := .tUnknown
-  renewedByImpliedRenewal : Option Bool := none
+  renewedByImpliedRenewal : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
-  (k3Or [inp.eff_RULE_HL_6_1, (optBoolToTruth3 inp.renewedByImpliedRenewal)])
+def evalPreconditionsEpistemic_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  (k3Or [inp.eff_RULE_HL_6_1, (inp.renewedByImpliedRenewal.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_2 inp) (k3Not (evalExceptions_RULE_HL_6_2 inp))
+def evalEpistemic_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_2 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_2 inp))
 
-def evalProceduralActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Bool :=
-  (evalPreconditions_RULE_HL_6_2 inp == .tTrue) && (evalExceptions_RULE_HL_6_2 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  (k3Or [inp.eff_RULE_HL_6_1, (inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-6_2-1 (제6조의2 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_2 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_2 inp))
+
+def evalBurdenActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_2 inp) (evalExceptionsAdjudicative_RULE_HL_6_2 inp)
+
+/-- RULE-HL-6_2-1 (제6조의2 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_2_1 where
-  renewedByImpliedRenewal : Option Bool := none
-  temporal_periodElapsed_terminationNoticeReceiptDate : Option Bool := none
-  tenantSentTerminationNotice : Option Bool := none
+  renewedByImpliedRenewal : EpistemicInput := .omitted
+  temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf : Option Bool := none
+  tenantSentTerminationNotice : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.renewedByImpliedRenewal), (optBoolToTruth3 inp.tenantSentTerminationNotice), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate)])
+def evalPreconditionsEpistemic_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  (k3And [(inp.renewedByImpliedRenewal.evalEpistemic none), (inp.tenantSentTerminationNotice.evalEpistemic none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf)])
 
-def evalExceptions_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_2_1 inp) (k3Not (evalExceptions_RULE_HL_6_2_1 inp))
+def evalEpistemic_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_2_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_2_1 inp))
 
-def evalProceduralActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Bool :=
-  (evalPreconditions_RULE_HL_6_2_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_2_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  (k3And [(inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none), (inp.tenantSentTerminationNotice.evalAdjudicative none none "tenant" .preconditions false none), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate_n_3_months_excStart_noHol_excExp_asOf_asOf)])
 
-/-- RULE-HL-6_3-1 (제6조의3 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_2_1 (_ : Input_RULE_HL_6_2_1) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_2_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_2_1 inp))
+
+def evalBurdenActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_2_1 inp) (evalExceptionsAdjudicative_RULE_HL_6_2_1 inp)
+
+/-- RULE-HL-6_3-1 (제6조의3 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_3_1 where
-  agreedCompensation : Option Bool := none
-  demolitionOrReconstruction : Option Bool := none
-  fraudulentLease : Option Bool := none
-  grossNegligenceDamage : Option Bool := none
+  agreedCompensation : EpistemicInput := .omitted
+  demolitionOrReconstruction : EpistemicInput := .omitted
+  fraudulentLease : EpistemicInput := .omitted
+  grossNegligenceDamage : EpistemicInput := .omitted
   hasEvent_leaseExpiryDate : Bool := false
   hasEvent_renewalDemandDate : Bool := false
-  housingDestroyed : Option Bool := none
+  housingDestroyed : EpistemicInput := .omitted
   monthsBeforeExpiry : NullableInt := .missing
   overdueRentMonths : NullableInt := .missing
   renewalUsedCount : NullableInt := .missing
-  slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE : Truth3 := .tUnknown
-  slot_HL_SLOT_6_3_1_9_SERIOUS_REASON : Truth3 := .tUnknown
-  temporal_window_leaseExpiryDate_renewalDemandDate : Option Bool := none
-  tenantDemandedRenewal : Option Bool := none
-  unauthorizedSublease : Option Bool := none
+  slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE : SlotInput := .undecided
+  slot_HL_SLOT_6_3_1_9_SERIOUS_REASON : SlotInput := .undecided
+  temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2 : Option Bool := none
+  tenantDemandedRenewal : EpistemicInput := .omitted
+  unauthorizedSublease : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
-  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate) (k3And [(optGe inp.monthsBeforeExpiry.toOptionInt (some (2 : Int))), (optLe inp.monthsBeforeExpiry.toOptionInt (some (6 : Int)))])), (optLt inp.renewalUsedCount.toOptionInt (some (1 : Int))), (optBoolToTruth3 inp.tenantDemandedRenewal)])
+def evalPreconditionsEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2) (k3And [(inp.monthsBeforeExpiry.evalIntCmpEpistemic none .ge (2 : Int)), (inp.monthsBeforeExpiry.evalIntCmpEpistemic none .le (6 : Int))])), (inp.renewalUsedCount.evalIntCmpEpistemic none .lt (1 : Int)), (inp.tenantDemandedRenewal.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
-  (k3Or [(optGe inp.overdueRentMonths.toOptionInt (some (2 : Int))), (optBoolToTruth3 inp.fraudulentLease), (optBoolToTruth3 inp.agreedCompensation), (optBoolToTruth3 inp.unauthorizedSublease), (optBoolToTruth3 inp.grossNegligenceDamage), (optBoolToTruth3 inp.housingDestroyed), (optBoolToTruth3 inp.demolitionOrReconstruction), inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE, inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON])
+def evalExceptionsEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3Or [(inp.overdueRentMonths.evalIntCmpEpistemic none .ge (2 : Int)), (inp.fraudulentLease.evalEpistemic none), (inp.agreedCompensation.evalEpistemic none), (inp.unauthorizedSublease.evalEpistemic none), (inp.grossNegligenceDamage.evalEpistemic none), (inp.housingDestroyed.evalEpistemic none), (inp.demolitionOrReconstruction.evalEpistemic none), (inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE.evalEpistemic (some .highProbability)), (inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON.evalEpistemic (some .highProbability))])
 
-def evalActive_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_3_1 inp) (k3Not (evalExceptions_RULE_HL_6_3_1 inp))
+def evalEpistemic_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_3_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_3_1 inp))
 
-def evalProceduralActive_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Bool :=
-  (evalPreconditions_RULE_HL_6_3_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate_n_6_n_2) (k3And [(inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .preconditions false none), (inp.monthsBeforeExpiry.evalIntCmpAdjudicative none .le (6 : Int) none "tenant" .preconditions false none)])), (inp.renewalUsedCount.evalIntCmpAdjudicative none .lt (1 : Int) none "tenant" .preconditions false none), (inp.tenantDemandedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-6_3-4 (제6조의3 제4항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3Or [(inp.overdueRentMonths.evalIntCmpAdjudicative none .ge (2 : Int) none "tenant" .exceptions false none), (inp.fraudulentLease.evalAdjudicative none none "tenant" .exceptions false none), (inp.agreedCompensation.evalAdjudicative none none "tenant" .exceptions false none), (inp.unauthorizedSublease.evalAdjudicative none none "tenant" .exceptions false none), (inp.grossNegligenceDamage.evalAdjudicative none none "tenant" .exceptions false none), (inp.housingDestroyed.evalAdjudicative none none "tenant" .exceptions false none), (inp.demolitionOrReconstruction.evalAdjudicative none none "tenant" .exceptions false none), (inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none), (inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none)])
+
+def evalAdjudicative_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_3_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_3_1 inp))
+
+def evalBurdenActive_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_3_1 inp) (evalExceptionsAdjudicative_RULE_HL_6_3_1 inp)
+
+/-- RULE-HL-6_3-4 (제6조의3 제4항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_3_4 where
-  renewedByDemand : Option Bool := none
+  renewedByDemand : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
-  (optBoolToTruth3 inp.renewedByDemand)
+def evalPreconditionsEpistemic_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  (inp.renewedByDemand.evalEpistemic none)
 
-def evalExceptions_RULE_HL_6_3_4 (_ : Input_RULE_HL_6_3_4) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_6_3_4 (_ : Input_RULE_HL_6_3_4) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_3_4 inp) (k3Not (evalExceptions_RULE_HL_6_3_4 inp))
+def evalEpistemic_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_3_4 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_3_4 inp))
 
-def evalProceduralActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Bool :=
-  (evalPreconditions_RULE_HL_6_3_4 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_4 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  (inp.renewedByDemand.evalAdjudicative none none "tenant" .preconditions false none)
 
-/-- RULE-HL-6_3-5 (제6조의3 제5항·제6항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_3_4 (_ : Input_RULE_HL_6_3_4) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_3_4 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_3_4 inp))
+
+def evalBurdenActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_3_4 inp) (evalExceptionsAdjudicative_RULE_HL_6_3_4 inp)
+
+/-- RULE-HL-6_3-5 (제6조의3 제5항·제6항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_3_5 where
-  leasedToThirdPartyBefore2Years : Option Bool := none
-  refusedUnderActualResidence : Option Bool := none
-  slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY : Truth3 := .tUnknown
+  leasedToThirdPartyBefore2Years : EpistemicInput := .omitted
+  refusedUnderActualResidence : EpistemicInput := .omitted
+  slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY : SlotInput := .undecided
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.refusedUnderActualResidence), (optBoolToTruth3 inp.leasedToThirdPartyBefore2Years)])
+def evalPreconditionsEpistemic_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  (k3And [(inp.refusedUnderActualResidence.evalEpistemic none), (inp.leasedToThirdPartyBefore2Years.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
-  inp.slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY
+def evalExceptionsEpistemic_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  (inp.slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY.evalEpistemic (some .highProbability))
 
-def evalActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_6_3_5 inp) (k3Not (evalExceptions_RULE_HL_6_3_5 inp))
+def evalEpistemic_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_6_3_5 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_3_5 inp))
 
-def evalProceduralActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Bool :=
-  (evalPreconditions_RULE_HL_6_3_5 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_5 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  (k3And [(inp.refusedUnderActualResidence.evalAdjudicative none none "tenant" .preconditions false none), (inp.leasedToThirdPartyBefore2Years.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-7-1 (제7조 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  (inp.slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY.evalAdjudicative (some .highProbability) (some "landlord") "tenant" .exceptions false none)
+
+def evalAdjudicative_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_6_3_5 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_6_3_5 inp))
+
+def evalBurdenActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_6_3_5 inp) (evalExceptionsAdjudicative_RULE_HL_6_3_5 inp)
+
+/-- RULE-HL-7-1 (제7조 제1항·제2항): Projected 4-Layer Rule Input (proponent: landlord) -/
 structure Input_RULE_HL_7_1 where
   currentRentWon : NullableInt := .missing
+  hasEvent_currentRentWon : Bool := false
   hasEvent_lastRentAgreementOrIncreaseDate : Bool := false
+  hasEvent_requestedRentWon : Bool := false
   localOrdinanceCapBps : NullableInt := .missing
   monthsSinceLastIncrease : NullableInt := .missing
   requestedIncreaseRatioPct : NullableInt := .missing
   requestedRentWon : NullableInt := .missing
-  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : Truth3 := .tUnknown
-  temporal_periodElapsed_lastRentAgreementOrIncreaseDate : Option Bool := none
+  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : SlotInput := .undecided
+  temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf : Option Bool := none
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate) (optGe inp.monthsSinceLastIncrease.toOptionInt (some (12 : Int)))), (evalGuardedFallback (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent) (k3And [(optGe inp.requestedRentWon.toOptionInt inp.currentRentWon.toOptionInt), (optLe inp.requestedRentWon.toOptionInt (optAdd inp.currentRentWon.toOptionInt (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))) (optFloorDiv (optMul inp.currentRentWon.toOptionInt inp.localOrdinanceCapBps.toOptionInt) (some (10000 : Int)))) (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))))))]) (k3And [(optGe inp.requestedIncreaseRatioPct.toOptionInt (some (0 : Int))), (optLe (optMul inp.requestedIncreaseRatioPct.toOptionInt (some (100 : Int))) (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (some (500 : Int)) inp.localOrdinanceCapBps.toOptionInt) (some (500 : Int))))]))])
+def evalPreconditionsEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge (12 : Int))), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpEpistemic none .ge (0 : Int)), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
 
-def evalExceptions_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_7_1 inp) (k3Not (evalExceptions_RULE_HL_7_1 inp))
+def evalEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_7_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_7_1 inp))
 
-def evalProceduralActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Bool :=
-  (evalPreconditions_RULE_HL_7_1 inp == .tTrue) && (evalExceptions_RULE_HL_7_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "landlord" .preconditions false none), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpAdjudicative none .ge (12 : Int) none "landlord" .preconditions false none)), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpAdjudicative none .ge (0 : Int) none "landlord" .preconditions false none), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
 
-/-- RULE-HL-7-1-REDUCE (제7조 제1항·제2항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_7_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_7_1 inp))
+
+def evalBurdenActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_7_1 inp) (evalExceptionsAdjudicative_RULE_HL_7_1 inp)
+
+/-- RULE-HL-7-1-REDUCE (제7조 제1항·제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_7_1_REDUCE where
-  requestingRentReduction : Option Bool := none
-  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : Truth3 := .tUnknown
+  requestingRentReduction : EpistemicInput := .omitted
+  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : SlotInput := .undecided
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
-  (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (optBoolToTruth3 inp.requestingRentReduction)])
+def evalPreconditionsEpistemic_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (inp.requestingRentReduction.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_7_1_REDUCE (_ : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_7_1_REDUCE (_ : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_7_1_REDUCE inp) (k3Not (evalExceptions_RULE_HL_7_1_REDUCE inp))
+def evalEpistemic_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_7_1_REDUCE inp) (k3Not (evalExceptionsEpistemic_RULE_HL_7_1_REDUCE inp))
 
-def evalProceduralActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Bool :=
-  (evalPreconditions_RULE_HL_7_1_REDUCE inp == .tTrue) && (evalExceptions_RULE_HL_7_1_REDUCE inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "tenant" .preconditions false none), (inp.requestingRentReduction.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-8-1 (제8조 제1항·제3항): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_7_1_REDUCE (_ : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_7_1_REDUCE inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_7_1_REDUCE inp))
+
+def evalBurdenActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_7_1_REDUCE inp) (evalExceptionsAdjudicative_RULE_HL_7_1_REDUCE inp)
+
+/-- RULE-HL-8-1 (제8조 제1항·제3항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_8_1 where
-  hasOpposingPowerBeforeAuctionReg : Option Bool := none
-  withinDecreeSmallTenantThreshold : Option Bool := none
+  hasOpposingPowerBeforeAuctionReg : EpistemicInput := .omitted
+  withinDecreeSmallTenantThreshold : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optBoolToTruth3 inp.withinDecreeSmallTenantThreshold)])
+def evalPreconditionsEpistemic_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (inp.withinDecreeSmallTenantThreshold.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_8_1 (_ : Input_RULE_HL_8_1) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_8_1 (_ : Input_RULE_HL_8_1) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_8_1 inp) (k3Not (evalExceptions_RULE_HL_8_1 inp))
+def evalEpistemic_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_8_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_8_1 inp))
 
-def evalProceduralActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Bool :=
-  (evalPreconditions_RULE_HL_8_1 inp == .tTrue) && (evalExceptions_RULE_HL_8_1 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (inp.withinDecreeSmallTenantThreshold.evalAdjudicative none none "tenant" .preconditions false none)])
 
-/-- RULE-HL-10 (제10조): Projected K3 Rule Input -/
+def evalExceptionsAdjudicative_RULE_HL_8_1 (_ : Input_RULE_HL_8_1) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_8_1 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_8_1 inp))
+
+def evalBurdenActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_8_1 inp) (evalExceptionsAdjudicative_RULE_HL_8_1 inp)
+
+/-- RULE-HL-10 (제10조): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_10 where
-  clauseUnfavorableToTenant : Option Bool := none
-  clauseViolatesHousingLeaseAct : Option Bool := none
+  clauseUnfavorableToTenant : EpistemicInput := .omitted
+  clauseViolatesHousingLeaseAct : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
-def evalPreconditions_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
-  (k3And [(optBoolToTruth3 inp.clauseViolatesHousingLeaseAct), (optBoolToTruth3 inp.clauseUnfavorableToTenant)])
+def evalPreconditionsEpistemic_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  (k3And [(inp.clauseViolatesHousingLeaseAct.evalEpistemic none), (inp.clauseUnfavorableToTenant.evalEpistemic none)])
 
-def evalExceptions_RULE_HL_10 (_ : Input_RULE_HL_10) : Truth3 :=
+def evalExceptionsEpistemic_RULE_HL_10 (_ : Input_RULE_HL_10) : Truth3 :=
   .tFalse
 
-def evalActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
-  k3And2 (evalPreconditions_RULE_HL_10 inp) (k3Not (evalExceptions_RULE_HL_10 inp))
+def evalEpistemic_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  k3And2 (evalPreconditionsEpistemic_RULE_HL_10 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_10 inp))
 
-def evalProceduralActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Bool :=
-  (evalPreconditions_RULE_HL_10 inp == .tTrue) && (evalExceptions_RULE_HL_10 inp != .tTrue)
+def evalPreconditionsAdjudicative_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  (k3And [(inp.clauseViolatesHousingLeaseAct.evalAdjudicative none none "tenant" .preconditions false none), (inp.clauseUnfavorableToTenant.evalAdjudicative none none "tenant" .preconditions false none)])
+
+def evalExceptionsAdjudicative_RULE_HL_10 (_ : Input_RULE_HL_10) : Truth3 :=
+  .tFalse
+
+def evalAdjudicative_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  k3And2 (evalPreconditionsAdjudicative_RULE_HL_10 inp) (k3Not (evalExceptionsAdjudicative_RULE_HL_10 inp))
+
+def evalBurdenActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Bool :=
+  isBurdenActive (evalPreconditionsAdjudicative_RULE_HL_10 inp) (evalExceptionsAdjudicative_RULE_HL_10 inp)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

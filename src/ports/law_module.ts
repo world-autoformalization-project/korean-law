@@ -6,7 +6,38 @@
  * `LawModule`s without ANY law-specific hardcoding.
  */
 
-import type { ProtocolModel, StatutePackage, TemporalProtocolIR } from "../domain/index.ts";
+import type {
+  EventTimeline,
+  FactMap,
+  ProtocolModel,
+  SlotInputMap,
+  StatutePackage,
+  TemporalProtocolIR,
+  Truth3,
+} from "../domain/index.ts";
+
+/**
+ * v0.6 (P0-1): Declarative cross-backend conformance test vector verified simultaneously by
+ * TypeScript (`evaluateRule`) and Lean 4 kernel (`LexKernel.Generated.Conformance`, `by decide`).
+ */
+export interface ConformanceExpectedOutcome {
+  readonly epistemicTruth?: Truth3;
+  readonly adjudicativeTruth?: Truth3;
+  readonly burdenResolvedActive?: boolean;
+}
+
+export interface ConformanceTestVector {
+  readonly vectorId: string;
+  readonly ruleId: string;
+  readonly description: string;
+  readonly facts: FactMap;
+  readonly slotInputs?: SlotInputMap;
+  readonly timeline?: EventTimeline;
+  readonly effectiveRuleIds?: ReadonlyArray<string>;
+  readonly undecidedRuleIds?: ReadonlyArray<string>;
+  /** Explicit semantic oracle asserted against TS `evaluateRule` before emitting Lean `by decide` proofs */
+  readonly expected?: ConformanceExpectedOutcome;
+}
 
 export interface ScenarioCheckResult {
   readonly scenarioId: string;
@@ -50,4 +81,6 @@ export interface LawModule {
   readonly declarativeProtocols?: ReadonlyArray<TemporalProtocolIR>;
   readonly semanticScenarios: ReadonlyArray<SemanticVerificationScenario>;
   readonly leanHashBindings: ReadonlyArray<LeanHashBinding>;
+  /** v0.6 (P0-1): Cross-backend conformance vectors verified by TS and Lean 4 kernel (`by decide`) */
+  readonly conformanceVectors?: ReadonlyArray<ConformanceTestVector>;
 }

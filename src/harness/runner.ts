@@ -20,6 +20,7 @@ import {
   expandRulesMutatisMutandis,
   generateBacktranslationAuditMarkdown,
   lintStatutePackage,
+  projectConformanceToLean4,
   projectLegalSystemGraph,
   projectStatuteGraph,
   projectStatuteNormsToTla,
@@ -73,6 +74,7 @@ export function collectProjectedArtifacts(
       artifacts.push(protoTla.specArtifact, protoTla.cfgArtifact);
     }
   }
+  artifacts.push(projectConformanceToLean4(modules));
   return artifacts;
 }
 

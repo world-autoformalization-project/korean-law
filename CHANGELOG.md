@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- 4-layer Lean 4 Core alignment (`EpistemicInput`, `SlotInput`, `evalEpistemic_*`/`evalAdjudicative_*`/`evalBurdenActive_*`), Adjudicative Theorems 22–24, and CI `Conformance.lean` (`by decide`).
 - Law-agnostic `GlobalConstraintSpec` (`proRataAggregateCap` with exact `BigInt` floor pro-rata, `exclusivityMutex`) in `evaluateMultiRelationCase`, declared for Decree Art. 10(2) multi-tenant 1/2 cap.
 - Orthogonal Plane 2 `SourceTier` × `ReasoningAuthority`, fail-closed `ExecutionMode` (`strict` | `interpretive` | `exploratory`), and transitive `heuristicDependent` taint propagation.
 - 3-valued Van Gelder WFS over `(A, P, C, E)` with 5 typed `NormDependency` modes, parity-exact `ConvergenceStatus`, and interval-monotonic `preActivation` parameter/guard modification.

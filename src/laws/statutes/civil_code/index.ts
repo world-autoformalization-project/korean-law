@@ -1,5 +1,6 @@
 import { createSourceSpan, type SourceSpan, type StatutePackage } from "../../../domain/index.ts";
 import type { LawModule, SourceRepositoryPort } from "../../../ports/index.ts";
+import { civilCodeConformanceVectors } from "./conformance.ts";
 import { civilCodeProtocols } from "./protocols.ts";
 import { buildCivilCodeRules } from "./rules/index.ts";
 import { civilCodeScenarios } from "./scenarios.ts";
@@ -31,5 +32,6 @@ export function createCivilCodeModule(repo: SourceRepositoryPort): LawModule {
     protocols: civilCodeProtocols,
     semanticScenarios: civilCodeScenarios,
     leanHashBindings: [],
+    conformanceVectors: civilCodeConformanceVectors,
   });
 }
