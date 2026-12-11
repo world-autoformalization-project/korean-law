@@ -132,6 +132,39 @@ export interface StatutoryRule {
   readonly interpretiveCommitments?: ReadonlyArray<InterpretiveCommitment>;
 }
 
+/**
+ * v0.6 (P1-5): Law-agnostic cross-relation global constraint declarations evaluated inside
+ * `evaluateMultiRelationCase` across all instantiated effects sharing `scopeObjectRole`.
+ */
+export type GlobalConstraintSpec =
+  | {
+      readonly kind: "proRataAggregateCap";
+      readonly constraintId: string;
+      readonly label: string;
+      readonly sourceRecordId?: string;
+      /** Object binding role scoping the shared resource (e.g., `"house"`, `"estate"`, `"bankruptcyPool"`) */
+      readonly scopeObjectRole: string;
+      /** Target rule IDs whose `amountOutputKey` allocations compete under the aggregate cap */
+      readonly targetRuleIds: ReadonlyArray<string>;
+      readonly amountOutputKey: string;
+      /** Cap source: supply one of `capOutputKey`, `capExpr`, or `capConstant` */
+      readonly capOutputKey?: string;
+      readonly capExpr?: ValueExpr;
+      readonly capConstant?: number;
+      /** Policy when participating relations report differing caps on the same shared object (default: `"requireEqual"`) */
+      readonly capAggregation?: "requireEqual" | "min";
+      readonly rounding: "floor";
+    }
+  | {
+      readonly kind: "exclusivityMutex";
+      readonly constraintId: string;
+      readonly label: string;
+      readonly sourceRecordId?: string;
+      readonly scopeObjectRole: string;
+      readonly targetRuleIds: ReadonlyArray<string>;
+      readonly maxActive: number;
+    };
+
 export interface StatutePackage {
   readonly lawSlug: string;
   readonly statuteId: string;
@@ -143,4 +176,6 @@ export interface StatutePackage {
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   /** v0.5 (P0-2): Declarative input normalization & contradiction constraints */
   readonly inputConstraints?: ReadonlyArray<InputConstraint>;
+  /** v0.6 (P1-5): Law-agnostic cross-relation global constraints (e.g., aggregate pro-rata caps, mutual exclusion) */
+  readonly globalConstraints?: ReadonlyArray<GlobalConstraintSpec>;
 }

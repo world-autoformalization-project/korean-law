@@ -307,6 +307,18 @@ export function verifySourceProvenance(
     }
   }
 
+  // Verify GlobalConstraintSpec sourceRecordId provenance when declared
+  for (const gc of pkg.globalConstraints ?? []) {
+    if (gc.sourceRecordId && !sourceById.has(gc.sourceRecordId)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "MISSING_GLOBAL_CONSTRAINT_SOURCE",
+        message: `전역 제약조건 ${gc.constraintId}가 존재하지 않는 원문(${gc.sourceRecordId})을 참조합니다.`,
+      });
+    }
+  }
+
   // Verify Lean 4 files stay hash-synchronized with source_texts.json
   for (const binding of leanHashBindings) {
     const rec = sourceById.get(binding.sourceRecordId);
@@ -1178,6 +1190,75 @@ export function lintStatutePackage(
         ruleId: rule.id,
         message: `시행 기간 오류: ${rule.id} (${rule.source.effectiveFrom} ~ ${rule.source.effectiveTo})`,
       });
+    }
+  }
+
+  // v0.6 (P1-5): GlobalConstraintSpec structural & target integrity validation (Gate 2)
+  for (const gc of pkg.globalConstraints ?? []) {
+    if (!gc.scopeObjectRole || gc.scopeObjectRole.trim().length === 0) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INVALID_GLOBAL_CONSTRAINT",
+        message: `전역 제약조건 ${gc.constraintId}의 scopeObjectRole이 비어 있습니다.`,
+      });
+    }
+    if (gc.targetRuleIds.length === 0) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INVALID_GLOBAL_CONSTRAINT",
+        message: `전역 제약조건 ${gc.constraintId}의 targetRuleIds가 비어 있습니다.`,
+      });
+    }
+    for (const tid of gc.targetRuleIds) {
+      if (!ruleById.has(tid)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_GLOBAL_CONSTRAINT_TARGET",
+          message: `전역 제약조건 ${gc.constraintId}가 존재하지 않는 대상 규칙(${tid})을 참조합니다.`,
+        });
+      }
+    }
+    if (gc.kind === "proRataAggregateCap") {
+      if (gc.capOutputKey === undefined && gc.capExpr === undefined && gc.capConstant === undefined) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "INVALID_GLOBAL_CONSTRAINT",
+          message: `proRataAggregateCap 제약조건 ${gc.constraintId}에 capOutputKey/capExpr/capConstant가 모두 누락되었습니다.`,
+        });
+      }
+      if (gc.capExpr) {
+        for (const ref of collectValueExprTableRefs(gc.capExpr)) {
+          if (!tableById.has(ref.tableId)) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "BROKEN_TABLE_REFERENCE",
+              message: `전역 제약조건 ${gc.constraintId}의 capExpr이 존재하지 않는 Bi-Temporal 표(${ref.tableId})를 참조합니다.`,
+            });
+          }
+        }
+      }
+    } else if (gc.kind === "exclusivityMutex" && gc.maxActive < 1) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INVALID_GLOBAL_CONSTRAINT",
+        message: `exclusivityMutex 제약조건 ${gc.constraintId}의 maxActive(${gc.maxActive})는 1 이상이어야 합니다.`,
+      });
+    }
+    for (const pat of PLANE2_LEAKAGE_PATTERNS) {
+      if (pat.test(gc.label)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "PLANE_2_INTERPRETIVE_LEAKAGE",
+          message: `Plane 1 순수성 위반: 전역 제약조건 ${gc.constraintId}.label("${gc.label}")에 판례·학설 표현(${pat})이 혼입되었습니다.`,
+        });
+      }
     }
   }
 

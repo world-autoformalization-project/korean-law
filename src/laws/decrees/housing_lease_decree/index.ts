@@ -1,4 +1,9 @@
-import { createSourceSpan, type SourceSpan, type StatutePackage } from "../../../domain/index.ts";
+import {
+  createSourceSpan,
+  type GlobalConstraintSpec,
+  type SourceSpan,
+  type StatutePackage,
+} from "../../../domain/index.ts";
 import type { LawModule, SourceRepositoryPort } from "../../../ports/index.ts";
 import { SUPER_PRIORITY_BI_TEMPORAL_TABLE } from "./brackets.ts";
 import { housingLeaseDecreeProtocols } from "./protocols.ts";
@@ -23,6 +28,20 @@ export function createHousingLeaseDecreeModule(repo: SourceRepositoryPort): LawM
     sourceTexts,
     rules: buildHousingLeaseDecreeRules(span),
     tables: Object.freeze([SUPER_PRIORITY_BI_TEMPORAL_TABLE]),
+    globalConstraints: Object.freeze<ReadonlyArray<GlobalConstraintSpec>>([
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "HL-DEC-10-2-HALF-HOUSE-CAP",
+        label: "주택임대차보호법 시행령 제10조 제2항 복수 소액임차인 주택가액 1/2 합산 상한 비례배분",
+        sourceRecordId: "HL-DEC-10-11-2023",
+        scopeObjectRole: "house",
+        targetRuleIds: Object.freeze(["RULE-HL-DEC-10-11-2021", "RULE-HL-DEC-10-11-2023"]),
+        amountOutputKey: "protectedAmountWon",
+        capOutputKey: "halfHouseValueCapWon",
+        capAggregation: "requireEqual",
+        rounding: "floor",
+      },
+    ]),
   });
 
   return Object.freeze({

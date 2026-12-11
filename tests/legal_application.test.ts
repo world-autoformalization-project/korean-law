@@ -1718,3 +1718,149 @@ test("5.6 v0.5 P1: Multi-entity & multi-property instantiation (evaluateMultiRel
   });
   assert.equal(diffPropNoConflict.crossRelationConflicts.length, 0);
 });
+
+test("5.7 v0.6 P1-5: GlobalConstraintSpec executes Decree Art. 10(2) multi-tenant 1/2 pro-rata cap, BigInt precision, CAP_DISAGREEMENT, separate-house isolation & exclusivityMutex", () => {
+  const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
+  const entities: ReadonlyArray<LegalEntity> = [
+    { entityId: "ENT-T1", kind: "naturalPerson", name: "임차인 A" },
+    { entityId: "ENT-T2", kind: "naturalPerson", name: "임차인 B" },
+    { entityId: "ENT-T3", kind: "naturalPerson", name: "임차인 C" },
+    { entityId: "ENT-COURT", kind: "stateOrgan", name: "경매법원" },
+    { entityId: "PROP-HOUSE-A", kind: "property", name: "다가구 주택 A (가액 1억)" },
+    { entityId: "PROP-HOUSE-B", kind: "property", name: "다가구 주택 B (가액 1억)" },
+  ];
+
+  // 1) 3 tenants sharing PROP-HOUSE-A (houseValue = 100M -> 1/2 cap = 50M), each deposit = 30M (raw sum = 90M > 50M)
+  //    Exact BigInt floor pro-rata: floor(30,000,000 * 50,000,000 / 90,000,000) = 16,666,666 each (sum = 49,999,998 <= 50,000,000)!
+  const threeTenants = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-T1", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-T2", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-T3", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  assert.equal(threeTenants.globalConstraintViolations.length, 0);
+  const gcRes = threeTenants.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-2-HALF-HOUSE-CAP")!;
+  assert.equal(gcRes.status, "PRO_RATA_REDUCED");
+  assert.equal(gcRes.rawSum, 90_000_000);
+  assert.equal(gcRes.effectiveCap, 50_000_000);
+  assert.equal(gcRes.adjustedSum, 49_999_998);
+  assert.equal(gcRes.adjustments.length, 3);
+  for (const tid of ["ENT-T1", "ENT-T2", "ENT-T3"]) {
+    const eff = threeTenants.effectsByEntity[tid]!.find((e) => e.ruleId === "RULE-HL-DEC-10-11-2023")!;
+    assert.equal(eff.computedValues.protectedAmountWon?.value, 16_666_666, "effectsByEntity MUST reflect post-pro-rata value");
+  }
+  const objEffs = threeTenants.effectsByObject["PROP-HOUSE-A"]!;
+  assert.equal(objEffs.reduce((s, e) => s + (e.computedValues.protectedAmountWon?.value ?? 0), 0), 49_999_998);
+
+  // 2) Distinct houses (PROP-HOUSE-A vs PROP-HOUSE-B) are isolated -> ZERO pro-rata reduction!
+  const separateHouses = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 40_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-B" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 40_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  assert.equal(separateHouses.globalConstraintResults.every((r) => r.status === "SATISFIED"), true);
+  assert.equal(separateHouses.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon?.value, 40_000_000);
+  assert.equal(separateHouses.effectsByEntity["ENT-T2"]![0]!.computedValues.protectedAmountWon?.value, 40_000_000);
+
+  // 3) CAP_DISAGREEMENT: Two tenants on SAME house reporting inconsistent houseValueWon (100M vs 120M)
+  const capDisagree = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-D1", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-D2", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-A" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 120_000_000 },
+      },
+    ],
+  });
+  assert.equal(capDisagree.globalConstraintViolations.length, 1);
+  assert.equal(capDisagree.globalConstraintViolations[0]!.reason, "CAP_DISAGREEMENT");
+  assert.equal(capDisagree.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon?.status, "unknown");
+  assert.equal(capDisagree.effectsByEntity["ENT-T2"]![0]!.computedValues.protectedAmountWon?.status, "unknown");
+
+  // 4) BigInt precision (alloc * cap > 2^53) + exclusivityMutex violation on synthetic law-agnostic package
+  const syntheticRule = {
+    ...decMod.pkg.rules[0]!,
+    id: "RULE-SYN-ALLOC",
+    preconditions: { op: "fact" as const, key: "ok", label: "ok" },
+    exceptions: undefined,
+    quantitativeOutputs: {
+      alloc: { label: "배분액", unit: "KRW" as const, expr: { op: "factNum" as const, key: "claimWon", unit: "KRW" as const, label: "청구액" } },
+    },
+  };
+  const synPkg = {
+    ...decMod.pkg,
+    lawSlug: "syn_global",
+    rules: [syntheticRule],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap" as const,
+        constraintId: "SYN-BIGINT-CAP",
+        label: "대규모 자산 BigInt 비례배분",
+        scopeObjectRole: "estate",
+        targetRuleIds: ["RULE-SYN-ALLOC"],
+        amountOutputKey: "alloc",
+        capConstant: 100_000_000_001, // ~1e11; 200e9 * 100e9 = 2e22 > Number.MAX_SAFE_INTEGER (9e15)!
+        rounding: "floor" as const,
+      },
+      {
+        kind: "exclusivityMutex" as const,
+        constraintId: "SYN-MUTEX",
+        label: "배타적 단일 수급권",
+        scopeObjectRole: "estate",
+        targetRuleIds: ["RULE-SYN-ALLOC"],
+        maxActive: 1,
+      },
+    ],
+  };
+  const synReport = evaluateMultiRelationCase([synPkg], {
+    entities: [
+      { entityId: "E1", kind: "naturalPerson", name: "채권자 1" },
+      { entityId: "E2", kind: "naturalPerson", name: "채권자 2" },
+      { entityId: "E-COURT", kind: "stateOrgan", name: "법원" },
+      { entityId: "EST-1", kind: "property", name: "재단 1" },
+    ],
+    defaultTimeline: "2024-06-01",
+    relations: [
+      {
+        binding: { relationId: "R1", roleBindings: { tenant: "E1", auctionCourt: "E-COURT" }, objectBindings: { estate: "EST-1" } },
+        facts: { ok: true, claimWon: 100_000_000_000 },
+      },
+      {
+        binding: { relationId: "R2", roleBindings: { tenant: "E2", auctionCourt: "E-COURT" }, objectBindings: { estate: "EST-1" } },
+        facts: { ok: true, claimWon: 100_000_000_000 },
+      },
+    ],
+  });
+  const bigRes = synReport.globalConstraintResults.find((g) => g.constraintId === "SYN-BIGINT-CAP")!;
+  assert.equal(bigRes.status, "PRO_RATA_REDUCED");
+  // Exact BigInt floor((100_000_000_000 * 100_000_000_001) / 200_000_000_000) = 50_000_000_000 (no float rounding drift!)
+  assert.equal(synReport.effectsByEntity["E1"]![0]!.computedValues.alloc?.value, 50_000_000_000);
+  assert.equal(synReport.effectsByEntity["E2"]![0]!.computedValues.alloc?.value, 50_000_000_000);
+  assert.ok(synReport.globalConstraintViolations.some((v) => v.reason === "EXCLUSIVITY_VIOLATED"));
+});
