@@ -1,0 +1,15 @@
+{
+  "lawSlug": "civil_code",
+  "nodes": [
+    {
+      "id": "RULE-CIVIL-618",
+      "label": "제3편 제2장 제7절 제618조 (임대차의 의의): 민법 일반 임대차의 의의 및 성립 효력",
+      "rank": "statute",
+      "articlePath": "제3편 제2장 제7절 제618조 (임대차의 의의)",
+      "slotCount": 0
+    }
+  ],
+  "edges": [],
+  "hasDelegationCycle": false,
+  "hasMutatisMutandisCycle": false
+}

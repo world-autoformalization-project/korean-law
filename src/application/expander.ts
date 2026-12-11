@@ -1,0 +1,590 @@
+/**
+ * Application Service: Mutatis Mutandis Expander (준용 자동 전개기)
+ *
+ * Transforms declarative `mutatisMutandis` references into concrete Derived `StatutoryRule`s
+ * by cloning the target rule's AST (`preconditions`, `exceptions`, `effect`, `temporalEffect`,
+ * `quantitativeOutputs`), applying term & fact-key substitutions, stripping `excludedClauses`,
+ * filtering unused slots, and recording full `derivedFrom` provenance.
+ *
+ * Pure Application Layer: ZERO I/O.
+ */
+
+import {
+  collectConditionClauseTokens,
+  collectSlotIds,
+  collectValueExprSlotIds,
+  isActionTerm,
+  type ActionSpec,
+  type ConditionExpr,
+  type HohfeldPosition,
+  type MutatisMutandis,
+  type QuantitativeOutputSpec,
+  type StatutePackage,
+  type StatutoryRule,
+  type TemporalConditionCheck,
+  type TemporalEffect,
+  type ValueExpr,
+} from "../domain/index.ts";
+
+export interface MutatisMutandisRuleExpansionResult {
+  readonly expandedRules: ReadonlyArray<StatutoryRule>;
+  readonly derivedRules: ReadonlyArray<StatutoryRule>;
+  readonly cycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly errors: ReadonlyArray<string>;
+}
+
+export interface MutatisMutandisExpansionResult {
+  readonly expandedPackage: StatutePackage;
+  readonly derivedRules: ReadonlyArray<StatutoryRule>;
+  readonly cycles: ReadonlyArray<ReadonlyArray<string>>;
+  readonly errors: ReadonlyArray<string>;
+}
+
+function applyTermSubs(
+  text: string,
+  subs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): string {
+  let out = text;
+  for (const s of subs) {
+    if (s.from.length > 0) {
+      out = out.split(s.from).join(s.to);
+    }
+  }
+  return out;
+}
+
+function subFactKey(
+  key: string,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): string {
+  for (const s of factSubs) {
+    if (s.from === key) return s.to;
+  }
+  return key;
+}
+
+function nodeMatchesExcluded(expr: ConditionExpr, excluded: ReadonlySet<string>): boolean {
+  if (expr.clauseId && excluded.has(expr.clauseId)) return true;
+  if ("label" in expr && excluded.has(expr.label)) return true;
+  switch (expr.op) {
+    case "fact":
+    case "cmp":
+      return excluded.has(expr.key);
+    case "slot":
+      return excluded.has(expr.slotId);
+    default:
+      return false;
+  }
+}
+
+function transformTemporalCheck(
+  check: TemporalConditionCheck,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): TemporalConditionCheck {
+  switch (check.kind) {
+    case "nextDayZeroHourReached":
+      return {
+        ...check,
+        requiredEventKeys: check.requiredEventKeys.map((k) => subFactKey(k, factSubs)),
+        ...(check.asOfEventKey ? { asOfEventKey: subFactKey(check.asOfEventKey, factSubs) } : {}),
+      };
+    case "periodElapsed":
+      return {
+        ...check,
+        fromEventKey: subFactKey(check.fromEventKey, factSubs),
+        ...(check.asOfEventKey ? { asOfEventKey: subFactKey(check.asOfEventKey, factSubs) } : {}),
+      };
+    case "withinBackwardMonthWindow":
+      return {
+        ...check,
+        referenceExpiryEventKey: subFactKey(check.referenceExpiryEventKey, factSubs),
+        ...(check.eventKey ? { eventKey: subFactKey(check.eventKey, factSubs) } : {}),
+      };
+    case "dateBefore":
+    case "dateOnOrBefore":
+    case "dateAfter":
+    case "dateOnOrAfter":
+      return {
+        ...check,
+        leftEventKey: subFactKey(check.leftEventKey, factSubs),
+        rightEventKey: subFactKey(check.rightEventKey, factSubs),
+      };
+  }
+}
+
+function transformValueExpr(
+  expr: ValueExpr,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  excluded: ReadonlySet<string>,
+): ValueExpr {
+  switch (expr.op) {
+    case "const":
+      return {
+        ...expr,
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    case "factNum":
+      return {
+        ...expr,
+        key: subFactKey(expr.key, factSubs),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      return {
+        ...expr,
+        args: expr.args.map((a) => transformValueExpr(a, termSubs, factSubs, excluded)),
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    case "sub":
+      return {
+        ...expr,
+        left: transformValueExpr(expr.left, termSubs, factSubs, excluded),
+        right: transformValueExpr(expr.right, termSubs, factSubs, excluded),
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    case "divFloor":
+    case "divRatio":
+      return {
+        ...expr,
+        numerator: transformValueExpr(expr.numerator, termSubs, factSubs, excluded),
+        denominator: transformValueExpr(expr.denominator, termSubs, factSubs, excluded),
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    case "clamp":
+      return {
+        ...expr,
+        value: transformValueExpr(expr.value, termSubs, factSubs, excluded),
+        minVal: transformValueExpr(expr.minVal, termSubs, factSubs, excluded),
+        maxVal: transformValueExpr(expr.maxVal, termSubs, factSubs, excluded),
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    case "if": {
+      const cond = transformConditionExpr(expr.condition, termSubs, factSubs, excluded);
+      const thenExpr = transformValueExpr(expr.thenExpr, termSubs, factSubs, excluded);
+      const elseExpr = transformValueExpr(expr.elseExpr, termSubs, factSubs, excluded);
+      if (!cond) return thenExpr;
+      return {
+        ...expr,
+        condition: cond,
+        thenExpr,
+        elseExpr,
+        ...(expr.label ? { label: applyTermSubs(expr.label, termSubs) } : {}),
+      };
+    }
+    case "tableLookup": {
+      const nextMatch: Record<string, string> = {};
+      for (const [col, fk] of Object.entries(expr.matchFactKeys)) {
+        nextMatch[col] = subFactKey(fk, factSubs);
+      }
+      return {
+        ...expr,
+        matchFactKeys: nextMatch,
+        ...(expr.temporalAnchorKey
+          ? { temporalAnchorKey: subFactKey(expr.temporalAnchorKey, factSubs) }
+          : {}),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    }
+  }
+}
+
+function transformConditionExpr(
+  expr: ConditionExpr,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  excluded: ReadonlySet<string>,
+): ConditionExpr | null {
+  if (nodeMatchesExcluded(expr, excluded)) return null;
+
+  switch (expr.op) {
+    case "fact":
+      return {
+        ...expr,
+        key: subFactKey(expr.key, factSubs),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "slot":
+      return {
+        ...expr,
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "cmp":
+      return {
+        ...expr,
+        key: subFactKey(expr.key, factSubs),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "cmpExpr":
+      return {
+        ...expr,
+        left: transformValueExpr(expr.left, termSubs, factSubs, excluded),
+        right: transformValueExpr(expr.right, termSubs, factSubs, excluded),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "temporal":
+      return {
+        ...expr,
+        check: transformTemporalCheck(expr.check, factSubs),
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "not": {
+      const arg = transformConditionExpr(expr.arg, termSubs, factSubs, excluded);
+      if (!arg) return null;
+      return { ...expr, arg };
+    }
+    case "and":
+    case "or": {
+      const args: ConditionExpr[] = [];
+      for (const a of expr.args) {
+        const transformed = transformConditionExpr(a, termSubs, factSubs, excluded);
+        if (transformed) args.push(transformed);
+      }
+      if (args.length === 0) return null;
+      if (args.length === 1) return args[0]!;
+      return { ...expr, args };
+    }
+  }
+}
+
+function transformActionSpec(
+  spec: ActionSpec,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): ActionSpec {
+  if (!isActionTerm(spec)) {
+    return applyTermSubs(spec, termSubs);
+  }
+  return Object.freeze({
+    ...spec,
+    actionId: subFactKey(spec.actionId, factSubs),
+    ...(spec.object ? { object: applyTermSubs(spec.object, termSubs) } : {}),
+    ...(spec.label ? { label: applyTermSubs(spec.label, termSubs) } : {}),
+  });
+}
+
+function transformHohfeld(
+  pos: HohfeldPosition,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): HohfeldPosition {
+  const subActor = (actor: string) => applyTermSubs(actor, termSubs);
+  switch (pos.kind) {
+    case "claim":
+      return {
+        kind: "claim",
+        holder: subActor(pos.holder),
+        counterparty: subActor(pos.counterparty),
+        action: transformActionSpec(pos.action, termSubs, factSubs),
+      };
+    case "duty":
+      return {
+        kind: "duty",
+        bearer: subActor(pos.bearer),
+        beneficiary: subActor(pos.beneficiary),
+        action: transformActionSpec(pos.action, termSubs, factSubs),
+      };
+    case "privilege":
+      return {
+        kind: "privilege",
+        holder: subActor(pos.holder),
+        counterparty: subActor(pos.counterparty),
+        action: transformActionSpec(pos.action, termSubs, factSubs),
+      };
+    case "noRight":
+      return {
+        kind: "noRight",
+        bearer: subActor(pos.bearer),
+        counterparty: subActor(pos.counterparty),
+        action: transformActionSpec(pos.action, termSubs, factSubs),
+      };
+    case "power":
+      return {
+        kind: "power",
+        holder: subActor(pos.holder),
+        subject: subActor(pos.subject),
+        legalChange: transformActionSpec(pos.legalChange, termSubs, factSubs),
+      };
+    case "liability":
+      return {
+        kind: "liability",
+        bearer: subActor(pos.bearer),
+        actor: subActor(pos.actor),
+        legalChange: transformActionSpec(pos.legalChange, termSubs, factSubs),
+      };
+    case "immunity":
+      return {
+        kind: "immunity",
+        holder: subActor(pos.holder),
+        counterparty: subActor(pos.counterparty),
+        protectedStatus: transformActionSpec(pos.protectedStatus, termSubs, factSubs),
+      };
+    case "disability":
+      return {
+        kind: "disability",
+        bearer: subActor(pos.bearer),
+        counterparty: subActor(pos.counterparty),
+        blockedChange: transformActionSpec(pos.blockedChange, termSubs, factSubs),
+      };
+  }
+}
+
+function transformTemporalEffect(
+  te: TemporalEffect,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+): TemporalEffect {
+  switch (te.kind) {
+    case "immediate":
+      return {
+        ...te,
+        anchorEventKey: subFactKey(te.anchorEventKey, factSubs),
+        ...(te.label ? { label: applyTermSubs(te.label, termSubs) } : {}),
+      };
+    case "nextDayZeroHour":
+      return {
+        ...te,
+        anchorEventKeys: te.anchorEventKeys.map((k) => subFactKey(k, factSubs)),
+        ...(te.label ? { label: applyTermSubs(te.label, termSubs) } : {}),
+      };
+    case "afterPeriod":
+      return {
+        ...te,
+        anchorEventKey: subFactKey(te.anchorEventKey, factSubs),
+        ...(te.label ? { label: applyTermSubs(te.label, termSubs) } : {}),
+      };
+    case "withinBackwardWindow":
+      return {
+        ...te,
+        referenceEventKey: subFactKey(te.referenceEventKey, factSubs),
+        ...(te.label ? { label: applyTermSubs(te.label, termSubs) } : {}),
+      };
+    case "durationExtension":
+      return {
+        ...te,
+        ...(te.label ? { label: applyTermSubs(te.label, termSubs) } : {}),
+      };
+  }
+}
+
+/** Detects directed cycles in the `mutatisMutandis` graph (e.g., A -> B -> A) */
+export function detectMutatisMutandisCycles(
+  rules: ReadonlyArray<StatutoryRule>,
+): ReadonlyArray<ReadonlyArray<string>> {
+  const nextByRule = new Map<string, string>();
+  for (const r of rules) {
+    if (r.mutatisMutandis) {
+      nextByRule.set(r.id, r.mutatisMutandis.targetRuleId);
+    }
+  }
+
+  const visited = new Set<string>();
+  const cycles: string[][] = [];
+
+  for (const start of nextByRule.keys()) {
+    if (visited.has(start)) continue;
+    const path: string[] = [];
+    const indexInPath = new Map<string, number>();
+    let curr: string | undefined = start;
+
+    while (curr !== undefined) {
+      if (indexInPath.has(curr)) {
+        const cycleStart = indexInPath.get(curr)!;
+        cycles.push([...path.slice(cycleStart), curr]);
+        break;
+      }
+      if (visited.has(curr)) break;
+      indexInPath.set(curr, path.length);
+      path.push(curr);
+      visited.add(curr);
+      curr = nextByRule.get(curr);
+    }
+  }
+
+  return cycles;
+}
+
+/** Returns any `excludedClauses` identifiers that do not match any clause in `targetRule` */
+export function findUnmatchedExcludedClauses(
+  targetRule: StatutoryRule,
+  mm: MutatisMutandis,
+): ReadonlyArray<string> {
+  if (mm.excludedClauses.length === 0) return [];
+  const available = collectConditionClauseTokens(targetRule.preconditions);
+  collectConditionClauseTokens(targetRule.exceptions, available);
+  return mm.excludedClauses.filter((c) => !available.has(c));
+}
+
+function deriveRuleFromMutatisMutandis(
+  invokingRule: StatutoryRule,
+  targetRule: StatutoryRule,
+  mm: MutatisMutandis,
+): StatutoryRule {
+  const termSubs = mm.termSubstitutions;
+  const factSubs = mm.factKeySubstitutions ?? [];
+  const overrideSubs = mm.overrideTargetSubstitutions ?? [];
+  const excludedSet = new Set(mm.excludedClauses);
+
+  const subRuleId = (id: string): string => {
+    for (const s of overrideSubs) {
+      if (s.from === id) return s.to;
+    }
+    return id;
+  };
+
+  const preconditions =
+    transformConditionExpr(targetRule.preconditions, termSubs, factSubs, excludedSet) ??
+    targetRule.preconditions;
+  const exceptions = targetRule.exceptions
+    ? (transformConditionExpr(targetRule.exceptions, termSubs, factSubs, excludedSet) ?? undefined)
+    : undefined;
+
+  let quantitativeOutputs: Record<string, QuantitativeOutputSpec> | undefined;
+  if (targetRule.quantitativeOutputs) {
+    quantitativeOutputs = {};
+    for (const [k, spec] of Object.entries(targetRule.quantitativeOutputs)) {
+      quantitativeOutputs[k] = {
+        label: applyTermSubs(spec.label, termSubs),
+        unit: spec.unit,
+        expr: transformValueExpr(spec.expr, termSubs, factSubs, excludedSet),
+      };
+    }
+  }
+
+  const usedSlots = collectSlotIds(preconditions);
+  collectSlotIds(exceptions, usedSlots);
+  if (quantitativeOutputs) {
+    for (const spec of Object.values(quantitativeOutputs)) {
+      collectValueExprSlotIds(spec.expr, usedSlots);
+    }
+  }
+  const slots = targetRule.slots
+    .filter((s) => usedSlots.has(s.slotId))
+    .map((s) => ({ ...s, label: applyTermSubs(s.label, termSubs) }));
+
+  const derivedId = mm.derivedRuleId ?? `${invokingRule.id}::MM::${targetRule.id}`;
+
+  return Object.freeze({
+    id: derivedId,
+    title: `[준용 전개] ${applyTermSubs(targetRule.title, termSubs)} (← ${invokingRule.source.articlePath})`,
+    rank: invokingRule.rank,
+    regime: invokingRule.regime,
+    source: invokingRule.source,
+    delegatedFrom: invokingRule.delegatedFrom,
+    mandatory: invokingRule.mandatory,
+    ...(invokingRule.asymmetricProtection
+      ? { asymmetricProtection: invokingRule.asymmetricProtection }
+      : {}),
+    listNature: targetRule.listNature,
+    mutatisMutandis: null,
+    overrides: targetRule.overrides.map((ov) => ({
+      ...ov,
+      targetRuleId: subRuleId(ov.targetRuleId),
+    })),
+    references: Array.from(
+      new Set([
+        invokingRule.id,
+        targetRule.id,
+        ...targetRule.references.map(subRuleId),
+        ...overrideSubs.map((s) => s.to),
+      ]),
+    ),
+    slots,
+    preconditions,
+    ...(exceptions ? { exceptions } : {}),
+    ...(targetRule.epistemicDevice
+      ? {
+          epistemicDevice: {
+            ...targetRule.epistemicDevice,
+            statement: applyTermSubs(targetRule.epistemicDevice.statement, termSubs),
+          },
+        }
+      : {}),
+    effect: transformHohfeld(targetRule.effect, termSubs, factSubs),
+    validityEffect: targetRule.validityEffect,
+    koreanSummaryTemplate: `[준용(${invokingRule.source.articlePath}→${targetRule.source.articlePath})] ${applyTermSubs(targetRule.koreanSummaryTemplate, termSubs)}`,
+    ...(targetRule.temporalAnchorKey
+      ? { temporalAnchorKey: subFactKey(targetRule.temporalAnchorKey, factSubs) }
+      : {}),
+    ...(targetRule.temporalEffect
+      ? { temporalEffect: transformTemporalEffect(targetRule.temporalEffect, termSubs, factSubs) }
+      : {}),
+    ...(quantitativeOutputs ? { quantitativeOutputs } : {}),
+    derivedFrom: Object.freeze({
+      kind: "mutatisMutandis",
+      invokingRuleId: invokingRule.id,
+      targetRuleId: targetRule.id,
+      appliedSubstitutions: termSubs,
+      excludedClauses: mm.excludedClauses,
+    }),
+  });
+}
+
+export function expandRulesMutatisMutandis(
+  rules: ReadonlyArray<StatutoryRule>,
+  externalRules: ReadonlyArray<StatutoryRule> = [],
+): MutatisMutandisRuleExpansionResult {
+  const allRules = [...externalRules, ...rules];
+  const ruleById = new Map<string, StatutoryRule>(allRules.map((r) => [r.id, r]));
+  const cycles = detectMutatisMutandisCycles(allRules);
+  const errors: string[] = [];
+
+  for (const cyc of cycles) {
+    errors.push(`준용 순환 감지: ${cyc.join(" → ")}`);
+  }
+
+  const cycleMembers = new Set<string>(cycles.flat());
+  const derivedRules: StatutoryRule[] = [];
+  const seenDerivedIds = new Set<string>(rules.map((r) => r.id));
+
+  for (const rule of rules) {
+    const mm = rule.mutatisMutandis;
+    if (!mm) continue;
+    if (cycleMembers.has(rule.id)) continue;
+
+    const target = ruleById.get(mm.targetRuleId);
+    if (!target) {
+      errors.push(`규칙 ${rule.id}: 준용 대상 규칙(${mm.targetRuleId})을 찾을 수 없습니다.`);
+      continue;
+    }
+
+    const unmatched = findUnmatchedExcludedClauses(target, mm);
+    if (unmatched.length > 0) {
+      errors.push(
+        `규칙 ${rule.id}: excludedClauses에 대상 규칙(${target.id})에 존재하지 않는 조항 식별자 포함: ${unmatched.join(", ")}`,
+      );
+    }
+
+    const derived = deriveRuleFromMutatisMutandis(rule, target, mm);
+    if (!seenDerivedIds.has(derived.id)) {
+      seenDerivedIds.add(derived.id);
+      derivedRules.push(derived);
+    }
+  }
+
+  return {
+    expandedRules: Object.freeze([...rules, ...derivedRules]),
+    derivedRules: Object.freeze(derivedRules),
+    cycles,
+    errors,
+  };
+}
+
+export function expandMutatisMutandis(
+  pkg: StatutePackage,
+  externalRules: ReadonlyArray<StatutoryRule> = [],
+): MutatisMutandisExpansionResult {
+  const res = expandRulesMutatisMutandis(pkg.rules, externalRules);
+  return {
+    expandedPackage: Object.freeze({
+      ...pkg,
+      rules: res.expandedRules,
+    }),
+    derivedRules: res.derivedRules,
+    cycles: res.cycles,
+    errors: res.errors,
+  };
+}

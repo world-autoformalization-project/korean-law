@@ -1,0 +1,51 @@
+{
+  "lawSlug": "housing_lease_decree",
+  "nodes": [
+    {
+      "id": "RULE-HL-DEC-10-11-2023",
+      "label": "제10조·제11조 (2023.2.21. 시행): 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2023.2.21. 시행)",
+      "rank": "presidentialDecree",
+      "articlePath": "제10조·제11조 (2023.2.21. 시행)",
+      "slotCount": 0,
+      "temporalAnchorKey": "earliestMortgageDate"
+    },
+    {
+      "id": "RULE-HL-DEC-10-11-2021",
+      "label": "제10조·제11조 (2021.5.11. 시행): 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2021.5.11.~2023.2.20. 기준)",
+      "rank": "presidentialDecree",
+      "articlePath": "제10조·제11조 (2021.5.11. 시행)",
+      "slotCount": 0,
+      "temporalAnchorKey": "earliestMortgageDate"
+    }
+  ],
+  "edges": [
+    {
+      "from": "RULE-HL-DEC-10-11-2023",
+      "to": "RULE-HL-8-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-DEC-10-11-2023",
+      "to": "RULE-HL-DEC-10-11-2021",
+      "kind": "override",
+      "detail": "lexPosterior"
+    },
+    {
+      "from": "RULE-HL-DEC-10-11-2023",
+      "to": "RULE-HL-8-1",
+      "kind": "delegatedFrom"
+    },
+    {
+      "from": "RULE-HL-DEC-10-11-2021",
+      "to": "RULE-HL-8-1",
+      "kind": "reference"
+    },
+    {
+      "from": "RULE-HL-DEC-10-11-2021",
+      "to": "RULE-HL-8-1",
+      "kind": "delegatedFrom"
+    }
+  ],
+  "hasDelegationCycle": false,
+  "hasMutatisMutandisCycle": false
+}

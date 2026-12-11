@@ -1,0 +1,24 @@
+[
+  {
+    "id": "HL-DEC-10-11-2023",
+    "statuteId": "KR-DECREE-HOUSING-LEASE",
+    "statuteTitle": "주택임대차보호법 시행령",
+    "articlePath": "제10조·제11조 (2023.2.21. 시행)",
+    "rank": "presidentialDecree",
+    "effectiveFrom": "2023-02-21",
+    "effectiveTo": null,
+    "verbatimText": "우선변제를 받을 임차인의 범위 및 보증금 중 일정액: 서울특별시 1억6천500만원 이하(5천500만원), 수도권 과밀억제권역 등 1억4천500만원 이하(4천800만원), 광역시 등 8천500만원 이하(2천800만원), 그 밖의 지역 7천500만원 이하(2천500만원). 다만 보증금 중 일정액이 주택가액의 2분의 1을 초과하는 경우에는 주택가액의 2분의 1에 해당하는 금액까지만 우선변제권이 있다.",
+    "verbatimHash": "a04c9235f263eaccda336e83bb7bc15bfb3c7137dcd115baaf078d5c2a2f141e"
+  },
+  {
+    "id": "HL-DEC-10-11-2021",
+    "statuteId": "KR-DECREE-HOUSING-LEASE",
+    "statuteTitle": "주택임대차보호법 시행령",
+    "articlePath": "제10조·제11조 (2021.5.11. 시행)",
+    "rank": "presidentialDecree",
+    "effectiveFrom": "2021-05-11",
+    "effectiveTo": "2023-02-21",
+    "verbatimText": "우선변제를 받을 임차인의 범위 및 보증금 중 일정액(2021.5.11.~2023.2.20.): 서울특별시 1억5천만원 이하(5천만원), 수도권 과밀억제권역 등 1억3천만원 이하(4천300만원), 광역시 등 7천만원 이하(2천300만원), 그 밖의 지역 6천만원 이하(2천만원). 주택가액의 2분의 1 상한 적용.",
+    "verbatimHash": "8c6a6db062afabac830c127066a5fc75041d78807472e23de72eee80d3763923"
+  }
+]

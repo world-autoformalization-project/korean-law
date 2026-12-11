@@ -1,0 +1,1286 @@
+/**
+ * LexKernel v0.3 Adversarial Legal Application & Jurisprudential Boundary Test Suite
+ *
+ * Verifies Republic of Korea Housing Lease Protection Act (주택임대차보호법),
+ * its Presidential Decree (시행령 제10·11조), and Civil Code (민법 제157~161조·제618조)
+ * against adversarial boundary cases agreed upon with jurisprudence_agent.
+ */
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+import {
+  detectImplicitConflicts,
+  evaluateLegalSystem,
+  evaluatePackage,
+  evaluateRule,
+  expandMutatisMutandis,
+  lintStatutePackage,
+} from "../src/application/index.ts";
+import {
+  actionTerm,
+  calculateCivilCodePeriodEnd,
+  computeBackwardMonthWindow,
+  computeNextDayZeroHour,
+  createEventTimeline,
+  createHolidayPredicate,
+  evalValueExpr,
+  isNextDayZeroHourReached,
+  isPeriodElapsedCivilCode,
+  isWithinBackwardMonthWindow,
+  type IsoDate,
+  type StatutePackage,
+  type StatutoryRule,
+} from "../src/domain/index.ts";
+import { runFullHarness } from "../src/harness/runner.ts";
+import { FsSourceRepository, sha256Verbatim } from "../src/infrastructure/fs_source_repository.ts";
+import { loadAllLawModules } from "../src/laws/registry.ts";
+import { HOUSING_LEASE_SLOTS as SLOTS } from "../src/laws/statutes/housing_lease/slots.ts";
+
+const ROOT = resolve(process.cwd());
+const repo = new FsSourceRepository(ROOT);
+const modules = loadAllLawModules(repo);
+const civilMod = modules.find((m) => m.lawPath === "statutes/civil_code")!;
+const hlMod = modules.find((m) => m.lawPath === "statutes/housing_lease")!;
+const decMod = modules.find((m) => m.lawPath === "decrees/housing_lease_decree")!;
+const allPackages: ReadonlyArray<StatutePackage> = [civilMod.pkg, hlMod.pkg, decMod.pkg];
+
+function makeTestRule(
+  overrides: Partial<StatutoryRule> & { readonly id: string },
+  sourceRecordId = "TEST-SRC-1",
+): StatutoryRule {
+  const verbatimText = "임대인은 정당한 사유 없이 계약을 해지하지 못한다.";
+  return {
+    title: `테스트 규범 ${overrides.id}`,
+    rank: "statute",
+    regime: "protectiveTeleological",
+    source: {
+      sourceRecordId,
+      statuteId: "KR-TEST",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: sha256Verbatim(verbatimText),
+    },
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "triggered", label: "요건 충족" },
+    effect: {
+      kind: "duty",
+      bearer: "landlord",
+      beneficiary: "tenant",
+      action: actionTerm("test_action", "do", { label: "테스트 행위" }),
+    },
+    validityEffect: { kind: "valid" },
+    koreanSummaryTemplate: "테스트 규범 요약",
+    ...overrides,
+  };
+}
+
+function makeTestPackage(rules: ReadonlyArray<StatutoryRule>): StatutePackage {
+  const verbatimText = "임대인은 정당한 사유 없이 계약을 해지하지 못한다.";
+  return {
+    lawSlug: "adversarial_test",
+    statuteId: "KR-TEST",
+    title: "적대적 검증용 가상 법령",
+    regime: "protectiveTeleological",
+    sourceTexts: [
+      {
+        id: "TEST-SRC-1",
+        statuteId: "KR-TEST",
+        statuteTitle: "적대적 검증용 가상 법령",
+        articlePath: "제1조 제1항",
+        rank: "statute",
+        effectiveFrom: "2020-01-01",
+        effectiveTo: null,
+        verbatimText,
+        verbatimHash: sha256Verbatim(verbatimText),
+      },
+    ],
+    rules,
+  };
+}
+
+// ============================================================================
+// Suite 1: 민법 제157~161조 기간 계산 및 주임법 기한 경계
+// ============================================================================
+
+test("1.1 Civil Code Art. 157: excludeStartDay default (초일 불산입) vs midnight proviso (오전 0시 시작 초일 산입)", () => {
+  const excluded = calculateCivilCodePeriodEnd({
+    startDate: "2025-03-01",
+    amount: 10,
+    unit: "days",
+    excludeStartDay: true,
+  });
+  assert.equal(excluded.countingStartDate, "2025-03-02");
+  assert.equal(excluded.expiryDate, "2025-03-11");
+  assert.equal(excluded.elapsedFromDate, "2025-03-12");
+  assert.equal(
+    isPeriodElapsedCivilCode({ startDate: "2025-03-01", amount: 10, unit: "days", asOf: "2025-03-11" }),
+    false,
+  );
+  assert.equal(
+    isPeriodElapsedCivilCode({ startDate: "2025-03-01", amount: 10, unit: "days", asOf: "2025-03-12" }),
+    true,
+  );
+  assert.equal(
+    isPeriodElapsedCivilCode({
+      startDate: "2025-03-01",
+      amount: 10,
+      unit: "days",
+      asOf: "2025-03-11",
+      inclusiveOfExpiryDay: true,
+    }),
+    true,
+  );
+
+  const includedMidnight = calculateCivilCodePeriodEnd({
+    startDate: "2025-03-01",
+    amount: 10,
+    unit: "days",
+    excludeStartDay: false,
+  });
+  assert.equal(includedMidnight.countingStartDate, "2025-03-01");
+  assert.equal(includedMidnight.expiryDate, "2025-03-10");
+  assert.equal(includedMidnight.elapsedFromDate, "2025-03-11");
+});
+
+test("1.2 Civil Code Art. 160(2) vs (3): leap/non-leap February month-end precision (2024-01-28 vs 2024-01-29)", () => {
+  // 윤년 2024-01-28 도달 + 1개월 -> 초일 불산입 기산일 2024-01-29 -> 2월 29일 존재(제160조 제2항) -> 전일 2024-02-28 만료!
+  const leapArt160_2 = calculateCivilCodePeriodEnd({
+    startDate: "2024-01-28",
+    amount: 1,
+    unit: "months",
+    excludeStartDay: true,
+  });
+  assert.equal(leapArt160_2.countingStartDate, "2024-01-29");
+  assert.equal(leapArt160_2.expiryDate, "2024-02-28");
+  assert.equal(leapArt160_2.elapsedFromDate, "2024-02-29");
+
+  // 윤년 2024-01-29 도달 + 1개월 -> 기산일 2024-01-30 -> 2월 30일 부존재(제160조 제3항) -> 말일 2024-02-29 만료!
+  const leapArt160_3 = calculateCivilCodePeriodEnd({
+    startDate: "2024-01-29",
+    amount: 1,
+    unit: "months",
+    excludeStartDay: true,
+  });
+  assert.equal(leapArt160_3.countingStartDate, "2024-01-30");
+  assert.equal(leapArt160_3.expiryDate, "2024-02-29");
+  assert.equal(leapArt160_3.elapsedFromDate, "2024-03-01");
+
+  // 평년 2025-01-29 도달 + 1개월 -> 기산일 2025-01-30 -> 2월 30일 부존재 -> 2025-02-28 만료
+  const nonLeapArt160_3 = calculateCivilCodePeriodEnd({
+    startDate: "2025-01-29",
+    amount: 1,
+    unit: "months",
+    excludeStartDay: true,
+  });
+  assert.equal(nonLeapArt160_3.expiryDate, "2025-02-28");
+  assert.equal(nonLeapArt160_3.elapsedFromDate, "2025-03-01");
+
+  // 초일 산입 기준 1월 31일 + 1개월 (평년 2월 28일 vs 윤년 2월 29일)
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2023-01-31", amount: 1, unit: "months", excludeStartDay: false }).expiryDate,
+    "2023-02-28",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2024-01-31", amount: 1, unit: "months", excludeStartDay: false }).expiryDate,
+    "2024-02-29",
+  );
+  // 초일 불산입 1월 31일 + 1개월 -> 기산일 2월 1일(월초) -> 2월 말일 (2023-02-28 / 2024-02-29)
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2023-01-31", amount: 1, unit: "months", excludeStartDay: true }).expiryDate,
+    "2023-02-28",
+  );
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2024-01-31", amount: 1, unit: "months", excludeStartDay: true }).expiryDate,
+    "2024-02-29",
+  );
+  // 2025-03-31 + 1개월 -> 기산일 2025-04-01 -> 2025-04-30 만료
+  assert.equal(
+    calculateCivilCodePeriodEnd({ startDate: "2025-03-31", amount: 1, unit: "months", excludeStartDay: true }).expiryDate,
+    "2025-04-30",
+  );
+});
+
+test("1.3 Civil Code Art. 161: Saturday/Sunday/Public Holiday extension vs non-application on Art. 3(1) & backward window", () => {
+  // 2025-02-28(금) + 1일(초일 불산입) -> rawExpiryDate 2025-03-01(토) -> 03-02(일) -> 03-03(대체공휴일 지정) -> 익영업일 2025-03-04(화)
+  const holidays = createHolidayPredicate(["2025-03-03"]);
+  const extended = calculateCivilCodePeriodEnd({
+    startDate: "2025-02-28",
+    amount: 1,
+    unit: "days",
+    excludeStartDay: true,
+    adjustHoliday: true,
+    isHoliday: holidays,
+  });
+  assert.equal(extended.rawExpiryDate, "2025-03-01");
+  assert.equal(extended.holidayAdjusted, true);
+  assert.equal(extended.expiryDate, "2025-03-04");
+  assert.equal(extended.elapsedFromDate, "2025-03-05");
+
+  // adjustHoliday: false이면 토요일 그대로 만료
+  const unextended = calculateCivilCodePeriodEnd({
+    startDate: "2025-02-28",
+    amount: 1,
+    unit: "days",
+    excludeStartDay: true,
+    adjustHoliday: false,
+    isHoliday: holidays,
+  });
+  assert.equal(unextended.holidayAdjusted, false);
+  assert.equal(unextended.expiryDate, "2025-03-01");
+
+  // 주임법 제3조 제1항 익일 0시: 금요일(2025-02-28) 인도·전입 완료 시 토요일(2025-03-01) 0시 대항력 발생 (제161조 미적용!)
+  assert.equal(computeNextDayZeroHour(["2025-02-28", "2025-02-28"]), "2025-03-01");
+  assert.equal(isNextDayZeroHourReached(["2025-02-28", "2025-02-28"], "2025-03-01"), true);
+
+  // 주임법 제6조의3 역산 마감일: E = 2024-08-31 -> windowEnd = 2024-06-30 (일요일) -> 2024-07-01(월요일) 연장 불가!
+  const winSun = computeBackwardMonthWindow("2024-08-31", 6, 2);
+  assert.equal(winSun.windowEnd, "2024-06-30");
+  assert.equal(isWithinBackwardMonthWindow("2024-06-30", "2024-08-31", 6, 2), true);
+  assert.equal(isWithinBackwardMonthWindow("2024-07-01", "2024-08-31", 6, 2), false);
+});
+
+test("1.4 Housing Lease Art. 3(1): asymmetric delivery vs registration dates -> max(dates)+1 day 0:00 & same-day mortgage race", () => {
+  const rule3_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-3-1")!;
+
+  // Case A: 인도 2025-03-05, 전입신고 2025-03-01 -> 늦은 날(03-05)의 익일 0시인 2025-03-06 발생 (03-02 아님!)
+  const factsA = { housingDelivered: true, residentRegistrationFiled: true };
+  const tlBefore = createEventTimeline("2025-03-02", {
+    housingDeliveryDate: "2025-03-05",
+    residentRegistrationDate: "2025-03-01",
+  });
+  const tlSameDay = createEventTimeline("2025-03-05", {
+    housingDeliveryDate: "2025-03-05",
+    residentRegistrationDate: "2025-03-01",
+  });
+  const tlNextDay = createEventTimeline("2025-03-06", {
+    housingDeliveryDate: "2025-03-05",
+    residentRegistrationDate: "2025-03-01",
+  });
+
+  assert.equal(evaluateRule(rule3_1, factsA, {}, { timeline: tlBefore }).finalEffective, false);
+  assert.equal(evaluateRule(rule3_1, factsA, {}, { timeline: tlSameDay }).finalEffective, false);
+  const resNextDay = evaluateRule(rule3_1, factsA, {}, { timeline: tlNextDay });
+  assert.equal(resNextDay.finalEffective, true);
+  assert.equal(resNextDay.temporalOutcome?.effectiveDate, "2025-03-06");
+
+  // Case B: 인도 2024-03-01, 전입신고 2024-03-03 -> 익일 0시 2024-03-04 (당일 2024-03-03 근저당과 경합 시 당일은 대항력 미취득!)
+  const tlSameDayMortgage = createEventTimeline("2024-03-03", {
+    housingDeliveryDate: "2024-03-01",
+    residentRegistrationDate: "2024-03-03",
+  });
+  const tlAfterMortgage = createEventTimeline("2024-03-04", {
+    housingDeliveryDate: "2024-03-01",
+    residentRegistrationDate: "2024-03-03",
+  });
+  assert.equal(evaluateRule(rule3_1, factsA, {}, { timeline: tlSameDayMortgage }).finalEffective, false);
+  assert.equal(evaluateRule(rule3_1, factsA, {}, { timeline: tlAfterMortgage }).finalEffective, true);
+});
+
+test("1.5 Housing Lease Art. 6-2: exact 3-month termination boundary (calendar months, leap/non-leap month-ends, no 90-day approx)", () => {
+  const rule6_2 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-6_2-1")!;
+  const baseFacts = { renewedByImpliedRenewal: true, tenantSentTerminationNotice: true };
+
+  // 2024-03-15 도달 -> 90일 후(2024-06-13) 미경과, 만료일(2024-06-15) 24:00 전 미경과, 2024-06-16 효력 발생!
+  for (const [asOf, expected] of [
+    ["2024-06-13", false],
+    ["2024-06-15", false],
+    ["2024-06-16", true],
+  ] as const) {
+    const res = evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline(asOf, { terminationNoticeReceiptDate: "2024-03-15" }),
+    });
+    assert.equal(res.finalEffective, expected, `2024-03-15 + 3m on ${asOf}`);
+    assert.equal(res.temporalOutcome?.periodResult?.expiryDate, "2024-06-15");
+    assert.equal(res.temporalOutcome?.periodResult?.elapsedFromDate, "2024-06-16");
+  }
+
+  // 2025-01-31 도달 (월초 기산 02-01) -> 만료일 2025-04-30, 효력 발생일 2025-05-01
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2025-04-30", { terminationNoticeReceiptDate: "2025-01-31" }),
+    }).finalEffective,
+    false,
+  );
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2025-05-01", { terminationNoticeReceiptDate: "2025-01-31" }),
+    }).finalEffective,
+    true,
+  );
+
+  // 2023-11-30 도달(윤년) -> 만료일 2024-02-29, 효력 발생 2024-03-01
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2024-02-29", { terminationNoticeReceiptDate: "2023-11-30" }),
+    }).finalEffective,
+    false,
+  );
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2024-03-01", { terminationNoticeReceiptDate: "2023-11-30" }),
+    }).finalEffective,
+    true,
+  );
+
+  // 2024-11-30 도달(평년) -> 만료일 2025-02-28, 효력 발생 2025-03-01
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2025-02-28", { terminationNoticeReceiptDate: "2024-11-30" }),
+    }).finalEffective,
+    false,
+  );
+  assert.equal(
+    evaluateRule(rule6_2, baseFacts, {}, {
+      timeline: createEventTimeline("2025-03-01", { terminationNoticeReceiptDate: "2024-11-30" }),
+    }).finalEffective,
+    true,
+  );
+});
+
+test("1.6 Housing Lease Art. 6-3: exact 6-to-2 months backward renewal demand window boundaries", () => {
+  const rule6_3 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-6_3-1")!;
+  const baseFacts = { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0 };
+  const cleanSlots = {
+    [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "disproved" as const, std: "highProbability" as const },
+    [SLOTS.seriousReasonArt6_3_9.slotId]: { kind: "disproved" as const, std: "highProbability" as const },
+  };
+
+  // E = 2026-08-31 -> windowStart = 2026-03-01, windowEnd = 2026-06-30
+  for (const [demandDate, expected] of [
+    ["2026-02-28", false], // 6개월 + 1일 전 (조기 불가)
+    ["2026-03-01", true],  // 정확히 6개월 전 시작
+    ["2026-06-30", true],  // 정확히 2개월 전 마감
+    ["2026-07-01", false], // 2개월 미만 (도과 불가)
+  ] as const) {
+    const res = evaluateRule(rule6_3, baseFacts, cleanSlots, {
+      timeline: createEventTimeline(demandDate, {
+        leaseExpiryDate: "2026-08-31",
+        renewalDemandDate: demandDate,
+      }),
+    });
+    assert.equal(res.finalEffective, expected, `E=2026-08-31 demand=${demandDate}`);
+  }
+
+  // 윤년 vs 평년 2개월 전 마감 경계 (E = 2024-04-30 vs 2025-04-30)
+  assert.equal(
+    evaluateRule(rule6_3, baseFacts, cleanSlots, {
+      timeline: createEventTimeline("2024-02-29", { leaseExpiryDate: "2024-04-30", renewalDemandDate: "2024-02-29" }),
+    }).finalEffective,
+    true,
+  );
+  assert.equal(
+    evaluateRule(rule6_3, baseFacts, cleanSlots, {
+      timeline: createEventTimeline("2024-03-01", { leaseExpiryDate: "2024-04-30", renewalDemandDate: "2024-03-01" }),
+    }).finalEffective,
+    false,
+  );
+  assert.equal(
+    evaluateRule(rule6_3, baseFacts, cleanSlots, {
+      timeline: createEventTimeline("2025-02-28", { leaseExpiryDate: "2025-04-30", renewalDemandDate: "2025-02-28" }),
+    }).finalEffective,
+    true,
+  );
+  assert.equal(
+    evaluateRule(rule6_3, baseFacts, cleanSlots, {
+      timeline: createEventTimeline("2025-03-01", { leaseExpiryDate: "2025-04-30", renewalDemandDate: "2025-03-01" }),
+    }).finalEffective,
+    false,
+  );
+
+  // 월중 만료 (E = 2026-08-15): windowStart = 2026-02-16, windowEnd = 2026-06-15
+  for (const [demandDate, expected] of [
+    ["2026-02-15", false],
+    ["2026-02-16", true],
+    ["2026-06-15", true],
+    ["2026-06-16", false],
+  ] as const) {
+    assert.equal(
+      evaluateRule(rule6_3, baseFacts, cleanSlots, {
+        timeline: createEventTimeline(demandDate, { leaseExpiryDate: "2026-08-15", renewalDemandDate: demandDate }),
+      }).finalEffective,
+      expected,
+      `E=2026-08-15 demand=${demandDate}`,
+    );
+  }
+});
+
+test("1.7 Housing Lease Art. 7(2): exact 1-year waiting boundary under Civil Code Art. 157 & 160", () => {
+  const rule7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000 };
+  const provedSlot = {
+    [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved" as const, std: "highProbability" as const },
+  };
+
+  // 계약/증액일 2024-03-15 -> 1년 만료일 2025-03-15(24:00) -> 2025-03-15은 1년 이내(불가), 2025-03-16부터 허용!
+  const before = evaluateRule(rule7_1, rentFacts, provedSlot, {
+    timeline: createEventTimeline("2025-03-15", { lastRentAgreementOrIncreaseDate: "2024-03-15" }),
+  });
+  assert.equal(before.finalEffective, false);
+
+  const after = evaluateRule(rule7_1, rentFacts, provedSlot, {
+    timeline: createEventTimeline("2025-03-16", { lastRentAgreementOrIncreaseDate: "2024-03-15" }),
+  });
+  assert.equal(after.finalEffective, true);
+  assert.equal(after.computedValues.maxRentIncreaseWon?.value, 5_000_000);
+  assert.equal(after.computedValues.maxRentAfterIncreaseWon?.value, 105_000_000);
+});
+
+// ============================================================================
+// Suite 2: Bi-Temporal 경계 (시행령 제10·11조 소액임차인 기준 & 동일 사건 다중 시점)
+// ============================================================================
+
+test("2.1 Decree Bi-Temporal half-open boundary: 2023-02-20 (2021 decree) vs 2023-02-21 (2023 decree) & 2021-05-10/11", () => {
+  const baseFacts = {
+    hasOpposingPowerBeforeAuctionReg: true,
+    subsequentToLeaseholdRegOrder: false,
+    region: "seoul",
+    depositWon: 150_000_000,
+    houseValueWon: 400_000_000,
+  };
+
+  // 2021-05-10: 2021 시행령 시행 전 -> 두 규칙 모두 미선택
+  const pre2021 = evaluatePackage(
+    decMod.pkg,
+    createEventTimeline("2026-06-01", { earliestMortgageDate: "2021-05-10" }),
+    baseFacts,
+  );
+  assert.equal(pre2021.length, 0);
+
+  // 2021-05-11: 2021 시행령 개시일
+  const on2021Start = evaluatePackage(
+    decMod.pkg,
+    createEventTimeline("2026-06-01", { earliestMortgageDate: "2021-05-11" }),
+    baseFacts,
+  );
+  assert.deepEqual(on2021Start.map((r) => r.ruleId), ["RULE-HL-DEC-10-11-2021"]);
+  assert.equal(on2021Start[0]!.finalEffective, true);
+  assert.equal(on2021Start[0]!.computedValues.protectedAmountWon?.value, 50_000_000);
+
+  // 2023-02-20: 구 시행령 마지막 날 (서울 1.5억/5,000만)
+  const on2023_02_20 = evaluatePackage(
+    decMod.pkg,
+    createEventTimeline("2026-06-01", { earliestMortgageDate: "2023-02-20" }),
+    baseFacts,
+  );
+  assert.deepEqual(on2023_02_20.map((r) => r.ruleId), ["RULE-HL-DEC-10-11-2021"]);
+  assert.equal(on2023_02_20[0]!.evaluatedAnchorKey, "earliestMortgageDate");
+  assert.equal(on2023_02_20[0]!.evaluatedAnchorDate, "2023-02-20");
+  assert.equal(on2023_02_20[0]!.computedValues.maxDepositThresholdWon?.value, 150_000_000);
+  assert.equal(on2023_02_20[0]!.computedValues.protectedAmountWon?.value, 50_000_000);
+
+  // 2023-02-21: 신 시행령 시행일 (서울 1.65억/5,500만) — 이중 적용/공백 없음
+  const on2023_02_21 = evaluatePackage(
+    decMod.pkg,
+    createEventTimeline("2026-06-01", { earliestMortgageDate: "2023-02-21" }),
+    baseFacts,
+  );
+  assert.deepEqual(on2023_02_21.map((r) => r.ruleId), ["RULE-HL-DEC-10-11-2023"]);
+  assert.equal(on2023_02_21[0]!.evaluatedAnchorDate, "2023-02-21");
+  assert.equal(on2023_02_21[0]!.computedValues.maxDepositThresholdWon?.value, 165_000_000);
+  assert.equal(on2023_02_21[0]!.computedValues.protectedAmountWon?.value, 55_000_000);
+});
+
+test("2.2 Decree cliff boundaries (+1 KRW exclusion) across all 4 regions for both 2021 and 2023", () => {
+  const expectedBrackets: ReadonlyArray<{
+    readonly anchor: IsoDate;
+    readonly ruleId: string;
+    readonly region: string;
+    readonly maxDeposit: number;
+    readonly maxProtected: number;
+  }> = [
+    // 2021-05-11 ~ 2023-02-20 (4 regions)
+    { anchor: "2023-02-20", ruleId: "RULE-HL-DEC-10-11-2021", region: "seoul", maxDeposit: 150_000_000, maxProtected: 50_000_000 },
+    { anchor: "2023-02-20", ruleId: "RULE-HL-DEC-10-11-2021", region: "metroOvercrowded", maxDeposit: 130_000_000, maxProtected: 43_000_000 },
+    { anchor: "2023-02-20", ruleId: "RULE-HL-DEC-10-11-2021", region: "metroCityEtc", maxDeposit: 70_000_000, maxProtected: 23_000_000 },
+    { anchor: "2023-02-20", ruleId: "RULE-HL-DEC-10-11-2021", region: "other", maxDeposit: 60_000_000, maxProtected: 20_000_000 },
+    // 2023-02-21 ~ current (4 regions)
+    { anchor: "2023-02-21", ruleId: "RULE-HL-DEC-10-11-2023", region: "seoul", maxDeposit: 165_000_000, maxProtected: 55_000_000 },
+    { anchor: "2023-02-21", ruleId: "RULE-HL-DEC-10-11-2023", region: "metroOvercrowded", maxDeposit: 145_000_000, maxProtected: 48_000_000 },
+    { anchor: "2023-02-21", ruleId: "RULE-HL-DEC-10-11-2023", region: "metroCityEtc", maxDeposit: 85_000_000, maxProtected: 28_000_000 },
+    { anchor: "2023-02-21", ruleId: "RULE-HL-DEC-10-11-2023", region: "other", maxDeposit: 75_000_000, maxProtected: 25_000_000 },
+  ];
+
+  for (const b of expectedBrackets) {
+    const tl = createEventTimeline("2026-01-01", { earliestMortgageDate: b.anchor });
+
+    // Exact upper threshold -> eligible & full regional protected cap
+    const exactRes = evaluatePackage(decMod.pkg, tl, {
+      hasOpposingPowerBeforeAuctionReg: true,
+      subsequentToLeaseholdRegOrder: false,
+      region: b.region,
+      depositWon: b.maxDeposit,
+      houseValueWon: 500_000_000,
+    });
+    assert.equal(exactRes.length, 1);
+    assert.equal(exactRes[0]!.ruleId, b.ruleId);
+    assert.equal(exactRes[0]!.finalEffective, true, `${b.anchor} ${b.region} exact maxDeposit`);
+    assert.equal(exactRes[0]!.computedValues.protectedAmountWon?.value, b.maxProtected);
+
+    // +1 KRW cliff -> completely excluded (finalEffective === false)
+    const overBy1 = evaluatePackage(decMod.pkg, tl, {
+      hasOpposingPowerBeforeAuctionReg: true,
+      subsequentToLeaseholdRegOrder: false,
+      region: b.region,
+      depositWon: b.maxDeposit + 1,
+      houseValueWon: 500_000_000,
+    });
+    assert.equal(overBy1.length, 1);
+    assert.equal(overBy1[0]!.finalEffective, false, `${b.anchor} ${b.region} +1 KRW cliff must exclude`);
+    assert.equal(overBy1[0]!.computedValues.protectedAmountWon, undefined);
+  }
+});
+
+test("2.3 Bi-Temporal multi-anchor coexistence in a SINGLE legal case (2021 decree + 2024 statute simultaneously)", () => {
+  // 동일 사건: 2022-06-01 근저당(구 시행령 서울 1.5억 한도) + 2024-03-01 계약 + 2024-09-01 평가 + 보증금 1억5,500만
+  const timeline = createEventTimeline("2024-09-01", {
+    earliestMortgageDate: "2022-06-01",
+    contractDate: "2024-03-01",
+    leaseExpiryDate: "2024-12-31",
+    renewalDemandDate: "2024-09-01",
+  });
+
+  const sysReport = evaluateLegalSystem(
+    allPackages,
+    timeline,
+    {
+      hasOpposingPowerBeforeAuctionReg: true,
+      subsequentToLeaseholdRegOrder: false,
+      region: "seoul",
+      depositWon: 155_000_000,
+      houseValueWon: 400_000_000,
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+    },
+    {
+      [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "disproved", std: "highProbability" },
+      [SLOTS.seriousReasonArt6_3_9.slotId]: { kind: "disproved", std: "highProbability" },
+    },
+  );
+
+  // 시행령은 2021 버전만 선택되어 1.5억 초과로 비활성(0원)
+  const dec2021 = sysReport.results.find((r) => r.ruleId === "RULE-HL-DEC-10-11-2021");
+  const dec2023 = sysReport.results.find((r) => r.ruleId === "RULE-HL-DEC-10-11-2023");
+  assert.ok(dec2021, "2021 decree rule must be selected via earliestMortgageDate");
+  assert.equal(dec2023, undefined, "2023 decree rule must NOT be selected for 2022 mortgage");
+  assert.equal(dec2021!.evaluatedAnchorDate, "2022-06-01");
+  assert.equal(dec2021!.finalEffective, false);
+
+  // 동시에 2024년 법률 조항(제6조의3)은 asOf=2024-09-01 기준으로 정상 평가·발동
+  const art6_3 = sysReport.results.find((r) => r.ruleId === "RULE-HL-6_3-1")!;
+  assert.equal(art6_3.evaluatedAnchorDate, "2024-09-01");
+  assert.equal(art6_3.finalEffective, true);
+  assert.equal(sysReport.runtimeConflicts.length, 0);
+});
+
+// ============================================================================
+// Suite 3: 정량 ValueExpr 경계 (1/2 상한, 5% 원단위 절사, 손해배상 3중 하한)
+// ============================================================================
+
+test("3.1 Decree Art. 10(2) half-house-value cap boundaries & odd-KRW floor truncation", () => {
+  const tl = createEventTimeline("2026-01-01", { earliestMortgageDate: "2024-03-01" });
+
+  const cases: ReadonlyArray<{
+    readonly label: string;
+    readonly depositWon: number;
+    readonly houseValueWon: number;
+    readonly expectedProtected: number;
+    readonly expectedHalfCap: number;
+  }> = [
+    { label: "exact tie (1.1억 / 2 = 5,500만)", depositWon: 100_000_000, houseValueWon: 110_000_000, expectedProtected: 55_000_000, expectedHalfCap: 55_000_000 },
+    { label: "1 KRW below tie (odd truncation)", depositWon: 100_000_000, houseValueWon: 109_999_999, expectedProtected: 54_999_999, expectedHalfCap: 54_999_999 },
+    { label: "1 KRW above tie (regional cap governs)", depositWon: 100_000_000, houseValueWon: 110_000_001, expectedProtected: 55_000_000, expectedHalfCap: 55_000_000 },
+    { label: "odd house value 80,000,001 -> floor 40,000,000", depositWon: 100_000_000, houseValueWon: 80_000_001, expectedProtected: 40_000_000, expectedHalfCap: 40_000_000 },
+    { label: "deposit smaller than regional cap (3,000만)", depositWon: 30_000_000, houseValueWon: 200_000_000, expectedProtected: 30_000_000, expectedHalfCap: 100_000_000 },
+  ];
+
+  for (const c of cases) {
+    const res = evaluatePackage(decMod.pkg, tl, {
+      hasOpposingPowerBeforeAuctionReg: true,
+      subsequentToLeaseholdRegOrder: false,
+      region: "seoul",
+      depositWon: c.depositWon,
+      houseValueWon: c.houseValueWon,
+    })[0]!;
+    assert.equal(res.finalEffective, true, c.label);
+    assert.equal(res.computedValues.halfHouseValueCapWon?.value, c.expectedHalfCap, c.label);
+    assert.equal(res.computedValues.protectedAmountWon?.value, c.expectedProtected, c.label);
+  }
+});
+
+test("3.2 Housing Lease Art. 7(2) 5% (1/20) cap with KRW floor truncation (100,000,010 / 100,000,019 / 19 / 20)", () => {
+  const rule7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const tl = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2024-06-01" });
+  const provedSlot = {
+    [SLOTS.inappropriateRentArt7.slotId]: { kind: "proved" as const, std: "highProbability" as const },
+  };
+
+  const cases: ReadonlyArray<{ readonly current: number; readonly maxInc: number }> = [
+    { current: 100_000_000, maxInc: 5_000_000 },
+    { current: 100_000_010, maxInc: 5_000_000 }, // 5,000,000.5 -> floor 5,000,000
+    { current: 100_000_019, maxInc: 5_000_000 }, // 5,000,000.95 -> floor 5,000,000
+    { current: 19, maxInc: 0 },                  // 0.95 -> floor 0
+    { current: 20, maxInc: 1 },                  // 1.00 -> 1
+  ];
+
+  for (const c of cases) {
+    const maxAllowed = c.current + c.maxInc;
+
+    const allowed = evaluateRule(
+      rule7_1,
+      { currentRentWon: c.current, requestedRentWon: maxAllowed },
+      provedSlot,
+      { timeline: tl },
+    );
+    assert.equal(allowed.finalEffective, true, `current=${c.current}, requested=${maxAllowed} must PASS`);
+    assert.equal(allowed.computedValues.maxRentIncreaseWon?.value, c.maxInc);
+    assert.equal(allowed.computedValues.maxRentAfterIncreaseWon?.value, maxAllowed);
+
+    const rejected = evaluateRule(
+      rule7_1,
+      { currentRentWon: c.current, requestedRentWon: maxAllowed + 1 },
+      provedSlot,
+      { timeline: tl },
+    );
+    assert.equal(rejected.finalEffective, false, `current=${c.current}, requested=${maxAllowed + 1} must FAIL`);
+  }
+});
+
+test("3.3 Housing Lease Art. 6-3(6) 3-formula statutory damages max (each formula winning + negative diff clamp)", () => {
+  const rule6_3_5 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-6_3-5")!;
+  const noJustCause = {
+    [SLOTS.justCauseThirdPartyLeaseArt6_3_5.slotId]: { kind: "disproved" as const, std: "highProbability" as const },
+  };
+  const baseTrigger = { refusedUnderActualResidence: true, leasedToThirdPartyBefore2Years: true };
+
+  // Formula 1 wins: 3 months converted rent (3,000,000 * 3 = 9,000,000)
+  const f1 = evaluateRule(
+    rule6_3_5,
+    { ...baseTrigger, monthlyConvertedRentWon: 3_000_000, thirdPartyMonthlyRentDiffWon: 200_000, actualDamagesWon: 5_000_000 },
+    noJustCause,
+  );
+  assert.equal(f1.finalEffective, true);
+  assert.equal(f1.computedValues.statutoryDamagesWon?.value, 9_000_000);
+
+  // Formula 2 wins: 24 months third-party diff (500,000 * 24 = 12,000,000)
+  const f2 = evaluateRule(
+    rule6_3_5,
+    { ...baseTrigger, monthlyConvertedRentWon: 1_000_000, thirdPartyMonthlyRentDiffWon: 500_000, actualDamagesWon: 8_000_000 },
+    noJustCause,
+  );
+  assert.equal(f2.finalEffective, true);
+  assert.equal(f2.computedValues.statutoryDamagesWon?.value, 12_000_000);
+
+  // Formula 3 wins: actual damages (15,000,000)
+  const f3 = evaluateRule(
+    rule6_3_5,
+    { ...baseTrigger, monthlyConvertedRentWon: 1_000_000, thirdPartyMonthlyRentDiffWon: 100_000, actualDamagesWon: 15_000_000 },
+    noJustCause,
+  );
+  assert.equal(f3.finalEffective, true);
+  assert.equal(f3.computedValues.statutoryDamagesWon?.value, 15_000_000);
+
+  // Negative third-party rent diff clamped to 0 (-200,000 -> 0; max(4,500,000, 0, 2,000,000) = 4,500,000)
+  const negDiff = evaluateRule(
+    rule6_3_5,
+    { ...baseTrigger, monthlyConvertedRentWon: 1_500_000, thirdPartyMonthlyRentDiffWon: -200_000, actualDamagesWon: 2_000_000 },
+    noJustCause,
+  );
+  assert.equal(negDiff.finalEffective, true);
+  assert.equal(negDiff.computedValues.statutoryDamagesWon?.value, 4_500_000);
+
+  // Negative actual damages also clamped to 0 (and missing fact never throws)
+  const expr = rule6_3_5.quantitativeOutputs!.statutoryDamagesWon!.expr;
+  const missingFact = evalValueExpr(expr, { monthlyConvertedRentWon: 1_000_000 });
+  assert.equal(missingFact.ok, false);
+  assert.equal(missingFact.value, null);
+});
+
+// ============================================================================
+// Suite 4: 준용(MutatisMutandis) 자동 전개 검증 & 예외·순환 차단
+// ============================================================================
+
+test("4.1 MutatisMutandis expansion: Art. 6-3(4) derives Art. 6-2 3-month termination right without triggering raw Art. 6-2", () => {
+  const expanded = expandMutatisMutandis(hlMod.pkg);
+  assert.equal(expanded.cycles.length, 0);
+  assert.equal(expanded.errors.length, 0);
+
+  const derived = expanded.derivedRules.find((r) => r.id === "RULE-HL-6_3-4-DERIVED");
+  assert.ok(derived, "RULE-HL-6_3-4-DERIVED must be automatically materialized");
+  assert.equal(derived!.derivedFrom?.invokingRuleId, "RULE-HL-6_3-4");
+  assert.equal(derived!.derivedFrom?.targetRuleId, "RULE-HL-6_2-1");
+
+  const demandRenewalFacts = {
+    renewedByImpliedRenewal: false,
+    renewedByDemand: true,
+    tenantSentTerminationNotice: true,
+  };
+
+  // 만료일 당일 (2025-01-31 도달 + 3개월 -> 2025-04-30): 미경과 -> 원규칙·파생규칙 모두 미발동
+  const beforeElapsed = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2025-04-30", { terminationNoticeReceiptDate: "2025-01-31" }),
+    demandRenewalFacts,
+  );
+  assert.equal(beforeElapsed.results.find((r) => r.ruleId === "RULE-HL-6_2-1")!.finalEffective, false);
+  assert.equal(beforeElapsed.results.find((r) => r.ruleId === "RULE-HL-6_3-4-DERIVED")!.finalEffective, false);
+
+  // 경과일 (2025-05-01): 제6조의2 원규칙은 묵시적 갱신 부재로 미발동, 준용 파생규칙만 발동!
+  const afterElapsed = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2025-05-01", { terminationNoticeReceiptDate: "2025-01-31" }),
+    demandRenewalFacts,
+  );
+  const raw6_2 = afterElapsed.results.find((r) => r.ruleId === "RULE-HL-6_2-1")!;
+  const derived6_3_4 = afterElapsed.results.find((r) => r.ruleId === "RULE-HL-6_3-4-DERIVED")!;
+  assert.equal(raw6_2.finalEffective, false, "Raw Art. 6-2 must NOT fire on Art. 6-3 demand renewal");
+  assert.equal(derived6_3_4.finalEffective, true, "Derived Art. 6-3(4) rule MUST fire after 3 months");
+  assert.equal(derived6_3_4.derivedFrom?.invokingRuleId, "RULE-HL-6_3-4");
+  assert.equal(afterElapsed.runtimeConflicts.length, 0);
+});
+
+test("4.2 MutatisMutandis excludedClauses strips targeted clause & Gate 2 blocks broken excludedClauses and A->B->A cycles", () => {
+  // 1) Valid excludedClauses strips targeted clause in derived rule
+  const baseRule = makeTestRule({
+    id: "RULE-MM-BASE",
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "fact", key: "coreCond", label: "핵심 요건", clauseId: "clause_core" },
+        { op: "fact", key: "optionalCond", label: "준용 배제 대상 요건", clauseId: "clause_exclude_me" },
+      ],
+    },
+  });
+  const invokingRule = makeTestRule({
+    id: "RULE-MM-INVOKE",
+    mutatisMutandis: {
+      targetRuleId: "RULE-MM-BASE",
+      derivedRuleId: "RULE-MM-DERIVED",
+      termSubstitutions: [{ from: "핵심 요건", to: "준용 핵심 요건" }],
+      excludedClauses: ["clause_exclude_me"],
+    },
+    effect: {
+      kind: "power",
+      holder: "tenant",
+      subject: "landlord",
+      legalChange: actionTerm("invoke_mm_test", "do"),
+    },
+  });
+  const validPkg = makeTestPackage([baseRule, invokingRule]);
+  const exp = expandMutatisMutandis(validPkg);
+  assert.equal(exp.errors.length, 0);
+  const derived = exp.derivedRules.find((r) => r.id === "RULE-MM-DERIVED")!;
+  // With optionalCond=false, baseRule is false, but derived rule is TRUE because clause_exclude_me was stripped!
+  assert.equal(evaluateRule(baseRule, { coreCond: true, optionalCond: false }).finalEffective, false);
+  assert.equal(evaluateRule(derived, { coreCond: true, optionalCond: false }).finalEffective, true);
+
+  // 2) Broken excludedClauses -> Gate 2 BROKEN_EXCLUDED_CLAUSE
+  const brokenExclPkg = makeTestPackage([
+    baseRule,
+    makeTestRule({
+      id: "RULE-MM-BAD-EXCL",
+      mutatisMutandis: {
+        targetRuleId: "RULE-MM-BASE",
+        termSubstitutions: [],
+        excludedClauses: ["non_existent_clause_999"],
+      },
+      effect: {
+        kind: "power",
+        holder: "tenant",
+        subject: "landlord",
+        legalChange: actionTerm("invoke_mm_bad", "do"),
+      },
+    }),
+  ]);
+  const badExclDiag = lintStatutePackage(brokenExclPkg);
+  assert.ok(badExclDiag.some((d) => d.code === "BROKEN_EXCLUDED_CLAUSE"));
+
+  // 3) Circular MutatisMutandis (A -> B -> A) -> Gate 2 MUTATIS_MUTANDIS_CYCLE
+  const cycA = makeTestRule({
+    id: "RULE-CYC-A",
+    mutatisMutandis: { targetRuleId: "RULE-CYC-B", termSubstitutions: [], excludedClauses: [] },
+    effect: { kind: "power", holder: "tenant", subject: "landlord", legalChange: actionTerm("cyc_a", "do") },
+  });
+  const cycB = makeTestRule({
+    id: "RULE-CYC-B",
+    mutatisMutandis: { targetRuleId: "RULE-CYC-A", termSubstitutions: [], excludedClauses: [] },
+    effect: { kind: "power", holder: "tenant", subject: "landlord", legalChange: actionTerm("cyc_b", "do") },
+  });
+  const cycPkg = makeTestPackage([cycA, cycB]);
+  assert.equal(expandMutatisMutandis(cycPkg).cycles.length, 1);
+  assert.ok(lintStatutePackage(cycPkg).some((d) => d.code === "MUTATIS_MUTANDIS_CYCLE"));
+});
+
+// ============================================================================
+// Suite 5: 1항=1원자규범 분리 검증 (제3조의3 제5항 vs 제6항, 제4조, 제10조)
+// ============================================================================
+
+test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant exclusion operate without mutual interference", () => {
+  const tl = createEventTimeline("2026-06-01", { earliestMortgageDate: "2024-03-01" });
+
+  // Case A: 기존 임차인(임차권등기 완료 후 퇴거) -> 제3조의3 제5항 활성, 제6항 비활성, 제8조·시행령 최우선변제 유지!
+  const priorTenant = evaluateLegalSystem(allPackages, tl, {
+    leaseholdRegistrationCompleted: true,
+    isPriorRegisteredTenant: true,
+    subsequentToLeaseholdRegOrder: false,
+    hasOpposingPowerBeforeAuctionReg: true,
+    withinDecreeSmallTenantThreshold: true,
+    region: "seoul",
+    depositWon: 100_000_000,
+    houseValueWon: 300_000_000,
+  });
+  assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5")!.finalEffective, true);
+  assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!.finalEffective, false);
+  const priorArt8 = priorTenant.results.find((r) => r.ruleId === "RULE-HL-8-1")!;
+  assert.equal(priorArt8.finalEffective, true, "Art. 3-3(6) must NOT interfere with prior tenant's Art. 8 right");
+  assert.equal(priorArt8.overriddenBy.length, 0);
+  const priorDec = priorTenant.results.find((r) => r.ruleId === "RULE-HL-DEC-10-11-2023")!;
+  assert.equal(priorDec.finalEffective, true);
+  assert.equal(priorDec.computedValues.protectedAmountWon?.value, 55_000_000);
+  assert.equal(priorTenant.runtimeConflicts.length, 0);
+
+  // Case B: 후속 임차인(임차권등기 완료 주택을 이후에 임차) -> 제3조의3 제6항 활성, 제8조 lexSpecialis 배제, 시행령 배제!
+  const subseqTenant = evaluateLegalSystem(allPackages, tl, {
+    leaseholdRegistrationCompleted: true,
+    isPriorRegisteredTenant: false,
+    subsequentToLeaseholdRegOrder: true,
+    hasOpposingPowerBeforeAuctionReg: true,
+    withinDecreeSmallTenantThreshold: true,
+    region: "seoul",
+    depositWon: 100_000_000,
+    houseValueWon: 300_000_000,
+  });
+  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5")!.finalEffective, false);
+  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!.finalEffective, true);
+  const subseqArt8 = subseqTenant.results.find((r) => r.ruleId === "RULE-HL-8-1")!;
+  assert.equal(subseqArt8.burdenResolvedActive, true);
+  assert.equal(subseqArt8.finalEffective, false);
+  assert.ok(subseqArt8.overriddenBy.some((s) => s.includes("RULE-HL-3_3-6")));
+  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-DEC-10-11-2023")!.finalEffective, false);
+  assert.equal(subseqTenant.runtimeConflicts.length, 0);
+});
+
+test("5.2 Art. 4(1) vs Art. 4(2) separation & Art. 10 asymmetric mandatory protection (favorable vs unfavorable clauses)", () => {
+  // 1년 약정: 임대인 주장 시 2년 간주(RULE-HL-4-1 활성), 임차인 1년 유효 주장 시 예외로 비활성(1년 유효)
+  const landlordClaim = evaluateLegalSystem(allPackages, "2026-06-01", {
+    agreedUseAndProfit: true,
+    agreedRentPayment: true,
+    contractTermMonths: 12,
+    tenantClaimsShorterTermValid: false,
+  });
+  assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-HL-4-1")!.finalEffective, true);
+  assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-HL-4-2")!.finalEffective, false);
+  assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, false);
+
+  const tenantShorterValid = evaluateLegalSystem(allPackages, "2026-06-01", {
+    agreedUseAndProfit: true,
+    agreedRentPayment: true,
+    contractTermMonths: 12,
+    tenantClaimsShorterTermValid: true,
+  });
+  assert.equal(tenantShorterValid.results.find((r) => r.ruleId === "RULE-HL-4-1")!.finalEffective, false);
+  assert.equal(tenantShorterValid.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, true);
+
+  // 제4조 제2항 독립 발동 (임대차 종료 + 보증금 미반환)
+  const holdoverDeposit = evaluateLegalSystem(allPackages, "2026-06-01", {
+    contractTermMonths: 24,
+    leaseEnded: true,
+    depositUnreturned: true,
+  });
+  assert.equal(holdoverDeposit.results.find((r) => r.ruleId === "RULE-HL-4-1")!.finalEffective, false);
+  assert.equal(holdoverDeposit.results.find((r) => r.ruleId === "RULE-HL-4-2")!.finalEffective, true);
+
+  // 제10조 편면적 강행규정: 임차인 유리 특약 -> 비활성(유효), 임차인 불리 특약 -> 당연 무효(RULE-CIVIL-618 override)
+  const favorableClause = evaluateLegalSystem(allPackages, "2026-06-01", {
+    agreedUseAndProfit: true,
+    agreedRentPayment: true,
+    clauseViolatesHousingLeaseAct: true,
+    clauseUnfavorableToTenant: false,
+  });
+  assert.equal(favorableClause.results.find((r) => r.ruleId === "RULE-HL-10")!.finalEffective, false);
+  assert.equal(favorableClause.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, true);
+
+  const unfavorableClause = evaluateLegalSystem(allPackages, "2026-06-01", {
+    agreedUseAndProfit: true,
+    agreedRentPayment: true,
+    clauseViolatesHousingLeaseAct: true,
+    clauseUnfavorableToTenant: true,
+  });
+  assert.equal(unfavorableClause.results.find((r) => r.ruleId === "RULE-HL-10")!.finalEffective, true);
+  assert.equal(unfavorableClause.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, false);
+});
+
+// ============================================================================
+// Suite 6: 숨은 규범 충돌(Implicit Conflict) 탐지 — 정탐 & 오탐 방지
+// ============================================================================
+
+test("6.1 Stripping lexSpecialis override from Art. 3-3(6) triggers UNRESOLVED DIRECT_OPPOSITE conflict in Gate 2", () => {
+  // Original registered rules: conflict between RULE-HL-3_3-6 and RULE-HL-8-1 is RESOLVED_BY_OVERRIDE
+  const origConflicts = detectImplicitConflicts(hlMod.pkg.rules);
+  const resolvedPair = origConflicts.find(
+    (c) =>
+      (c.ruleAId === "RULE-HL-3_3-6" && c.ruleBId === "RULE-HL-8-1") ||
+      (c.ruleAId === "RULE-HL-8-1" && c.ruleBId === "RULE-HL-3_3-6"),
+  );
+  assert.ok(resolvedPair, "Original rules must detect Claim↔NoRight pair between Art. 3-3(6) and Art. 8(1)");
+  assert.equal(resolvedPair!.conflictType, "DIRECT_OPPOSITE");
+  assert.equal(resolvedPair!.status, "RESOLVED_BY_OVERRIDE");
+  assert.equal(resolvedPair!.resolvedBy?.reason, "lexSpecialis");
+
+  // Mutated clone with overrides stripped from RULE-HL-3_3-6
+  const strippedPkg: StatutePackage = {
+    ...hlMod.pkg,
+    rules: hlMod.pkg.rules.map((r) => (r.id === "RULE-HL-3_3-6" ? { ...r, overrides: [] } : r)),
+  };
+  const strippedConflicts = detectImplicitConflicts(strippedPkg.rules);
+  assert.ok(
+    strippedConflicts.some(
+      (c) =>
+        c.status === "UNRESOLVED" &&
+        c.conflictType === "DIRECT_OPPOSITE" &&
+        (c.ruleAId === "RULE-HL-3_3-6" || c.ruleBId === "RULE-HL-3_3-6"),
+    ),
+  );
+  const lintDiags = lintStatutePackage(strippedPkg, [...civilMod.pkg.rules, ...decMod.pkg.rules]);
+  assert.ok(lintDiags.some((d) => d.code === "IMPLICIT_HOHFELD_CONFLICT"));
+});
+
+test("6.2 Hohfeldian conflict detector: positive detections (opposite, deontic, correlative, validity) & negative false-positive guards", () => {
+  // Positive 1: Duty(X, Y, do A) vs Privilege(X, Y, refrain A) -> DIRECT_OPPOSITE
+  const dutyDo = makeTestRule({
+    id: "R-DUTY-DO",
+    effect: { kind: "duty", bearer: "landlord", beneficiary: "tenant", action: actionTerm("return_deposit", "do") },
+  });
+  const privRefrain = makeTestRule({
+    id: "R-PRIV-REFRAIN",
+    effect: { kind: "privilege", holder: "landlord", counterparty: "tenant", action: actionTerm("return_deposit", "refrain") },
+  });
+  const c1 = detectImplicitConflicts([dutyDo, privRefrain]);
+  assert.equal(c1.length, 1);
+  assert.equal(c1[0]!.conflictType, "DIRECT_OPPOSITE");
+  assert.equal(c1[0]!.status, "UNRESOLVED");
+
+  // Positive 2: Duty(X, Y, do A) vs Duty(X, Y, refrain A) -> DEONTIC_POLARITY_CONFLICT (O(A) ∧ O(¬A))
+  const dutyRefrain = makeTestRule({
+    id: "R-DUTY-REFRAIN",
+    effect: { kind: "duty", bearer: "landlord", beneficiary: "tenant", action: actionTerm("return_deposit", "refrain") },
+  });
+  const c2 = detectImplicitConflicts([dutyDo, dutyRefrain]);
+  assert.equal(c2.length, 1);
+  assert.equal(c2[0]!.conflictType, "DEONTIC_POLARITY_CONFLICT");
+  assert.equal(c2[0]!.status, "UNRESOLVED");
+
+  // Positive 3: Power(landlord -> tenant, Δ) vs Immunity(tenant vs landlord, Δ) -> CORRELATIVE_OPPOSITE
+  const powerRule = makeTestRule({
+    id: "R-POWER",
+    effect: { kind: "power", holder: "landlord", subject: "tenant", legalChange: actionTerm("waive_term", "do") },
+  });
+  const immunityRule = makeTestRule({
+    id: "R-IMMUNITY",
+    effect: { kind: "immunity", holder: "tenant", counterparty: "landlord", protectedStatus: actionTerm("waive_term", "do") },
+  });
+  const c3 = detectImplicitConflicts([powerRule, immunityRule]);
+  assert.equal(c3.length, 1);
+  assert.equal(c3[0]!.conflictType, "CORRELATIVE_OPPOSITE");
+  assert.equal(c3[0]!.status, "UNRESOLVED");
+
+  // Positive 4: Validity Lattice conflict (valid vs void on same actors & action)
+  const validRule = makeTestRule({
+    id: "R-VALID",
+    effect: { kind: "power", holder: "landlord", subject: "tenant", legalChange: actionTerm("special_clause", "do") },
+    validityEffect: { kind: "valid" },
+  });
+  const voidRule = makeTestRule({
+    id: "R-VOID",
+    effect: { kind: "power", holder: "landlord", subject: "tenant", legalChange: actionTerm("special_clause", "do") },
+    validityEffect: { kind: "void", reason: "강행법규 위반" },
+  });
+  const c4 = detectImplicitConflicts([validRule, voidRule]);
+  assert.equal(c4.length, 1);
+  assert.equal(c4[0]!.conflictType, "VALIDITY_LATTICE_CONFLICT");
+  assert.equal(c4[0]!.status, "UNRESOLVED");
+
+  // Negative 1 (NO false positive): Duty(X, Y, do A) vs Privilege(X, Y, do A) -> compatible (O(A) -> P(A))
+  const privDo = makeTestRule({
+    id: "R-PRIV-DO",
+    effect: { kind: "privilege", holder: "landlord", counterparty: "tenant", action: actionTerm("return_deposit", "do") },
+  });
+  assert.equal(detectImplicitConflicts([dutyDo, privDo]).length, 0);
+
+  // Negative 2 (NO false positive): Privilege(X, Y, do A) vs Privilege(X, Y, refrain A) -> bilateral liberty
+  assert.equal(detectImplicitConflicts([privDo, privRefrain]).length, 0);
+
+  // Negative 3 (NO false positive): Non-overlapping Bi-Temporal ranges
+  const oldRule = makeTestRule({
+    id: "R-OLD",
+    source: { ...dutyDo.source, effectiveFrom: "2021-05-11", effectiveTo: "2023-02-21" },
+    effect: dutyDo.effect,
+  });
+  const newRule = makeTestRule({
+    id: "R-NEW",
+    source: { ...privRefrain.source, effectiveFrom: "2023-02-21", effectiveTo: null },
+    effect: privRefrain.effect,
+  });
+  assert.equal(detectImplicitConflicts([oldRule, newRule]).length, 0);
+});
+
+// ============================================================================
+// Suite 7: Plane 1 순수성, Linter 불변식, Non Liquet & Dispositive Cut-Set 복합
+// ============================================================================
+
+test("7.1 Art. 6-3(1) complex Dispositive Cut-Set & Non Liquet (both unproven, 8 proved -> 9 irrelevant, 1 overdue -> all irrelevant)", () => {
+  const rule6_3 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-6_3-1")!;
+  const tl = createEventTimeline("2026-04-01", { leaseExpiryDate: "2026-08-31", renewalDemandDate: "2026-04-01" });
+  const insideFacts = { renewalUsedCount: 0, tenantDemandedRenewal: true, overdueRentMonths: 0 };
+
+  // Both 8호 & 9호 unproven (landlord bears burden) -> Non Liquet favors tenant; BOTH are CRITICAL!
+  const bothUnproven = evaluateRule(
+    rule6_3,
+    insideFacts,
+    {
+      [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+      [SLOTS.seriousReasonArt6_3_9.slotId]: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+    },
+    { timeline: tl },
+  );
+  assert.equal(bothUnproven.burdenResolvedActive, true);
+  assert.equal(bothUnproven.statusUnderOpenSlots, "CONTINGENT_ON_SLOTS");
+  assert.deepEqual(
+    bothUnproven.criticalSlots.map((c) => c.slot.slotId).sort(),
+    [SLOTS.actualResidenceArt6_3_8.slotId, SLOTS.seriousReasonArt6_3_9.slotId].sort(),
+  );
+
+  // 8호 proved, 9호 undecided -> refusal already determined -> DETERMINED_INACTIVE & 9호 IRRELEVANT!
+  const eightProved = evaluateRule(
+    rule6_3,
+    insideFacts,
+    {
+      [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "proved", std: "highProbability" },
+      [SLOTS.seriousReasonArt6_3_9.slotId]: "undecided",
+    },
+    { timeline: tl },
+  );
+  assert.equal(eightProved.burdenResolvedActive, false);
+  assert.equal(eightProved.statusUnderOpenSlots, "DETERMINED_INACTIVE");
+  assert.equal(eightProved.criticalSlots.length, 0);
+  assert.ok(eightProved.irrelevantSlots.some((s) => s.slot.slotId === SLOTS.seriousReasonArt6_3_9.slotId));
+
+  // 1호 (2기 차임 연체) 성립 -> 8·9호 모두 undecided여도 DETERMINED_INACTIVE & criticalSlots 0건
+  const overdueShortCircuit = evaluateRule(
+    rule6_3,
+    { ...insideFacts, overdueRentMonths: 2 },
+    {},
+    { timeline: tl },
+  );
+  assert.equal(overdueShortCircuit.statusUnderOpenSlots, "DETERMINED_INACTIVE");
+  assert.equal(overdueShortCircuit.criticalSlots.length, 0);
+
+  // 2기 미만(1.99기) 차임 연체는 1호 거절사유 미성립 -> 여전히 8·9호 슬롯에 종속(CONTINGENT_ON_SLOTS)
+  const underTwoMonthsOverdue = evaluateRule(
+    rule6_3,
+    { ...insideFacts, overdueRentMonths: 1.99 },
+    {},
+    { timeline: tl },
+  );
+  assert.equal(underTwoMonthsOverdue.statusUnderOpenSlots, "CONTINGENT_ON_SLOTS");
+  assert.equal(underTwoMonthsOverdue.criticalSlots.length, 2);
+
+  // 2호~7호 정형 거절사유 각각 단독 성립 시 모두 DETERMINED_INACTIVE & 8·9호 IRRELEVANT
+  for (const key of [
+    "fraudulentLease",
+    "agreedCompensation",
+    "unauthorizedSublease",
+    "grossNegligenceDamage",
+    "housingDestroyed",
+    "demolitionOrReconstruction",
+  ] as const) {
+    const res = evaluateRule(rule6_3, { ...insideFacts, [key]: true }, {}, { timeline: tl });
+    assert.equal(res.statusUnderOpenSlots, "DETERMINED_INACTIVE", `Refusal ground ${key} must defeat renewal`);
+    assert.equal(res.criticalSlots.length, 0, `Refusal ground ${key} makes slots irrelevant`);
+  }
+});
+
+test("7.4 Cross-rule notwithstandingClause transitions: Art. 6-2 overrides Art. 6(2) after 3m & Art. 6-3 overrides Art. 6(1)", () => {
+  // 1) 묵시적 갱신 해지 통지(2024-03-15): 만료일(06-15)에는 제6조 제2항(2년 존속) 유지, 경과일(06-16)에는 제6조의2가 override!
+  const before3m = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2024-06-15", { terminationNoticeReceiptDate: "2024-03-15" }),
+    { renewedByImpliedRenewal: true, tenantSentTerminationNotice: true },
+  );
+  assert.equal(before3m.results.find((r) => r.ruleId === "RULE-HL-6-2")!.finalEffective, true);
+  assert.equal(before3m.results.find((r) => r.ruleId === "RULE-HL-6_2-1")!.finalEffective, false);
+
+  const after3m = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2024-06-16", { terminationNoticeReceiptDate: "2024-03-15" }),
+    { renewedByImpliedRenewal: true, tenantSentTerminationNotice: true },
+  );
+  const art6_2Term = after3m.results.find((r) => r.ruleId === "RULE-HL-6-2")!;
+  const art6_2TermNotice = after3m.results.find((r) => r.ruleId === "RULE-HL-6_2-1")!;
+  assert.equal(art6_2TermNotice.finalEffective, true);
+  assert.equal(art6_2Term.finalEffective, false);
+  assert.ok(art6_2Term.overriddenBy.some((s) => s.includes("RULE-HL-6_2-1")));
+
+  // 2) 제6조의3 계약갱신요구권 발동 시 제6조 제1항(묵시적 갱신)을 notwithstandingClause로 override
+  const renewalOverride = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2026-04-01", { leaseExpiryDate: "2026-08-31", renewalDemandDate: "2026-04-01" }),
+    {
+      landlordNotifiedIn6To2Months: false,
+      tenantNotifiedBefore2Months: false,
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+    },
+    {
+      [SLOTS.materialBreachArt6.slotId]: { kind: "disproved", std: "highProbability" },
+      [SLOTS.actualResidenceArt6_3_8.slotId]: { kind: "disproved", std: "highProbability" },
+      [SLOTS.seriousReasonArt6_3_9.slotId]: { kind: "disproved", std: "highProbability" },
+    },
+  );
+  assert.equal(renewalOverride.results.find((r) => r.ruleId === "RULE-HL-6_3-1")!.finalEffective, true);
+  const art6_1 = renewalOverride.results.find((r) => r.ruleId === "RULE-HL-6-1")!;
+  assert.equal(art6_1.finalEffective, false);
+  assert.ok(art6_1.overriddenBy.some((s) => s.includes("RULE-HL-6_3-1")));
+});
+
+test("7.2 Non Liquet burden direction contrast: Art. 6-3(5) exception slot vs Art. 7(1) precondition slot", () => {
+  const rule6_3_5 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-6_3-5")!;
+  const dmgFacts = {
+    refusedUnderActualResidence: true,
+    leasedToThirdPartyBefore2Years: true,
+    monthlyConvertedRentWon: 2_000_000,
+    thirdPartyMonthlyRentDiffWon: 0,
+    actualDamagesWon: 0,
+  };
+  // Exception slot unproven -> landlord fails to prove just cause -> landlord IS liable!
+  const dmgUnproven = evaluateRule(rule6_3_5, dmgFacts, {
+    [SLOTS.justCauseThirdPartyLeaseArt6_3_5.slotId]: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+  });
+  assert.equal(dmgUnproven.burdenResolvedActive, true);
+  assert.equal(dmgUnproven.computedValues.statutoryDamagesWon?.value, 6_000_000);
+  // Exception slot proved -> landlord excused!
+  const dmgProved = evaluateRule(rule6_3_5, dmgFacts, {
+    [SLOTS.justCauseThirdPartyLeaseArt6_3_5.slotId]: { kind: "proved", std: "highProbability" },
+  });
+  assert.equal(dmgProved.burdenResolvedActive, false);
+
+  const rule7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const rentFacts = { currentRentWon: 100_000_000, requestedRentWon: 105_000_000 };
+  const tl = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2024-06-01" });
+  // Precondition slot unproven -> claimant fails to prove economic change -> rent increase DENIED!
+  const rentUnproven = evaluateRule(
+    rule7_1,
+    rentFacts,
+    { [SLOTS.inappropriateRentArt7.slotId]: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" } },
+    { timeline: tl },
+  );
+  assert.equal(rentUnproven.burdenResolvedActive, false);
+  assert.equal(rentUnproven.statusUnderOpenSlots, "CONTINGENT_ON_SLOTS");
+  assert.deepEqual(rentUnproven.criticalSlots.map((c) => c.slot.slotId), [SLOTS.inappropriateRentArt7.slotId]);
+});
+
+test("7.3 Full-field Plane 1 purity & Gate 2 Linter invariants (case numbers, unused slots, epistemic, multi-paragraph, untyped action)", () => {
+  // 1) Zero errors across ALL registered Korean law modules
+  const allRules = modules.flatMap((m) => m.pkg.rules);
+  const allTables = modules.flatMap((m) => m.pkg.tables ?? []);
+  for (const mod of modules) {
+    const extRules = allRules.filter((r) => !mod.pkg.rules.includes(r));
+    const errors = lintStatutePackage(mod.pkg, extRules, { externalTables: allTables }).filter(
+      (d) => d.severity === "error",
+    );
+    assert.equal(errors.length, 0, `${mod.lawPath} has unexpected Gate 2 errors: ${JSON.stringify(errors)}`);
+  }
+
+  // 2) Plane 1 leakage across title, koreanSummaryTemplate, condition.label, slot.label
+  const leakyPkg = makeTestPackage([
+    makeTestRule({
+      id: "R-LEAK-TITLE",
+      title: "대법원 2020다12345 판결 기준 적용",
+      koreanSummaryTemplate: "헌재 결정 및 통설에 따라 해석한다.",
+      preconditions: { op: "fact", key: "k", label: "판례상 정당한 사유" },
+      effect: { kind: "duty", bearer: "a", beneficiary: "b", action: actionTerm("leak_check", "do") },
+    }),
+  ]);
+  const leakDiags = lintStatutePackage(leakyPkg).filter((d) => d.code === "PLANE_2_INTERPRETIVE_LEAKAGE");
+  assert.ok(leakDiags.length >= 4, `Expected >=4 leakage errors across fields, got ${leakDiags.length}`);
+
+  // 3) UNUSED_DECLARED_SLOT, LEGAL_FICTION_WITH_REBUTTAL_BEARER, PRESUMPTION_MISSING_REBUTTAL_BEARER,
+  //    MULTI_PARAGRAPH_AGGREGATION, UNTYPED_ACTION_TERM
+  const badInvariantsPkg = makeTestPackage([
+    makeTestRule({
+      id: "R-BAD-1",
+      source: { ...makeTestRule({ id: "tmp" }).source, articlePath: "제3조의3 제5항·제6항" },
+      slots: [
+        {
+          slotId: "GHOST-SLOT",
+          label: "미사용 유령 슬롯",
+          slotKind: { kind: "normativeSlot", burdenBearer: "landlord" },
+          sourceRecordId: "TEST-SRC-1",
+          proofStandard: "highProbability",
+        },
+      ],
+      epistemicDevice: { kind: "legalFiction", statement: "간주 규정", rebuttalBearer: "landlord" },
+      effect: { kind: "duty", bearer: "a", beneficiary: "b", action: "raw_untyped_action_string" },
+    }),
+    makeTestRule({
+      id: "R-BAD-2",
+      epistemicDevice: { kind: "presumed", statement: "추정 규정" },
+      effect: { kind: "claim", holder: "c", counterparty: "d", action: actionTerm("other_act", "do") },
+    }),
+  ]);
+  const invCodes = new Set(lintStatutePackage(badInvariantsPkg).map((d) => d.code));
+  assert.ok(invCodes.has("UNUSED_DECLARED_SLOT"));
+  assert.ok(invCodes.has("LEGAL_FICTION_WITH_REBUTTAL_BEARER"));
+  assert.ok(invCodes.has("PRESUMPTION_MISSING_REBUTTAL_BEARER"));
+  assert.ok(invCodes.has("MULTI_PARAGRAPH_AGGREGATION"));
+  assert.ok(invCodes.has("UNTYPED_ACTION_TERM"));
+});
+
+// ============================================================================
+// Suite 8: Gate 5 역번역 & IR -> Lean 4 / TLA+ 동기화 감사
+// ============================================================================
+
+test("8.1 Gate 5 back-translation, Lean 4 / TLA+ single-source sync, and full 7-Gate Harness PASS", () => {
+  const report = runFullHarness({ strict: false, writeReports: false, projectRoot: ROOT });
+  assert.equal(report.overallPassed, true);
+  for (const gateId of [
+    "GATE_1_PROVENANCE",
+    "GATE_2_LINTER",
+    "GATE_3_SEMANTIC_SCENARIOS",
+    "GATE_4_TEMPORAL_MODEL_CHECK",
+    "GATE_5_BACKTRANSLATION",
+    "GATE_6_GRAPH_PROJECTION",
+  ]) {
+    const g = report.gates.find((x) => x.gate === gateId);
+    assert.equal(g?.status, "PASS", `${gateId} failed: ${g?.summary}`);
+  }
+
+  // Gate 5 back-translation includes ValueExpr, TemporalEffect, temporalAnchorKey, and MutatisMutandis derived rule
+  const hlAudit = readFileSync(resolve(ROOT, "reports/housing_lease/backtranslation_audit.md"), "utf-8");
+  assert.ok(hlAudit.includes("RULE-HL-6_3-4-DERIVED"), "Back-translation must include expanded Art. 6-3(4) rule");
+  assert.ok(hlAudit.includes("정량 산정 수식(ValueExpr)"), "Back-translation must render ValueExpr formulas");
+  assert.ok(hlAudit.includes("시간 효력(TemporalEffect)"), "Back-translation must render TemporalEffect");
+
+  const decAudit = readFileSync(resolve(ROOT, "reports/housing_lease_decree/backtranslation_audit.md"), "utf-8");
+  assert.ok(decAudit.includes("earliestMortgageDate"), "Decree audit must show temporalAnchorKey");
+  assert.ok(decAudit.includes("region=metroCityEtc") && decAudit.includes("region=other"), "Decree audit must list all 4 regions");
+
+  // Lean 4 generated decree contains all 8 Bi-Temporal rows (2021 + 2023 x 4 regions) & exact source hashes
+  const leanDecree = readFileSync(resolve(ROOT, "lean/LexKernel/Generated/HousingLeaseDecree.lean"), "utf-8");
+  for (const marker of ["seoul", "metroOvercrowded", "metroCityEtc", "other", "150000000", "165000000", "70000000", "60000000"]) {
+    assert.ok(leanDecree.includes(marker), `Lean generated decree missing marker: ${marker}`);
+  }
+  for (const rec of decMod.pkg.sourceTexts) {
+    assert.ok(leanDecree.includes(rec.verbatimHash), `Lean generated decree missing hash for ${rec.id}`);
+  }
+});

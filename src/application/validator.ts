@@ -1,0 +1,644 @@
+/**
+ * Application Service: Static, Schema, Provenance, Lean-Sync, and Jurisprudential Validator (Gates 1 & 2)
+ * v0.3: Adds UNUSED_DECLARED_SLOT, MULTI_PARAGRAPH_AGGREGATION, UNTYPED_ACTION_TERM,
+ * IMPLICIT_HOHFELD_CONFLICT, MUTATIS_MUTANDIS_CYCLE, BROKEN_EXCLUDED_CLAUSE,
+ * BROKEN_TABLE_REFERENCE/COLUMN, epistemic/asymmetric consistency, and full-field Plane 1 purity checks.
+ *
+ * Pure Application Layer: ZERO node:fs, ZERO node:child_process, ZERO concrete laws.
+ */
+
+import {
+  NORM_RANK_LEVEL,
+  areHohfeldPositionsEquivalent,
+  collectConditionLabels,
+  collectConditionTableRefs,
+  collectSlotIds,
+  collectValueExprLabels,
+  collectValueExprSlotIds,
+  collectValueExprTableRefs,
+  getPositionAction,
+  hohfeldCorrelative,
+  hohfeldOpposite,
+  isActionTerm,
+  type BiTemporalTable,
+  type NormRank,
+  type SourceTextRecord,
+  type StatutePackage,
+  type StatutoryRule,
+  type TableReferenceUsage,
+} from "../domain/index.ts";
+import type { LeanHashBinding, SourceRepositoryPort } from "../ports/index.ts";
+import { detectImplicitConflicts } from "./conflict_detector.ts";
+import { detectMutatisMutandisCycles, findUnmatchedExcludedClauses } from "./expander.ts";
+
+export interface Diagnostic {
+  readonly gate: "GATE_1_PROVENANCE" | "GATE_2_LINTER";
+  readonly severity: "error" | "warning";
+  readonly code: string;
+  readonly ruleId?: string;
+  readonly message: string;
+  readonly fixHint?: string;
+}
+
+export interface LintOptions {
+  readonly externalTables?: ReadonlyArray<BiTemporalTable>;
+  /** Require structured ActionTerm instead of raw strings on HohfeldPosition (default: true) */
+  readonly requireTypedActionTerms?: boolean;
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+const VALID_RANKS = new Set<NormRank>([
+  "constitution",
+  "statute",
+  "presidentialDecree",
+  "ministerialRule",
+  "contract",
+]);
+
+const PLANE2_LEAKAGE_PATTERNS: ReadonlyArray<RegExp> = [
+  /대법원/,
+  /전원합의체/,
+  /판례/,
+  /다수설/,
+  /소수설/,
+  /통설/,
+  /학설/,
+  /헌재/,
+  /헌법재판소/,
+  /\d{2,4}[다두도마바사카타]\d+/,
+];
+
+const MULTI_PARAGRAPH_PATTERNS: ReadonlyArray<RegExp> = [
+  /제\d+항\s*[·,~-]\s*제?\d+항/,
+  /제\d+~\d+항/,
+  /제\d+항\s*및\s*제\d+항/,
+  /제\d+조(?:의\d+)?\s*[·,~-]\s*제?\d+조/,
+];
+
+export function isMultiParagraphArticlePath(articlePath: string): boolean {
+  return MULTI_PARAGRAPH_PATTERNS.some((re) => re.test(articlePath));
+}
+
+function collectRulePlane1Texts(rule: StatutoryRule): ReadonlyArray<{ readonly field: string; readonly text: string }> {
+  const texts: Array<{ readonly field: string; readonly text: string }> = [
+    { field: "title", text: rule.title },
+    { field: "koreanSummaryTemplate", text: rule.koreanSummaryTemplate },
+  ];
+  for (const slot of rule.slots) {
+    texts.push({ field: `slot(${slot.slotId}).label`, text: slot.label });
+  }
+  for (const label of collectConditionLabels(rule.preconditions)) {
+    texts.push({ field: "preconditions.label", text: label });
+  }
+  for (const label of collectConditionLabels(rule.exceptions)) {
+    texts.push({ field: "exceptions.label", text: label });
+  }
+  if (rule.epistemicDevice) {
+    texts.push({ field: "epistemicDevice.statement", text: rule.epistemicDevice.statement });
+  }
+  if (rule.validityEffect) {
+    if (rule.validityEffect.kind === "void" || rule.validityEffect.kind === "unenforceable") {
+      texts.push({ field: "validityEffect.reason", text: rule.validityEffect.reason });
+    } else if (rule.validityEffect.kind === "pendingVoid") {
+      texts.push({ field: "validityEffect.cureCondition", text: rule.validityEffect.cureCondition });
+    }
+  }
+  const act = getPositionAction(rule.effect);
+  if (isActionTerm(act) && act.label) {
+    texts.push({ field: "effect.action.label", text: act.label });
+  }
+  if (rule.quantitativeOutputs) {
+    for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
+      texts.push({ field: `quantitativeOutputs.${k}.label`, text: spec.label });
+      for (const vl of collectValueExprLabels(spec.expr)) {
+        texts.push({ field: `quantitativeOutputs.${k}.expr`, text: vl });
+      }
+    }
+  }
+  return texts;
+}
+
+/** Validates source_texts.json records against the exact rules of schemas/source_texts.schema.json */
+export function validateSourceTextSchema(records: ReadonlyArray<SourceTextRecord>): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const seenIds = new Set<string>();
+
+  for (const rec of records) {
+    if (!rec.id || rec.id.trim().length === 0) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_MISSING_ID",
+        message: "source_texts.json 레코드에 빈 id가 있습니다.",
+        fixHint: "schemas/source_texts.schema.json 규격에 맞는 고유 id를 지정하세요.",
+      });
+    } else if (seenIds.has(rec.id)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_DUPLICATE_SOURCE_ID",
+        message: `중복된 source_texts.json 레코드 ID: ${rec.id}`,
+        fixHint: "각 조항 레코드는 law 패키지 내에서 고유한 id를 가져야 합니다.",
+      });
+    }
+    seenIds.add(rec.id);
+
+    if (!VALID_RANKS.has(rec.rank)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_INVALID_RANK",
+        message: `레코드 ${rec.id}의 rank("${String(rec.rank)}")가 유효하지 않습니다.`,
+      });
+    }
+    if (!ISO_DATE_RE.test(rec.effectiveFrom)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_INVALID_DATE",
+        message: `레코드 ${rec.id}의 effectiveFrom("${rec.effectiveFrom}")이 YYYY-MM-DD 형식이 아닙니다.`,
+      });
+    }
+    if (rec.effectiveTo !== null && !ISO_DATE_RE.test(rec.effectiveTo)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_INVALID_DATE",
+        message: `레코드 ${rec.id}의 effectiveTo("${rec.effectiveTo}")가 YYYY-MM-DD 형식이 아닙니다.`,
+      });
+    }
+    if (!rec.verbatimText || rec.verbatimText.trim().length === 0) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "SCHEMA_EMPTY_VERBATIM",
+        message: `레코드 ${rec.id}의 verbatimText가 비어 있습니다.`,
+      });
+    }
+  }
+
+  return diagnostics;
+}
+
+/** Gate 1: Schema + Verbatim SHA-256 Hash Lock + Table Source Provenance + Lean Hash Synchronization */
+export function verifySourceProvenance(
+  pkg: StatutePackage,
+  repo: SourceRepositoryPort,
+  leanHashBindings: ReadonlyArray<LeanHashBinding> = [],
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [...validateSourceTextSchema(pkg.sourceTexts)];
+  const sourceById = new Map(pkg.sourceTexts.map((s) => [s.id, s]));
+
+  for (const rec of pkg.sourceTexts) {
+    const expectedHash = repo.computeHash(rec.verbatimText);
+    if (!SHA256_HEX_RE.test(rec.verbatimHash) || rec.verbatimHash !== expectedHash) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "HASH_MISMATCH",
+        message: `원문 해시 불일치 (${rec.id} ${rec.articlePath}): stored=${rec.verbatimHash.slice(0, 12)}..., expected=${expectedHash.slice(0, 12)}...`,
+        fixHint: `실행: npm run port-law -- --lock-hashes ${pkg.lawSlug}`,
+      });
+    }
+  }
+
+  for (const rule of pkg.rules) {
+    const rec = sourceById.get(rule.source.sourceRecordId);
+    if (!rec) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "MISSING_SOURCE_RECORD",
+        ruleId: rule.id,
+        message: `규칙 ${rule.id}가 존재하지 않는 sourceRecordId(${rule.source.sourceRecordId})를 참조합니다.`,
+        fixHint: `src/laws/${pkg.lawSlug}/source_texts.json에 해당 조항 레코드를 추가하세요.`,
+      });
+      continue;
+    }
+    if (rule.source.verbatimHash !== rec.verbatimHash) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "RULE_SOURCE_DRIFT",
+        ruleId: rule.id,
+        message: `규칙 ${rule.id}의 SourceSpan 해시가 원문 레코드(${rec.id})와 다릅니다.`,
+      });
+    }
+    for (const slot of rule.slots) {
+      if (!sourceById.has(slot.sourceRecordId)) {
+        diagnostics.push({
+          gate: "GATE_1_PROVENANCE",
+          severity: "error",
+          code: "MISSING_SLOT_SOURCE",
+          ruleId: rule.id,
+          message: `슬롯 ${slot.slotId}가 존재하지 않는 원문(${slot.sourceRecordId})을 참조합니다.`,
+        });
+      }
+    }
+  }
+
+  // Verify Bi-Temporal table rows link to real source_texts.json records
+  for (const table of pkg.tables ?? []) {
+    for (const row of table.rows) {
+      if (!sourceById.has(row.sourceRecordId)) {
+        diagnostics.push({
+          gate: "GATE_1_PROVENANCE",
+          severity: "error",
+          code: "MISSING_TABLE_ROW_SOURCE",
+          message: `Bi-Temporal 표 ${table.tableId}의 행이 존재하지 않는 원문(${row.sourceRecordId})을 참조합니다.`,
+        });
+      }
+    }
+  }
+
+  // Verify Lean 4 files stay hash-synchronized with source_texts.json
+  for (const binding of leanHashBindings) {
+    const rec = sourceById.get(binding.sourceRecordId);
+    const leanContent = repo.readLeanSource(binding.leanFile);
+    if (!rec) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "LEAN_BINDING_MISSING_SOURCE",
+        message: `Lean 해시 바인딩(${binding.leanFile})이 존재하지 않는 sourceRecordId(${binding.sourceRecordId})를 가리킵니다.`,
+      });
+      continue;
+    }
+    if (leanContent === null) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "LEAN_FILE_NOT_FOUND",
+        message: `Lean 파일(${binding.leanFile})을 찾을 수 없습니다.`,
+      });
+      continue;
+    }
+    if (!leanContent.includes(rec.verbatimHash)) {
+      diagnostics.push({
+        gate: "GATE_1_PROVENANCE",
+        severity: "error",
+        code: "LEAN_HASH_DRIFT",
+        message: `Lean 파일(${binding.leanFile})의 verbatimHash가 ${rec.id}의 최신 SHA-256 해시(${rec.verbatimHash.slice(0, 12)}...)와 동기화되지 않았습니다.`,
+        fixHint: `lean/${binding.leanFile}의 verbatimHash를 "${rec.verbatimHash}"로 갱신하거나 LeanProjector로 재생성하세요.`,
+      });
+    }
+  }
+
+  return diagnostics;
+}
+
+/**
+ * Gate 2: Static & Jurisprudential Linter.
+ */
+export function lintStatutePackage(
+  pkg: StatutePackage,
+  externalRules: ReadonlyArray<StatutoryRule> = [],
+  options: LintOptions = {},
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const localRuleIds = new Set<string>();
+  const ruleById = new Map<string, StatutoryRule>();
+  const requireTypedActionTerms = options.requireTypedActionTerms ?? true;
+
+  const tableById = new Map<string, BiTemporalTable>();
+  for (const t of options.externalTables ?? []) tableById.set(t.tableId, t);
+  for (const t of pkg.tables ?? []) tableById.set(t.tableId, t);
+
+  for (const ext of externalRules) {
+    ruleById.set(ext.id, ext);
+  }
+
+  for (const rule of pkg.rules) {
+    if (localRuleIds.has(rule.id)) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "DUPLICATE_RULE_ID",
+        ruleId: rule.id,
+        message: `중복된 규칙 ID: ${rule.id}`,
+      });
+    }
+    localRuleIds.add(rule.id);
+    ruleById.set(rule.id, rule);
+  }
+
+  // Detect Mutatis Mutandis cycles across the combined rule set
+  const allRules = [...externalRules, ...pkg.rules];
+  const mmCycles = detectMutatisMutandisCycles(allRules);
+  for (const cyc of mmCycles) {
+    if (cyc.some((id) => localRuleIds.has(id))) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "MUTATIS_MUTANDIS_CYCLE",
+        ruleId: cyc[0],
+        message: `준용 순환(Mutatis Mutandis Cycle) 감지: ${cyc.join(" → ")}`,
+        fixHint: "준용 체인이 비순환 DAG가 되도록 순환 참조를 제거하세요.",
+      });
+    }
+  }
+
+  for (const rule of pkg.rules) {
+    for (const refId of rule.references) {
+      if (!ruleById.has(refId)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_REFERENCE",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}가 존재하지 않는 규칙(${refId})을 참조합니다.`,
+          fixHint: `references 배열에서 ${refId}를 수정하거나 대상 규칙을 정의하세요.`,
+        });
+      }
+    }
+
+    for (const ov of rule.overrides) {
+      const target = ruleById.get(ov.targetRuleId);
+      if (!target) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_OVERRIDE_TARGET",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 override 대상(${ov.targetRuleId})이 존재하지 않습니다.`,
+        });
+      } else if (
+        ov.reason === "lexSuperior" &&
+        NORM_RANK_LEVEL[rule.rank] <= NORM_RANK_LEVEL[target.rank]
+      ) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "KELSEN_RANK_INVERSION",
+          ruleId: rule.id,
+          message: `lexSuperior 위계 오류: ${rule.id}(${rule.rank})가 동급/상위 규칙 ${target.id}(${target.rank})를 상위법 우선으로 덮어쓸 수 없습니다.`,
+        });
+      }
+    }
+
+    if (rule.rank === "presidentialDecree" || rule.rank === "ministerialRule") {
+      if (!rule.delegatedFrom) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "MISSING_STATUTORY_DELEGATION",
+          ruleId: rule.id,
+          message: `법률유보/위임 검증 실패: 하위법령 ${rule.id}(${rule.rank})에 상위법 위임 근거(delegatedFrom)가 없습니다.`,
+          fixHint: `모법의 위임 근거 조항 규칙 ID를 delegatedFrom에 지정하세요.`,
+        });
+      } else {
+        const parent = ruleById.get(rule.delegatedFrom);
+        if (!parent) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "BROKEN_DELEGATION_TARGET",
+            ruleId: rule.id,
+            message: `위임 근거 규칙(${rule.delegatedFrom})이 존재하지 않습니다.`,
+          });
+        } else if (NORM_RANK_LEVEL[parent.rank] <= NORM_RANK_LEVEL[rule.rank]) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "INVALID_DELEGATION_HIERARCHY",
+            ruleId: rule.id,
+            message: `위임 위계 오류: ${rule.id}(${rule.rank})가 동급/하위 규칙 ${parent.id}(${parent.rank})로부터 위임받을 수 없습니다.`,
+          });
+        }
+      }
+    }
+
+    if (rule.mutatisMutandis) {
+      const mmTarget = ruleById.get(rule.mutatisMutandis.targetRuleId);
+      if (!mmTarget) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_MUTATIS_MUTANDIS_TARGET",
+          ruleId: rule.id,
+          message: `준용 대상 규칙(${rule.mutatisMutandis.targetRuleId})이 존재하지 않습니다.`,
+        });
+      } else {
+        const unmatched = findUnmatchedExcludedClauses(mmTarget, rule.mutatisMutandis);
+        for (const clause of unmatched) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "BROKEN_EXCLUDED_CLAUSE",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 mutatisMutandis.excludedClauses에 대상 규칙(${mmTarget.id})에 존재하지 않는 조항 식별자("${clause}")가 있습니다.`,
+          });
+        }
+        for (const ovSub of rule.mutatisMutandis.overrideTargetSubstitutions ?? []) {
+          if (!ruleById.has(ovSub.to)) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "BROKEN_OVERRIDE_TARGET",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 mutatisMutandis.overrideTargetSubstitutions 대상 규칙(${ovSub.to})이 존재하지 않습니다.`,
+            });
+          }
+        }
+      }
+    }
+
+    // Typed ActionTerm check (v0.3)
+    const actionSpec = getPositionAction(rule.effect);
+    if (requireTypedActionTerms && !isActionTerm(actionSpec)) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "UNTYPED_ACTION_TERM",
+        ruleId: rule.id,
+        message: `규칙 ${rule.id}의 호펠드 효과에 비구조화 문자열("${actionSpec}")이 사용되었습니다. 구조화된 ActionTerm을 사용하세요.`,
+        fixHint: `actionTerm("canonical_action_id", "do" | "refrain", { label: "..." })로 교체하세요.`,
+      });
+    }
+
+    // Hohfeld involution & Jural Square commutativity check
+    const corrInv = hohfeldCorrelative(hohfeldCorrelative(rule.effect));
+    const oppInv = hohfeldOpposite(hohfeldOpposite(rule.effect));
+    const corrThenOpp = hohfeldOpposite(hohfeldCorrelative(rule.effect));
+    const oppThenCorr = hohfeldCorrelative(hohfeldOpposite(rule.effect));
+    if (
+      !areHohfeldPositionsEquivalent(corrInv, rule.effect) ||
+      !areHohfeldPositionsEquivalent(oppInv, rule.effect) ||
+      !areHohfeldPositionsEquivalent(corrThenOpp, oppThenCorr)
+    ) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "HOHFELD_INVOLUTION_FAILED",
+        ruleId: rule.id,
+        message: `호펠드 대합/가환 불변식 실패: ${rule.id}`,
+      });
+    }
+
+    // Declared vs Used StatutorySlots (both UNDECLARED and UNUSED_DECLARED_SLOT)
+    const declaredSlots = new Set(rule.slots.map((s) => s.slotId));
+    const usedSlots = collectSlotIds(rule.preconditions);
+    collectSlotIds(rule.exceptions, usedSlots);
+    if (rule.quantitativeOutputs) {
+      for (const spec of Object.values(rule.quantitativeOutputs)) {
+        collectValueExprSlotIds(spec.expr, usedSlots);
+      }
+    }
+
+    for (const used of usedSlots) {
+      if (!declaredSlots.has(used)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "UNDECLARED_SLOT_REFERENCE",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 조건식이 미선언 슬롯(${used})을 참조합니다.`,
+          fixHint: `rule.slots 배열에 ${used}를 선언하세요.`,
+        });
+      }
+    }
+
+    for (const declared of declaredSlots) {
+      if (!usedSlots.has(declared)) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "UNUSED_DECLARED_SLOT",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}에 선언된 슬롯(${declared})이 preconditions/exceptions/quantitativeOutputs 어디에서도 사용되지 않습니다.`,
+          fixHint: `유령 슬롯 ${declared}를 rule.slots에서 제거하거나 조건식에 실제로 연결하세요.`,
+        });
+      }
+    }
+
+    // 1항 = 1원자규범 정합성 검사
+    if (isMultiParagraphArticlePath(rule.source.articlePath)) {
+      const hasJustification =
+        typeof rule.coupledArticleJustification === "string" &&
+        rule.coupledArticleJustification.trim().length > 0;
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: hasJustification ? "warning" : "error",
+        code: "MULTI_PARAGRAPH_AGGREGATION",
+        ruleId: rule.id,
+        message: hasJustification
+          ? `복수 항/조 결합 감사 경고(${rule.source.articlePath}): ${rule.coupledArticleJustification}`
+          : `1항=1원자규범 위반: 규칙 ${rule.id}의 articlePath("${rule.source.articlePath}")에 복수의 항/조가 병합되어 있습니다.`,
+        fixHint:
+          "서로 다른 주체·효과·기한의 항은 개별 원자규범으로 분리하세요. 불가분 단일 규범(예: 시행령 정량 표)인 경우 coupledArticleJustification을 명시하세요.",
+      });
+    }
+
+    // Bi-Temporal Table Reference & Column Validation
+    const tableRefs: TableReferenceUsage[] = [
+      ...collectConditionTableRefs(rule.preconditions),
+      ...collectConditionTableRefs(rule.exceptions),
+    ];
+    if (rule.quantitativeOutputs) {
+      for (const spec of Object.values(rule.quantitativeOutputs)) {
+        collectValueExprTableRefs(spec.expr, tableRefs);
+      }
+    }
+    for (const ref of tableRefs) {
+      const table = tableById.get(ref.tableId);
+      if (!table) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_TABLE_REFERENCE",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 ValueExpr이 존재하지 않는 Bi-Temporal 표(${ref.tableId})를 참조합니다.`,
+          fixHint: `StatutePackage.tables에 tableId="${ref.tableId}" 표를 정의하세요.`,
+        });
+      } else if (!table.rows.some((row) => typeof row.values[ref.valueColumn] === "number")) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "BROKEN_TABLE_COLUMN",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 tableLookup이 표 ${ref.tableId}에 존재하지 않는 컬럼(${ref.valueColumn})을 참조합니다.`,
+        });
+      }
+    }
+
+    // Epistemic Device Consistency Invariants
+    if (rule.epistemicDevice) {
+      if (rule.epistemicDevice.kind === "legalFiction" && rule.epistemicDevice.rebuttalBearer) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "LEGAL_FICTION_WITH_REBUTTAL_BEARER",
+          ruleId: rule.id,
+          message: `간주(legalFiction) 규칙 ${rule.id}에는 반증 주체(rebuttalBearer)를 지정할 수 없습니다.`,
+        });
+      }
+      if (
+        rule.epistemicDevice.kind === "presumed" &&
+        (!rule.epistemicDevice.rebuttalBearer || rule.epistemicDevice.rebuttalBearer.trim().length === 0)
+      ) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "PRESUMPTION_MISSING_REBUTTAL_BEARER",
+          ruleId: rule.id,
+          message: `추정(presumed) 규칙 ${rule.id}에는 반증 부담 주체(rebuttalBearer)가 필수입니다.`,
+        });
+      }
+    }
+
+    // Asymmetric Protection requires mandatory === true
+    if (rule.asymmetricProtection && !rule.mandatory) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "ASYMMETRIC_PROTECTION_NOT_MANDATORY",
+        ruleId: rule.id,
+        message: `편면적 강행보호(asymmetricProtection)가 선언된 규칙 ${rule.id}은 반드시 mandatory: true여야 합니다.`,
+      });
+    }
+
+    // Full-field Plane 1 Purity Check (Zero Interpretive Leakage)
+    for (const item of collectRulePlane1Texts(rule)) {
+      for (const pat of PLANE2_LEAKAGE_PATTERNS) {
+        if (pat.test(item.text)) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "PLANE_2_INTERPRETIVE_LEAKAGE",
+            ruleId: rule.id,
+            message: `Plane 1 순수성 위반: ${rule.id}의 ${item.field}("${item.text}")에 판례·학설·사건번호 표현(${pat})이 혼입되었습니다.`,
+            fixHint: `Plane 1에는 성문법 원문 표현만 사용하고, 판례/학설은 Plane 2(InterpretivePlugin)로 분리하세요.`,
+          });
+        }
+      }
+    }
+
+    if (rule.source.effectiveTo !== null && rule.source.effectiveTo <= rule.source.effectiveFrom) {
+      diagnostics.push({
+        gate: "GATE_2_LINTER",
+        severity: "error",
+        code: "INVALID_EFFECTIVE_RANGE",
+        ruleId: rule.id,
+        message: `시행 기간 오류: ${rule.id} (${rule.source.effectiveFrom} ~ ${rule.source.effectiveTo})`,
+      });
+    }
+  }
+
+  // Implicit Hohfeldian & LegalValidity Conflict Detection (Gate 2)
+  const conflicts = detectImplicitConflicts(allRules);
+  for (const c of conflicts) {
+    if (c.status !== "UNRESOLVED") continue;
+    if (!localRuleIds.has(c.ruleAId) && !localRuleIds.has(c.ruleBId)) continue;
+    diagnostics.push({
+      gate: "GATE_2_LINTER",
+      severity: "error",
+      code: "IMPLICIT_HOHFELD_CONFLICT",
+      ruleId: localRuleIds.has(c.ruleAId) ? c.ruleAId : c.ruleBId,
+      message: `명시적 Override 없는 숨은 규범 충돌(${c.conflictType}): ${c.detail}`,
+      fixHint: `규범 간 우선순위(overrides: lexSuperior | lexSpecialis | lexPosterior | mandatoryProvision | notwithstandingClause)를 명시하세요.`,
+    });
+  }
+
+  return diagnostics;
+}

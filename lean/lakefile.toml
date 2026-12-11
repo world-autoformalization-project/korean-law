@@ -1,0 +1,6 @@
+name = "lexkernel"
+version = "0.1.0"
+defaultTargets = ["LexKernel"]
+
+[[lean_lib]]
+name = "LexKernel"

@@ -1,0 +1,383 @@
+/**
+ * Application Service: Pure Statutory Evaluator, Dispositive Cut-Set Analyzer,
+ * Multi-Anchor Bi-Temporal Resolver, ValueExpr Quantitative Evaluator,
+ * Defeasible Override Resolver & Plane 2 Regime Compatibility Checker (Gate 3).
+ *
+ * Pure Application Layer: ZERO I/O.
+ */
+
+import {
+  allowEContrario,
+  allowInterpretiveOp,
+  collectSlotIds,
+  collectValueExprSlotIds,
+  createEventTimeline,
+  evalConditionExpr,
+  evalValueExpr,
+  evaluateTemporalEffect,
+  getSlotBurdenBearer,
+  isDateEffectiveOn,
+  normalizeTimeline,
+  resolveAnchorDate,
+  resolveEpistemicToBool,
+  type BiTemporalTable,
+  type DerivedRuleProvenance,
+  type EpistemicStatus,
+  type EventTimeline,
+  type FactMap,
+  type HolidayPredicate,
+  type IsoDate,
+  type StatutePackage,
+  type StatutoryRule,
+  type StatutorySlot,
+  type TemporalEffectOutcome,
+  type ValueUnit,
+} from "../domain/index.ts";
+import type { InterpretivePlugin } from "../ports/index.ts";
+import { detectRuntimeConflicts, type NormativeConflict } from "./conflict_detector.ts";
+import { expandRulesMutatisMutandis } from "./expander.ts";
+
+export type SlotInputMap = Readonly<Record<string, EpistemicStatus | "undecided">>;
+
+export interface SlotSensitivity {
+  readonly slot: StatutorySlot;
+  readonly status: EpistemicStatus | "undecided";
+  readonly impact: "CRITICAL" | "IRRELEVANT";
+  readonly burdenBearer: string | null;
+}
+
+export interface ComputedValueResult {
+  readonly label: string;
+  readonly unit: ValueUnit;
+  readonly value: number | null;
+  readonly matchedTableRecordIds: ReadonlyArray<string>;
+  readonly error?: string;
+}
+
+export interface EvaluateRuleOptions {
+  readonly timeline?: EventTimeline;
+  readonly tables?: ReadonlyArray<BiTemporalTable>;
+  readonly isHoliday?: HolidayPredicate;
+}
+
+export interface EvaluatePackageOptions {
+  readonly tables?: ReadonlyArray<BiTemporalTable>;
+  readonly externalRules?: ReadonlyArray<StatutoryRule>;
+  /** Automatically expand `mutatisMutandis` declarations into derived rules (default: true) */
+  readonly expandMutatisMutandis?: boolean;
+  readonly isHoliday?: HolidayPredicate;
+}
+
+export interface RuleEvaluationResult {
+  readonly ruleId: string;
+  readonly articlePath: string;
+  readonly title: string;
+  readonly burdenResolvedActive: boolean;
+  readonly statusUnderOpenSlots: "DETERMINED_ACTIVE" | "DETERMINED_INACTIVE" | "CONTINGENT_ON_SLOTS";
+  readonly criticalSlots: ReadonlyArray<SlotSensitivity>;
+  readonly irrelevantSlots: ReadonlyArray<SlotSensitivity>;
+  readonly overriddenBy: ReadonlyArray<string>;
+  readonly finalEffective: boolean;
+  /** v0.3: Temporal anchor key & resolved date used for this rule's Bi-Temporal evaluation */
+  readonly evaluatedAnchorKey: string;
+  readonly evaluatedAnchorDate: IsoDate;
+  /** v0.3: Declarative ValueExpr quantitative outputs (populated when rule is burdenResolvedActive) */
+  readonly computedValues: Readonly<Record<string, ComputedValueResult>>;
+  /** v0.3: Evaluated TemporalEffect outcome (e.g., nextDayZeroHour date, Civil Code period end, backward window) */
+  readonly temporalOutcome: TemporalEffectOutcome | null;
+  /** v0.3: Provenance when this rule was derived via MutatisMutandisExpander */
+  readonly derivedFrom?: DerivedRuleProvenance;
+}
+
+export interface LegalSystemEvaluationReport {
+  readonly timeline: EventTimeline;
+  readonly results: ReadonlyArray<RuleEvaluationResult>;
+  readonly derivedRuleIds: ReadonlyArray<string>;
+  readonly runtimeConflicts: ReadonlyArray<NormativeConflict>;
+}
+
+function evalRuleWithAssignment(
+  rule: StatutoryRule,
+  facts: FactMap,
+  slotAssignment: Readonly<Record<string, boolean>>,
+  options: EvaluateRuleOptions,
+): boolean {
+  const preOk = evalConditionExpr(rule.preconditions, facts, slotAssignment, options);
+  if (!preOk) return false;
+  if (!rule.exceptions) return true;
+  return !evalConditionExpr(rule.exceptions, facts, slotAssignment, options);
+}
+
+export function evaluateRule(
+  rule: StatutoryRule,
+  facts: FactMap,
+  slotInputs: SlotInputMap = {},
+  options: EvaluateRuleOptions = {},
+): RuleEvaluationResult {
+  const timeline = options.timeline ?? createEventTimeline("1970-01-01");
+  const evalOpts: EvaluateRuleOptions = {
+    timeline,
+    tables: options.tables ?? [],
+    isHoliday: options.isHoliday,
+  };
+
+  const usedSlotIds = collectSlotIds(rule.preconditions);
+  collectSlotIds(rule.exceptions, usedSlotIds);
+  if (rule.quantitativeOutputs) {
+    for (const spec of Object.values(rule.quantitativeOutputs)) {
+      collectValueExprSlotIds(spec.expr, usedSlotIds);
+    }
+  }
+
+  const usedSlots = rule.slots.filter((s) => usedSlotIds.has(s.slotId));
+
+  const burdenAssignment: Record<string, boolean> = {};
+  const openSlotIds: string[] = [];
+
+  for (const slot of usedSlots) {
+    const inp = slotInputs[slot.slotId] ?? "undecided";
+    if (inp === "undecided") {
+      burdenAssignment[slot.slotId] = false;
+      openSlotIds.push(slot.slotId);
+    } else {
+      burdenAssignment[slot.slotId] = resolveEpistemicToBool(inp);
+      if (inp.kind === "unproven") {
+        openSlotIds.push(slot.slotId);
+      }
+    }
+  }
+
+  const burdenResolvedActive = evalRuleWithAssignment(rule, facts, burdenAssignment, evalOpts);
+
+  const totalCombos = 1 << openSlotIds.length;
+  let sawTrue = false;
+  let sawFalse = false;
+  const assignments: Array<{ assign: Record<string, boolean>; outcome: boolean }> = [];
+
+  for (let mask = 0; mask < totalCombos; mask++) {
+    const assign: Record<string, boolean> = { ...burdenAssignment };
+    for (let i = 0; i < openSlotIds.length; i++) {
+      assign[openSlotIds[i]!] = Boolean((mask >> i) & 1);
+    }
+    const outcome = evalRuleWithAssignment(rule, facts, assign, evalOpts);
+    if (outcome) sawTrue = true;
+    else sawFalse = true;
+    assignments.push({ assign, outcome });
+  }
+
+  const statusUnderOpenSlots =
+    sawTrue && sawFalse
+      ? "CONTINGENT_ON_SLOTS"
+      : sawTrue
+        ? "DETERMINED_ACTIVE"
+        : "DETERMINED_INACTIVE";
+
+  const criticalSlots: SlotSensitivity[] = [];
+  const irrelevantSlots: SlotSensitivity[] = [];
+
+  for (const slot of usedSlots) {
+    const status = slotInputs[slot.slotId] ?? "undecided";
+    let isCritical = false;
+
+    if (openSlotIds.includes(slot.slotId)) {
+      for (const row of assignments) {
+        const flipped: Record<string, boolean> = {
+          ...row.assign,
+          [slot.slotId]: !row.assign[slot.slotId],
+        };
+        if (evalRuleWithAssignment(rule, facts, flipped, evalOpts) !== row.outcome) {
+          isCritical = true;
+          break;
+        }
+      }
+    }
+
+    const entry: SlotSensitivity = {
+      slot,
+      status,
+      impact: isCritical ? "CRITICAL" : "IRRELEVANT",
+      burdenBearer: getSlotBurdenBearer(slot),
+    };
+    if (isCritical) criticalSlots.push(entry);
+    else irrelevantSlots.push(entry);
+  }
+
+  const computedValues: Record<string, ComputedValueResult> = {};
+  if (burdenResolvedActive && rule.quantitativeOutputs) {
+    for (const [key, spec] of Object.entries(rule.quantitativeOutputs)) {
+      const res = evalValueExpr(spec.expr, {
+        facts,
+        timeline,
+        tables: evalOpts.tables,
+        slotAssignment: burdenAssignment,
+        isHoliday: evalOpts.isHoliday,
+      });
+      computedValues[key] = Object.freeze({
+        label: spec.label,
+        unit: spec.unit,
+        value: res.value,
+        matchedTableRecordIds: res.matchedTableRecordIds,
+        ...(res.error ? { error: res.error } : {}),
+      });
+    }
+  }
+
+  const temporalOutcome = rule.temporalEffect
+    ? evaluateTemporalEffect(rule.temporalEffect, timeline, evalOpts.isHoliday)
+    : null;
+
+  const anchorKey = rule.temporalAnchorKey ?? "asOf";
+  const anchorDate = resolveAnchorDate(timeline, anchorKey);
+
+  return {
+    ruleId: rule.id,
+    articlePath: rule.source.articlePath,
+    title: rule.title,
+    burdenResolvedActive,
+    statusUnderOpenSlots,
+    criticalSlots,
+    irrelevantSlots,
+    overriddenBy: [],
+    finalEffective: burdenResolvedActive,
+    evaluatedAnchorKey: anchorKey,
+    evaluatedAnchorDate: anchorDate,
+    computedValues: Object.freeze(computedValues),
+    temporalOutcome,
+    ...(rule.derivedFrom ? { derivedFrom: rule.derivedFrom } : {}),
+  };
+}
+
+/**
+ * Evaluates a `StatutePackage` against either a single `IsoDate` (legacy compatible)
+ * or a multi-event `EventTimeline` (selecting each rule's Bi-Temporal version using its `temporalAnchorKey`).
+ */
+export function evaluatePackage(
+  pkg: StatutePackage,
+  asOfOrTimeline: IsoDate | EventTimeline,
+  facts: FactMap,
+  slotInputs: SlotInputMap = {},
+  options: EvaluatePackageOptions = {},
+): ReadonlyArray<RuleEvaluationResult> {
+  const timeline = normalizeTimeline(asOfOrTimeline);
+  const allTables = [...(pkg.tables ?? []), ...(options.tables ?? [])];
+  const shouldExpand = options.expandMutatisMutandis ?? true;
+
+  const candidateRules = shouldExpand
+    ? expandRulesMutatisMutandis(pkg.rules, options.externalRules ?? []).expandedRules
+    : pkg.rules;
+
+  const effectiveRules = candidateRules.filter((r) => {
+    const anchorDate = resolveAnchorDate(timeline, r.temporalAnchorKey);
+    return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
+  });
+
+  const evalOpts: EvaluateRuleOptions = {
+    timeline,
+    tables: allTables,
+    isHoliday: options.isHoliday,
+  };
+
+  const initialResults = effectiveRules.map((r) => evaluateRule(r, facts, slotInputs, evalOpts));
+  const overriddenMap = new Map<string, string[]>(initialResults.map((r) => [r.ruleId, []]));
+  const activeSet = new Set(
+    initialResults.filter((r) => r.burdenResolvedActive).map((r) => r.ruleId),
+  );
+
+  for (const rule of effectiveRules) {
+    if (!activeSet.has(rule.id)) continue;
+    for (const ov of rule.overrides) {
+      if (activeSet.has(ov.targetRuleId)) {
+        overriddenMap.get(ov.targetRuleId)?.push(`${rule.id}(${ov.reason})`);
+      }
+    }
+  }
+
+  return initialResults.map((r) => {
+    const overriddenBy = overriddenMap.get(r.ruleId) ?? [];
+    return {
+      ...r,
+      overriddenBy,
+      finalEffective: r.burdenResolvedActive && overriddenBy.length === 0,
+    };
+  });
+}
+
+/**
+ * Evaluates multiple Korean legal hierarchy tiers simultaneously (e.g., Civil Code + Housing Lease Act + Decree)
+ * with unified Bi-Temporal `EventTimeline`, cross-statute `MutatisMutandis` expansion, cross-statute overrides,
+ * and dynamic runtime Hohfeldian conflict detection.
+ */
+export function evaluateLegalSystem(
+  packages: ReadonlyArray<StatutePackage>,
+  asOfOrTimeline: IsoDate | EventTimeline,
+  facts: FactMap,
+  slotInputs: SlotInputMap = {},
+  options: { readonly expandMutatisMutandis?: boolean; readonly isHoliday?: HolidayPredicate } = {},
+): LegalSystemEvaluationReport {
+  const timeline = normalizeTimeline(asOfOrTimeline);
+  const allTables = packages.flatMap((p) => p.tables ?? []);
+  const rawRules = packages.flatMap((p) => p.rules);
+  const shouldExpand = options.expandMutatisMutandis ?? true;
+  const expansion = shouldExpand
+    ? expandRulesMutatisMutandis(rawRules)
+    : { expandedRules: rawRules, derivedRules: [] as ReadonlyArray<StatutoryRule>, cycles: [], errors: [] };
+
+  const syntheticPkg: StatutePackage = {
+    lawSlug: "_legal_system",
+    statuteId: "KR-LEGAL-SYSTEM",
+    title: "대한민국 통합 법령 체계",
+    regime: "civilFlexible",
+    sourceTexts: packages.flatMap((p) => p.sourceTexts),
+    rules: expansion.expandedRules,
+    tables: allTables,
+  };
+
+  const results = evaluatePackage(syntheticPkg, timeline, facts, slotInputs, {
+    expandMutatisMutandis: false,
+    isHoliday: options.isHoliday,
+  });
+
+  const ruleById = new Map(expansion.expandedRules.map((r) => [r.id, r]));
+  const finalEffectiveRules = results
+    .filter((r) => r.finalEffective)
+    .map((r) => ruleById.get(r.ruleId)!)
+    .filter(Boolean);
+
+  const runtimeConflicts = detectRuntimeConflicts(finalEffectiveRules);
+
+  return {
+    timeline,
+    results,
+    derivedRuleIds: expansion.derivedRules.map((r) => r.id),
+    runtimeConflicts,
+  };
+}
+
+/** Validates that a Plane 2 InterpretivePlugin respects Plane 1's InterpretationRegime & ListNature guards */
+export function validatePlane2PluginCompatibility(
+  pkg: StatutePackage,
+  plugin: InterpretivePlugin,
+): ReadonlyArray<string> {
+  const violations: string[] = [];
+  const ruleById = new Map(pkg.rules.map((r) => [r.id, r]));
+
+  for (const ov of plugin.overlays) {
+    const rule = ruleById.get(ov.targetRuleId);
+    if (!rule) {
+      violations.push(`Overlay ${ov.overlayId}: 존재하지 않는 대상 규칙 ${ov.targetRuleId}`);
+      continue;
+    }
+    if (!allowInterpretiveOp(rule.regime, ov.op, ov.direction)) {
+      violations.push(
+        `Overlay ${ov.overlayId}: 법영역(${rule.regime})이 금지한 해석 연산(${ov.op}, ${ov.direction}) 시도`,
+      );
+    }
+    if (ov.op === "eContrario" && rule.listNature !== null && !allowEContrario(rule.listNature)) {
+      violations.push(
+        `Overlay ${ov.overlayId}: 예시열거(illustrative) 규칙 ${rule.id}에 반대해석(eContrario) 시도`,
+      );
+    }
+  }
+
+  return violations;
+}

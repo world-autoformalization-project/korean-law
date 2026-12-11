@@ -1,0 +1,13 @@
+[
+  {
+    "id": "CIVIL-ART-618",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제3편 제2장 제7절 제618조 (임대차의 의의)",
+    "rank": "statute",
+    "effectiveFrom": "1960-01-01",
+    "effectiveTo": null,
+    "verbatimText": "임대차는 당사자 일방이 상대방에게 목적물을 사용, 수익하게 할 것을 약정하고 상대방이 이에 대하여 차임을 지급할 것을 약정함으로써 그 효력이 생긴다.",
+    "verbatimHash": "d36c1904fe6683d2a9ce487617cb64da31c674b9a1c4f64c8244d036b38604f8"
+  }
+]
