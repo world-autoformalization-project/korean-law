@@ -23,6 +23,19 @@ export type ProofStandard =
   | "highProbability"
   | "primaFacie";
 
+export const PROOF_STANDARD_LEVEL: Readonly<Record<ProofStandard, number>> = Object.freeze({
+  primaFacie: 1,
+  highProbability: 2,
+  beyondReasonableDoubt: 3,
+});
+
+/** Returns true iff evidentiary proof standard `actual` satisfies statutory threshold `required`. */
+export function meetsProofStandard(actual: ProofStandard, required: ProofStandard): boolean {
+  return PROOF_STANDARD_LEVEL[actual] >= PROOF_STANDARD_LEVEL[required];
+}
+
+export type BurdenRole = "proponent" | "opponent";
+
 export type EpistemicStatus =
   | { readonly kind: "proved"; readonly std: ProofStandard; readonly evidenceRef?: string }
   | { readonly kind: "disproved"; readonly std: ProofStandard; readonly evidenceRef?: string }
@@ -80,15 +93,28 @@ export function isRebuttable(status: EpistemicStatus): boolean {
 
 /**
  * Pure epistemic 3-valued truth mapping (Kleene K3):
- * preserves `unproven` (Non Liquet) as `"unknown"` rather than collapsing it to `false`.
+ * - Preserves `unproven` (Non Liquet) as `"unknown"` rather than collapsing it to `false`.
+ * - Enforces `requiredStd` when provided: a `proved` or `disproved` assertion whose proof standard
+ *   falls below the statutory threshold (e.g., `primaFacie` against `highProbability` or
+ *   `beyondReasonableDoubt`) remains `"unknown"` (Non Liquet).
  */
-export function resolveEpistemic3Val(status: EpistemicStatus): Truth3 {
+export function resolveEpistemic3Val(
+  status: EpistemicStatus,
+  requiredStd?: ProofStandard,
+): Truth3 {
   switch (status.kind) {
     case "proved":
+      if (requiredStd && !meetsProofStandard(status.std, requiredStd)) {
+        return "unknown";
+      }
+      return "true";
     case "legalFiction":
     case "presumed":
       return "true";
     case "disproved":
+      if (requiredStd && !meetsProofStandard(status.std, requiredStd)) {
+        return "unknown";
+      }
       return "false";
     case "unproven":
       return "unknown";
@@ -129,12 +155,17 @@ export function resolveUnprovenUnderBurden(
   beneficiaryActor: string,
   branch: "preconditions" | "exceptions",
   negatedInBranch: boolean,
+  explicitRole?: BurdenRole,
 ): boolean {
-  if (!burdenBearer) return false;
+  if (!burdenBearer && !explicitRole) return false;
   const wantsRuleActive =
-    burdenBearer === beneficiaryActor ||
-    burdenBearer === "claimingParty" ||
-    burdenBearer === "requestingParty";
+    explicitRole !== undefined
+      ? explicitRole === "proponent"
+      : burdenBearer === "$proponent"
+        ? true
+        : burdenBearer === "$opponent"
+          ? false
+          : burdenBearer === beneficiaryActor;
   const effectiveNegated = (branch === "exceptions") !== negatedInBranch;
   return wantsRuleActive ? effectiveNegated : !effectiveNegated;
 }

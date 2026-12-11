@@ -70,6 +70,8 @@ export interface EvaluateRuleOptions {
   readonly timeline?: EventTimeline;
   readonly tables?: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
+  /** v0.4: Upstream `finalEffective` rule IDs for `ruleEffective` chaining */
+  readonly effectiveRuleIds?: ReadonlySet<string>;
 }
 
 export interface EvaluatePackageOptions {
@@ -80,7 +82,12 @@ export interface EvaluatePackageOptions {
   readonly isHoliday?: HolidayPredicate;
 }
 
-export type GroundedOverrideStatus = "ACCEPTED" | "OVERRIDDEN" | "CYCLE_UNDECIDED" | "INACTIVE";
+export type GroundedOverrideStatus =
+  | "ACCEPTED"
+  | "OVERRIDDEN"
+  | "INVALIDATED"
+  | "CYCLE_UNDECIDED"
+  | "INACTIVE";
 
 export interface RuleEvaluationResult {
   readonly ruleId: string;
@@ -98,6 +105,8 @@ export interface RuleEvaluationResult {
   readonly criticalSlots: ReadonlyArray<SlotSensitivity>;
   readonly irrelevantSlots: ReadonlyArray<SlotSensitivity>;
   readonly overriddenBy: ReadonlyArray<string>;
+  /** v0.4: Active rules applying non-destructive `OverrideKind = "modify"` to this rule */
+  readonly modifiedBy: ReadonlyArray<string>;
   /** v0.4: Dung Grounded Extension status for defeasible override resolution */
   readonly overrideStatus: GroundedOverrideStatus;
   readonly finalEffective: boolean;
@@ -179,6 +188,7 @@ export function evaluateRule(
     timeline,
     tables: options.tables ?? [],
     isHoliday: options.isHoliday,
+    effectiveRuleIds: options.effectiveRuleIds,
   };
 
   const beneficiaryActor = getPositionBeneficiary(rule.effect);
@@ -202,11 +212,12 @@ export function evaluateRule(
     }
   }
 
-  // 1) Pure K3 epistemic slot map (keeps `undecided` and `unproven` as `"unknown"`)
+  // 1) Pure K3 epistemic slot map (enforces `slot.proofStandard`; insufficient proof -> `"unknown"`)
   const pureK3Slots: Record<string, Truth3> = {};
   for (const slot of usedSlots) {
     const inp = slotInputs[slot.slotId] ?? "undecided";
-    pureK3Slots[slot.slotId] = inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp);
+    pureK3Slots[slot.slotId] =
+      inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
   }
   const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, evalOpts);
 
@@ -278,7 +289,33 @@ export function evaluateRule(
         }),
       );
     } else {
-      burdenAssignment[slot.slotId] = resolveEpistemic3Val(inp) === "true";
+      const k3Val = resolveEpistemic3Val(inp, slot.proofStandard);
+      if (k3Val === "unknown") {
+        // Proof standard fell short of `slot.proofStandard` -> treated as procedural Non Liquet
+        const slotBearer = getSlotBurdenBearer(slot);
+        const resolvedTo = resolveUnprovenUnderBurden(
+          slotBearer,
+          beneficiaryActor,
+          loc.branch,
+          loc.negated,
+        );
+        burdenAssignment[slot.slotId] = resolvedTo;
+        openSlotIds.push(slot.slotId);
+        burdenTrace.push(
+          Object.freeze({
+            targetId: slot.slotId,
+            targetKind: "slot",
+            burdenBearer: slotBearer,
+            beneficiaryActor,
+            branch: loc.branch,
+            negatedInBranch: loc.negated,
+            resolvedTo,
+            rationale: `Insufficient ProofStandard on slot '${slot.slotId}' (required=${slot.proofStandard}) -> Non Liquet (${resolvedTo})`,
+          }),
+        );
+      } else {
+        burdenAssignment[slot.slotId] = k3Val === "true";
+      }
     }
   }
 
@@ -377,6 +414,7 @@ export function evaluateRule(
     criticalSlots,
     irrelevantSlots,
     overriddenBy: [],
+    modifiedBy: [],
     overrideStatus: burdenResolvedActive ? "ACCEPTED" : "INACTIVE",
     finalEffective: burdenResolvedActive,
     evaluatedAnchorKey: anchorKey,
@@ -390,34 +428,52 @@ export function evaluateRule(
 export interface GroundedOverrideResolution {
   readonly acceptedIds: ReadonlySet<string>;
   readonly defeatedBy: ReadonlyMap<string, ReadonlyArray<string>>;
+  readonly invalidatedIds: ReadonlySet<string>;
+  readonly modifiedBy: ReadonlyMap<string, ReadonlyArray<string>>;
   readonly cycleUndecidedIds: ReadonlySet<string>;
 }
 
 /**
  * Dung Grounded Extension Fixed-Point Solver for Defeasible Overrides (v0.4).
  *
- * Replaces flat 1-hop override suppression so chained overrides (`C -> B -> A`)
- * properly reinstate `A` when `B` is defeated by `C`, while explicitly flagging
- * mutual override cycles (`A <-> B`) as `CYCLE_UNDECIDED`.
- *
- * Polynomial time $O(|V| \cdot |E|)$, unique, and deterministic.
+ * - `exclude` (default) / `rebut`: defeating attacks (supports `C -> B -> A` reinstatement).
+ * - `invalidate`: defeating attack marking the target as `INVALIDATED` rather than merely excluded.
+ * - `modify`: non-destructive modification (target stays `finalEffective`, annotated via `modifiedBy`).
+ * - Mutual override cycles (`A <-> B`) are explicitly flagged as `CYCLE_UNDECIDED`.
  */
 export function resolveGroundedOverrides(
   effectiveRules: ReadonlyArray<StatutoryRule>,
   activeSet: ReadonlySet<string>,
 ): GroundedOverrideResolution {
-  const attackersOf = new Map<string, Array<{ readonly attackerId: string; readonly label: string }>>();
+  const attackersOf = new Map<
+    string,
+    Array<{ readonly attackerId: string; readonly label: string; readonly kind: "exclude" | "rebut" | "invalidate" }>
+  >();
+  const modifiersOf = new Map<
+    string,
+    Array<{ readonly modifierId: string; readonly label: string }>
+  >();
+
   for (const id of activeSet) {
     attackersOf.set(id, []);
+    modifiersOf.set(id, []);
   }
 
   for (const rule of effectiveRules) {
     if (!activeSet.has(rule.id)) continue;
     for (const ov of rule.overrides) {
-      if (activeSet.has(ov.targetRuleId)) {
+      if (!activeSet.has(ov.targetRuleId)) continue;
+      const kind = ov.kind ?? "exclude";
+      if (kind === "modify") {
+        modifiersOf.get(ov.targetRuleId)!.push({
+          modifierId: rule.id,
+          label: `${rule.id}(${ov.reason}:modify)`,
+        });
+      } else {
         attackersOf.get(ov.targetRuleId)!.push({
           attackerId: rule.id,
-          label: `${rule.id}(${ov.reason})`,
+          label: `${rule.id}(${ov.reason}${ov.kind ? `:${ov.kind}` : ""})`,
+          kind,
         });
       }
     }
@@ -426,12 +482,12 @@ export function resolveGroundedOverrides(
   const inSet = new Set<string>();
   const outSet = new Set<string>();
   const defeatedBy = new Map<string, string[]>();
+  const invalidatedIds = new Set<string>();
 
   let changed = true;
   while (changed) {
     changed = false;
 
-    // 1) A rule becomes IN when all of its active attackers are already OUT (reinstatement!)
     for (const id of activeSet) {
       if (inSet.has(id) || outSet.has(id)) continue;
       const attackers = attackersOf.get(id) ?? [];
@@ -441,7 +497,6 @@ export function resolveGroundedOverrides(
       }
     }
 
-    // 2) A rule becomes OUT when at least one of its active attackers is IN
     for (const id of activeSet) {
       if (inSet.has(id) || outSet.has(id)) continue;
       const attackers = attackersOf.get(id) ?? [];
@@ -452,8 +507,21 @@ export function resolveGroundedOverrides(
           id,
           winningAttackers.map((a) => a.label),
         );
+        if (winningAttackers.some((a) => a.kind === "invalidate")) {
+          invalidatedIds.add(id);
+        }
         changed = true;
       }
+    }
+  }
+
+  const modifiedBy = new Map<string, string[]>();
+  for (const id of inSet) {
+    const activeMods = (modifiersOf.get(id) ?? [])
+      .filter((m) => inSet.has(m.modifierId))
+      .map((m) => m.label);
+    if (activeMods.length > 0) {
+      modifiedBy.set(id, activeMods);
     }
   }
 
@@ -467,13 +535,16 @@ export function resolveGroundedOverrides(
   return {
     acceptedIds: inSet,
     defeatedBy,
+    invalidatedIds,
+    modifiedBy,
     cycleUndecidedIds,
   };
 }
 
 /**
  * Evaluates a `StatutePackage` against either a single `IsoDate` (legacy compatible)
- * or a multi-event `EventTimeline` (selecting each rule's Bi-Temporal version using its `temporalAnchorKey`).
+ * or a multi-event `EventTimeline`, running bounded fixed-point propagation for
+ * `ruleEffective` chaining + Dung Grounded Extension override resolution.
  */
 export function evaluatePackage(
   pkg: StatutePackage,
@@ -495,52 +566,76 @@ export function evaluatePackage(
     return isDateEffectiveOn(r.source.effectiveFrom, r.source.effectiveTo, anchorDate);
   });
 
-  const evalOpts: EvaluateRuleOptions = {
-    timeline,
-    tables: allTables,
-    isHoliday: options.isHoliday,
-  };
+  // Bounded fixed-point propagation for cross-rule `{ op: "ruleEffective" }` dependencies
+  let prevEffectiveIds = new Set<string>();
+  let finalResults: ReadonlyArray<RuleEvaluationResult> = [];
+  const maxPasses = Math.max(1, effectiveRules.length + 1);
 
-  const initialResults = effectiveRules.map((r) => evaluateRule(r, facts, slotInputs, evalOpts));
-  const activeSet = new Set(
-    initialResults.filter((r) => r.burdenResolvedActive).map((r) => r.ruleId),
-  );
-
-  const grounded = resolveGroundedOverrides(effectiveRules, activeSet);
-
-  return initialResults.map((r) => {
-    if (!r.burdenResolvedActive) {
-      return {
-        ...r,
-        overriddenBy: [],
-        overrideStatus: "INACTIVE" as const,
-        finalEffective: false,
-      };
-    }
-    if (grounded.acceptedIds.has(r.ruleId)) {
-      return {
-        ...r,
-        overriddenBy: [],
-        overrideStatus: "ACCEPTED" as const,
-        finalEffective: true,
-      };
-    }
-    if (grounded.cycleUndecidedIds.has(r.ruleId)) {
-      return {
-        ...r,
-        overriddenBy: ["OVERRIDE_CYCLE_UNDECIDED"],
-        overrideStatus: "CYCLE_UNDECIDED" as const,
-        finalEffective: false,
-      };
-    }
-    const overriddenBy = grounded.defeatedBy.get(r.ruleId) ?? [];
-    return {
-      ...r,
-      overriddenBy,
-      overrideStatus: "OVERRIDDEN" as const,
-      finalEffective: false,
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const evalOpts: EvaluateRuleOptions = {
+      timeline,
+      tables: allTables,
+      isHoliday: options.isHoliday,
+      effectiveRuleIds: prevEffectiveIds,
     };
-  });
+
+    const initialResults = effectiveRules.map((r) => evaluateRule(r, facts, slotInputs, evalOpts));
+    const activeSet = new Set(
+      initialResults.filter((r) => r.burdenResolvedActive).map((r) => r.ruleId),
+    );
+
+    const grounded = resolveGroundedOverrides(effectiveRules, activeSet);
+
+    finalResults = initialResults.map((r) => {
+      if (!r.burdenResolvedActive) {
+        return {
+          ...r,
+          overriddenBy: [],
+          modifiedBy: [],
+          overrideStatus: "INACTIVE" as const,
+          finalEffective: false,
+        };
+      }
+      if (grounded.acceptedIds.has(r.ruleId)) {
+        return {
+          ...r,
+          overriddenBy: [],
+          modifiedBy: grounded.modifiedBy.get(r.ruleId) ?? [],
+          overrideStatus: "ACCEPTED" as const,
+          finalEffective: true,
+        };
+      }
+      if (grounded.cycleUndecidedIds.has(r.ruleId)) {
+        return {
+          ...r,
+          overriddenBy: ["OVERRIDE_CYCLE_UNDECIDED"],
+          modifiedBy: [],
+          overrideStatus: "CYCLE_UNDECIDED" as const,
+          finalEffective: false,
+        };
+      }
+      const overriddenBy = grounded.defeatedBy.get(r.ruleId) ?? [];
+      return {
+        ...r,
+        overriddenBy,
+        modifiedBy: [],
+        overrideStatus: grounded.invalidatedIds.has(r.ruleId)
+          ? ("INVALIDATED" as const)
+          : ("OVERRIDDEN" as const),
+        finalEffective: false,
+      };
+    });
+
+    const nextEffectiveIds = new Set(
+      finalResults.filter((r) => r.finalEffective).map((r) => r.ruleId),
+    );
+    const sameSize = nextEffectiveIds.size === prevEffectiveIds.size;
+    const sameElements = sameSize && [...nextEffectiveIds].every((id) => prevEffectiveIds.has(id));
+    if (sameElements) break;
+    prevEffectiveIds = nextEffectiveIds;
+  }
+
+  return finalResults;
 }
 
 /**

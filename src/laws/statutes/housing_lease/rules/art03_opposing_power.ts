@@ -91,7 +91,14 @@ export function buildArt03OpposingPowerRules(
       preconditions: {
         op: "and",
         args: [
-          { op: "fact", key: "hasOpposingPower", label: "대항력 구비" },
+          {
+            op: "or",
+            args: [
+              { op: "ruleEffective", ruleId: "RULE-HL-3-1", label: "제3조 제1항 대항력 취득 발동" },
+              { op: "ruleEffective", ruleId: "RULE-HL-3_3-5-ACQUIRE", label: "제3조의3 제5항 임차권등기 대항력 취득 발동" },
+              { op: "fact", key: "hasOpposingPower", label: "대항력 구비" },
+            ],
+          },
           { op: "fact", key: "ownershipTransferred", label: "임차주택 양도" },
         ],
       },
@@ -130,7 +137,14 @@ export function buildArt03OpposingPowerRules(
       preconditions: {
         op: "and",
         args: [
-          { op: "fact", key: "hasOpposingPower", label: "제3조 제1항 대항요건 구비" },
+          {
+            op: "or",
+            args: [
+              { op: "ruleEffective", ruleId: "RULE-HL-3-1", label: "제3조 제1항 대항력 취득 발동" },
+              { op: "ruleEffective", ruleId: "RULE-HL-3_3-5-ACQUIRE", label: "제3조의3 제5항 임차권등기 대항력 취득 발동" },
+              { op: "fact", key: "hasOpposingPower", label: "제3조 제1항 대항요건 구비" },
+            ],
+          },
           { op: "fact", key: "hasFixedDate", label: "임대차계약증서 확정일자 구비" },
           { op: "fact", key: "auctionOrPublicSale", label: "경매 또는 공매 개시" },
         ],
@@ -170,7 +184,12 @@ export function buildArt03OpposingPowerRules(
         args: [
           { op: "fact", key: "leaseEnded", label: "임대차 종료" },
           { op: "fact", key: "depositUnreturned", label: "보증금 미반환" },
-          { op: "fact", key: "causePrimaFacieShown", label: "신청 이유 및 원인 사실 소명 (PrimaFacie)" },
+          {
+            op: "fact",
+            key: "causePrimaFacieShown",
+            requiredProofStandard: "primaFacie",
+            label: "신청 이유 및 원인 사실 소명 (PrimaFacie)",
+          },
         ],
       },
       epistemicDevice: {
@@ -211,7 +230,12 @@ export function buildArt03OpposingPowerRules(
         op: "and",
         args: [
           { op: "fact", key: "leaseholdRegApplicationFiled", label: "임차인의 임차권등기명령 신청 접수" },
-          { op: "fact", key: "causePrimaFacieShown", label: "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)" },
+          {
+            op: "fact",
+            key: "causePrimaFacieShown",
+            requiredProofStandard: "primaFacie",
+            label: "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)",
+          },
         ],
       },
       epistemicDevice: {

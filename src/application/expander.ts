@@ -212,6 +212,11 @@ function transformConditionExpr(
         ...expr,
         label: applyTermSubs(expr.label, termSubs),
       };
+    case "ruleEffective":
+      return {
+        ...expr,
+        label: applyTermSubs(expr.label, termSubs),
+      };
     case "cmp":
       return {
         ...expr,

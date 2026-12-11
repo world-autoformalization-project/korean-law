@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Engine-level `ProofStandard` enforcement (`meetsProofStandard`), executable `OverrideKind` (`modify`/`invalidate`), `ruleEffective` fixed-point chaining, and law-agnostic `TemporalAnchorKey`/`BurdenRole`.
 - Direct Lean 4 proofs over `Generated.HousingLease`, non-tautological `(day, seq)` TLA+ amendment & pre-delivery gap specs, and Plane 2 `evaluatePackageWithPlugin`.
 - Orthogonal `NormCategory` (`conduct`/`constitutive`/`competence`/`evidentiary`), `OverrideEdge.kind`, `NormRank.localOrdinance`, and `LegalValidity.notInvalidated` (TS + Lean 4).
 - Kleene 3-valued (`Truth3`) condition evaluation (`evalConditionExpr3Val`), `burdenBearer`-aware `Non Liquet` resolution, and Dung Grounded Extension override solver in TS and TLA+.

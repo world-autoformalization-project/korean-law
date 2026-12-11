@@ -187,9 +187,11 @@ export function buildArt04_06TermRenewalRules(
       references: ["RULE-HL-6-1"],
       slots: [],
       preconditions: {
-        op: "fact",
-        key: "renewedByImpliedRenewal",
-        label: "제6조 제1항에 따른 묵시적 갱신 성립",
+        op: "or",
+        args: [
+          { op: "ruleEffective", ruleId: "RULE-HL-6-1", label: "제6조 제1항 묵시적 갱신 발동" },
+          { op: "fact", key: "renewedByImpliedRenewal", label: "제6조 제1항에 따른 묵시적 갱신 성립" },
+        ],
       },
       temporalEffect: {
         kind: "durationExtension",

@@ -43,6 +43,7 @@ import {
   k3And,
   k3Not,
   k3Or,
+  meetsProofStandard,
   resolveEpistemic3Val,
   resolveEpistemicToBool,
   resolveUnprovenUnderBurden,
@@ -1175,4 +1176,173 @@ test("Dung Grounded Extension solver supports chained override reinstatement (C 
   const tlaNorms = projectStatuteNormsToTla(pkg);
   assert.ok(tlaNorms.specArtifact.content.includes("RECURSIVE GroundedIter"));
   assert.ok(tlaNorms.specArtifact.content.includes("FinalEffectiveSet"));
+});
+
+test("Generalized engine primitives: ProofStandard thresholds, executable OverrideKind (modify/invalidate), and ruleEffective chaining", () => {
+  // 1) ProofStandard hierarchy enforcement (primaFacie < highProbability < beyondReasonableDoubt)
+  assert.equal(meetsProofStandard("primaFacie", "primaFacie"), true);
+  assert.equal(meetsProofStandard("primaFacie", "highProbability"), false);
+  assert.equal(meetsProofStandard("highProbability", "beyondReasonableDoubt"), false);
+  assert.equal(meetsProofStandard("beyondReasonableDoubt", "primaFacie"), true);
+
+  const hash = sha256Verbatim("generalized engine test");
+  const criminalRule: StatutoryRule = {
+    id: "RULE-GEN-CRIM",
+    title: "형사 증명도 요건 테스트",
+    rank: "statute",
+    normCategory: "conduct",
+    regime: "criminalStrict",
+    source: {
+      sourceRecordId: "SRC-CRIM",
+      statuteId: "KR-TEST-GEN",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: hash,
+    },
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [
+      {
+        slotId: "SLOT-CRIM-INTENT",
+        label: "고의 유무",
+        slotKind: { kind: "normativeSlot", burdenBearer: "$proponent" },
+        sourceRecordId: "SRC-CRIM",
+        proofStandard: "beyondReasonableDoubt",
+      },
+    ],
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "fact", key: "actusReus", requiredProofStandard: "beyondReasonableDoubt", label: "구성요건 행위" },
+        { op: "slot", slotId: "SLOT-CRIM-INTENT", label: "고의" },
+      ],
+    },
+    effect: {
+      kind: "power",
+      holder: "prosecutor",
+      subject: "defendant",
+      legalChange: actionTerm("convict_offense", "do", { label: "유죄 성립" }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: "합리적 의심 없는 증명이 있을 때 유죄 성립",
+  };
+
+  // primaFacie / highProbability proofs MUST fail a beyondReasonableDoubt requirement!
+  const weakProof = evaluateRule(
+    criminalRule,
+    { actusReus: { kind: "proved", std: "highProbability" } },
+    { "SLOT-CRIM-INTENT": { kind: "proved", std: "primaFacie" } },
+  );
+  assert.equal(weakProof.epistemicTruth, "unknown");
+  assert.equal(weakProof.burdenResolvedActive, false);
+
+  // beyondReasonableDoubt passes both fact and slot
+  const strongProof = evaluateRule(
+    criminalRule,
+    { actusReus: { kind: "proved", std: "beyondReasonableDoubt" } },
+    { "SLOT-CRIM-INTENT": { kind: "proved", std: "beyondReasonableDoubt" } },
+  );
+  assert.equal(strongProof.epistemicTruth, "true");
+  assert.equal(strongProof.burdenResolvedActive, true);
+
+  // 2) Executable OverrideKind: `modify` is non-destructive (`modifiedBy`); `invalidate` sets `INVALIDATED`
+  const mkSimple = (
+    id: string,
+    preconditions: StatutoryRule["preconditions"],
+    overrides: StatutoryRule["overrides"] = [],
+  ): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: {
+      sourceRecordId: `SRC-${id}`,
+      statuteId: "KR-TEST-GEN",
+      articlePath: "제1조 제1항",
+      effectiveFrom: "2020-01-01",
+      effectiveTo: null,
+      verbatimHash: hash,
+    },
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides,
+    references: [],
+    slots: [],
+    preconditions,
+    effect: {
+      kind: "claim",
+      holder: "partyA",
+      counterparty: "partyB",
+      action: actionTerm(`act_${id}`, "do", { label: id }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+  });
+
+  const baseGeneral = mkSimple("GEN-BASE", { op: "fact", key: "baseOn", label: "기본" });
+  const specialMod = mkSimple(
+    "SPEC-MOD",
+    { op: "fact", key: "modOn", label: "수정" },
+    [{ targetRuleId: "GEN-BASE", reason: "lexSpecialis", kind: "modify" }],
+  );
+  const targetClause = mkSimple("CLAUSE-BAD", { op: "fact", key: "clauseOn", label: "약정" });
+  const invalidator = mkSimple(
+    "CONST-INVAL",
+    { op: "fact", key: "invalOn", label: "위헌/무효" },
+    [{ targetRuleId: "CLAUSE-BAD", reason: "lexSuperior", kind: "invalidate" }],
+  );
+  // 3) Generalized `ruleEffective` chaining: DOWNSTREAM fires automatically when GEN-BASE is finalEffective
+  const downstream = mkSimple("DOWNSTREAM", {
+    op: "and",
+    args: [
+      { op: "ruleEffective", ruleId: "GEN-BASE", label: "GEN-BASE 발동" },
+      { op: "fact", key: "extraEvent", label: "후속 사실" },
+    ],
+  });
+
+  const pkg: StatutePackage = {
+    lawSlug: "gen_engine",
+    statuteId: "KR-TEST-GEN",
+    title: "범용 엔진 테스트법",
+    regime: "civilFlexible",
+    sourceTexts: [],
+    rules: [baseGeneral, specialMod, targetClause, invalidator, downstream],
+  };
+
+  const results = evaluatePackage(pkg, "2024-01-01", {
+    baseOn: true,
+    modOn: true,
+    clauseOn: true,
+    invalOn: true,
+    extraEvent: true,
+  });
+  const byId = new Map(results.map((r) => [r.ruleId, r]));
+
+  // `modify` keeps GEN-BASE effective and records `modifiedBy`
+  assert.equal(byId.get("GEN-BASE")!.finalEffective, true);
+  assert.equal(byId.get("GEN-BASE")!.overrideStatus, "ACCEPTED");
+  assert.deepEqual(byId.get("GEN-BASE")!.modifiedBy, ["SPEC-MOD(lexSpecialis:modify)"]);
+
+  // `invalidate` marks CLAUSE-BAD as INVALIDATED (distinct from OVERRIDDEN)
+  assert.equal(byId.get("CLAUSE-BAD")!.finalEffective, false);
+  assert.equal(byId.get("CLAUSE-BAD")!.overrideStatus, "INVALIDATED");
+
+  // `ruleEffective` propagated automatically from GEN-BASE -> DOWNSTREAM
+  assert.equal(byId.get("DOWNSTREAM")!.finalEffective, true);
+
+  // Broken `ruleEffective` ref caught by Gate 2 validator
+  const brokenDownstream = mkSimple("BROKEN-DOWN", {
+    op: "ruleEffective",
+    ruleId: "DOES-NOT-EXIST",
+    label: "없는 규칙",
+  });
+  const brokenDiags = lintStatutePackage({ ...pkg, rules: [brokenDownstream] });
+  assert.ok(brokenDiags.some((d) => d.code === "BROKEN_RULE_EFFECTIVE_REF"));
 });
