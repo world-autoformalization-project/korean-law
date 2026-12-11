@@ -36,6 +36,7 @@ import {
   resolveEpistemic3Val,
   withReplacedPositionAction,
   type ActionSpec,
+  type ApproxInt,
   type BiTemporalTable,
   type BurdenResolutionStep,
   type ConditionExpr,
@@ -87,6 +88,7 @@ import { expandRulesMutatisMutandis } from "./expander.ts";
 import {
   evaluateGlobalConstraints,
   type GlobalConstraintAdjustment,
+  type GlobalConstraintIntervalBound,
   type GlobalConstraintResult,
   type GlobalConstraintViolation,
   type RelationCapEvalContext,
@@ -116,6 +118,8 @@ export interface ComputedValueResult {
   readonly unit: ValueUnit;
   readonly status: ValueEvalStatus;
   readonly value: number | null;
+  /** v0.7 (S1): Exact AFT `BigInt` interval bound `[lo, hi]` when `status === "unknown"` due to partial information */
+  readonly interval?: ApproxInt;
   readonly matchedTableRecordIds: ReadonlyArray<string>;
   readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
@@ -1289,6 +1293,8 @@ export interface MultiRelationCaseInput {
   readonly defaultTimeline: IsoDate | EventTimeline;
   readonly expandMutatisMutandis?: boolean;
   readonly isHoliday?: HolidayPredicate;
+  /** v0.7 (S1): Per-object world completeness (`"closed"` default vs `"open"` allowing unseen participants) */
+  readonly objectScopeCompleteness?: Readonly<Record<EntityId, "closed" | "open">>;
 }
 
 export interface InstantiatedRuleEffect {
@@ -1316,6 +1322,7 @@ export interface CrossRelationConflict {
 
 export type {
   GlobalConstraintAdjustment,
+  GlobalConstraintIntervalBound,
   GlobalConstraintResult,
   GlobalConstraintViolation,
 } from "./global_constraints.ts";
@@ -1388,6 +1395,7 @@ export function evaluateMultiRelationCase(
     }
   }
   const baselineEffects: InstantiatedRuleEffect[] = [];
+  const possibleBaselineEffects: InstantiatedRuleEffect[] = [];
 
   for (const rel of caseInput.relations) {
     const relTimeline = normalizeTimeline(rel.timeline ?? defaultTl);
@@ -1410,43 +1418,113 @@ export function evaluateMultiRelationCase(
       const inp = relSlotInputs[slotId] ?? "undecided";
       slotAssignment[slotId] = inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
     }
+    const relEffectiveRuleIds = new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId));
+    const relUndecidedRuleIds = new Set(report.undecidedRuleIds);
     relationContexts.set(rel.binding.relationId, {
       facts: rel.facts,
       timeline: relTimeline,
       slotAssignment,
-      effectiveRuleIds: new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId)),
-      undecidedRuleIds: new Set(report.undecidedRuleIds),
+      effectiveRuleIds: relEffectiveRuleIds,
+      undecidedRuleIds: relUndecidedRuleIds,
       ruleDependencyTruths: report.ruleDependencyTruths,
     });
 
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
     for (const res of report.results) {
-      if (!res.finalEffective) continue;
       const rule = ruleById.get(res.ruleId);
       if (!rule) continue;
-      // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
-      const effectiveAbstractEffect = res.effectiveModification
-        ? withReplacedPositionAction(rule.effect, res.effectiveModification.effectiveActionSpec)
-        : rule.effect;
-      const boundEffect = bindHohfeldPosition(effectiveAbstractEffect, rel.binding);
-      const eff: InstantiatedRuleEffect = Object.freeze({
-        relationId: rel.binding.relationId,
-        ruleId: res.ruleId,
-        articlePath: res.articlePath,
-        title: res.title,
-        abstractEffect: effectiveAbstractEffect,
-        boundEffect,
-        validityEffect: res.effectiveModification ? res.effectiveModification.effectiveValidity : rule.validityEffect,
-        objectBindings: objBindings,
-        computedValues: res.computedValues,
-        temporalOutcome: res.temporalOutcome,
-      });
-      baselineEffects.push(eff);
+
+      if (res.finalEffective) {
+        // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
+        const effectiveAbstractEffect = res.effectiveModification
+          ? withReplacedPositionAction(rule.effect, res.effectiveModification.effectiveActionSpec)
+          : rule.effect;
+        const boundEffect = bindHohfeldPosition(effectiveAbstractEffect, rel.binding);
+        const eff: InstantiatedRuleEffect = Object.freeze({
+          relationId: rel.binding.relationId,
+          ruleId: res.ruleId,
+          articlePath: res.articlePath,
+          title: res.title,
+          abstractEffect: effectiveAbstractEffect,
+          boundEffect,
+          validityEffect: res.effectiveModification ? res.effectiveModification.effectiveValidity : rule.validityEffect,
+          objectBindings: objBindings,
+          computedValues: res.computedValues,
+          temporalOutcome: res.temporalOutcome,
+        });
+        baselineEffects.push(eff);
+      } else if (
+        res.overrideStatus === "EPISTEMICALLY_UNDECIDED" ||
+        res.overrideStatus === "CYCLE_UNDECIDED"
+      ) {
+        // v0.7 (S1): Collect `UNDECIDED` (`may \ must`) competing participants with their
+        // speculative quantitative outputs for sound AFT interval allocation without violating CE6
+        // (individual `evaluateRule` `computedValues` for inactive rules remains `{}`).
+        const baseParams: Record<string, ValueEvalResult> | undefined = rule.parameters
+          ? (() => {
+              const out: Record<string, ValueEvalResult> = {};
+              for (const [k, expr] of Object.entries(rule.parameters)) {
+                out[k] = evalValueExpr(expr, {
+                  facts: rel.facts,
+                  timeline: relTimeline,
+                  tables: allTables,
+                  slotAssignment,
+                  isHoliday: caseInput.isHoliday,
+                  effectiveRuleIds: relEffectiveRuleIds,
+                  undecidedRuleIds: relUndecidedRuleIds,
+                  ruleDependencyTruths: report.ruleDependencyTruths,
+                });
+              }
+              return Object.freeze(out);
+            })()
+          : undefined;
+
+        const specComputed: Record<string, ComputedValueResult> = {};
+        if (rule.quantitativeOutputs) {
+          for (const [key, spec] of Object.entries(rule.quantitativeOutputs)) {
+            const valRes = evalValueExpr(spec.expr, {
+              facts: rel.facts,
+              timeline: relTimeline,
+              tables: allTables,
+              slotAssignment,
+              isHoliday: caseInput.isHoliday,
+              effectiveRuleIds: relEffectiveRuleIds,
+              undecidedRuleIds: relUndecidedRuleIds,
+              ruleDependencyTruths: report.ruleDependencyTruths,
+              resolvedParameters: baseParams,
+            });
+            specComputed[key] = Object.freeze({
+              label: spec.label,
+              unit: spec.unit,
+              status: valRes.status,
+              value: valRes.value,
+              matchedTableRecordIds: valRes.matchedTableRecordIds,
+              unknownDependencies: valRes.unknownDependencies,
+              ...(valRes.error ? { error: valRes.error } : {}),
+            });
+          }
+        }
+        const boundEffect = bindHohfeldPosition(rule.effect, rel.binding);
+        possibleBaselineEffects.push(
+          Object.freeze({
+            relationId: rel.binding.relationId,
+            ruleId: res.ruleId,
+            articlePath: res.articlePath,
+            title: res.title,
+            abstractEffect: rule.effect,
+            boundEffect,
+            validityEffect: rule.validityEffect,
+            objectBindings: objBindings,
+            computedValues: Object.freeze(specComputed),
+            temporalOutcome: res.temporalOutcome,
+          }),
+        );
+      }
     }
   }
 
-  // v0.6 (P1-5): Evaluate law-agnostic GlobalConstraintSpecs over baseline snapshot via join-semilattice
+  // v0.6 (P1-5) + v0.7 (S1): Evaluate law-agnostic GlobalConstraintSpecs over `(must, may, openWorld)`
   const allGlobalConstraints = packages.flatMap((p) => p.globalConstraints ?? []);
   const {
     effects: instantiatedEffects,
@@ -1455,6 +1533,8 @@ export function evaluateMultiRelationCase(
   } = evaluateGlobalConstraints({
     specs: allGlobalConstraints,
     baselineEffects,
+    possibleBaselineEffects,
+    objectScopeCompleteness: caseInput.objectScopeCompleteness,
     relationContexts,
     tables: allTables,
     isHoliday: caseInput.isHoliday,

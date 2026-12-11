@@ -2458,3 +2458,143 @@ test("5.10 v0.6 Round 1 Adversarial Hardening: strict Lean projector & Gate 2 AS
   };
   assert.throws(() => projectToLean4(collidingRulesPkg), /module identifier collision/);
 });
+
+test("5.11 v0.7 S1A: Decree Art. 10(3) AFT interval allocation closes v0.6 undecided-tenant & open-world premature-fixation bug", () => {
+  const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
+  const entities: ReadonlyArray<LegalEntity> = [
+    { entityId: "ENT-T1", kind: "naturalPerson", name: "임차인 A (확정)" },
+    { entityId: "ENT-T2", kind: "naturalPerson", name: "임차인 B (확정)" },
+    { entityId: "ENT-T3", kind: "naturalPerson", name: "임차인 C (미확정)" },
+    { entityId: "ENT-COURT", kind: "stateOrgan", name: "집행법원" },
+    { entityId: "PROP-HOUSE-1", kind: "property", name: "다가구주택 1" },
+  ];
+
+  // 1) Closed world: A (IN, 30M) + B (IN, 30M) + C (UNDECIDED: omitted hasOpposingPowerBeforeAuctionReg, 30M), house 100M (cap 50M)
+  //    v0.6 BUG prematurely fixed A & B at 25,000,000!
+  //    v0.7 S1A MUST emit status "INTERVAL_BOUNDED", A & B interval [16_666_666n, 25_000_000n], C (may) [0n, 16_666_666n]!
+  const closedUndecided = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-C", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+
+  // Verify C is indeed EPISTEMICALLY_UNDECIDED (NOT falsely IN or OUT)
+  assert.ok(closedUndecided.perRelationReports["REL-C"]!.undecidedRuleIds.includes("RULE-HL-DEC-10-11-2023"));
+  const gcClosed = closedUndecided.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-3-HALF-HOUSE-CAP")!;
+  assert.equal(gcClosed.status, "INTERVAL_BOUNDED");
+  assert.deepEqual(gcClosed.undecidedRelationIds, ["REL-C"]);
+  assert.equal(gcClosed.mustAllocLoSum, 33_333_332n);
+  assert.ok(gcClosed.mustAllocLoSum! <= 50_000_000n);
+
+  for (const tid of ["ENT-T1", "ENT-T2"]) {
+    const eff = closedUndecided.effectsByEntity[tid]!.find((e) => e.ruleId === "RULE-HL-DEC-10-11-2023")!;
+    assert.equal(eff.computedValues.protectedAmountWon?.status, "unknown");
+    assert.equal(eff.computedValues.protectedAmountWon?.value, null);
+    assert.deepEqual(eff.computedValues.protectedAmountWon?.interval, { lo: 16_666_666n, hi: 25_000_000n });
+  }
+  const mayBoundC = gcClosed.intervalBounds!.find((b) => b.relationId === "REL-C")!;
+  assert.equal(mayBoundC.membership, "may");
+  assert.deepEqual(mayBoundC.allocation.val, { lo: 0n, hi: 16_666_666n });
+
+  // 2) Open world (`objectScopeCompleteness: { "PROP-HOUSE-1": "open" }`):
+  //    Even with only A & B known, unseen tenants may exist -> interval [0n, 25_000_000n]!
+  const openWorldCase = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    objectScopeCompleteness: { "PROP-HOUSE-1": "open" },
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  const gcOpen = openWorldCase.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-3-HALF-HOUSE-CAP")!;
+  assert.equal(gcOpen.status, "INTERVAL_BOUNDED");
+  assert.equal(gcOpen.openWorld, true);
+  const effAOpen = openWorldCase.effectsByEntity["ENT-T1"]!.find((e) => e.ruleId === "RULE-HL-DEC-10-11-2023")!;
+  assert.deepEqual(effAOpen.computedValues.protectedAmountWon?.interval, { lo: 0n, hi: 25_000_000n });
+
+  // 3) Closed world non-binding cap: A(10M) + B(10M) + C_undecided(10M) = 30M <= 50M -> A & B remain EXACT 10,000,000 (`SATISFIED`)!
+  const lowClaims = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 10_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 10_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-C", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 10_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  const gcLow = lowClaims.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-3-HALF-HOUSE-CAP")!;
+  assert.equal(gcLow.status, "SATISFIED");
+  assert.equal(lowClaims.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon?.status, "known");
+  assert.equal(lowClaims.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon?.value, 10_000_000);
+
+  // 4) `exclusivityMutex` under undecided (`may`) participant & open world -> `"INTERVAL_BOUNDED"` (never falsely `"SATISFIED"`)
+  const mutexRule = {
+    ...decMod.pkg.rules[0]!,
+    id: "RULE-MUTEX-S1A",
+    preconditions: { op: "fact" as const, key: "eligible", label: "적격" },
+    exceptions: undefined,
+    overrides: [],
+    slots: [],
+  };
+  const mutexPkg: StatutePackage = {
+    ...decMod.pkg,
+    lawSlug: "syn_mutex_s1a",
+    rules: [mutexRule],
+    globalConstraints: [
+      {
+        kind: "exclusivityMutex",
+        constraintId: "SYN-MUTEX-S1A",
+        label: "단일 배타권",
+        scopeObjectRole: "house",
+        targetRuleIds: ["RULE-MUTEX-S1A"],
+        maxActive: 1,
+      },
+    ],
+  };
+  const mutexUndecided = evaluateMultiRelationCase([mutexPkg], {
+    entities,
+    defaultTimeline: "2024-06-01",
+    relations: [
+      {
+        binding: { relationId: "REL-M1", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: { eligible: true },
+      },
+      {
+        binding: { relationId: "REL-M2", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-HOUSE-1" } },
+        facts: {},
+      },
+    ],
+  });
+  const mRes = mutexUndecided.globalConstraintResults.find((g) => g.constraintId === "SYN-MUTEX-S1A")!;
+  assert.equal(mRes.status, "INTERVAL_BOUNDED");
+  assert.deepEqual(mRes.undecidedRelationIds, ["REL-M2"]);
+});

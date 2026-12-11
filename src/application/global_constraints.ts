@@ -9,7 +9,15 @@
  */
 
 import {
+  approxDefinitelyErr,
+  approxIntExact,
+  approxIntInterval,
+  approxIntIsExact,
+  approxOk,
+  evalProRataInterval,
   evalValueExpr,
+  type ApproxInt,
+  type ApproxResult,
   type BiTemporalTable,
   type EntityId,
   type EventTimeline,
@@ -17,6 +25,7 @@ import {
   type GlobalConstraintSpec,
   type HolidayPredicate,
   type NormDependency,
+  type ProRataParticipantInput,
   type SlotAssignment3,
   type Truth3,
 } from "../domain/index.ts";
@@ -30,6 +39,15 @@ export interface GlobalConstraintAdjustment {
   readonly adjustedValue: number;
 }
 
+/** v0.7 (S1): Exact AFT interval allocation bound for `must` or `may` (`UNDECIDED`) participants. */
+export interface GlobalConstraintIntervalBound {
+  readonly relationId: string;
+  readonly ruleId: string;
+  readonly outputKey: string;
+  readonly membership: "must" | "may";
+  readonly allocation: ApproxResult<ApproxInt>;
+}
+
 export interface GlobalConstraintResult {
   readonly constraintId: string;
   readonly kind: GlobalConstraintSpec["kind"];
@@ -39,15 +57,24 @@ export interface GlobalConstraintResult {
   readonly status:
     | "SATISFIED"
     | "PRO_RATA_REDUCED"
+    | "INTERVAL_BOUNDED"
     | "CAP_DISAGREEMENT"
     | "UNKNOWN_DEPENDENCIES"
     | "EXCLUSIVITY_VIOLATED"
     | "ERROR";
   readonly participatingRelationIds: ReadonlyArray<string>;
+  /** v0.7 (S1): `UNDECIDED` relations (`may \ must`) competing on this object */
+  readonly undecidedRelationIds?: ReadonlyArray<string>;
+  /** v0.7 (S1): `true` when external unknown participants may exist on `objectId` (`ApproxSet.may === null`) */
+  readonly openWorld?: boolean;
   readonly rawSum?: number;
   readonly effectiveCap?: number;
   readonly adjustedSum?: number;
   readonly adjustments: ReadonlyArray<GlobalConstraintAdjustment>;
+  /** v0.7 (S1): Exact AFT `[allocLo, allocHi]` interval bounds when `UNDECIDED` participants or Open World exist */
+  readonly intervalBounds?: ReadonlyArray<GlobalConstraintIntervalBound>;
+  /** v0.7 (S1): Sum of `must` participant lower bounds (`≤ effectiveCap` by Lean `must_allocLo_sum_le_capLo_with_may`) */
+  readonly mustAllocLoSum?: bigint;
   readonly detail: string;
 }
 
@@ -78,6 +105,10 @@ export interface RelationCapEvalContext {
 export interface EvaluateGlobalConstraintsInput {
   readonly specs: ReadonlyArray<GlobalConstraintSpec>;
   readonly baselineEffects: ReadonlyArray<InstantiatedRuleEffect>;
+  /** v0.7 (S1): `UNDECIDED` (`may \ must`) instantiated effects competing on the same shared objects */
+  readonly possibleBaselineEffects?: ReadonlyArray<InstantiatedRuleEffect>;
+  /** v0.7 (S1): Per-object world completeness (`"closed"` default vs `"open"` allowing unseen participants) */
+  readonly objectScopeCompleteness?: Readonly<Record<EntityId, "closed" | "open">>;
   readonly relationContexts: ReadonlyMap<string, RelationCapEvalContext>;
   readonly tables: ReadonlyArray<BiTemporalTable>;
   readonly isHoliday?: HolidayPredicate;
@@ -95,12 +126,26 @@ const MISSING_SCOPE_ENTITY_ID = "<missing>" as EntityId;
 /**
  * Commutative, associative join-semilattice for combining overlapping constraint outcomes
  * on the same `(effectIdx, outputKey)` pair:
- *   `error` dominates `unknown`, which dominates `known`; `known(a) ⊓ known(b) = known(min(a, b))`.
+ *   `error` dominates `unknown`, which dominates `interval`/`known`;
+ *   `[l1, h1] ⊓ [l2, h2] = [min(l1, l2), min(h1, h2)]` (exact pointwise min).
  */
 type OutputOutcome =
   | { readonly kind: "error"; readonly errors: ReadonlyArray<string> }
   | { readonly kind: "unknown"; readonly deps: ReadonlyArray<string> }
+  | {
+      readonly kind: "interval";
+      readonly lo: bigint;
+      readonly hi: bigint | null;
+      readonly mayErr?: boolean;
+      readonly deps: ReadonlyArray<string>;
+    }
   | { readonly kind: "known"; readonly value: number };
+
+function bigMinOpt(a: bigint | null, b: bigint | null): bigint | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return a <= b ? a : b;
+}
 
 function meetOutputOutcome(prev: OutputOutcome | undefined, next: OutputOutcome): OutputOutcome {
   if (!prev) return next;
@@ -114,7 +159,30 @@ function meetOutputOutcome(prev: OutputOutcome | undefined, next: OutputOutcome)
   }
   if (prev.kind === "unknown") return prev;
   if (next.kind === "unknown") return next;
-  return { kind: "known", value: Math.min(prev.value, next.value) };
+  if (prev.kind === "known" && next.kind === "known") {
+    return { kind: "known", value: Math.min(prev.value, next.value) };
+  }
+  const l1 = prev.kind === "interval" ? prev.lo : BigInt(prev.value);
+  const h1 = prev.kind === "interval" ? prev.hi : BigInt(prev.value);
+  const e1 = prev.kind === "interval" ? Boolean(prev.mayErr) : false;
+  const d1 = prev.kind === "interval" ? prev.deps : [];
+  const l2 = next.kind === "interval" ? next.lo : BigInt(next.value);
+  const h2 = next.kind === "interval" ? next.hi : BigInt(next.value);
+  const e2 = next.kind === "interval" ? Boolean(next.mayErr) : false;
+  const d2 = next.kind === "interval" ? next.deps : [];
+  const lo = l1 <= l2 ? l1 : l2;
+  const hi = bigMinOpt(h1, h2);
+  const mayErr = e1 || e2;
+  if (!mayErr && hi !== null && lo === hi && lo <= MAX_SAFE_BIGINT) {
+    return { kind: "known", value: Number(lo) };
+  }
+  return {
+    kind: "interval",
+    lo,
+    hi,
+    ...(mayErr ? { mayErr: true } : {}),
+    deps: [...new Set([...d1, ...d2])].sort(),
+  };
 }
 
 type NumericClassification =
@@ -174,7 +242,15 @@ function dedupRelationIds(
 export function evaluateGlobalConstraints(
   input: EvaluateGlobalConstraintsInput,
 ): EvaluateGlobalConstraintsOutput {
-  const { specs, baselineEffects, relationContexts, tables, isHoliday } = input;
+  const {
+    specs,
+    baselineEffects,
+    possibleBaselineEffects = [],
+    objectScopeCompleteness,
+    relationContexts,
+    tables,
+    isHoliday,
+  } = input;
   const results: GlobalConstraintResult[] = [];
   const violations: GlobalConstraintViolation[] = [];
   const pendingOutcomes = new Map<string, { readonly idx: number; readonly outputKey: string; outcome: OutputOutcome }>();
@@ -189,10 +265,56 @@ export function evaluateGlobalConstraints(
     }
   };
 
+  const evalCapForEffect = (
+    spec: Extract<GlobalConstraintSpec, { readonly kind: "proRataAggregateCap" }>,
+    eff: InstantiatedRuleEffect,
+  ): NumericClassification => {
+    if (spec.capOutputKey !== undefined) {
+      return classifyNonNegativeSafeInt(
+        eff.computedValues[spec.capOutputKey],
+        `${eff.relationId}:${spec.capOutputKey}`,
+      );
+    }
+    if (spec.capExpr !== undefined) {
+      const relCtx = relationContexts.get(eff.relationId);
+      if (!relCtx) {
+        return { kind: "unknown", deps: [`missingRelationContext:${eff.relationId}`] };
+      }
+      const capRes = evalValueExpr(spec.capExpr, {
+        facts: relCtx.facts,
+        timeline: relCtx.timeline,
+        tables,
+        isHoliday,
+        slotAssignment: relCtx.slotAssignment,
+        effectiveRuleIds: relCtx.effectiveRuleIds,
+        undecidedRuleIds: relCtx.undecidedRuleIds,
+        ruleDependencyTruths: relCtx.ruleDependencyTruths,
+      });
+      return classifyNonNegativeSafeInt(capRes, `${eff.relationId}:capExpr:${spec.constraintId}`);
+    }
+    if (spec.capConstant !== undefined) {
+      return classifyNonNegativeSafeInt(
+        { status: "known", value: spec.capConstant, unknownDependencies: [] },
+        `capConstant:${spec.constraintId}`,
+      );
+    }
+    return { kind: "unknown", deps: [`missingCapSpec:${spec.constraintId}`] };
+  };
+
   for (const spec of specs) {
     const targetRuleSet = new Set(spec.targetRuleIds);
-    const byObject = new Map<EntityId, number[]>();
+    const byObject = new Map<EntityId, { mustIndices: number[]; mayIndices: number[] }>();
     const missingScopeIndices: number[] = [];
+    const missingScopeMayRelationIds: string[] = [];
+
+    const ensureBucket = (objId: EntityId): { mustIndices: number[]; mayIndices: number[] } => {
+      let bucket = byObject.get(objId);
+      if (!bucket) {
+        bucket = { mustIndices: [], mayIndices: [] };
+        byObject.set(objId, bucket);
+      }
+      return bucket;
+    };
 
     for (let i = 0; i < baselineEffects.length; i++) {
       const eff = baselineEffects[i]!;
@@ -202,16 +324,30 @@ export function evaluateGlobalConstraints(
         missingScopeIndices.push(i);
         continue;
       }
-      const bucket = byObject.get(objId);
-      if (bucket) bucket.push(i);
-      else byObject.set(objId, [i]);
+      ensureBucket(objId).mustIndices.push(i);
     }
 
-    // Fail-closed: active target rules missing `objectBindings[scopeObjectRole]` can NEVER bypass constraints!
-    if (missingScopeIndices.length > 0) {
-      const participatingRelationIds = dedupRelationIds(baselineEffects, missingScopeIndices);
+    for (let i = 0; i < possibleBaselineEffects.length; i++) {
+      const eff = possibleBaselineEffects[i]!;
+      if (!targetRuleSet.has(eff.ruleId)) continue;
+      const objId = eff.objectBindings[spec.scopeObjectRole];
+      if (!objId || objId.trim().length === 0) {
+        missingScopeMayRelationIds.push(eff.relationId);
+        continue;
+      }
+      ensureBucket(objId).mayIndices.push(i);
+    }
+
+    // Fail-closed: active or undecided target rules missing `objectBindings[scopeObjectRole]` can NEVER bypass constraints!
+    if (missingScopeIndices.length > 0 || missingScopeMayRelationIds.length > 0) {
+      const participatingRelationIds = Object.freeze([
+        ...new Set([
+          ...missingScopeIndices.map((idx) => baselineEffects[idx]!.relationId),
+          ...missingScopeMayRelationIds,
+        ]),
+      ]);
       const detail =
-        `${spec.label}: 대상 규칙 활성 효과 중 목적물 바인딩('${spec.scopeObjectRole}')이 누락된 관계` +
+        `${spec.label}: 대상 규칙 효과 중 목적물 바인딩('${spec.scopeObjectRole}')이 누락된 관계` +
         `(${participatingRelationIds.join(", ")})가 있어 전역 제약조건을 확정할 수 없습니다.`;
       violations.push(
         Object.freeze({
@@ -246,8 +382,12 @@ export function evaluateGlobalConstraints(
       }
     }
 
-    for (const [objectId, indices] of byObject.entries()) {
+    for (const [objectId, { mustIndices: indices, mayIndices }] of byObject.entries()) {
+      const openWorld = objectScopeCompleteness?.[objectId] === "open";
       const participatingRelationIds = dedupRelationIds(baselineEffects, indices);
+      const undecidedRelationIds = Object.freeze([
+        ...new Set(mayIndices.map((idx) => possibleBaselineEffects[idx]!.relationId)),
+      ]);
 
       if (spec.kind === "exclusivityMutex") {
         if (!Number.isSafeInteger(spec.maxActive) || spec.maxActive < 1) {
@@ -300,6 +440,27 @@ export function evaluateGlobalConstraints(
               objectId,
               status: "EXCLUSIVITY_VIOLATED",
               participatingRelationIds,
+              ...(undecidedRelationIds.length > 0 ? { undecidedRelationIds } : {}),
+              ...(openWorld ? { openWorld } : {}),
+              adjustments: Object.freeze([]),
+              detail,
+            }),
+          );
+        } else if (openWorld || indices.length + mayIndices.length > spec.maxActive) {
+          const detail = openWorld
+            ? `${spec.label} (${objectId}): 열린 세계(openWorld) 하에서 미확인 경쟁 규범 존재 가능 (${indices.length} 확정 / 최대 ${spec.maxActive})`
+            : `${spec.label} (${objectId}): 확정 ${indices.length}개 + 미확정 ${mayIndices.length}개(${undecidedRelationIds.join(", ")})로 최대 ${spec.maxActive}개 충족 여부 미확정`;
+          results.push(
+            Object.freeze({
+              constraintId: spec.constraintId,
+              kind: spec.kind,
+              label: spec.label,
+              scopeObjectRole: spec.scopeObjectRole,
+              objectId,
+              status: "INTERVAL_BOUNDED",
+              participatingRelationIds,
+              ...(undecidedRelationIds.length > 0 ? { undecidedRelationIds } : {}),
+              ...(openWorld ? { openWorld } : {}),
               adjustments: Object.freeze([]),
               detail,
             }),
@@ -314,6 +475,7 @@ export function evaluateGlobalConstraints(
               objectId,
               status: "SATISFIED",
               participatingRelationIds,
+              ...(undecidedRelationIds.length > 0 ? { undecidedRelationIds } : {}),
               adjustments: Object.freeze([]),
               detail: `${spec.label} (${objectId}): ${indices.length}/${spec.maxActive} 충족`,
             }),
@@ -356,39 +518,50 @@ export function evaluateGlobalConstraints(
           `${eff.relationId}:${spec.amountOutputKey}`,
         );
         absorbClassification(amtCls, amounts);
+        absorbClassification(evalCapForEffect(spec, eff), caps);
+      }
 
-        let capCls: NumericClassification;
-        if (spec.capOutputKey !== undefined) {
-          capCls = classifyNonNegativeSafeInt(
-            eff.computedValues[spec.capOutputKey],
-            `${eff.relationId}:${spec.capOutputKey}`,
-          );
-        } else if (spec.capExpr !== undefined) {
-          const relCtx = relationContexts.get(eff.relationId);
-          if (!relCtx) {
-            capCls = { kind: "unknown", deps: [`missingRelationContext:${eff.relationId}`] };
-          } else {
-            const capRes = evalValueExpr(spec.capExpr, {
-              facts: relCtx.facts,
-              timeline: relCtx.timeline,
-              tables,
-              isHoliday,
-              slotAssignment: relCtx.slotAssignment,
-              effectiveRuleIds: relCtx.effectiveRuleIds,
-              undecidedRuleIds: relCtx.undecidedRuleIds,
-              ruleDependencyTruths: relCtx.ruleDependencyTruths,
-            });
-            capCls = classifyNonNegativeSafeInt(capRes, `${eff.relationId}:capExpr:${spec.constraintId}`);
-          }
-        } else if (spec.capConstant !== undefined) {
-          capCls = classifyNonNegativeSafeInt(
-            { status: "known", value: spec.capConstant, unknownDependencies: [] },
-            `capConstant:${spec.constraintId}`,
-          );
+      // When ONLY undecided (`may`) participants exist on this object (no `must` participants),
+      // evaluate cap from `may` participants so interval bounds are still accurately reported.
+      const mayCapApproxList: ApproxResult<ApproxInt>[] = [];
+      const mayParticipantInputs: Array<{
+        readonly eff: InstantiatedRuleEffect;
+        readonly input: ProRataParticipantInput;
+      }> = [];
+      for (const mIdx of mayIndices) {
+        const eff = possibleBaselineEffects[mIdx]!;
+        const amtCls = classifyNonNegativeSafeInt(
+          eff.computedValues[spec.amountOutputKey],
+          `${eff.relationId}:${spec.amountOutputKey}`,
+        );
+        let claimApprox: ApproxResult<ApproxInt>;
+        if (amtCls.kind === "valid") {
+          claimApprox = approxOk(approxIntExact(BigInt(amtCls.value)));
+        } else if (amtCls.kind === "unknown") {
+          claimApprox = approxOk(approxIntInterval(0n, null));
+        } else if (amtCls.kind === "negative") {
+          claimApprox = approxDefinitelyErr([`NEGATIVE_CLAIM:${eff.relationId}`]);
         } else {
-          capCls = { kind: "unknown", deps: [`missingCapSpec:${spec.constraintId}`] };
+          claimApprox = approxDefinitelyErr([amtCls.reason]);
         }
-        absorbClassification(capCls, caps);
+        mayParticipantInputs.push({
+          eff,
+          input: {
+            id: `${eff.relationId}/${eff.ruleId}`,
+            membership: "may",
+            claim: claimApprox,
+          },
+        });
+        const mCapCls = evalCapForEffect(spec, eff);
+        if (mCapCls.kind === "valid") {
+          mayCapApproxList.push(approxOk(approxIntExact(BigInt(mCapCls.value))));
+        } else if (mCapCls.kind === "unknown") {
+          mayCapApproxList.push(approxOk(approxIntInterval(0n, null)));
+        } else if (mCapCls.kind === "negative") {
+          mayCapApproxList.push(approxDefinitelyErr([`NEGATIVE_CAP:${eff.relationId}`]));
+        } else {
+          mayCapApproxList.push(approxDefinitelyErr([mCapCls.reason]));
+        }
       }
 
       if (hasNegative) {
@@ -495,7 +668,7 @@ export function evaluateGlobalConstraints(
         continue;
       }
 
-      // Every element in `amounts` and `caps` is guaranteed to be a non-negative safe integer!
+      // Every element in `amounts` and `caps` (from `must` participants) is a non-negative safe integer!
       const aggMode = spec.capAggregation ?? "requireEqual";
       const distinctCaps = [...new Set(caps)].sort((a, b) => a - b);
       if (aggMode === "requireEqual" && distinctCaps.length > 1) {
@@ -534,7 +707,205 @@ export function evaluateGlobalConstraints(
         continue;
       }
 
-      const effectiveCap = distinctCaps[0]!;
+      // Build unified AFT cap interval across `must` (and `may` if only `may` exist or `min` mode)
+      let capApprox: ApproxResult<ApproxInt>;
+      let effectiveCapNum: number | undefined;
+      if (distinctCaps.length > 0) {
+        effectiveCapNum = distinctCaps[0]!;
+        let capLo = BigInt(effectiveCapNum);
+        const capHi = BigInt(effectiveCapNum);
+        let capCanErr = false;
+        const capErrReasons: string[] = [];
+        for (const mc of mayCapApproxList) {
+          if (aggMode === "requireEqual") {
+            if (mc.val === null || !approxIntIsExact(mc.val) || mc.val.lo !== capHi) {
+              capCanErr = true;
+              capErrReasons.push("POSSIBLE_CAP_DISAGREEMENT");
+            }
+            if (mc.canErr) {
+              capCanErr = true;
+              if (mc.errReasons) capErrReasons.push(...mc.errReasons);
+            }
+          } else {
+            // `min` cap aggregation: an undecided participant with a lower cap could lower `capLo`
+            if (mc.val !== null && mc.val.lo !== null && mc.val.lo < capLo) {
+              capLo = mc.val.lo;
+            }
+            if (mc.canErr) {
+              capCanErr = true;
+              if (mc.errReasons) capErrReasons.push(...mc.errReasons);
+            }
+          }
+        }
+        const capInterval = approxIntInterval(capLo, capHi);
+        capApprox = capCanErr
+          ? Object.freeze({ val: capInterval, canErr: true, errReasons: Object.freeze([...new Set(capErrReasons)].sort()) })
+          : approxOk(capInterval);
+      } else if (mayCapApproxList.length > 0) {
+        if (aggMode === "requireEqual") {
+          // `may`-only participants: any non-empty subset may realize, so convex hull of valid caps
+          // covers every single-participant world while `canErr` tracks multi-participant disagreement!
+          let hullLo: bigint | null = null;
+          let hullHi: bigint | null = null;
+          let hasAnyValid = false;
+          let hasUnboundedHi = false;
+          let mayCapCanErr = false;
+          const mayCapReasons: string[] = [];
+          const exactVals = new Set<bigint>();
+          let nonExactCount = 0;
+          for (const mc of mayCapApproxList) {
+            if (mc.canErr) {
+              mayCapCanErr = true;
+              if (mc.errReasons) mayCapReasons.push(...mc.errReasons);
+            }
+            if (mc.val === null) {
+              mayCapCanErr = true;
+              continue;
+            }
+            hasAnyValid = true;
+            const lo = mc.val.lo ?? 0n;
+            hullLo = hullLo === null || lo < hullLo ? lo : hullLo;
+            if (mc.val.hi === null) {
+              hasUnboundedHi = true;
+            } else if (!hasUnboundedHi) {
+              hullHi = hullHi === null || mc.val.hi > hullHi ? mc.val.hi : hullHi;
+            }
+            if (approxIntIsExact(mc.val)) {
+              exactVals.add(mc.val.lo!);
+            } else {
+              nonExactCount++;
+            }
+          }
+          if (exactVals.size > 1 || (mayCapApproxList.length > 1 && nonExactCount > 0)) {
+            mayCapCanErr = true;
+            mayCapReasons.push("POSSIBLE_CAP_DISAGREEMENT");
+          }
+          const val = hasAnyValid ? approxIntInterval(hullLo ?? 0n, hasUnboundedHi ? null : hullHi) : null;
+          const dedup = mayCapReasons.length > 0 ? Object.freeze([...new Set(mayCapReasons)].sort()) : undefined;
+          capApprox = Object.freeze(dedup ? { val, canErr: mayCapCanErr, errReasons: dedup } : { val, canErr: mayCapCanErr });
+        } else {
+          capApprox = mayCapApproxList.reduce((acc, cur) => {
+            const lo =
+              acc.val !== null && cur.val !== null && acc.val.lo !== null && cur.val.lo !== null
+                ? acc.val.lo <= cur.val.lo
+                  ? acc.val.lo
+                  : cur.val.lo
+                : 0n;
+            const hi =
+              acc.val !== null && cur.val !== null
+                ? acc.val.hi === null || cur.val.hi === null
+                  ? null
+                  : acc.val.hi >= cur.val.hi
+                    ? acc.val.hi
+                    : cur.val.hi
+                : null;
+            return Object.freeze({
+              val: acc.val === null && cur.val === null ? null : approxIntInterval(lo, hi),
+              canErr: acc.canErr || cur.canErr,
+            });
+          });
+        }
+        if (capApprox.val !== null && approxIntIsExact(capApprox.val) && capApprox.val.lo! <= MAX_SAFE_BIGINT) {
+          effectiveCapNum = Number(capApprox.val.lo!);
+        }
+      } else {
+        capApprox = approxOk(approxIntInterval(0n, null));
+      }
+
+      // Single Source of Truth: execute Lean-verified `evalProRataInterval` over `(must, may, openWorld)`!
+      const proRataInputs: ProRataParticipantInput[] = [
+        ...indices.map((idx, k) => ({
+          id: `${baselineEffects[idx]!.relationId}/${baselineEffects[idx]!.ruleId}`,
+          membership: "must" as const,
+          claim: approxOk(approxIntExact(BigInt(amounts[k]!))),
+        })),
+        ...mayParticipantInputs.map((m) => m.input),
+      ];
+
+      const intervalOutcome = evalProRataInterval(proRataInputs, capApprox, openWorld);
+
+      // Check whether ANY uncertainty (non-exact interval or `canErr` or `may` participants/openWorld affecting bounds)
+      const mustBounds = intervalOutcome.bounds.slice(0, indices.length);
+      const hasIntervalUncertainty =
+        indices.length === 0 ||
+        mustBounds.some(
+          (b) => b.allocation.val === null || !approxIntIsExact(b.allocation.val) || b.allocation.canErr,
+        );
+
+      if (hasIntervalUncertainty) {
+        const intervalBounds: GlobalConstraintIntervalBound[] = [
+          ...indices.map((idx, k) =>
+            Object.freeze({
+              relationId: baselineEffects[idx]!.relationId,
+              ruleId: baselineEffects[idx]!.ruleId,
+              outputKey: spec.amountOutputKey,
+              membership: "must" as const,
+              allocation: mustBounds[k]!.allocation,
+            }),
+          ),
+          ...mayParticipantInputs.map((m, k) =>
+            Object.freeze({
+              relationId: m.eff.relationId,
+              ruleId: m.eff.ruleId,
+              outputKey: spec.amountOutputKey,
+              membership: "may" as const,
+              allocation: intervalOutcome.bounds[indices.length + k]!.allocation,
+            }),
+          ),
+        ];
+
+        const uncertaintyDep = openWorld
+          ? `globalConstraint:OPEN_WORLD:${spec.constraintId}`
+          : `globalConstraint:INTERVAL_BOUNDED:${spec.constraintId}`;
+
+        for (let k = 0; k < indices.length; k++) {
+          const idx = indices[k]!;
+          const allocRes = mustBounds[k]!.allocation;
+          if (allocRes.val === null) {
+            recordOutcome(idx, spec.amountOutputKey, {
+              kind: "error",
+              errors: [`GLOBAL_CONSTRAINT_INTERVAL_ERROR:${spec.constraintId}`, ...(allocRes.errReasons ?? [])],
+            });
+          } else if (approxIntIsExact(allocRes.val) && !allocRes.canErr && allocRes.val.lo! <= MAX_SAFE_BIGINT) {
+            recordOutcome(idx, spec.amountOutputKey, { kind: "known", value: Number(allocRes.val.lo!) });
+          } else {
+            recordOutcome(idx, spec.amountOutputKey, {
+              kind: "interval",
+              lo: allocRes.val.lo ?? 0n,
+              hi: allocRes.val.hi,
+              ...(allocRes.canErr ? { mayErr: true } : {}),
+              deps: [uncertaintyDep, ...undecidedRelationIds.map((r) => `undecidedRelation:${r}`)],
+            });
+          }
+        }
+
+        const detail = openWorld
+          ? `${spec.label} (${objectId}): 열린 세계(openWorld) 하에서 미확인 임차인 존재 가능 → AFT 구간 배분 산출`
+          : `${spec.label} (${objectId}): 미확정 참여 관계(${undecidedRelationIds.join(", ")}) 존재로 배분액 조기 확정 보류 → AFT 구간 배분 산출`;
+
+        results.push(
+          Object.freeze({
+            constraintId: spec.constraintId,
+            kind: spec.kind,
+            label: spec.label,
+            scopeObjectRole: spec.scopeObjectRole,
+            objectId,
+            status: "INTERVAL_BOUNDED",
+            participatingRelationIds,
+            ...(undecidedRelationIds.length > 0 ? { undecidedRelationIds } : {}),
+            ...(openWorld ? { openWorld } : {}),
+            ...(effectiveCapNum !== undefined ? { effectiveCap: effectiveCapNum } : {}),
+            adjustments: Object.freeze([]),
+            intervalBounds: Object.freeze(intervalBounds),
+            ...(intervalOutcome.mustAllocLoSum !== null ? { mustAllocLoSum: intervalOutcome.mustAllocLoSum } : {}),
+            detail,
+          }),
+        );
+        continue;
+      }
+
+      // Exact singleton resolution for every `must` participant!
+      const effectiveCap = effectiveCapNum!;
       const effectiveCapBig = BigInt(effectiveCap);
       let rawSumBig = 0n;
       for (const a of amounts) rawSumBig += BigInt(a);
@@ -585,6 +956,7 @@ export function evaluateGlobalConstraints(
             objectId,
             status: "SATISFIED",
             participatingRelationIds,
+            ...(undecidedRelationIds.length > 0 ? { undecidedRelationIds } : {}),
             rawSum,
             effectiveCap,
             adjustedSum: rawSum,
@@ -595,15 +967,14 @@ export function evaluateGlobalConstraints(
         continue;
       }
 
-      // Exact BigInt floor pro-rata reduction: floor((alloc_i * effectiveCap) / rawSum)
-      // Since rawSumBig > effectiveCapBig >= 0n, division by zero is impossible and adjustedSumBig <= effectiveCapBig <= MAX_SAFE_BIGINT.
+      // Exact BigInt floor pro-rata reduction sourced directly from `evalProRataInterval` (SSOT)
       const adjustments: GlobalConstraintAdjustment[] = [];
       let adjustedSumBig = 0n;
       for (let k = 0; k < indices.length; k++) {
         const idx = indices[k]!;
         const eff = baselineEffects[idx]!;
         const origInt = amounts[k]!;
-        const adjustedBig = (BigInt(origInt) * effectiveCapBig) / rawSumBig;
+        const adjustedBig = mustBounds[k]!.allocation.val!.lo!;
         const adjusted = Number(adjustedBig);
         adjustedSumBig += adjustedBig;
         recordOutcome(idx, spec.amountOutputKey, { kind: "known", value: adjusted });
@@ -669,6 +1040,16 @@ export function evaluateGlobalConstraints(
         unit: prevVal.unit,
         status: "unknown",
         value: null,
+        matchedTableRecordIds: prevVal.matchedTableRecordIds,
+        unknownDependencies: Object.freeze(oc.deps),
+      });
+    } else if (oc.kind === "interval") {
+      map[entry.outputKey] = Object.freeze<ComputedValueResult>({
+        label: prevVal.label,
+        unit: prevVal.unit,
+        status: "unknown",
+        value: null,
+        interval: approxIntInterval(oc.lo, oc.hi),
         matchedTableRecordIds: prevVal.matchedTableRecordIds,
         unknownDependencies: Object.freeze(oc.deps),
       });
