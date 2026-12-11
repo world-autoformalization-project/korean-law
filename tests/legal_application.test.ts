@@ -16,30 +16,38 @@ import {
   evaluateMultiRelationCase,
   evaluatePackage,
   evaluatePackageDetailed,
+  evaluatePackageWithPlugin,
   evaluateRule,
   expandMutatisMutandis,
   generateBacktranslationAuditMarkdown,
   lintStatutePackage,
   projectConformanceToLean4,
   projectToLean4,
+  solveWellFoundedPackage,
   validateCaseInputs,
 } from "../src/application/index.ts";
 import {
   actionTerm,
+  actValidityKey,
   calculateCivilCodePeriodEnd,
+  canonicalJudgmentKey,
   computeBackwardMonthWindow,
   computeNextDayZeroHour,
   createEventTimeline,
   createHolidayPredicate,
   type LegalEntity,
   evalValueExpr,
+  institutionalFactKey,
   isNextDayZeroHourReached,
   isPeriodElapsedCivilCode,
   isWithinBackwardMonthWindow,
+  judgmentValuePresence,
+  measureKey,
   type IsoDate,
   type StatutePackage,
   type StatutoryRule,
 } from "../src/domain/index.ts";
+import type { InterpretivePlugin } from "../src/ports/index.ts";
 import { runFullHarness } from "../src/harness/runner.ts";
 import { FsSourceRepository, sha256Verbatim } from "../src/infrastructure/fs_source_repository.ts";
 import { loadAllLawModules } from "../src/laws/registry.ts";
@@ -3027,4 +3035,411 @@ test("5.13 v0.7 S1A Adversarial Round 2 Regressions (HIGH-1..3, LOW-1): transiti
   assert.equal(r3Gc.status, "INTERVAL_BOUNDED");
   assert.equal(r3NonExactCap.effectsByEntity["ENT-T1"]![0]!.computedValues.amt?.status, "known");
   assert.equal(r3NonExactCap.effectsByEntity["ENT-T1"]![0]!.computedValues.amt?.value, 30);
+});
+
+test("5.14 v0.7 S1B: Typed Judgment plug-in (Civil Code Art. 621 zero-kernel-edit), dual Art. 3-3(5) conclusions, Art. 3-3(6) rebuts & rank discipline", () => {
+  const opposingKey = institutionalFactKey("opposing_power", ["tenant", "house"]);
+  const opposingCk = canonicalJudgmentKey(opposingKey);
+  const priorityQualKey = institutionalFactKey("priority_repayment_qualification", ["tenant", "house"]);
+  const priorityQualCk = canonicalJudgmentKey(priorityQualKey);
+  const superPriorityKey = institutionalFactKey("super_priority_eligible", ["tenant", "house"]);
+  const superPriorityCk = canonicalJudgmentKey(superPriorityKey);
+
+  // 1) Civil Code Art. 621 lease registration fixture plugs into Housing Lease Art. 3(4) & 3-2(2) with ZERO edits!
+  const civil621Rule = makeTestRule({
+    id: "RULE-CIVIL-621-OPPOSING",
+    title: "민법 제621조 임대차 등기에 의한 대항력 취득",
+    rank: "statute",
+    normCategory: "constitutive",
+    preconditions: { op: "fact", key: "leaseRegisteredUnderCivil621", label: "민법 제621조 임대차 등기 완료" },
+    effect: {
+      kind: "immunity",
+      holder: "tenant",
+      counterparty: "thirdParty",
+      protectedStatus: actionTerm("civil621_opposing_power", "do", {
+        verb: "assert_opposing_power",
+        object: "registered_lease",
+        label: "등기 임차권 대항력",
+      }),
+    },
+    conclusions: [opposingKey],
+  });
+  const civil621Pkg: StatutePackage = {
+    lawSlug: "syn_civil_621",
+    statuteId: "KR-CIVIL-621-SYN",
+    title: "민법 제621조 픽스처",
+    regime: "civilFlexible",
+    sourceTexts: [],
+    rules: [civil621Rule],
+  };
+
+  const plugInRep = evaluateLegalSystem(
+    [hlMod.pkg, civil621Pkg],
+    "2026-06-01",
+    {
+      housingDelivered: false,
+      residentRegistrationFiled: false,
+      leaseholdRegistrationCompleted: false,
+      leaseRegisteredUnderCivil621: true,
+      ownershipTransferred: true,
+      hasFixedDate: true,
+      auctionOrPublicSale: true,
+    },
+  );
+  assert.equal(plugInRep.results.find((r) => r.ruleId === "RULE-HL-3-1")!.finalEffective, false);
+  assert.equal(plugInRep.results.find((r) => r.ruleId === "RULE-CIVIL-621-OPPOSING")!.finalEffective, true);
+  assert.equal(plugInRep.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, true);
+  assert.equal(plugInRep.results.find((r) => r.ruleId === "RULE-HL-3_2-2")!.finalEffective, true);
+  const opState = plugInRep.judgments!.get(opposingCk)!;
+  assert.equal(judgmentValuePresence(opState.epistemic).val, "true");
+  assert.equal(judgmentValuePresence(opState.adjudicative).val, "true");
+  assert.equal(judgmentValuePresence(opState.pleadingClosure).val, "true");
+  assert.ok(opState.derivations.some((d) => d.derivingRuleId === "RULE-CIVIL-621-OPPOSING" && d.defeatStatus === "active"));
+
+  // 2) Multi-path preservation under `exclude`: excluding RULE-HL-3-1 preserves `opposing_power` via Civil Code Art. 621!
+  const excluderRule = makeTestRule({
+    id: "RULE-SYN-EXCLUDE-HL-3-1",
+    overrides: [{ targetRuleId: "RULE-HL-3-1", reason: "lexSpecialis", kind: "exclude" }],
+    preconditions: { op: "fact", key: "excludeArt3", label: "제3조 제1항 적용 배제" },
+  });
+  const tlNextDay = createEventTimeline("2026-06-02", {
+    housingDeliveryDate: "2026-06-01",
+    residentRegistrationDate: "2026-06-01",
+  });
+  const multiPathRep = evaluateLegalSystem(
+    [hlMod.pkg, { ...civil621Pkg, rules: [civil621Rule, excluderRule] }],
+    tlNextDay,
+    {
+      housingDelivered: true,
+      residentRegistrationFiled: true,
+      leaseRegisteredUnderCivil621: true,
+      excludeArt3: true,
+      ownershipTransferred: true,
+    },
+  );
+  assert.equal(multiPathRep.results.find((r) => r.ruleId === "RULE-HL-3-1")!.overrideStatus, "OVERRIDDEN");
+  assert.equal(multiPathRep.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, true);
+  const mpOp = multiPathRep.judgments!.get(opposingCk)!;
+  assert.equal(judgmentValuePresence(mpOp.epistemic).val, "true");
+  assert.ok(mpOp.derivations.some((d) => d.derivingRuleId === "RULE-HL-3-1" && d.defeatStatus === "excluded"));
+  assert.ok(mpOp.derivations.some((d) => d.derivingRuleId === "RULE-CIVIL-621-OPPOSING" && d.defeatStatus === "active"));
+
+  // 3) Dual Art. 3-3(5) conclusions (`opposing_power` + `priority_repayment_qualification`) & `effectiveFrom` ApproxDate hull
+  const regAcquireRep = evaluateLegalSystem([hlMod.pkg], "2026-06-05", {
+    leaseholdRegistrationCompleted: true,
+    isPriorRegisteredTenant: false,
+    subsequentToLeaseholdRegOrder: false,
+    ownershipTransferred: true,
+  });
+  assert.equal(judgmentValuePresence(regAcquireRep.judgments!.get(opposingCk)!.epistemic).val, "true");
+  assert.equal(judgmentValuePresence(regAcquireRep.judgments!.get(priorityQualCk)!.epistemic).val, "true");
+  assert.equal(regAcquireRep.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, true);
+
+  const effDateRep = evaluateLegalSystem([hlMod.pkg], tlNextDay, {
+    housingDelivered: true,
+    residentRegistrationFiled: true,
+  });
+  assert.deepEqual(effDateRep.judgments!.get(opposingCk)!.effectiveFrom, {
+    earliest: "2026-06-02",
+    latest: "2026-06-02",
+  });
+
+  // 4) `RULE-HL-3_3-6` rebuts `super_priority_eligible` across a brand-new `DEC-2026` with ZERO duplicated `exceptions`!
+  const dec2026NoExceptions = makeTestRule({
+    id: "RULE-HL-DEC-10-11-2026",
+    title: "가상 2026 시행령 최우선변제 (예외 중복 없음)",
+    rank: "presidentialDecree",
+    preconditions: { op: "fact", key: "smallTenantQualified", label: "소액임차인 기준 충족" },
+    conclusions: [superPriorityKey],
+  });
+  const dec2026Pkg: StatutePackage = {
+    lawSlug: "syn_dec_2026",
+    statuteId: "KR-DEC-2026-SYN",
+    title: "가상 2026 시행령",
+    regime: "protectiveTeleological",
+    sourceTexts: [],
+    rules: [dec2026NoExceptions],
+  };
+  const rebutRep = evaluateLegalSystem([hlMod.pkg, dec2026Pkg], "2026-06-01", {
+    leaseholdRegistrationCompleted: true,
+    subsequentToLeaseholdRegOrder: true,
+    hasOpposingPowerBeforeAuctionReg: true,
+    withinDecreeSmallTenantThreshold: true,
+    smallTenantQualified: true,
+  });
+  const spState = rebutRep.judgments!.get(superPriorityCk)!;
+  assert.equal(judgmentValuePresence(spState.epistemic).val, "false");
+  assert.equal(judgmentValuePresence(spState.adjudicative).val, "false");
+  assert.equal(judgmentValuePresence(spState.pleadingClosure).val, "false");
+  assert.ok(spState.rebuttedBy.includes("RULE-HL-3_3-6"));
+  assert.ok(spState.derivations.some((d) => d.derivingRuleId === "RULE-HL-DEC-10-11-2026" && d.defeatStatus === "rebutted"));
+
+  // 5) Rank discipline: a lower-rank `localOrdinance` rebutter CANNOT defeat a `statute` producer!
+  const ordRebutter = makeTestRule({
+    id: "RULE-ORD-REBUT-OP",
+    rank: "localOrdinance",
+    preconditions: { op: "fact", key: "ordActive", label: "조례 발동" },
+    rebuts: [opposingKey],
+  });
+  const rankRep = evaluateLegalSystem(
+    [civil621Pkg, { ...dec2026Pkg, rules: [ordRebutter] }],
+    "2026-06-01",
+    { leaseRegisteredUnderCivil621: true, ordActive: true },
+  );
+  assert.equal(judgmentValuePresence(rankRep.judgments!.get(opposingCk)!.pleadingClosure).val, "true");
+});
+
+test("5.15 v0.7 S1B: Epistemic Laundering blocked (L1 ⊑ L2 ⊑ L3), stipulatedJudgments canonical guard, lossless DerivationRef authority, MutatisMutandis & Gate 2 lints", () => {
+  const jKey = institutionalFactKey("claim_prerequisite", ["tenant"]);
+  const jCk = canonicalJudgmentKey(jKey);
+
+  // 1) Epistemic Laundering check: L1 (unknown) ⊑ L2 (true via explicit unproven) ⊑ L3 (true via omitted exception)
+  const producer = makeTestRule({
+    id: "RULE-EL-PROD",
+    preconditions: { op: "fact", key: "baseFact", label: "기초사실" },
+    exceptions: {
+      op: "fact",
+      key: "excFact",
+      burdenOfProof: { bearer: "landlord", role: "impeditive", standard: "highProbability", legalBasis: "test" },
+      label: "상대방 항변 사실",
+    },
+    conclusions: [jKey],
+  });
+  const consumer = makeTestRule({
+    id: "RULE-EL-CONS",
+    preconditions: { op: "judgment", key: jKey, label: "선행 명제 성립" },
+  });
+  const elPkg: StatutePackage = {
+    lawSlug: "syn_el",
+    statuteId: "KR-EL-SYN",
+    title: "Epistemic Laundering 테스트",
+    regime: "civilFlexible",
+    sourceTexts: [],
+    rules: [producer, consumer],
+  };
+
+  // Case A: explicit unproven on opponent's exception -> L1 MUST stay unknown (NO laundering!), L2 & L3 become true
+  const repUnproven = evaluatePackageDetailed(elPkg, "2026-06-01", {
+    baseFact: true,
+    excFact: { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+  });
+  const jStateA = repUnproven.judgments!.get(jCk)!;
+  assert.equal(judgmentValuePresence(jStateA.epistemic).val, "unknown", "L1 MUST NOT launder L2 burden resolution");
+  assert.equal(judgmentValuePresence(jStateA.adjudicative).val, "true");
+  assert.equal(judgmentValuePresence(jStateA.pleadingClosure).val, "true");
+  const consA = repUnproven.results.find((r) => r.ruleId === "RULE-EL-CONS")!;
+  assert.equal(consA.epistemicTruth, "unknown", "Downstream rule L1 MUST stay unknown");
+  assert.equal(consA.adjudicativeTruth, "true");
+
+  // Case B: omitted exception -> L1 unknown, L2 unknown, L3 pleadingClosure true!
+  const repOmitted = evaluatePackageDetailed(elPkg, "2026-06-01", { baseFact: true });
+  const jStateB = repOmitted.judgments!.get(jCk)!;
+  assert.equal(judgmentValuePresence(jStateB.epistemic).val, "unknown");
+  assert.equal(judgmentValuePresence(jStateB.adjudicative).val, "unknown");
+  assert.equal(judgmentValuePresence(jStateB.pleadingClosure).val, "true");
+
+  // 2) `stipulatedJudgments` + `canonicalGuardKeys` bypass prevention
+  const opposingKey = institutionalFactKey("opposing_power", ["tenant", "house"]);
+  const stipAllowed = evaluateLegalSystem(
+    [hlMod.pkg],
+    "2026-06-01",
+    { ownershipTransferred: true },
+    {},
+    {
+      stipulatedJudgments: [
+        {
+          key: opposingKey,
+          value: "true",
+          canonicalGuardKeys: ["housingDeliveryDate", "residentRegistrationDate"],
+        },
+      ],
+    },
+  );
+  assert.equal(stipAllowed.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, true);
+  assert.equal(stipAllowed.judgments!.get(canonicalJudgmentKey(opposingKey))!.stipulated, true);
+
+  const stipBlocked = evaluateLegalSystem(
+    [hlMod.pkg],
+    createEventTimeline("2026-06-01", { housingDeliveryDate: "2026-06-01", residentRegistrationDate: "2026-06-01" }),
+    { housingDelivered: true, residentRegistrationFiled: true, ownershipTransferred: true },
+    {},
+    {
+      stipulatedJudgments: [
+        {
+          key: opposingKey,
+          value: "true",
+          canonicalGuardKeys: ["housingDeliveryDate", "residentRegistrationDate"],
+        },
+      ],
+    },
+  );
+  // Same-day delivery/registration -> nextDayZeroHour NOT reached, and canonicalGuardKeys BLOCKED the coarse stipulation!
+  assert.equal(stipBlocked.results.find((r) => r.ruleId === "RULE-HL-3-4")!.finalEffective, false);
+  assert.ok(stipBlocked.inputContradictions.some((w) => w.code === "STIPULATED_JUDGMENT_SUPERSEDED_BY_CANONICAL"));
+
+  // 3) Lossless `DerivationRef[]` preserves pure statutoryText path alongside experimentalHeuristic path
+  const heurSlot = {
+    slotId: "SYN_HEUR_SLOT",
+    label: "임시 평가 슬롯",
+    sourceRecordId: "TEST-SRC-1",
+    slotKind: { kind: "normativeSlot" as const, burdenBearer: "tenant" },
+    proofStandard: "highProbability" as const,
+  };
+  const purePath = makeTestRule({
+    id: "RULE-PURE-PATH",
+    preconditions: { op: "fact", key: "pureOk", label: "순수 성문 요건" },
+    conclusions: [jKey],
+  });
+  const heurPath = makeTestRule({
+    id: "RULE-HEUR-PATH",
+    slots: [heurSlot],
+    preconditions: { op: "slot", slotId: heurSlot.slotId, label: heurSlot.label },
+    conclusions: [jKey],
+  });
+  const dualPathPkg: StatutePackage = { ...elPkg, rules: [purePath, heurPath] };
+  const fakePlugin: InterpretivePlugin = {
+    pluginId: "syn-heur-plugin",
+    name: "Test Heuristic Plugin",
+    version: "1.0.0",
+    targetLawSlug: "syn_el",
+    overlays: [],
+    resolveSlot: (slot) =>
+      slot.slotId === heurSlot.slotId
+        ? {
+            slotId: slot.slotId,
+            resolvedStatus: { kind: "proved", std: "highProbability" },
+            sourceTier: "pluginInternal",
+            factorAuthority: "experimentalHeuristic",
+            aggregationAuthority: "experimentalHeuristic",
+            effectiveAuthority: "experimentalHeuristic",
+            aggregationMethod: "countScorecard",
+            citations: ["test"],
+            rationale: "experimental",
+          }
+        : null,
+  };
+  const plugRep = evaluatePackageWithPlugin(
+    dualPathPkg,
+    "2026-06-01",
+    { pureOk: true },
+    fakePlugin,
+    {},
+    { executionMode: "exploratory" },
+  );
+  const dualState = plugRep.judgments!.get(jCk)!;
+  assert.equal(
+    dualState.derivations.find((d) => d.derivingRuleId === "RULE-PURE-PATH")!.authorityCeiling,
+    "statutoryText",
+  );
+  assert.equal(
+    dualState.derivations.find((d) => d.derivingRuleId === "RULE-HEUR-PATH")!.authorityCeiling,
+    "experimentalHeuristic",
+  );
+
+  // 4) `MutatisMutandisExpander` substitutes `op: "judgment"`, `conclusions`, and `rebuts`
+  const mmTarget = makeTestRule({
+    id: "RULE-MM-TARGET",
+    preconditions: {
+      op: "judgment",
+      key: institutionalFactKey("original_status", ["tenant", "house"]),
+      label: "원래 지위",
+    },
+    conclusions: [institutionalFactKey("original_effect", ["tenant"])],
+    rebuts: [institutionalFactKey("original_bar", ["tenant"])],
+  });
+  const mmInvoker = makeTestRule({
+    id: "RULE-MM-INVOKER",
+    mutatisMutandis: {
+      targetRuleId: "RULE-MM-TARGET",
+      derivedRuleId: "RULE-MM-DERIVED",
+      termSubstitutions: [{ from: "tenant", to: "subtenant" }],
+      factKeySubstitutions: [
+        { from: "original_status", to: "sublease_status" },
+        { from: "original_effect", to: "sublease_effect" },
+        { from: "original_bar", to: "sublease_bar" },
+      ],
+      excludedClauses: [],
+    },
+  });
+  const mmExp = expandMutatisMutandis({ ...elPkg, rules: [mmTarget, mmInvoker] });
+  const derived = mmExp.derivedRules.find((r) => r.id === "RULE-MM-DERIVED")!;
+  assert.equal(derived.preconditions.op, "judgment");
+  assert.equal(
+    canonicalJudgmentKey(derived.preconditions.key),
+    "institutionalFact:sublease_status(subtenant,house)",
+  );
+  assert.equal(
+    canonicalJudgmentKey(derived.conclusions![0] as Extract<typeof derived.conclusions[number], { kind: "institutionalFact" }>),
+    "institutionalFact:sublease_effect(subtenant)",
+  );
+  assert.equal(canonicalJudgmentKey(derived.rebuts![0]!), "institutionalFact:sublease_bar(subtenant)");
+
+  // 5) Gate 2 lints (`NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR`, `SELF_REBUTTING_JUDGMENT_CYCLE`) + WFS defense-in-depth
+  const badValExprRule = makeTestRule({
+    id: "RULE-BAD-J-VAL",
+    preconditions: {
+      op: "cmpExpr",
+      left: {
+        op: "if",
+        condition: { op: "judgment", key: jKey, label: "불법 중첩 명제" },
+        thenExpr: { op: "const", value: 1 },
+        elseExpr: { op: "const", value: 0 },
+      },
+      comparator: ">=",
+      right: { op: "const", value: 1 },
+      label: "비단조 수식",
+    },
+  });
+  const selfRebutRule = makeTestRule({
+    id: "RULE-SELF-REBUT",
+    preconditions: { op: "judgment", key: jKey, label: "자가 반박 전제" },
+    rebuts: [jKey],
+  });
+  const lintDiags = lintStatutePackage({ ...elPkg, rules: [badValExprRule, selfRebutRule] });
+  assert.ok(lintDiags.some((d) => d.code === "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR" && d.ruleId === "RULE-BAD-J-VAL"));
+  assert.ok(lintDiags.some((d) => d.code === "SELF_REBUTTING_JUDGMENT_CYCLE" && d.ruleId === "RULE-SELF-REBUT"));
+  assert.throws(
+    () =>
+      solveWellFoundedPackage(
+        [
+          {
+            rule: badValExprRule,
+            rawFacts: {},
+            rawSlotInputs: {},
+            proponentActor: "tenant",
+            slotsById: new Map(),
+            burdenAssignment: {},
+          },
+        ],
+        {},
+      ),
+    /NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR/,
+  );
+
+  // 6) `measure` (`capMin`) and `actValidity` JudgmentValues
+  const capKey = measureKey("rent_cap", ["lease"], "KRW", "capMin");
+  const actKey = actValidityKey("clause_X");
+  const m1 = makeTestRule({
+    id: "RULE-M1",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [
+      { kind: "measure", measureId: "rent_cap", args: ["lease"], unit: "KRW", aggregation: "capMin", expr: { op: "const", value: 50_000 } },
+      { kind: "actValidity", targetAct: "clause_X", validity: { kind: "valid" } },
+    ],
+  });
+  const m2 = makeTestRule({
+    id: "RULE-M2",
+    preconditions: { op: "fact", key: "go", label: "go" },
+    conclusions: [
+      { kind: "measure", measureId: "rent_cap", args: ["lease"], unit: "KRW", aggregation: "capMin", expr: { op: "const", value: 30_000 } },
+      { kind: "actValidity", targetAct: "clause_X", validity: { kind: "void", reason: "강행법규 위반" } },
+    ],
+  });
+  const maRep = evaluatePackageDetailed({ ...elPkg, rules: [m1, m2] }, "2026-06-01", { go: true });
+  const capState = maRep.judgments!.get(canonicalJudgmentKey(capKey))!;
+  assert.equal(capState.epistemic.kind, "measure");
+  assert.deepEqual(capState.epistemic.amount.val, { lo: 30_000n, hi: 30_000n });
+  const actState = maRep.judgments!.get(canonicalJudgmentKey(actKey))!;
+  assert.equal(actState.epistemic.kind, "actValidity");
+  assert.equal(actState.epistemic.conflicted, true);
 });

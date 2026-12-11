@@ -2,6 +2,7 @@ export * from "./backtranslator.ts";
 export * from "./conflict_detector.ts";
 export * from "./evaluator.ts";
 export * from "./global_constraints.ts";
+export * from "./judgment_wfs.ts";
 export * from "./wfs_solver.ts";
 export * from "./expander.ts";
 export * from "./model_checker.ts";

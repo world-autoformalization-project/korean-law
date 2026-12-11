@@ -5,6 +5,10 @@
  */
 
 import {
+  canonicalJudgmentKey,
+  type JudgmentKey,
+} from "./judgment.ts";
+import {
   getSlotBurdenBearer,
   isEpistemicStatus,
   resolveBurdenRoleFromProposition,
@@ -26,6 +30,7 @@ import {
   type PeriodUnit,
 } from "./temporal_calc.ts";
 import {
+  collectValueExprJudgmentRefs,
   collectValueExprLabels,
   collectValueExprParamKeys,
   collectValueExprRuleEffectiveRefs,
@@ -147,6 +152,13 @@ export type ConditionExpr =
       readonly clauseId?: string;
     }
   | {
+      /** v0.7 (S2): Typed Judgment premise decoupled from concrete producer rule IDs */
+      readonly op: "judgment";
+      readonly key: JudgmentKey;
+      readonly label: string;
+      readonly clauseId?: string;
+    }
+  | {
       readonly op: "cmp";
       readonly key: string;
       readonly comparator: Comparator;
@@ -197,6 +209,8 @@ export interface EvalConditionOptions {
   readonly undecidedRuleIds?: ReadonlySet<string>;
   /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.7 (S2): Per-JudgmentKey canonical truth map from converged Judgment-WFS */
+  readonly judgmentTruths?: ReadonlyMap<string, Truth3>;
   /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
   readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
   /** v0.6: Optional raw slot inputs & slot declarations so epistemic `op: "slot"` enforces per-occurrence `burdenOfProof.standard` */
@@ -237,6 +251,103 @@ export function collectLiteralOccurrences(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
+      return acc;
+  }
+}
+
+export interface JudgmentOccurrence {
+  readonly key: JudgmentKey;
+  readonly canonicalKey: string;
+  readonly negated: boolean;
+}
+
+export function collectJudgmentOccurrences(
+  expr: ConditionExpr | undefined,
+  negated: boolean = false,
+  acc: JudgmentOccurrence[] = [],
+): JudgmentOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "judgment":
+      acc.push({ key: expr.key, canonicalKey: canonicalJudgmentKey(expr.key), negated });
+      return acc;
+    case "not":
+      return collectJudgmentOccurrences(expr.arg, !negated, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectJudgmentOccurrences(a, negated, acc);
+      return acc;
+    case "guardedFallback":
+      collectJudgmentOccurrences(expr.primary, negated, acc);
+      collectJudgmentOccurrences(expr.fallback, negated, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+    case "ruleEffective":
+      return acc;
+  }
+}
+
+export function collectJudgmentRefs(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "judgment":
+      acc.add(canonicalJudgmentKey(expr.key));
+      return acc;
+    case "not":
+      return collectJudgmentRefs(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectJudgmentRefs(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectJudgmentRefs(expr.primary, acc);
+      collectJudgmentRefs(expr.fallback, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "cmpExpr":
+    case "temporal":
+    case "ruleEffective":
+      return acc;
+  }
+}
+
+/** Collects `op: "judgment"` references nested inside any `cmpExpr` (`ValueExpr.if`). */
+export function collectConditionValueExprJudgmentRefs(
+  expr: ConditionExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "cmpExpr":
+      collectValueExprJudgmentRefs(expr.left, acc);
+      collectValueExprJudgmentRefs(expr.right, acc);
+      return acc;
+    case "not":
+      return collectConditionValueExprJudgmentRefs(expr.arg, acc);
+    case "and":
+    case "or":
+      for (const a of expr.args) collectConditionValueExprJudgmentRefs(a, acc);
+      return acc;
+    case "guardedFallback":
+      collectConditionValueExprJudgmentRefs(expr.primary, acc);
+      collectConditionValueExprJudgmentRefs(expr.fallback, acc);
+      return acc;
+    case "fact":
+    case "slot":
+    case "cmp":
+    case "temporal":
+    case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -272,6 +383,7 @@ export function collectRuleEffectiveOccurrences(
     case "cmp":
     case "cmpExpr":
     case "temporal":
+    case "judgment":
       return acc;
   }
 }
@@ -301,6 +413,7 @@ export function collectConditionParamKeys(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -332,6 +445,7 @@ export function collectRuleEffectiveRefs(
     case "slot":
     case "cmp":
     case "temporal":
+    case "judgment":
       return acc;
   }
 }
@@ -381,6 +495,7 @@ export function collectMissingFactKeys(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -409,6 +524,7 @@ export function collectFactKeys(
     case "cmpExpr":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -440,6 +556,7 @@ export function collectSlotIds(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -470,6 +587,7 @@ export function collectConditionLabels(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
@@ -499,11 +617,12 @@ export function collectConditionTableRefs(
     case "cmp":
     case "temporal":
     case "ruleEffective":
+    case "judgment":
       return acc;
   }
 }
 
-/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`, `ruleEffective.ruleId`) */
+/** Collects all matchable clause identifiers (explicit `clauseId`, `fact.key`, `slot.slotId`, `cmp.key`, `ruleEffective.ruleId`, `judgment` canonicalKey) */
 export function collectConditionClauseTokens(
   expr: ConditionExpr | undefined,
   acc: Set<string> = new Set(),
@@ -519,6 +638,9 @@ export function collectConditionClauseTokens(
       return acc;
     case "ruleEffective":
       acc.add(expr.ruleId);
+      return acc;
+    case "judgment":
+      acc.add(canonicalJudgmentKey(expr.key));
       return acc;
     case "cmp":
       acc.add(expr.key);
@@ -732,11 +854,40 @@ export type RuleEffectiveResolver = (
   negContext: boolean,
 ) => ConditionEvalDetailedResult;
 
+export type JudgmentResolver = (
+  key: JudgmentKey,
+  canonicalKey: string,
+  negContext: boolean,
+) => ConditionEvalDetailedResult;
+
 interface UnifiedEvalConfig {
   readonly mode: "epistemic" | "procedural";
   readonly proceduralCtx?: ProceduralBurdenContext;
   readonly resolveRuleEffective?: RuleEffectiveResolver;
+  readonly resolveJudgment?: JudgmentResolver;
   readonly shortCircuit: boolean;
+}
+
+function defaultJudgmentResolver(
+  key: JudgmentKey,
+  canonicalKey: string,
+  options: EvalConditionOptions,
+): ConditionEvalDetailedResult {
+  const mapped = options.judgmentTruths?.get(canonicalKey);
+  if (mapped !== undefined) {
+    return mapped === "unknown"
+      ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] }
+      : { truth: mapped, unknownDependencies: [] };
+  }
+  if (key.kind === "normValid") {
+    const dep = options.ruleDependencyTruths?.get(key.normId)?.normValid;
+    if (dep !== undefined) {
+      return dep === "unknown"
+        ? { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] }
+        : { truth: dep, unknownDependencies: [] };
+    }
+  }
+  return { truth: "unknown", unknownDependencies: [`judgment:${canonicalKey}`] };
 }
 
 function defaultRuleEffectiveResolver(
@@ -1028,6 +1179,13 @@ export function evalConditionCore(
       }
       return defaultRuleEffectiveResolver(expr.ruleId, dep, options);
     }
+    case "judgment": {
+      const canonicalKey = canonicalJudgmentKey(expr.key);
+      if (config.resolveJudgment) {
+        return config.resolveJudgment(expr.key, canonicalKey, negContext);
+      }
+      return defaultJudgmentResolver(expr.key, canonicalKey, options);
+    }
     case "cmpExpr": {
       const evalCtx = {
         facts,
@@ -1038,6 +1196,7 @@ export function evalConditionCore(
         effectiveRuleIds: options.effectiveRuleIds,
         undecidedRuleIds: options.undecidedRuleIds,
         ruleDependencyTruths: options.ruleDependencyTruths,
+        judgmentTruths: options.judgmentTruths,
         resolvedParameters: options.resolvedParameters,
       };
       const leftRes = evalValueExpr(expr.left, evalCtx);
@@ -1234,6 +1393,7 @@ export function evalConditionExprSplitPolarity(
   proceduralCtx?: ProceduralBurdenContext,
   path: string = "$",
   customRuleResolver?: RuleEffectiveResolver,
+  customJudgmentResolver?: JudgmentResolver,
 ): Truth3 {
   const resolveRuleEffective: RuleEffectiveResolver =
     customRuleResolver ??
@@ -1241,6 +1401,7 @@ export function evalConditionExprSplitPolarity(
       truth: (isNeg ? negSet.has(ruleId) : posSet.has(ruleId)) ? "true" : "false",
       unknownDependencies: [],
     }));
+  const resolveJudgment: JudgmentResolver | undefined = customJudgmentResolver;
   return evalConditionCore(
     expr,
     facts,
@@ -1250,6 +1411,7 @@ export function evalConditionExprSplitPolarity(
       mode: proceduralCtx ? "procedural" : "epistemic",
       proceduralCtx,
       resolveRuleEffective,
+      resolveJudgment,
       shortCircuit: false,
     },
     negContext,

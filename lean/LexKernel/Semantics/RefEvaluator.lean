@@ -1,0 +1,416 @@
+import LexKernel.Semantics.JudgmentIR
+
+/-!
+# LexKernel.Semantics.RefEvaluator — Hybrid `List Bool` AFT Judgment-WFS Reference Evaluator (v0.7 S6)
+
+Implements the canonical, executable, law-agnostic Well-Founded Semantics over
+`CoreProgram` using a **hybrid `List Bool` finite lattice**:
+- **Execution representation:** `mkBoolList n f : List Bool` materializes each step as a concrete
+  list so `by decide` reduces in $O(n \cdot \text{steps})$ (avoiding `Fin n → Bool` closure blowup).
+- **Proof interface:** total lookup `getBool xs i`, pointwise order `stateLe n a b`, and lattice
+  height measure `countUpTo k xs` prove exact fixed-point convergence (`aft_wfs_converges`) and
+  consistency (`aft_wfs_lower_le_upper`) in pure Lean 4.14.0 core with ZERO Mathlib.
+
+State encoding for a `CoreProgram` with `n = prog.rules.length` and `m = prog.judgments.length`:
+- Total lattice size `N = n + m`.
+- Index `i < n` represents **rule `i` is accepted** (`IN` in `L`, `IN ∪ UNDECIDED` in `U`).
+- Index `n + j` (`j < m`) represents **judgment `j` is established** (`must` in `L`, `may` in `U`).
+-/
+
+namespace LexKernel.Semantics
+
+/-! ## 1. Hybrid `List Bool` Finite Lattice & 4 Core Lemmas -/
+
+def mkBoolListAux (offset : Nat) : Nat → (Nat → Bool) → List Bool
+  | 0, _     => []
+  | k + 1, f => f offset :: mkBoolListAux (offset + 1) k f
+
+/-- Materialize `f 0, f 1, ..., f (n - 1)` as a concrete `List Bool`. -/
+def mkBoolList (n : Nat) (f : Nat → Bool) : List Bool :=
+  mkBoolListAux 0 n f
+
+/-- Total boolean lookup into a `List Bool` (out-of-bounds = `false`). -/
+def getBool : List Bool → Nat → Bool
+  | [], _          => false
+  | b :: _, 0      => b
+  | _ :: bs, i + 1 => getBool bs i
+
+/-- Pointwise order `a ≤ b` on the first `n` indices of a `List Bool`. -/
+def stateLe (n : Nat) (a b : List Bool) : Prop :=
+  ∀ i, i < n → getBool a i = true → getBool b i = true
+
+/-- Pointwise equality on the first `n` indices. -/
+def stateEq (n : Nat) (a b : List Bool) : Prop :=
+  ∀ i, i < n → getBool a i = getBool b i
+
+/-- Number of `true` bits among indices `0 .. k - 1` (lattice height measure). -/
+def countUpTo : Nat → List Bool → Nat
+  | 0, _      => 0
+  | k + 1, xs => countUpTo k xs + (if getBool xs k then 1 else 0)
+
+def allFalse (n : Nat) : List Bool := mkBoolList n (fun _ => false)
+def allTrue  (n : Nat) : List Bool := mkBoolList n (fun _ => true)
+
+private theorem getBool_mkBoolListAux (offset n : Nat) (f : Nat → Bool) (i : Nat) (hi : i < n) :
+    getBool (mkBoolListAux offset n f) i = f (offset + i) := by
+  induction n generalizing offset i with
+  | zero => omega
+  | succ k ih =>
+    cases i with
+    | zero =>
+      simp [mkBoolListAux, getBool]
+    | succ i' =>
+      simp only [mkBoolListAux, getBool]
+      have h := ih (offset + 1) i' (by omega)
+      rw [h]
+      have hEq : offset + 1 + i' = offset + (i' + 1) := by omega
+      rw [hEq]
+
+/-- Lemma 1: Indexing into `mkBoolList n f` returns `f i` for all `i < n`. -/
+theorem getBool_mkBoolList (n : Nat) (f : Nat → Bool) (i : Nat) (hi : i < n) :
+    getBool (mkBoolList n f) i = f i := by
+  unfold mkBoolList
+  rw [getBool_mkBoolListAux 0 n f i hi, Nat.zero_add]
+
+private theorem length_mkBoolListAux (offset n : Nat) (f : Nat → Bool) :
+    (mkBoolListAux offset n f).length = n := by
+  induction n generalizing offset with
+  | zero => rfl
+  | succ k ih => simp [mkBoolListAux, ih]
+
+/-- Length of `mkBoolList n f` is `n`. -/
+theorem length_mkBoolList (n : Nat) (f : Nat → Bool) :
+    (mkBoolList n f).length = n :=
+  length_mkBoolListAux 0 n f
+
+/-- Pointwise equality on length-`n` `List Bool`s implies structural equality (`=`). -/
+theorem stateEq_imp_eq {n : Nat} {a b : List Bool}
+    (ha : a.length = n) (hb : b.length = n) (heq : stateEq n a b) : a = b := by
+  induction n generalizing a b with
+  | zero =>
+    cases a with
+    | nil =>
+      cases b with
+      | nil => rfl
+      | cons _ _ => simp at hb
+    | cons _ _ => simp at ha
+  | succ k ih =>
+    cases a with
+    | nil => simp at ha
+    | cons x xs =>
+      cases b with
+      | nil => simp at hb
+      | cons y ys =>
+        have hxy : x = y := heq 0 (by omega)
+        have htail : xs = ys := ih (by simpa using ha) (by simpa using hb) (fun i hi => by
+          have := heq (i + 1) (by omega)
+          simpa [getBool] using this)
+        rw [hxy, htail]
+
+theorem stateLe_refl (n : Nat) (a : List Bool) : stateLe n a a :=
+  fun _ _ h => h
+
+theorem stateLe_trans {n : Nat} {a b c : List Bool}
+    (h1 : stateLe n a b) (h2 : stateLe n b c) : stateLe n a c :=
+  fun i hi ha => h2 i hi (h1 i hi ha)
+
+theorem stateLe_antisymm {n : Nat} {a b : List Bool}
+    (h1 : stateLe n a b) (h2 : stateLe n b a) : stateEq n a b := by
+  intro i hi
+  cases ha : getBool a i with
+  | false =>
+    cases hb : getBool b i with
+    | false => rfl
+    | true =>
+      have := h2 i hi hb
+      rw [ha] at this; cases this
+  | true =>
+    exact (h1 i hi ha).symm
+
+theorem stateLe_allFalse (n : Nat) (a : List Bool) : stateLe n (allFalse n) a := by
+  intro i hi h
+  unfold allFalse at h
+  rw [getBool_mkBoolList n _ i hi] at h
+  cases h
+
+theorem stateLe_allTrue (n : Nat) (a : List Bool) : stateLe n a (allTrue n) := by
+  intro i hi _
+  unfold allTrue
+  rw [getBool_mkBoolList n _ i hi]
+
+/-- Lemma 2: `countUpTo k xs ≤ k`. -/
+theorem countUpTo_le (k : Nat) (xs : List Bool) : countUpTo k xs ≤ k := by
+  induction k with
+  | zero => simp [countUpTo]
+  | succ j ih =>
+    simp only [countUpTo]
+    cases getBool xs j <;> simp <;> omega
+
+/-- Lemma 3: `stateLe k a b → countUpTo k a ≤ countUpTo k b`. -/
+theorem countUpTo_mono {k : Nat} {a b : List Bool} (hle : stateLe k a b) :
+    countUpTo k a ≤ countUpTo k b := by
+  induction k with
+  | zero => simp [countUpTo]
+  | succ j ih =>
+    simp only [countUpTo]
+    have ih' := ih (fun i hi ha => hle i (by omega) ha)
+    cases ha : getBool a j with
+    | false =>
+      cases getBool b j <;> simp <;> omega
+    | true =>
+      have hb := hle j (by omega) ha
+      rw [hb]; simp; omega
+
+/-- Lemma 4: If `a ≤ b` and `countUpTo k a = countUpTo k b`, then `stateEq k a b`! -/
+theorem countUpTo_eq_imp {k : Nat} {a b : List Bool}
+    (hle : stateLe k a b) (heq : countUpTo k a = countUpTo k b) :
+    stateEq k a b := by
+  induction k with
+  | zero => intro i hi; omega
+  | succ j ih =>
+    simp only [countUpTo] at heq
+    have hleJ : stateLe j a b := fun i hi ha => hle i (by omega) ha
+    have hMonoJ : countUpTo j a ≤ countUpTo j b := countUpTo_mono hleJ
+    have hBitEq : getBool a j = getBool b j := by
+      cases ha : getBool a j with
+      | false =>
+        cases hb : getBool b j with
+        | false => rfl
+        | true => rw [ha, hb] at heq; simp at heq; omega
+      | true =>
+        exact (hle j (by omega) ha).symm
+    have hCountEq : countUpTo j a = countUpTo j b := by
+      rw [hBitEq] at heq; omega
+    have hPrev := ih hleJ hCountEq
+    intro i hi
+    by_cases hij : i = j
+    · subst hij; exact hBitEq
+    · exact hPrev i (by omega)
+
+/-! ## 2. Generic AFT Alternating Fixed-Point Engine over `List Bool` -/
+
+/-- Monotone inner fixed-point loop `lfp(F)` starting from `cur` (`allFalse n`). -/
+def lfpLoop (F : List Bool → List Bool) : Nat → List Bool → List Bool
+  | 0, cur        => cur
+  | fuel + 1, cur =>
+    let nxt := F cur
+    if nxt == cur then cur else lfpLoop F fuel nxt
+
+/-- Exact least fixed point `lfp(F) = lfpLoop F n (allFalse n)`. -/
+def computeLfp (n : Nat) (F : List Bool → List Bool) : List Bool :=
+  lfpLoop F n (allFalse n)
+
+/-- Alternating fixed-point loop `(L, U) ↦ (lfp(Γ · U), lfp(Γ · L))`.
+    Running `n + 1` iterations guarantees exact convergence `(L*, U*)` with `L* ≤ U*`. -/
+def aftOuterLoop (n : Nat) (Γ : List Bool → List Bool → List Bool) :
+    Nat → List Bool → List Bool → List Bool × List Bool
+  | 0, L, U        => (L, U)
+  | fuel + 1, L, U =>
+    let L' := computeLfp n (fun cur => Γ cur U)
+    let U' := computeLfp n (fun cur => Γ cur L)
+    if L' == L && U' == U then (L, U) else aftOuterLoop n Γ fuel L' U'
+
+/-- Canonical AFT Well-Founded Semantics fixed point `(L*, U*)` for any `Γ : Pos → Neg → State`. -/
+def computeAftWfs (n : Nat) (Γ : List Bool → List Bool → List Bool) : List Bool × List Bool :=
+  aftOuterLoop n Γ (n + 1) (allFalse n) (allTrue n)
+
+/-! ## 3. CoreProgram Condition & Judgment-WFS Operator `Γ_prog` -/
+
+/-- Exact AFT 3-valued condition evaluation under split polarity `(posState, negState)`:
+    - `posState` supplies positive `judgment`/`normValid` lookups (monotone).
+    - `negState` supplies negative `judgment`/`normValid` lookups (anti-monotone).
+    - `negated`: flips polarity so `cNot` swaps `(posState, negState)` seamlessly! -/
+def evalAtomPolarity
+    (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+    (proponent : String) (inExceptions : Bool) (negated : Bool)
+    (posState negState : List Bool) : CoreAtom → ApproxResult ApproxBool
+  | .fact key burdenOpt _ =>
+    let base := env.factVal key
+    match layer with
+    | .epistemic => base
+    | .adjudicative | .pleadingClosure =>
+      if env.factExplicitUnproven key && base.val == some .tUnknown then
+        match burdenOpt with
+        | none => base
+        | some bearer =>
+          let wantsActive := bearer == proponent
+          let effNeg := inExceptions != negated
+          let resolved : ApproxBool := if wantsActive then (if effNeg then .tTrue else .tFalse)
+                                       else (if effNeg then .tFalse else .tTrue)
+          { val := some resolved, canErr := base.canErr }
+      else base
+  | .slot slotId _ bearer _ =>
+    let base := env.slotVal slotId
+    match layer with
+    | .epistemic => base
+    | .adjudicative | .pleadingClosure =>
+      if env.slotExplicitUnproven slotId && base.val == some .tUnknown then
+        let wantsActive := bearer == proponent
+        let effNeg := inExceptions != negated
+        let resolved : ApproxBool := if wantsActive then (if effNeg then .tTrue else .tFalse)
+                                     else (if effNeg then .tFalse else .tTrue)
+        { val := some resolved, canErr := base.canErr }
+      else base
+  | .judgment jIdx =>
+    let n := prog.rules.length
+    let bit := if negated then getBool negState (n + jIdx) else getBool posState (n + jIdx)
+    ApproxResult.ok (if bit then .tTrue else .tFalse)
+  | .normValid rIdx =>
+    -- A rule `rIdx` is invalid iff some active `invalidate` attacker targets `rIdx`.
+    -- Positively requiring `normValid rIdx` is anti-monotone in attackers (reads `negState`);
+    -- under `negated = true`, it flips to monotone (`posState`)!
+    let attackerState := if negated then posState else negState
+    let isInvalidated :=
+      (List.range prog.rules.length).any (fun k =>
+        match prog.rules[k]? with
+        | none => false
+        | some rk => getBool attackerState k && rk.invalidates.contains rIdx)
+    ApproxResult.ok (if isInvalidated then .tFalse else .tTrue)
+
+/-- Recursive split-polarity evaluation of `CoreCond` over `ApproxResult ApproxBool`. -/
+def evalCondPolarity
+    (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+    (proponent : String) (inExceptions : Bool) (negated : Bool)
+    (posState negState : List Bool) : CoreCond → ApproxResult ApproxBool
+  | .cConst v   => v
+  | .atom a     => evalAtomPolarity prog env layer proponent inExceptions negated posState negState a
+  | .cNot c     => abNot (evalCondPolarity prog env layer proponent inExceptions (!negated) posState negState c)
+  | .cAnd c1 c2 => abAnd (evalCondPolarity prog env layer proponent inExceptions negated posState negState c1)
+                         (evalCondPolarity prog env layer proponent inExceptions negated posState negState c2)
+  | .cOr c1 c2  => abOr  (evalCondPolarity prog env layer proponent inExceptions negated posState negState c1)
+                         (evalCondPolarity prog env layer proponent inExceptions negated posState negState c2)
+
+/-- Extracts the boolean activation predicate from a rule's `(pre, exc)` under `EvalLayer` and
+    bound mode (`isUpper = false` for `Γ_L` lower/must bound, `isUpper = true` for `Γ_U` upper/may bound):
+    - `epistemic` & `adjudicative`:
+      - Lower (`must`): `pre` is definitely `.tTrue` (`!canErr ∧ val = some .tTrue`) AND `exc` (if any) is definitely `.tFalse` (`!canErr ∧ val = some .tFalse`).
+      - Upper (`may`): `pre` can be `.tTrue` (`approxBoolHasTrue pre.val`) AND `exc` (if any) can be `.tFalse` (`approxBoolHasFalse exc.val`).
+    - `pleadingClosure` (Layer 3):
+      - Lower (`must`): `pre` is definitely `.tTrue` AND `exc` is NOT definitely `.tTrue` (i.e. `exc ≠ ok .tTrue`).
+      - Upper (`may`): `pre` can be `.tTrue` AND `exc` is NOT definitely `.tTrue`.
+    Notice `mustActive(L1) → mustActive(L2) → mustActive(L3)` and `mayActive(L3) → mayActive(L2) → mayActive(L1)`! -/
+def isDefTrue (r : ApproxResult ApproxBool) : Bool :=
+  !r.canErr && r.val == some .tTrue
+
+def isDefFalse (r : ApproxResult ApproxBool) : Bool :=
+  !r.canErr && r.val == some .tFalse
+
+def canBeTrue (r : ApproxResult ApproxBool) : Bool :=
+  match r.val with
+  | some .tTrue    => true
+  | some .tUnknown => true
+  | _              => false
+
+def canBeFalse (r : ApproxResult ApproxBool) : Bool :=
+  match r.val with
+  | some .tFalse   => true
+  | some .tUnknown => true
+  | _              => false
+
+def ruleBodyActive
+    (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+    (isUpper : Bool) (rule : CoreRule) (posState negState : List Bool) : Bool :=
+  let preVal := evalCondPolarity prog env layer rule.proponent false false posState negState rule.pre
+  let preOk := if isUpper then canBeTrue preVal else isDefTrue preVal
+  let excOk :=
+    match rule.exc with
+    | none => true
+    | some excCond =>
+      -- Exceptions appear negatively in `pre ∧ ¬exc`, so `negated = true` swaps `pos`/`neg`!
+      let excVal := evalCondPolarity prog env layer rule.proponent true true posState negState excCond
+      match layer with
+      | .epistemic | .adjudicative =>
+        if isUpper then canBeFalse excVal else isDefFalse excVal
+      | .pleadingClosure =>
+        -- Civil pleading closure: exception blocks iff it cannot be false (`ok .tTrue`, `mayErr .tTrue`, `definitelyErr`).
+        -- Satisfies `isDefFalse excVal → canBeFalse excVal` (`L2_L ≤ L3_L`) and `L3_U = L2_U`,
+        -- while remaining strictly anti-monotone in `truthLe`!
+        canBeFalse excVal
+  preOk && excOk
+
+/-- Checks whether any active `exclude` or `invalidate` attacker in `negState` defeats rule `rIdx`. -/
+def ruleDefeatedBy (prog : CoreProgram) (rIdx : Nat) (negState : List Bool) : Bool :=
+  (List.range prog.rules.length).any (fun k =>
+    match prog.rules[k]? with
+    | none => false
+    | some rk => getBool negState k && (rk.excludes.contains rIdx || rk.invalidates.contains rIdx))
+
+/-- Checks whether any active `rebut` attacker in `negState` with `rankLevel ≥ producerRank`
+    rebuts judgment `jIdx`. -/
+def judgmentRebuttedAtRank (prog : CoreProgram) (jIdx producerRank : Nat) (negState : List Bool) : Bool :=
+  (List.range prog.rules.length).any (fun k =>
+    match prog.rules[k]? with
+    | none => false
+    | some rk => getBool negState k && rk.rebuts.contains jIdx && decide (producerRank ≤ rk.rankLevel))
+
+/-- Single-step AFT Judgment-WFS consequence operator `Γ_prog(isUpper, posState, negState)`:
+    - For `idx < n` (rule `idx`): active body AND not defeated by `exclude`/`invalidate` in `negState`.
+    - For `idx = n + j` (judgment `j`): stipulated OR derived by some `r ∈ posState` whose
+      rank is NOT rebutted by an equal/higher-rank `k ∈ negState`! -/
+def stepProgram
+    (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer) (isUpper : Bool)
+    (posState negState : List Bool) : List Bool :=
+  let n := prog.rules.length
+  let m := prog.judgments.length
+  mkBoolList (n + m) (fun idx =>
+    if idx < n then
+      match prog.rules[idx]? with
+      | none => false
+      | some rule =>
+        ruleBodyActive prog env layer isUpper rule posState negState &&
+        !ruleDefeatedBy prog idx negState
+    else
+      let j := idx - n
+      let stipVal := env.stipulated j
+      let stipOk := if isUpper then canBeTrue stipVal else isDefTrue stipVal
+      let derivedOk :=
+        (List.range n).any (fun rIdx =>
+          match prog.rules[rIdx]? with
+          | none => false
+          | some r =>
+            getBool posState rIdx &&
+            r.conclusions.contains j &&
+            !judgmentRebuttedAtRank prog j r.rankLevel negState)
+      stipOk || derivedOk)
+
+/-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)
+    and `Γ_U = stepProgram true` (may).
+    Starts at `(L_0, U_0) = (allFalse N, allTrue N)` and converges monotonically in `N + 1` steps! -/
+def refWfsLoop
+    (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer) :
+    Nat → List Bool → List Bool → List Bool × List Bool
+  | 0, L, U => (L, U)
+  | fuel + 1, L, U =>
+    let N := prog.rules.length + prog.judgments.length
+    let L' := computeLfp N (fun cur => stepProgram prog env layer false cur U)
+    let U' := computeLfp N (fun cur => stepProgram prog env layer true cur L)
+    if L' == L && U' == U then (L, U) else refWfsLoop prog env layer fuel L' U'
+
+/-- Canonical reference evaluation result for a `CoreProgram` at a given `EvalLayer`. -/
+structure RefEvalResult where
+  lower : List Bool
+  upper : List Bool
+  deriving Repr, DecidableEq
+
+/-- Execute the universal Lean 4 AFT Judgment-WFS reference evaluator at `layer`. -/
+def refEvalProgram (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer) : RefEvalResult :=
+  let N := prog.rules.length + prog.judgments.length
+  let (L, U) := refWfsLoop prog env layer (N + 1) (allFalse N) (allTrue N)
+  { lower := L, upper := U }
+
+/-- Query the 3-valued (`Truth3`) acceptance status of rule `rIdx` from `RefEvalResult`. -/
+def RefEvalResult.ruleTruth (res : RefEvalResult) (rIdx : Nat) : Truth3 :=
+  match getBool res.lower rIdx, getBool res.upper rIdx with
+  | true, true   => .tTrue
+  | false, false => .tFalse
+  | _, _         => .tUnknown
+
+/-- Query the 3-valued (`Truth3`) establishment status of judgment `jIdx` from `RefEvalResult`. -/
+def RefEvalResult.judgmentTruth (prog : CoreProgram) (res : RefEvalResult) (jIdx : Nat) : Truth3 :=
+  let idx := prog.rules.length + jIdx
+  match getBool res.lower idx, getBool res.upper idx with
+  | true, true   => .tTrue
+  | false, false => .tFalse
+  | _, _         => .tUnknown
+
+end LexKernel.Semantics

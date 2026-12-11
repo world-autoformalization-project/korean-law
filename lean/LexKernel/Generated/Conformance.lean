@@ -147,11 +147,10 @@ theorem conformance_HL_3_3_1_APPLY_OMITTED_UNKNOWN :
     LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_3_3_1_APPLY vec_HL_3_3_1_APPLY_OMITTED_UNKNOWN = false := by
   decide
 
-/-- HL_3_4_EFFECTIVE_CHAIN_ACTIVE (RULE-HL-3-4): RULE-HL-3-1 활성 의존성 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue -/
+/-- HL_3_4_EFFECTIVE_CHAIN_ACTIVE (RULE-HL-3-4): 대항력 명제(opposing_power) 성립 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue -/
 def vec_HL_3_4_EFFECTIVE_CHAIN_ACTIVE : LexKernel.Generated.HousingLease.Input_RULE_HL_3_4 := {
-  eff_RULE_HL_3_1 := .tTrue
-  eff_RULE_HL_3_3_5_ACQUIRE := .tFalse
   hasOpposingPower := .omitted
+  j_institutionalFact_opposing_power_tenant_house_ := .tTrue
   ownershipTransferred := .boolVal true
 }
 
@@ -161,11 +160,10 @@ theorem conformance_HL_3_4_EFFECTIVE_CHAIN_ACTIVE :
     LexKernel.Generated.HousingLease.evalBurdenActive_RULE_HL_3_4 vec_HL_3_4_EFFECTIVE_CHAIN_ACTIVE = true := by
   decide
 
-/-- HL_3_4_UNDECIDED_DEP_UNKNOWN (RULE-HL-3-4): 의존 규칙이 undecided이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown -/
+/-- HL_3_4_UNDECIDED_DEP_UNKNOWN (RULE-HL-3-4): 대항력 명제(opposing_power) 미확정이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown -/
 def vec_HL_3_4_UNDECIDED_DEP_UNKNOWN : LexKernel.Generated.HousingLease.Input_RULE_HL_3_4 := {
-  eff_RULE_HL_3_1 := .tUnknown
-  eff_RULE_HL_3_3_5_ACQUIRE := .tUnknown
   hasOpposingPower := .omitted
+  j_institutionalFact_opposing_power_tenant_house_ := .tUnknown
   ownershipTransferred := .boolVal true
 }
 

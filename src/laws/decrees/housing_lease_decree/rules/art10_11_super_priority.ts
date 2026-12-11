@@ -6,6 +6,7 @@
 
 import {
   actionTerm,
+  institutionalFactKey,
   type ConditionExpr,
   type QuantitativeOutputSpec,
   type SourceSpan,
@@ -147,6 +148,7 @@ export function buildArt10_11SuperPriorityRules(
           label: "2023.2.21. 시행령 기준 최우선변제금 수령",
         }),
       },
+      conclusions: [institutionalFactKey("super_priority_eligible", ["tenant", "house"])],
       validityEffect: null,
       koreanSummaryTemplate:
         "최선순위 담보물권 설정일이 2023.2.21. 이후인 경우 서울 1.65억/5,500만 등 지역별 한도와 주택가액 1/2 상한 내에서 최우선변제금을 인정한다.",
@@ -180,6 +182,7 @@ export function buildArt10_11SuperPriorityRules(
           label: "2021.5.11. 시행령 기준 최우선변제금 수령",
         }),
       },
+      conclusions: [institutionalFactKey("super_priority_eligible", ["tenant", "house"])],
       validityEffect: null,
       koreanSummaryTemplate:
         "최선순위 담보물권 설정일이 2021.5.11.~2023.2.20.인 경우 서울 1.5억/5,000만 등 당시 시행령 기준과 주택가액 1/2 상한을 적용한다.",

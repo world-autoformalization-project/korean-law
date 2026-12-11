@@ -7,7 +7,22 @@
  *  - 문제 4 수정: 일반 권리·의무·권능 규범의 `validityEffect`를 `null`(타 법령 효력 불간섭)로 정정
  */
 
-import { actionTerm, type SourceSpan, type StatutoryRule } from "../../../../domain/index.ts";
+import {
+  actionTerm,
+  institutionalFactKey,
+  type SourceSpan,
+  type StatutoryRule,
+} from "../../../../domain/index.ts";
+
+export const HL_JUDGMENT_OPPOSING_POWER = institutionalFactKey("opposing_power", ["tenant", "house"]);
+export const HL_JUDGMENT_PRIORITY_QUALIFICATION = institutionalFactKey(
+  "priority_repayment_qualification",
+  ["tenant", "house"],
+);
+export const HL_JUDGMENT_SUPER_PRIORITY_ELIGIBLE = institutionalFactKey(
+  "super_priority_eligible",
+  ["tenant", "house"],
+);
 
 export function buildArt03OpposingPowerRules(
   span: (sourceRecordId: string) => SourceSpan,
@@ -61,6 +76,7 @@ export function buildArt03OpposingPowerRules(
           label: "제3자에 대한 임차권 대항력",
         }),
       },
+      conclusions: [HL_JUDGMENT_OPPOSING_POWER],
       validityEffect: { kind: "relativeValid", interPartesValid: true, opposableToThirdParty: true },
       interpretiveCommitments: [
         {
@@ -94,8 +110,11 @@ export function buildArt03OpposingPowerRules(
           {
             op: "or",
             args: [
-              { op: "ruleEffective", ruleId: "RULE-HL-3-1", label: "제3조 제1항 대항력 취득 발동" },
-              { op: "ruleEffective", ruleId: "RULE-HL-3_3-5-ACQUIRE", label: "제3조의3 제5항 임차권등기 대항력 취득 발동" },
+              {
+                op: "judgment",
+                key: HL_JUDGMENT_OPPOSING_POWER,
+                label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
+              },
               { op: "fact", key: "hasOpposingPower", label: "대항력 구비" },
             ],
           },
@@ -140,8 +159,11 @@ export function buildArt03OpposingPowerRules(
           {
             op: "or",
             args: [
-              { op: "ruleEffective", ruleId: "RULE-HL-3-1", label: "제3조 제1항 대항력 취득 발동" },
-              { op: "ruleEffective", ruleId: "RULE-HL-3_3-5-ACQUIRE", label: "제3조의3 제5항 임차권등기 대항력 취득 발동" },
+              {
+                op: "judgment",
+                key: HL_JUDGMENT_OPPOSING_POWER,
+                label: "임차권 대항력 구비 (법정 제도적 사실 — 제3조·제3조의3·민법 제621조 등 경로 무관)",
+              },
               { op: "fact", key: "hasOpposingPower", label: "제3조 제1항 대항요건 구비" },
             ],
           },
@@ -312,6 +334,7 @@ export function buildArt03OpposingPowerRules(
           label: "임차권등기 완료에 따른 대항력·우선변제권 신규 취득",
         }),
       },
+      conclusions: [HL_JUDGMENT_OPPOSING_POWER, HL_JUDGMENT_PRIORITY_QUALIFICATION],
       validityEffect: { kind: "relativeValid", interPartesValid: true, opposableToThirdParty: true },
       koreanSummaryTemplate:
         "기존에 대항력이나 우선변제권이 없었던 임차인도 임차권등기명령 집행에 따른 임차권등기를 마치면 대항력과 우선변제권을 새로이 취득한다.",
@@ -347,6 +370,7 @@ export function buildArt03OpposingPowerRules(
           label: "퇴거 후 기존 대항력·우선변제권 유지",
         }),
       },
+      conclusions: [HL_JUDGMENT_OPPOSING_POWER, HL_JUDGMENT_PRIORITY_QUALIFICATION],
       validityEffect: null,
       koreanSummaryTemplate:
         "임차권등기 이전에 이미 대항력이나 우선변제권을 취득한 임차인은 등기 완료 후 퇴거하여 대항요건을 상실하더라도 이미 취득한 대항력과 우선변제권을 상실하지 아니한다.",
@@ -382,6 +406,7 @@ export function buildArt03OpposingPowerRules(
           label: "제8조 소액임차인 최우선변제",
         }),
       },
+      rebuts: [HL_JUDGMENT_SUPER_PRIORITY_ELIGIBLE],
       validityEffect: null,
       koreanSummaryTemplate:
         "임차권등기명령 집행에 따른 임차권등기가 끝난 주택을 그 이후에 임차한 후속 임차인은 제8조에 따른 최우선변제를 받을 권리가 없다.",

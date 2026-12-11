@@ -93,21 +93,21 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
 
-  // Art. 3-4 ruleEffective dependency
+  // Art. 3-4 Typed Judgment (`opposing_power`) dependency
   {
     vectorId: "HL_3_4_EFFECTIVE_CHAIN_ACTIVE",
     ruleId: "RULE-HL-3-4",
-    description: "RULE-HL-3-1 활성 의존성 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue",
+    description: "대항력 명제(opposing_power) 성립 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue",
     facts: { ownershipTransferred: true },
-    effectiveRuleIds: ["RULE-HL-3-1"],
+    judgmentTruths: { "institutionalFact:opposing_power(tenant,house)": "true" },
     expected: { epistemicTruth: "true", adjudicativeTruth: "true", burdenResolvedActive: true },
   },
   {
     vectorId: "HL_3_4_UNDECIDED_DEP_UNKNOWN",
     ruleId: "RULE-HL-3-4",
-    description: "의존 규칙이 undecided이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown",
+    description: "대항력 명제(opposing_power) 미확정이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown",
     facts: { ownershipTransferred: true },
-    undecidedRuleIds: ["RULE-HL-3-1", "RULE-HL-3_3-5-ACQUIRE"],
+    judgmentTruths: { "institutionalFact:opposing_power(tenant,house)": "unknown" },
     expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
   },
 

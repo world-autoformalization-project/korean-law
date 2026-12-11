@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Lean 4 universal `CoreProgram` reference evaluator (`Semantics/{JudgmentIR,RefEvaluator,KernelTheorems}.lean`) proving WFS convergence, precision monotonicity, layer refinement, and conflict safety.
+- Typed Judgment algebra (`src/domain/judgment.ts`, `op: "judgment"`, `rebuts`, `DerivationRef[]`, `stipulatedJudgments`) and parametric 3-layer Judgment-WFS (`src/application/judgment_wfs.ts`).
 - AFT partial-information semantics (`ApproxResult`, `ApproxBool`, `ApproxInt`, `ApproxDate`, `ApproxSet`, `evalProRataInterval`) in Lean 4 (`Semantics/Approx.lean`) and pure `BigInt` TS (`src/domain/approx.ts`).
 - 4-layer Lean 4 Core alignment (`EpistemicInput`, `SlotInput`, `evalEpistemic_*`/`evalAdjudicative_*`/`evalBurdenActive_*`), Adjudicative Theorems 22–24, and CI `Conformance.lean` (`by decide`).
 - Law-agnostic `GlobalConstraintSpec` (`proRataAggregateCap` with exact `BigInt` floor pro-rata, `exclusivityMutex`) in `evaluateMultiRelationCase`, declared for Decree Art. 10(3) multi-tenant 1/2 cap.

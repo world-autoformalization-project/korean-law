@@ -35,6 +35,8 @@ export interface ConformanceTestVector {
   readonly timeline?: EventTimeline;
   readonly effectiveRuleIds?: ReadonlyArray<string>;
   readonly undecidedRuleIds?: ReadonlyArray<string>;
+  /** v0.7 (S2): Canonical JudgmentKey truth assignments for single-rule conformance vectors */
+  readonly judgmentTruths?: Readonly<Record<string, Truth3>>;
   /** Explicit semantic oracle asserted against TS `evaluateRule` before emitting Lean `by decide` proofs */
   readonly expected?: ConformanceExpectedOutcome;
 }

@@ -20,14 +20,24 @@
 
 import {
   NORM_RANK_LEVEL,
+  canonicalJudgmentKey,
+  collectConditionValueExprJudgmentRefs,
+  collectJudgmentOccurrences,
   collectRuleEffectiveOccurrences,
   collectValueExprRuleEffectiveOccurrences,
+  conclusionSpecToKey,
   evalConditionExprSplitPolarity,
   evalValueExpr,
+  isCanonicalInputPresent,
+  judgmentKeyMatchesRebut,
+  juralPositionKey,
+  type ApproxBool,
   type ConditionExpr,
   type EvalConditionOptions,
   type FactMap,
   type InvalidationScope,
+  type JudgmentKey,
+  type JudgmentResolver,
   type LegalValidity,
   type NormDependency,
   type OverrideEdge,
@@ -38,6 +48,7 @@ import {
   type SlotInputMap,
   type StatutoryRule,
   type StatutorySlot,
+  type StipulatedJudgmentInput,
   type Truth3,
   type ValueEvalResult,
 } from "../domain/index.ts";
@@ -800,6 +811,36 @@ export function buildComponentSignedDependencyGraph(
     }
   }
 
+  // Index Judgment producers & rebutters so `op: "judgment"` participates in Tarjan SCC cycle detection
+  const judgmentProducers = new Map<string, Array<{ readonly rule: StatutoryRule; readonly key: JudgmentKey }>>();
+  const registerGraphProd = (rule: StatutoryRule, key: JudgmentKey): void => {
+    const ck = canonicalJudgmentKey(key);
+    const list = judgmentProducers.get(ck);
+    if (list) {
+      if (!list.some((p) => p.rule.id === rule.id)) list.push({ rule, key });
+    } else {
+      judgmentProducers.set(ck, [{ rule, key }]);
+    }
+  };
+  for (const r of rules) {
+    for (const spec of r.conclusions ?? []) {
+      registerGraphProd(r, conclusionSpecToKey(spec));
+    }
+    registerGraphProd(r, juralPositionKey(r.effect));
+  }
+
+  const findGraphRebutters = (key: JudgmentKey): ReadonlyArray<StatutoryRule> => {
+    const out: StatutoryRule[] = [];
+    for (const r of rules) {
+      const targets: JudgmentKey[] = [...(r.rebuts ?? [])];
+      for (const ov of r.overrides) {
+        if (ov.kind === "rebut" && ov.targetJudgmentKey) targets.push(ov.targetJudgmentKey);
+      }
+      if (targets.some((t) => judgmentKeyMatchesRebut(key, t))) out.push(r);
+    }
+    return out;
+  };
+
   const edges: SignedDependencyEdge[] = [];
   const emitCondEdges = (
     expr: ConditionExpr | undefined,
@@ -835,6 +876,37 @@ export function buildComponentSignedDependencyGraph(
           to: targetVertex,
           kind: "ruleEffective",
           sign: netNeg ? "neg" : "pos",
+        });
+      }
+    }
+
+    for (const jOcc of collectJudgmentOccurrences(expr, false)) {
+      const netNeg = inExceptions ? !jOcc.negated : jOcc.negated;
+      if (jOcc.key.kind === "normValid") {
+        for (const invId of invalidatorsOf.get(jOcc.key.normId) ?? []) {
+          edges.push({
+            from: `${invId}::A`,
+            to: targetVertex,
+            kind: "ruleEffective",
+            sign: netNeg ? "pos" : "neg",
+          });
+        }
+        continue;
+      }
+      for (const prod of judgmentProducers.get(jOcc.canonicalKey) ?? []) {
+        edges.push({
+          from: `${prod.rule.id}::A`,
+          to: targetVertex,
+          kind: "ruleEffective",
+          sign: netNeg ? "neg" : "pos",
+        });
+      }
+      for (const reb of findGraphRebutters(jOcc.key)) {
+        edges.push({
+          from: `${reb.id}::A`,
+          to: targetVertex,
+          kind: "override",
+          sign: netNeg ? "pos" : "neg",
         });
       }
     }
@@ -1021,13 +1093,14 @@ function getSubsets<T>(items: ReadonlyArray<T>): ReadonlyArray<ReadonlyArray<T>>
 export function solveWellFoundedPackage(
   prepared: ReadonlyArray<PreparedRuleContext>,
   evalOpts: EvalConditionOptions,
+  stipulatedJudgments: ReadonlyArray<StipulatedJudgmentInput> = [],
 ): WellFoundedResolution {
   const rules = prepared.map((p) => p.rule);
   const allIds = rules.map((r) => r.id);
   const idSet = new Set(allIds);
 
-  // Defense-in-depth (R3-3): enforce Gate 2 invariant rejecting non-monotonic `ruleEffective` inside
-  // `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions/preActivation guards even if called un-linted.
+  // Defense-in-depth (R3-3 + v0.7 S2): enforce Gate 2 invariant rejecting non-monotonic `ruleEffective`
+  // or `judgment` inside `cmpExpr` (`ValueExpr.if`) within preconditions/exceptions/preActivation guards.
   const assertNoRuleEffectiveInCmpExpr = (expr: ConditionExpr | undefined, ownerRuleId: string): void => {
     if (!expr) return;
     if (expr.op === "cmpExpr") {
@@ -1038,6 +1111,12 @@ export function solveWellFoundedPackage(
       if (occs.length > 0) {
         throw new Error(
           `NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds ruleEffective(${occs.map((o) => o.ruleId).join(", ")}) inside cmpExpr`,
+        );
+      }
+      const jRefs = collectConditionValueExprJudgmentRefs(expr);
+      if (jRefs.size > 0) {
+        throw new Error(
+          `NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR: rule '${ownerRuleId}' embeds judgment(${[...jRefs].join(", ")}) inside cmpExpr`,
         );
       }
     } else if (expr.op === "not") {
@@ -1111,6 +1190,9 @@ export function solveWellFoundedPackage(
         if (hasPostEffect) {
           postEffectModifiersOf.get(ov.targetRuleId)!.push(att);
         }
+      } else if (kind === "rebut" && ov.targetJudgmentKey) {
+        // v0.7 (S2): Judgment-targeted `rebut` defeats the target Judgment conclusion rather than excluding a rule ID
+        continue;
       } else {
         attackersOf.get(ov.targetRuleId)!.push({
           attackerId: rule.id,
@@ -1124,6 +1206,83 @@ export function solveWellFoundedPackage(
       }
     }
   }
+
+  // v0.7 (S2): Index Typed Judgment producers, rebutters, and canonical-guarded stipulations
+  const producersByCanonical = new Map<string, Array<{ readonly rule: StatutoryRule; readonly key: JudgmentKey }>>();
+  const addProd = (rule: StatutoryRule, key: JudgmentKey): void => {
+    const ck = canonicalJudgmentKey(key);
+    const list = producersByCanonical.get(ck);
+    if (list) {
+      if (!list.some((p) => p.rule.id === rule.id)) list.push({ rule, key });
+    } else {
+      producersByCanonical.set(ck, [{ rule, key }]);
+    }
+  };
+  for (const r of rules) {
+    for (const spec of r.conclusions ?? []) addProd(r, conclusionSpecToKey(spec));
+    addProd(r, juralPositionKey(r.effect));
+  }
+
+  const rebutTargetsByRule = new Map<string, ReadonlyArray<JudgmentKey>>();
+  for (const r of rules) {
+    const targets: JudgmentKey[] = [...(r.rebuts ?? [])];
+    for (const ov of r.overrides) {
+      if (ov.kind === "rebut" && ov.targetJudgmentKey) targets.push(ov.targetJudgmentKey);
+    }
+    if (targets.length > 0) rebutTargetsByRule.set(r.id, targets);
+  }
+
+  const sampleFacts = prepared[0]?.rawFacts ?? {};
+  const stipulatedByCanonical = new Map<string, ApproxBool>();
+  for (const stip of stipulatedJudgments) {
+    const blocked = (stip.canonicalGuardKeys ?? []).some((k) =>
+      isCanonicalInputPresent(k, sampleFacts, evalOpts.timeline),
+    );
+    if (!blocked) {
+      stipulatedByCanonical.set(canonicalJudgmentKey(stip.key), stip.value);
+    }
+  }
+
+  const makeJudgmentResolver = (
+    posState: ProductState,
+    negState: ProductState,
+    component: "A" | "C",
+  ): JudgmentResolver => {
+    const posSet = component === "C" ? posState.C : posState.A;
+    const negSet = component === "C" ? negState.C : negState.A;
+    return (key, ck, isNeg) => {
+      if (key.kind === "normValid") {
+        if (!idSet.has(key.normId)) return { truth: "false", unknownDependencies: [] };
+        const invs = invalidatorsOf.get(key.normId) ?? [];
+        const valid = isNeg
+          ? !invs.some((a) => posSet.has(a))
+          : !invs.some((a) => negSet.has(a));
+        return { truth: valid ? "true" : "false", unknownDependencies: [] };
+      }
+      const stipVal = stipulatedByCanonical.get(ck);
+      if (stipVal === "true") return { truth: "true", unknownDependencies: [] };
+
+      const producers = producersByCanonical.get(ck) ?? [];
+      const activeProducerSet = isNeg ? negSet : posSet;
+      const activeRebutterSet = isNeg ? posSet : negSet;
+      const derived = producers.some((prod) => {
+        if (!activeProducerSet.has(prod.rule.id)) return false;
+        const pRank = NORM_RANK_LEVEL[prod.rule.rank];
+        for (const [rebId, targets] of rebutTargetsByRule.entries()) {
+          if (!activeRebutterSet.has(rebId)) continue;
+          const rebRule = rules.find((r) => r.id === rebId);
+          if (!rebRule || NORM_RANK_LEVEL[rebRule.rank] < pRank) continue;
+          if (targets.some((t) => judgmentKeyMatchesRebut(key, t))) return false;
+        }
+        return true;
+      });
+      if (derived) return { truth: "true", unknownDependencies: [] };
+      if (stipVal === "unknown") {
+        return { truth: "unknown", unknownDependencies: [`judgment:${ck}`] };
+      }
+      return { truth: "false", unknownDependencies: [] };
+    };
+  };
 
   const makeRuleResolver = (
     posState: ProductState,
@@ -1198,6 +1357,7 @@ export function solveWellFoundedPackage(
     bound: "lower" | "upper",
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
+    const judgmentResolver = makeJudgmentResolver(posState, negState, "A");
     const { params } = resolveParametersUnderModifiers(
       ctx.rule,
       paramAttachments,
@@ -1241,6 +1401,7 @@ export function solveWellFoundedPackage(
       },
       "$",
       resolver,
+      judgmentResolver,
     );
 
     if (bound === "lower" ? pre3 !== "true" : pre3 === "false") return false;
@@ -1269,6 +1430,7 @@ export function solveWellFoundedPackage(
       },
       "$",
       resolver,
+      judgmentResolver,
     );
     return exc3 !== "true";
   };
@@ -1282,6 +1444,7 @@ export function solveWellFoundedPackage(
     bound: "lower" | "upper",
   ): boolean => {
     const resolver = makeRuleResolver(posState, negState);
+    const judgmentResolver = makeJudgmentResolver(posState, negState, "C");
     const { params } = resolveParametersUnderModifiers(
       ctx.rule,
       paramAttachments,
@@ -1319,6 +1482,7 @@ export function solveWellFoundedPackage(
       undefined,
       "$",
       resolver,
+      judgmentResolver,
     );
     if (bound === "lower" ? pre3 !== "true" : pre3 === "false") return false;
 
@@ -1340,6 +1504,7 @@ export function solveWellFoundedPackage(
       undefined,
       "$",
       resolver,
+      judgmentResolver,
     );
     return bound === "lower" ? exc3 === "false" : exc3 !== "true";
   };

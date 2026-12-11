@@ -11,10 +11,13 @@ import {
   NORM_RANK_LEVEL,
   areHohfeldPositionsEquivalent,
   canonicalActionKey,
+  canonicalJudgmentKey,
   checkHohfeldContradiction,
   collectConditionLabels,
   collectFactKeys,
+  collectJudgmentOccurrences,
   collectRuleAstReferences,
+  collectValueExprJudgmentRefs,
   collectValueExprLabels,
   collectValueExprRuleEffectiveRefs,
   collectValueExprSlotIds,
@@ -25,6 +28,7 @@ import {
   hohfeldCorrelative,
   hohfeldOpposite,
   isActionTerm,
+  judgmentKeyMatchesRebut,
   type BiTemporalTable,
   type ConditionExpr,
   type NormRank,
@@ -725,7 +729,7 @@ export function lintStatutePackage(
       }
     }
 
-    // Disallow non-monotonic `ruleEffective` inside `cmpExpr` / `ValueExpr.if` within preconditions/exceptions/parameters/preActivation
+    // Disallow non-monotonic `ruleEffective` or `judgment` inside `cmpExpr` / `ValueExpr.if`
     const checkValueExprNoRuleEffective = (expr: ValueExpr | undefined, contextLabel: string): void => {
       if (!expr) return;
       const innerRefs = new Set<string>();
@@ -738,6 +742,18 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `규칙 ${rule.id}의 ${contextLabel} 내 ValueExpr에 ruleEffective(${[...innerRefs].join(", ")})가 사용되었습니다.`,
           fixHint: "WFS 극성 단조성을 보장하려면 ruleEffective를 최상위 ConditionExpr로 올리세요.",
+        });
+      }
+      const innerJudgmentRefs = new Set<string>();
+      collectValueExprJudgmentRefs(expr, innerJudgmentRefs);
+      if (innerJudgmentRefs.size > 0) {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "error",
+          code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}의 ${contextLabel} 내 ValueExpr에 op:"judgment"(${[...innerJudgmentRefs].join(", ")})가 사용되었습니다.`,
+          fixHint: "WFS 단조성을 보장하려면 op:\"judgment\"를 ValueExpr.if 내부가 아닌 최상위 ConditionExpr로 올리세요.",
         });
       }
     };
@@ -760,6 +776,61 @@ export function lintStatutePackage(
     if (rule.parameters) {
       for (const [k, pExpr] of Object.entries(rule.parameters)) {
         checkValueExprNoRuleEffective(pExpr, `parameters.${k}`);
+      }
+    }
+    if (rule.quantitativeOutputs) {
+      for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
+        const innerJ = collectValueExprJudgmentRefs(spec.expr);
+        if (innerJ.size > 0) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}의 quantitativeOutputs.${k} 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+            fixHint: "op:\"judgment\"는 ValueExpr 내부가 아닌 최상위 ConditionExpr에서만 참조하세요.",
+          });
+        }
+      }
+    }
+    if (rule.conclusions) {
+      for (const concl of rule.conclusions) {
+        if (concl.kind === "measure") {
+          const innerJ = collectValueExprJudgmentRefs(concl.expr);
+          if (innerJ.size > 0) {
+            diagnostics.push({
+              gate: "GATE_2_LINTER",
+              severity: "error",
+              code: "NON_MONOTONIC_JUDGMENT_IN_VALUE_EXPR",
+              ruleId: rule.id,
+              message: `규칙 ${rule.id}의 conclusions.measure(${concl.measureId}) 내 ValueExpr에 op:"judgment"(${[...innerJ].join(", ")})가 사용되었습니다.`,
+              fixHint: "measure conclusion ValueExpr 내부에서 op:\"judgment\"를 참조하지 마세요.",
+            });
+          }
+        }
+      }
+    }
+
+    // Gate 2 (v0.7 S2): Forbid direct self-rebutting stratification cycle (a rule positively requiring a judgment it itself rebuts)
+    const ruleRebutTargets = [
+      ...(rule.rebuts ?? []),
+      ...rule.overrides
+        .filter((ov) => ov.kind === "rebut" && ov.targetJudgmentKey !== undefined)
+        .map((ov) => ov.targetJudgmentKey!),
+    ];
+    if (ruleRebutTargets.length > 0) {
+      const posPremiseJudgments = collectJudgmentOccurrences(rule.preconditions, false).filter((o) => !o.negated);
+      for (const occ of posPremiseJudgments) {
+        if (ruleRebutTargets.some((t) => judgmentKeyMatchesRebut(occ.key, t))) {
+          diagnostics.push({
+            gate: "GATE_2_LINTER",
+            severity: "error",
+            code: "SELF_REBUTTING_JUDGMENT_CYCLE",
+            ruleId: rule.id,
+            message: `규칙 ${rule.id}가 스스로 반박(rebut)하는 명제(${canonicalJudgmentKey(occ.key)})를 전제조건에서 긍정 참조합니다.`,
+            fixHint: "자신이 반박하는 명제를 전제로 삼는 비층화 순환을 제거하세요.",
+          });
+        }
       }
     }
 

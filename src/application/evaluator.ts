@@ -53,6 +53,7 @@ import {
   type InputContradiction,
   type InvalidationScope,
   type IsoDate,
+  type JudgmentState,
   type LegalEntity,
   type LegalValidity,
   type NormDependency,
@@ -63,6 +64,7 @@ import {
   type StatutePackage,
   type StatutoryRule,
   type StatutorySlot,
+  type StipulatedJudgmentInput,
   type TemporalEffectOutcome,
   type Truth3,
   type ValueEvalResult,
@@ -95,6 +97,9 @@ import {
   type GlobalConstraintViolation,
   type RelationCapEvalContext,
 } from "./global_constraints.ts";
+import {
+  solveJudgmentWFS,
+} from "./judgment_wfs.ts";
 import {
   applyQuantitativeModificationsToMap,
   areValiditiesStructurallyEqual,
@@ -131,7 +136,12 @@ export interface ComputedValueResult {
   readonly error?: string;
 }
 
-export type EvaluateRuleOptions = EvalConditionOptions;
+export interface EvaluateRuleOptions extends EvalConditionOptions {
+  /** v0.7 (S2): Layer-1 isolated judgment truths for `evalRuleK3` (blocks Epistemic Laundering) */
+  readonly epistemicJudgmentTruths?: ReadonlyMap<string, Truth3>;
+  /** v0.7 (S2): Layer-2 isolated judgment truths for `evalRuleAdjudicativePerOccurrence` */
+  readonly adjudicativeJudgmentTruths?: ReadonlyMap<string, Truth3>;
+}
 
 export interface EvaluatePackageOptions {
   readonly tables?: ReadonlyArray<BiTemporalTable>;
@@ -141,6 +151,8 @@ export interface EvaluatePackageOptions {
   readonly isHoliday?: HolidayPredicate;
   /** v0.5 (P0-2): When true, throw if `validateCaseInputs` finds any `severity === "error"` contradiction */
   readonly rejectContradictoryInputs?: boolean;
+  /** v0.7 (S2): Caller-supplied stipulated judgments (guarded by `canonicalGuardKeys`) */
+  readonly stipulatedJudgments?: ReadonlyArray<StipulatedJudgmentInput>;
 }
 
 export type GroundedOverrideStatus =
@@ -233,6 +245,10 @@ export interface PackageEvaluationReport {
   readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
   readonly undecidedModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S2): Converged 3-layer Typed Judgment states (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`) */
+  readonly judgments?: ReadonlyMap<string, JudgmentState>;
+  /** v0.7 (S2): Deterministically sorted list of converged Typed Judgments */
+  readonly judgmentList?: ReadonlyArray<JudgmentState>;
   /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -261,6 +277,10 @@ export interface LegalSystemEvaluationReport {
   readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
   readonly undecidedModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S2): Converged 3-layer Typed Judgment states (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`) */
+  readonly judgments?: ReadonlyMap<string, JudgmentState>;
+  /** v0.7 (S2): Deterministically sorted list of converged Typed Judgments */
+  readonly judgmentList?: ReadonlyArray<JudgmentState>;
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -415,15 +435,24 @@ export function evaluateRule(
     effectiveRuleIds: options.effectiveRuleIds,
     undecidedRuleIds: options.undecidedRuleIds,
     ruleDependencyTruths: options.ruleDependencyTruths,
+    judgmentTruths: options.judgmentTruths,
     resolvedParameters,
     rawSlotInputs: slotInputs,
     slotsById,
   };
 
   // Both Layer 1 (`epistemicTruth`) and Layer 2 (`adjudicativeTruth`) evaluate on the EXACT same
-  // effective rule & resolved parameters, guaranteeing `epistemicTruth ⊑_info adjudicativeTruth`
-  // AND `epistemicTruth ≡ ruleDependencyTruths.conditionsSatisfied` unconditionally!
-  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, evalOpts);
+  // effective rule & resolved parameters, with strictly isolated per-layer `judgmentTruths`
+  // (preventing Epistemic Laundering across Typed Judgment premises!).
+  const epistemicOpts: EvaluateRuleOptions = {
+    ...evalOpts,
+    ...(options.epistemicJudgmentTruths ? { judgmentTruths: options.epistemicJudgmentTruths } : {}),
+  };
+  const adjudicativeOpts: EvaluateRuleOptions = {
+    ...evalOpts,
+    ...(options.adjudicativeJudgmentTruths ? { judgmentTruths: options.adjudicativeJudgmentTruths } : {}),
+  };
+  const epistemicTruth = evalRuleK3(rule, facts, pureK3Slots, epistemicOpts);
 
   // 2) Per-occurrence non-mutating adjudicative (L2) + procedural closure (L3) evaluation
   const burdenTrace: BurdenResolutionStep[] = [];
@@ -434,7 +463,7 @@ export function evaluateRule(
     proponentActor,
     slotsById,
     slotInputs,
-    evalOpts,
+    adjudicativeOpts,
     undefined,
     burdenTrace,
   );
@@ -1058,13 +1087,45 @@ export function evaluatePackageDetailed(
     prepareRuleContextForWfs(r, facts, slotInputs, packageSlotsById),
   );
   const preparedById = new Map(prepared.map((p) => [p.rule.id, p]));
-  const wfs = solveWellFoundedPackage(prepared, baseEvalOpts);
+  const wfs = solveWellFoundedPackage(prepared, baseEvalOpts, options.stipulatedJudgments);
+
+  // v0.7 (S2): Parametric 3-layer Judgment-WFS (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`)
+  const preActivationGuardsByRule = new Map<
+    string,
+    {
+      readonly additionalPreconditions: ReadonlyArray<ConditionExpr>;
+      readonly additionalExceptions: ReadonlyArray<ConditionExpr>;
+    }
+  >();
+  for (const [rId, atts] of wfs.activePreModifiers.entries()) {
+    const pres: ConditionExpr[] = [];
+    const excs: ConditionExpr[] = [];
+    for (const att of atts) {
+      const pre = att.edge.modification?.preActivation;
+      if (pre?.additionalPreconditions) pres.push(pre.additionalPreconditions);
+      if (pre?.additionalExceptions) excs.push(pre.additionalExceptions);
+    }
+    if (pres.length > 0 || excs.length > 0) {
+      preActivationGuardsByRule.set(rId, {
+        additionalPreconditions: pres,
+        additionalExceptions: excs,
+      });
+    }
+  }
+  const judgmentWfs = solveJudgmentWFS(prepared, baseEvalOpts, {
+    stipulatedJudgments: options.stipulatedJudgments,
+    resolvedParametersByRule: wfs.resolvedParametersByRule,
+    preActivationGuardsByRule,
+  });
 
   const finalEvalOptsBase: EvaluateRuleOptions = {
     ...baseEvalOpts,
     effectiveRuleIds: wfs.inSet,
     undecidedRuleIds: wfs.undecidedSet,
     ruleDependencyTruths: wfs.ruleDependencyTruths,
+    judgmentTruths: judgmentWfs.pleadingClosure.judgmentTruths,
+    epistemicJudgmentTruths: judgmentWfs.epistemic.judgmentTruths,
+    adjudicativeJudgmentTruths: judgmentWfs.adjudicative.judgmentTruths,
   };
 
   const results = effectiveRules.map((rule) => {
@@ -1212,7 +1273,9 @@ export function evaluatePackageDetailed(
     activeModifiersByRule: wfs.activeModifiers,
     activeModifiersForUndecided: wfs.activeModifiersForUndecided,
     undecidedModifiersByRule: wfs.undecidedModifiersByRule,
-    inputContradictions,
+    judgments: judgmentWfs.judgments,
+    judgmentList: judgmentWfs.judgmentList,
+    inputContradictions: Object.freeze([...inputContradictions, ...judgmentWfs.stipulationWarnings]),
   };
 }
 
@@ -1240,7 +1303,11 @@ export function evaluateLegalSystem(
   asOfOrTimeline: IsoDate | EventTimeline,
   facts: FactMap,
   slotInputs: SlotInputMap = {},
-  options: { readonly expandMutatisMutandis?: boolean; readonly isHoliday?: HolidayPredicate } = {},
+  options: {
+    readonly expandMutatisMutandis?: boolean;
+    readonly isHoliday?: HolidayPredicate;
+    readonly stipulatedJudgments?: ReadonlyArray<StipulatedJudgmentInput>;
+  } = {},
 ): LegalSystemEvaluationReport {
   const timeline = normalizeTimeline(asOfOrTimeline);
   const allTables = packages.flatMap((p) => p.tables ?? []);
@@ -1264,6 +1331,7 @@ export function evaluateLegalSystem(
   const pkgReport = evaluatePackageDetailed(syntheticPkg, timeline, facts, slotInputs, {
     expandMutatisMutandis: false,
     isHoliday: options.isHoliday,
+    stipulatedJudgments: options.stipulatedJudgments,
   });
   const results = pkgReport.results;
 
@@ -1306,6 +1374,8 @@ export function evaluateLegalSystem(
     activeModifiersByRule: pkgReport.activeModifiersByRule,
     activeModifiersForUndecided: pkgReport.activeModifiersForUndecided,
     undecidedModifiersByRule: pkgReport.undecidedModifiersByRule,
+    judgments: pkgReport.judgments,
+    judgmentList: pkgReport.judgmentList,
     inputContradictions: pkgReport.inputContradictions,
   };
 }
@@ -2003,6 +2073,8 @@ export interface PluginEvaluationReport {
   readonly downgradedSlots: ReadonlyArray<DowngradedSlotRecord>;
   readonly downgradedSlotIds: ReadonlyArray<string>;
   readonly results: ReadonlyArray<RuleEvaluationResult>;
+  /** v0.7 (S2): Converged Typed Judgments with lossless per-derivation `authorityCeiling` */
+  readonly judgments?: ReadonlyMap<string, JudgmentState>;
 }
 
 /**
@@ -2215,9 +2287,9 @@ export function evaluatePackageWithPlugin(
     }
   }
 
-  const rawResults = evaluatePackage(pkg, timeline, facts, mergedSlots, options);
+  const detailedReport = evaluatePackageDetailed(pkg, timeline, facts, mergedSlots, options);
   const ceilingByRule = propagateAuthorityCeilings(effectiveRules, acceptedSlotAuthority);
-  const results = rawResults.map((r) => {
+  const results = detailedReport.results.map((r) => {
     const ceiling = ceilingByRule.get(r.ruleId) ?? "statutoryText";
     return Object.freeze({
       ...r,
@@ -2226,6 +2298,25 @@ export function evaluatePackageWithPlugin(
         REASONING_AUTHORITY_RANK[ceiling] <= REASONING_AUTHORITY_RANK.modelingAssumption,
     });
   });
+
+  // Enrich Judgment DerivationRef authorityCeiling losslessly (preserves un-tainted statutory paths!)
+  const enrichedJudgments = new Map<string, JudgmentState>();
+  for (const [ck, jState] of detailedReport.judgments ?? []) {
+    enrichedJudgments.set(
+      ck,
+      Object.freeze({
+        ...jState,
+        derivations: Object.freeze(
+          jState.derivations.map((d) =>
+            Object.freeze({
+              ...d,
+              authorityCeiling: ceilingByRule.get(d.derivingRuleId) ?? d.authorityCeiling,
+            }),
+          ),
+        ),
+      }),
+    );
+  }
 
   return Object.freeze({
     pluginId: plugin.pluginId,
@@ -2236,5 +2327,6 @@ export function evaluatePackageWithPlugin(
     downgradedSlots: Object.freeze(downgradedSlots),
     downgradedSlotIds: Object.freeze(downgradedSlots.map((d) => d.slotId)),
     results: Object.freeze(results),
+    judgments: enrichedJudgments,
   });
 }

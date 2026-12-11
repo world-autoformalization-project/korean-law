@@ -10,6 +10,7 @@
  */
 
 import {
+  canonicalJudgmentKey,
   collectConditionClauseTokens,
   collectSlotIds,
   collectValueExprSlotIds,
@@ -19,6 +20,8 @@ import {
   type BurdenOfProofSpec,
   type ConditionExpr,
   type HohfeldPosition,
+  type JudgmentConclusionSpec,
+  type JudgmentKey,
   type MutatisMutandis,
   type QuantitativeOutputModification,
   type QuantitativeOutputSpec,
@@ -78,8 +81,82 @@ function nodeMatchesExcluded(expr: ConditionExpr, excluded: ReadonlySet<string>)
       return excluded.has(expr.slotId);
     case "ruleEffective":
       return excluded.has(expr.ruleId);
+    case "judgment":
+      return excluded.has(canonicalJudgmentKey(expr.key));
     default:
       return false;
+  }
+}
+
+function transformJudgmentKey(
+  key: JudgmentKey,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  subRuleId?: (id: string) => string,
+): JudgmentKey {
+  switch (key.kind) {
+    case "normValid":
+      return { kind: "normValid", normId: subRuleId ? subRuleId(key.normId) : key.normId };
+    case "institutionalFact":
+      return {
+        kind: "institutionalFact",
+        predicateId: subFactKey(key.predicateId, factSubs),
+        args: key.args.map((a) => applyTermSubs(subFactKey(a, factSubs), termSubs)),
+      };
+    case "juralPosition":
+      return {
+        kind: "juralPosition",
+        position: transformHohfeld(key.position, termSubs, factSubs),
+      };
+    case "actValidity":
+      return {
+        kind: "actValidity",
+        targetAct: applyTermSubs(subFactKey(key.targetAct, factSubs), termSubs),
+      };
+    case "measure":
+      return {
+        ...key,
+        measureId: subFactKey(key.measureId, factSubs),
+        args: key.args.map((a) => applyTermSubs(subFactKey(a, factSubs), termSubs)),
+      };
+  }
+}
+
+function transformJudgmentConclusionSpec(
+  spec: JudgmentConclusionSpec,
+  termSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  factSubs: ReadonlyArray<{ readonly from: string; readonly to: string }>,
+  excluded: ReadonlySet<string>,
+  subRuleId?: (id: string) => string,
+): JudgmentConclusionSpec {
+  switch (spec.kind) {
+    case "normValid":
+      return { kind: "normValid", normId: subRuleId ? subRuleId(spec.normId) : spec.normId };
+    case "institutionalFact":
+      return {
+        kind: "institutionalFact",
+        predicateId: subFactKey(spec.predicateId, factSubs),
+        args: spec.args.map((a) => applyTermSubs(subFactKey(a, factSubs), termSubs)),
+      };
+    case "juralPosition":
+      return {
+        kind: "juralPosition",
+        position: transformHohfeld(spec.position, termSubs, factSubs),
+      };
+    case "actValidity":
+      return {
+        kind: "actValidity",
+        targetAct: applyTermSubs(subFactKey(spec.targetAct, factSubs), termSubs),
+        validity: spec.validity,
+      };
+    case "measure":
+      return {
+        ...spec,
+        measureId: subFactKey(spec.measureId, factSubs),
+        args: spec.args.map((a) => applyTermSubs(subFactKey(a, factSubs), termSubs)),
+        expr: transformValueExpr(spec.expr, termSubs, factSubs, excluded, subRuleId),
+        ...(spec.label ? { label: applyTermSubs(spec.label, termSubs) } : {}),
+      };
   }
 }
 
@@ -245,6 +322,12 @@ function transformConditionExpr(
       return {
         ...expr,
         ruleId: subRuleId ? subRuleId(expr.ruleId) : expr.ruleId,
+        label: applyTermSubs(expr.label, termSubs),
+      };
+    case "judgment":
+      return {
+        ...expr,
+        key: transformJudgmentKey(expr.key, termSubs, factSubs, subRuleId),
         label: applyTermSubs(expr.label, termSubs),
       };
     case "cmp":
@@ -594,6 +677,9 @@ function deriveRuleFromMutatisMutandis(
   const transformedOverrides = targetRule.overrides.map((ov) => ({
     ...ov,
     targetRuleId: subRuleId(ov.targetRuleId),
+    ...(ov.targetJudgmentKey
+      ? { targetJudgmentKey: transformJudgmentKey(ov.targetJudgmentKey, termSubs, factSubs, subRuleId) }
+      : {}),
     ...(ov.modification
       ? {
           modification: transformRuleModification(
@@ -607,6 +693,15 @@ function deriveRuleFromMutatisMutandis(
       : {}),
   }));
 
+  const transformedConclusions = targetRule.conclusions
+    ? targetRule.conclusions.map((c) =>
+        transformJudgmentConclusionSpec(c, termSubs, factSubs, excludedSet, subRuleId),
+      )
+    : undefined;
+  const transformedRebuts = targetRule.rebuts
+    ? targetRule.rebuts.map((k) => transformJudgmentKey(k, termSubs, factSubs, subRuleId))
+    : undefined;
+
   const usedSlots = collectSlotIds(preconditions);
   collectSlotIds(exceptions, usedSlots);
   if (parameters) {
@@ -617,6 +712,11 @@ function deriveRuleFromMutatisMutandis(
   if (quantitativeOutputs) {
     for (const spec of Object.values(quantitativeOutputs)) {
       collectValueExprSlotIds(spec.expr, usedSlots);
+    }
+  }
+  if (transformedConclusions) {
+    for (const concl of transformedConclusions) {
+      if (concl.kind === "measure") collectValueExprSlotIds(concl.expr, usedSlots);
     }
   }
   for (const ov of transformedOverrides) {
@@ -669,6 +769,8 @@ function deriveRuleFromMutatisMutandis(
         }
       : {}),
     effect: transformHohfeld(targetRule.effect, termSubs, factSubs),
+    ...(transformedConclusions ? { conclusions: transformedConclusions } : {}),
+    ...(transformedRebuts ? { rebuts: transformedRebuts } : {}),
     ...(targetRule.proponentParty
       ? { proponentParty: applyTermSubs(targetRule.proponentParty, termSubs) }
       : {}),
