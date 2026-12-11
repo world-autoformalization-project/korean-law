@@ -27,12 +27,13 @@
 1. **얕은 구조 링커의 한계:** 법조문을 평문 문자열로 감싸 상호참조만 검사하면 실제 구성요건·정량 계산·기한·규범 충돌을 추론할 수 없습니다.
 2. **비정형 법률 RAG / 단독 LLM의 한계:** 문서 청킹 과정에서 본문과 단서(`다만`)·예외 조항이 절단되며, 다단계 법령 추론에서 정확도가 급락하고 전제 환각이 발생합니다.
 
-**LexKernel**은 두 가지 아키텍처 원칙으로 이를 근본 해결합니다.
+**LexKernel**은 두 가지 아키텍처 원칙으로 이를 해결합니다.
 
-* **2-Plane 엄격 분리 (`Zero Interpretive Leakage`):**
-  * **Plane 1 (`LexKernel Core` + `src/laws/`):** 공포된 성문법 원문이 직접 규정하는 1차 의미만 형식화합니다. *"정당한 사유"*, *"실제 거주 목적"*, *"현저한 위반"* 같은 불확정 개념은 판례·학설을 섞지 않고 타입이 지정된 빈 슬롯(`StatutorySlot`)으로 격리합니다.
-  * **Plane 2 (`src/interpretive/`):** 대법원 판례의 하위 판단 요소, 전원합의체 판례 변경, 다수설/소수설은 Plane 1 코드를 한 줄도 수정하지 않고 [`InterpretivePlugin`](src/ports/interpretive_plugin.ts) 포트를 통해 외부 플러그인으로 주입합니다.
-* **단일 IR → 다중 백엔드 자동 투영:** 하나의 선언적 Normative IR이 정적 린팅, `ValueExpr` 정량 평가, 민법 제157~161조 기간 계산, `MutatisMutandis`(준용) 자동 전개, 호펠드 숨은 충돌 탐지, BFS 모델 체킹, 그리고 Lean 4 / TLA+ 코드 생성까지 일관되게 구동합니다.
+* **2-Plane 분리 — 명시적 기저 해석 커밋먼트(Plane 1) + 판례·학설 격리(Plane 2):**
+  * 조문을 형식 언어로 옮기는 행위 자체(예: *"그 다음 날부터"* → 익일 0시, *"20분의 1"* → 원단위 절사)는 필연적으로 기저 해석 선택을 수반합니다. LexKernel은 "해석 없음"을 가장하지 않고, **Plane 1 (`LexKernel Core` + `src/laws/`)**에서 모든 기저 형식화 선택을 `interpretiveCommitments`로 명시·추적하며 불확정 개념(*"정당한 사유"*, *"실제 거주 목적"*, *"현저한 위반"*)을 타입이 지정된 빈 슬롯(`StatutorySlot`)으로 격리합니다.
+  * **Plane 2 (`src/interpretive/`):** 대법원 판례의 하위 판단 요소, 전원합의체 판례 변경, 다수설/소수설은 Plane 1 코드를 수정하지 않고 [`InterpretivePlugin`](src/ports/interpretive_plugin.ts) 포트를 통해 외부 플러그인으로 주입합니다.
+* **단일 IR → 다중 백엔드 자동 투영 (`IR ↔ 산출물 0% 동기화 드리프트`):** 하나의 선언적 Normative IR이 정적 린팅, `ValueExpr` 정량 평가, 민법 제157~161조 기간 계산, `MutatisMutandis`(준용) 자동 전개, 호펠드 숨은 충돌 탐지, BFS 모델 체킹, 그리고 Lean 4 / TLA+ 코드 생성까지 일관되게 구동합니다.
+  * *정합성 구분:* 자동 투영과 SHA-256 잠금은 **구문적 정합성(Syntactic)**과 **IR ↔ 생성물 동기화(0% Sync Drift)**를 보장하며, Lean/TLA+는 **모델 내부 논리 정합성(Logical)**을 검증합니다. 실제 법령과 IR 사이의 **의미론적 충실성(Semantic Fidelity)**은 원문 대조 역번역 감사(Gate 5)와 법학 전문가의 지속적 검증이 필요한 별개 과제입니다.
 
 ---
 

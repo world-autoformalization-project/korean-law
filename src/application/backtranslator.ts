@@ -215,6 +215,12 @@ export function backtranslateRuleKo(rule: StatutoryRule): string {
       `- **Plane 2 빈 슬롯(${rule.slots.length}개):** ${rule.slots.map((s) => `\`${s.slotId}\`(${s.slotKind.kind}, "${s.label}")`).join("; ")}`,
     );
   }
+  if (rule.interpretiveCommitments && rule.interpretiveCommitments.length > 0) {
+    const rendered = rule.interpretiveCommitments
+      .map((c) => `\`${c.id}\`[${c.status}] "${c.statutoryPhrase}" → ${c.formalizationChoice} (${c.rationale})`)
+      .join("; ");
+    lines.push(`- **명시적 기저 해석 커밋먼트(${rule.interpretiveCommitments.length}개):** ${rendered}`);
+  }
   return lines.join("\n");
 }
 

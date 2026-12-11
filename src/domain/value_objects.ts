@@ -97,6 +97,20 @@ export interface OverrideEdge {
   readonly reason: OverrideReason;
 }
 
+/**
+ * v0.4: Explicit, traceable baseline interpretive commitment made while formalizing
+ * statutory prose into Plane 1 Normative IR (e.g., "그 다음 날부터" -> 익일 0시,
+ * "20분의 1" -> 원단위 절사). Replaces the epistemologically untenable claim of
+ * "zero interpretation" with auditable interpretive transparency.
+ */
+export interface InterpretiveCommitment {
+  readonly id: string;
+  readonly statutoryPhrase: string;
+  readonly formalizationChoice: string;
+  readonly rationale: string;
+  readonly status: "settledStatutory" | "modelingAssumption" | "openForPlane2";
+}
+
 export function isDateEffectiveOn(
   effectiveFrom: IsoDate,
   effectiveTo: IsoDate | null,

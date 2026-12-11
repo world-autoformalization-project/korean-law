@@ -48,7 +48,7 @@ def src_HL_DEC_10_11_2023 : SourceSpan := {
   articlePath   := "제10조·제11조 (2023.2.21. 시행)"
   effectiveFrom := { year := 2023, month := 2, day := 21 }
   effectiveTo   := none
-  verbatimHash  := "a04c9235f263eaccda336e83bb7bc15bfb3c7137dcd115baaf078d5c2a2f141e"
+  verbatimHash  := "9db283893936f05df2965a8ca91ab64bc21368beed0f4ccc4d693b436522e04d"
 }
 
 def src_HL_DEC_10_11_2021 : SourceSpan := {
@@ -56,7 +56,7 @@ def src_HL_DEC_10_11_2021 : SourceSpan := {
   articlePath   := "제10조·제11조 (2021.5.11. 시행)"
   effectiveFrom := { year := 2021, month := 5, day := 11 }
   effectiveTo   := some ({ year := 2023, month := 2, day := 21 })
-  verbatimHash  := "8c6a6db062afabac830c127066a5fc75041d78807472e23de72eee80d3763923"
+  verbatimHash  := "c877ac6a323d00c1cb882d8b03d8f0f03e39b9bf073135468badbeb7af841092"
 }
 
 def allSourceSpans : List SourceSpan := [src_HL_DEC_10_11_2023, src_HL_DEC_10_11_2021]
