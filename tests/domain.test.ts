@@ -22,9 +22,35 @@ import {
   verifySourceProvenance,
 } from "../src/application/index.ts";
 import {
+  APPROX_INT_TOP,
   actionTerm,
   allowEContrario,
   allowInterpretiveOp,
+  approxBoolAnd,
+  approxBoolLe,
+  approxBoolNot,
+  approxBoolOr,
+  approxDateInterval,
+  approxDateLeBound,
+  approxDefinitelyErr,
+  approxIntAdd,
+  approxIntEq,
+  approxIntExact,
+  approxIntFdiv,
+  approxIntIf,
+  approxIntInterval,
+  approxIntLe,
+  approxIntLeBound,
+  approxIntMax,
+  approxIntMin,
+  approxIntMul,
+  approxIntSub,
+  approxMayErr,
+  approxOk,
+  approxResultInfoLe,
+  approxSetClosed,
+  approxSetInfoLe,
+  approxSetOpen,
   areHohfeldPositionsEquivalent,
   calculateCivilCodePeriodEnd,
   checkHohfeldContradiction,
@@ -36,10 +62,13 @@ import {
   createHolidayPredicate,
   createSourceSpan,
   evalConditionExpr3Val,
+  evalProRataInterval,
   evalValueExpr,
   evaluateTemporalEffect,
+  fdivBigInt,
   hohfeldCorrelative,
   hohfeldOpposite,
+  intersectRequireEqualCaps,
   isPeriodElapsedCivilCode,
   isRebuttable,
   isWithinBackwardMonthWindow,
@@ -50,6 +79,9 @@ import {
   resolveEpistemic3Val,
   resolveEpistemicToBool,
   resolveUnprovenUnderBurden,
+  type ApproxBool,
+  type ApproxInt,
+  type ApproxResult,
   type BiTemporalTable,
   type HohfeldPosition,
   type SourceTextRecord,
@@ -2979,4 +3011,219 @@ test("v0.6 Adversarial Round 2 Regressions (R2-1 to R2-4): mutual parameterMods 
       ),
     /NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR/,
   );
+});
+
+test("v0.7 S1A: AFT ApproxResult / ApproxBool / ApproxInt / ApproxDate / ApproxSet monotonicity, exactness & BigInt precision", () => {
+  // 1) Exhaustive 8-element ApproxResult<ApproxBool> truth table & precision monotonicity
+  const allAB: ApproxResult<ApproxBool>[] = [
+    { val: null, canErr: false },
+    { val: null, canErr: true },
+    { val: "true", canErr: false },
+    { val: "true", canErr: true },
+    { val: "false", canErr: false },
+    { val: "false", canErr: true },
+    { val: "unknown", canErr: false },
+    { val: "unknown", canErr: true },
+  ];
+
+  // Kleene strict-false annihilation with error: `false && ⊥_err = (false, false)`, `unknown && ⊥_err = (false, true)`
+  const errOnly = approxDefinitelyErr<ApproxBool>(["DIV0"]);
+  const fAndErr = approxBoolAnd(approxOk("false"), errOnly);
+  assert.equal(fAndErr.val, "false");
+  assert.equal(fAndErr.canErr, false);
+  const uAndErr = approxBoolAnd(approxOk("unknown"), errOnly);
+  assert.equal(uAndErr.val, "false");
+  assert.equal(uAndErr.canErr, true);
+  const tOrErr = approxBoolOr(approxOk("true"), errOnly);
+  assert.equal(tOrErr.val, "true");
+  assert.equal(tOrErr.canErr, false);
+  const uOrErr = approxBoolOr(approxOk("unknown"), errOnly);
+  assert.equal(uOrErr.val, "true");
+  assert.equal(uOrErr.canErr, true);
+
+  // Exhaustive monotonicity check across all 8^4 = 4096 quadruples for `and` and `or` + all 64 pairs for `not`!
+  const abLe = (x: ApproxResult<ApproxBool>, y: ApproxResult<ApproxBool>) =>
+    approxResultInfoLe(approxBoolLe, x, y);
+  for (const a1 of allAB) {
+    for (const a2 of allAB) {
+      if (!abLe(a1, a2)) continue;
+      assert.equal(abLe(approxBoolNot(a1), approxBoolNot(a2)), true, "approxBoolNot MUST be info-monotone");
+      for (const b1 of allAB) {
+        for (const b2 of allAB) {
+          if (!abLe(b1, b2)) continue;
+          assert.equal(
+            abLe(approxBoolAnd(a1, b1), approxBoolAnd(a2, b2)),
+            true,
+            "approxBoolAnd MUST be info-monotone across full 8-element lattice",
+          );
+          assert.equal(
+            abLe(approxBoolOr(a1, b1), approxBoolOr(a2, b2)),
+            true,
+            "approxBoolOr MUST be info-monotone across full 8-element lattice",
+          );
+        }
+      }
+    }
+  }
+
+  // 2) ApproxInt BigInt overflow immunity, negative fdiv, zero-straddling monotonicity, 0 * top = 0, if-join
+  assert.equal(fdivBigInt(-7n, 2n), -4n);
+  assert.equal(fdivBigInt(7n, -2n), -4n);
+  assert.equal(fdivBigInt(-7n, -2n), 3n);
+  assert.equal(fdivBigInt(7n, 2n), 3n);
+
+  const divStraddle = approxIntFdiv(approxOk(approxIntExact(10n)), approxOk(approxIntInterval(-1n, 1n)));
+  assert.deepEqual(divStraddle.val, { lo: -10n, hi: 10n });
+  assert.equal(divStraddle.canErr, true);
+  // Monotonic refinements: refining divisor to [1,1] or [0,0] refines the result monotonically!
+  const divOne = approxIntFdiv(approxOk(approxIntExact(10n)), approxOk(approxIntExact(1n)));
+  const divZero = approxIntFdiv(approxOk(approxIntExact(10n)), approxOk(approxIntExact(0n)));
+  assert.equal(approxResultInfoLe(approxIntLeBound, divStraddle, divOne), true);
+  assert.equal(approxResultInfoLe(approxIntLeBound, divStraddle, divZero), true);
+  assert.deepEqual(divOne.val, { lo: 10n, hi: 10n });
+  assert.equal(divZero.val, null);
+  assert.equal(divZero.canErr, true);
+
+  // Zero annihilates unbounded TOP: `[0, 0] * [-∞, +∞] = [0, 0]`
+  const zeroTop = approxIntMul(approxOk(approxIntExact(0n)), approxOk(APPROX_INT_TOP));
+  assert.deepEqual(zeroTop.val, { lo: 0n, hi: 0n });
+  assert.equal(zeroTop.canErr, false);
+
+  // Huge BigInt arithmetic (> Number.MAX_SAFE_INTEGER) has ZERO IEEE-754 drift
+  const bigA = approxOk(approxIntExact(100_000_000_000n));
+  const bigB = approxOk(approxIntExact(100_000_000_001n));
+  const bigProd = approxIntMul(bigA, bigB);
+  assert.equal(bigProd.val?.lo, 10_000_000_000_100_000_000_000n);
+  assert.equal(bigProd.val?.hi, 10_000_000_000_100_000_000_000n);
+
+  // ApproxInt add/sub/min/max/le/eq/if
+  assert.deepEqual(approxIntAdd(approxOk(approxIntInterval(1n, 5n)), approxOk(approxIntInterval(2n, 3n))).val, { lo: 3n, hi: 8n });
+  assert.deepEqual(approxIntSub(approxOk(approxIntInterval(10n, 20n)), approxOk(approxIntInterval(1n, 4n))).val, { lo: 6n, hi: 19n });
+  assert.deepEqual(approxIntMin(approxOk(approxIntInterval(5n, 15n)), approxOk(approxIntInterval(10n, 12n))).val, { lo: 5n, hi: 12n });
+  assert.deepEqual(approxIntMax(approxOk(approxIntInterval(5n, 15n)), approxOk(approxIntInterval(10n, 12n))).val, { lo: 10n, hi: 15n });
+  assert.equal(approxIntLe(approxOk(approxIntInterval(1n, 5n)), approxOk(approxIntInterval(5n, 10n))).val, "true");
+  assert.equal(approxIntLe(approxOk(approxIntInterval(6n, 10n)), approxOk(approxIntInterval(1n, 5n))).val, "false");
+  assert.equal(approxIntLe(approxOk(approxIntInterval(1n, 6n)), approxOk(approxIntInterval(5n, 10n))).val, "unknown");
+  assert.equal(approxIntEq(approxOk(approxIntExact(5n)), approxOk(approxIntExact(5n))).val, "true");
+  assert.equal(approxIntEq(approxOk(approxIntInterval(1n, 3n)), approxOk(approxIntInterval(4n, 6n))).val, "false");
+  assert.equal(approxIntEq(approxOk(approxIntInterval(1n, 4n)), approxOk(approxIntInterval(4n, 6n))).val, "unknown");
+
+  // `if(unknown, 10, 10) = [10, 10]`, `if(unknown, 10, 20) = [10, 20]`
+  assert.deepEqual(
+    approxIntIf(approxOk("unknown"), approxOk(approxIntExact(10n)), approxOk(approxIntExact(10n))).val,
+    { lo: 10n, hi: 10n },
+  );
+  assert.deepEqual(
+    approxIntIf(approxOk("unknown"), approxOk(approxIntExact(10n)), approxOk(approxIntExact(20n))).val,
+    { lo: 10n, hi: 20n },
+  );
+
+  // 3) ApproxDate & ApproxSet closed/open world antisymmetry & monotonicity
+  const dWide = approxDateInterval("2024-01-01", "2024-12-31");
+  const dNarrow = approxDateInterval("2024-03-01", "2024-06-01");
+  assert.equal(approxDateLeBound(dWide, dNarrow), true);
+  assert.equal(approxDateLeBound(dNarrow, dWide), false);
+
+  const sOpen = approxSetOpen(["A"]);
+  const sClosed = approxSetClosed(["A"], ["A", "B"]);
+  const sExact = approxSetClosed(["A", "B"], ["A", "B"]);
+  assert.equal(approxSetInfoLe(sOpen, sClosed), true);
+  assert.equal(approxSetInfoLe(sClosed, sExact), true);
+  assert.equal(approxSetInfoLe(sClosed, sOpen), false);
+  // Antisymmetry: `s1 ⊑_p s2` and `s2 ⊑_p s1` iff identical `(must, may)`
+  assert.equal(approxSetInfoLe(sClosed, approxSetClosed(["A"], ["A", "B"])), true);
+  assert.equal(approxSetInfoLe(sOpen, approxSetOpen(["A"])), true);
+});
+
+test("v0.7 S1A: evalProRataInterval satisfies all 5 adversarial counterexamples (A-E) & cap intersection", () => {
+  // Counterexample A: `S_min <= cap` -> NO pro-rata dilution, upper bound capped at `a_i` (NOT `cap`)
+  const ceA = evalProRataInterval(
+    [
+      { id: "A", membership: "must", claim: approxOk(approxIntExact(10n)) },
+      { id: "B", membership: "must", claim: approxOk(approxIntExact(10n)) },
+      { id: "C", membership: "may", claim: approxOk(approxIntExact(10n)) },
+    ],
+    approxOk(approxIntExact(50n)),
+    false,
+  );
+  assert.deepEqual(ceA.bounds[0]!.allocation.val, { lo: 10n, hi: 10n });
+  assert.deepEqual(ceA.bounds[1]!.allocation.val, { lo: 10n, hi: 10n });
+  assert.deepEqual(ceA.bounds[2]!.allocation.val, { lo: 0n, hi: 10n });
+  assert.equal(ceA.mustAllocLoSum, 20n);
+
+  // Counterexample B: Interval `a_i ∈ [10, 50]` with `b = 50`, `cap = 50` uses `S_{-i}` (NOT total `S`):
+  //   min(a_i / (a_i + b) * cap) at a_i=10 -> floor(10*50/60) = 8
+  //   max(a_i / (a_i + b) * cap) at a_i=50 -> floor(50*50/100) = 25
+  const ceB = evalProRataInterval(
+    [
+      { id: "A", membership: "must", claim: approxOk(approxIntInterval(10n, 50n)) },
+      { id: "B", membership: "must", claim: approxOk(approxIntExact(50n)) },
+    ],
+    approxOk(approxIntExact(50n)),
+    false,
+  );
+  assert.deepEqual(ceB.bounds[0]!.allocation.val, { lo: 8n, hi: 25n });
+  assert.deepEqual(ceB.bounds[1]!.allocation.val, { lo: 25n, hi: 41n });
+  assert.ok(ceB.mustAllocLoSum! <= 50n, "mustAllocLoSum MUST be <= capLo");
+
+  // Counterexample C: `a_i = 0, S_{-i} = 0` -> `[0, 0]`, ZERO division-by-zero error
+  const ceC = evalProRataInterval(
+    [{ id: "ZERO", membership: "must", claim: approxOk(approxIntExact(0n)) }],
+    approxOk(approxIntExact(50n)),
+    false,
+  );
+  assert.deepEqual(ceC.bounds[0]!.allocation.val, { lo: 0n, hi: 0n });
+  assert.equal(ceC.bounds[0]!.allocation.canErr, false);
+
+  // Counterexample D & E: 2 must (30M each) + 1 may (30M), cap 50M
+  //   Closed world: must ∈ [16_666_666, 25_000_000], may ∈ [0, 16_666_666], mustAllocLoSum = 33_333_332 <= 50M
+  const ceD = evalProRataInterval(
+    [
+      { id: "T1", membership: "must", claim: approxOk(approxIntExact(30_000_000n)) },
+      { id: "T2", membership: "must", claim: approxOk(approxIntExact(30_000_000n)) },
+      { id: "T3", membership: "may", claim: approxOk(approxIntExact(30_000_000n)) },
+    ],
+    approxOk(approxIntExact(50_000_000n)),
+    false,
+  );
+  assert.deepEqual(ceD.bounds[0]!.allocation.val, { lo: 16_666_666n, hi: 25_000_000n });
+  assert.deepEqual(ceD.bounds[1]!.allocation.val, { lo: 16_666_666n, hi: 25_000_000n });
+  assert.deepEqual(ceD.bounds[2]!.allocation.val, { lo: 0n, hi: 16_666_666n });
+  assert.equal(ceD.mustAllocLoSum, 33_333_332n);
+
+  // Open world: must lower bound drops to 0n (unseen tenants could dilute arbitrarily), upper bound stays 25M
+  const ceOpen = evalProRataInterval(
+    [
+      { id: "T1", membership: "must", claim: approxOk(approxIntExact(30_000_000n)) },
+      { id: "T2", membership: "must", claim: approxOk(approxIntExact(30_000_000n)) },
+    ],
+    approxOk(approxIntExact(50_000_000n)),
+    true,
+  );
+  assert.deepEqual(ceOpen.bounds[0]!.allocation.val, { lo: 0n, hi: 25_000_000n });
+  assert.equal(ceOpen.mustAllocLoSum, 0n);
+
+  // Counterexample E (requireEqual cap intervals): disjoint -> definitelyErr, overlapping -> mayErr(intersection)
+  const capDisjoint = intersectRequireEqualCaps([
+    approxOk(approxIntInterval(10n, 20n)),
+    approxOk(approxIntInterval(30n, 40n)),
+  ]);
+  assert.equal(capDisjoint.val, null);
+  assert.equal(capDisjoint.canErr, true);
+  assert.ok(capDisjoint.errReasons?.includes("CAP_DISAGREEMENT"));
+
+  const capOverlap = intersectRequireEqualCaps([
+    approxOk(approxIntInterval(10n, 30n)),
+    approxOk(approxIntInterval(20n, 40n)),
+  ]);
+  assert.deepEqual(capOverlap.val, { lo: 20n, hi: 30n });
+  assert.equal(capOverlap.canErr, true);
+  assert.ok(capOverlap.errReasons?.includes("POSSIBLE_CAP_DISAGREEMENT"));
+
+  const capExact = intersectRequireEqualCaps([
+    approxOk(approxIntExact(50n)),
+    approxOk(approxIntExact(50n)),
+  ]);
+  assert.deepEqual(capExact.val, { lo: 50n, hi: 50n });
+  assert.equal(capExact.canErr, false);
 });

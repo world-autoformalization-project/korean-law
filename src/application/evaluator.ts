@@ -8,6 +8,7 @@
  */
 
 import {
+  APPROX_INT_TOP,
   allowEContrario,
   allowInterpretiveOp,
   bindHohfeldPosition,
@@ -16,6 +17,7 @@ import {
   collectMissingFactKeys,
   collectRuleAstReferences,
   collectSlotIds,
+  collectValueExprParamKeys,
   collectValueExprSlotIds,
   createEventTimeline,
   evalConditionExpr3Val,
@@ -36,6 +38,7 @@ import {
   resolveEpistemic3Val,
   withReplacedPositionAction,
   type ActionSpec,
+  type ApproxInt,
   type BiTemporalTable,
   type BurdenResolutionStep,
   type ConditionExpr,
@@ -87,6 +90,7 @@ import { expandRulesMutatisMutandis } from "./expander.ts";
 import {
   evaluateGlobalConstraints,
   type GlobalConstraintAdjustment,
+  type GlobalConstraintIntervalBound,
   type GlobalConstraintResult,
   type GlobalConstraintViolation,
   type RelationCapEvalContext,
@@ -116,6 +120,12 @@ export interface ComputedValueResult {
   readonly unit: ValueUnit;
   readonly status: ValueEvalStatus;
   readonly value: number | null;
+  /** v0.7 (S1): Exact AFT `BigInt` interval bound `[lo, hi]` when `status === "unknown"` due to partial information */
+  readonly interval?: ApproxInt;
+  /** v0.7 (S1): True when an interval-bounded result admits an error realization (`ApproxResult.canErr`) */
+  readonly canErr?: boolean;
+  /** v0.7 (S1): Diagnostic error reasons when `canErr === true` */
+  readonly possibleErrors?: ReadonlyArray<string>;
   readonly matchedTableRecordIds: ReadonlyArray<string>;
   readonly unknownDependencies: ReadonlyArray<string>;
   readonly error?: string;
@@ -215,6 +225,14 @@ export interface PackageEvaluationReport {
   readonly iterations: number;
   /** v0.6: Per-rule 5-mode `NormDependency` truth map computed by 3-valued Van Gelder WFS */
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.7 (S1A): Resolved pre-activation parameters per rule (incl. `UNDECIDED` targets) */
+  readonly resolvedParametersByRule?: ReadonlyMap<string, Readonly<Record<string, ValueEvalResult>>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `IN` rules */
+  readonly activeModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `UNDECIDED` rules */
+  readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
+  readonly undecidedModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -235,6 +253,14 @@ export interface LegalSystemEvaluationReport {
   readonly undecidedCycles: ReadonlyArray<ReadonlyArray<string>>;
   readonly undecidedRuleIds: ReadonlyArray<string>;
   readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.7 (S1A): Resolved pre-activation parameters per rule (incl. `UNDECIDED` targets) */
+  readonly resolvedParametersByRule?: ReadonlyMap<string, Readonly<Record<string, ValueEvalResult>>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `IN` rules */
+  readonly activeModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `UNDECIDED` rules */
+  readonly activeModifiersForUndecided?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
+  readonly undecidedModifiersByRule?: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -1182,6 +1208,10 @@ export function evaluatePackageDetailed(
     undecidedRuleIds: [...wfs.undecidedSet],
     iterations: wfs.iterations,
     ruleDependencyTruths: wfs.ruleDependencyTruths,
+    resolvedParametersByRule: wfs.resolvedParametersByRule,
+    activeModifiersByRule: wfs.activeModifiers,
+    activeModifiersForUndecided: wfs.activeModifiersForUndecided,
+    undecidedModifiersByRule: wfs.undecidedModifiersByRule,
     inputContradictions,
   };
 }
@@ -1272,6 +1302,10 @@ export function evaluateLegalSystem(
     undecidedCycles: pkgReport.undecidedCycles,
     undecidedRuleIds: pkgReport.undecidedRuleIds,
     ruleDependencyTruths: pkgReport.ruleDependencyTruths,
+    resolvedParametersByRule: pkgReport.resolvedParametersByRule,
+    activeModifiersByRule: pkgReport.activeModifiersByRule,
+    activeModifiersForUndecided: pkgReport.activeModifiersForUndecided,
+    undecidedModifiersByRule: pkgReport.undecidedModifiersByRule,
     inputContradictions: pkgReport.inputContradictions,
   };
 }
@@ -1289,6 +1323,8 @@ export interface MultiRelationCaseInput {
   readonly defaultTimeline: IsoDate | EventTimeline;
   readonly expandMutatisMutandis?: boolean;
   readonly isHoliday?: HolidayPredicate;
+  /** v0.7 (S1): Per-object world completeness (`"closed"` default vs `"open"` allowing unseen participants) */
+  readonly objectScopeCompleteness?: Readonly<Record<EntityId, "closed" | "open">>;
 }
 
 export interface InstantiatedRuleEffect {
@@ -1316,6 +1352,7 @@ export interface CrossRelationConflict {
 
 export type {
   GlobalConstraintAdjustment,
+  GlobalConstraintIntervalBound,
   GlobalConstraintResult,
   GlobalConstraintViolation,
 } from "./global_constraints.ts";
@@ -1388,6 +1425,7 @@ export function evaluateMultiRelationCase(
     }
   }
   const baselineEffects: InstantiatedRuleEffect[] = [];
+  const possibleBaselineEffects: InstantiatedRuleEffect[] = [];
 
   for (const rel of caseInput.relations) {
     const relTimeline = normalizeTimeline(rel.timeline ?? defaultTl);
@@ -1410,43 +1448,236 @@ export function evaluateMultiRelationCase(
       const inp = relSlotInputs[slotId] ?? "undecided";
       slotAssignment[slotId] = inp === "undecided" ? "unknown" : resolveEpistemic3Val(inp, slot.proofStandard);
     }
+    const relEffectiveRuleIds = new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId));
+    const relUndecidedRuleIds = new Set(report.undecidedRuleIds);
     relationContexts.set(rel.binding.relationId, {
       facts: rel.facts,
       timeline: relTimeline,
       slotAssignment,
-      effectiveRuleIds: new Set(report.results.filter((r) => r.finalEffective).map((r) => r.ruleId)),
-      undecidedRuleIds: new Set(report.undecidedRuleIds),
+      effectiveRuleIds: relEffectiveRuleIds,
+      undecidedRuleIds: relUndecidedRuleIds,
       ruleDependencyTruths: report.ruleDependencyTruths,
     });
 
     const objBindings = Object.freeze({ ...(rel.binding.objectBindings ?? {}) });
 
+    const collectAllPostQuantMods = (att: ActiveModifierAttachment) => {
+      const mod = att.edge.modification;
+      if (!mod) return [];
+      return [
+        ...(mod.postActivation?.quantitativeMods ?? []),
+        ...(mod.quantitativeMods ?? []),
+      ];
+    };
+
+    const widenForUndecidedModifiers = (
+      rule: StatutoryRule,
+      baseComputed: Readonly<Record<string, ComputedValueResult>>,
+    ): Readonly<Record<string, ComputedValueResult>> => {
+      const undMods = report.undecidedModifiersByRule?.get(rule.id);
+      if (!undMods || undMods.length === 0) return baseComputed;
+      const affectedKeys = new Set<string>();
+      const undecidedParamKeys = new Set<string>();
+      const modRuleIds = new Set<string>();
+      for (const att of undMods) {
+        const mod = att.edge.modification;
+        if (!mod) continue;
+        if (mod.preActivation?.parameterMods && mod.preActivation.parameterMods.length > 0) {
+          for (const pm of mod.preActivation.parameterMods) {
+            undecidedParamKeys.add(pm.outputKey);
+          }
+          modRuleIds.add(att.modifierRule.id);
+        }
+        const postQ = collectAllPostQuantMods(att);
+        if (postQ.length > 0) {
+          for (const qm of postQ) {
+            affectedKeys.add(qm.outputKey);
+            modRuleIds.add(att.modifierRule.id);
+          }
+        }
+      }
+      if (undecidedParamKeys.size > 0) {
+        if (rule.quantitativeOutputs) {
+          for (const [k, spec] of Object.entries(rule.quantitativeOutputs)) {
+            const usedParams = collectValueExprParamKeys(spec.expr);
+            for (const pk of usedParams) {
+              if (undecidedParamKeys.has(pk)) {
+                affectedKeys.add(k);
+                break;
+              }
+            }
+          }
+        }
+        // Round 2 HIGH-1a: Also scan active (`IN`) modifiers targeting this rule whose `quantitativeMods`
+        // transitively read any `param(pk)` modified by an `UNDECIDED` `preActivation` modifier!
+        const activeModsOnRule = [
+          ...(report.activeModifiersByRule?.get(rule.id) ?? []),
+          ...(report.activeModifiersForUndecided?.get(rule.id) ?? []),
+        ];
+        for (const att of activeModsOnRule) {
+          for (const qm of collectAllPostQuantMods(att)) {
+            if (!qm.expr) continue;
+            const usedParams = collectValueExprParamKeys(qm.expr);
+            for (const pk of usedParams) {
+              if (undecidedParamKeys.has(pk)) {
+                affectedKeys.add(qm.outputKey);
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (affectedKeys.size === 0) return baseComputed;
+      const next: Record<string, ComputedValueResult> = { ...baseComputed };
+      const sortedModIds = [...modRuleIds].sort();
+      const possibleErrors = Object.freeze(sortedModIds.map((id) => `UNDECIDED_MODIFIER:${id}`));
+      const deps = Object.freeze(sortedModIds.map((id) => `undecidedModifier:${id}`));
+      for (const [k, v] of Object.entries(baseComputed)) {
+        if (!affectedKeys.has(k)) continue;
+        // Round 2 HIGH-1b: Signed ValueExpr outputs widen to `APPROX_INT_TOP` (`[-∞, +∞]`), never `[0n, +∞)`!
+        next[k] = Object.freeze<ComputedValueResult>({
+          label: v.label,
+          unit: v.unit,
+          status: "unknown",
+          value: null,
+          interval: APPROX_INT_TOP,
+          canErr: true,
+          possibleErrors,
+          matchedTableRecordIds: v.matchedTableRecordIds,
+          unknownDependencies: Object.freeze([...new Set([...v.unknownDependencies, ...deps])].sort()),
+        });
+      }
+      return Object.freeze(next);
+    };
+
     for (const res of report.results) {
-      if (!res.finalEffective) continue;
       const rule = ruleById.get(res.ruleId);
       if (!rule) continue;
-      // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
-      const effectiveAbstractEffect = res.effectiveModification
-        ? withReplacedPositionAction(rule.effect, res.effectiveModification.effectiveActionSpec)
-        : rule.effect;
-      const boundEffect = bindHohfeldPosition(effectiveAbstractEffect, rel.binding);
-      const eff: InstantiatedRuleEffect = Object.freeze({
-        relationId: rel.binding.relationId,
-        ruleId: res.ruleId,
-        articlePath: res.articlePath,
-        title: res.title,
-        abstractEffect: effectiveAbstractEffect,
-        boundEffect,
-        validityEffect: res.effectiveModification ? res.effectiveModification.effectiveValidity : rule.validityEffect,
-        objectBindings: objBindings,
-        computedValues: res.computedValues,
-        temporalOutcome: res.temporalOutcome,
-      });
-      baselineEffects.push(eff);
+
+      if (res.finalEffective) {
+        // v0.6 (P1-4): Apply post-modification effective ActionSpec BEFORE binding to concrete entities!
+        const effectiveAbstractEffect = res.effectiveModification
+          ? withReplacedPositionAction(rule.effect, res.effectiveModification.effectiveActionSpec)
+          : rule.effect;
+        const boundEffect = bindHohfeldPosition(effectiveAbstractEffect, rel.binding);
+        const eff: InstantiatedRuleEffect = Object.freeze({
+          relationId: rel.binding.relationId,
+          ruleId: res.ruleId,
+          articlePath: res.articlePath,
+          title: res.title,
+          abstractEffect: effectiveAbstractEffect,
+          boundEffect,
+          validityEffect: res.effectiveModification ? res.effectiveModification.effectiveValidity : rule.validityEffect,
+          objectBindings: objBindings,
+          computedValues: widenForUndecidedModifiers(rule, res.computedValues),
+          temporalOutcome: res.temporalOutcome,
+        });
+        baselineEffects.push(eff);
+      } else if (
+        res.overrideStatus === "EPISTEMICALLY_UNDECIDED" ||
+        res.overrideStatus === "CYCLE_UNDECIDED"
+      ) {
+        // v0.7 (S1A): Collect `UNDECIDED` (`may \ must`) competing participants using the EXACT same
+        // WFS `resolvedParametersByRule` (incl. IN `preActivation.parameterMods`) + IN `postActivation`
+        // `applyQuantitativeModificationsToMap` pipeline (never violating CE6 on individual `evaluateRule`).
+        const resolvedParams =
+          report.resolvedParametersByRule?.get(rule.id) ??
+          (rule.parameters
+            ? (() => {
+                const out: Record<string, ValueEvalResult> = {};
+                for (const [k, expr] of Object.entries(rule.parameters)) {
+                  out[k] = evalValueExpr(expr, {
+                    facts: rel.facts,
+                    timeline: relTimeline,
+                    tables: allTables,
+                    slotAssignment,
+                    isHoliday: caseInput.isHoliday,
+                    effectiveRuleIds: relEffectiveRuleIds,
+                    undecidedRuleIds: relUndecidedRuleIds,
+                    ruleDependencyTruths: report.ruleDependencyTruths,
+                  });
+                }
+                return Object.freeze(out);
+              })()
+            : undefined);
+
+        const rawQuantMap: Record<string, ValueEvalResult> = {};
+        if (rule.quantitativeOutputs) {
+          for (const [key, spec] of Object.entries(rule.quantitativeOutputs)) {
+            rawQuantMap[key] = evalValueExpr(spec.expr, {
+              facts: rel.facts,
+              timeline: relTimeline,
+              tables: allTables,
+              slotAssignment,
+              isHoliday: caseInput.isHoliday,
+              effectiveRuleIds: relEffectiveRuleIds,
+              undecidedRuleIds: relUndecidedRuleIds,
+              ruleDependencyTruths: report.ruleDependencyTruths,
+              resolvedParameters: resolvedParams,
+            });
+          }
+        }
+
+        const activeModsForUnd = [...(report.activeModifiersForUndecided?.get(rule.id) ?? [])].sort(
+          compareAttachmentPriority,
+        );
+        const finalQuantMap =
+          activeModsForUnd.length > 0 && rule.quantitativeOutputs
+            ? applyQuantitativeModificationsToMap(
+                rule.id,
+                rawQuantMap,
+                activeModsForUnd,
+                collectAllPostQuantMods,
+                rel.facts,
+                slotAssignment,
+                {
+                  timeline: relTimeline,
+                  tables: allTables,
+                  isHoliday: caseInput.isHoliday,
+                  effectiveRuleIds: relEffectiveRuleIds,
+                  undecidedRuleIds: relUndecidedRuleIds,
+                  ruleDependencyTruths: report.ruleDependencyTruths,
+                  resolvedParameters: resolvedParams,
+                },
+                "quantConflict",
+              ).values
+            : rawQuantMap;
+
+        const specComputed: Record<string, ComputedValueResult> = {};
+        if (rule.quantitativeOutputs) {
+          for (const [key, spec] of Object.entries(rule.quantitativeOutputs)) {
+            const valRes = finalQuantMap[key]!;
+            specComputed[key] = Object.freeze({
+              label: spec.label,
+              unit: spec.unit,
+              status: valRes.status,
+              value: valRes.value,
+              matchedTableRecordIds: valRes.matchedTableRecordIds,
+              unknownDependencies: valRes.unknownDependencies,
+              ...(valRes.error ? { error: valRes.error } : {}),
+            });
+          }
+        }
+        const boundEffect = bindHohfeldPosition(rule.effect, rel.binding);
+        possibleBaselineEffects.push(
+          Object.freeze({
+            relationId: rel.binding.relationId,
+            ruleId: res.ruleId,
+            articlePath: res.articlePath,
+            title: res.title,
+            abstractEffect: rule.effect,
+            boundEffect,
+            validityEffect: rule.validityEffect,
+            objectBindings: objBindings,
+            computedValues: widenForUndecidedModifiers(rule, Object.freeze(specComputed)),
+            temporalOutcome: res.temporalOutcome,
+          }),
+        );
+      }
     }
   }
 
-  // v0.6 (P1-5): Evaluate law-agnostic GlobalConstraintSpecs over baseline snapshot via join-semilattice
+  // v0.6 (P1-5) + v0.7 (S1): Evaluate law-agnostic GlobalConstraintSpecs over `(must, may, openWorld)`
   const allGlobalConstraints = packages.flatMap((p) => p.globalConstraints ?? []);
   const {
     effects: instantiatedEffects,
@@ -1455,6 +1686,8 @@ export function evaluateMultiRelationCase(
   } = evaluateGlobalConstraints({
     specs: allGlobalConstraints,
     baselineEffects,
+    possibleBaselineEffects,
+    objectScopeCompleteness: caseInput.objectScopeCompleteness,
     relationContexts,
     tables: allTables,
     isHoliday: caseInput.isHoliday,

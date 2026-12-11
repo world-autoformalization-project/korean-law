@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- AFT partial-information semantics (`ApproxResult`, `ApproxBool`, `ApproxInt`, `ApproxDate`, `ApproxSet`, `evalProRataInterval`) in Lean 4 (`Semantics/Approx.lean`) and pure `BigInt` TS (`src/domain/approx.ts`).
 - 4-layer Lean 4 Core alignment (`EpistemicInput`, `SlotInput`, `evalEpistemic_*`/`evalAdjudicative_*`/`evalBurdenActive_*`), Adjudicative Theorems 22–24, and CI `Conformance.lean` (`by decide`).
 - Law-agnostic `GlobalConstraintSpec` (`proRataAggregateCap` with exact `BigInt` floor pro-rata, `exclusivityMutex`) in `evaluateMultiRelationCase`, declared for Decree Art. 10(3) multi-tenant 1/2 cap.
 - Orthogonal Plane 2 `SourceTier` × `ReasoningAuthority`, fail-closed `ExecutionMode` (`strict` | `interpretive` | `exploratory`), and transitive `heuristicDependent` taint propagation.
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Fixed premature pro-rata fixation on `UNDECIDED` / open-world participants in `global_constraints.ts` via `(must, may, openWorld)` AFT interval bounds (`INTERVAL_BOUNDED`).
 - Restored official verbatim Housing Lease Decree Art. 10(3)–(4) texts in `source_texts.json` and corrected the multi-tenant pro-rata cap citation to `HL-DEC-10-3-HALF-HOUSE-CAP`.
 - Corrected WFS product-lattice iteration bound ($4|R|+1$) and `ODD_CYCLE_UNDECIDED` semantics in `docs/semantics/well-founded-semantics.md`, and added fail-fast convergence checks in `wfs_solver.ts`.
 - Unified `evalConditionCore` to align `ProofStandard` across L1/L2, enforce static slot `burdenBearer` precedence, preserve `"undecided"` slots, and unify highest-priority-wins + post-modification conflict detection.
