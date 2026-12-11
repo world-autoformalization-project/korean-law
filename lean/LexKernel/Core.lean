@@ -1232,10 +1232,10 @@ theorem k3_and_info_monotone :
   | x :: xs, y :: ys, hLen, hElem => by
     dsimp [k3And]
     apply k3_and2_info_monotone
-    · exact hElem 0 (by simp) (by simp)
-    · apply k3_and_info_monotone (by simp at hLen; exact hLen)
+    · exact hElem 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
+    · apply k3_and_info_monotone (Nat.succ.inj hLen)
       intro i hx hy
-      exact hElem (i + 1) (by omega) (by omega)
+      exact hElem (i + 1) (Nat.succ_lt_succ hx) (Nat.succ_lt_succ hy)
 
 theorem k3_or_info_monotone :
     ∀ {xs ys : List Truth3},
@@ -1246,10 +1246,10 @@ theorem k3_or_info_monotone :
   | x :: xs, y :: ys, hLen, hElem => by
     dsimp [k3Or]
     apply k3_or2_info_monotone
-    · exact hElem 0 (by simp) (by simp)
-    · apply k3_or_info_monotone (by simp at hLen; exact hLen)
+    · exact hElem 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
+    · apply k3_or_info_monotone (Nat.succ.inj hLen)
       intro i hx hy
-      exact hElem (i + 1) (by omega) (by omega)
+      exact hElem (i + 1) (Nat.succ_lt_succ hx) (Nat.succ_lt_succ hy)
 
 theorem evalGuardedFallback_info_monotone (g : Bool) {p p' f f' : Truth3}
     (hp : p.infoLe p' = true) (hf : f.infoLe f' = true) :
@@ -1260,15 +1260,15 @@ theorem adjudicative_unproven_constitutive_fails
     (bearer prop : String) (sb : Option String) (std : ProofStandard) (req : Option ProofStandard) :
     (EpistemicStatus.unproven bearer std).evalAdjudicative
       req sb prop .preconditions false (some .proponent) = .tFalse := by
-  unfold EpistemicStatus.evalAdjudicative EpistemicStatus.resolvesTo3Opt resolveUnprovenUnderBurden
-  cases resolveEffectiveBearer sb (some bearer) <;> rfl
+  dsimp [EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt, resolveUnprovenUnderBurden]
+  cases resolveEffectiveBearer sb (some bearer) <;> simp
 
 theorem adjudicative_unproven_impeditive_in_exceptions_fails_exception
     (bearer prop : String) (sb : Option String) (std : ProofStandard) (req : Option ProofStandard) :
     (EpistemicStatus.unproven bearer std).evalAdjudicative
       req sb prop .exceptions false (some .opponent) = .tFalse := by
-  unfold EpistemicStatus.evalAdjudicative EpistemicStatus.resolvesTo3Opt resolveUnprovenUnderBurden
-  cases resolveEffectiveBearer sb (some bearer) <;> rfl
+  dsimp [EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt, resolveUnprovenUnderBurden]
+  cases resolveEffectiveBearer sb (some bearer) <;> simp
 
 theorem nullableInt_evalIntCmpEpistemic_lt_eq_true_elim
     {inp : NullableInt} {req : Option ProofStandard} {y : Int}
