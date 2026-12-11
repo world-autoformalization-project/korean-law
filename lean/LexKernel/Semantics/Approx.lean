@@ -2665,59 +2665,10 @@ def approxBoolToTruth3 (r : ApproxResult ApproxBool) : Truth3 :=
     | some t => t
     | none   => .tUnknown
 
-/-- Bridges `NullableInt` into unified `ApproxResult ApproxInt` (retiring legacy `EvalInt`). -/
-def NullableInt.toApproxInt : NullableInt → ApproxResult ApproxInt
-  | .num v       => ApproxResult.ok (ApproxInt.exact v)
-  | .missing     => ApproxResult.ok ApproxInt.top
-  | .nullVal     => ApproxResult.definitelyErr
-  | .epistemic s =>
-    match s.resolvesTo3Opt none with
-    | .tUnknown => ApproxResult.ok ApproxInt.top
-    | _         => ApproxResult.definitelyErr
-
 def evalMismatchCmpApprox : CmpOp → ApproxResult ApproxBool
   | .eq => ApproxResult.ok .tFalse
   | .ne => ApproxResult.ok .tTrue
   | _   => ApproxResult.definitelyErr
-
-def StringFactInput.evalCmpStrEpistemicApprox
-    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .omitted  => ApproxResult.ok .tUnknown
-  | .strVal v => ApproxResult.ok (evalStrCmp op v rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
-
-def NullableInt.evalNullCmpEpistemicApprox
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .missing => ApproxResult.ok .tUnknown
-  | .nullVal =>
-    match op with
-    | .eq => ApproxResult.ok .tTrue
-    | .ne => ApproxResult.ok .tFalse
-    | _   => ApproxResult.definitelyErr
-  | .num _   => evalMismatchCmpApprox op
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
-
-def NullableInt.evalIntCmpEpistemicApprox
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .missing => ApproxResult.ok .tUnknown
-  | .nullVal => evalMismatchCmpApprox op
-  | .num x   => ApproxResult.ok (evalIntCmp op x rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
 
 private def anyLookupKeyMissing : List (String × LookupKeyVal) → Bool
   | [] => false
@@ -2983,3 +2934,58 @@ theorem aiAdd_unbounded_lo_right (a b : ApproxResult ApproxInt)
       simp [aiAddInterval, optAddLo, hvbLo]
 
 end LexKernel.Semantics
+
+namespace LexKernel
+
+open LexKernel.Semantics
+
+/-- Bridges `NullableInt` into unified `ApproxResult ApproxInt` (retiring legacy `EvalInt`). -/
+def NullableInt.toApproxInt : NullableInt → ApproxResult ApproxInt
+  | .num v       => ApproxResult.ok (ApproxInt.exact v)
+  | .missing     => ApproxResult.ok ApproxInt.top
+  | .nullVal     => ApproxResult.definitelyErr
+  | .epistemic s =>
+    match s.resolvesTo3Opt none with
+    | .tUnknown => ApproxResult.ok ApproxInt.top
+    | _         => ApproxResult.definitelyErr
+
+def StringFactInput.evalCmpStrEpistemicApprox
+    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .omitted  => ApproxResult.ok .tUnknown
+  | .strVal v => ApproxResult.ok (evalStrCmp op v rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+def NullableInt.evalNullCmpEpistemicApprox
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .missing => ApproxResult.ok .tUnknown
+  | .nullVal =>
+    match op with
+    | .eq => ApproxResult.ok .tTrue
+    | .ne => ApproxResult.ok .tFalse
+    | _   => ApproxResult.definitelyErr
+  | .num _   => evalMismatchCmpApprox op
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+def NullableInt.evalIntCmpEpistemicApprox
+    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) :
+    ApproxResult ApproxBool :=
+  match inp with
+  | .missing => ApproxResult.ok .tUnknown
+  | .nullVal => evalMismatchCmpApprox op
+  | .num x   => ApproxResult.ok (evalIntCmp op x rhs)
+  | .epistemic s =>
+    match s.resolvesTo3Opt req with
+    | .tUnknown => ApproxResult.ok .tUnknown
+    | _         => evalMismatchCmpApprox op
+
+end LexKernel
