@@ -2188,11 +2188,11 @@ test("v0.6 P1-4: Unified highest-priority-wins across all 6 ActionTermModificati
   const multiReport = evaluateMultiRelationCase([pkg], {
     defaultTimeline: "2026-01-01",
     entities: [
-      { entityId: "E-LL", kind: "naturalPerson", label: "임대인" },
-      { entityId: "E-TN", kind: "naturalPerson", label: "임차인" },
-      { entityId: "E-ST", kind: "stateOrgan", label: "국가" },
-      { entityId: "E-MU", kind: "stateOrgan", label: "지자체" },
-      { entityId: "E-HOUSE", kind: "realProperty", label: "대상 주택" },
+      { entityId: "E-LL", kind: "naturalPerson", name: "임대인" },
+      { entityId: "E-TN", kind: "naturalPerson", name: "임차인" },
+      { entityId: "E-ST", kind: "stateOrgan", name: "국가" },
+      { entityId: "E-MU", kind: "stateOrgan", name: "지자체" },
+      { entityId: "E-HOUSE", kind: "property", name: "대상 주택" },
     ],
     relations: [
       {
@@ -2273,9 +2273,9 @@ test("v0.6 Unified evalConditionCore: ProofStandard alignment, static slot burde
     koreanSummaryTemplate: "증명도 테스트",
   };
 
-  // Under-proved fact (preponderance < beyondReasonableDoubt): Layer 1 epistemic MUST be "unknown" (NOT "true"!)
+  // Under-proved fact (primaFacie < beyondReasonableDoubt): Layer 1 epistemic MUST be "unknown" (NOT "true"!)
   const underRes = evaluateRule(stdRule, {
-    strictFact: { kind: "proved", std: "preponderance" },
+    strictFact: { kind: "proved", std: "primaFacie" },
   });
   assert.equal(underRes.epistemicTruth, "unknown");
   assert.equal(underRes.adjudicativeTruth, "false");
@@ -2334,7 +2334,7 @@ test("v0.6 Unified evalConditionCore: ProofStandard alignment, static slot burde
         {
           op: "fact",
           key: "f1",
-          requiredProofStandard: "preponderance",
+          requiredProofStandard: "primaFacie",
           burdenOfProof: { bearer: "landlord", role: "constitutive", standard: "highProbability" },
           label: "충돌 증명도+모순 증명책임",
         },

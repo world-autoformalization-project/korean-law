@@ -130,6 +130,14 @@ function transformValueExpr(
         key: subFactKey(expr.key, factSubs),
         label: applyTermSubs(expr.label, termSubs),
       };
+    case "param":
+      return {
+        ...expr,
+        label: applyTermSubs(expr.label, termSubs),
+        ...(expr.defaultExpr
+          ? { defaultExpr: transformValueExpr(expr.defaultExpr, termSubs, factSubs, excluded) }
+          : {}),
+      };
     case "add":
     case "mul":
     case "min":
