@@ -152,7 +152,7 @@ export const housingLeaseScenarios: ReadonlyArray<SemanticVerificationScenario> 
       const art6_2 = mmEval.find((r) => r.ruleId === "RULE-HL-6_2-1")!;
       const derived6_3_4 = mmEval.find((r) => r.ruleId === "RULE-HL-6_3-4-DERIVED")!;
 
-      // 3. 제3조의3 제5항(기존 임차인) vs 제6항(후속 임차인) 분리: 기존 임차인 평가 시 제8조가 override되지 않음
+      // 3. 제3조의3 제5항(신규취득 vs 기존유지) 및 제6항(후속 임차인) 분리: 기존 임차인 평가 시 제8조가 override되지 않음
       const priorTenant = evaluatePackage(pkg, "2026-05-01", {
         leaseholdRegistrationCompleted: true,
         isPriorRegisteredTenant: true,
@@ -160,7 +160,8 @@ export const housingLeaseScenarios: ReadonlyArray<SemanticVerificationScenario> 
         hasOpposingPowerBeforeAuctionReg: true,
         withinDecreeSmallTenantThreshold: true,
       });
-      const r3_3_5 = priorTenant.find((r) => r.ruleId === "RULE-HL-3_3-5")!;
+      const r3_3_5Acquire = priorTenant.find((r) => r.ruleId === "RULE-HL-3_3-5-ACQUIRE")!;
+      const r3_3_5Preserve = priorTenant.find((r) => r.ruleId === "RULE-HL-3_3-5-PRESERVE")!;
       const r3_3_6 = priorTenant.find((r) => r.ruleId === "RULE-HL-3_3-6")!;
       const r8_1 = priorTenant.find((r) => r.ruleId === "RULE-HL-8-1")!;
 
@@ -174,7 +175,8 @@ export const housingLeaseScenarios: ReadonlyArray<SemanticVerificationScenario> 
           art6_2.finalEffective === false &&
           derived6_3_4?.finalEffective === true &&
           derived6_3_4.derivedFrom?.invokingRuleId === "RULE-HL-6_3-4" &&
-          r3_3_5.finalEffective === true &&
+          r3_3_5Acquire.finalEffective === false &&
+          r3_3_5Preserve.finalEffective === true &&
           r3_3_6.finalEffective === false &&
           r8_1.finalEffective === true,
         details: {

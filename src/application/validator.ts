@@ -53,6 +53,7 @@ const VALID_RANKS = new Set<NormRank>([
   "statute",
   "presidentialDecree",
   "ministerialRule",
+  "localOrdinance",
   "contract",
 ]);
 
@@ -384,7 +385,11 @@ export function lintStatutePackage(
       }
     }
 
-    if (rule.rank === "presidentialDecree" || rule.rank === "ministerialRule") {
+    if (
+      rule.rank === "presidentialDecree" ||
+      rule.rank === "ministerialRule" ||
+      rule.rank === "localOrdinance"
+    ) {
       if (!rule.delegatedFrom) {
         diagnostics.push({
           gate: "GATE_2_LINTER",

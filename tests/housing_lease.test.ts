@@ -225,12 +225,15 @@ test("Art. 3-3(5) vs Art. 3-3(6) separation, Hohfeld Claim/NoRight conflict dete
   );
   assert.equal(report.runtimeConflicts.length, 0);
   const art10 = report.results.find((r) => r.ruleId === "RULE-HL-10")!;
+  const art3_1 = report.results.find((r) => r.ruleId === "RULE-HL-3-1")!;
   const civil618 = report.results.find((r) => r.ruleId === "RULE-CIVIL-618")!;
   const art3_3_6 = report.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!;
   const art8_1 = report.results.find((r) => r.ruleId === "RULE-HL-8-1")!;
   assert.equal(art10.finalEffective, true);
-  assert.equal(civil618.finalEffective, false);
-  assert.ok(civil618.overriddenBy.some((s) => s.includes("RULE-HL-10")));
+  assert.equal(art3_1.finalEffective, true);
+  // v0.4: Civil Code Art. 618 (lease formation) applies cumulatively with Housing Lease Art. 3(1) & Art. 10 (partial clause void)
+  assert.equal(civil618.finalEffective, true);
+  assert.equal(civil618.overriddenBy.length, 0);
   assert.equal(art3_3_6.finalEffective, true);
   assert.equal(art8_1.finalEffective, false);
   assert.ok(art8_1.overriddenBy.some((s) => s.includes("RULE-HL-3_3-6")));

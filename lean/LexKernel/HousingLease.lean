@@ -123,10 +123,11 @@ def calcSuperPriorityAmount
       else
         0
 
-/-- 제10조(편면적 강행규정): 이 법에 위반된 약정으로서 임차인에게 불리한 것은 효력이 없다 -/
+/-- 제10조(편면적 강행규정): 이 법에 위반된 약정으로서 임차인에게 불리한 것은 효력이 없다.
+    임차인에게 불리하지 않은 약정은 제10조에 의하여 무효가 되지 아니한다(`.notInvalidated`, 타 법령상 무효 사유 유보). -/
 def evalArt10Validity (violatesStatute : Bool) (unfavorableToTenant : Bool) :
     LegalValidity HLActor :=
-  if violatesStatute && unfavorableToTenant then .void else .valid
+  if violatesStatute && unfavorableToTenant then .void else .notInvalidated "RULE-HL-10"
 
 /-- 제6조의3 계약갱신요구권 평가 입력 (Plane 1 순수 구조) -/
 structure RenewalRequestInput where

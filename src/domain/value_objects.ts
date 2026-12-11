@@ -10,15 +10,25 @@ export type NormRank =
   | "statute"
   | "presidentialDecree"
   | "ministerialRule"
+  | "localOrdinance"
   | "contract";
 
 export const NORM_RANK_LEVEL: Readonly<Record<NormRank, number>> = Object.freeze({
-  constitution: 5,
-  statute: 4,
-  presidentialDecree: 3,
-  ministerialRule: 2,
+  constitution: 6,
+  statute: 5,
+  presidentialDecree: 4,
+  ministerialRule: 3,
+  localOrdinance: 2,
   contract: 1,
 });
+
+/**
+ * v0.4: Orthogonal functional classification of a legal norm
+ * (kept orthogonal to defeasibility/overrides so a norm can be both `conduct` and defeasible).
+ */
+export type NormCategory = "conduct" | "constitutive" | "competence" | "evidentiary";
+
+export type OverrideKind = "exclude" | "rebut" | "invalidate" | "modify";
 
 export type OverrideReason =
   | "lexSuperior"
@@ -95,6 +105,8 @@ export interface DerivedRuleProvenance {
 export interface OverrideEdge {
   readonly targetRuleId: string;
   readonly reason: OverrideReason;
+  /** v0.4: Semantic effect of the override (defaults to `"exclude"` if omitted) */
+  readonly kind?: OverrideKind;
 }
 
 /**

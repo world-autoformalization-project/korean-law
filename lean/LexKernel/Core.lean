@@ -43,7 +43,8 @@ def SourceSpan.isEffectiveOn (s : SourceSpan) (asOf : Date) : Bool :=
 
 /-- C3 (축 1): 법문 명시 법률행위 효력 격자 (Legal Validity Lattice) -/
 inductive LegalValidity (Actor : Type) where
-  | valid                                                  -- 확정 유효
+  | valid                                                  -- 확정 유효 (전 법체계 종합 판단 결과)
+  | notInvalidated (byRuleId : String)                     -- 특정 규범에 의하여 무효가 아님 (타 법령상 무효 가능성 유보)
   | void                                                   -- 당연 무효 ("효력이 없다")
   | voidable      (holder : Actor) (deadline : Option Date)-- 취소 가능 ("취소할 수 있다")
   | pendingVoid   (cureCondition : String)                 -- 유동적 무효
@@ -140,14 +141,16 @@ inductive NormRank where
   | statute
   | presidentialDecree
   | ministerialRule
+  | localOrdinance
   | contract
   deriving Repr, DecidableEq
 
 def NormRank.level : NormRank -> Nat
-  | .constitution       => 5
-  | .statute            => 4
-  | .presidentialDecree => 3
-  | .ministerialRule    => 2
+  | .constitution       => 6
+  | .statute            => 5
+  | .presidentialDecree => 4
+  | .ministerialRule    => 3
+  | .localOrdinance     => 2
   | .contract           => 1
 
 /-- C5: 비단조 우선순위 근거 -/
@@ -254,9 +257,10 @@ theorem criminal_advantageous_analogy_allowed :
 theorem illustrative_forbids_eContrario :
     allowEContrario .illustrative = false := rfl
 
-/-- 정리 7: 켈젠 위계 — 헌법 > 법률 > 대통령령 > 부령 > 계약 특약. -/
+/-- 정리 7: 켈젠 위계 — 헌법 > 법률 > 대통령령 > 부령 > 조례 > 계약 특약. -/
 theorem kelsen_rank_strict_hierarchy :
-    NormRank.contract.level < NormRank.ministerialRule.level ∧
+    NormRank.contract.level < NormRank.localOrdinance.level ∧
+    NormRank.localOrdinance.level < NormRank.ministerialRule.level ∧
     NormRank.ministerialRule.level < NormRank.presidentialDecree.level ∧
     NormRank.presidentialDecree.level < NormRank.statute.level ∧
     NormRank.statute.level < NormRank.constitution.level := by

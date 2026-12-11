@@ -827,7 +827,7 @@ test("4.2 MutatisMutandis excludedClauses strips targeted clause & Gate 2 blocks
 test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant exclusion operate without mutual interference", () => {
   const tl = createEventTimeline("2026-06-01", { earliestMortgageDate: "2024-03-01" });
 
-  // Case A: 기존 임차인(임차권등기 완료 후 퇴거) -> 제3조의3 제5항 활성, 제6항 비활성, 제8조·시행령 최우선변제 유지!
+  // Case A: 기존 임차인(임차권등기 완료 후 퇴거) -> 제3조의3 제5항 단서(PRESERVE) 활성, 신규취득(ACQUIRE)·제6항 비활성, 제8조·시행령 최우선변제 유지!
   const priorTenant = evaluateLegalSystem(allPackages, tl, {
     leaseholdRegistrationCompleted: true,
     isPriorRegisteredTenant: true,
@@ -838,7 +838,8 @@ test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant
     depositWon: 100_000_000,
     houseValueWon: 300_000_000,
   });
-  assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5")!.finalEffective, true);
+  assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-PRESERVE")!.finalEffective, true);
+  assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-ACQUIRE")!.finalEffective, false);
   assert.equal(priorTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!.finalEffective, false);
   const priorArt8 = priorTenant.results.find((r) => r.ruleId === "RULE-HL-8-1")!;
   assert.equal(priorArt8.finalEffective, true, "Art. 3-3(6) must NOT interfere with prior tenant's Art. 8 right");
@@ -847,6 +848,16 @@ test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant
   assert.equal(priorDec.finalEffective, true);
   assert.equal(priorDec.computedValues.protectedAmountWon?.value, 55_000_000);
   assert.equal(priorTenant.runtimeConflicts.length, 0);
+
+  // Case A-2 (v0.4): 기존에 대항력·우선변제권이 없었던 임차인의 임차권등기 완료 -> 제3조의3 제5항 본문(ACQUIRE)으로 신규 취득!
+  const newlyAcquiringTenant = evaluateLegalSystem(allPackages, tl, {
+    leaseholdRegistrationCompleted: true,
+    isPriorRegisteredTenant: false,
+    subsequentToLeaseholdRegOrder: false,
+  });
+  assert.equal(newlyAcquiringTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-ACQUIRE")!.finalEffective, true);
+  assert.equal(newlyAcquiringTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-PRESERVE")!.finalEffective, false);
+  assert.equal(newlyAcquiringTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!.finalEffective, false);
 
   // Case B: 후속 임차인(임차권등기 완료 주택을 이후에 임차) -> 제3조의3 제6항 활성, 제8조 lexSpecialis 배제, 시행령 배제!
   const subseqTenant = evaluateLegalSystem(allPackages, tl, {
@@ -859,7 +870,8 @@ test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant
     depositWon: 100_000_000,
     houseValueWon: 300_000_000,
   });
-  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5")!.finalEffective, false);
+  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-PRESERVE")!.finalEffective, false);
+  assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-5-ACQUIRE")!.finalEffective, false);
   assert.equal(subseqTenant.results.find((r) => r.ruleId === "RULE-HL-3_3-6")!.finalEffective, true);
   const subseqArt8 = subseqTenant.results.find((r) => r.ruleId === "RULE-HL-8-1")!;
   assert.equal(subseqArt8.burdenResolvedActive, true);
@@ -869,8 +881,8 @@ test("5.1 Art. 3-3(5) prior tenant preservation vs Art. 3-3(6) subsequent tenant
   assert.equal(subseqTenant.runtimeConflicts.length, 0);
 });
 
-test("5.2 Art. 4(1) vs Art. 4(2) separation & Art. 10 asymmetric mandatory protection (favorable vs unfavorable clauses)", () => {
-  // 1년 약정: 임대인 주장 시 2년 간주(RULE-HL-4-1 활성), 임차인 1년 유효 주장 시 예외로 비활성(1년 유효)
+test("5.2 Art. 4(1) vs Art. 4(2) separation, Art. 10 partial voidness & cumulative Civil Code Art. 618", () => {
+  // 1년 약정: 임대인 주장 시 2년 간주(RULE-HL-4-1 활성), 민법 제618조 임대차 성립도 누적 유지!
   const landlordClaim = evaluateLegalSystem(allPackages, "2026-06-01", {
     agreedUseAndProfit: true,
     agreedRentPayment: true,
@@ -879,7 +891,7 @@ test("5.2 Art. 4(1) vs Art. 4(2) separation & Art. 10 asymmetric mandatory prote
   });
   assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-HL-4-1")!.finalEffective, true);
   assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-HL-4-2")!.finalEffective, false);
-  assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, false);
+  assert.equal(landlordClaim.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, true);
 
   const tenantShorterValid = evaluateLegalSystem(allPackages, "2026-06-01", {
     agreedUseAndProfit: true,
@@ -899,7 +911,7 @@ test("5.2 Art. 4(1) vs Art. 4(2) separation & Art. 10 asymmetric mandatory prote
   assert.equal(holdoverDeposit.results.find((r) => r.ruleId === "RULE-HL-4-1")!.finalEffective, false);
   assert.equal(holdoverDeposit.results.find((r) => r.ruleId === "RULE-HL-4-2")!.finalEffective, true);
 
-  // 제10조 편면적 강행규정: 임차인 유리 특약 -> 비활성(유효), 임차인 불리 특약 -> 당연 무효(RULE-CIVIL-618 override)
+  // 제10조 편면적 강행규정: 불리한 위법 약정만 부분 무효화하며 민법 제618조 임대차 성립 자체를 소멸시키지 않음
   const favorableClause = evaluateLegalSystem(allPackages, "2026-06-01", {
     agreedUseAndProfit: true,
     agreedRentPayment: true,
@@ -916,7 +928,84 @@ test("5.2 Art. 4(1) vs Art. 4(2) separation & Art. 10 asymmetric mandatory prote
     clauseUnfavorableToTenant: true,
   });
   assert.equal(unfavorableClause.results.find((r) => r.ruleId === "RULE-HL-10")!.finalEffective, true);
-  assert.equal(unfavorableClause.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, false);
+  assert.equal(unfavorableClause.results.find((r) => r.ruleId === "RULE-CIVIL-618")!.finalEffective, true);
+});
+
+test("5.3 v0.4 Art. 7(1) rent reduction, Art. 7(2) municipal ordinance lower cap, and Art. 3-3(1) applicant vs court power separation", () => {
+  const tl = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2025-01-01" });
+
+  // 1) Art. 7(2) proviso: municipal ordinance sets 3% (300 bps) lower cap -> 100M * 3% = 3M cap
+  const with3PctOrd = evaluateLegalSystem(
+    allPackages,
+    tl,
+    {
+      currentRentWon: 100_000_000,
+      requestedRentWon: 103_000_000,
+      localOrdinanceCapBps: 300,
+    },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+  );
+  const r7OrdOk = with3PctOrd.results.find((r) => r.ruleId === "RULE-HL-7-1")!;
+  assert.equal(r7OrdOk.finalEffective, true);
+  assert.equal(r7OrdOk.computedValues.maxRentIncreaseWon?.value, 3_000_000);
+
+  // Exceeding 3% municipal ordinance cap (requesting 4%) is rejected even though <= 5% national ceiling
+  const exceed3PctOrd = evaluateLegalSystem(
+    allPackages,
+    tl,
+    {
+      currentRentWon: 100_000_000,
+      requestedRentWon: 104_000_000,
+      localOrdinanceCapBps: 300,
+    },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+  );
+  assert.equal(exceed3PctOrd.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  // An ordinance attempting 8% (800 bps) is clamped to the statutory 5% ceiling ("본문의 범위에서")
+  const illegal8PctOrd = evaluateLegalSystem(
+    allPackages,
+    tl,
+    {
+      currentRentWon: 100_000_000,
+      requestedRentWon: 105_000_000,
+      localOrdinanceCapBps: 800,
+    },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+  );
+  assert.equal(
+    illegal8PctOrd.results.find((r) => r.ruleId === "RULE-HL-7-1")!.computedValues.maxRentIncreaseWon?.value,
+    5_000_000,
+  );
+
+  // 2) Art. 7(1) tenant rent reduction (RULE-HL-7-1-REDUCE): applies WITHOUT 1-year wait or 5% limit
+  const reduceEval = evaluateLegalSystem(
+    allPackages,
+    createEventTimeline("2025-04-01", { lastRentAgreementOrIncreaseDate: "2025-01-01" }),
+    { requestingRentReduction: true },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+  );
+  assert.equal(reduceEval.results.find((r) => r.ruleId === "RULE-HL-7-1-REDUCE")!.finalEffective, true);
+  assert.equal(reduceEval.results.find((r) => r.ruleId === "RULE-HL-7-1")!.finalEffective, false);
+
+  // 3) Art. 3-3(1)/(2) procedural power separation: tenant initiates proceeding; court issues order
+  const applyRule = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-3_3-1-APPLY")!;
+  const orderRule = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-3_3-1-ORDER")!;
+  assert.equal(applyRule.effect.kind, "power");
+  assert.equal(applyRule.effect.holder, "tenant");
+  assert.equal(applyRule.effect.subject, "court");
+  assert.equal(orderRule.effect.kind, "power");
+  assert.equal(orderRule.effect.holder, "court");
+  assert.equal(orderRule.effect.subject, "landlord");
+
+  const procEval = evaluateLegalSystem(allPackages, tl, {
+    leaseEnded: true,
+    depositUnreturned: true,
+    causePrimaFacieShown: { kind: "proved", std: "primaFacie" },
+    leaseholdRegApplicationFiled: true,
+  });
+  assert.equal(procEval.results.find((r) => r.ruleId === "RULE-HL-3_3-1-APPLY")!.finalEffective, true);
+  assert.equal(procEval.results.find((r) => r.ruleId === "RULE-HL-3_3-1-ORDER")!.finalEffective, true);
 });
 
 // ============================================================================

@@ -36,7 +36,8 @@ export type LegalHierarchyTier =
   | "constitution"
   | "statutes"
   | "decrees"
-  | "ministerial_rules";
+  | "ministerial_rules"
+  | "local_ordinances";
 
 export interface LawModule {
   /** Hierarchical path under `src/laws/`, e.g. `statutes/housing_lease` or `decrees/housing_lease_decree` */

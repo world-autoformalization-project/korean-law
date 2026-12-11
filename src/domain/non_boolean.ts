@@ -7,6 +7,7 @@
 
 export type LegalValidity =
   | { readonly kind: "valid" }
+  | { readonly kind: "notInvalidated"; readonly byRuleId: string; readonly note?: string }
   | { readonly kind: "void"; readonly reason: string }
   | { readonly kind: "voidable"; readonly holder: string; readonly deadlineRule?: string }
   | { readonly kind: "pendingVoid"; readonly cureCondition: string }

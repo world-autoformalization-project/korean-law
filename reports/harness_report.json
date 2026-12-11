@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T14:05:55.219Z",
+  "timestamp": "2026-12-11T14:11:35.605Z",
   "strictMode": false,
   "registeredLaws": [
     "statutes/civil_code",
@@ -11,7 +11,7 @@
     {
       "gate": "GATE_1_PROVENANCE",
       "status": "PASS",
-      "summary": "등록된 3개 법령(20개 원문, 20개 규칙) 스키마·SHA-256 해시·Lean 동기화 모두 일치",
+      "summary": "등록된 3개 법령(20개 원문, 23개 규칙) 스키마·SHA-256 해시·Lean 동기화 모두 일치",
       "details": []
     },
     {
@@ -137,15 +137,15 @@
     {
       "gate": "GATE_5_BACKTRANSLATION",
       "status": "PASS",
-      "summary": "3개 법령(20개 원규칙 + 1개 준용 파생 = 21개 규칙) 결정론적 한글 역번역 감사 리포트 생성 완료"
+      "summary": "3개 법령(23개 원규칙 + 1개 준용 파생 = 24개 규칙) 결정론적 한글 역번역 감사 리포트 생성 완료"
     },
     {
       "gate": "GATE_6_GRAPH_PROJECTION",
       "status": "PASS",
-      "summary": "통합 법령 그래프(20개 노드, 35개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 15개 드리프트 0건 검증 완료",
+      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 15개 드리프트 0건 검증 완료",
       "details": {
-        "graphNodes": 20,
-        "graphEdges": 35,
+        "graphNodes": 23,
+        "graphEdges": 38,
         "hasDelegationCycle": false,
         "checkedArtifacts": 15,
         "driftedArtifacts": []

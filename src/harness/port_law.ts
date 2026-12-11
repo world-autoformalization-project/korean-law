@@ -29,6 +29,7 @@ const TIERS: ReadonlyArray<LegalHierarchyTier> = [
   "statutes",
   "decrees",
   "ministerial_rules",
+  "local_ordinances",
 ];
 
 const TIER_TO_RANK: Readonly<Record<LegalHierarchyTier, NormRank>> = {
@@ -36,6 +37,7 @@ const TIER_TO_RANK: Readonly<Record<LegalHierarchyTier, NormRank>> = {
   statutes: "statute",
   decrees: "presidentialDecree",
   ministerial_rules: "ministerialRule",
+  local_ordinances: "localOrdinance",
 };
 
 function toPascalCase(slug: string): string {

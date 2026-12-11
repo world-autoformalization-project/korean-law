@@ -113,6 +113,8 @@ function leanValidity(v: LegalValidity | null): string {
   switch (v.kind) {
     case "valid":
       return "some .valid";
+    case "notInvalidated":
+      return `some (.notInvalidated ${leanStr(v.byRuleId)})`;
     case "void":
       return "some .void";
     case "voidable":
