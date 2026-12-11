@@ -280,7 +280,7 @@ theorem generated_art7_unknown_ordinance_stays_not_active
             cases h2 : (aiFdiv (aiMul a (ApproxResult.ok ApproxInt.top)) (ApproxResult.ok (ApproxInt.exact 10000))).val with
             | none => rw [h2] at hDiv10kSome; cases hDiv10kSome
             | some _ => rfl
-        have hIfLo := aiIf_unknown_unbounded_lo_left _ _ hMinLo hMinSome
+        have hIfLo := aiIf_unknown_unbounded_lo_left _ (aiFdiv a (ApproxResult.ok (ApproxInt.exact 20))) hMinLo hMinSome
         have hAddLo := aiAdd_unbounded_lo_right a _ hIfLo
         exact approxBoolToTruth3_aiLe_unbounded_lo _ _ hAddLo
     apply hCase inp.currentRentWon.toApproxInt
