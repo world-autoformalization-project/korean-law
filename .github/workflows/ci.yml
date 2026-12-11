@@ -87,9 +87,22 @@ jobs:
           grep -q "Invariant NoJeonseFraudRace is violated" reports_tla_current.log
           echo "CONFIRMED: TLC found minimal counterexample trace for current-law race condition."
 
-      - name: Verify Generated Amendment Protocol eliminates Jeonse-Fraud Race Condition (0 violations)
+      - name: Verify Generated Amendment Protocol eliminates post-completion race (0 violations)
         run: |
           java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseAmendment.cfg tla/generated/HousingLeaseAmendment.tla
+
+      - name: Verify Generated Amendment Partial-Filing Protocol exposes residual pre-delivery gap (expected counterexample)
+        run: |
+          set +e
+          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -deadlock -config tla/generated/HousingLeaseAmendmentPartialFiling.cfg tla/generated/HousingLeaseAmendmentPartialFiling.tla | tee reports_tla_gap.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            echo "ERROR: Expected NoGapBeforeDeliveryRace invariant violation, but TLC passed!"
+            exit 1
+          fi
+          grep -q "Invariant NoGapBeforeDeliveryRace is violated" reports_tla_gap.log
+          echo "CONFIRMED: TLC found minimal counterexample trace for pre-delivery partial-filing gap."
 
       - name: Verify Generated Renewal Lifecycle Protocol (0 violations)
         run: |

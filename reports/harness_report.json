@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T14:11:35.605Z",
+  "timestamp": "2026-12-11T14:16:24.861Z",
   "strictMode": false,
   "registeredLaws": [
     "statutes/civil_code",
@@ -102,7 +102,7 @@
     {
       "gate": "GATE_4_TEMPORAL_MODEL_CHECK",
       "status": "PASS",
-      "summary": "전체 3개 시간·절차 프로토콜 모델 체킹 기대 결과 모두 일치",
+      "summary": "전체 4개 시간·절차 프로토콜 모델 체킹 기대 결과 모두 일치",
       "details": [
         {
           "lawPath": "statutes/housing_lease",
@@ -120,9 +120,21 @@
           "lawPath": "statutes/housing_lease",
           "protocolName": "HousingLeaseAmendment",
           "matchedExpectation": true,
-          "summary": "HousingLeaseAmendment: 0 위반 증명 (54상태)",
-          "statesExplored": 54,
+          "summary": "HousingLeaseAmendment: 0 위반 증명 (86상태)",
+          "statesExplored": 86,
           "counterexampleActions": []
+        },
+        {
+          "lawPath": "statutes/housing_lease",
+          "protocolName": "HousingLeaseAmendmentPartialFiling",
+          "matchedExpectation": true,
+          "summary": "HousingLeaseAmendmentPartialFiling: 기대된 성문법 경합 반례(NoGapBeforeDeliveryRace) 검출 (2단계)",
+          "statesExplored": 86,
+          "counterexampleActions": [
+            "Init",
+            "TenantFileRegistration",
+            "LandlordRegisterMortgage"
+          ]
         },
         {
           "lawPath": "statutes/housing_lease",
@@ -142,12 +154,12 @@
     {
       "gate": "GATE_6_GRAPH_PROJECTION",
       "status": "PASS",
-      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 15개 드리프트 0건 검증 완료",
+      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 17개 드리프트 0건 검증 완료",
       "details": {
         "graphNodes": 23,
         "graphEdges": 38,
         "hasDelegationCycle": false,
-        "checkedArtifacts": 15,
+        "checkedArtifacts": 17,
         "driftedArtifacts": []
       }
     },
