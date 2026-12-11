@@ -261,8 +261,11 @@ private theorem combine_tf_mono {t1 f1 t2 f2 : Bool}
     ∀ v2, (if t2 && f2 then some Truth3.tUnknown else if t2 then some Truth3.tTrue else if f2 then some Truth3.tFalse else none) = some v2 →
       ∃ v1, (if t1 && f1 then some Truth3.tUnknown else if t1 then some Truth3.tTrue else if f1 then some Truth3.tFalse else none) = some v1 ∧
         ApproxBool.le v1 v2 := by
+  intro v2 hv2
   cases t1 <;> cases f1 <;> cases t2 <;> cases f2 <;>
-    intro v2 hv2 <;> simp_all [ApproxBool.le, Truth3.infoLe]
+    simp_all only [Bool.and_self, Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
+      ite_true, ite_false, Option.some.injEq, reduceCtorEq, forall_true_left, exists_eq_left'] <;>
+    first | contradiction | (try subst hv2; rfl)
 
 theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
     (ha : ApproxResult.infoLe ApproxBool.le a1 a2)
@@ -287,6 +290,7 @@ theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       · exact Or.inl (htA h)
       · exact Or.inr (ha.1 h)
   · intro v2 hv2
+    dsimp only [abAnd] at hv2 ⊢
     exact combine_tf_mono
       (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨htA h.1, htB h.2⟩)
       (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (hfA x)) (fun x => Or.inr (hfB x)))
@@ -349,6 +353,7 @@ theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       · exact Or.inl (hfA h)
       · exact Or.inr (ha.1 h)
   · intro v2 hv2
+    dsimp only [abOr] at hv2 ⊢
     exact combine_tf_mono
       (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (htA x)) (fun x => Or.inr (htB x)))
       (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨hfA h.1, hfB h.2⟩)
@@ -363,6 +368,15 @@ structure ApproxInt where
   deriving Repr, DecidableEq
 
 def ApproxInt.exact (v : Int) : ApproxInt := { lo := some v, hi := some v }
+
+/-- Non-emptiness / well-formedness invariant for `ApproxInt` (`lo ≤ hi`, matching TS `approxIntInterval`). -/
+def ApproxInt.wf (i : ApproxInt) : Prop :=
+  match i.lo, i.hi with
+  | some l, some h => l ≤ h
+  | _, _ => True
+
+def ApproxResult.wfInt (r : ApproxResult ApproxInt) : Prop :=
+  ∀ v, r.val = some v → v.wf
 def ApproxInt.top : ApproxInt := { lo := none, hi := none }
 
 def leLo (lo : Option Int) (x : Int) : Prop :=
@@ -795,6 +809,810 @@ theorem aiMul_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
         all_goals try exact ⟨trivial, trivial⟩
         exact int_mul_bounds hloA hhiA hloB hhiB
 
+theorem aiSub_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
+    ApproxResult.infoLe ApproxInt.le (aiSub a1 b1) (aiSub a2 b2) := by
+  constructor
+  · intro hErr
+    simp only [aiSub, Bool.or_eq_true] at hErr ⊢
+    exact hErr.elim (fun h => Or.inl (ha.1 h)) (fun h => Or.inr (hb.1 h))
+  · intro v2 hv2
+    cases hA2 : a2.val with
+    | none => simp [aiSub, hA2] at hv2
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none => simp [aiSub, hA2, hB2] at hv2
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, hla, hha⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        simp only [aiSub, hA2, hB2, Option.some.injEq] at hv2
+        subst hv2
+        refine ⟨aiSubInterval va1 vb1, by simp [aiSub, hA1, hB1], ?_, ?_⟩
+        · rcases va1 with ⟨la1, _⟩; rcases va2 with ⟨la2, _⟩
+          rcases vb1 with ⟨_, hb1⟩; rcases vb2 with ⟨_, hb2⟩
+          cases la1 <;> cases la2 <;> cases hb1 <;> cases hb2 <;>
+            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAdd, optNeg, optLoLe, optHiLe] at hla hhb ⊢ <;>
+            first | trivial | omega | cases hla | cases hhb
+        · rcases va1 with ⟨_, ha1⟩; rcases va2 with ⟨_, ha2⟩
+          rcases vb1 with ⟨lb1, _⟩; rcases vb2 with ⟨lb2, _⟩
+          cases ha1 <;> cases ha2 <;> cases lb1 <;> cases lb2 <;>
+            simp only [aiSubInterval, aiAddInterval, aiNegInterval, optAdd, optNeg, optLoLe, optHiLe] at hha hlb ⊢ <;>
+            first | trivial | omega | cases hha | cases hlb
+
+theorem aiMin_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
+    ApproxResult.infoLe ApproxInt.le (aiMin a1 b1) (aiMin a2 b2) := by
+  constructor
+  · intro hErr
+    simp only [aiMin, Bool.or_eq_true] at hErr ⊢
+    exact hErr.elim (fun h => Or.inl (ha.1 h)) (fun h => Or.inr (hb.1 h))
+  · intro v2 hv2
+    cases hA2 : a2.val with
+    | none => simp [aiMin, hA2] at hv2
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none => simp [aiMin, hA2, hB2] at hv2
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, hla, hha⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        simp only [aiMin, hA2, hB2, Option.some.injEq] at hv2
+        subst hv2
+        refine ⟨aiMinInterval va1 vb1, by simp [aiMin, hA1, hB1], ?_, ?_⟩
+        · rcases va1 with ⟨la1, _⟩; rcases va2 with ⟨la2, _⟩
+          rcases vb1 with ⟨lb1, _⟩; rcases vb2 with ⟨lb2, _⟩
+          cases la1 <;> cases la2 <;> cases lb1 <;> cases lb2 <;>
+            simp only [aiMinInterval, optMinLo, optLoLe, intMin] at hla hlb ⊢ <;>
+            first | trivial | omega | cases hla | cases hlb | (split <;> omega) | (split <;> split <;> omega)
+        · rcases va1 with ⟨_, ha1⟩; rcases va2 with ⟨_, ha2⟩
+          rcases vb1 with ⟨_, hb1⟩; rcases vb2 with ⟨_, hb2⟩
+          cases ha1 <;> cases ha2 <;> cases hb1 <;> cases hb2 <;>
+            simp only [aiMinInterval, optMinHi, optHiLe, intMin] at hha hhb ⊢ <;>
+            first | trivial | omega | cases hha | cases hhb | (split <;> omega) | (split <;> split <;> omega)
+
+theorem aiMax_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
+    ApproxResult.infoLe ApproxInt.le (aiMax a1 b1) (aiMax a2 b2) := by
+  constructor
+  · intro hErr
+    simp only [aiMax, Bool.or_eq_true] at hErr ⊢
+    exact hErr.elim (fun h => Or.inl (ha.1 h)) (fun h => Or.inr (hb.1 h))
+  · intro v2 hv2
+    cases hA2 : a2.val with
+    | none => simp [aiMax, hA2] at hv2
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none => simp [aiMax, hA2, hB2] at hv2
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, hla, hha⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        simp only [aiMax, hA2, hB2, Option.some.injEq] at hv2
+        subst hv2
+        refine ⟨aiMaxInterval va1 vb1, by simp [aiMax, hA1, hB1], ?_, ?_⟩
+        · rcases va1 with ⟨la1, _⟩; rcases va2 with ⟨la2, _⟩
+          rcases vb1 with ⟨lb1, _⟩; rcases vb2 with ⟨lb2, _⟩
+          cases la1 <;> cases la2 <;> cases lb1 <;> cases lb2 <;>
+            simp only [aiMaxInterval, optMaxLo, optLoLe, intMax] at hla hlb ⊢ <;>
+            first | trivial | omega | cases hla | cases hlb | (split <;> omega) | (split <;> split <;> omega)
+        · rcases va1 with ⟨_, ha1⟩; rcases va2 with ⟨_, ha2⟩
+          rcases vb1 with ⟨_, hb1⟩; rcases vb2 with ⟨_, hb2⟩
+          cases ha1 <;> cases ha2 <;> cases hb1 <;> cases hb2 <;>
+            simp only [aiMaxInterval, optMaxHi, optHiLe, intMax] at hha hhb ⊢ <;>
+            first | trivial | omega | cases hha | cases hhb | (split <;> omega) | (split <;> split <;> omega)
+
+private theorem exact_zero_refine {v : ApproxInt} (hle : ApproxInt.le (ApproxInt.exact 0) v) (hwf : v.wf) :
+    v = ApproxInt.exact 0 := by
+  rcases v with ⟨l, h⟩
+  rcases hle with ⟨hl, hh⟩
+  cases l with
+  | none => cases hl
+  | some lv =>
+    cases h with
+    | none => cases hh
+    | some hv =>
+      dsimp only [ApproxInt.exact, optLoLe, optHiLe, ApproxInt.wf] at hl hh hwf
+      have hlv : lv = 0 := by omega
+      have hhv : hv = 0 := by omega
+      subst hlv; subst hhv; rfl
+
+theorem aiMul_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2)
+    (hwa2 : a2.wfInt) (hwb2 : b2.wfInt) :
+    ApproxResult.infoLe ApproxInt.le (aiMul a1 b1) (aiMul a2 b2) := by
+  constructor
+  · intro hErr
+    simp only [aiMul, Bool.or_eq_true] at hErr ⊢
+    exact hErr.elim (fun h => Or.inl (ha.1 h)) (fun h => Or.inr (hb.1 h))
+  · intro v2 hv2
+    cases hA2 : a2.val with
+    | none => simp [aiMul, hA2] at hv2
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none => simp [aiMul, hA2, hB2] at hv2
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, hla, hha⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        simp only [aiMul, hA2, hB2, Option.some.injEq] at hv2
+        subst hv2
+        refine ⟨aiMulInterval va1 vb1, by simp [aiMul, hA1, hB1], ?_⟩
+        unfold aiMulInterval
+        by_cases hZ1 : (va1 == ApproxInt.exact 0 || vb1 == ApproxInt.exact 0) = true
+        · rw [if_pos hZ1]
+          simp only [Bool.or_eq_true, beq_iff_eq] at hZ1
+          have hZ2 : (va2 == ApproxInt.exact 0 || vb2 == ApproxInt.exact 0) = true := by
+            cases hZ1 with
+            | inl h1 =>
+              subst h1
+              have := exact_zero_refine ⟨hla, hha⟩ (hwa2 va2 hA2)
+              subst this; simp
+            | inr h1 =>
+              subst h1
+              have := exact_zero_refine ⟨hlb, hhb⟩ (hwb2 vb2 hB2)
+              subst this; simp
+          rw [if_pos hZ2]
+          exact ⟨by simp [ApproxInt.exact, optLoLe], by simp [ApproxInt.exact, optHiLe]⟩
+        · rw [if_neg hZ1]
+          by_cases hZ2 : (va2 == ApproxInt.exact 0 || vb2 == ApproxInt.exact 0) = true
+          · rw [if_pos hZ2]
+            rcases va1 with ⟨la1, ha1⟩; rcases vb1 with ⟨lb1, hb1⟩
+            cases la1 <;> cases ha1 <;> cases lb1 <;> cases hb1
+            all_goals try exact ⟨trivial, trivial⟩
+            -- Both bounded: `0 ∈ γ(va1) * γ(vb1)` because `va2 = [0,0]` or `vb2 = [0,0]`!
+            rename_i xl1 xh1 yl1 yh1
+            simp only [Bool.or_eq_true, beq_iff_eq] at hZ2
+            cases hZ2 with
+            | inl hA20 =>
+              subst hA20
+              dsimp only [ApproxInt.exact, optLoLe, optHiLe] at hla hha
+              have hwfB := hwb2 vb2 hB2
+              rcases vb2 with ⟨lb2, hb2⟩
+              cases lb2 with
+              | none => cases hlb
+              | some y2l =>
+                cases hb2 with
+                | none => cases hhb
+                | some y2h =>
+                  dsimp only [optLoLe, optHiLe, ApproxInt.wf] at hlb hhb hwfB
+                  have ⟨hL, hH⟩ := int_mul_bounds hla hha hlb (Int.le_trans hwfB hhb)
+                  simpa [Int.zero_mul, ApproxInt.exact, optLoLe, optHiLe] using And.intro hL hH
+            | inr hB20 =>
+              subst hB20
+              dsimp only [ApproxInt.exact, optLoLe, optHiLe] at hlb hhb
+              have hwfA := hwa2 va2 hA2
+              rcases va2 with ⟨la2, ha2⟩
+              cases la2 with
+              | none => cases hla
+              | some x2l =>
+                cases ha2 with
+                | none => cases hha
+                | some x2h =>
+                  dsimp only [optLoLe, optHiLe, ApproxInt.wf] at hla hha hwfA
+                  have ⟨hL, hH⟩ := int_mul_bounds hla (Int.le_trans hwfA hha) hlb hhb
+                  simpa [Int.mul_zero, ApproxInt.exact, optLoLe, optHiLe] using And.intro hL hH
+          · rw [if_neg hZ2]
+            rcases va1 with ⟨la1, ha1⟩; rcases va2 with ⟨la2, ha2⟩
+            rcases vb1 with ⟨lb1, hb1⟩; rcases vb2 with ⟨lb2, hb2⟩
+            cases la1 <;> cases ha1 <;> cases lb1 <;> cases hb1
+            all_goals try exact ⟨trivial, trivial⟩
+            cases la2 <;> try (cases hla)
+            cases ha2 <;> try (cases hha)
+            cases lb2 <;> try (cases hlb)
+            cases hb2 <;> try (cases hhb)
+            have hwfA := hwa2 _ hA2
+            have hwfB := hwb2 _ hB2
+            dsimp only [optLoLe, optHiLe, ApproxInt.wf] at hla hha hlb hhb hwfA hwfB ⊢
+            have h1 := int_mul_bounds hla (Int.le_trans hwfA hha) hlb (Int.le_trans hwfB hhb)
+            have h2 := int_mul_bounds hla (Int.le_trans hwfA hha) (Int.le_trans hlb hwfB) hhb
+            have h3 := int_mul_bounds (Int.le_trans hla hwfA) hha hlb (Int.le_trans hwfB hhb)
+            have h4 := int_mul_bounds (Int.le_trans hla hwfA) hha (Int.le_trans hlb hwfB) hhb
+            constructor
+            · unfold intMin4 intMin; split <;> split <;> split <;> omega
+            · unfold intMax4 intMax; split <;> split <;> split <;> omega
+
+/-! ### Exact `Int.fdiv` Characterization & `aiFdiv` Soundness / Monotonicity -/
+
+private theorem fdiv_spec_pos {a b : Int} (hb : 0 < b) :
+    b * Int.fdiv a b ≤ a ∧ a < b * (Int.fdiv a b + 1) := by
+  cases b with
+  | negSucc _ => omega
+  | ofNat n =>
+    cases n with
+    | zero => omega
+    | succ k =>
+      cases a with
+      | ofNat m =>
+        have hdm := Nat.div_add_mod m (k + 1)
+        have hlt := Nat.mod_lt m (Nat.succ_pos k)
+        change Int.ofNat (k + 1) * Int.ofNat (m / (k + 1)) ≤ Int.ofNat m ∧
+               Int.ofNat m < Int.ofNat (k + 1) * (Int.ofNat (m / (k + 1)) + 1)
+        omega
+      | negSucc m =>
+        have hdm := Nat.div_add_mod m (k + 1)
+        have hlt := Nat.mod_lt m (Nat.succ_pos k)
+        change Int.ofNat (k + 1) * Int.negSucc (m / (k + 1)) ≤ Int.negSucc m ∧
+               Int.negSucc m < Int.ofNat (k + 1) * (Int.negSucc (m / (k + 1)) + 1)
+        have h1 : Int.ofNat (k + 1) * Int.negSucc (m / (k + 1)) = -Int.ofNat ((k + 1) * (m / (k + 1) + 1)) := by
+          omega
+        have h2 : Int.ofNat (k + 1) * (Int.negSucc (m / (k + 1)) + 1) = -Int.ofNat ((k + 1) * (m / (k + 1))) := by
+          omega
+        have hMul : (k + 1) * (m / (k + 1) + 1) = (k + 1) * (m / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+        omega
+
+private theorem fdiv_spec_neg {a b : Int} (hb : b < 0) :
+    a ≤ b * Int.fdiv a b ∧ b * (Int.fdiv a b + 1) < a := by
+  cases b with
+  | ofNat _ => omega
+  | negSucc k =>
+    cases a with
+    | ofNat m =>
+      cases m with
+      | zero =>
+        change (0 : Int) ≤ Int.negSucc k * 0 ∧ Int.negSucc k * (0 + 1) < 0
+        omega
+      | succ m' =>
+        have hdm := Nat.div_add_mod m' (k + 1)
+        have hlt := Nat.mod_lt m' (Nat.succ_pos k)
+        change Int.ofNat (m' + 1) ≤ Int.negSucc k * Int.negSucc (m' / (k + 1)) ∧
+               Int.negSucc k * (Int.negSucc (m' / (k + 1)) + 1) < Int.ofNat (m' + 1)
+        have h1 : Int.negSucc k * Int.negSucc (m' / (k + 1)) = Int.ofNat ((k + 1) * (m' / (k + 1) + 1)) := by
+          rfl
+        have h2 : Int.negSucc k * (Int.negSucc (m' / (k + 1)) + 1) = Int.ofNat ((k + 1) * (m' / (k + 1))) := by
+          have : Int.negSucc (m' / (k + 1)) + 1 = -Int.ofNat (m' / (k + 1)) := by omega
+          rw [this, Int.mul_neg]
+          have h3 : Int.negSucc k * Int.ofNat (m' / (k + 1)) = -Int.ofNat ((k + 1) * (m' / (k + 1))) := by omega
+          omega
+        have hMul : (k + 1) * (m' / (k + 1) + 1) = (k + 1) * (m' / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+        omega
+    | negSucc m =>
+      have hdm := Nat.div_add_mod (m + 1) (k + 1)
+      have hlt := Nat.mod_lt (m + 1) (Nat.succ_pos k)
+      change Int.negSucc m ≤ Int.negSucc k * Int.ofNat ((m + 1) / (k + 1)) ∧
+             Int.negSucc k * (Int.ofNat ((m + 1) / (k + 1)) + 1) < Int.negSucc m
+      have h1 : Int.negSucc k * Int.ofNat ((m + 1) / (k + 1)) = -Int.ofNat ((k + 1) * ((m + 1) / (k + 1))) := by omega
+      have h2 : Int.negSucc k * (Int.ofNat ((m + 1) / (k + 1)) + 1) = -Int.ofNat ((k + 1) * ((m + 1) / (k + 1) + 1)) := by
+        have hMul : (k + 1) * ((m + 1) / (k + 1) + 1) = (k + 1) * ((m + 1) / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+        omega
+      have hMul : (k + 1) * ((m + 1) / (k + 1) + 1) = (k + 1) * ((m + 1) / (k + 1)) + (k + 1) := Nat.mul_succ _ _
+      omega
+
+private theorem fdiv_le_of_mul_pos {a b k : Int} (hb : 0 < b) (h : a < b * (k + 1)) :
+    Int.fdiv a b ≤ k := by
+  have ⟨h1, _⟩ := fdiv_spec_pos hb
+  by_cases hle : Int.fdiv a b ≤ k
+  · exact hle
+  · have hge : k + 1 ≤ Int.fdiv a b := by omega
+    have hm := Int.mul_le_mul_of_nonneg_left hge (by omega : 0 ≤ b)
+    omega
+
+private theorem le_fdiv_of_mul_pos {a b k : Int} (hb : 0 < b) (h : b * k ≤ a) :
+    k ≤ Int.fdiv a b := by
+  have ⟨_, h2⟩ := fdiv_spec_pos hb
+  by_cases hle : k ≤ Int.fdiv a b
+  · exact hle
+  · have hge : Int.fdiv a b + 1 ≤ k := by omega
+    have hm := Int.mul_le_mul_of_nonneg_left hge (by omega : 0 ≤ b)
+    omega
+
+private theorem fdiv_le_of_mul_neg {a b k : Int} (hb : b < 0) (h : b * (k + 1) < a) :
+    Int.fdiv a b ≤ k := by
+  have ⟨h1, _⟩ := fdiv_spec_neg hb
+  by_cases hle : Int.fdiv a b ≤ k
+  · exact hle
+  · have hge : k + 1 ≤ Int.fdiv a b := by omega
+    have hm := int_mul_le_of_nonpos_left hge (by omega : b ≤ 0)
+    omega
+
+private theorem le_fdiv_of_mul_neg {a b k : Int} (hb : b < 0) (h : a ≤ b * k) :
+    k ≤ Int.fdiv a b := by
+  have ⟨_, h2⟩ := fdiv_spec_neg hb
+  by_cases hle : k ≤ Int.fdiv a b
+  · exact hle
+  · have hge : Int.fdiv a b + 1 ≤ k := by omega
+    have hm := int_mul_le_of_nonpos_left hge (by omega : b ≤ 0)
+    omega
+
+private theorem fdiv_mono_num_pos {a1 a2 b : Int} (ha : a1 ≤ a2) (hb : 0 < b) :
+    Int.fdiv a1 b ≤ Int.fdiv a2 b :=
+  le_fdiv_of_mul_pos hb (Int.le_trans (fdiv_spec_pos hb).1 ha)
+
+private theorem fdiv_anti_num_neg {a1 a2 b : Int} (ha : a1 ≤ a2) (hb : b < 0) :
+    Int.fdiv a2 b ≤ Int.fdiv a1 b :=
+  le_fdiv_of_mul_neg hb (Int.le_trans ha (fdiv_spec_neg hb).1)
+
+private theorem fdiv_bounds_pos {al ah bl bh x y : Int}
+    (hxL : al ≤ x) (hxH : x ≤ ah) (hyL : bl ≤ y) (hyH : y ≤ bh) (hbl : 0 < bl) :
+    intMin4 (Int.fdiv al bl) (Int.fdiv al bh) (Int.fdiv ah bl) (Int.fdiv ah bh) ≤ Int.fdiv x y ∧
+    Int.fdiv x y ≤ intMax4 (Int.fdiv al bl) (Int.fdiv al bh) (Int.fdiv ah bl) (Int.fdiv ah bh) := by
+  have hyPos : 0 < y := by omega
+  have hbhPos : 0 < bh := by omega
+  have hL1 : Int.fdiv al y ≤ Int.fdiv x y := fdiv_mono_num_pos hxL hyPos
+  have hH1 : Int.fdiv x y ≤ Int.fdiv ah y := fdiv_mono_num_pos hxH hyPos
+  have hDen : ∀ (a : Int), intMin (Int.fdiv a bl) (Int.fdiv a bh) ≤ Int.fdiv a y ∧
+                           Int.fdiv a y ≤ intMax (Int.fdiv a bl) (Int.fdiv a bh) := by
+    intro a
+    by_cases ha : 0 ≤ a
+    · -- `a ≥ 0`: `fdiv a d` is decreasing in `d > 0`
+      have hLow : Int.fdiv a bh ≤ Int.fdiv a y := by
+        have hq0 : 0 ≤ Int.fdiv a bh := le_fdiv_of_mul_pos hbhPos (by omega)
+        have h1 : y * Int.fdiv a bh ≤ bh * Int.fdiv a bh := Int.mul_le_mul_of_nonneg_right hyH hq0
+        exact le_fdiv_of_mul_pos hyPos (Int.le_trans h1 (fdiv_spec_pos hbhPos).1)
+      have hHigh : Int.fdiv a y ≤ Int.fdiv a bl := by
+        have hq0 : 0 ≤ Int.fdiv a y := le_fdiv_of_mul_pos hyPos (by omega)
+        have h1 : bl * Int.fdiv a y ≤ y * Int.fdiv a y := Int.mul_le_mul_of_nonneg_right hyL hq0
+        exact le_fdiv_of_mul_pos hbl (Int.le_trans h1 (fdiv_spec_pos hyPos).1)
+      exact ⟨Int.le_trans (intMin_le_right _ _) hLow, Int.le_trans hHigh (intMax_le_left _ _)⟩
+    · -- `a < 0`: `fdiv a d` is increasing in `d > 0`
+      have hLow : Int.fdiv a bl ≤ Int.fdiv a y := by
+        have hqNeg : Int.fdiv a bl ≤ -1 := fdiv_le_of_mul_pos hbl (by omega)
+        have h1 : y * Int.fdiv a bl ≤ bl * Int.fdiv a bl := int_mul_le_of_nonpos_right hyL (by omega)
+        exact le_fdiv_of_mul_pos hyPos (Int.le_trans h1 (fdiv_spec_pos hbl).1)
+      have hHigh : Int.fdiv a y ≤ Int.fdiv a bh := by
+        have hqNeg : Int.fdiv a y ≤ -1 := fdiv_le_of_mul_pos hyPos (by omega)
+        have h1 : bh * Int.fdiv a y ≤ y * Int.fdiv a y := int_mul_le_of_nonpos_right hyH (by omega)
+        exact le_fdiv_of_mul_pos hbhPos (Int.le_trans h1 (fdiv_spec_pos hyPos).1)
+      exact ⟨Int.le_trans (intMin_le_left _ _) hLow, Int.le_trans hHigh (intMax_le_right _ _)⟩
+  exact ⟨Int.le_trans (intMin_le_left _ _) (Int.le_trans (hDen al).1 hL1),
+         Int.le_trans hH1 (Int.le_trans (hDen ah).2 (intMax_le_right _ _))⟩
+
+private theorem fdiv_bounds_neg {al ah bl bh x y : Int}
+    (hxL : al ≤ x) (hxH : x ≤ ah) (hyL : bl ≤ y) (hyH : y ≤ bh) (hbh : bh < 0) :
+    intMin4 (Int.fdiv al bl) (Int.fdiv al bh) (Int.fdiv ah bl) (Int.fdiv ah bh) ≤ Int.fdiv x y ∧
+    Int.fdiv x y ≤ intMax4 (Int.fdiv al bl) (Int.fdiv al bh) (Int.fdiv ah bl) (Int.fdiv ah bh) := by
+  have hyNeg : y < 0 := by omega
+  have hblNeg : bl < 0 := by omega
+  have hL1 : Int.fdiv ah y ≤ Int.fdiv x y := fdiv_anti_num_neg hxH hyNeg
+  have hH1 : Int.fdiv x y ≤ Int.fdiv al y := fdiv_anti_num_neg hxL hyNeg
+  have hDen : ∀ (a : Int), intMin (Int.fdiv a bl) (Int.fdiv a bh) ≤ Int.fdiv a y ∧
+                           Int.fdiv a y ≤ intMax (Int.fdiv a bl) (Int.fdiv a bh) := by
+    intro a
+    by_cases ha : a ≤ 0
+    · -- `a ≤ 0, d < 0`: `fdiv a d ≥ 0`, increasing in `d` (smaller |d| gives larger quotient)
+      have hLow : Int.fdiv a bl ≤ Int.fdiv a y := by
+        have hq0 : 0 ≤ Int.fdiv a bl := le_fdiv_of_mul_neg hblNeg (by omega)
+        have h1 : bl * Int.fdiv a bl ≤ y * Int.fdiv a bl := Int.mul_le_mul_of_nonneg_right hyL hq0
+        exact le_fdiv_of_mul_neg hyNeg (Int.le_trans (fdiv_spec_neg hblNeg).1 h1)
+      have hHigh : Int.fdiv a y ≤ Int.fdiv a bh := by
+        have hq0 : 0 ≤ Int.fdiv a y := le_fdiv_of_mul_neg hyNeg (by omega)
+        have h1 : y * Int.fdiv a y ≤ bh * Int.fdiv a y := Int.mul_le_mul_of_nonneg_right hyH hq0
+        exact le_fdiv_of_mul_neg hbh (Int.le_trans (fdiv_spec_neg hyNeg).1 h1)
+      exact ⟨Int.le_trans (intMin_le_left _ _) hLow, Int.le_trans hHigh (intMax_le_right _ _)⟩
+    · -- `a > 0, d < 0`: `fdiv a d ≤ -1`, decreasing in `d`
+      have hLow : Int.fdiv a bh ≤ Int.fdiv a y := by
+        have hqNeg : Int.fdiv a bh ≤ -1 := fdiv_le_of_mul_neg hbh (by omega)
+        have h1 : bh * Int.fdiv a bh ≤ y * Int.fdiv a bh := int_mul_le_of_nonpos_right hyH (by omega)
+        exact le_fdiv_of_mul_neg hyNeg (Int.le_trans (fdiv_spec_neg hbh).1 h1)
+      have hHigh : Int.fdiv a y ≤ Int.fdiv a bl := by
+        have hqNeg : Int.fdiv a y ≤ -1 := fdiv_le_of_mul_neg hyNeg (by omega)
+        have h1 : y * Int.fdiv a y ≤ bl * Int.fdiv a y := int_mul_le_of_nonpos_right hyL (by omega)
+        exact le_fdiv_of_mul_neg hblNeg (Int.le_trans (fdiv_spec_neg hyNeg).1 h1)
+      exact ⟨Int.le_trans (intMin_le_right _ _) hLow, Int.le_trans hHigh (intMax_le_left _ _)⟩
+  exact ⟨Int.le_trans (intMin_le_right _ _) (Int.le_trans (hDen ah).1 hL1),
+         Int.le_trans hH1 (Int.le_trans (hDen al).2 (intMax_le_left _ _))⟩
+
+private theorem aiFdiv_canErr_of_left (a b : ApproxResult ApproxInt) (h : a.canErr = true) :
+    (aiFdiv a b).canErr = true := by
+  unfold aiFdiv
+  cases a.val with
+  | none => simp [h]
+  | some x =>
+    cases b.val with
+    | none => simp [h]
+    | some y =>
+      split
+      · rfl
+      · cases y.lo <;> cases y.hi <;> try (split <;> try (cases x.lo <;> cases x.hi <;> simp [h]) <;> simp [h]) <;> simp [h]
+
+private theorem aiFdiv_canErr_of_right (a b : ApproxResult ApproxInt) (h : b.canErr = true) :
+    (aiFdiv a b).canErr = true := by
+  unfold aiFdiv
+  cases a.val with
+  | none => simp [h]
+  | some x =>
+    cases b.val with
+    | none => simp [h]
+    | some y =>
+      split
+      · rfl
+      · cases y.lo <;> cases y.hi <;> try (split <;> try (cases x.lo <;> cases x.hi <;> simp [h]) <;> simp [h]) <;> simp [h]
+
+theorem aiFdiv_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
+    (hx : a.inGamma ApproxInt.mem x) (hy : b.inGamma ApproxInt.mem y) :
+    (aiFdiv a b).inGamma ApproxInt.mem (cIntFdiv x y) := by
+  cases x with
+  | none => exact aiFdiv_canErr_of_left a b hx
+  | some dx =>
+    cases y with
+    | none => exact aiFdiv_canErr_of_right a b hy
+    | some dy =>
+      rcases hx with ⟨va, hva, hloA, hhiA⟩
+      rcases hy with ⟨vb, hvb, hloB, hhiB⟩
+      by_cases hdy0 : dy = 0
+      · subst hdy0
+        dsimp only [cIntFdiv, beq_self_eq_true, ite_true, ApproxResult.inGamma, aiFdiv]
+        rw [hva, hvb]
+        split
+        · rfl
+        · cases hBL : vb.lo with
+          | none =>
+            cases hBH : vb.hi with
+            | none => rfl
+            | some yh =>
+              rw [hBH] at hhiB; dsimp only [leHi] at hhiB
+              have hN : ¬ (yh < 0) := by omega
+              simp [hN]
+          | some yl =>
+            cases hBH : vb.hi with
+            | none =>
+              rw [hBL] at hloB; dsimp only [leLo] at hloB
+              have hN : ¬ (yl > 0) := by omega
+              simp [hN]
+            | some yh =>
+              rw [hBL] at hloB; rw [hBH] at hhiB; dsimp only [leLo, leHi] at hloB hhiB
+              have hN : ¬ (yh < 0 || yl > 0) = true := by simp; omega
+              rw [if_neg hN]
+              cases va.lo <;> cases va.hi <;> rfl
+      · have hNe : (dy == 0) = false := beq_false_of_ne hdy0
+        dsimp only [cIntFdiv]
+        rw [hNe]
+        dsimp only [ApproxResult.inGamma, aiFdiv]
+        rw [hva, hvb]
+        by_cases hZ : (vb == ApproxInt.exact 0) = true
+        · simp only [beq_iff_eq] at hZ
+          subst hZ
+          dsimp only [ApproxInt.exact, leLo, leHi] at hloB hhiB
+          omega
+        · rw [if_neg hZ]
+          cases hBL : vb.lo with
+          | none =>
+            cases hBH : vb.hi with
+            | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+            | some yh => split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+          | some yl =>
+            cases hBH : vb.hi with
+            | none => split <;> exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+            | some yh =>
+              rw [hBL] at hloB; rw [hBH] at hhiB; dsimp only [leLo, leHi] at hloB hhiB
+              by_cases hNoZero : (yh < 0 || yl > 0) = true
+              · rw [if_pos hNoZero]
+                cases hAL : va.lo with
+                | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+                | some xl =>
+                  cases hAH : va.hi with
+                  | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+                  | some xh =>
+                    rw [hAL] at hloA; rw [hAH] at hhiA; dsimp only [leLo, leHi] at hloA hhiA
+                    refine ⟨fdivRangeNoZero xl xh yl yh, rfl, ?_⟩
+                    simp only [Bool.or_eq_true, decide_eq_true_eq] at hNoZero
+                    cases hNoZero with
+                    | inl hNeg => exact fdiv_bounds_neg hloA hhiA hloB hhiB hNeg
+                    | inr hPos => exact fdiv_bounds_pos hloA hhiA hloB hhiB hPos
+              · rw [if_neg hNoZero]
+                cases hAL : va.lo with
+                | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+                | some xl =>
+                  cases hAH : va.hi with
+                  | none => exact ⟨ApproxInt.top, rfl, trivial, trivial⟩
+                  | some xh =>
+                    rw [hAL] at hloA; rw [hAH] at hhiA; dsimp only [leLo, leHi] at hloA hhiA
+                    by_cases hdyNeg : dy < 0
+                    · have hylNeg : yl < 0 := by omega
+                      have hBnd := fdiv_bounds_neg hloA hhiA hloB (by omega : dy ≤ -1) (by omega)
+                      simp only [if_pos hylNeg]
+                      split
+                      · rename_i hyhPos
+                        refine ⟨{ lo := optMinLo (fdivRangeNoZero xl xh yl (-1)).lo (fdivRangeNoZero xl xh 1 yh).lo
+                                , hi := optMaxHi (fdivRangeNoZero xl xh yl (-1)).hi (fdivRangeNoZero xl xh 1 yh).hi },
+                                rfl, ?_, ?_⟩
+                        · dsimp only [fdivRangeNoZero, optMinLo, leLo, intMin]
+                          split <;> omega
+                        · dsimp only [fdivRangeNoZero, optMaxHi, leHi, intMax]
+                          split <;> omega
+                      · exact ⟨fdivRangeNoZero xl xh yl (-1), rfl, hBnd⟩
+                    · have hdyPos : 0 < dy := by omega
+                      have hyhPos : yh > 0 := by omega
+                      have hBnd := fdiv_bounds_pos hloA hhiA (by omega : 1 ≤ dy) hhiB (by omega)
+                      simp only [if_pos hyhPos]
+                      split
+                      · refine ⟨{ lo := optMinLo (fdivRangeNoZero xl xh yl (-1)).lo (fdivRangeNoZero xl xh 1 yh).lo
+                                , hi := optMaxHi (fdivRangeNoZero xl xh yl (-1)).hi (fdivRangeNoZero xl xh 1 yh).hi },
+                                rfl, ?_, ?_⟩
+                        · dsimp only [fdivRangeNoZero, optMinLo, leLo, intMin]
+                          split <;> omega
+                        · dsimp only [fdivRangeNoZero, optMaxHi, leHi, intMax]
+                          split <;> omega
+                      · exact ⟨fdivRangeNoZero xl xh 1 yh, rfl, hBnd⟩
+
+private theorem fdivRangeNoZero_mono_pos {al1 ah1 bl1 bh1 al2 ah2 bl2 bh2 : Int}
+    (hal : al1 ≤ al2) (hah : ah2 ≤ ah1) (hbl : bl1 ≤ bl2) (hbh : bh2 ≤ bh1)
+    (hwA2 : al2 ≤ ah2) (hwB2 : bl2 ≤ bh2) (hPos1 : 0 < bl1) :
+    ApproxInt.le (fdivRangeNoZero al1 ah1 bl1 bh1) (fdivRangeNoZero al2 ah2 bl2 bh2) := by
+  have h1 := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hPos1
+  have h2 := fdiv_bounds_pos hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hPos1
+  have h3 := fdiv_bounds_pos (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hPos1
+  have h4 := fdiv_bounds_pos (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hPos1
+  dsimp only [ApproxInt.le, fdivRangeNoZero, optLoLe, optHiLe]
+  constructor
+  · unfold intMin4 intMin; split <;> split <;> split <;> omega
+  · unfold intMax4 intMax; split <;> split <;> split <;> omega
+
+private theorem fdivRangeNoZero_mono_neg {al1 ah1 bl1 bh1 al2 ah2 bl2 bh2 : Int}
+    (hal : al1 ≤ al2) (hah : ah2 ≤ ah1) (hbl : bl1 ≤ bl2) (hbh : bh2 ≤ bh1)
+    (hwA2 : al2 ≤ ah2) (hwB2 : bl2 ≤ bh2) (hNeg1 : bh1 < 0) :
+    ApproxInt.le (fdivRangeNoZero al1 ah1 bl1 bh1) (fdivRangeNoZero al2 ah2 bl2 bh2) := by
+  have h1 := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) hbl (Int.le_trans hwB2 hbh) hNeg1
+  have h2 := fdiv_bounds_neg hal (Int.le_trans hwA2 hah) (Int.le_trans hbl hwB2) hbh hNeg1
+  have h3 := fdiv_bounds_neg (Int.le_trans hal hwA2) hah hbl (Int.le_trans hwB2 hbh) hNeg1
+  have h4 := fdiv_bounds_neg (Int.le_trans hal hwA2) hah (Int.le_trans hbl hwB2) hbh hNeg1
+  dsimp only [ApproxInt.le, fdivRangeNoZero, optLoLe, optHiLe]
+  constructor
+  · unfold intMin4 intMin; split <;> split <;> split <;> omega
+  · unfold intMax4 intMax; split <;> split <;> split <;> omega
+
+private theorem joinApproxInt_le_left (x : ApproxInt) (y : Option ApproxInt) :
+    ∃ vj, joinApproxInt (some x) y = some vj ∧ ApproxInt.le vj x := by
+  cases y with
+  | none => exact ⟨x, rfl, by rcases x with ⟨l, h⟩; cases l <;> cases h <;> simp [ApproxInt.le, optLoLe, optHiLe]⟩
+  | some vy =>
+    refine ⟨{ lo := optMinLo x.lo vy.lo, hi := optMaxHi x.hi vy.hi }, rfl, ?_, ?_⟩
+    · rcases x with ⟨lx, _⟩; rcases vy with ⟨ly, _⟩
+      cases lx <;> cases ly <;> simp only [optMinLo, optLoLe, intMin] <;> first | trivial | omega | (split <;> omega)
+    · rcases x with ⟨_, hx⟩; rcases vy with ⟨_, hy⟩
+      cases hx <;> cases hy <;> simp only [optMaxHi, optHiLe, intMax] <;> first | trivial | omega | (split <;> omega)
+
+private theorem joinApproxInt_le_right (x : Option ApproxInt) (y : ApproxInt) :
+    ∃ vj, joinApproxInt x (some y) = some vj ∧ ApproxInt.le vj y := by
+  cases x with
+  | none => exact ⟨y, rfl, by rcases y with ⟨l, h⟩; cases l <;> cases h <;> simp [ApproxInt.le, optLoLe, optHiLe]⟩
+  | some vx =>
+    refine ⟨{ lo := optMinLo vx.lo y.lo, hi := optMaxHi vx.hi y.hi }, rfl, ?_, ?_⟩
+    · rcases vx with ⟨lx, _⟩; rcases y with ⟨ly, _⟩
+      cases lx <;> cases ly <;> simp only [optMinLo, optLoLe, intMin] <;> first | trivial | omega | (split <;> omega)
+    · rcases vx with ⟨_, hx⟩; rcases y with ⟨_, hy⟩
+      cases hx <;> cases hy <;> simp only [optMaxHi, optHiLe, intMax] <;> first | trivial | omega | (split <;> omega)
+
+private theorem approxInt_le_trans {a b c : ApproxInt} (h1 : ApproxInt.le a b) (h2 : ApproxInt.le b c) :
+    ApproxInt.le a c := by
+  rcases a with ⟨la, ha⟩; rcases b with ⟨lb, hb⟩; rcases c with ⟨lc, hc⟩
+  rcases h1 with ⟨hl1, hh1⟩; rcases h2 with ⟨hl2, hh2⟩
+  constructor
+  · cases la <;> cases lb <;> cases lc <;> simp only [optLoLe] at hl1 hl2 ⊢ <;> first | trivial | omega | cases hl1 | cases hl2
+  · cases ha <;> cases hb <;> cases hc <;> simp only [optHiLe] at hh1 hh2 ⊢ <;> first | trivial | omega | cases hh1 | cases hh2
+
+private theorem approxInt_top_le (v : ApproxInt) : ApproxInt.le ApproxInt.top v := ⟨trivial, trivial⟩
+
+private theorem joinApproxInt_mono_both {a1 b1 a2 b2 : Option ApproxInt}
+    (ha : ∀ v2, a2 = some v2 → ∃ v1, a1 = some v1 ∧ ApproxInt.le v1 v2)
+    (hb : ∀ v2, b2 = some v2 → ∃ v1, b1 = some v1 ∧ ApproxInt.le v1 v2) :
+    ∀ vj2, joinApproxInt a2 b2 = some vj2 → ∃ vj1, joinApproxInt a1 b1 = some vj1 ∧ ApproxInt.le vj1 vj2 := by
+  intro vj2 hvj2
+  cases hA2 : a2 with
+  | none =>
+    cases hB2 : b2 with
+    | none => simp [joinApproxInt, hA2, hB2] at hvj2
+    | some vb2 =>
+      simp only [joinApproxInt, hA2, hB2, Option.some.injEq] at hvj2; subst hvj2
+      rcases hb vb2 hB2 with ⟨vb1, hB1, hleB⟩
+      rcases joinApproxInt_le_right a1 vb1 with ⟨vj1, hJ1, hleJ⟩
+      exact ⟨vj1, by rw [hB1]; exact hJ1, approxInt_le_trans hleJ hleB⟩
+  | some va2 =>
+    cases hB2 : b2 with
+    | none =>
+      simp only [joinApproxInt, hA2, hB2, Option.some.injEq] at hvj2; subst hvj2
+      rcases ha va2 hA2 with ⟨va1, hA1, hleA⟩
+      rcases joinApproxInt_le_left va1 b1 with ⟨vj1, hJ1, hleJ⟩
+      exact ⟨vj1, by rw [hA1]; exact hJ1, approxInt_le_trans hleJ hleA⟩
+    | some vb2 =>
+      simp only [joinApproxInt, hA2, hB2, Option.some.injEq] at hvj2; subst hvj2
+      rcases ha va2 hA2 with ⟨va1, hA1, hla, hha⟩
+      rcases hb vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+      refine ⟨{ lo := optMinLo va1.lo vb1.lo, hi := optMaxHi va1.hi vb1.hi },
+              by rw [hA1, hB1]; rfl, ?_, ?_⟩
+      · rcases va1 with ⟨la1, _⟩; rcases va2 with ⟨la2, _⟩; rcases vb1 with ⟨lb1, _⟩; rcases vb2 with ⟨lb2, _⟩
+        cases la1 <;> cases la2 <;> cases lb1 <;> cases lb2 <;>
+          simp only [optMinLo, optLoLe, intMin] at hla hlb ⊢ <;>
+          first | trivial | omega | cases hla | cases hlb | (split <;> omega) | (split <;> split <;> omega)
+      · rcases va1 with ⟨_, ha1⟩; rcases va2 with ⟨_, ha2⟩; rcases vb1 with ⟨_, hb1⟩; rcases vb2 with ⟨_, hb2⟩
+        cases ha1 <;> cases ha2 <;> cases hb1 <;> cases hb2 <;>
+          simp only [optMaxHi, optHiLe, intMax] at hha hhb ⊢ <;>
+          first | trivial | omega | cases hha | cases hhb | (split <;> omega) | (split <;> split <;> omega)
+
+theorem aiFdiv_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2)
+    (hwa2 : a2.wfInt) (hwb2 : b2.wfInt) :
+    ApproxResult.infoLe ApproxInt.le (aiFdiv a1 b1) (aiFdiv a2 b2) := by
+  constructor
+  · intro hErr
+    cases hA2 : a2.val with
+    | none =>
+      simp only [aiFdiv, hA2, Bool.or_eq_true] at hErr
+      exact hErr.elim (fun h => aiFdiv_canErr_of_left a1 b1 (ha.1 h)) (fun h => aiFdiv_canErr_of_right a1 b1 (hb.1 h))
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none =>
+        simp only [aiFdiv, hA2, hB2, Bool.or_eq_true] at hErr
+        exact hErr.elim (fun h => aiFdiv_canErr_of_left a1 b1 (ha.1 h)) (fun h => aiFdiv_canErr_of_right a1 b1 (hb.1 h))
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, _, _⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        by_cases hErrAB : a2.canErr = true ∨ b2.canErr = true
+        · exact hErrAB.elim (fun h => aiFdiv_canErr_of_left a1 b1 (ha.1 h)) (fun h => aiFdiv_canErr_of_right a1 b1 (hb.1 h))
+        · -- Neither `a2` nor `b2` has `canErr = true`, so `aiFdiv a2 b2` errored ONLY because `0 ∈ γ(vb2) ⊆ γ(vb1)`!
+          have h0Mem2 : ApproxInt.mem 0 vb2 := by
+            dsimp only [aiFdiv] at hErr
+            rw [hA2, hB2] at hErr
+            by_cases hZ2 : (vb2 == ApproxInt.exact 0) = true
+            · simp only [beq_iff_eq] at hZ2; subst hZ2; exact ⟨by simp [ApproxInt.exact, leLo], by simp [ApproxInt.exact, leHi]⟩
+            · rw [if_neg hZ2] at hErr
+              have hwfB := hwb2 vb2 hB2
+              rcases vb2 with ⟨lb2, hb2⟩
+              cases lb2 with
+              | none =>
+                cases hb2 with
+                | none => exact ⟨trivial, trivial⟩
+                | some yh2 =>
+                  by_cases hNeg : yh2 < 0
+                  · simp only [if_pos hNeg, Bool.or_eq_true] at hErr; exact False.elim (hErrAB hErr)
+                  · exact ⟨trivial, by dsimp [leHi]; omega⟩
+              | some yl2 =>
+                cases hb2 with
+                | none =>
+                  by_cases hPos : yl2 > 0
+                  · simp only [if_pos hPos, Bool.or_eq_true] at hErr; exact False.elim (hErrAB hErr)
+                  · exact ⟨by dsimp [leLo]; omega, trivial⟩
+                | some yh2 =>
+                  by_cases hNZ : (yh2 < 0 || yl2 > 0) = true
+                  · simp only [if_pos hNZ] at hErr
+                    cases va2.lo <;> cases va2.hi <;> simp only [Bool.or_eq_true] at hErr <;> exact False.elim (hErrAB hErr)
+                  · simp only [Bool.or_eq_true, decide_eq_true_eq] at hNZ
+                    exact ⟨by dsimp [leLo]; omega, by dsimp [leHi]; omega⟩
+          have h0Mem1 : ApproxInt.mem 0 vb1 := by
+            rcases h0Mem2 with ⟨hl2, hh2⟩
+            rcases vb1 with ⟨lb1, hb1⟩; rcases vb2 with ⟨lb2, hb2⟩
+            constructor
+            · cases lb1 <;> cases lb2 <;> simp only [optLoLe, leLo] at hlb hl2 ⊢ <;> first | trivial | omega | cases hlb
+            · cases hb1 <;> cases hb2 <;> simp only [optHiLe, leHi] at hhb hh2 ⊢ <;> first | trivial | omega | cases hhb
+          -- Since `0 ∈ γ(vb1)`, `aiFdiv a1 b1` MUST have `canErr = true`!
+          dsimp only [aiFdiv]
+          rw [hA1, hB1]
+          split
+          · rfl
+          · rcases h0Mem1 with ⟨h0l, h0h⟩
+            cases hBL1 : vb1.lo with
+            | none =>
+              cases hBH1 : vb1.hi with
+              | none => rfl
+              | some yh1 =>
+                rw [hBH1] at h0h; dsimp only [leHi] at h0h
+                have hN : ¬ (yh1 < 0) := by omega
+                simp [hN]
+            | some yl1 =>
+              cases hBH1 : vb1.hi with
+              | none =>
+                rw [hBL1] at h0l; dsimp only [leLo] at h0l
+                have hN : ¬ (yl1 > 0) := by omega
+                simp [hN]
+              | some yh1 =>
+                rw [hBL1] at h0l; rw [hBH1] at h0h; dsimp only [leLo, leHi] at h0l h0h
+                have hN : ¬ (yh1 < 0 || yl1 > 0) = true := by simp; omega
+                rw [if_neg hN]
+                cases va1.lo <;> cases va1.hi <;> rfl
+  · intro v2 hv2
+    cases hA2 : a2.val with
+    | none => simp [aiFdiv, hA2] at hv2
+    | some va2 =>
+      cases hB2 : b2.val with
+      | none => simp [aiFdiv, hA2, hB2] at hv2
+      | some vb2 =>
+        rcases ha.2 va2 hA2 with ⟨va1, hA1, hla, hha⟩
+        rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
+        have hwfA2 := hwa2 va2 hA2
+        have hwfB2 := hwb2 vb2 hB2
+        dsimp only [aiFdiv] at hv2 ⊢
+        rw [hA2, hB2] at hv2
+        rw [hA1, hB1]
+        by_cases hZ2 : (vb2 == ApproxInt.exact 0) = true
+        · simp [hZ2] at hv2
+        · rw [if_neg hZ2] at hv2
+          by_cases hZ1 : (vb1 == ApproxInt.exact 0) = true
+          · simp only [beq_iff_eq] at hZ1
+            subst hZ1
+            have := exact_zero_refine ⟨hlb, hhb⟩ hwfB2
+            subst this; simp at hZ2
+          · rw [if_neg hZ1]
+            cases hBL1 : vb1.lo with
+            | none =>
+              cases hBH1 : vb1.hi with
+              | none => exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+              | some yh1 => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+            | some yl1 =>
+              cases hBH1 : vb1.hi with
+              | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+              | some yh1 =>
+                rw [hBL1] at hlb; rw [hBH1] at hhb
+                cases hBL2 : vb2.lo with
+                | none => rw [hBL2] at hlb; cases hlb
+                | some yl2 =>
+                  cases hBH2 : vb2.hi with
+                  | none => rw [hBH2] at hhb; cases hhb
+                  | some yh2 =>
+                    rw [hBL2] at hlb hv2; rw [hBH2] at hhb hv2
+                    dsimp only [optLoLe, optHiLe] at hlb hhb
+                    dsimp only [ApproxInt.wf] at hwfB2; rw [hBL2, hBH2] at hwfB2
+                    cases hAL1 : va1.lo with
+                    | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+                    | some xl1 =>
+                      cases hAH1 : va1.hi with
+                      | none => split <;> exact ⟨ApproxInt.top, rfl, approxInt_top_le v2⟩
+                      | some xh1 =>
+                        rw [hAL1] at hla; rw [hAH1] at hha
+                        cases hAL2 : va2.lo with
+                        | none => rw [hAL2] at hla; cases hla
+                        | some xl2 =>
+                          cases hAH2 : va2.hi with
+                          | none => rw [hAH2] at hha; cases hha
+                          | some xh2 =>
+                            rw [hAL2] at hla hv2; rw [hAH2] at hha hv2
+                            dsimp only [optLoLe, optHiLe] at hla hha
+                            dsimp only [ApproxInt.wf] at hwfA2; rw [hAL2, hAH2] at hwfA2
+                            by_cases hNZ1 : (yh1 < 0 || yl1 > 0) = true
+                            · rw [if_pos hNZ1]
+                              simp only [Bool.or_eq_true, decide_eq_true_eq] at hNZ1
+                              have hNZ2 : (yh2 < 0 || yl2 > 0) = true := by
+                                simp only [Bool.or_eq_true, decide_eq_true_eq]; omega
+                              rw [if_pos hNZ2] at hv2
+                              simp only [Option.some.injEq] at hv2; subst hv2
+                              refine ⟨fdivRangeNoZero xl1 xh1 yl1 yh1, rfl, ?_⟩
+                              cases hNZ1 with
+                              | inl hNeg1 => exact fdivRangeNoZero_mono_neg hla hha hlb hhb hwfA2 hwfB2 hNeg1
+                              | inr hPos1 => exact fdivRangeNoZero_mono_pos hla hha hlb hhb hwfA2 hwfB2 hPos1
+                            · rw [if_neg hNZ1]
+                              simp only [Bool.or_eq_true, decide_eq_true_eq] at hNZ1
+                              by_cases hNZ2 : (yh2 < 0 || yl2 > 0) = true
+                              · rw [if_pos hNZ2] at hv2
+                                simp only [Option.some.injEq] at hv2; subst hv2
+                                simp only [Bool.or_eq_true, decide_eq_true_eq] at hNZ2
+                                cases hNZ2 with
+                                | inl hNeg2 =>
+                                  have hyl1 : yl1 < 0 := by omega
+                                  simp only [if_pos hyl1]
+                                  rcases joinApproxInt_le_left (fdivRangeNoZero xl1 xh1 yl1 (-1))
+                                    (if yh1 > 0 then some (fdivRangeNoZero xl1 xh1 1 yh1) else none) with ⟨vj, hJ, hleJ⟩
+                                  exact ⟨vj, hJ, approxInt_le_trans hleJ
+                                    (fdivRangeNoZero_mono_neg hla hha hlb (by omega : yh2 ≤ -1) hwfA2 hwfB2 (by omega))⟩
+                                | inr hPos2 =>
+                                  have hyh1 : yh1 > 0 := by omega
+                                  simp only [if_pos hyh1]
+                                  rcases joinApproxInt_le_right
+                                    (if yl1 < 0 then some (fdivRangeNoZero xl1 xh1 yl1 (-1)) else none)
+                                    (fdivRangeNoZero xl1 xh1 1 yh1) with ⟨vj, hJ, hleJ⟩
+                                  exact ⟨vj, hJ, approxInt_le_trans hleJ
+                                    (fdivRangeNoZero_mono_pos hla hha (by omega : 1 ≤ yl2) hhb hwfA2 hwfB2 (by omega))⟩
+                              · rw [if_neg hNZ2] at hv2
+                                exact joinApproxInt_mono_both
+                                  (fun w hw => by
+                                    split at hw
+                                    · rename_i hyl2
+                                      have hyl1 : yl1 < 0 := by omega
+                                      simp only [if_pos hyl1]
+                                      simp only [Option.some.injEq] at hw; subst hw
+                                      exact ⟨fdivRangeNoZero xl1 xh1 yl1 (-1), rfl,
+                                        fdivRangeNoZero_mono_neg hla hha hlb (Int.le_refl _) hwfA2 (by omega) (by omega)⟩
+                                    · cases hw)
+                                  (fun w hw => by
+                                    split at hw
+                                    · rename_i hyh2
+                                      have hyh1 : yh1 > 0 := by omega
+                                      simp only [if_pos hyh1]
+                                      simp only [Option.some.injEq] at hw; subst hw
+                                      exact ⟨fdivRangeNoZero xl1 xh1 1 yh1, rfl,
+                                        fdivRangeNoZero_mono_pos hla hha (Int.le_refl _) hhb hwfA2 (by omega) (by omega)⟩
+                                    · cases hw)
+                                  v2 hv2
+
 private theorem aiLe_canErr (a b : ApproxResult ApproxInt) :
     (aiLe a b).canErr = (a.canErr || b.canErr) := by
   unfold aiLe
@@ -815,16 +1633,37 @@ theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
     | some dy =>
       rcases hx with ⟨va, hva, hloA, hhiA⟩
       rcases hy with ⟨vb, hvb, hloB, hhiB⟩
-      dsimp [cIntLe, ApproxResult.inGamma, aiLe]
+      dsimp only [cIntLe, ApproxResult.inGamma, aiLe]
       rw [hva, hvb]
       refine ⟨_, rfl, ?_⟩
-      rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-      cases ha <;> cases lb <;> cases la <;> cases hb <;>
-        simp_all [ApproxBool.mem, leLo, leHi] <;>
-        first
-        | trivial
-        | (split <;> simp_all [ApproxBool.mem] <;> omega)
-        | (split <;> simp_all [ApproxBool.mem] <;> try (split <;> simp_all [ApproxBool.mem] <;> omega) <;> try omega)
+      dsimp only
+      split
+      · rename_i hT
+        cases hAH : va.hi with
+        | none => simp [hAH] at hT
+        | some xh =>
+          cases hBL : vb.lo with
+          | none => simp [hAH, hBL] at hT
+          | some yl =>
+            simp only [hAH, hBL, decide_eq_true_eq] at hT
+            rw [hAH] at hhiA; rw [hBL] at hloB
+            dsimp only [leHi, leLo] at hhiA hloB
+            dsimp only [ApproxBool.mem]
+            omega
+      · split
+        · rename_i _ hF
+          cases hAL : va.lo with
+          | none => simp [hAL] at hF
+          | some xl =>
+            cases hBH : vb.hi with
+            | none => simp [hAL, hBH] at hF
+            | some yh =>
+              simp only [hAL, hBH, decide_eq_true_eq] at hF
+              rw [hAL] at hloA; rw [hBH] at hhiB
+              dsimp only [leLo, leHi] at hloA hhiB
+              dsimp only [ApproxBool.mem]
+              omega
+        · trivial
 
 theorem aiIf_gamma_sound (c : ApproxResult ApproxBool) (t e : ApproxResult ApproxInt)
     (xc : Option Bool) (xt xe : Option Int)
@@ -890,7 +1729,8 @@ theorem aiIf_gamma_sound (c : ApproxResult ApproxBool) (t e : ApproxResult Appro
 
 theorem aiLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
     (ha : ApproxResult.infoLe ApproxInt.le a1 a2)
-    (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
+    (hb : ApproxResult.infoLe ApproxInt.le b1 b2)
+    (hwa2 : a2.wfInt) (hwb2 : b2.wfInt) :
     ApproxResult.infoLe ApproxBool.le (aiLe a1 b1) (aiLe a2 b2) := by
   constructor
   · intro hErr
@@ -909,16 +1749,76 @@ theorem aiLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
         rcases hb.2 vb2 hB2 with ⟨vb1, hB1, hlb, hhb⟩
         simp only [aiLe, hA2, hB2, Option.some.injEq] at hv2
         subst hv2
-        refine ⟨_, by simp [aiLe, hA1, hB1], ?_⟩
-        rcases va1 with ⟨la1, ha1⟩; rcases va2 with ⟨la2, ha2⟩
-        rcases vb1 with ⟨lb1, hb1⟩; rcases vb2 with ⟨lb2, hb2⟩
-        cases ha1 <;> cases ha2 <;> cases lb1 <;> cases lb2 <;>
-          cases la1 <;> cases la2 <;> cases hb1 <;> cases hb2 <;>
-          simp_all [ApproxBool.le, Truth3.infoLe, optLoLe, optHiLe] <;>
-          first
-          | trivial
-          | (split <;> simp_all [Truth3.infoLe] <;> omega)
-          | (split <;> simp_all [Truth3.infoLe] <;> try (split <;> simp_all [Truth3.infoLe] <;> omega) <;> try omega)
+        refine ⟨_, by dsimp only [aiLe]; rw [hA1, hB1], ?_⟩
+        dsimp only
+        split
+        · rename_i hT1
+          have hT2 : (match va2.hi, vb2.lo with | some xh, some yl => decide (xh ≤ yl) | _, _ => false) = true := by
+            cases hAH1 : va1.hi with
+            | none => simp [hAH1] at hT1
+            | some xh1 =>
+              cases hBL1 : vb1.lo with
+              | none => simp [hAH1, hBL1] at hT1
+              | some yl1 =>
+                simp only [hAH1, hBL1, decide_eq_true_eq] at hT1
+                rw [hAH1] at hha; rw [hBL1] at hlb
+                cases hAH2 : va2.hi with
+                | none => rw [hAH2] at hha; cases hha
+                | some xh2 =>
+                  cases hBL2 : vb2.lo with
+                  | none => rw [hBL2] at hlb; cases hlb
+                  | some yl2 =>
+                    rw [hAH2] at hha; rw [hBL2] at hlb
+                    dsimp only [optHiLe, optLoLe] at hha hlb
+                    simp only [decide_eq_true_eq]
+                    omega
+          rw [if_pos hT2]
+          rfl
+        · split
+          · rename_i _ hF1
+            have hF2 : (match va2.lo, vb2.hi with | some xl, some yh => decide (yh < xl) | _, _ => false) = true := by
+              cases hAL1 : va1.lo with
+              | none => simp [hAL1] at hF1
+              | some xl1 =>
+                cases hBH1 : vb1.hi with
+                | none => simp [hAL1, hBH1] at hF1
+                | some yh1 =>
+                  simp only [hAL1, hBH1, decide_eq_true_eq] at hF1
+                  rw [hAL1] at hla; rw [hBH1] at hhb
+                  cases hAL2 : va2.lo with
+                  | none => rw [hAL2] at hla; cases hla
+                  | some xl2 =>
+                    cases hBH2 : vb2.hi with
+                    | none => rw [hBH2] at hhb; cases hhb
+                    | some yh2 =>
+                      rw [hAL2] at hla; rw [hBH2] at hhb
+                      dsimp only [optLoLe, optHiLe] at hla hhb
+                      simp only [decide_eq_true_eq]
+                      omega
+            split
+            · rename_i hT2
+              cases hAH2 : va2.hi with
+              | none => simp [hAH2] at hT2
+              | some xh2 =>
+                cases hBL2 : vb2.lo with
+                | none => simp [hAH2, hBL2] at hT2
+                | some yl2 =>
+                  simp only [hAH2, hBL2, decide_eq_true_eq] at hT2
+                  cases hAL2 : va2.lo with
+                  | none => simp [hAL2] at hF2
+                  | some xl2 =>
+                    cases hBH2 : vb2.hi with
+                    | none => simp [hAL2, hBH2] at hF2
+                    | some yh2 =>
+                      simp only [hAL2, hBH2, decide_eq_true_eq] at hF2
+                      have hwfA := hwa2 va2 hA2
+                      have hwfB := hwb2 vb2 hB2
+                      dsimp only [ApproxInt.wf] at hwfA hwfB
+                      rw [hAL2, hAH2] at hwfA
+                      rw [hBL2, hBH2] at hwfB
+                      omega
+            · rw [if_pos hF2]; rfl
+          · rfl
 
 theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
     {t1 t2 e1 e2 : ApproxResult ApproxInt}
@@ -1084,6 +1984,25 @@ theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
           rcases hJoinMono ht.2 he.2 hv2 with ⟨v1, hJ1, hle1⟩
           exact ⟨v1, by simp [aiIf, hC1, hJ1], hle1⟩
 
+/-- Derived interval comparisons (`<`, `>=`, `>`, `==`, `!=`) with exact AFT soundness & monotonicity. -/
+def aiLt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe b a)
+def aiGe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := aiLe b a
+def aiGt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe a b)
+def aiEq (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abAnd (aiLe a b) (aiLe b a)
+def aiNe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiEq a b)
+
+theorem aiLt_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2)
+    (hwa2 : a2.wfInt) (hwb2 : b2.wfInt) :
+    ApproxResult.infoLe ApproxBool.le (aiLt a1 b1) (aiLt a2 b2) :=
+  abNot_info_monotone (aiLe_info_monotone hb ha hwb2 hwa2)
+
+theorem aiEq_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
+    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2)
+    (hwa2 : a2.wfInt) (hwb2 : b2.wfInt) :
+    ApproxResult.infoLe ApproxBool.le (aiEq a1 b1) (aiEq a2 b2) :=
+  abAnd_info_monotone (aiLe_info_monotone ha hb hwa2 hwb2) (aiLe_info_monotone hb ha hwb2 hwa2)
+
 /-! ## 4. Domain 3 & 4: `ApproxDate` and `ApproxSet` (Closed / Open World) -/
 
 structure ApproxDate where
@@ -1093,6 +2012,76 @@ structure ApproxDate where
 
 def ApproxDate.exact (d : Date) : ApproxDate := { earliest := some d, latest := some d }
 def ApproxDate.top : ApproxDate := { earliest := none, latest := none }
+
+def ApproxDate.toApproxInt (d : ApproxDate) : ApproxInt :=
+  { lo := d.earliest.map (fun x => Int.ofNat x.toOrd)
+  , hi := d.latest.map (fun x => Int.ofNat x.toOrd) }
+
+def ApproxDate.wf (d : ApproxDate) : Prop := d.toApproxInt.wf
+def ApproxDate.le (a b : ApproxDate) : Prop := ApproxInt.le a.toApproxInt b.toApproxInt
+def ApproxDate.mem (x : Date) (d : ApproxDate) : Prop := ApproxInt.mem (Int.ofNat x.toOrd) d.toApproxInt
+
+def adToAi (r : ApproxResult ApproxDate) : ApproxResult ApproxInt :=
+  { val := r.val.map ApproxDate.toApproxInt, canErr := r.canErr }
+
+def adLe (a b : ApproxResult ApproxDate) : ApproxResult ApproxBool :=
+  aiLe (adToAi a) (adToAi b)
+
+theorem adLe_gamma_sound (a b : ApproxResult ApproxDate) (x y : Option Date)
+    (hx : a.inGamma ApproxDate.mem x) (hy : b.inGamma ApproxDate.mem y) :
+    (adLe a b).inGamma ApproxBool.mem
+      (match x, y with | some dx, some dy => some (Date.le dx dy) | _, _ => none) := by
+  have hx' : (adToAi a).inGamma ApproxInt.mem (x.map (fun d => Int.ofNat d.toOrd)) := by
+    cases x with
+    | none => exact hx
+    | some dx =>
+      rcases hx with ⟨va, hva, hmem⟩
+      exact ⟨va.toApproxInt, by simp [adToAi, hva], hmem⟩
+  have hy' : (adToAi b).inGamma ApproxInt.mem (y.map (fun d => Int.ofNat d.toOrd)) := by
+    cases y with
+    | none => exact hy
+    | some dy =>
+      rcases hy with ⟨vb, hvb, hmem⟩
+      exact ⟨vb.toApproxInt, by simp [adToAi, hvb], hmem⟩
+  have hS := aiLe_gamma_sound (adToAi a) (adToAi b)
+    (x.map (fun d => Int.ofNat d.toOrd)) (y.map (fun d => Int.ofNat d.toOrd)) hx' hy'
+  cases x with
+  | none => exact hS
+  | some dx =>
+    cases y with
+    | none => exact hS
+    | some dy =>
+      simpa [adLe, cIntLe, Date.le] using hS
+
+theorem adLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxDate}
+    (ha : ApproxResult.infoLe ApproxDate.le a1 a2)
+    (hb : ApproxResult.infoLe ApproxDate.le b1 b2)
+    (hwa2 : ∀ v, a2.val = some v → v.wf)
+    (hwb2 : ∀ v, b2.val = some v → v.wf) :
+    ApproxResult.infoLe ApproxBool.le (adLe a1 b1) (adLe a2 b2) := by
+  have liftLe : ∀ {r1 r2 : ApproxResult ApproxDate},
+      ApproxResult.infoLe ApproxDate.le r1 r2 →
+      ApproxResult.infoLe ApproxInt.le (adToAi r1) (adToAi r2) := by
+    intro r1 r2 hr
+    refine ⟨hr.1, ?_⟩
+    intro v2 hv2
+    cases hR2 : r2.val with
+    | none => simp [adToAi, hR2] at hv2
+    | some d2 =>
+      simp only [adToAi, hR2, Option.map_some', Option.some.injEq] at hv2
+      subst hv2
+      rcases hr.2 d2 hR2 with ⟨d1, hR1, hle⟩
+      exact ⟨d1.toApproxInt, by simp [adToAi, hR1], hle⟩
+  have liftWf : ∀ {r : ApproxResult ApproxDate},
+      (∀ v, r.val = some v → v.wf) → (adToAi r).wfInt := by
+    intro r hw v hv
+    cases hR : r.val with
+    | none => simp [adToAi, hR] at hv
+    | some d =>
+      simp only [adToAi, hR, Option.map_some', Option.some.injEq] at hv
+      subst hv
+      exact hw d hR
+  exact aiLe_info_monotone (liftLe ha) (liftLe hb) (liftWf hwa2) (liftWf hwb2)
 
 /-- Finite set approximation: `must ⊆ may` when `may = some ms`, or Open World when `may = none`. -/
 structure ApproxSet (α : Type) where
@@ -1106,11 +2095,44 @@ def ApproxSet.closed {α : Type} (must may : List α) : ApproxSet α :=
 def ApproxSet.openWorld {α : Type} (must : List α) : ApproxSet α :=
   { must := must, may := none }
 
+def ApproxSet.wf {α : Type} (a : ApproxSet α) : Prop :=
+  match a.may with
+  | none    => True
+  | some ms => ∀ x, x ∈ a.must → x ∈ ms
+
 def ApproxSet.mem {α : Type} (S : α → Prop) (a : ApproxSet α) : Prop :=
   (∀ x, x ∈ a.must → S x) ∧
   (match a.may with
    | none    => True
    | some ms => ∀ x, S x → x ∈ ms)
+
+/-- Precision order `a ⊑_p b` on `ApproxSet`: `a.must ⊆ b.must` and `b.may ⊆ a.may` (`none = Universe`). -/
+def ApproxSet.infoLe {α : Type} (a b : ApproxSet α) : Prop :=
+  (∀ x, x ∈ a.must → x ∈ b.must) ∧
+  (match a.may, b.may with
+   | none, _           => True
+   | some _, none      => False
+   | some ma, some mb  => ∀ x, x ∈ mb → x ∈ ma)
+
+theorem ApproxSet.infoLe_imp_gamma_subset {α : Type} {a b : ApproxSet α}
+    (hle : ApproxSet.infoLe a b) (S : α → Prop) (hS : ApproxSet.mem S b) :
+    ApproxSet.mem S a := by
+  refine ⟨fun x hx => hS.1 x (hle.1 x hx), ?_⟩
+  cases hA : a.may with
+  | none => trivial
+  | some ma =>
+    cases hB : b.may with
+    | none =>
+      have h2 := hle.2
+      rw [hA, hB] at h2
+      exact False.elim h2
+    | some mb =>
+      have h2 := hle.2
+      rw [hA, hB] at h2
+      have hSb := hS.2
+      rw [hB] at hSb
+      intro x hxS
+      exact h2 x (hSb x hxS)
 
 /-! ## 5. Exact Sound & Tight Interval Pro-Rata Allocation (`allocation_cap_soundness`) -/
 
@@ -1129,6 +2151,15 @@ private theorem nat_div_le_div_right {a b c : Nat} (h : a ≤ b) : a / c ≤ b /
 private theorem nat_div_le_div_left {a b c : Nat} (h : b ≤ c) (hb : 0 < b) : a / c ≤ a / b := by
   rw [Nat.le_div_iff_mul_le hb]
   exact Nat.le_trans (Nat.mul_le_mul_left (a / c) h) (Nat.div_mul_le_self a c)
+
+private theorem nat_le_of_mul_le_mul_right {a b k : Nat} (h : a * k ≤ b * k) (hk : 0 < k) :
+    a ≤ b := by
+  by_cases hab : a ≤ b
+  · exact hab
+  · have hlt : b + 1 ≤ a := by omega
+    have hmul : (b + 1) * k ≤ a * k := Nat.mul_le_mul_right k hlt
+    rw [Nat.add_mul, Nat.one_mul] at hmul
+    omega
 
 private theorem nat_le_min {x a b : Nat} (h1 : x ≤ a) (h2 : x ≤ b) : x ≤ min a b := by
   omega
@@ -1188,7 +2219,7 @@ theorem proRataNat_mono_claim {a1 a2 s c : Nat} (ha : a1 ≤ a2) :
         have hComm : a1 * c * a2 = (a2 * c) * a1 := by
           rw [Nat.mul_assoc, Nat.mul_comm c a2, ← Nat.mul_assoc, Nat.mul_comm a1 a2, Nat.mul_assoc, Nat.mul_comm a1 c, ← Nat.mul_assoc]
         omega
-      exact Nat.le_of_mul_le_mul_right hComb hPos1
+      exact nat_le_of_mul_le_mul_right hComb hPos1
     exact nat_le_min
       (Nat.le_trans (Nat.min_le_left _ _) ha)
       (Nat.le_trans (Nat.min_le_right _ _) hDivLe)
@@ -1374,6 +2405,103 @@ theorem evalParticipantProRataBound_gamma_sound
           | succ _ =>
             dsimp [proRataExt]
             exact proRataNat_mono hHi hSMin hCHi
+
+theorem evalParticipantProRataBound_info_monotone
+    (isMust1 isMust2 : Bool)
+    (claimLo1 claimLo2 : Nat) (claimHi1 claimHi2 : Option Nat)
+    (sOtherMin1 sOtherMin2 : Nat) (sOtherMax1 sOtherMax2 : Option Nat)
+    (capLo1 capLo2 : Nat) (capHi1 capHi2 : Option Nat)
+    (hMust : isMust1 = true → isMust2 = true)
+    (hCLo : claimLo1 ≤ claimLo2)
+    (hCHi : match claimHi1, claimHi2 with | none, _ => True | some _, none => False | some h1, some h2 => h2 ≤ h1)
+    (hSMin : sOtherMin1 ≤ sOtherMin2)
+    (hSMax : match sOtherMax1, sOtherMax2 with | none, _ => True | some _, none => False | some s1, some s2 => s2 ≤ s1)
+    (hCapLo : capLo1 ≤ capLo2)
+    (hCapHi : match capHi1, capHi2 with | none, _ => True | some _, none => False | some c1, some c2 => c2 ≤ c1) :
+    let (lo1, hi1) := evalParticipantProRataBound isMust1 claimLo1 claimHi1 sOtherMin1 sOtherMax1 capLo1 capHi1
+    let (lo2, hi2) := evalParticipantProRataBound isMust2 claimLo2 claimHi2 sOtherMin2 sOtherMax2 capLo2 capHi2
+    lo1 ≤ lo2 ∧
+    (match hi1, hi2 with | none, _ => True | some x1, none => False | some x1, some x2 => x2 ≤ x1) := by
+  dsimp [evalParticipantProRataBound]
+  constructor
+  · cases isMust1 with
+    | false => exact Nat.zero_le _
+    | true =>
+      rw [hMust rfl]
+      dsimp
+      cases sOtherMax1 with
+      | none => exact Nat.zero_le _
+      | some sm1 =>
+        cases sOtherMax2 with
+        | none => exact False.elim hSMax
+        | some sm2 => exact proRataNat_mono hCLo hSMax hCapLo
+  · cases claimHi1 with
+    | none =>
+      cases capHi1 with
+      | none => trivial
+      | some c1 =>
+        cases capHi2 with
+        | none => exact False.elim hCapHi
+        | some c2 =>
+          cases claimHi2 with
+          | none =>
+            dsimp [proRataExt]
+            cases c1 <;> cases c2 <;> dsimp <;> omega
+          | some h2 =>
+            dsimp [proRataExt]
+            cases c1 <;> cases h2 <;> cases c2 <;> dsimp
+            all_goals try exact Nat.zero_le _
+            all_goals try omega
+            exact Nat.le_trans (proRataNat_le_cap _ _ _) hCapHi
+    | some h1 =>
+      cases claimHi2 with
+      | none => exact False.elim hCHi
+      | some h2 =>
+        cases capHi1 with
+        | none =>
+          cases h1 with
+          | zero =>
+            have hh2 : h2 = 0 := by omega
+            subst hh2
+            cases capHi2 <;> simp [proRataExt]
+          | succ n1 =>
+            cases capHi2 with
+            | none =>
+              cases h2 with
+              | zero => exact Nat.zero_le _
+              | succ n2 => dsimp [proRataExt]; exact hCHi
+            | some c2 =>
+              cases h2 with
+              | zero => exact Nat.zero_le _
+              | succ n2 =>
+                cases c2 with
+                | zero => exact Nat.zero_le _
+                | succ m2 =>
+                  dsimp [proRataExt]
+                  exact Nat.le_trans (proRataNat_le_claim _ _ _) hCHi
+        | some c1 =>
+          cases capHi2 with
+          | none => exact False.elim hCapHi
+          | some c2 =>
+            cases h1 with
+            | zero =>
+              have hh2 : h2 = 0 := by omega
+              subst hh2; simp [proRataExt]
+            | succ n1 =>
+              cases c1 with
+              | zero =>
+                have hc2 : c2 = 0 := by omega
+                subst hc2
+                cases h2 <;> simp [proRataExt]
+              | succ m1 =>
+                cases h2 with
+                | zero => exact Nat.zero_le _
+                | succ n2 =>
+                  cases c2 with
+                  | zero => exact Nat.zero_le _
+                  | succ m2 =>
+                    dsimp [proRataExt]
+                    exact proRataNat_mono hCHi hSMin hCapHi
 
 /-- Universal Kernel Theorem (`allocation_cap_soundness` — Must Lower-Bound Sum ≤ `capLo` with `may` / Open World):
     For any list of `must` participants with lower claims `los` and per-participant `sOtherMax ≥ S - lo`,

@@ -663,6 +663,7 @@ export function evalProRataInterval(
   participants: ReadonlyArray<ProRataParticipantInput>,
   cap: ApproxResult<ApproxInt>,
   openWorld: boolean = false,
+  capRequiredWhenEmpty: boolean = true,
 ): ProRataIntervalResult {
   // Check cap validity & non-negativity
   const globalReasons: string[] = [...(cap.errReasons ?? [])];
@@ -723,6 +724,22 @@ export function evalProRataInterval(
   });
 
   if (mustDefinitelyBad || capLoEff === null) {
+    const hasAnyMust = participants.some((p) => p.membership === "must");
+    if (!hasAnyMust && !capRequiredWhenEmpty) {
+      // `may`-only participants whose cap is derived from `may` realizations:
+      // in the empty realization P = ∅, every `may` participant receives 0 (not definitelyErr!).
+      const zeroMayErr = approxMayErr(approxIntExact(0n), globalReasons);
+      return Object.freeze({
+        cap,
+        bounds: Object.freeze(
+          participants.map((p) =>
+            Object.freeze({ id: p.id, membership: p.membership, allocation: zeroMayErr }),
+          ),
+        ),
+        openWorld,
+        mustAllocLoSum: 0n,
+      });
+    }
     const errRes = approxDefinitelyErr<ApproxInt>(globalReasons);
     return Object.freeze({
       cap,

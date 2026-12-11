@@ -95,6 +95,10 @@ export interface WellFoundedResolution {
   readonly invalidationScopes: ReadonlyMap<string, ReadonlyArray<InvalidationScope>>;
   readonly modifiedBy: ReadonlyMap<string, ReadonlyArray<string>>;
   readonly activeModifiers: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): Active (`IN`) modifiers targeting `UNDECIDED` rules so `possibleBaselineEffects` preserves post-mod bounds */
+  readonly activeModifiersForUndecided: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
+  /** v0.7 (S1A): `UNDECIDED` (`may`) modifiers targeting `IN` or `UNDECIDED` rules */
+  readonly undecidedModifiersByRule: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.6: Active (`IN`) `preActivation` guard/parameter modifiers targeting ANY rule (incl. blocked/OUT rules) */
   readonly activePreModifiers: ReadonlyMap<string, ReadonlyArray<ActiveModifierAttachment>>;
   /** v0.6: Per-rule 5-dimension `NormDependency` truths from converged `(A, P, C, E)` bounds */
@@ -1787,17 +1791,35 @@ export function solveWellFoundedPackage(
     }
   }
 
-  // Non-destructive `modify` annotations & attachments from IN modifiers to IN targets
+  // Non-destructive `modify` annotations & attachments from IN / UNDECIDED modifiers to IN / UNDECIDED targets
   const modifiedBy = new Map<string, string[]>();
   const activeModifiers = new Map<string, ActiveModifierAttachment[]>();
+  const activeModifiersForUndecided = new Map<string, ActiveModifierAttachment[]>();
+  const undecidedModifiersByRule = new Map<string, ActiveModifierAttachment[]>();
   for (const id of inSet) {
-    const activeMods = (modifiersOf.get(id) ?? []).filter((m) => inSet.has(m.modifierRule.id));
+    const allTargetMods = modifiersOf.get(id) ?? [];
+    const activeMods = allTargetMods.filter((m) => inSet.has(m.modifierRule.id));
     if (activeMods.length > 0) {
       modifiedBy.set(
         id,
         activeMods.map((m) => m.label),
       );
       activeModifiers.set(id, activeMods);
+    }
+    const undMods = allTargetMods.filter((m) => undecidedSet.has(m.modifierRule.id));
+    if (undMods.length > 0) {
+      undecidedModifiersByRule.set(id, undMods);
+    }
+  }
+  for (const id of undecidedSet) {
+    const allTargetMods = modifiersOf.get(id) ?? [];
+    const activeMods = allTargetMods.filter((m) => inSet.has(m.modifierRule.id));
+    if (activeMods.length > 0) {
+      activeModifiersForUndecided.set(id, activeMods);
+    }
+    const undMods = allTargetMods.filter((m) => undecidedSet.has(m.modifierRule.id));
+    if (undMods.length > 0) {
+      undecidedModifiersByRule.set(id, undMods);
     }
   }
 
@@ -1915,6 +1937,8 @@ export function solveWellFoundedPackage(
     invalidationScopes,
     modifiedBy,
     activeModifiers,
+    activeModifiersForUndecided,
+    undecidedModifiersByRule,
     activePreModifiers,
     ruleDependencyTruths,
     resolvedParametersByRule,

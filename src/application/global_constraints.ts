@@ -13,6 +13,7 @@ import {
   approxIntExact,
   approxIntInterval,
   approxIntIsExact,
+  approxMayErr,
   approxOk,
   evalProRataInterval,
   evalValueExpr,
@@ -73,6 +74,8 @@ export interface GlobalConstraintResult {
   readonly adjustments: ReadonlyArray<GlobalConstraintAdjustment>;
   /** v0.7 (S1): Exact AFT `[allocLo, allocHi]` interval bounds when `UNDECIDED` participants or Open World exist */
   readonly intervalBounds?: ReadonlyArray<GlobalConstraintIntervalBound>;
+  /** v0.7 (S1): Diagnostic error reasons when any participant bound has `canErr === true` */
+  readonly possibleErrors?: ReadonlyArray<string>;
   /** v0.7 (S1): Sum of `must` participant lower bounds (`≤ effectiveCap` by Lean `must_allocLo_sum_le_capLo_with_may`) */
   readonly mustAllocLoSum?: bigint;
   readonly detail: string;
@@ -137,6 +140,7 @@ type OutputOutcome =
       readonly lo: bigint;
       readonly hi: bigint | null;
       readonly mayErr?: boolean;
+      readonly errReasons?: ReadonlyArray<string>;
       readonly deps: ReadonlyArray<string>;
     }
   | { readonly kind: "known"; readonly value: number };
@@ -165,14 +169,17 @@ function meetOutputOutcome(prev: OutputOutcome | undefined, next: OutputOutcome)
   const l1 = prev.kind === "interval" ? prev.lo : BigInt(prev.value);
   const h1 = prev.kind === "interval" ? prev.hi : BigInt(prev.value);
   const e1 = prev.kind === "interval" ? Boolean(prev.mayErr) : false;
+  const r1 = prev.kind === "interval" ? (prev.errReasons ?? []) : [];
   const d1 = prev.kind === "interval" ? prev.deps : [];
   const l2 = next.kind === "interval" ? next.lo : BigInt(next.value);
   const h2 = next.kind === "interval" ? next.hi : BigInt(next.value);
   const e2 = next.kind === "interval" ? Boolean(next.mayErr) : false;
+  const r2 = next.kind === "interval" ? (next.errReasons ?? []) : [];
   const d2 = next.kind === "interval" ? next.deps : [];
   const lo = l1 <= l2 ? l1 : l2;
   const hi = bigMinOpt(h1, h2);
   const mayErr = e1 || e2;
+  const errReasons = [...new Set([...r1, ...r2])].sort();
   if (!mayErr && hi !== null && lo === hi && lo <= MAX_SAFE_BIGINT) {
     return { kind: "known", value: Number(lo) };
   }
@@ -181,24 +188,35 @@ function meetOutputOutcome(prev: OutputOutcome | undefined, next: OutputOutcome)
     lo,
     hi,
     ...(mayErr ? { mayErr: true } : {}),
+    ...(errReasons.length > 0 ? { errReasons } : {}),
     deps: [...new Set([...d1, ...d2])].sort(),
   };
 }
 
 type NumericClassification =
   | { readonly kind: "valid"; readonly value: number }
+  | {
+      readonly kind: "interval";
+      readonly interval: ApproxInt;
+      readonly canErr: boolean;
+      readonly errReasons: ReadonlyArray<string>;
+      readonly deps: ReadonlyArray<string>;
+    }
   | { readonly kind: "negative"; readonly value: number }
   | { readonly kind: "invalid"; readonly reason: string }
   | { readonly kind: "unknown"; readonly deps: ReadonlyArray<string> };
 
 /**
  * Single canonical classifier enforcing strict integer discipline (zero silent `Math.trunc`,
- * zero `NaN`/`Infinity` crashes, explicit error vs unknown separation).
+ * zero `NaN`/`Infinity` crashes, explicit error vs unknown separation, and AFT interval preservation).
  */
 function classifyNonNegativeSafeInt(
   res: {
     readonly status: "known" | "unknown" | "error";
     readonly value: number | null;
+    readonly interval?: ApproxInt;
+    readonly canErr?: boolean;
+    readonly possibleErrors?: ReadonlyArray<string>;
     readonly unknownDependencies: ReadonlyArray<string>;
     readonly error?: string;
   } | undefined,
@@ -211,10 +229,20 @@ function classifyNonNegativeSafeInt(
     return { kind: "invalid", reason: res.error ?? `UPSTREAM_ERROR:${missingDepKey}` };
   }
   if (res.status !== "known" || res.value === null) {
-    return {
-      kind: "unknown",
-      deps: res.unknownDependencies.length > 0 ? res.unknownDependencies : [missingDepKey],
-    };
+    const deps = res.unknownDependencies.length > 0 ? res.unknownDependencies : [missingDepKey];
+    if (res.interval !== undefined) {
+      if (res.interval.hi !== null && res.interval.hi < 0n) {
+        return { kind: "negative", value: Number(res.interval.hi) };
+      }
+      return {
+        kind: "interval",
+        interval: res.interval,
+        canErr: Boolean(res.canErr),
+        errReasons: res.possibleErrors ?? [],
+        deps,
+      };
+    }
+    return { kind: "unknown", deps };
   }
   if (!Number.isFinite(res.value)) {
     return { kind: "invalid", reason: `NON_FINITE_VALUE(${String(res.value)})` };
@@ -382,8 +410,12 @@ export function evaluateGlobalConstraints(
       }
     }
 
+    // HIGH-2: Any participant missing `objectBindings[scopeObjectRole]` could land in ANY sibling objectId
+    // bucket once its binding is supplied, so every bucket MUST conservatively enter Open World!
+    const hasMissingScopeAny = missingScopeIndices.length > 0 || missingScopeMayRelationIds.length > 0;
+
     for (const [objectId, { mustIndices: indices, mayIndices }] of byObject.entries()) {
-      const openWorld = objectScopeCompleteness?.[objectId] === "open";
+      const openWorld = objectScopeCompleteness?.[objectId] === "open" || hasMissingScopeAny;
       const participatingRelationIds = dedupRelationIds(baselineEffects, indices);
       const undecidedRelationIds = Object.freeze([
         ...new Set(mayIndices.map((idx) => possibleBaselineEffects[idx]!.relationId)),
@@ -485,31 +517,13 @@ export function evaluateGlobalConstraints(
       }
 
       // kind === "proRataAggregateCap"
-      const amounts: number[] = [];
+      const mustAmountApprox: ApproxResult<ApproxInt>[] = [];
+      const exactAmounts: number[] = [];
+      let allMustAmountsExact = true;
       const caps: number[] = [];
       const unknownDeps: string[] = [];
       const invalidReasons: string[] = [];
       let hasNegative = false;
-
-      const absorbClassification = (
-        cls: NumericClassification,
-        sink: number[],
-      ): void => {
-        switch (cls.kind) {
-          case "valid":
-            sink.push(cls.value);
-            return;
-          case "negative":
-            hasNegative = true;
-            return;
-          case "invalid":
-            invalidReasons.push(cls.reason);
-            return;
-          case "unknown":
-            unknownDeps.push(...cls.deps);
-            return;
-        }
-      };
 
       for (const idx of indices) {
         const eff = baselineEffects[idx]!;
@@ -517,8 +531,36 @@ export function evaluateGlobalConstraints(
           eff.computedValues[spec.amountOutputKey],
           `${eff.relationId}:${spec.amountOutputKey}`,
         );
-        absorbClassification(amtCls, amounts);
-        absorbClassification(evalCapForEffect(spec, eff), caps);
+        if (amtCls.kind === "valid") {
+          exactAmounts.push(amtCls.value);
+          mustAmountApprox.push(approxOk(approxIntExact(BigInt(amtCls.value))));
+        } else if (amtCls.kind === "interval") {
+          allMustAmountsExact = false;
+          mustAmountApprox.push(
+            amtCls.canErr
+              ? approxMayErr(amtCls.interval, amtCls.errReasons)
+              : approxOk(amtCls.interval),
+          );
+        } else if (amtCls.kind === "negative") {
+          hasNegative = true;
+        } else if (amtCls.kind === "invalid") {
+          invalidReasons.push(amtCls.reason);
+        } else {
+          unknownDeps.push(...amtCls.deps);
+        }
+
+        const capCls = evalCapForEffect(spec, eff);
+        if (capCls.kind === "valid") {
+          caps.push(capCls.value);
+        } else if (capCls.kind === "negative") {
+          hasNegative = true;
+        } else if (capCls.kind === "invalid") {
+          invalidReasons.push(capCls.reason);
+        } else if (capCls.kind === "interval") {
+          unknownDeps.push(...capCls.deps);
+        } else {
+          unknownDeps.push(...capCls.deps);
+        }
       }
 
       // When ONLY undecided (`may`) participants exist on this object (no `must` participants),
@@ -537,8 +579,16 @@ export function evaluateGlobalConstraints(
         let claimApprox: ApproxResult<ApproxInt>;
         if (amtCls.kind === "valid") {
           claimApprox = approxOk(approxIntExact(BigInt(amtCls.value)));
+        } else if (amtCls.kind === "interval") {
+          claimApprox = amtCls.canErr
+            ? approxMayErr(amtCls.interval, amtCls.errReasons)
+            : approxOk(amtCls.interval);
         } else if (amtCls.kind === "unknown") {
-          claimApprox = approxOk(approxIntInterval(0n, null));
+          // HIGH-1: v0.6 ValueEvalResult "unknown" may refine to error or negative -> MUST set `canErr = true`!
+          claimApprox = approxMayErr(
+            approxIntInterval(0n, null),
+            amtCls.deps.map((d) => `POSSIBLE_ERROR_FROM_UNKNOWN:${d}`),
+          );
         } else if (amtCls.kind === "negative") {
           claimApprox = approxDefinitelyErr([`NEGATIVE_CLAIM:${eff.relationId}`]);
         } else {
@@ -555,8 +605,20 @@ export function evaluateGlobalConstraints(
         const mCapCls = evalCapForEffect(spec, eff);
         if (mCapCls.kind === "valid") {
           mayCapApproxList.push(approxOk(approxIntExact(BigInt(mCapCls.value))));
+        } else if (mCapCls.kind === "interval") {
+          mayCapApproxList.push(
+            mCapCls.canErr
+              ? approxMayErr(mCapCls.interval, mCapCls.errReasons)
+              : approxOk(mCapCls.interval),
+          );
         } else if (mCapCls.kind === "unknown") {
-          mayCapApproxList.push(approxOk(approxIntInterval(0n, null)));
+          // HIGH-1: unknown cap may refine to error or negative -> MUST set `canErr = true`!
+          mayCapApproxList.push(
+            approxMayErr(
+              approxIntInterval(0n, null),
+              mCapCls.deps.map((d) => `POSSIBLE_CAP_ERROR_FROM_UNKNOWN:${d}`),
+            ),
+          );
         } else if (mCapCls.kind === "negative") {
           mayCapApproxList.push(approxDefinitelyErr([`NEGATIVE_CAP:${eff.relationId}`]));
         } else {
@@ -784,26 +846,35 @@ export function evaluateGlobalConstraints(
           const dedup = mayCapReasons.length > 0 ? Object.freeze([...new Set(mayCapReasons)].sort()) : undefined;
           capApprox = Object.freeze(dedup ? { val, canErr: mayCapCanErr, errReasons: dedup } : { val, canErr: mayCapCanErr });
         } else {
-          capApprox = mayCapApproxList.reduce((acc, cur) => {
-            const lo =
-              acc.val !== null && cur.val !== null && acc.val.lo !== null && cur.val.lo !== null
-                ? acc.val.lo <= cur.val.lo
-                  ? acc.val.lo
-                  : cur.val.lo
-                : 0n;
-            const hi =
-              acc.val !== null && cur.val !== null
-                ? acc.val.hi === null || cur.val.hi === null
-                  ? null
-                  : acc.val.hi >= cur.val.hi
-                    ? acc.val.hi
-                    : cur.val.hi
-                : null;
-            return Object.freeze({
-              val: acc.val === null && cur.val === null ? null : approxIntInterval(lo, hi),
-              canErr: acc.canErr || cur.canErr,
-            });
-          });
+          // MEDIUM-1: For `may`-only `min` cap aggregation, ignore `mc.val === null` for valid hull
+          // while tracking `mayCapCanErr` and `mayCapReasons` (only return `val = null` if zero valid caps exist).
+          let hullLo: bigint | null = null;
+          let hullHi: bigint | null = null;
+          let hasAnyValid = false;
+          let hasUnboundedHi = false;
+          let mayCapCanErr = false;
+          const mayCapReasons: string[] = [];
+          for (const mc of mayCapApproxList) {
+            if (mc.canErr) {
+              mayCapCanErr = true;
+              if (mc.errReasons) mayCapReasons.push(...mc.errReasons);
+            }
+            if (mc.val === null) {
+              mayCapCanErr = true;
+              continue;
+            }
+            hasAnyValid = true;
+            const lo = mc.val.lo ?? 0n;
+            hullLo = hullLo === null || lo < hullLo ? lo : hullLo;
+            if (mc.val.hi === null) {
+              hasUnboundedHi = true;
+            } else if (!hasUnboundedHi) {
+              hullHi = hullHi === null || mc.val.hi > hullHi ? mc.val.hi : hullHi;
+            }
+          }
+          const val = hasAnyValid ? approxIntInterval(hullLo ?? 0n, hasUnboundedHi ? null : hullHi) : null;
+          const dedup = mayCapReasons.length > 0 ? Object.freeze([...new Set(mayCapReasons)].sort()) : undefined;
+          capApprox = Object.freeze(dedup ? { val, canErr: mayCapCanErr, errReasons: dedup } : { val, canErr: mayCapCanErr });
         }
         if (capApprox.val !== null && approxIntIsExact(capApprox.val) && capApprox.val.lo! <= MAX_SAFE_BIGINT) {
           effectiveCapNum = Number(capApprox.val.lo!);
@@ -817,17 +888,21 @@ export function evaluateGlobalConstraints(
         ...indices.map((idx, k) => ({
           id: `${baselineEffects[idx]!.relationId}/${baselineEffects[idx]!.ruleId}`,
           membership: "must" as const,
-          claim: approxOk(approxIntExact(BigInt(amounts[k]!))),
+          claim: mustAmountApprox[k]!,
         })),
         ...mayParticipantInputs.map((m) => m.input),
       ];
 
-      const intervalOutcome = evalProRataInterval(proRataInputs, capApprox, openWorld);
+      // MEDIUM-2: When there are 0 `must` participants and no global `capConstant`, cap is derived purely
+      // from `may` realizations, so the empty realization P = ∅ still yields allocation 0 (not definitelyErr).
+      const capRequiredWhenEmpty = indices.length > 0 || spec.capConstant !== undefined;
+      const intervalOutcome = evalProRataInterval(proRataInputs, capApprox, openWorld, capRequiredWhenEmpty);
 
       // Check whether ANY uncertainty (non-exact interval or `canErr` or `may` participants/openWorld affecting bounds)
       const mustBounds = intervalOutcome.bounds.slice(0, indices.length);
       const hasIntervalUncertainty =
         indices.length === 0 ||
+        !allMustAmountsExact ||
         mustBounds.some(
           (b) => b.allocation.val === null || !approxIntIsExact(b.allocation.val) || b.allocation.canErr,
         );
@@ -854,6 +929,15 @@ export function evaluateGlobalConstraints(
           ),
         ];
 
+        const possibleErrorSet = new Set<string>();
+        for (const b of intervalBounds) {
+          if (b.allocation.canErr && b.allocation.errReasons) {
+            for (const r of b.allocation.errReasons) possibleErrorSet.add(r);
+          }
+        }
+        const possibleErrors =
+          possibleErrorSet.size > 0 ? Object.freeze([...possibleErrorSet].sort()) : undefined;
+
         const uncertaintyDep = openWorld
           ? `globalConstraint:OPEN_WORLD:${spec.constraintId}`
           : `globalConstraint:INTERVAL_BOUNDED:${spec.constraintId}`;
@@ -874,6 +958,7 @@ export function evaluateGlobalConstraints(
               lo: allocRes.val.lo ?? 0n,
               hi: allocRes.val.hi,
               ...(allocRes.canErr ? { mayErr: true } : {}),
+              ...(allocRes.errReasons && allocRes.errReasons.length > 0 ? { errReasons: allocRes.errReasons } : {}),
               deps: [uncertaintyDep, ...undecidedRelationIds.map((r) => `undecidedRelation:${r}`)],
             });
           }
@@ -897,6 +982,7 @@ export function evaluateGlobalConstraints(
             ...(effectiveCapNum !== undefined ? { effectiveCap: effectiveCapNum } : {}),
             adjustments: Object.freeze([]),
             intervalBounds: Object.freeze(intervalBounds),
+            ...(possibleErrors ? { possibleErrors } : {}),
             ...(intervalOutcome.mustAllocLoSum !== null ? { mustAllocLoSum: intervalOutcome.mustAllocLoSum } : {}),
             detail,
           }),
@@ -908,7 +994,7 @@ export function evaluateGlobalConstraints(
       const effectiveCap = effectiveCapNum!;
       const effectiveCapBig = BigInt(effectiveCap);
       let rawSumBig = 0n;
-      for (const a of amounts) rawSumBig += BigInt(a);
+      for (const a of exactAmounts) rawSumBig += BigInt(a);
 
       if (rawSumBig > MAX_SAFE_BIGINT) {
         const detail = `${spec.label} (${objectId}): 합산 배분액(${rawSumBig.toString()})이 안전 정수 범위를 초과했습니다.`;
@@ -973,8 +1059,11 @@ export function evaluateGlobalConstraints(
       for (let k = 0; k < indices.length; k++) {
         const idx = indices[k]!;
         const eff = baselineEffects[idx]!;
-        const origInt = amounts[k]!;
+        const origInt = exactAmounts[k]!;
         const adjustedBig = mustBounds[k]!.allocation.val!.lo!;
+        if (adjustedBig < 0n || adjustedBig > MAX_SAFE_BIGINT) {
+          throw new Error(`Pro-rata adjusted value out of safe integer range: ${adjustedBig.toString()}`);
+        }
         const adjusted = Number(adjustedBig);
         adjustedSumBig += adjustedBig;
         recordOutcome(idx, spec.amountOutputKey, { kind: "known", value: adjusted });
@@ -1050,6 +1139,8 @@ export function evaluateGlobalConstraints(
         status: "unknown",
         value: null,
         interval: approxIntInterval(oc.lo, oc.hi),
+        ...(oc.mayErr ? { canErr: true } : {}),
+        ...(oc.errReasons && oc.errReasons.length > 0 ? { possibleErrors: Object.freeze(oc.errReasons) } : {}),
         matchedTableRecordIds: prevVal.matchedTableRecordIds,
         unknownDependencies: Object.freeze(oc.deps),
       });

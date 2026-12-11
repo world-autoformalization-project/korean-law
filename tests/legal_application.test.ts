@@ -2598,3 +2598,215 @@ test("5.11 v0.7 S1A: Decree Art. 10(3) AFT interval allocation closes v0.6 undec
   assert.equal(mRes.status, "INTERVAL_BOUNDED");
   assert.deepEqual(mRes.undecidedRelationIds, ["REL-M2"]);
 });
+
+test("5.12 v0.7 S1A Adversarial Round 1 Regressions (CRITICAL-2, HIGH-1..3, MEDIUM-1..3): modifiers on UNDECIDED, may unknown canErr, missing-scope sibling protection, & may-only cap hulls", () => {
+  const tl = createEventTimeline("2026-05-01", { earliestMortgageDate: "2024-03-01" });
+  const entities: ReadonlyArray<LegalEntity> = [
+    { entityId: "ENT-T1", kind: "naturalPerson", name: "임차인 A" },
+    { entityId: "ENT-T2", kind: "naturalPerson", name: "임차인 B" },
+    { entityId: "ENT-T3", kind: "naturalPerson", name: "임차인 C" },
+    { entityId: "ENT-COURT", kind: "stateOrgan", name: "집행법원" },
+    { entityId: "PROP-H1", kind: "property", name: "주택 1" },
+  ];
+  const baseRule = decMod.pkg.rules[0]!;
+
+  // CRITICAL-2: IN preActivation.parameterMods & postActivation.quantitativeMods MUST apply to UNDECIDED rules!
+  const targetRule = {
+    ...baseRule,
+    id: "RULE-PARAM-TARGET",
+    preconditions: { op: "fact" as const, key: "ok", label: "적격" },
+    exceptions: undefined,
+    overrides: [],
+    slots: [],
+    parameters: {
+      baseCap: { op: "const" as const, value: 10_000_000, unit: "KRW" as const },
+    },
+    quantitativeOutputs: {
+      protectedAmountWon: { label: "보호액", unit: "KRW" as const, expr: { op: "param" as const, key: "baseCap", label: "기본상한" } },
+      halfHouseValueCapWon: { label: "1/2 상한", unit: "KRW" as const, expr: { op: "const" as const, value: 50_000_000, unit: "KRW" as const } },
+    },
+  };
+  const raisePreModRule = {
+    ...baseRule,
+    id: "RULE-MOD-RAISE-PRE",
+    preconditions: { op: "fact" as const, key: "modOn", label: "수정 활성" },
+    exceptions: undefined,
+    slots: [],
+    parameters: undefined,
+    quantitativeOutputs: undefined,
+    overrides: [
+      {
+        targetRuleId: "RULE-PARAM-TARGET",
+        reason: "lexSpecialis" as const,
+        kind: "modify" as const,
+        modification: {
+          preActivation: {
+            parameterMods: [{ outputKey: "baseCap", strategy: "replace" as const, constantValue: 90_000_000 }],
+          },
+        },
+      },
+    ],
+  };
+  const crit2Pkg: StatutePackage = {
+    ...decMod.pkg,
+    lawSlug: "syn_crit2",
+    rules: [targetRule, raisePreModRule],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "CRIT2-CAP",
+        label: "수정규범 반영 상한",
+        scopeObjectRole: "house",
+        targetRuleIds: ["RULE-PARAM-TARGET"],
+        amountOutputKey: "protectedAmountWon",
+        capOutputKey: "halfHouseValueCapWon",
+        rounding: "floor",
+      },
+    ],
+  };
+  const crit2Rep = evaluateMultiRelationCase([crit2Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true, modOn: false },
+      },
+      {
+        binding: { relationId: "REL-C", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { modOn: true }, // ok omitted -> UNDECIDED, but IN preActivation raises its claim to 90M!
+      },
+    ],
+  });
+  const crit2Gc = crit2Rep.globalConstraintResults.find((g) => g.constraintId === "CRIT2-CAP")!;
+  assert.equal(crit2Gc.status, "INTERVAL_BOUNDED", "CRITICAL-2: MUST NOT prematurely fix at 10M when UNDECIDED rule has 90M pre-mod!");
+  const effACrit2 = crit2Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon!;
+  assert.equal(effACrit2.status, "unknown");
+  assert.deepEqual(effACrit2.interval, { lo: 5_000_000n, hi: 10_000_000n });
+
+  // CRITICAL-2b: UNDECIDED modifier targeting an IN rule MUST widen its output instead of prematurely fixing!
+  const crit2UndMod = evaluateMultiRelationCase([crit2Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { ok: true }, // modOn omitted -> modifier is UNDECIDED!
+      },
+    ],
+  });
+  const effAUndMod = crit2UndMod.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon!;
+  assert.equal(effAUndMod.status, "unknown");
+  assert.equal(effAUndMod.canErr, true);
+  assert.deepEqual(effAUndMod.interval, { lo: 0n, hi: 50_000_000n });
+
+  // HIGH-1 & HIGH-3: `may` participant with unknown claim sets `canErr = true` & preserves `possibleErrors` on ComputedValueResult
+  const high1Rep = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 10_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-C", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        // `hasOpposingPowerBeforeAuctionReg` AND `region` omitted -> `may` with unknown claim
+        facts: { subsequentToLeaseholdRegOrder: false, depositWon: 10_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  const h1Gc = high1Rep.globalConstraintResults.find((g) => g.constraintId === "HL-DEC-10-3-HALF-HOUSE-CAP")!;
+  assert.equal(h1Gc.status, "INTERVAL_BOUNDED");
+  assert.equal(h1Gc.intervalBounds![0]!.allocation.canErr, true, "HIGH-1: unknown may claim MUST set canErr = true for precision monotonicity");
+  const effAH1 = high1Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon!;
+  assert.equal(effAH1.canErr, true, "HIGH-3: ComputedValueResult MUST preserve canErr");
+  assert.ok((effAH1.possibleErrors?.length ?? 0) > 0, "HIGH-3: ComputedValueResult MUST preserve possibleErrors");
+
+  // HIGH-2: Missing `objectBindings[house]` on an UNDECIDED (`may`) participant MUST prevent premature fixation on sibling `PROP-H1`!
+  const high2Rep = evaluateMultiRelationCase([decMod.pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-A", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-B", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+      {
+        binding: { relationId: "REL-C-NOSCOPE", roleBindings: { tenant: "ENT-T3", auctionCourt: "ENT-COURT" } }, // missing house binding!
+        facts: { subsequentToLeaseholdRegOrder: false, region: "seoul", depositWon: 30_000_000, houseValueWon: 100_000_000 },
+      },
+    ],
+  });
+  const h2H1 = high2Rep.globalConstraintResults.find((g) => g.objectId === "PROP-H1")!;
+  assert.equal(h2H1.status, "INTERVAL_BOUNDED", "HIGH-2: sibling bucket MUST NOT prematurely fix when a missing-scope participant exists");
+  assert.equal(h2H1.openWorld, true);
+  assert.deepEqual(high2Rep.effectsByEntity["ENT-T1"]![0]!.computedValues.protectedAmountWon?.interval, { lo: 0n, hi: 25_000_000n });
+
+  // MEDIUM-1 & MEDIUM-2: `may`-only `min` cap hull ignores `definitelyErr` sibling for `hi` (stays 50, not +∞) and `may`-only failing cap returns `mayErr(0n)`
+  const m1Rule = {
+    ...targetRule,
+    id: "RULE-M1",
+    parameters: undefined,
+    quantitativeOutputs: {
+      amt: { label: "금액", unit: "KRW" as const, expr: { op: "factNum" as const, key: "amt", unit: "KRW" as const, label: "금액" } },
+      cap: { label: "상한", unit: "KRW" as const, expr: { op: "factNum" as const, key: "cap", unit: "KRW" as const, label: "상한" } },
+    },
+  };
+  const m1Pkg: StatutePackage = {
+    ...decMod.pkg,
+    lawSlug: "syn_m1_m2",
+    rules: [m1Rule],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "M1-MIN-CAP",
+        label: "may-only min cap",
+        scopeObjectRole: "house",
+        targetRuleIds: ["RULE-M1"],
+        amountOutputKey: "amt",
+        capOutputKey: "cap",
+        capAggregation: "min",
+        rounding: "floor",
+      },
+    ],
+  };
+  const m1Rep = evaluateMultiRelationCase([m1Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-M1", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { amt: 100, cap: 50 }, // ok omitted -> may
+      },
+      {
+        binding: { relationId: "REL-M2", roleBindings: { tenant: "ENT-T2", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { amt: 100, cap: -10 }, // ok omitted -> may with negative cap
+      },
+    ],
+  });
+  const m1Gc = m1Rep.globalConstraintResults.find((g) => g.constraintId === "M1-MIN-CAP")!;
+  assert.equal(m1Gc.status, "INTERVAL_BOUNDED");
+  assert.deepEqual(m1Gc.intervalBounds![0]!.allocation.val, { lo: 0n, hi: 50n }, "MEDIUM-1: valid cap 50 MUST bound allocHi to 50 (not 100)");
+  assert.equal(m1Gc.intervalBounds![0]!.allocation.canErr, true);
+  assert.ok((m1Gc.possibleErrors?.length ?? 0) > 0);
+
+  // MEDIUM-2: single `may` with negative cap still admits P = ∅ -> `mayErr([0n, 0n])`, NOT `definitelyErr` (`val: null`)
+  const m2Rep = evaluateMultiRelationCase([m1Pkg], {
+    entities,
+    defaultTimeline: tl,
+    relations: [
+      {
+        binding: { relationId: "REL-M-ONLY", roleBindings: { tenant: "ENT-T1", auctionCourt: "ENT-COURT" }, objectBindings: { house: "PROP-H1" } },
+        facts: { amt: 100, cap: -10 },
+      },
+    ],
+  });
+  const m2Gc = m2Rep.globalConstraintResults.find((g) => g.constraintId === "M1-MIN-CAP")!;
+  assert.deepEqual(m2Gc.intervalBounds![0]!.allocation.val, { lo: 0n, hi: 0n }, "MEDIUM-2: P = ∅ yields 0n");
+  assert.equal(m2Gc.intervalBounds![0]!.allocation.canErr, true);
+});
