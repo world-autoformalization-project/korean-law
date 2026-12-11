@@ -239,9 +239,9 @@ theorem generated_art7_unknown_ordinance_stays_not_active
     have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCap)
     have hMulNotKnown := evalMul_not_known_right inp.currentRentWon.toEvalInt
     have hDivNotKnown := evalFloorDiv_not_known_left _ (.known (10000 : Int)) hMulNotKnown
-    have hMinNotKnown := evalMin_not_known_right _ _ hDivNotKnown
-    have hIfNotKnown := evalIf_unknown_not_known_left _ _ hMinNotKnown
-    have hAddNotKnown := evalAdd_not_known_right _ _ hIfNotKnown
+    have hMinNotKnown := evalMin_not_known_right (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) _ hDivNotKnown
+    have hIfNotKnown := evalIf_unknown_not_known_left _ (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) hMinNotKnown
+    have hAddNotKnown := evalAdd_not_known_right inp.currentRentWon.toEvalInt _ hIfNotKnown
     rw [evalLe_not_known_right _ _ hAddNotKnown] at hLe
     cases hLe
 
@@ -379,7 +379,8 @@ theorem generated_art6_3_unproven_residence_adjudicative_active
       NullableInt.evalIntCmpAdjudicative, evalIntCmp,
       EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
       EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
-      resolveEffectiveBearer, normalizeBearer, resolveUnprovenUnderBurden,
+      resolveEffectiveBearer, normalizeBearer, isBlankString, isWhitespaceChar,
+      resolveUnprovenUnderBurden,
       hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
     ]
   · simp [
@@ -390,7 +391,8 @@ theorem generated_art6_3_unproven_residence_adjudicative_active
       NullableInt.evalIntCmpAdjudicative, evalIntCmp,
       EpistemicInput.evalAdjudicative, SlotInput.evalAdjudicative,
       EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt,
-      resolveEffectiveBearer, normalizeBearer, resolveUnprovenUnderBurden,
+      resolveEffectiveBearer, normalizeBearer, isBlankString, isWhitespaceChar,
+      resolveUnprovenUnderBurden,
       hLt, hGe, k3And, k3And2, k3Or, k3Or2, k3Not
     ]
 

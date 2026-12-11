@@ -792,8 +792,14 @@ def Truth3.infoLe : Truth3 -> Truth3 -> Bool
 def isBurdenActive (preAdj excAdj : Truth3) : Bool :=
   (preAdj == .tTrue) && (excAdj != .tTrue)
 
+def isWhitespaceChar (c : Char) : Bool :=
+  c == ' ' || c == '\t' || c == '\n' || c == '\r'
+
+def isBlankString (s : String) : Bool :=
+  s.data.all isWhitespaceChar
+
 def normalizeBearer : Option String -> Option String
-  | some s => if s.trim.isEmpty then none else some s
+  | some s => if isBlankString s then none else some s
   | none   => none
 
 /-- Canonical non-overlapping burden bearer precedence: static Tier 1/2 > caller Tier 3. -/
@@ -808,10 +814,10 @@ def resolveUnprovenUnderBurden
     (proponentActor : String)
     (branch : BranchKind)
     (negatedInBranch : Bool)
-    (explicitRole : Option BurdenRole := none) : Bool :=
-  match burdenBearer, explicitRole with
-  | none, none => false
-  | _, _ =>
+    (explicitRole : Option BurdenRole) : Bool :=
+  if burdenBearer.isNone && explicitRole.isNone then
+    false
+  else
     let wantsRuleActive : Bool :=
       match explicitRole with
       | some r => r == .proponent
