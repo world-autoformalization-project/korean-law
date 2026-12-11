@@ -188,6 +188,12 @@ export function buildArt03OpposingPowerRules(
             op: "fact",
             key: "causePrimaFacieShown",
             requiredProofStandard: "primaFacie",
+            burdenOfProof: {
+              bearer: "tenant",
+              role: "constitutive",
+              standard: "primaFacie",
+              legalBasis: "주택임대차보호법 제3조의3 제2항",
+            },
             label: "신청 이유 및 원인 사실 소명 (PrimaFacie)",
           },
         ],
@@ -234,6 +240,12 @@ export function buildArt03OpposingPowerRules(
             op: "fact",
             key: "causePrimaFacieShown",
             requiredProofStandard: "primaFacie",
+            burdenOfProof: {
+              bearer: "tenant",
+              role: "constitutive",
+              standard: "primaFacie",
+              legalBasis: "주택임대차보호법 제3조의3 제2항",
+            },
             label: "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)",
           },
         ],
@@ -252,6 +264,7 @@ export function buildArt03OpposingPowerRules(
           label: "임차권등기명령 발령",
         }),
       },
+      proponentParty: "tenant",
       validityEffect: null,
       koreanSummaryTemplate:
         "임차인의 적법한 신청과 원인 사실의 소명이 있는 경우 관할 법원은 임대인에 대하여 임차권등기명령을 발령할 권한을 가진다.",

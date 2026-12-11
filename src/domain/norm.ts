@@ -10,19 +10,53 @@ import type { LegalValidity, StatutorySlot } from "./non_boolean.ts";
 import type { TemporalEffect } from "./temporal_calc.ts";
 import type { BiTemporalTable, ValueExpr, ValueUnit } from "./value_expr.ts";
 import type {
+  ActionTermModification,
   DerivedRuleProvenance,
   InputConstraint,
   InterpretationRegime,
   InterpretiveCommitment,
+  InvalidationScope,
   ListNature,
   MutatisMutandis,
   NormCategory,
   NormRank,
-  OverrideEdge,
+  OverrideKind,
+  OverrideReason,
   SourceSpan,
   SourceTextRecord,
   TemporalAnchorKey,
 } from "./value_objects.ts";
+
+export interface QuantitativeOutputModification {
+  readonly outputKey: string;
+  readonly strategy: "replace" | "capMin" | "floorMax";
+  readonly constantValue?: number;
+  readonly expr?: ValueExpr;
+  readonly rationale?: string;
+}
+
+/**
+ * v0.5 (P1): Executable payload for `OverrideEdge` with `kind: "modify"`.
+ * Transforms target rule action terms, quantitative outputs, or validity effects
+ * deterministically rather than leaving `modify` as a metadata-only annotation.
+ */
+export interface RuleModification {
+  readonly actionPatch?: ActionTermModification;
+  readonly quantitativeMods?: ReadonlyArray<QuantitativeOutputModification>;
+  readonly validityOverride?: LegalValidity | null;
+  readonly note?: string;
+}
+
+export interface OverrideEdge {
+  readonly targetRuleId: string;
+  readonly reason: OverrideReason;
+  /** v0.4: Semantic effect of the override (defaults to `"exclude"` if omitted) */
+  readonly kind?: OverrideKind;
+  /** v0.5 (P1): Executable modification payload when `kind === "modify"` */
+  readonly modification?: RuleModification;
+  /** v0.5 (P1): Temporal/personal scope of invalidation when `kind === "invalidate"` */
+  readonly invalidationScope?: InvalidationScope;
+}
 
 export interface QuantitativeOutputSpec {
   readonly label: string;
@@ -57,6 +91,12 @@ export interface StatutoryRule {
     readonly rebuttalBearer?: string;
   };
   readonly effect: HohfeldPosition;
+  /**
+   * v0.5 (P1): Explicit procedural proponent party whose claim depends on this rule activating.
+   * Overrides `getPositionBeneficiary(rule.effect)` when the effect holder is an adjudicatory organ
+   * (e.g., `court` issuing an order requested by `tenant` in `RULE-HL-3_3-1-ORDER`).
+   */
+  readonly proponentParty?: string;
   readonly validityEffect: LegalValidity | null;
   readonly koreanSummaryTemplate: string;
   /** v0.3: Event key in EventTimeline governing Bi-Temporal applicability (defaults to "asOf") */

@@ -36,6 +36,27 @@ export function meetsProofStandard(actual: ProofStandard, required: ProofStandar
 
 export type BurdenRole = "proponent" | "opponent";
 
+/**
+ * v0.5 (P1): Rosenberg / Korean civil procedure proposition classification for
+ * objective burden-of-proof distribution (증명책임 분배 규범설).
+ */
+export type PropositionRole =
+  | "constitutive" // 권리발생사실 (proponent bears burden)
+  | "impeditive"   // 권리장애사실 (opponent bears burden)
+  | "extinctive"   // 권리소멸사실 (opponent bears burden)
+  | "inhibitive";  // 권리저지사실 (opponent bears burden)
+
+export interface BurdenOfProofSpec {
+  readonly bearer: string;
+  readonly role: PropositionRole;
+  readonly standard?: ProofStandard;
+  readonly legalBasis?: string;
+}
+
+export function resolveBurdenRoleFromProposition(role: PropositionRole): BurdenRole {
+  return role === "constitutive" ? "proponent" : "opponent";
+}
+
 export type EpistemicStatus =
   | { readonly kind: "proved"; readonly std: ProofStandard; readonly evidenceRef?: string }
   | { readonly kind: "disproved"; readonly std: ProofStandard; readonly evidenceRef?: string }
@@ -47,6 +68,8 @@ export type EpistemicStatus =
       readonly statement: string;
     }
   | { readonly kind: "unproven"; readonly burdenBearer: string; readonly std: ProofStandard };
+
+export type SlotInputMap = Readonly<Record<string, EpistemicStatus | "undecided">>;
 
 export type SlotKind =
   | { readonly kind: "empiricalSlot"; readonly unit: string }
@@ -66,12 +89,14 @@ export type Truth3 = "true" | "false" | "unknown";
 
 export interface BurdenResolutionStep {
   readonly targetId: string;
-  readonly targetKind: "slot" | "fact";
+  readonly targetKind: "slot" | "fact" | "cmp";
   readonly burdenBearer: string | null;
   readonly beneficiaryActor: string;
   readonly branch: "preconditions" | "exceptions";
   readonly negatedInBranch: boolean;
   readonly resolvedTo: boolean;
+  readonly propositionRole?: PropositionRole;
+  readonly occurrencePath?: string;
   readonly rationale: string;
 }
 
