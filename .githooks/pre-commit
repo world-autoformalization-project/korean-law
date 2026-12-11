@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
+  echo "[pre-commit] ERROR: Direct commits to '$BRANCH' are prohibited."
+  echo "Create a functionally scoped feature branch first (see CONTRIBUTING.md)."
+  exit 1
+fi
+
+echo "[pre-commit] 1/4 Checking CHANGELOG.md format..."
+node scripts/check-changelog.mjs
+
+echo "[pre-commit] 2/4 Running Architecture Fitness Tests (ArchRules 1-10)..."
+node --test tests/architecture.test.ts
+
+echo "[pre-commit] 3/4 Running full test suite..."
+node --test tests/*.test.ts
+
+echo "[pre-commit] 4/4 Running 7-Gate Formal Verification Harness..."
+node src/harness/runner.ts

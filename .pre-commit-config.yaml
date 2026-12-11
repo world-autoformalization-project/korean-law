@@ -1,0 +1,35 @@
+# Standard pre-commit framework configuration (https://pre-commit.com/)
+# Native zero-dependency alternative: run `npm run hooks:install` to use `.githooks/`.
+
+repos:
+  - repo: local
+    hooks:
+      - id: block-main-branch
+        name: Block direct commits to main
+        entry: sh -c 'branch=$(git rev-parse --abbrev-ref HEAD); if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then echo "Direct commits to $branch are prohibited (see CONTRIBUTING.md)"; exit 1; fi'
+        language: system
+        pass_filenames: false
+
+      - id: changelog-hygiene
+        name: Validate CHANGELOG.md (Keep a Changelog 1.1.0)
+        entry: npm run check:changelog
+        language: system
+        pass_filenames: false
+
+      - id: architecture-fitness
+        name: LexKernel Architecture Fitness Tests (ArchRules 1-10)
+        entry: npm run test:arch
+        language: system
+        pass_filenames: false
+
+      - id: unit-and-legal-tests
+        name: LexKernel Unit & Adversarial Legal Tests
+        entry: npm test
+        language: system
+        pass_filenames: false
+
+      - id: verification-harness
+        name: LexKernel 7-Gate Formal Verification Harness
+        entry: npm run harness
+        language: system
+        pass_filenames: false

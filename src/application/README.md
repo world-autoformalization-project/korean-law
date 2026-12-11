@@ -1,0 +1,21 @@
+# `src/application/` — Pure Verification, Evaluation & Codegen Services
+
+Stateless application use cases implementing Gates 1–6 of the LexKernel verification pipeline.
+
+## Architectural Constraints (ArchRules 3 & 9)
+* **Allowed imports:** `src/domain/` and `src/ports/` only.
+* **Forbidden:** `node:fs`, `node:child_process`, `src/infrastructure/`, `src/laws/`, `src/harness/`, `src/interpretive/`.
+
+## Services
+
+| File | Gate / Role | Key Capabilities |
+| :--- | :---: | :--- |
+| `validator.ts` | **Gates 1 & 2** | `source_texts.json` schema validation, SHA-256 provenance lock, Lean hash sync, Kelsen delegation/rank checks, `UNUSED_DECLARED_SLOT`, `MULTI_PARAGRAPH_AGGREGATION`, `UNTYPED_ACTION_TERM`, `IMPLICIT_HOHFELD_CONFLICT`, and full-field Plane 1 purity checks. |
+| `expander.ts` | **Pre-Eval / Gate 2** | `MutatisMutandisExpander` — clones target rule AST, applies `termSubstitutions`/`factKeySubstitutions`/`overrideTargetSubstitutions`, strips `excludedClauses`, detects cycles. |
+| `conflict_detector.ts` | **Gates 2 & 3** | `ImplicitConflictDetector` — detects `DIRECT_OPPOSITE`, `CORRELATIVE_OPPOSITE`, `DEONTIC_POLARITY_CONFLICT`, and `VALIDITY_LATTICE_CONFLICT` across active rules; marks mutual override cycles as `UNRESOLVED`. |
+| `evaluator.ts` | **Gate 3** | Multi-anchor `EventTimeline` evaluation, `ValueExpr` quantitative computation, `Non Liquet` burden-of-proof resolution, exact `2^k` Dispositive Cut-Set classification (`CRITICAL` vs `IRRELEVANT`), and `evaluateLegalSystem`. |
+| `model_checker.ts` | **Gate 4** | Explicit-state BFS temporal model checker producing shortest counterexample traces and deadlock checks. |
+| `backtranslator.ts` | **Gate 5** | Deterministic Korean back-translator rendering IR rules (incl. `ValueExpr`, `TemporalEffect`, derived rules, `ActionTerm`, empty slots) 1:1 alongside verbatim statutory text. |
+| `projection.ts` | **Gate 6** | Unified cross-statute dependency/override/delegation/mutatis-mutandis graph projection, cycle detection, and Mermaid rendering. |
+| `projectors/lean_projector.ts` | **Gate 6 (Codegen)** | Deterministically projects `StatutePackage` → `lean/LexKernel/Generated/*.lean`. |
+| `projectors/tla_projector.ts` | **Gate 6 (Codegen)** | Deterministically projects `TemporalProtocolIR` and normative conflict invariants → `tla/generated/*.{tla,cfg}`. |
