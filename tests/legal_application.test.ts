@@ -2036,6 +2036,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
   const capSlot = {
     slotId: "SLOT-CAP-BOOST",
     label: "상한 가중 사유",
+    sourceRecordId: baseRule.source.sourceRecordId,
     slotKind: { kind: "openConcept" as const, concept: "특별 사유" },
     proofStandard: "highProbability" as const,
   };
@@ -2066,7 +2067,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
           condition: {
             op: "and" as const,
             args: [
-              { op: "ruleEffective" as const, ruleId: "R-A" },
+              { op: "ruleEffective" as const, ruleId: "R-A", label: "R-A 활성" },
               { op: "slot" as const, slotId: "SLOT-CAP-BOOST" },
             ],
           },
@@ -2113,7 +2114,7 @@ test("5.8 v0.6 P1-5 Adversarial Regression (C3/H2/H3/H4/H5/M3/L1): strict intege
         capConstant: 100,
         capExpr: {
           op: "if" as const,
-          condition: { op: "ruleEffective" as const, ruleId: "GHOST-RULE" },
+          condition: { op: "ruleEffective" as const, ruleId: "GHOST-RULE", label: "유령 규칙" },
           thenExpr: { op: "param" as const, key: "UNDECLARED_PARAM" },
           elseExpr: {
             op: "tableLookup" as const,
