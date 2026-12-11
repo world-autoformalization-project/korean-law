@@ -534,8 +534,10 @@ theorem generated_art7_exceeding_5pct_false_even_if_ordinance_unknown
         · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; exact absurd h2 hZero
       have hMulTop : aiMul (ApproxResult.ok (ApproxInt.exact curr)) (ApproxResult.ok ApproxInt.top) =
           ApproxResult.ok ApproxInt.top := by
-        unfold aiMul aiMulInterval ApproxResult.ok
-        simp [hNe0, ApproxInt.top]
+        have hNeB : (ApproxInt.top == ApproxInt.exact 0) = false := rfl
+        dsimp only [aiMul, aiMulInterval, ApproxResult.ok]
+        rw [hNe0, hNeB]
+        simp [ApproxInt.top]
       have hDivTop : aiFdiv (ApproxResult.ok ApproxInt.top) (ApproxResult.ok (ApproxInt.exact 10000)) =
           ApproxResult.ok ApproxInt.top := rfl
       rw [hMulTop, hDivTop]

@@ -2642,40 +2642,7 @@ theorem must_allocLo_sum_le_capLo_with_may
   rw [hMapEq] at h1
   exact Nat.le_trans h1 (must_allocLo_sum_le_capLo (entries.map Prod.fst) capLo)
 
-/-! ## 6. Unified `ApproxResult` Comparators, Combinators & Projector Bridges (Retires Legacy `EvalInt`/`CondEval`) -/
-
-/-- Exact interval comparators derived algebraically from `aiLe`, `abNot`, and `abAnd`.
-    Every comparator inherits γ-soundness and precision monotonicity directly! -/
-def aiGe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := aiLe b a
-def aiLt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe b a)
-def aiGt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe a b)
-def aiEq (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abAnd (aiLe a b) (aiLe b a)
-def aiNe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiEq a b)
-
-theorem aiGe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
-    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
-    ApproxResult.infoLe ApproxBool.le (aiGe a1 b1) (aiGe a2 b2) :=
-  aiLe_info_monotone hb ha
-
-theorem aiLt_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
-    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
-    ApproxResult.infoLe ApproxBool.le (aiLt a1 b1) (aiLt a2 b2) :=
-  abNot_info_monotone (aiLe_info_monotone hb ha)
-
-theorem aiGt_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
-    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
-    ApproxResult.infoLe ApproxBool.le (aiGt a1 b1) (aiGt a2 b2) :=
-  abNot_info_monotone (aiLe_info_monotone ha hb)
-
-theorem aiEq_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
-    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
-    ApproxResult.infoLe ApproxBool.le (aiEq a1 b1) (aiEq a2 b2) :=
-  abAnd_info_monotone (aiLe_info_monotone ha hb) (aiLe_info_monotone hb ha)
-
-theorem aiNe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
-    (ha : ApproxResult.infoLe ApproxInt.le a1 a2) (hb : ApproxResult.infoLe ApproxInt.le b1 b2) :
-    ApproxResult.infoLe ApproxBool.le (aiNe a1 b1) (aiNe a2 b2) :=
-  abNot_info_monotone (aiEq_info_monotone ha hb)
+/-! ## 6. Unified `ApproxResult` Combinators & Projector Bridges (Retires Legacy `EvalInt`/`CondEval`) -/
 
 /-- List conjunction/disjunction and guardedFallback over `ApproxResult ApproxBool`. -/
 def abAndList : List (ApproxResult ApproxBool) → ApproxResult ApproxBool
@@ -2814,14 +2781,15 @@ theorem aiMax_exact (a b : Int) :
 theorem aiMul_exact (a b : Int) :
     aiMul (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
       ApproxResult.ok (ApproxInt.exact (a * b)) := by
-  unfold aiMul aiMulInterval ApproxResult.ok ApproxInt.exact
+  dsimp only [aiMul, aiMulInterval, ApproxResult.ok]
   split
   · next h =>
-    simp only [Bool.or_eq_true, beq_iff_eq, ApproxInt.mk.injEq, Option.some.injEq, and_self] at h
+    simp only [Bool.or_eq_true, beq_iff_eq, ApproxInt.exact, ApproxInt.mk.injEq,
+      Option.some.injEq, and_self] at h
     cases h with
-    | inl ha => subst ha; simp
-    | inr hb => subst hb; simp
-  · simp [intMin4, intMax4, intMin, intMax]
+    | inl ha => subst ha; simp [ApproxInt.exact]
+    | inr hb => subst hb; simp [ApproxInt.exact]
+  · simp [ApproxInt.exact, intMin4, intMax4, intMin, intMax]
 
 theorem aiFdiv_exact_pos (a b : Int) (hb : 0 < b) :
     aiFdiv (ApproxResult.ok (ApproxInt.exact a)) (ApproxResult.ok (ApproxInt.exact b)) =
@@ -2837,12 +2805,13 @@ theorem aiFdiv_exact_pos (a b : Int) (hb : 0 < b) :
       injection hEq with h1 _
       injection h1 with h2
       omega
-  have hPos : (b < 0 || b > 0) = true := by
+  have hPos : (decide (b < 0) || decide (b > 0)) = true := by
     have : decide (b > 0) = true := decide_eq_true (by omega)
     simp [this]
-  simp only [aiFdiv, ApproxResult.ok, hNotEq, Bool.false_eq_true, ↓reduceIte, ApproxInt.exact,
-    hPos, fdivRangeNoZero, intMin4, intMax4, intMin, intMax, Int.le_refl, ↓reduceIte,
-    intFloorDiv, hNe, Bool.or_self]
+  dsimp only [aiFdiv, ApproxResult.ok]
+  rw [hNotEq]
+  simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos, fdivRangeNoZero,
+    intMin4, intMax4, intMin, intMax, Int.le_refl, intFloorDiv, hNe, Bool.or_self]
 
 theorem approxBoolToTruth3_aiLe_exact {x y : Int}
     (h : approxBoolToTruth3 (aiLe (ApproxResult.ok (ApproxInt.exact x)) (ApproxResult.ok (ApproxInt.exact y))) = .tTrue) :
@@ -2867,7 +2836,6 @@ theorem approxBoolToTruth3_aiLe_unbounded_lo
   cases ha : a.val with
   | none =>
     rw [ha] at h
-    simp only [Bool.or_eq_true] at h
     cases (a.canErr || b.canErr) <;> simp at h
   | some va =>
     cases hb : b.val with
@@ -2876,8 +2844,9 @@ theorem approxBoolToTruth3_aiLe_unbounded_lo
       cases (a.canErr || b.canErr) <;> simp at h
     | some vb =>
       have hvbLo : vb.lo = none := hLo vb hb
-      rw [ha, hb, hvbLo] at h
+      rw [ha, hb] at h
       dsimp only at h
+      rw [hvbLo] at h
       cases hErr : (a.canErr || b.canErr)
       · rw [hErr] at h
         simp only [Bool.false_eq_true, ↓reduceIte] at h
@@ -2923,7 +2892,8 @@ theorem aiMul_top_right_unbounded_lo (a : ApproxResult ApproxInt)
       · rfl
       · exact absurd (congrArg some (eq_of_beq h)) hNotZero
     have hNeB : (ApproxInt.top == ApproxInt.exact 0) = false := rfl
-    simp [hNeA, hNeB, ApproxInt.top]
+    rw [hNeA, hNeB]
+    simp [ApproxInt.top]
 
 theorem aiFdiv_unbounded_lo_left (a : ApproxResult ApproxInt) (d : Int) (hd : 0 < d)
     (hLo : ∀ v, a.val = some v → v.lo = none) :
@@ -2933,7 +2903,7 @@ theorem aiFdiv_unbounded_lo_left (a : ApproxResult ApproxInt) (d : Int) (hd : 0 
     cases h : (ApproxInt.exact d == ApproxInt.exact 0)
     · rfl
     · have hEq := eq_of_beq h; injection hEq with h1 _; injection h1 with h2; omega
-  have hPos : (d < 0 || d > 0) = true := by
+  have hPos : (decide (d < 0) || decide (d > 0)) = true := by
     have : decide (d > 0) = true := decide_eq_true (by omega)
     simp [this]
   unfold aiFdiv ApproxResult.ok at hv
@@ -2942,7 +2912,9 @@ theorem aiFdiv_unbounded_lo_left (a : ApproxResult ApproxInt) (d : Int) (hd : 0 
   | some va =>
     have hvaLo := hLo va ha
     rw [ha] at hv
-    simp only [hNotEq, Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos, hvaLo, Option.some.injEq] at hv
+    dsimp only at hv
+    rw [hNotEq] at hv
+    simp only [Bool.false_eq_true, ↓reduceIte, ApproxInt.exact, hPos, hvaLo, Option.some.injEq] at hv
     subst hv
     rfl
 

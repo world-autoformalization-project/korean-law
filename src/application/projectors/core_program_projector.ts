@@ -36,11 +36,11 @@ import {
   type ApproxBool,
   type ApproxResult,
   type BiTemporalTable,
-  type BurdenPropositionRole,
   type ConditionExpr,
   type FactMap,
   type JudgmentKey,
   type ProofStandard,
+  type PropositionRole,
   type SourceTextRecord,
   type StatutePackage,
   type StatutoryRule,
@@ -63,7 +63,7 @@ export interface CoreProgramPredicateLeaf {
   readonly kind: "expr" | "guardedFallbackGuard";
   readonly expr: ConditionExpr;
   readonly staticBearer: string | null;
-  readonly burdenRole: BurdenPropositionRole | null;
+  readonly burdenRole: PropositionRole | null;
 }
 
 export interface CompiledCoreProgramSlice {
@@ -110,7 +110,7 @@ function leanApproxBoolResult(r: ApproxResult<ApproxBool>): string {
   return `(ApproxResult.ok ${leanTruth3(r.val)})`;
 }
 
-function leanBurdenRoleOpt(role: BurdenPropositionRole | undefined | null): string {
+function leanBurdenRoleOpt(role: PropositionRole | undefined | null): string {
   if (!role) return "none";
   switch (role) {
     case "constitutive":
@@ -947,9 +947,9 @@ export function buildCrossDomainLicensingBundle(): CoreProgramConformanceBundle 
       preconditions: { op: "fact", key: "examValidityExpired", label: "시험 유효기간 도과" },
       effect: {
         kind: "disability",
-        holder: "applicant",
+        bearer: "applicant",
         counterparty: "agency",
-        disabledPower: actionTerm("rely_on_expired_exam", "do", { label: "만료 시험 원용 불가" }),
+        blockedChange: actionTerm("rely_on_expired_exam", "do", { label: "만료 시험 원용 불가" }),
       },
       validityEffect: null,
       koreanSummaryTemplate: "시험 유효기간이 도과하면 제1조 시험 경로를 배제한다.",

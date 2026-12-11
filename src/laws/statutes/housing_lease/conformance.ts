@@ -313,7 +313,9 @@ const TL_SUPER_PRIORITY_2024 = createEventTimeline("2026-06-01", {
  * Verified end-to-end across ALL 3 layers (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`)
  * via Lean 4 `LexKernel.Semantics.refEvalProgram` (`by decide`).
  */
-export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanceVector> = Object.freeze([
+export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanceVector> = Object.freeze<
+  ReadonlyArray<CoreProgramConformanceVector>
+>([
   {
     vectorId: "HL_CORE_MULTIPATH_OPPOSING_POWER_AND_PRIORITY",
     description:
