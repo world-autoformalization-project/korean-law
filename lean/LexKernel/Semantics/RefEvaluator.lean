@@ -223,6 +223,13 @@ def burdenRoleIRToCore : BurdenRoleIR → BurdenRole
   | .extinctive   => .opponent
   | .obstructive  => .opponent
 
+/-- Returns `true` iff some active rule `k ∈ state` invalidates `rIdx`. -/
+def ruleInvalidated (prog : CoreProgram) (rIdx : Nat) (state : List Bool) : Bool :=
+  (List.range prog.rules.length).any (fun k =>
+    match prog.rules[k]? with
+    | none => false
+    | some rk => getBool state k && rk.invalidates.contains rIdx)
+
 /-- Exact AFT 3-valued condition evaluation under split polarity `(posState, negState)`:
     - `posState` supplies positive `judgment`/`normValid` lookups (monotone).
     - `negState` supplies negative `judgment`/`normValid` lookups (anti-monotone).
@@ -268,12 +275,7 @@ def evalAtomPolarity
     -- under `negated = true`, it flips to monotone (`posState`)!
     if rIdx < prog.rules.length then
       let attackerState := if negated then posState else negState
-      let isInvalidated :=
-        (List.range prog.rules.length).any (fun k =>
-          match prog.rules[k]? with
-          | none => false
-          | some rk => getBool attackerState k && rk.invalidates.contains rIdx)
-      ApproxResult.ok (if isInvalidated then .tFalse else .tTrue)
+      ApproxResult.ok (if ruleInvalidated prog rIdx attackerState then .tFalse else .tTrue)
     else
       ApproxResult.ok .tFalse
 
