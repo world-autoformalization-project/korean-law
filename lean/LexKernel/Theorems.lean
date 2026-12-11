@@ -161,4 +161,133 @@ theorem generated_art3_3_5_contains_acquire_and_preserve :
     LexKernel.Generated.HousingLease.allRules.any (fun r => r.id == "RULE-HL-3_3-5-PRESERVE") = true := by
   decide
 
+/-!
+## v0.5: End-to-End K3 Rule Activation Invariants (`∀ inp, evalActive(inp) = .tTrue → LegalInvariant(inp)`)
+-/
+
+/-- 정리 16 (End-to-End 생성 IR 증명 — 제7조 제2항 활성화 불변식):
+    자동 투영된 K3 규칙 평가기 `evalActive_RULE_HL_7_1`이 참(`.tTrue`)으로 활성화되면,
+    요청 차임(`req`)은 반드시 현재 차임(`curr`) 이상이며 법정 5%(1/20) 및 관할 시·도 조례 상한 이하이다. -/
+theorem generated_art7_active_implies_within_legal_and_ordinance_cap
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_7_1)
+    (curr req ordBps : Int)
+    (hCurr : inp.currentRentWon = .num curr)
+    (hReq  : inp.requestedRentWon = .num req)
+    (hOrd  : inp.localOrdinanceCapBps = .num ordBps)
+    (hAct  : LexKernel.Generated.HousingLease.evalActive_RULE_HL_7_1 inp = .tTrue) :
+    curr <= req ∧
+    req <= curr + intFloorDiv curr 20 ∧
+    req <= curr + intFloorDiv (curr * ordBps) 10000 := by
+  unfold LexKernel.Generated.HousingLease.evalActive_RULE_HL_7_1 at hAct
+  have hPre := k3And2_eq_true_left hAct
+  unfold LexKernel.Generated.HousingLease.evalPreconditions_RULE_HL_7_1 at hPre
+  have hTail1 := k3And2_eq_true_right hPre
+  have hTail2 := k3And2_eq_true_right hTail1
+  have hCapBranch := k3And2_eq_true_left hTail2
+  rw [hCurr, hReq, hOrd] at hCapBranch
+  dsimp [NullableInt.isPresent, evalGuardedFallback, NullableInt.toOptionInt, evalNullableIntNeNull, optIf, optMul] at hCapBranch
+  have hGe := k3And2_eq_true_left hCapBranch
+  have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCapBranch)
+  rw [optFloorDiv_some_nonzero curr 20 rfl, optFloorDiv_some_nonzero (curr * ordBps) 10000 rfl] at hLe
+  dsimp [optMin, optAdd] at hLe
+  have hGeInt : req >= curr := optGe_eq_true_iff hGe
+  have hLeInt : req <= curr + intMin (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000) :=
+    optLe_eq_true_iff hLe
+  have hMinL := intMin_le_left (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
+  have hMinR := intMin_le_right (intFloorDiv curr 20) (intFloorDiv (curr * ordBps) 10000)
+  refine ⟨by omega, by omega, by omega⟩
+
+/-- 정리 17 (End-to-End 생성 IR 증명 — P0-2 조례 상한 비율 우회 원천 불가):
+    정규 원화 금액이 시·도 조례 상한을 초과하는 경우, 보조 비율(`requestedIncreaseRatioPct`)에
+    어떠한 값을 입력하더라도 `RULE-HL-7-1`은 결코 활성화(`.tTrue`)될 수 없다. -/
+theorem generated_art7_ordinance_cap_cannot_be_bypassed_by_ratio
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_7_1)
+    (curr req ordBps : Int)
+    (hCurr : inp.currentRentWon = .num curr)
+    (hReq  : inp.requestedRentWon = .num req)
+    (hOrd  : inp.localOrdinanceCapBps = .num ordBps)
+    (hExceed : req > curr + intFloorDiv (curr * ordBps) 10000) :
+    LexKernel.Generated.HousingLease.evalActive_RULE_HL_7_1 inp ≠ .tTrue := by
+  intro hAct
+  have hInv := generated_art7_active_implies_within_legal_and_ordinance_cap inp curr req ordBps hCurr hReq hOrd hAct
+  omega
+
+/-- 정리 18 (End-to-End 생성 IR 증명 — P0-4 K3 조례 미입력 불확실성 보존):
+    관할 시·도 조례 존재 여부가 미입력(`.missing` / `undefined`)인 경우,
+    정규 금액 경로든 보조 비율 경로든 조례가 없는 것처럼 가정하여 `RULE-HL-7-1`을 활성화할 수 없다. -/
+theorem generated_art7_unknown_ordinance_stays_not_active
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_7_1)
+    (hOrdMissing : inp.localOrdinanceCapBps = .missing) :
+    LexKernel.Generated.HousingLease.evalActive_RULE_HL_7_1 inp ≠ .tTrue := by
+  intro hAct
+  unfold LexKernel.Generated.HousingLease.evalActive_RULE_HL_7_1 at hAct
+  have hPre := k3And2_eq_true_left hAct
+  unfold LexKernel.Generated.HousingLease.evalPreconditions_RULE_HL_7_1 at hPre
+  have hCap := k3And2_eq_true_left (k3And2_eq_true_right (k3And2_eq_true_right hPre))
+  rw [hOrdMissing] at hCap
+  cases hGuard : (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent)
+  · rw [hGuard] at hCap
+    dsimp [evalGuardedFallback, evalNullableIntNeNull, NullableInt.toOptionInt] at hCap
+    have hRatio := k3And2_eq_true_left (k3And2_eq_true_right hCap)
+    rw [optMin_none_right, optIf_unknown_none_left, optLe_none_right] at hRatio
+    cases hRatio
+  · rw [hGuard] at hCap
+    dsimp [evalGuardedFallback, evalNullableIntNeNull, NullableInt.toOptionInt] at hCap
+    have hLe := k3And2_eq_true_left (k3And2_eq_true_right hCap)
+    rw [optMul_none_right, optFloorDiv_none_left, optMin_none_right, optIf_unknown_none_left, optAdd_none_right, optLe_none_right] at hLe
+    cases hLe
+
+/-- 정리 19 (End-to-End 생성 IR 증명 — 제6조의3 제1·2항 활성화 불변식):
+    자동 투영된 `evalActive_RULE_HL_6_3_1`이 참(`.tTrue`)으로 활성화되면,
+    임차인의 갱신요구 의사표시, 1회 미만 사용(`u < 1`), 그리고 2기 미만 연체(`m < 2`)가 반드시 성립한다. -/
+theorem generated_art6_3_active_implies_once_and_no_overdue
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_6_3_1)
+    (hAct : LexKernel.Generated.HousingLease.evalActive_RULE_HL_6_3_1 inp = .tTrue) :
+    inp.tenantDemandedRenewal = some true ∧
+    (∃ u, inp.renewalUsedCount = .num u ∧ u < 1) ∧
+    (∀ m, inp.overdueRentMonths = .num m -> m < 2) := by
+  unfold LexKernel.Generated.HousingLease.evalActive_RULE_HL_6_3_1 at hAct
+  have hPre := k3And2_eq_true_left hAct
+  have hExcFalse := k3Not_eq_true_iff (k3And2_eq_true_right hAct)
+  unfold LexKernel.Generated.HousingLease.evalPreconditions_RULE_HL_6_3_1 at hPre
+  have hUsed := k3And2_eq_true_left (k3And2_eq_true_right hPre)
+  have hDem := k3And2_eq_true_left (k3And2_eq_true_right (k3And2_eq_true_right hPre))
+  unfold LexKernel.Generated.HousingLease.evalExceptions_RULE_HL_6_3_1 at hExcFalse
+  have hOverdueFalse := k3Or2_eq_false_left hExcFalse
+  refine ⟨optBoolToTruth3_eq_true_iff hDem, ?_, ?_⟩
+  · cases hCnt : inp.renewalUsedCount with
+    | missing => rw [hCnt] at hUsed; cases hUsed
+    | nullVal => rw [hCnt] at hUsed; cases hUsed
+    | num u =>
+      rw [hCnt] at hUsed
+      exact ⟨u, rfl, optLt_eq_true_iff hUsed⟩
+  · intro m hM
+    rw [hM] at hOverdueFalse
+    exact optGe_eq_false_iff hOverdueFalse
+
+/-- 정리 20 (End-to-End 생성 IR 증명 — 제6조의3 역법 기간 도과 우회 불가):
+    만료일이 제공되어 정규 역법 기간(만료 6~2개월 전) 검사가 거짓(`some false`)이면,
+    근사 `monthsBeforeExpiry`에 어떤 값을 넣어도 `RULE-HL-6_3-1`은 항상 `.tFalse`이다. -/
+theorem generated_art6_3_expired_window_cannot_be_bypassed
+    (inp : LexKernel.Generated.HousingLease.Input_RULE_HL_6_3_1)
+    (hHasExpiry : inp.hasEvent_leaseExpiryDate = true)
+    (hExpired : inp.temporal_window_leaseExpiryDate_renewalDemandDate = some false) :
+    LexKernel.Generated.HousingLease.evalActive_RULE_HL_6_3_1 inp = .tFalse := by
+  unfold LexKernel.Generated.HousingLease.evalActive_RULE_HL_6_3_1
+  unfold LexKernel.Generated.HousingLease.evalPreconditions_RULE_HL_6_3_1
+  rw [hHasExpiry, hExpired]
+  rfl
+
+/-- 정리 21 (End-to-End 생성 IR 증명 — 시행령 제10·11조 후속 임차인 최우선변제 배제):
+    임차권등기 완료 주택의 후속 임차인(`subsequentToLeaseholdRegOrder = some true`)에 대하여
+    자동 투영된 2023 시행령 소액임차인 최우선변제 규칙은 항상 `.tFalse`이다. -/
+theorem generated_decree_2023_subsequent_tenant_excluded
+    (inp : LexKernel.Generated.HousingLeaseDecree.Input_RULE_HL_DEC_10_11_2023)
+    (hSubseq : inp.subsequentToLeaseholdRegOrder = some true) :
+    LexKernel.Generated.HousingLeaseDecree.evalActive_RULE_HL_DEC_10_11_2023 inp = .tFalse := by
+  unfold LexKernel.Generated.HousingLeaseDecree.evalActive_RULE_HL_DEC_10_11_2023
+  unfold LexKernel.Generated.HousingLeaseDecree.evalExceptions_RULE_HL_DEC_10_11_2023
+  rw [hSubseq]
+  cases LexKernel.Generated.HousingLeaseDecree.evalPreconditions_RULE_HL_DEC_10_11_2023 inp <;> rfl
+
 end LexKernel.Theorems

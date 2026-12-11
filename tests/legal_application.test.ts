@@ -1395,6 +1395,18 @@ test("8.1 Gate 5 back-translation, Lean 4 / TLA+ single-source sync, and full 7-
   for (const rec of decMod.pkg.sourceTexts) {
     assert.ok(leanDecree.includes(rec.verbatimHash), `Lean generated decree missing hash for ${rec.id}`);
   }
+
+  // v0.5 P1: Generated Lean 4 modules include projected K3 rule evaluators & guardedFallback
+  const leanHL = readFileSync(resolve(ROOT, "lean/LexKernel/Generated/HousingLease.lean"), "utf-8");
+  for (const marker of [
+    "structure Input_RULE_HL_7_1",
+    "def evalActive_RULE_HL_7_1",
+    "def evalActive_RULE_HL_6_3_1",
+    "evalGuardedFallback",
+  ]) {
+    assert.ok(leanHL.includes(marker), `Lean generated HousingLease missing K3 evaluator marker: ${marker}`);
+  }
+  assert.ok(leanDecree.includes("def evalActive_RULE_HL_DEC_10_11_2023"));
 });
 
 test("5.4 v0.5 P0-2: guardedFallback blocks ordinance & calendar bypasses, detects contradictory inputs, and Gate 2 flags unsafe OR", () => {

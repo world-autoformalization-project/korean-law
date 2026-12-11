@@ -37,6 +37,29 @@ def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (Strin
     | some (_, v) => v
     | none => fallback
 
+private def extractAllSome : List (String × Option String) -> Option (List (String × String))
+  | [] => some []
+  | (k, some v) :: rest =>
+    match extractAllSome rest with
+    | some tail => some ((k, v) :: tail)
+    | none => none
+  | (_, none) :: _ => none
+
+def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
+  match extractAllSome keys with
+  | none => none
+  | some resolvedKeys =>
+    let matched := rows.find? fun r =>
+      Date.le r.effectiveFrom asOf &&
+      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+      rowMatchesKeys r resolvedKeys
+    match matched with
+    | none => fallback
+    | some r =>
+      match r.values.find? (fun p => p.1 == col) with
+      | some (_, v) => some v
+      | none => fallback
+
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_HL_ART_3_1 : SourceSpan := {
@@ -571,6 +594,398 @@ def calc_RULE_HL_7_1_maxRentIncreaseWon (currentRentWon : Int) (localOrdinanceCa
 /-- RULE-HL-7-1 (제7조 제1항·제2항): 제7조 제2항 증액 후 최대 차임·보증금 (원단위 절사) [KRW] -/
 def calc_RULE_HL_7_1_maxRentAfterIncreaseWon (currentRentWon : Int) (localOrdinanceCapBps : Int) : Int :=
   (currentRentWon + (if (localOrdinanceCapBps >= (0 : Int)) then (intMin (intFloorDiv currentRentWon (20 : Int)) (intFloorDiv (currentRentWon * localOrdinanceCapBps) (10000 : Int))) else (intFloorDiv currentRentWon (20 : Int))))
+
+/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+
+/-- RULE-HL-3-1 (제3조 제1항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_1 where
+  housingDelivered : Option Bool := none
+  residentRegistrationFiled : Option Bool := none
+  temporal_nextDay_housingDeliveryDate_residentRegistrationDate : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.housingDelivered), (optBoolToTruth3 inp.residentRegistrationFiled), (optBoolToTruth3 inp.temporal_nextDay_housingDeliveryDate_residentRegistrationDate)])
+
+def evalExceptions_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_1 inp) (k3Not (evalExceptions_RULE_HL_3_1 inp))
+
+def evalProceduralActive_RULE_HL_3_1 (inp : Input_RULE_HL_3_1) : Bool :=
+  (evalPreconditions_RULE_HL_3_1 inp == .tTrue) && (evalExceptions_RULE_HL_3_1 inp != .tTrue)
+
+/-- RULE-HL-3-4 (제3조 제4항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_4 where
+  eff_RULE_HL_3_1 : Truth3 := .tUnknown
+  eff_RULE_HL_3_3_5_ACQUIRE : Truth3 := .tUnknown
+  hasOpposingPower : Option Bool := none
+  ownershipTransferred : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.ownershipTransferred)])
+
+def evalExceptions_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_4 inp) (k3Not (evalExceptions_RULE_HL_3_4 inp))
+
+def evalProceduralActive_RULE_HL_3_4 (inp : Input_RULE_HL_3_4) : Bool :=
+  (evalPreconditions_RULE_HL_3_4 inp == .tTrue) && (evalExceptions_RULE_HL_3_4 inp != .tTrue)
+
+/-- RULE-HL-3_2-2 (제3조의2 제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_2_2 where
+  auctionOrPublicSale : Option Bool := none
+  eff_RULE_HL_3_1 : Truth3 := .tUnknown
+  eff_RULE_HL_3_3_5_ACQUIRE : Truth3 := .tUnknown
+  hasFixedDate : Option Bool := none
+  hasOpposingPower : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  (k3And [(k3Or [inp.eff_RULE_HL_3_1, inp.eff_RULE_HL_3_3_5_ACQUIRE, (optBoolToTruth3 inp.hasOpposingPower)]), (optBoolToTruth3 inp.hasFixedDate), (optBoolToTruth3 inp.auctionOrPublicSale)])
+
+def evalExceptions_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_2_2 inp) (k3Not (evalExceptions_RULE_HL_3_2_2 inp))
+
+def evalProceduralActive_RULE_HL_3_2_2 (inp : Input_RULE_HL_3_2_2) : Bool :=
+  (evalPreconditions_RULE_HL_3_2_2 inp == .tTrue) && (evalExceptions_RULE_HL_3_2_2 inp != .tTrue)
+
+/-- RULE-HL-3_3-1-APPLY (제3조의3 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_3_1_APPLY where
+  causePrimaFacieShown : Option Bool := none
+  depositUnreturned : Option Bool := none
+  leaseEnded : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned), (optBoolToTruth3 inp.causePrimaFacieShown)])
+
+def evalExceptions_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_3_1_APPLY inp) (k3Not (evalExceptions_RULE_HL_3_3_1_APPLY inp))
+
+def evalProceduralActive_RULE_HL_3_3_1_APPLY (inp : Input_RULE_HL_3_3_1_APPLY) : Bool :=
+  (evalPreconditions_RULE_HL_3_3_1_APPLY inp == .tTrue) && (evalExceptions_RULE_HL_3_3_1_APPLY inp != .tTrue)
+
+/-- RULE-HL-3_3-1-ORDER (제3조의3 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_3_1_ORDER where
+  causePrimaFacieShown : Option Bool := none
+  leaseholdRegApplicationFiled : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseholdRegApplicationFiled), (optBoolToTruth3 inp.causePrimaFacieShown)])
+
+def evalExceptions_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_3_1_ORDER inp) (k3Not (evalExceptions_RULE_HL_3_3_1_ORDER inp))
+
+def evalProceduralActive_RULE_HL_3_3_1_ORDER (inp : Input_RULE_HL_3_3_1_ORDER) : Bool :=
+  (evalPreconditions_RULE_HL_3_3_1_ORDER inp == .tTrue) && (evalExceptions_RULE_HL_3_3_1_ORDER inp != .tTrue)
+
+/-- RULE-HL-3_3-5-ACQUIRE (제3조의3 제5항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_3_5_ACQUIRE where
+  isPriorRegisteredTenant : Option Bool := none
+  leaseholdRegistrationCompleted : Option Bool := none
+  subsequentToLeaseholdRegOrder : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (k3Not (optBoolToTruth3 inp.isPriorRegisteredTenant))])
+
+def evalExceptions_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+
+def evalActive_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_3_5_ACQUIRE inp) (k3Not (evalExceptions_RULE_HL_3_3_5_ACQUIRE inp))
+
+def evalProceduralActive_RULE_HL_3_3_5_ACQUIRE (inp : Input_RULE_HL_3_3_5_ACQUIRE) : Bool :=
+  (evalPreconditions_RULE_HL_3_3_5_ACQUIRE inp == .tTrue) && (evalExceptions_RULE_HL_3_3_5_ACQUIRE inp != .tTrue)
+
+/-- RULE-HL-3_3-5-PRESERVE (제3조의3 제5항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_3_5_PRESERVE where
+  isPriorRegisteredTenant : Option Bool := none
+  leaseholdRegistrationCompleted : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.isPriorRegisteredTenant)])
+
+def evalExceptions_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_3_5_PRESERVE inp) (k3Not (evalExceptions_RULE_HL_3_3_5_PRESERVE inp))
+
+def evalProceduralActive_RULE_HL_3_3_5_PRESERVE (inp : Input_RULE_HL_3_3_5_PRESERVE) : Bool :=
+  (evalPreconditions_RULE_HL_3_3_5_PRESERVE inp == .tTrue) && (evalExceptions_RULE_HL_3_3_5_PRESERVE inp != .tTrue)
+
+/-- RULE-HL-3_3-6 (제3조의3 제6항): Projected K3 Rule Input -/
+structure Input_RULE_HL_3_3_6 where
+  leaseholdRegistrationCompleted : Option Bool := none
+  subsequentToLeaseholdRegOrder : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseholdRegistrationCompleted), (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)])
+
+def evalExceptions_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_3_3_6 inp) (k3Not (evalExceptions_RULE_HL_3_3_6 inp))
+
+def evalProceduralActive_RULE_HL_3_3_6 (inp : Input_RULE_HL_3_3_6) : Bool :=
+  (evalPreconditions_RULE_HL_3_3_6 inp == .tTrue) && (evalExceptions_RULE_HL_3_3_6 inp != .tTrue)
+
+/-- RULE-HL-4-1 (제4조 제1항): Projected K3 Rule Input -/
+structure Input_RULE_HL_4_1 where
+  contractTermMonths : NullableInt := .missing
+  tenantClaimsShorterTermValid : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (optLt inp.contractTermMonths.toOptionInt (some (24 : Int)))
+
+def evalExceptions_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  (optBoolToTruth3 inp.tenantClaimsShorterTermValid)
+
+def evalActive_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_4_1 inp) (k3Not (evalExceptions_RULE_HL_4_1 inp))
+
+def evalProceduralActive_RULE_HL_4_1 (inp : Input_RULE_HL_4_1) : Bool :=
+  (evalPreconditions_RULE_HL_4_1 inp == .tTrue) && (evalExceptions_RULE_HL_4_1 inp != .tTrue)
+
+/-- RULE-HL-4-2 (제4조 제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_4_2 where
+  depositUnreturned : Option Bool := none
+  leaseEnded : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.leaseEnded), (optBoolToTruth3 inp.depositUnreturned)])
+
+def evalExceptions_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_4_2 inp) (k3Not (evalExceptions_RULE_HL_4_2 inp))
+
+def evalProceduralActive_RULE_HL_4_2 (inp : Input_RULE_HL_4_2) : Bool :=
+  (evalPreconditions_RULE_HL_4_2 inp == .tTrue) && (evalExceptions_RULE_HL_4_2 inp != .tTrue)
+
+/-- RULE-HL-6-1 (제6조 제1항·제3항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_1 where
+  landlordNotifiedIn6To2Months : Option Bool := none
+  overdueRentMonths : NullableInt := .missing
+  slot_HL_SLOT_6_3_MATERIAL_BREACH : Truth3 := .tUnknown
+  tenantNotifiedBefore2Months : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3And [(k3Not (optBoolToTruth3 inp.landlordNotifiedIn6To2Months)), (k3Not (optBoolToTruth3 inp.tenantNotifiedBefore2Months))])
+
+def evalExceptions_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  (k3Or [(optGe inp.overdueRentMonths.toOptionInt (some (2 : Int))), inp.slot_HL_SLOT_6_3_MATERIAL_BREACH])
+
+def evalActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_1 inp) (k3Not (evalExceptions_RULE_HL_6_1 inp))
+
+def evalProceduralActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Bool :=
+  (evalPreconditions_RULE_HL_6_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_1 inp != .tTrue)
+
+/-- RULE-HL-6-2 (제6조 제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_2 where
+  eff_RULE_HL_6_1 : Truth3 := .tUnknown
+  renewedByImpliedRenewal : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  (k3Or [inp.eff_RULE_HL_6_1, (optBoolToTruth3 inp.renewedByImpliedRenewal)])
+
+def evalExceptions_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_2 inp) (k3Not (evalExceptions_RULE_HL_6_2 inp))
+
+def evalProceduralActive_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Bool :=
+  (evalPreconditions_RULE_HL_6_2 inp == .tTrue) && (evalExceptions_RULE_HL_6_2 inp != .tTrue)
+
+/-- RULE-HL-6_2-1 (제6조의2 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_2_1 where
+  renewedByImpliedRenewal : Option Bool := none
+  temporal_periodElapsed_terminationNoticeReceiptDate : Option Bool := none
+  tenantSentTerminationNotice : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.renewedByImpliedRenewal), (optBoolToTruth3 inp.tenantSentTerminationNotice), (optBoolToTruth3 inp.temporal_periodElapsed_terminationNoticeReceiptDate)])
+
+def evalExceptions_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_2_1 inp) (k3Not (evalExceptions_RULE_HL_6_2_1 inp))
+
+def evalProceduralActive_RULE_HL_6_2_1 (inp : Input_RULE_HL_6_2_1) : Bool :=
+  (evalPreconditions_RULE_HL_6_2_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_2_1 inp != .tTrue)
+
+/-- RULE-HL-6_3-1 (제6조의3 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_3_1 where
+  agreedCompensation : Option Bool := none
+  demolitionOrReconstruction : Option Bool := none
+  fraudulentLease : Option Bool := none
+  grossNegligenceDamage : Option Bool := none
+  hasEvent_leaseExpiryDate : Bool := false
+  hasEvent_renewalDemandDate : Bool := false
+  housingDestroyed : Option Bool := none
+  monthsBeforeExpiry : NullableInt := .missing
+  overdueRentMonths : NullableInt := .missing
+  renewalUsedCount : NullableInt := .missing
+  slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE : Truth3 := .tUnknown
+  slot_HL_SLOT_6_3_1_9_SERIOUS_REASON : Truth3 := .tUnknown
+  temporal_window_leaseExpiryDate_renewalDemandDate : Option Bool := none
+  tenantDemandedRenewal : Option Bool := none
+  unauthorizedSublease : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3And [(evalGuardedFallback (inp.hasEvent_leaseExpiryDate || inp.hasEvent_renewalDemandDate) (optBoolToTruth3 inp.temporal_window_leaseExpiryDate_renewalDemandDate) (k3And [(optGe inp.monthsBeforeExpiry.toOptionInt (some (2 : Int))), (optLe inp.monthsBeforeExpiry.toOptionInt (some (6 : Int)))])), (optLt inp.renewalUsedCount.toOptionInt (some (1 : Int))), (optBoolToTruth3 inp.tenantDemandedRenewal)])
+
+def evalExceptions_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  (k3Or [(optGe inp.overdueRentMonths.toOptionInt (some (2 : Int))), (optBoolToTruth3 inp.fraudulentLease), (optBoolToTruth3 inp.agreedCompensation), (optBoolToTruth3 inp.unauthorizedSublease), (optBoolToTruth3 inp.grossNegligenceDamage), (optBoolToTruth3 inp.housingDestroyed), (optBoolToTruth3 inp.demolitionOrReconstruction), inp.slot_HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE, inp.slot_HL_SLOT_6_3_1_9_SERIOUS_REASON])
+
+def evalActive_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_3_1 inp) (k3Not (evalExceptions_RULE_HL_6_3_1 inp))
+
+def evalProceduralActive_RULE_HL_6_3_1 (inp : Input_RULE_HL_6_3_1) : Bool :=
+  (evalPreconditions_RULE_HL_6_3_1 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_1 inp != .tTrue)
+
+/-- RULE-HL-6_3-4 (제6조의3 제4항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_3_4 where
+  renewedByDemand : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  (optBoolToTruth3 inp.renewedByDemand)
+
+def evalExceptions_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_3_4 inp) (k3Not (evalExceptions_RULE_HL_6_3_4 inp))
+
+def evalProceduralActive_RULE_HL_6_3_4 (inp : Input_RULE_HL_6_3_4) : Bool :=
+  (evalPreconditions_RULE_HL_6_3_4 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_4 inp != .tTrue)
+
+/-- RULE-HL-6_3-5 (제6조의3 제5항·제6항): Projected K3 Rule Input -/
+structure Input_RULE_HL_6_3_5 where
+  leasedToThirdPartyBefore2Years : Option Bool := none
+  refusedUnderActualResidence : Option Bool := none
+  slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY : Truth3 := .tUnknown
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.refusedUnderActualResidence), (optBoolToTruth3 inp.leasedToThirdPartyBefore2Years)])
+
+def evalExceptions_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  inp.slot_HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY
+
+def evalActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_6_3_5 inp) (k3Not (evalExceptions_RULE_HL_6_3_5 inp))
+
+def evalProceduralActive_RULE_HL_6_3_5 (inp : Input_RULE_HL_6_3_5) : Bool :=
+  (evalPreconditions_RULE_HL_6_3_5 inp == .tTrue) && (evalExceptions_RULE_HL_6_3_5 inp != .tTrue)
+
+/-- RULE-HL-7-1 (제7조 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_7_1 where
+  currentRentWon : NullableInt := .missing
+  hasEvent_lastRentAgreementOrIncreaseDate : Bool := false
+  localOrdinanceCapBps : NullableInt := .missing
+  monthsSinceLastIncrease : NullableInt := .missing
+  requestedIncreaseRatioPct : NullableInt := .missing
+  requestedRentWon : NullableInt := .missing
+  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : Truth3 := .tUnknown
+  temporal_periodElapsed_lastRentAgreementOrIncreaseDate : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate) (optGe inp.monthsSinceLastIncrease.toOptionInt (some (12 : Int)))), (evalGuardedFallback (inp.currentRentWon.isPresent || inp.requestedRentWon.isPresent) (k3And [(optGe inp.requestedRentWon.toOptionInt inp.currentRentWon.toOptionInt), (optLe inp.requestedRentWon.toOptionInt (optAdd inp.currentRentWon.toOptionInt (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))) (optFloorDiv (optMul inp.currentRentWon.toOptionInt inp.localOrdinanceCapBps.toOptionInt) (some (10000 : Int)))) (optFloorDiv inp.currentRentWon.toOptionInt (some (20 : Int))))))]) (k3And [(optGe inp.requestedIncreaseRatioPct.toOptionInt (some (0 : Int))), (optLe (optMul inp.requestedIncreaseRatioPct.toOptionInt (some (100 : Int))) (optIf (evalNullableIntNeNull inp.localOrdinanceCapBps) (optMin (some (500 : Int)) inp.localOrdinanceCapBps.toOptionInt) (some (500 : Int))))]))])
+
+def evalExceptions_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_7_1 inp) (k3Not (evalExceptions_RULE_HL_7_1 inp))
+
+def evalProceduralActive_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Bool :=
+  (evalPreconditions_RULE_HL_7_1 inp == .tTrue) && (evalExceptions_RULE_HL_7_1 inp != .tTrue)
+
+/-- RULE-HL-7-1-REDUCE (제7조 제1항·제2항): Projected K3 Rule Input -/
+structure Input_RULE_HL_7_1_REDUCE where
+  requestingRentReduction : Option Bool := none
+  slot_HL_SLOT_7_1_INAPPROPRIATE_RENT : Truth3 := .tUnknown
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  (k3And [inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT, (optBoolToTruth3 inp.requestingRentReduction)])
+
+def evalExceptions_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_7_1_REDUCE inp) (k3Not (evalExceptions_RULE_HL_7_1_REDUCE inp))
+
+def evalProceduralActive_RULE_HL_7_1_REDUCE (inp : Input_RULE_HL_7_1_REDUCE) : Bool :=
+  (evalPreconditions_RULE_HL_7_1_REDUCE inp == .tTrue) && (evalExceptions_RULE_HL_7_1_REDUCE inp != .tTrue)
+
+/-- RULE-HL-8-1 (제8조 제1항·제3항): Projected K3 Rule Input -/
+structure Input_RULE_HL_8_1 where
+  hasOpposingPowerBeforeAuctionReg : Option Bool := none
+  withinDecreeSmallTenantThreshold : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optBoolToTruth3 inp.withinDecreeSmallTenantThreshold)])
+
+def evalExceptions_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_8_1 inp) (k3Not (evalExceptions_RULE_HL_8_1 inp))
+
+def evalProceduralActive_RULE_HL_8_1 (inp : Input_RULE_HL_8_1) : Bool :=
+  (evalPreconditions_RULE_HL_8_1 inp == .tTrue) && (evalExceptions_RULE_HL_8_1 inp != .tTrue)
+
+/-- RULE-HL-10 (제10조): Projected K3 Rule Input -/
+structure Input_RULE_HL_10 where
+  clauseUnfavorableToTenant : Option Bool := none
+  clauseViolatesHousingLeaseAct : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.clauseViolatesHousingLeaseAct), (optBoolToTruth3 inp.clauseUnfavorableToTenant)])
+
+def evalExceptions_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_10 inp) (k3Not (evalExceptions_RULE_HL_10 inp))
+
+def evalProceduralActive_RULE_HL_10 (inp : Input_RULE_HL_10) : Bool :=
+  (evalPreconditions_RULE_HL_10 inp == .tTrue) && (evalExceptions_RULE_HL_10 inp != .tTrue)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

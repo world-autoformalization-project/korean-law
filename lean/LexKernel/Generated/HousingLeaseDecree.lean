@@ -37,6 +37,29 @@ def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (Strin
     | some (_, v) => v
     | none => fallback
 
+private def extractAllSome : List (String × Option String) -> Option (List (String × String))
+  | [] => some []
+  | (k, some v) :: rest =>
+    match extractAllSome rest with
+    | some tail => some ((k, v) :: tail)
+    | none => none
+  | (_, none) :: _ => none
+
+def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
+  match extractAllSome keys with
+  | none => none
+  | some resolvedKeys =>
+    let matched := rows.find? fun r =>
+      Date.le r.effectiveFrom asOf &&
+      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+      rowMatchesKeys r resolvedKeys
+    match matched with
+    | none => fallback
+    | some r =>
+      match r.values.find? (fun p => p.1 == col) with
+      | some (_, v) => some v
+      | none => fallback
+
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_HL_DEC_10_11_2023 : SourceSpan := {
@@ -144,6 +167,50 @@ def calc_RULE_HL_DEC_10_11_2021_halfHouseValueCapWon (houseValueWon : Int) : Int
 /-- RULE-HL-DEC-10-11-2021 (제10조·제11조 (2021.5.11. 시행)): 최종 최우선변제 인정액 (min(보증금, 지역 상한, 주택가액 1/2)) [KRW] -/
 def calc_RULE_HL_DEC_10_11_2021_protectedAmountWon (anchorDate : Date) (depositWon : Int) (houseValueWon : Int) (region : String) : Int :=
   (intMin (intMin depositWon (lookupTableInt table_HL_DEC_SUPER_PRIORITY anchorDate [("region", region)] "maxProtectedWon" (0 : Int))) (intFloorDiv houseValueWon (2 : Int)))
+
+/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+
+/-- RULE-HL-DEC-10-11-2023 (제10조·제11조 (2023.2.21. 시행)): Projected K3 Rule Input -/
+structure Input_RULE_HL_DEC_10_11_2023 where
+  anchorDate : Date := { year := 1970, month := 1, day := 1 }
+  depositWon : NullableInt := .missing
+  hasOpposingPowerBeforeAuctionReg : Option Bool := none
+  region : Option String := none
+  subsequentToLeaseholdRegOrder : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate [("region", inp.region)] "maxDepositWon" none))])
+
+def evalExceptions_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+
+def evalActive_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptions_RULE_HL_DEC_10_11_2023 inp))
+
+def evalProceduralActive_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Bool :=
+  (evalPreconditions_RULE_HL_DEC_10_11_2023 inp == .tTrue) && (evalExceptions_RULE_HL_DEC_10_11_2023 inp != .tTrue)
+
+/-- RULE-HL-DEC-10-11-2021 (제10조·제11조 (2021.5.11. 시행)): Projected K3 Rule Input -/
+structure Input_RULE_HL_DEC_10_11_2021 where
+  anchorDate : Date := { year := 1970, month := 1, day := 1 }
+  depositWon : NullableInt := .missing
+  hasOpposingPowerBeforeAuctionReg : Option Bool := none
+  region : Option String := none
+  subsequentToLeaseholdRegOrder : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.hasOpposingPowerBeforeAuctionReg), (optLe inp.depositWon.toOptionInt (lookupTableOptInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate [("region", inp.region)] "maxDepositWon" none))])
+
+def evalExceptions_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  (optBoolToTruth3 inp.subsequentToLeaseholdRegOrder)
+
+def evalActive_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptions_RULE_HL_DEC_10_11_2021 inp))
+
+def evalProceduralActive_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Bool :=
+  (evalPreconditions_RULE_HL_DEC_10_11_2021 inp == .tTrue) && (evalExceptions_RULE_HL_DEC_10_11_2021 inp != .tTrue)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 

@@ -20,6 +20,7 @@ import {
   type StatutePackage,
   type StatutoryRule,
   type StatutorySlot,
+  type TemporalConditionCheck,
   type ValueExpr,
 } from "../../domain/index.ts";
 import type { GeneratedArtifact } from "../../ports/index.ts";
@@ -295,6 +296,329 @@ function emitLeanValueExpr(expr: ValueExpr): string {
   }
 }
 
+type K3FieldKind = "nullableInt" | "optString" | "optBool" | "truth3" | "bool" | "date";
+
+const K3_FIELD_PRIORITY: Readonly<Record<K3FieldKind, number>> = {
+  nullableInt: 5,
+  optString: 4,
+  optBool: 3,
+  truth3: 2,
+  bool: 1,
+  date: 6,
+};
+
+function setK3Field(fields: Map<string, K3FieldKind>, name: string, kind: K3FieldKind): void {
+  const existing = fields.get(name);
+  if (!existing || K3_FIELD_PRIORITY[kind] > K3_FIELD_PRIORITY[existing]) {
+    fields.set(name, kind);
+  }
+}
+
+function temporalFieldName(check: TemporalConditionCheck): string {
+  switch (check.kind) {
+    case "nextDayZeroHourReached":
+      return `temporal_nextDay_${check.requiredEventKeys.map(toLeanIdent).join("_")}`;
+    case "periodElapsed":
+      return `temporal_periodElapsed_${toLeanIdent(check.fromEventKey)}`;
+    case "withinBackwardMonthWindow":
+      return `temporal_window_${toLeanIdent(check.referenceExpiryEventKey)}_${toLeanIdent(check.eventKey ?? "asOf")}`;
+    case "dateBefore":
+    case "dateOnOrBefore":
+    case "dateAfter":
+    case "dateOnOrAfter":
+      return `temporal_${check.kind}_${toLeanIdent(check.leftEventKey)}_${toLeanIdent(check.rightEventKey)}`;
+  }
+}
+
+function collectK3ValueExprFields(expr: ValueExpr, fields: Map<string, K3FieldKind>): void {
+  switch (expr.op) {
+    case "const":
+      return;
+    case "factNum":
+      setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
+      return;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectK3ValueExprFields(a, fields);
+      return;
+    case "sub":
+      collectK3ValueExprFields(expr.left, fields);
+      collectK3ValueExprFields(expr.right, fields);
+      return;
+    case "divFloor":
+    case "divRatio":
+      collectK3ValueExprFields(expr.numerator, fields);
+      collectK3ValueExprFields(expr.denominator, fields);
+      return;
+    case "clamp":
+      collectK3ValueExprFields(expr.value, fields);
+      collectK3ValueExprFields(expr.minVal, fields);
+      collectK3ValueExprFields(expr.maxVal, fields);
+      return;
+    case "if":
+      collectK3ConditionFields(expr.condition, fields);
+      collectK3ValueExprFields(expr.thenExpr, fields);
+      collectK3ValueExprFields(expr.elseExpr, fields);
+      return;
+    case "tableLookup":
+      setK3Field(fields, "anchorDate", "date");
+      for (const fk of Object.values(expr.matchFactKeys)) {
+        setK3Field(fields, toLeanIdent(fk), "optString");
+      }
+      return;
+  }
+}
+
+function collectK3ConditionFields(expr: ConditionExpr | undefined, fields: Map<string, K3FieldKind>): void {
+  if (!expr) return;
+  switch (expr.op) {
+    case "fact":
+      setK3Field(fields, toLeanIdent(expr.key), "optBool");
+      return;
+    case "slot":
+      setK3Field(fields, `slot_${toLeanIdent(expr.slotId)}`, "truth3");
+      return;
+    case "ruleEffective":
+      setK3Field(fields, `eff_${toLeanIdent(expr.ruleId)}`, "truth3");
+      return;
+    case "cmp":
+      if (typeof expr.value === "number" || expr.value === null) {
+        setK3Field(fields, toLeanIdent(expr.key), "nullableInt");
+      } else if (typeof expr.value === "string") {
+        setK3Field(fields, toLeanIdent(expr.key), "optString");
+      } else {
+        setK3Field(fields, toLeanIdent(expr.key), "optBool");
+      }
+      return;
+    case "cmpExpr":
+      collectK3ValueExprFields(expr.left, fields);
+      collectK3ValueExprFields(expr.right, fields);
+      return;
+    case "temporal":
+      setK3Field(fields, temporalFieldName(expr.check), "optBool");
+      return;
+    case "guardedFallback":
+      collectK3ConditionFields(expr.primary, fields);
+      collectK3ConditionFields(expr.fallback, fields);
+      return;
+    case "not":
+      collectK3ConditionFields(expr.arg, fields);
+      return;
+    case "and":
+    case "or":
+      for (const a of expr.args) collectK3ConditionFields(a, fields);
+      return;
+  }
+}
+
+function ensureGuardedFallbackEventFlags(
+  expr: ConditionExpr | undefined,
+  fields: Map<string, K3FieldKind>,
+): void {
+  if (!expr) return;
+  switch (expr.op) {
+    case "guardedFallback":
+      for (const k of expr.canonicalKeys) {
+        const ident = toLeanIdent(k);
+        if (!fields.has(ident)) {
+          setK3Field(fields, `hasEvent_${ident}`, "bool");
+        }
+      }
+      ensureGuardedFallbackEventFlags(expr.primary, fields);
+      ensureGuardedFallbackEventFlags(expr.fallback, fields);
+      return;
+    case "not":
+      ensureGuardedFallbackEventFlags(expr.arg, fields);
+      return;
+    case "and":
+    case "or":
+      for (const a of expr.args) ensureGuardedFallbackEventFlags(a, fields);
+      return;
+    default:
+      return;
+  }
+}
+
+function emitK3ValueExprLean(expr: ValueExpr, fields: ReadonlyMap<string, K3FieldKind>): string {
+  switch (expr.op) {
+    case "const":
+      return `(some (${Math.trunc(expr.value)} : Int))`;
+    case "factNum":
+      return `inp.${toLeanIdent(expr.key)}.toOptionInt`;
+    case "add":
+      return expr.args.reduce(
+        (acc, cur, idx) =>
+          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optAdd ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+        "(some (0 : Int))",
+      );
+    case "sub":
+      return `(optSub ${emitK3ValueExprLean(expr.left, fields)} ${emitK3ValueExprLean(expr.right, fields)})`;
+    case "mul":
+      return expr.args.reduce(
+        (acc, cur, idx) =>
+          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMul ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+        "(some (1 : Int))",
+      );
+    case "divFloor":
+    case "divRatio":
+      return `(optFloorDiv ${emitK3ValueExprLean(expr.numerator, fields)} ${emitK3ValueExprLean(expr.denominator, fields)})`;
+    case "min":
+      return expr.args.reduce(
+        (acc, cur, idx) =>
+          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMin ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+        "none",
+      );
+    case "max":
+      return expr.args.reduce(
+        (acc, cur, idx) =>
+          idx === 0 ? emitK3ValueExprLean(cur, fields) : `(optMax ${acc} ${emitK3ValueExprLean(cur, fields)})`,
+        "none",
+      );
+    case "clamp":
+      return `(optMin ${emitK3ValueExprLean(expr.maxVal, fields)} (optMax ${emitK3ValueExprLean(expr.minVal, fields)} ${emitK3ValueExprLean(expr.value, fields)}))`;
+    case "if":
+      return `(optIf ${emitK3ConditionLean(expr.condition, fields)} ${emitK3ValueExprLean(expr.thenExpr, fields)} ${emitK3ValueExprLean(expr.elseExpr, fields)})`;
+    case "tableLookup": {
+      const tblIdent = `table_${toLeanIdent(expr.tableId)}`;
+      const keysList = Object.entries(expr.matchFactKeys)
+        .map(([col, fk]) => `(${leanStr(col)}, inp.${toLeanIdent(fk)})`)
+        .join(", ");
+      const fallback =
+        expr.defaultValue !== undefined ? `(some (${Math.trunc(expr.defaultValue)} : Int))` : "none";
+      return `(lookupTableOptInt ${tblIdent} inp.anchorDate [${keysList}] ${leanStr(expr.valueColumn)} ${fallback})`;
+    }
+  }
+}
+
+function intCmpFn(op: string): string {
+  switch (op) {
+    case "<=":
+      return "optLe";
+    case "<":
+      return "optLt";
+    case ">=":
+      return "optGe";
+    case ">":
+      return "optGt";
+    case "==":
+      return "optEqInt";
+    default:
+      return "optNeInt";
+  }
+}
+
+function emitK3ConditionLean(expr: ConditionExpr, fields: ReadonlyMap<string, K3FieldKind>): string {
+  switch (expr.op) {
+    case "fact":
+      return `(optBoolToTruth3 inp.${toLeanIdent(expr.key)})`;
+    case "slot":
+      return `inp.slot_${toLeanIdent(expr.slotId)}`;
+    case "ruleEffective":
+      return `inp.eff_${toLeanIdent(expr.ruleId)}`;
+    case "cmp": {
+      const field = toLeanIdent(expr.key);
+      if (expr.value === null) {
+        if (expr.comparator === "!=") return `(evalNullableIntNeNull inp.${field})`;
+        if (expr.comparator === "==") return `(evalNullableIntEqNull inp.${field})`;
+        return ".tUnknown";
+      }
+      if (typeof expr.value === "number") {
+        return `(${intCmpFn(expr.comparator)} inp.${field}.toOptionInt (some (${Math.trunc(expr.value)} : Int)))`;
+      }
+      if (typeof expr.value === "string") {
+        const fn = expr.comparator === "==" ? "optEqStr" : "optNeStr";
+        return `(${fn} inp.${field} (some ${leanStr(expr.value)}))`;
+      }
+      const fn = expr.comparator === "==" ? "optEqBool" : "optNeBool";
+      return `(${fn} inp.${field} (some ${expr.value ? "true" : "false"}))`;
+    }
+    case "cmpExpr":
+      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields)} ${emitK3ValueExprLean(expr.right, fields)})`;
+    case "temporal":
+      return `(optBoolToTruth3 inp.${temporalFieldName(expr.check)})`;
+    case "guardedFallback": {
+      const joiner = expr.disablePolicy === "allPresentDisablesFallback" ? " && " : " || ";
+      const checks = expr.canonicalKeys.map((k) => {
+        const ident = toLeanIdent(k);
+        const kind = fields.get(ident);
+        if (kind === "nullableInt") return `inp.${ident}.isPresent`;
+        if (kind === "optBool" || kind === "optString") return `inp.${ident}.isSome`;
+        return `inp.hasEvent_${ident}`;
+      });
+      const guardExpr = checks.length === 0 ? "false" : `(${checks.join(joiner)})`;
+      return `(evalGuardedFallback ${guardExpr} ${emitK3ConditionLean(expr.primary, fields)} ${emitK3ConditionLean(expr.fallback, fields)})`;
+    }
+    case "not":
+      return `(k3Not ${emitK3ConditionLean(expr.arg, fields)})`;
+    case "and":
+      return expr.args.length === 0
+        ? ".tTrue"
+        : `(k3And [${expr.args.map((a) => emitK3ConditionLean(a, fields)).join(", ")}])`;
+    case "or":
+      return expr.args.length === 0
+        ? ".tFalse"
+        : `(k3Or [${expr.args.map((a) => emitK3ConditionLean(a, fields)).join(", ")}])`;
+  }
+}
+
+function fieldTypeAndDefault(kind: K3FieldKind): string {
+  switch (kind) {
+    case "nullableInt":
+      return "NullableInt := .missing";
+    case "optString":
+      return "Option String := none";
+    case "optBool":
+      return "Option Bool := none";
+    case "truth3":
+      return "Truth3 := .tUnknown";
+    case "bool":
+      return "Bool := false";
+    case "date":
+      return "Date := { year := 1970, month := 1, day := 1 }";
+  }
+}
+
+function emitRuleK3EvaluatorLean(rule: StatutoryRule): string[] {
+  const rIdent = toLeanIdent(rule.id);
+  const fields = new Map<string, K3FieldKind>();
+  collectK3ConditionFields(rule.preconditions, fields);
+  collectK3ConditionFields(rule.exceptions, fields);
+  ensureGuardedFallbackEventFlags(rule.preconditions, fields);
+  ensureGuardedFallbackEventFlags(rule.exceptions, fields);
+
+  const sortedFields = Array.from(fields.entries()).sort(([a], [b]) => a.localeCompare(b));
+  const lines: string[] = [
+    `/-- ${rule.id} (${rule.source.articlePath}): Projected K3 Rule Input -/`,
+    `structure Input_${rIdent} where`,
+  ];
+  for (const [name, kind] of sortedFields) {
+    lines.push(`  ${name} : ${fieldTypeAndDefault(kind)}`);
+  }
+  lines.push("  deriving Repr, DecidableEq", "");
+
+  lines.push(`def evalPreconditions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(`  ${emitK3ConditionLean(rule.preconditions, fields)}`, "");
+
+  lines.push(`def evalExceptions_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(
+    rule.exceptions ? `  ${emitK3ConditionLean(rule.exceptions, fields)}` : "  .tFalse",
+    "",
+  );
+
+  lines.push(`def evalActive_${rIdent} (inp : Input_${rIdent}) : Truth3 :=`);
+  lines.push(`  k3And2 (evalPreconditions_${rIdent} inp) (k3Not (evalExceptions_${rIdent} inp))`, "");
+
+  lines.push(`def evalProceduralActive_${rIdent} (inp : Input_${rIdent}) : Bool :=`);
+  lines.push(
+    `  (evalPreconditions_${rIdent} inp == .tTrue) && (evalExceptions_${rIdent} inp != .tTrue)`,
+    "",
+  );
+
+  return lines;
+}
+
 function emitBiTemporalTableLean(table: BiTemporalTable): string[] {
   const lines: string[] = [];
   const ident = `table_${toLeanIdent(table.tableId)}`;
@@ -404,6 +728,29 @@ export function projectToLean4(
     "    | some (_, v) => v",
     "    | none => fallback",
     "",
+    "private def extractAllSome : List (String × Option String) -> Option (List (String × String))",
+    "  | [] => some []",
+    "  | (k, some v) :: rest =>",
+    "    match extractAllSome rest with",
+    "    | some tail => some ((k, v) :: tail)",
+    "    | none => none",
+    "  | (_, none) :: _ => none",
+    "",
+    "def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=",
+    "  match extractAllSome keys with",
+    "  | none => none",
+    "  | some resolvedKeys =>",
+    "    let matched := rows.find? fun r =>",
+    "      Date.le r.effectiveFrom asOf &&",
+    "      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&",
+    "      rowMatchesKeys r resolvedKeys",
+    "    match matched with",
+    "    | none => fallback",
+    "    | some r =>",
+    "      match r.values.find? (fun p => p.1 == col) with",
+    "      | some (_, v) => some v",
+    "      | none => fallback",
+    "",
     "/-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/",
     "",
   ];
@@ -490,6 +837,12 @@ export function projectToLean4(
   }
   if (quantLines.length > 0) {
     lines.push("/-! ## 5. Declarative Quantitative Formulas (ValueExpr) -/", "", ...quantLines);
+  }
+
+  // v0.5 (P1): Projected K3 Rule Evaluators (`Input_*`, `evalPreconditions_*`, `evalExceptions_*`, `evalActive_*`)
+  lines.push("/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/", "");
+  for (const rule of pkg.rules) {
+    lines.push(...emitRuleK3EvaluatorLean(rule));
   }
 
   // Kernel-verified sanity theorems
