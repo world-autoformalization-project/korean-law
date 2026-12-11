@@ -1,0 +1,105 @@
+# Contributing to `world-autoformalization-project/korean-law`
+
+Thank you for contributing to the formalization of Korean statutory law. This guide defines the mandatory workflow for both **human contributors** and **AI coding agents**.
+
+> **AI Coding Agents:** Also read [`AGENTS.md`](AGENTS.md) and [`docs/LAW_PORTING_PROCEDURE.md`](docs/LAW_PORTING_PROCEDURE.md) before modifying any file.
+
+---
+
+## 1. Branch Protection & No Direct Pushes to `main`
+
+* **`main` is strictly protected.** Direct pushes to `main` are blocked both locally (`.githooks/pre-commit`) and on GitHub (Branch Protection Rules).
+* All work—including documentation, CI updates, and hotfixes—must be submitted via a **Pull Request** from a dedicated feature branch.
+* Required CI checks before merge:
+  1. `TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)`
+  2. `Lean 4 Kernel Proof Verification (lake build)`
+  3. `TLA+ TLC Temporal & Normative Model Checking`
+  4. `Docs, Changelog & PR Hygiene`
+
+---
+
+## 2. Functional PR Splitting Policy (Small, Atomic PRs)
+
+Following industry best practices (Google Engineering Practices — Small CLs), **every Pull Request must represent exactly ONE cohesive functional concern**.
+
+### Allowed PR Scopes (Split along these boundaries)
+
+| PR Type | Branch Prefix | Scope Example |
+| :--- | :--- | :--- |
+| **Core Engine Feature** | `feat/core-<topic>` | Adding a new IR primitive or domain evaluator (`src/domain/`, `src/application/`) |
+| **Statute Porting** | `feat/law-<slug>` | Porting one Korean statute or decree (`src/laws/<tier>/<slug>/` + projections + tests) |
+| **Legal Amendment Sync** | `fix/law-<slug>-amendment` | Updating `source_texts.json`, hashes, rules, and projections for a promulgated amendment |
+| **Formal Proofs / Protocols** | `feat/formal-<topic>` | Adding Lean 4 theorems or TLA+ protocol specs |
+| **Adversarial Verification** | `test/legal-<slug>` | Adding boundary/adversarial legal application test cases |
+| **Documentation / Guides** | `docs/<topic>` | Updating `README.md`, module READMEs, `CONTRIBUTING.md`, or SOPs |
+| **CI / Tooling / Hooks** | `chore/ci-<topic>` | Updating GitHub Actions, pre-commit hooks, or scaffolding CLI |
+
+### Anti-Patterns (Will Be Requested to Split)
+* ❌ Mixing a core domain/engine refactor with porting a brand-new statute in the same PR.
+* ❌ Mixing mechanical formatting/documentation rewrites with behavioral rule changes.
+* ❌ Submitting a mega-PR touching multiple unrelated statutes at once.
+
+### Stacked PR Workflow (When Changes Depend on Each Other)
+If a new statute port depends on a core engine feature not yet merged to `main`:
+1. Open **PR #1** (`feat/core-xyz` → `main`) containing *only* the core engine change and core unit tests.
+2. Branch **PR #2** (`feat/law-abc` → `feat/core-xyz`) containing *only* the statute port using the new engine API.
+3. State the stack order in PR #2's description (`Depends on #1`). Once PR #1 merges, retarget PR #2 to `main`.
+
+---
+
+## 3. Commit Message Convention (Conventional Commits 1.0.0)
+
+Both commit messages (enforced by `.githooks/commit-msg`) and PR titles (enforced by CI) must follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/):
+
+```text
+<type>(<optional-scope>): <concise imperative summary>
+```
+
+* **Allowed types:** `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `build`, `revert`
+* **Examples:**
+  * `feat(law): formalize Housing Lease Protection Act Art. 3-3 atomic rules`
+  * `fix(temporal): handle leap-year February month-end under Civil Code Art. 160`
+  * `docs(readme): distribute module READMEs and add CHANGELOG guidelines`
+  * `ci(harness): enforce changelog update and Conventional PR title`
+
+---
+
+## 4. Local Setup & Pre-commit Hooks
+
+After cloning, enable the repository's Git hooks immediately:
+
+```bash
+npm run hooks:install
+```
+
+This sets `git config core.hooksPath .githooks` and activates:
+* **`.githooks/pre-commit`:**
+  1. Blocks accidental commits directly on `main`.
+  2. Runs `npm run test:arch` (ArchRules 1–10: Hexagonal boundaries, Plane 1/2 firewall, Korean hierarchy, doc coverage).
+  3. Runs `npm test` (full unit, scenario, model-checker, and adversarial legal suite).
+  4. Runs `npm run harness` (7-Gate verification + zero-drift Lean/TLA+ check).
+  5. Validates `CHANGELOG.md` formatting (`npm run check:changelog`).
+* **`.githooks/commit-msg`:** Rejects commit messages that violate Conventional Commits 1.0.0.
+
+If you use the Python [`pre-commit`](https://pre-commit.com/) framework, `.pre-commit-config.yaml` is also provided (`pre-commit install`).
+
+---
+
+## 5. Changelog & Documentation Updates
+
+* Every PR that changes code, laws, proofs, tooling, or documentation **must add a concise 1-line bullet under `## [Unreleased]` in `CHANGELOG.md`** (unless explicitly labeled `skip-changelog` for trivial typo/CI-only fixes).
+* Follow [`docs/DOCUMENTATION_GUIDELINES.md`](docs/DOCUMENTATION_GUIDELINES.md): keep root `README.md` high-level and place module-specific details in the corresponding `<module>/README.md`.
+
+---
+
+## 6. Submitting a Pull Request
+
+1. Ensure your branch is up to date with `main` (or your base branch in a stack).
+2. If you edited `source_texts.json` or IR rules, run:
+   ```bash
+   npm run port-law -- --lock-all
+   npm run sync-projections
+   npm run harness
+   ```
+3. Inspect the generated `reports/<lawSlug>/backtranslation_audit.md` against the verbatim statutory text.
+4. Open a PR using `.github/pull_request_template.md`, complete every checkbox honestly, and wait for all CI checks to pass.

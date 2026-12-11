@@ -3,8 +3,7 @@ name: LexKernel Formal Verification CI
 on:
   push:
     branches: [main, master]
-  pull_request:
-    branches: [main, master]
+  pull_request: {}
 
 jobs:
   # Job 1: Static TypeScript Type Check + Architecture Fitness Tests + Unit Tests + 7-Gate Harness (incl. Zero-Drift)
@@ -101,3 +100,45 @@ jobs:
           java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/CivilCodeNorms.cfg tla/generated/CivilCodeNorms.tla
           java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseNorms.cfg tla/generated/HousingLeaseNorms.tla
           java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseDecreeNorms.cfg tla/generated/HousingLeaseDecreeNorms.tla
+
+  # Job 4: Documentation, Changelog (Keep a Changelog 1.1.0), and Conventional PR Title Hygiene
+  docs-and-pr-hygiene:
+    name: Docs, Changelog & PR Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate CHANGELOG.md format (Keep a Changelog 1.1.0)
+        run: npm run check:changelog
+
+      - name: Validate PR title follows Conventional Commits 1.0.0
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s\n' "$PR_TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+(,[a-z0-9._/-]+)*\))?(!)?: .+$'; then
+            echo "ERROR: PR title must follow Conventional Commits 1.0.0 (see CONTRIBUTING.md)."
+            echo "  Received: $PR_TITLE"
+            exit 1
+          fi
+          echo "PR title verified: $PR_TITLE"
+
+      - name: Verify CHANGELOG.md updated on PR (unless labeled skip-changelog)
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qx 'CHANGELOG.md'; then
+            echo "ERROR: Please add a concise 1-line entry under '## [Unreleased]' in CHANGELOG.md (or apply the 'skip-changelog' label)."
+            exit 1
+          fi
+          echo "CONFIRMED: CHANGELOG.md updated in this PR."
