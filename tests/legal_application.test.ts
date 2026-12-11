@@ -2974,7 +2974,19 @@ test("5.13 v0.7 S1A Adversarial Round 2 Regressions (HIGH-1..3, LOW-1): transiti
     ...p1Pkg,
     lawSlug: "syn_p3",
     rules: [p1Rule, p3CapMod],
-    globalConstraints: [{ ...p1Pkg.globalConstraints![0]!, constraintId: "P3-MIN", capAggregation: "min" }],
+    globalConstraints: [
+      {
+        kind: "proRataAggregateCap",
+        constraintId: "P3-MIN",
+        label: "unbounded-below may cap",
+        scopeObjectRole: "house",
+        targetRuleIds: ["RULE-P1"],
+        amountOutputKey: "amt",
+        capOutputKey: "cap",
+        capAggregation: "min",
+        rounding: "floor",
+      },
+    ],
   };
   const p3Rep = evaluateMultiRelationCase([p3Pkg], {
     entities,
