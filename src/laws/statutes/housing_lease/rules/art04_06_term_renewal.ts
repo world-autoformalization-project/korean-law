@@ -9,8 +9,19 @@
  *  - 제6조의3 제5·6항(`RULE-HL-6_3-5`) 손해배상 3중 하한 `ValueExpr` IR 내재화
  */
 
-import { actionTerm, type SourceSpan, type StatutoryRule } from "../../../../domain/index.ts";
+import {
+  actionTerm,
+  institutionalFactKey,
+  type SourceSpan,
+  type StatutoryRule,
+} from "../../../../domain/index.ts";
 import { HOUSING_LEASE_SLOTS as SLOTS } from "../slots.ts";
+
+const IMPLIED_LEASE_RENEWAL_KEY = institutionalFactKey("implied_lease_renewal", [
+  "tenant",
+  "landlord",
+  "house",
+]);
 
 export function buildArt04_06TermRenewalRules(
   span: (sourceRecordId: string) => SourceSpan,
@@ -159,6 +170,7 @@ export function buildArt04_06TermRenewalRules(
         kind: "legalFiction",
         statement: "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다",
       },
+      conclusions: [IMPLIED_LEASE_RENEWAL_KEY],
       effect: {
         kind: "claim",
         holder: "tenant",
@@ -189,7 +201,11 @@ export function buildArt04_06TermRenewalRules(
       preconditions: {
         op: "or",
         args: [
-          { op: "ruleEffective", ruleId: "RULE-HL-6-1", label: "제6조 제1항 묵시적 갱신 발동" },
+          {
+            op: "judgment",
+            key: IMPLIED_LEASE_RENEWAL_KEY,
+            label: "제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)",
+          },
           { op: "fact", key: "renewedByImpliedRenewal", label: "제6조 제1항에 따른 묵시적 갱신 성립" },
         ],
       },

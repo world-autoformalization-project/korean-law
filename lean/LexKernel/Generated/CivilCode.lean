@@ -1,4 +1,5 @@
 import LexKernel.Core
+import LexKernel.Semantics.Approx
 
 /-!
 # LexKernel.Generated.CivilCode — AUTO-GENERATED FROM PLANE 1 NORMATIVE IR
@@ -10,6 +11,7 @@ DO NOT EDIT MANUALLY. Regenerate via LexKernel Codegen Projector (`projectToLean
 namespace LexKernel.Generated.CivilCode
 
 open LexKernel
+open LexKernel.Semantics
 
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 

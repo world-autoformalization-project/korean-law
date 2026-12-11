@@ -213,6 +213,7 @@
 - **단서/예외(배제):** ([수치/조건: 2기 차임 연체 (overdueRentMonths >= 2)] OR [빈 슬롯(HL-SLOT-6-3-MATERIAL-BREACH): 임차인으로서의 의무를 현저히 위반한 경우])
 - **법정 입증·간주 장치:** [legalFiction] 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다
 - **법적 효과(호펠드):** 청구권(Claim): tenant → landlord [전 임대차 동일 조건 묵시적 갱신 (implied_lease_renewal, 작위)]
+- **도출 법적 명제(Judgments):** 제도사실(implied_lease_renewal[tenant, landlord, house])
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)
 - **Plane 2 빈 슬롯(1개):** `HL-SLOT-6-3-MATERIAL-BREACH`(normativeSlot, "임차인으로서의 의무를 현저히 위반한 경우")
 
@@ -228,7 +229,7 @@
 - **위계 / 해석 모드:** 법률 / 사회·약자보호 특별법
 - **시행 기간 / 기준 시점 키:** 2020-12-10 ~ 현행 (기준 키: `asOf`)
 - **시간 효력(TemporalEffect):** 존속기간 연장/간주(2년) — 묵시적 갱신 임대차의 존속기간 2년 간주
-- **구성요건(전제):** ([선행 규범 발동(`RULE-HL-6-1`): 제6조 제1항 묵시적 갱신 발동] OR [사실: 제6조 제1항에 따른 묵시적 갱신 성립])
+- **구성요건(전제):** ([선행 법적 명제(제도사실(implied_lease_renewal[tenant, landlord, house])): 제6조 제1항 묵시적 갱신 성립 명제(implied_lease_renewal)] OR [사실: 제6조 제1항에 따른 묵시적 갱신 성립])
 - **법정 입증·간주 장치:** [legalFiction] 제1항의 경우 임대차의 존속기간은 2년으로 본다
 - **법적 효과(호펠드):** 면제(Immunity): tenant vs landlord [묵시적 갱신 2년 존속기간 (implied_renewal_two_year_term, 작위)]
 - **효력 격자:** 별도 효력 변경 없음 (타 법령상 효력 불간섭)

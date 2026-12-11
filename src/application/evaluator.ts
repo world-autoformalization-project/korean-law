@@ -262,6 +262,12 @@ export interface PackageEvaluationReport {
   readonly judgments?: ReadonlyMap<string, JudgmentState>;
   /** v0.7 (S2): Deterministically sorted list of converged Typed Judgments */
   readonly judgmentList?: ReadonlyArray<JudgmentState>;
+  /** v0.7 (S6): Converged per-layer 3-valued rule acceptance truths (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`) */
+  readonly layerRuleTruths?: {
+    readonly epistemic: ReadonlyMap<string, Truth3>;
+    readonly adjudicative: ReadonlyMap<string, Truth3>;
+    readonly pleadingClosure: ReadonlyMap<string, Truth3>;
+  };
   /** v0.5 (P0-2): Contradictions or canonical-vs-coarse warnings detected by `pkg.inputConstraints` */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -294,6 +300,12 @@ export interface LegalSystemEvaluationReport {
   readonly judgments?: ReadonlyMap<string, JudgmentState>;
   /** v0.7 (S2): Deterministically sorted list of converged Typed Judgments */
   readonly judgmentList?: ReadonlyArray<JudgmentState>;
+  /** v0.7 (S6): Converged per-layer 3-valued rule acceptance truths (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`) */
+  readonly layerRuleTruths?: {
+    readonly epistemic: ReadonlyMap<string, Truth3>;
+    readonly adjudicative: ReadonlyMap<string, Truth3>;
+    readonly pleadingClosure: ReadonlyMap<string, Truth3>;
+  };
   /** v0.5 (P0-2): Aggregated input contradictions across evaluated packages */
   readonly inputContradictions: ReadonlyArray<InputContradiction>;
 }
@@ -1366,6 +1378,11 @@ export function evaluatePackageDetailed(
     undecidedModifiersByRule: wfs.undecidedModifiersByRule,
     judgments: judgmentWfs.judgments,
     judgmentList: judgmentWfs.judgmentList,
+    layerRuleTruths: Object.freeze({
+      epistemic: judgmentWfs.epistemic.ruleTruths,
+      adjudicative: judgmentWfs.adjudicative.ruleTruths,
+      pleadingClosure: judgmentWfs.pleadingClosure.ruleTruths,
+    }),
     inputContradictions: Object.freeze([...inputContradictions, ...judgmentWfs.stipulationWarnings]),
   };
 }
@@ -1474,6 +1491,7 @@ export function evaluateLegalSystem(
     undecidedModifiersByRule: pkgReport.undecidedModifiersByRule,
     judgments: pkgReport.judgments,
     judgmentList: pkgReport.judgmentList,
+    layerRuleTruths: pkgReport.layerRuleTruths,
     inputContradictions: pkgReport.inputContradictions,
   };
 }

@@ -1,4 +1,5 @@
 import LexKernel.Core
+import LexKernel.Semantics.Approx
 
 /-!
 # LexKernel.Generated.HousingLease — AUTO-GENERATED FROM PLANE 1 NORMATIVE IR
@@ -10,6 +11,7 @@ DO NOT EDIT MANUALLY. Regenerate via LexKernel Codegen Projector (`projectToLean
 namespace LexKernel.Generated.HousingLease
 
 open LexKernel
+open LexKernel.Semantics
 
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
@@ -865,12 +867,12 @@ def evalBurdenActive_RULE_HL_6_1 (inp : Input_RULE_HL_6_1) : Bool :=
 
 /-- RULE-HL-6-2 (제6조 제2항): Projected 4-Layer Rule Input (proponent: tenant) -/
 structure Input_RULE_HL_6_2 where
-  eff_RULE_HL_6_1 : Truth3 := .tUnknown
+  j_institutionalFact_implied_lease_renewal_tenant_landlord_house_ : Truth3 := .tUnknown
   renewedByImpliedRenewal : EpistemicInput := .omitted
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
-  (k3Or [inp.eff_RULE_HL_6_1, (inp.renewedByImpliedRenewal.evalEpistemic none)])
+  (k3Or [inp.j_institutionalFact_implied_lease_renewal_tenant_landlord_house_, (inp.renewedByImpliedRenewal.evalEpistemic none)])
 
 def evalExceptionsEpistemic_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
   .tFalse
@@ -879,7 +881,7 @@ def evalEpistemic_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_6_2 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_6_2 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_6_2 (inp : Input_RULE_HL_6_2) : Truth3 :=
-  (k3Or [inp.eff_RULE_HL_6_1, (inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
+  (k3Or [inp.j_institutionalFact_implied_lease_renewal_tenant_landlord_house_, (inp.renewedByImpliedRenewal.evalAdjudicative none none "tenant" .preconditions false none)])
 
 def evalExceptionsAdjudicative_RULE_HL_6_2 (_ : Input_RULE_HL_6_2) : Truth3 :=
   .tFalse
@@ -1027,7 +1029,7 @@ structure Input_RULE_HL_7_1 where
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge (12 : Int))), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpEpistemic none .ge (0 : Int)), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalEpistemic (some .highProbability)), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpEpistemic none .ge (12 : Int))), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(approxBoolToTruth3 (aiGe inp.requestedRentWon.toApproxInt inp.currentRentWon.toApproxInt)), (approxBoolToTruth3 (aiLe inp.requestedRentWon.toApproxInt (aiAdd inp.currentRentWon.toApproxInt (aiIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicApprox none .ne) (aiMin (aiFdiv inp.currentRentWon.toApproxInt (ApproxResult.ok (ApproxInt.exact (20 : Int)))) (aiFdiv (aiMul inp.currentRentWon.toApproxInt inp.localOrdinanceCapBps.toApproxInt) (ApproxResult.ok (ApproxInt.exact (10000 : Int))))) (aiFdiv inp.currentRentWon.toApproxInt (ApproxResult.ok (ApproxInt.exact (20 : Int))))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpEpistemic none .ge (0 : Int)), (approxBoolToTruth3 (aiLe (aiMul inp.requestedIncreaseRatioPct.toApproxInt (ApproxResult.ok (ApproxInt.exact (100 : Int)))) (aiIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicApprox none .ne) (aiMin (ApproxResult.ok (ApproxInt.exact (500 : Int))) inp.localOrdinanceCapBps.toApproxInt) (ApproxResult.ok (ApproxInt.exact (500 : Int))))))]))])
 
 def evalExceptionsEpistemic_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse
@@ -1036,7 +1038,7 @@ def evalEpistemic_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
   k3And2 (evalPreconditionsEpistemic_RULE_HL_7_1 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_7_1 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_7_1 (inp : Input_RULE_HL_7_1) : Truth3 :=
-  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "landlord" .preconditions false none), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpAdjudicative none .ge (12 : Int) none "landlord" .preconditions false none)), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(evalGe inp.requestedRentWon.toEvalInt inp.currentRentWon.toEvalInt), (evalLe inp.requestedRentWon.toEvalInt (evalAdd inp.currentRentWon.toEvalInt (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))) (evalFloorDiv (evalMul inp.currentRentWon.toEvalInt inp.localOrdinanceCapBps.toEvalInt) (.known (10000 : Int)))) (evalFloorDiv inp.currentRentWon.toEvalInt (.known (20 : Int))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpAdjudicative none .ge (0 : Int) none "landlord" .preconditions false none), (evalLe (evalMul inp.requestedIncreaseRatioPct.toEvalInt (.known (100 : Int))) (evalIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicC none .ne) (evalMin (.known (500 : Int)) inp.localOrdinanceCapBps.toEvalInt) (.known (500 : Int))))]))])
+  (k3And [(inp.slot_HL_SLOT_7_1_INAPPROPRIATE_RENT.evalAdjudicative (some .highProbability) none "landlord" .preconditions false none), (evalGuardedFallback (inp.hasEvent_lastRentAgreementOrIncreaseDate) (optBoolToTruth3 inp.temporal_periodElapsed_lastRentAgreementOrIncreaseDate_n_1_years_excStart_noHol_excExp_asOf_asOf) (inp.monthsSinceLastIncrease.evalIntCmpAdjudicative none .ge (12 : Int) none "landlord" .preconditions false none)), (evalGuardedFallback ((inp.currentRentWon.isPresent || inp.hasEvent_currentRentWon) || (inp.requestedRentWon.isPresent || inp.hasEvent_requestedRentWon)) (k3And [(approxBoolToTruth3 (aiGe inp.requestedRentWon.toApproxInt inp.currentRentWon.toApproxInt)), (approxBoolToTruth3 (aiLe inp.requestedRentWon.toApproxInt (aiAdd inp.currentRentWon.toApproxInt (aiIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicApprox none .ne) (aiMin (aiFdiv inp.currentRentWon.toApproxInt (ApproxResult.ok (ApproxInt.exact (20 : Int)))) (aiFdiv (aiMul inp.currentRentWon.toApproxInt inp.localOrdinanceCapBps.toApproxInt) (ApproxResult.ok (ApproxInt.exact (10000 : Int))))) (aiFdiv inp.currentRentWon.toApproxInt (ApproxResult.ok (ApproxInt.exact (20 : Int))))))))]) (k3And [(inp.requestedIncreaseRatioPct.evalIntCmpAdjudicative none .ge (0 : Int) none "landlord" .preconditions false none), (approxBoolToTruth3 (aiLe (aiMul inp.requestedIncreaseRatioPct.toApproxInt (ApproxResult.ok (ApproxInt.exact (100 : Int)))) (aiIf (inp.localOrdinanceCapBps.evalNullCmpEpistemicApprox none .ne) (aiMin (ApproxResult.ok (ApproxInt.exact (500 : Int))) inp.localOrdinanceCapBps.toApproxInt) (ApproxResult.ok (ApproxInt.exact (500 : Int))))))]))])
 
 def evalExceptionsAdjudicative_RULE_HL_7_1 (_ : Input_RULE_HL_7_1) : Truth3 :=
   .tFalse

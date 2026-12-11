@@ -792,37 +792,20 @@ function leanCmpOp(op: string): string {
   }
 }
 
-function intCmpFn(op: string): string {
+function intCmpFnApprox(op: string): string {
   switch (op) {
     case "<=":
-      return "evalLe";
+      return "aiLe";
     case "<":
-      return "evalLt";
+      return "aiLt";
     case ">=":
-      return "evalGe";
+      return "aiGe";
     case ">":
-      return "evalGt";
+      return "aiGt";
     case "==":
-      return "evalEqInt";
+      return "aiEq";
     default:
-      return "evalNeInt";
-  }
-}
-
-function intCmpFnC(op: string): string {
-  switch (op) {
-    case "<=":
-      return "evalLeC";
-    case "<":
-      return "evalLtC";
-    case ">=":
-      return "evalGeC";
-    case ">":
-      return "evalGtC";
-    case "==":
-      return "evalEqIntC";
-    default:
-      return "evalNeIntC";
+      return "aiNe";
   }
 }
 
@@ -848,9 +831,8 @@ function emitGuardedFallbackGuardLean(
 }
 
 /**
- * 4-state `CondEval` (`cTrue | cFalse | cUnknown | cErr`) emitter used strictly inside
- * `ValueExpr.if.condition` so arithmetic/comparison errors (`condRes.error`) dominate
- * identical-branch collapse exactly as in TypeScript `value_expr.ts`.
+ * Unified AFT `ApproxResult ApproxBool` emitter used inside `ValueExpr.if.condition`
+ * (retires legacy `CondEval`), mirroring TypeScript `evalConditionExprApprox` 1:1.
  */
 function emitIfConditionLean(
   expr: ConditionExpr,
@@ -867,38 +849,42 @@ function emitIfConditionLean(
       const reqStd = leanOptProofStd(getEffectiveProofStandard(expr));
       const op = leanCmpOp(expr.comparator);
       if (expr.value === null) {
-        return `(${field}.evalNullCmpEpistemicC ${reqStd} ${op})`;
+        return `(${field}.evalNullCmpEpistemicApprox ${reqStd} ${op})`;
       }
       if (typeof expr.value === "number") {
         const rhs = `(${assertLeanSafeInt(expr.value, `rule ${rule.id} cmp(${expr.key})`)} : Int)`;
-        return `(${field}.evalIntCmpEpistemicC ${reqStd} ${op} ${rhs})`;
+        return `(${field}.evalIntCmpEpistemicApprox ${reqStd} ${op} ${rhs})`;
       }
       if (typeof expr.value === "string") {
-        return `(${field}.evalCmpStrEpistemicC ${reqStd} ${op} ${leanStr(expr.value)})`;
+        return `(${field}.evalCmpStrEpistemicApprox ${reqStd} ${op} ${leanStr(expr.value)})`;
       }
-      return `(CondEval.ofTruth3 ${emitRuleConditionLean(expr, fields, "epistemic", "preconditions", false, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(ApproxResult.ok ${emitRuleConditionLean(expr, fields, "epistemic", "preconditions", false, rule, proponentActor, slotsById, tables, visitedParams)})`;
     }
     case "cmpExpr":
-      return `(${intCmpFnC(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(${intCmpFnApprox(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     case "guardedFallback": {
       const guardExpr = emitGuardedFallbackGuardLean(expr, fields);
-      return `(cGuardedFallback ${guardExpr} ${emitIfConditionLean(expr.primary, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitIfConditionLean(expr.fallback, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(abGuardedFallback ${guardExpr} ${emitIfConditionLean(expr.primary, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitIfConditionLean(expr.fallback, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     }
     case "not":
-      return `(cNot ${emitIfConditionLean(expr.arg, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(abNot ${emitIfConditionLean(expr.arg, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     case "and":
       return expr.args.length === 0
-        ? ".cTrue"
-        : `(cAnd [${expr.args.map((a) => emitIfConditionLean(a, fields, rule, proponentActor, slotsById, tables, visitedParams)).join(", ")}])`;
+        ? "(ApproxResult.ok .tTrue)"
+        : `(abAndList [${expr.args.map((a) => emitIfConditionLean(a, fields, rule, proponentActor, slotsById, tables, visitedParams)).join(", ")}])`;
     case "or":
       return expr.args.length === 0
-        ? ".cFalse"
-        : `(cOr [${expr.args.map((a) => emitIfConditionLean(a, fields, rule, proponentActor, slotsById, tables, visitedParams)).join(", ")}])`;
+        ? "(ApproxResult.ok .tFalse)"
+        : `(abOrList [${expr.args.map((a) => emitIfConditionLean(a, fields, rule, proponentActor, slotsById, tables, visitedParams)).join(", ")}])`;
     default:
-      return `(CondEval.ofTruth3 ${emitRuleConditionLean(expr, fields, "epistemic", "preconditions", false, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(ApproxResult.ok ${emitRuleConditionLean(expr, fields, "epistemic", "preconditions", false, rule, proponentActor, slotsById, tables, visitedParams)})`;
   }
 }
 
+/**
+ * Unified AFT `ApproxResult ApproxInt` emitter for `ValueExpr` trees
+ * (retires legacy `EvalInt`), 1:1 isomorphic to TypeScript `evalValueExprApprox`.
+ */
 function emitK3ValueExprLean(
   expr: ValueExpr,
   fields: ReadonlyMap<string, RuleLeanInputField>,
@@ -910,15 +896,15 @@ function emitK3ValueExprLean(
 ): string {
   switch (expr.op) {
     case "const":
-      return `(.known (${assertLeanSafeInt(expr.value, `rule ${rule.id} ValueExpr.const`)} : Int))`;
+      return `(ApproxResult.ok (ApproxInt.exact (${assertLeanSafeInt(expr.value, `rule ${rule.id} ValueExpr.const`)} : Int)))`;
     case "factNum":
-      return `inp.${toLeanIdent(expr.key)}.toEvalInt`;
+      return `inp.${toLeanIdent(expr.key)}.toApproxInt`;
     case "param": {
       if (visitedParams.has(expr.key)) {
         throw new Error(`Cyclic ValueExpr.param reference '${expr.key}' in rule '${rule.id}'`);
       }
       const bound = rule.parameters?.[expr.key] ?? expr.defaultExpr;
-      if (!bound) return `inp.param_${toLeanIdent(expr.key)}.toEvalInt`;
+      if (!bound) return `inp.param_${toLeanIdent(expr.key)}.toApproxInt`;
       const nextVisited = new Set(visitedParams);
       nextVisited.add(expr.key);
       return emitK3ValueExprLean(bound, fields, rule, proponentActor, slotsById, tables, nextVisited);
@@ -928,21 +914,21 @@ function emitK3ValueExprLean(
         (acc, cur, idx) =>
           idx === 0
             ? emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)
-            : `(evalAdd ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
-        "(.known (0 : Int))",
+            : `(aiAdd ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
+        "(ApproxResult.ok (ApproxInt.exact (0 : Int)))",
       );
     case "sub":
-      return `(evalSub ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(aiSub ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     case "mul":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
             ? emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)
-            : `(evalMul ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
-        "(.known (1 : Int))",
+            : `(aiMul ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
+        "(ApproxResult.ok (ApproxInt.exact (1 : Int)))",
       );
     case "divFloor":
-      return `(evalFloorDiv ${emitK3ValueExprLean(expr.numerator, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.denominator, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(aiFdiv ${emitK3ValueExprLean(expr.numerator, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.denominator, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     case "divRatio":
       throw new Error(
         `Lean 4 integer projection does not support floating-point ValueExpr.divRatio in rule '${rule.id}'; use scaled integer divFloor instead.`,
@@ -952,23 +938,23 @@ function emitK3ValueExprLean(
         (acc, cur, idx) =>
           idx === 0
             ? emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)
-            : `(evalMin ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
-        ".err",
+            : `(aiMin ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
+        "ApproxResult.definitelyErr",
       );
     case "max":
       return expr.args.reduce(
         (acc, cur, idx) =>
           idx === 0
             ? emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)
-            : `(evalMax ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
-        ".err",
+            : `(aiMax ${acc} ${emitK3ValueExprLean(cur, fields, rule, proponentActor, slotsById, tables, visitedParams)})`,
+        "ApproxResult.definitelyErr",
       );
     case "clamp":
-      return `(evalMin ${emitK3ValueExprLean(expr.maxVal, fields, rule, proponentActor, slotsById, tables, visitedParams)} (evalMax ${emitK3ValueExprLean(expr.minVal, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.value, fields, rule, proponentActor, slotsById, tables, visitedParams)}))`;
+      return `(aiMin ${emitK3ValueExprLean(expr.maxVal, fields, rule, proponentActor, slotsById, tables, visitedParams)} (aiMax ${emitK3ValueExprLean(expr.minVal, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.value, fields, rule, proponentActor, slotsById, tables, visitedParams)}))`;
     case "if":
-      // Mirrors TS `value_expr.ts`: `ValueExpr.if` ALWAYS evaluates its condition in pure Epistemic (L1) mode
-      // with explicit 4-state `CondEval` error propagation before identical-branch collapse.
-      return `(evalIf ${emitIfConditionLean(expr.condition, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.thenExpr, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.elseExpr, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      // Mirrors TS `evalValueExprApprox`: `ValueExpr.if` evaluates its condition in pure Epistemic (L1) mode
+      // with unified `ApproxResult ApproxBool` error propagation and interval hull join.
+      return `(aiIf ${emitIfConditionLean(expr.condition, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.thenExpr, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.elseExpr, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
     case "tableLookup": {
       const tblIdent = `table_${toLeanIdent(expr.tableId)}`;
       const resolvedAnchor = resolveTableLookupAnchorKey(expr, rule, tables);
@@ -980,7 +966,7 @@ function emitK3ValueExprLean(
         expr.defaultValue !== undefined
           ? `(some (${assertLeanSafeInt(expr.defaultValue, `rule ${rule.id} tableLookup(${expr.tableId}).defaultValue`)} : Int))`
           : "none";
-      return `(lookupTableEvalInt ${tblIdent} inp.${dateField} [${keysList}] ${leanStr(expr.valueColumn)} ${fallback})`;
+      return `(lookupTableApproxInt ${tblIdent} inp.${dateField} [${keysList}] ${leanStr(expr.valueColumn)} ${fallback})`;
     }
   }
 }
@@ -1071,7 +1057,7 @@ function emitRuleConditionLean(
         : `(${field}.evalCmpBoolAdjudicative ${reqStd} ${op} ${rhs} ${staticBearer} ${leanProp} ${leanBranch} ${leanNeg} ${explicitRole})`;
     }
     case "cmpExpr":
-      return `(${intCmpFn(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)})`;
+      return `(approxBoolToTruth3 (${intCmpFnApprox(expr.comparator)} ${emitK3ValueExprLean(expr.left, fields, rule, proponentActor, slotsById, tables, visitedParams)} ${emitK3ValueExprLean(expr.right, fields, rule, proponentActor, slotsById, tables, visitedParams)}))`;
     case "temporal":
       return `(optBoolToTruth3 inp.${temporalFieldName(expr.check)})`;
     case "guardedFallback": {
@@ -1265,6 +1251,7 @@ export function projectToLean4(
   const relativePath = `lean/LexKernel/Generated/${moduleName}.lean`;
   const lines: string[] = [
     "import LexKernel.Core",
+    "import LexKernel.Semantics.Approx",
     "",
     "/-!",
     `# LexKernel.Generated.${moduleName} — AUTO-GENERATED FROM PLANE 1 NORMATIVE IR`,
@@ -1276,6 +1263,7 @@ export function projectToLean4(
     `namespace LexKernel.Generated.${moduleName}`,
     "",
     "open LexKernel",
+    "open LexKernel.Semantics",
     "",
     "/-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/",
     "",

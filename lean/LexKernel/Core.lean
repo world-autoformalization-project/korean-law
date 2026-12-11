@@ -402,196 +402,9 @@ inductive NullableInt where
   | epistemic (s : EpistemicStatus String)  -- TypeScript `EpistemicStatus` on a numeric `cmp` key
   deriving Repr, DecidableEq
 
-/-- 3-state quantitative ValueExpr outcome mirroring TS `ValueEvalStatus` (`known | unknown | error`). -/
-inductive EvalInt where
-  | known (v : Int)
-  | unknown
-  | err
-  deriving Repr, DecidableEq
-
 def NullableInt.isPresent : NullableInt -> Bool
   | .missing => false
   | _        => true
-
-def evalAdd (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | .known x, .known y => .known (x + y)
-  | _, _               => .unknown
-
-def evalSub (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | .known x, .known y => .known (x - y)
-  | _, _               => .unknown
-
-def evalMul (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | .known x, .known y => .known (x * y)
-  | _, _               => .unknown
-
-def evalFloorDiv (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | _, .known y        =>
-    if y == 0 then .err
-    else
-      match a with
-      | .known x => .known (Int.fdiv x y)
-      | _        => .unknown
-  | _, _               => .unknown
-
-def evalMin (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | .known x, .known y => .known (intMin x y)
-  | _, _               => .unknown
-
-def evalMax (a b : EvalInt) : EvalInt :=
-  match a, b with
-  | .err, _            => .err
-  | _, .err            => .err
-  | .known x, .known y => .known (intMax x y)
-  | _, _               => .unknown
-
-/-- 4-state condition outcome for `ValueExpr.if` (`Truth3` + explicit error channel mirroring TS `condRes.error`). -/
-inductive CondEval where
-  | cTrue
-  | cFalse
-  | cUnknown
-  | cErr
-  deriving Repr, DecidableEq
-
-def CondEval.ofTruth3 : Truth3 -> CondEval
-  | .tTrue    => .cTrue
-  | .tFalse   => .cFalse
-  | .tUnknown => .cUnknown
-
-def cNot : CondEval -> CondEval
-  | .cTrue    => .cFalse
-  | .cFalse   => .cTrue
-  | .cUnknown => .cUnknown
-  | .cErr     => .cErr
-
-def cAnd2 : CondEval -> CondEval -> CondEval
-  | .cFalse, _        => .cFalse
-  | _, .cFalse        => .cFalse
-  | .cErr, _          => .cErr
-  | _, .cErr          => .cErr
-  | .cUnknown, _      => .cUnknown
-  | _, .cUnknown      => .cUnknown
-  | .cTrue, .cTrue    => .cTrue
-
-def cAnd : List CondEval -> CondEval
-  | []      => .cTrue
-  | x :: xs => cAnd2 x (cAnd xs)
-
-def cOr2 : CondEval -> CondEval -> CondEval
-  | .cTrue, _         => .cTrue
-  | _, .cTrue         => .cTrue
-  | .cErr, _          => .cErr
-  | _, .cErr          => .cErr
-  | .cUnknown, _      => .cUnknown
-  | _, .cUnknown      => .cUnknown
-  | .cFalse, .cFalse  => .cFalse
-
-def cOr : List CondEval -> CondEval
-  | []      => .cFalse
-  | x :: xs => cOr2 x (cOr xs)
-
-def cGuardedFallback (usePrimary : Bool) (primary fallback : CondEval) : CondEval :=
-  if usePrimary then primary else fallback
-
-/-- K3 conservative partial evaluation with identical-branch collapse (error dominates collapse). -/
-def evalIf (cond : CondEval) (t e : EvalInt) : EvalInt :=
-  match cond with
-  | .cErr   => .err
-  | .cTrue  => t
-  | .cFalse => e
-  | .cUnknown =>
-    match t, e with
-    | .err, _            => .err
-    | _, .err            => .err
-    | .known x, .known y => if x == y then .known x else .unknown
-    | _, _               => .unknown
-
-def evalLe (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x <= y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalLt (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x < y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalGe (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x >= y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalGt (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x > y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalEqInt (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x == y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalNeInt (a b : EvalInt) : Truth3 :=
-  match a, b with
-  | .known x, .known y => if x != y then .tTrue else .tFalse
-  | _, _               => .tUnknown
-
-def evalLeC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x <= y then .cTrue else .cFalse
-  | _, _               => .cUnknown
-
-def evalLtC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x < y then .cTrue else .cFalse
-  | _, _               => .cUnknown
-
-def evalGeC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x >= y then .cTrue else .cFalse
-  | _, _               => .cUnknown
-
-def evalGtC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x > y then .cTrue else .cFalse
-  | _, _               => .cUnknown
-
-def evalEqIntC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x == y then .cTrue else .cFalse
-  | _, _               => .cUnknown
-
-def evalNeIntC (a b : EvalInt) : CondEval :=
-  match a, b with
-  | .err, _            => .cErr
-  | _, .err            => .cErr
-  | .known x, .known y => if x != y then .cTrue else .cFalse
-  | _, _               => .cUnknown
 
 /-- Shared Bi-Temporal statutory table representation (Single Source of Truth across all Generated modules). -/
 structure BiTemporalRow where
@@ -626,147 +439,6 @@ inductive LookupKeyVal where
   | strVal (v : String)
   | nonString
   deriving Repr, DecidableEq
-
-private def anyKeyMissing : List (String × LookupKeyVal) -> Bool
-  | [] => false
-  | (_, .missing) :: _ => true
-  | _ :: rest => anyKeyMissing rest
-
-private def extractStringKeys : List (String × LookupKeyVal) -> Option (List (String × String))
-  | [] => some []
-  | (k, .strVal v) :: rest =>
-    match extractStringKeys rest with
-    | some tail => some ((k, v) :: tail)
-    | none => none
-  | _ :: _ => none
-
-def lookupTableEvalInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × LookupKeyVal)) (col : String) (fallback : Option Int) : EvalInt :=
-  if anyKeyMissing keys then
-    .unknown
-  else
-    match extractStringKeys keys with
-    | none =>
-      match fallback with
-      | some v => .known v
-      | none   => .err
-    | some resolvedKeys =>
-      let matched := rows.find? fun r =>
-        Date.le r.effectiveFrom asOf &&
-        (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
-        rowMatchesKeys r resolvedKeys
-      match matched with
-      | none =>
-        match fallback with
-        | some v => .known v
-        | none   => .err
-      | some r =>
-        match r.values.find? (fun p => p.1 == col) with
-        | some (_, v) => .known v
-        | none        => .err
-
-theorem evalLe_known_iff {x y : Int} (h : evalLe (.known x) (.known y) = .tTrue) : x <= y := by
-  dsimp [evalLe] at h
-  split at h
-  · assumption
-  · cases h
-
-theorem evalGe_known_iff {x y : Int} (h : evalGe (.known x) (.known y) = .tTrue) : x >= y := by
-  dsimp [evalGe] at h
-  split at h
-  · assumption
-  · cases h
-
-theorem evalFloorDiv_known_nonzero (a b : Int) (hb : (b == 0) = false) :
-    evalFloorDiv (.known a) (.known b) = .known (intFloorDiv a b) := by
-  dsimp [evalFloorDiv, intFloorDiv]
-  rw [hb]
-  rfl
-
-theorem evalMul_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalMul a .unknown = .unknown := by
-  cases a with
-  | known _ => rfl
-  | unknown => rfl
-  | err => exact absurd rfl hNe
-
-theorem evalFloorDiv_div_zero_err (a : EvalInt) : evalFloorDiv a (.known 0) = .err := by
-  cases a <;> rfl
-
-theorem evalFloorDiv_unknown_left (b : EvalInt) (hNe : b ≠ .err) (hNz : b ≠ .known 0) :
-    evalFloorDiv .unknown b = .unknown := by
-  cases b with
-  | known y =>
-    dsimp [evalFloorDiv]
-    have hBy : (y == 0) = false := by
-      cases h : (y == 0)
-      · rfl
-      · exact absurd (congrArg EvalInt.known (eq_of_beq h)) hNz
-    rw [hBy]
-    rfl
-  | unknown => rfl
-  | err => exact absurd rfl hNe
-
-theorem evalMin_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalMin a .unknown = .unknown := by
-  cases a with
-  | known _ => rfl
-  | unknown => rfl
-  | err => exact absurd rfl hNe
-
-theorem evalAdd_unknown_right (a : EvalInt) (hNe : a ≠ .err) : evalAdd a .unknown = .unknown := by
-  cases a with
-  | known _ => rfl
-  | unknown => rfl
-  | err => exact absurd rfl hNe
-
-theorem evalIf_unknown_not_known_left (a e : EvalInt) (hNotKnown : ∀ v, a ≠ .known v) :
-    ∀ v, evalIf .cUnknown a e ≠ .known v := by
-  intro v hEq
-  cases a with
-  | known x => exact hNotKnown x rfl
-  | unknown =>
-    cases e <;> dsimp [evalIf] at hEq <;> cases hEq
-  | err =>
-    cases e <;> dsimp [evalIf] at hEq <;> cases hEq
-
-theorem evalLe_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
-    evalLe a b = .tUnknown := by
-  cases b with
-  | known x => exact absurd rfl (hNotKnown x)
-  | unknown => cases a <;> rfl
-  | err => cases a <;> rfl
-
-theorem evalMul_not_known_right (a : EvalInt) : ∀ v, evalMul a .unknown ≠ .known v := by
-  intro v hEq
-  cases a <;> dsimp [evalMul] at hEq <;> cases hEq
-
-theorem evalFloorDiv_not_known_left (a b : EvalInt) (hNotKnown : ∀ v, a ≠ .known v) :
-    ∀ v, evalFloorDiv a b ≠ .known v := by
-  intro v hEq
-  cases a with
-  | known x => exact hNotKnown x rfl
-  | unknown =>
-    cases b with
-    | known y =>
-      dsimp [evalFloorDiv] at hEq
-      split at hEq <;> cases hEq
-    | unknown => dsimp [evalFloorDiv] at hEq; cases hEq
-    | err => dsimp [evalFloorDiv] at hEq; cases hEq
-  | err => cases b <;> dsimp [evalFloorDiv] at hEq <;> cases hEq
-
-theorem evalMin_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
-    ∀ v, evalMin a b ≠ .known v := by
-  intro v hEq
-  cases b with
-  | known x => exact hNotKnown x rfl
-  | unknown => cases a <;> dsimp [evalMin] at hEq <;> cases hEq
-  | err => cases a <;> dsimp [evalMin] at hEq <;> cases hEq
-
-theorem evalAdd_not_known_right (a b : EvalInt) (hNotKnown : ∀ v, b ≠ .known v) :
-    ∀ v, evalAdd a b ≠ .known v := by
-  intro v hEq
-  cases b with
-  | known x => exact hNotKnown x rfl
-  | unknown => cases a <;> dsimp [evalAdd] at hEq <;> cases hEq
-  | err => cases a <;> dsimp [evalAdd] at hEq <;> cases hEq
 
 /-! ## v0.6: 4-Layer Epistemic / Adjudicative / Procedural Burden Algebra (1:1 TS Conformance) -/
 
@@ -896,15 +568,6 @@ def EpistemicStatus.evalAdjudicative
     if resolveUnprovenUnderBurden effBearer proponentActor branch negatedInBranch explicitRole
     then .tTrue else .tFalse
 
-def NullableInt.toEvalInt : NullableInt -> EvalInt
-  | .num v       => .known v
-  | .missing     => .unknown
-  | .nullVal     => .err
-  | .epistemic s =>
-    match s.resolvesTo3Opt none with
-    | .tUnknown => .unknown
-    | _         => .err
-
 def evalIntCmp (op : CmpOp) (x y : Int) : Truth3 :=
   match op with
   | .lt => if x < y then .tTrue else .tFalse
@@ -940,11 +603,6 @@ def evalMismatchCmp : CmpOp -> Truth3
   | .eq => .tFalse
   | .ne => .tTrue
   | _   => .tUnknown
-
-def evalMismatchCmpC : CmpOp -> CondEval
-  | .eq => .cFalse
-  | .ne => .cTrue
-  | _   => .cErr
 
 /-- Mirrors TS `boolean | EpistemicStatus | undefined` on a boolean fact leaf. -/
 inductive EpistemicInput where
@@ -1048,16 +706,6 @@ def StringFactInput.evalCmpStrEpistemic
     | .tUnknown => .tUnknown
     | _         => evalMismatchCmp op
 
-def StringFactInput.evalCmpStrEpistemicC
-    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) : CondEval :=
-  match inp with
-  | .omitted  => .cUnknown
-  | .strVal v => CondEval.ofTruth3 (evalStrCmp op v rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => .cUnknown
-    | _         => evalMismatchCmpC op
-
 def StringFactInput.evalCmpStrAdjudicative
     (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String)
     (staticBearer : Option String) (proponentActor : String)
@@ -1084,21 +732,6 @@ def NullableInt.evalNullCmpEpistemic
     match s.resolvesTo3Opt req with
     | .tUnknown => .tUnknown
     | _         => evalMismatchCmp op
-
-def NullableInt.evalNullCmpEpistemicC
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) : CondEval :=
-  match inp with
-  | .missing => .cUnknown
-  | .nullVal =>
-    match op with
-    | .eq => .cTrue
-    | .ne => .cFalse
-    | _   => .cErr
-  | .num _   => evalMismatchCmpC op
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => .cUnknown
-    | _         => evalMismatchCmpC op
 
 def NullableInt.evalNullCmpAdjudicative
     (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp)
@@ -1127,17 +760,6 @@ def NullableInt.evalIntCmpEpistemic
     match s.resolvesTo3Opt req with
     | .tUnknown => .tUnknown
     | _         => evalMismatchCmp op
-
-def NullableInt.evalIntCmpEpistemicC
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) : CondEval :=
-  match inp with
-  | .missing => .cUnknown
-  | .nullVal => evalMismatchCmpC op
-  | .num x   => CondEval.ofTruth3 (evalIntCmp op x rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => .cUnknown
-    | _         => evalMismatchCmpC op
 
 def NullableInt.evalIntCmpAdjudicative
     (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int)

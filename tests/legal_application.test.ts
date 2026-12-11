@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import {
+  buildCrossDomainLicensingBundle,
   detectImplicitConflicts,
   evaluateLegalSystem,
   evaluateMultiRelationCase,
@@ -2202,7 +2203,8 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
   const art2 = projectConformanceToLean4([civilMod, hlMod, decMod]);
   assert.equal(art1.content, art2.content, "Conformance projection MUST be 100% deterministic");
   assert.ok(art1.content.includes("theorem conformance_HL_10_UNFAVORABLE_CLAUSE_VOID_ACTIVE"));
-  assert.ok(art1.content.includes("Total kernel-verified conformance vectors: 30"));
+  assert.ok(art1.content.includes("Total kernel-verified single-rule conformance vectors: 31"));
+  assert.ok(art1.content.includes("Total kernel-verified multi-rule CoreProgram WFS conformance vectors: 9"));
 
   // Reject non-integer floats (backend-conformance.md §4.1)
   assert.throws(
@@ -2344,7 +2346,8 @@ test("5.9 v0.6 P0-1: projectConformanceToLean4 enforces strict integer disciplin
       ]),
     /expects string\/EpistemicStatus/,
   );
-  assert.ok(art1.content.includes("theorem conformance_vector_count : allConformanceVectorIds.length = 30 := rfl"));
+  assert.ok(art1.content.includes("theorem conformance_vector_count : allConformanceVectorIds.length = 31 := rfl"));
+  assert.ok(art1.content.includes("theorem core_conformance_vector_count : allCoreConformanceVectorIds.length = 9 := rfl"));
 });
 
 test("5.10 v0.6 Round 1 Adversarial Hardening: strict Lean projector & Gate 2 AST invariants (CRITICAL-2..4, HIGH-2..5, MEDIUM-2)", () => {
@@ -4860,4 +4863,146 @@ test("5.19 v0.7 S1B Round 4 Adversarial Regressions (param ruleEffective K3 inte
     );
     assert.equal(mState.pleadingClosure.amount.canErr, true);
   }
+});
+
+test("5.20 v0.7 S1C: CoreProgram multi-rule conformance, AFT cmpExpr interval precision, RULE-HL-6-2 Judgment migration & Gate 2 legacy lint", () => {
+  // 1) AFT `evalValueExprApprox` in `cmpExpr`: 6% rent increase with missing ordinance (`undefined`) is DEFINITELY FALSE
+  //    (exceeds 5% statutory ceiling regardless of unknown ordinance), while 3% remains UNKNOWN!
+  const tlRent = createEventTimeline("2026-06-01", { lastRentAgreementOrIncreaseDate: "2025-05-01" });
+  const r7_1 = hlMod.pkg.rules.find((r) => r.id === "RULE-HL-7-1")!;
+  const res6Pct = evaluateRule(
+    r7_1,
+    { currentRentWon: 1_000_000, requestedRentWon: 1_060_000 },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+    { timeline: tlRent, tables: hlMod.pkg.tables },
+  );
+  const res3Pct = evaluateRule(
+    r7_1,
+    { currentRentWon: 1_000_000, requestedRentWon: 1_030_000 },
+    { "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" } },
+    { timeline: tlRent, tables: hlMod.pkg.tables },
+  );
+  assert.equal(res6Pct.epistemicTruth, "false", "AFT interval cap [−∞, 1,050,000] must refute 1,060,000 even with missing ordinance");
+  assert.equal(res6Pct.adjudicativeTruth, "false");
+  assert.equal(res6Pct.burdenResolvedActive, false);
+  assert.equal(res3Pct.epistemicTruth, "unknown", "3% within statutory 5% must remain unknown when ordinance is missing");
+
+  // 2) Zero legacy `op: "ruleEffective"` in ALL registered Korean laws (`RULE-HL-6-2` migrated to Typed Judgment `implied_lease_renewal`)
+  const allRegistered = [civilMod, hlMod, decMod];
+  const allRules = allRegistered.flatMap((m) => m.pkg.rules);
+  for (const mod of allRegistered) {
+    const legacyWarnings = lintStatutePackage(
+      mod.pkg,
+      allRules.filter((r) => !mod.pkg.rules.includes(r)),
+    ).filter((d) => d.code === "LEGACY_RULE_EFFECTIVE_DEPENDENCY");
+    assert.equal(
+      legacyWarnings.length,
+      0,
+      `Registered law '${mod.lawSlug}' must have 0 LEGACY_RULE_EFFECTIVE_DEPENDENCY warnings`,
+    );
+  }
+  const impliedRep = evaluatePackageDetailed(
+    hlMod.pkg,
+    createEventTimeline("2026-06-01", { leaseExpiryDate: "2026-01-31" }),
+    {
+      landlordNotifiedIn6To2Months: false,
+      tenantNotifiedBefore2Months: false,
+      overdueRentMonths: 0,
+      renewedByImpliedRenewal: false,
+      tenantDemandedRenewal: false,
+      tenantSentTerminationNotice: false,
+    },
+    { "HL-SLOT-6-3-MATERIAL-BREACH": { kind: "disproved", std: "highProbability" } },
+  );
+  const impliedKey = canonicalJudgmentKey(
+    institutionalFactKey("implied_lease_renewal", ["tenant", "landlord", "house"]),
+  );
+  assert.equal(judgmentValuePresence(impliedRep.judgments!.get(impliedKey)!.epistemic).val, "true");
+  assert.equal(impliedRep.results.find((r) => r.ruleId === "RULE-HL-6-2")!.finalEffective, true);
+
+  // Gate 2 emits `LEGACY_RULE_EFFECTIVE_DEPENDENCY` warning on a synthetic legacy rule
+  const legacyRulePkg: StatutePackage = {
+    lawSlug: "syn_legacy_warn",
+    statuteId: "SYN-LEG",
+    title: "레거시 경고 테스트",
+    regime: "civilFlexible",
+    sourceTexts: civilMod.pkg.sourceTexts,
+    rules: [
+      makeTestRule({ id: "R-LEG-1", source: civilMod.pkg.rules[0]!.source }),
+      makeTestRule({
+        id: "R-LEG-2",
+        source: civilMod.pkg.rules[0]!.source,
+        preconditions: { op: "ruleEffective", ruleId: "R-LEG-1", label: "레거시 참조" },
+      }),
+    ],
+  };
+  assert.ok(
+    lintStatutePackage(legacyRulePkg).some(
+      (d) => d.code === "LEGACY_RULE_EFFECTIVE_DEPENDENCY" && d.severity === "warning" && d.ruleId === "R-LEG-2",
+    ),
+  );
+
+  // 3) Multi-rule `CoreProgram` projector emits ZERO legacy `EvalInt`/`CondEval` and shares ONE CoreProgram across all 4 cross-domain vectors
+  const confArt = projectConformanceToLean4(allRegistered);
+  assert.ok(!confArt.content.includes("EvalInt") && !confArt.content.includes("CondEval"));
+  const hlLean = projectToLean4(hlMod.pkg).artifact.content;
+  assert.ok(!hlLean.includes("EvalInt") && !hlLean.includes("CondEval") && hlLean.includes("import LexKernel.Semantics.Approx"));
+  assert.ok(confArt.content.includes("def coreProg_cross_domain_licensing_6"));
+  assert.ok(!confArt.content.includes("def coreProg_cross_domain_licensing_7"), "All 4 cross-domain vectors must share one statute-level CoreProgram");
+  assert.ok(confArt.content.includes("core_conformance_HL_CORE_MULTIPATH_OPPOSING_POWER_AND_PRIORITY"));
+  assert.ok(confArt.content.includes("core_conformance_XDOM_LIC_INVALIDATE_BLOCKS_NORM_VALID_CONSUMER"));
+
+  // 4) `CoreProgram` projector fail-closed guards (unknown rule, duplicate rule, in-slice modify, legacy ruleEffective, oracle mismatch)
+  assert.throws(
+    () =>
+      projectConformanceToLean4(allRegistered, {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            bundleId: "bad_unknown",
+            description: "unknown rule",
+            packages: [hlMod.pkg],
+            vectors: [{ vectorId: "V_BAD_UNK", description: "bad", ruleIds: ["RULE-GHOST"], facts: {} }],
+          },
+        ],
+      }),
+    /Unknown ruleId/,
+  );
+  assert.throws(
+    () =>
+      projectConformanceToLean4(allRegistered, {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            bundleId: "bad_legacy",
+            description: "legacy ruleEffective rejected",
+            packages: [legacyRulePkg],
+            vectors: [
+              { vectorId: "V_BAD_LEG", description: "bad", ruleIds: ["R-LEG-1", "R-LEG-2"], facts: {} },
+            ],
+          },
+        ],
+      }),
+    /forbids legacy op:"ruleEffective"/,
+  );
+  const licBundle = buildCrossDomainLicensingBundle();
+  assert.throws(
+    () =>
+      projectConformanceToLean4([], {
+        includeCrossDomainFixture: false,
+        extraCoreBundles: [
+          {
+            ...licBundle,
+            vectors: [
+              {
+                ...licBundle.vectors[0]!,
+                vectorId: "V_BAD_ORACLE",
+                expected: { epistemic: { rules: { "RULE-LIC-OPERATE": "true" } } },
+              },
+            ],
+          },
+        ],
+      }),
+    /oracle mismatch/,
+  );
 });

@@ -4,8 +4,15 @@
  * temporal oracles, guardedFallback, ProofStandard thresholds, proponentParty, slots, and overrides.
  */
 
-import { createEventTimeline } from "../../../domain/index.ts";
-import type { ConformanceTestVector } from "../../../ports/index.ts";
+import {
+  canonicalJudgmentKey,
+  createEventTimeline,
+  institutionalFactKey,
+} from "../../../domain/index.ts";
+import type {
+  ConformanceTestVector,
+  CoreProgramConformanceVector,
+} from "../../../ports/index.ts";
 
 const TL_NEXT_DAY_OK = createEventTimeline("2026-03-02", {
   housingDeliveryDate: "2026-03-01",
@@ -214,7 +221,7 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
   {
     vectorId: "HL_7_1_MISSING_ORDINANCE_UNKNOWN",
     ruleId: "RULE-HL-7-1",
-    description: "조례 상한 미입력(undefined) 시 K3 불확실성 보존(L1/L2 tUnknown, L3 false)",
+    description: "조례 상한 미입력(undefined)이고 5% 이내 요청 시 K3 불확실성 보존(L1/L2 tUnknown, L3 false)",
     timeline: TL_RENT_1YR_OK,
     facts: {
       currentRentWon: 1_000_000,
@@ -224,6 +231,20 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
       "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
     },
     expected: { epistemicTruth: "unknown", adjudicativeTruth: "unknown", burdenResolvedActive: false },
+  },
+  {
+    vectorId: "HL_7_1_EXCEEDING_5PCT_MISSING_ORDINANCE_FALSE",
+    ruleId: "RULE-HL-7-1",
+    description: "v0.7 AFT 구간 정밀도: 조례 미입력(undefined)이어도 법정 5% 상한 초과(1,060,000원) 시 확정 거짓(L1/L2 tFalse, L3 false)",
+    timeline: TL_RENT_1YR_OK,
+    facts: {
+      currentRentWon: 1_000_000,
+      requestedRentWon: 1_060_000,
+    },
+    slotInputs: {
+      "HL-SLOT-7-1-INAPPROPRIATE-RENT": { kind: "proved", std: "highProbability" },
+    },
+    expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
   },
   {
     vectorId: "HL_7_1_NULL_ORDINANCE_5PCT_CAP_ACTIVE",
@@ -270,5 +291,242 @@ export const housingLeaseConformanceVectors: ReadonlyArray<ConformanceTestVector
     description: "임차인에게 유리한 약정 시 제10조 무효 규범 미적용(L1/L2 tFalse)",
     facts: { clauseViolatesHousingLeaseAct: true, clauseUnfavorableToTenant: false },
     expected: { epistemicTruth: "false", adjudicativeTruth: "false", burdenResolvedActive: false },
+  },
+]);
+
+const OPPOSING_POWER_KEY = institutionalFactKey("opposing_power", ["tenant", "house"]);
+const PRIORITY_QUAL_KEY = institutionalFactKey("priority_repayment_qualification", ["tenant", "house"]);
+const SUPER_PRIORITY_KEY = institutionalFactKey("super_priority_eligible", ["tenant", "house"]);
+const IMPLIED_RENEWAL_KEY = institutionalFactKey("implied_lease_renewal", ["tenant", "landlord", "house"]);
+
+const TL_TERMINATION_3M_ELAPSED = createEventTimeline("2026-08-01", {
+  leaseExpiryDate: "2026-01-31",
+  terminationNoticeReceiptDate: "2026-04-01",
+});
+
+const TL_SUPER_PRIORITY_2024 = createEventTimeline("2026-06-01", {
+  earliestMortgageDate: "2024-03-01",
+});
+
+/**
+ * v0.7 (S6): Multi-rule `CoreProgram` + AFT Judgment-WFS Conformance Vectors (`TS ≡ Lean 4`)
+ * Verified end-to-end across ALL 3 layers (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`)
+ * via Lean 4 `LexKernel.Semantics.refEvalProgram` (`by decide`).
+ */
+export const housingLeaseCoreProgramVectors: ReadonlyArray<CoreProgramConformanceVector> = Object.freeze([
+  {
+    vectorId: "HL_CORE_MULTIPATH_OPPOSING_POWER_AND_PRIORITY",
+    description:
+      "제3조 제1항(당일 미도래 false) 비활성 시에도 제3조의3 제5항 임차권등기 신규 취득이 opposing_power·priority_repayment_qualification을 독립 도출하여 제3조 제4항·제3조의2 제2항 활성화",
+    ruleIds: [
+      "RULE-HL-3-1",
+      "RULE-HL-3_3-5-ACQUIRE",
+      "RULE-HL-3-4",
+      "RULE-HL-3_2-2",
+    ],
+    timeline: TL_SAME_DAY_NOT_YET,
+    facts: {
+      housingDelivered: true,
+      residentRegistrationFiled: true,
+      leaseholdRegistrationCompleted: true,
+      isPriorRegisteredTenant: false,
+      subsequentToLeaseholdRegOrder: false,
+      ownershipTransferred: true,
+      hasFixedDate: true,
+      auctionOrPublicSale: true,
+    },
+    expected: {
+      epistemic: {
+        rules: {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true",
+        },
+        judgments: {
+          [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true",
+          [canonicalJudgmentKey(PRIORITY_QUAL_KEY)]: "true",
+        },
+      },
+      adjudicative: {
+        rules: {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true",
+        },
+        judgments: {
+          [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true",
+          [canonicalJudgmentKey(PRIORITY_QUAL_KEY)]: "true",
+        },
+      },
+      pleadingClosure: {
+        rules: {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true",
+        },
+        judgments: {
+          [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true",
+          [canonicalJudgmentKey(PRIORITY_QUAL_KEY)]: "true",
+        },
+      },
+    },
+  },
+  {
+    vectorId: "HL_CORE_ART3_3_6_REBUTS_DECREE_SUPER_PRIORITY",
+    description:
+      "법률(rank 5) 제3조의3 제6항이 시행령(rank 4) 제10·11조 및 직접 전제(stipulated true)의 super_priority_eligible 명제를 전 계층에서 반박(rebut)",
+    ruleIds: ["RULE-HL-3_3-6", "RULE-HL-DEC-10-11-2023"],
+    timeline: TL_SUPER_PRIORITY_2024,
+    facts: {
+      leaseholdRegistrationCompleted: true,
+      subsequentToLeaseholdRegOrder: true,
+      hasOpposingPowerBeforeAuctionReg: true,
+      region: "seoul",
+      depositWon: 100_000_000,
+    },
+    stipulatedJudgments: [{ key: SUPER_PRIORITY_KEY, value: "true" }],
+    expected: {
+      epistemic: {
+        rules: {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false",
+        },
+        judgments: { [canonicalJudgmentKey(SUPER_PRIORITY_KEY)]: "false" },
+      },
+      adjudicative: {
+        rules: {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false",
+        },
+        judgments: { [canonicalJudgmentKey(SUPER_PRIORITY_KEY)]: "false" },
+      },
+      pleadingClosure: {
+        rules: {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false",
+        },
+        judgments: { [canonicalJudgmentKey(SUPER_PRIORITY_KEY)]: "false" },
+      },
+    },
+  },
+  {
+    vectorId: "HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE",
+    description:
+      "임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항 false) / L3 true로 정확히 분기",
+    ruleIds: ["RULE-HL-6_3-1", "RULE-HL-6-1", "RULE-HL-6-2"],
+    timeline: TL_RENEWAL_IN_WINDOW,
+    facts: {
+      renewalUsedCount: 0,
+      tenantDemandedRenewal: true,
+      overdueRentMonths: 0,
+      ...NO_OTHER_REFUSAL_GROUNDS,
+      landlordNotifiedIn6To2Months: false,
+      tenantNotifiedBefore2Months: false,
+      renewedByImpliedRenewal: false,
+    },
+    slotInputs: {
+      "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+      "HL-SLOT-6_3-1-9-SERIOUS-REASON": { kind: "unproven", burdenBearer: "landlord", std: "highProbability" },
+      "HL-SLOT-6-3-MATERIAL-BREACH": { kind: "disproved", std: "highProbability" },
+    },
+    expected: {
+      epistemic: {
+        rules: {
+          "RULE-HL-6_3-1": "unknown",
+          "RULE-HL-6-1": "unknown",
+          "RULE-HL-6-2": "unknown",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "unknown" },
+      },
+      adjudicative: {
+        rules: {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false" },
+      },
+      pleadingClosure: {
+        rules: {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "false" },
+      },
+    },
+  },
+  {
+    vectorId: "HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE",
+    description:
+      "제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 연쇄가 제6조의2 3개월 경과 해지권(exclude)에 의해 전 계층 배제",
+    ruleIds: ["RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1"],
+    timeline: TL_TERMINATION_3M_ELAPSED,
+    facts: {
+      landlordNotifiedIn6To2Months: false,
+      tenantNotifiedBefore2Months: false,
+      overdueRentMonths: 0,
+      renewedByImpliedRenewal: true,
+      tenantSentTerminationNotice: true,
+    },
+    slotInputs: {
+      "HL-SLOT-6-3-MATERIAL-BREACH": { kind: "disproved", std: "highProbability" },
+    },
+    expected: {
+      epistemic: {
+        rules: {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "true" },
+      },
+      adjudicative: {
+        rules: {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "true" },
+      },
+      pleadingClosure: {
+        rules: {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true",
+        },
+        judgments: { [canonicalJudgmentKey(IMPLIED_RENEWAL_KEY)]: "true" },
+      },
+    },
+  },
+  {
+    vectorId: "HL_CORE_STIPULATED_OPPOSING_POWER_DRIVES_ART3_4",
+    description:
+      "상위 인도·전입 사실 없이 stipulatedJudgments(opposing_power=true)로 제3조 제4항 양수인 지위 승계 전 계층 활성화",
+    ruleIds: ["RULE-HL-3-1", "RULE-HL-3-4"],
+    timeline: TL_NEXT_DAY_OK,
+    facts: {
+      housingDelivered: false,
+      residentRegistrationFiled: false,
+      ownershipTransferred: true,
+    },
+    stipulatedJudgments: [{ key: OPPOSING_POWER_KEY, value: "true" }],
+    expected: {
+      epistemic: {
+        rules: { "RULE-HL-3-1": "false", "RULE-HL-3-4": "true" },
+        judgments: { [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true" },
+      },
+      adjudicative: {
+        rules: { "RULE-HL-3-1": "false", "RULE-HL-3-4": "true" },
+        judgments: { [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true" },
+      },
+      pleadingClosure: {
+        rules: { "RULE-HL-3-1": "false", "RULE-HL-3-4": "true" },
+        judgments: { [canonicalJudgmentKey(OPPOSING_POWER_KEY)]: "true" },
+      },
+    },
   },
 ]);

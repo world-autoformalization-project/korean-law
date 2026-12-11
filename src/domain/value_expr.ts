@@ -4,6 +4,21 @@
  */
 
 import {
+  APPROX_INT_TOP,
+  approxDefinitelyErr,
+  approxIntAdd,
+  approxIntExact,
+  approxIntFdiv,
+  approxIntIf,
+  approxIntMax,
+  approxIntMin,
+  approxIntMul,
+  approxIntSub,
+  approxOk,
+  type ApproxInt,
+  type ApproxResult,
+} from "./approx.ts";
+import {
   collectConditionLabels,
   collectConditionParamKeys,
   collectConditionTableRefs,
@@ -12,6 +27,7 @@ import {
   collectRuleEffectiveRefs,
   collectSlotIds,
   evalConditionExpr3ValDetailed,
+  evalConditionExprApprox,
   type ConditionExpr,
   type FactMap,
   type NormDependency,
@@ -445,6 +461,316 @@ export function evalValueExpr(
         return errorVal(`UNKNOWN_TABLE_COLUMN:${expr.tableId}.${expr.valueColumn}`);
       }
       return knownVal(val, [row.sourceRecordId]);
+    }
+  }
+}
+
+export interface ValueApproxEvalResult {
+  readonly approx: ApproxResult<ApproxInt>;
+  readonly matchedTableRecordIds: ReadonlyArray<string>;
+  readonly unknownDependencies: ReadonlyArray<string>;
+  readonly error?: string;
+  /** True when the AST encounters floating-point `divRatio` or non-integer numeric inputs. */
+  readonly hasFloat: boolean;
+}
+
+/**
+ * Unified AFT `ApproxResult<ApproxInt>` evaluator for integer-safe `ValueExpr` trees,
+ * 1:1 isomorphic to `lean/LexKernel/Semantics/Approx.lean` (`aiAdd`/`aiSub`/`aiMul`/`aiFdiv`/`aiMin`/`aiMax`/`aiIf`).
+ */
+export function evalValueExprApprox(
+  expr: ValueExpr,
+  ctxOrFacts: ValueEvalContext | FactMap,
+): ValueApproxEvalResult {
+  const ctx: ValueEvalContext = isValueEvalContext(ctxOrFacts)
+    ? ctxOrFacts
+    : { facts: ctxOrFacts };
+  const timeline = ctx.timeline ?? createEventTimeline("1970-01-01");
+  const tables = ctx.tables ?? [];
+  const slotAssignment = ctx.slotAssignment ?? {};
+
+  const okExact = (n: number, recs: ReadonlyArray<string> = []): ValueApproxEvalResult => {
+    if (!Number.isSafeInteger(n)) {
+      return {
+        approx: approxOk(APPROX_INT_TOP),
+        matchedTableRecordIds: recs,
+        unknownDependencies: [],
+        hasFloat: true,
+      };
+    }
+    return {
+      approx: approxOk(approxIntExact(n)),
+      matchedTableRecordIds: recs,
+      unknownDependencies: [],
+      hasFloat: false,
+    };
+  };
+  const unkTop = (deps: ReadonlyArray<string>): ValueApproxEvalResult => ({
+    approx: approxOk(APPROX_INT_TOP),
+    matchedTableRecordIds: [],
+    unknownDependencies: deps.length <= 1 ? deps : [...new Set(deps)],
+    hasFloat: false,
+  });
+  const defErr = (reason: string): ValueApproxEvalResult => ({
+    approx: approxDefinitelyErr([reason]),
+    matchedTableRecordIds: [],
+    unknownDependencies: [],
+    error: reason,
+    hasFloat: false,
+  });
+
+  const evalChild = (child: ValueExpr): ValueApproxEvalResult => evalValueExprApprox(child, ctx);
+
+  switch (expr.op) {
+    case "const":
+      return okExact(expr.value);
+
+    case "factNum": {
+      const raw = ctx.facts[expr.key];
+      if (raw === undefined) return unkTop([expr.key]);
+      if (isEpistemicStatus(raw)) {
+        if (resolveEpistemic3Val(raw) === "unknown") return unkTop([expr.key]);
+        return defErr(`NON_NUMERIC_EPISTEMIC_FACT:${expr.key}`);
+      }
+      if (typeof raw !== "number" || !Number.isFinite(raw)) {
+        return defErr(`INVALID_NUMERIC_FACT:${expr.key}`);
+      }
+      return okExact(raw);
+    }
+
+    case "param": {
+      const resolved = ctx.resolvedParameters?.[expr.key];
+      if (resolved) {
+        if (resolved.status === "error") return defErr(resolved.error ?? `PARAM_ERROR:${expr.key}`);
+        if (resolved.status === "unknown" || resolved.value === null) {
+          return unkTop(
+            resolved.unknownDependencies.length > 0
+              ? resolved.unknownDependencies
+              : [`param:${expr.key}`],
+          );
+        }
+        return okExact(resolved.value, resolved.matchedTableRecordIds);
+      }
+      if (expr.defaultExpr) return evalChild(expr.defaultExpr);
+      return unkTop([`param:${expr.key}`]);
+    }
+
+    case "add": {
+      let acc: ApproxResult<ApproxInt> = approxOk(approxIntExact(0));
+      const recs: string[] = [];
+      const deps: string[] = [];
+      let hasFloat = false;
+      for (const a of expr.args) {
+        const r = evalChild(a);
+        if (r.hasFloat) hasFloat = true;
+        acc = approxIntAdd(acc, r.approx);
+        recs.push(...r.matchedTableRecordIds);
+        deps.push(...r.unknownDependencies);
+      }
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set(recs)],
+        unknownDependencies: [...new Set(deps)],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat,
+      };
+    }
+
+    case "sub": {
+      const l = evalChild(expr.left);
+      const r = evalChild(expr.right);
+      const acc = approxIntSub(l.approx, r.approx);
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set([...l.matchedTableRecordIds, ...r.matchedTableRecordIds])],
+        unknownDependencies: [...new Set([...l.unknownDependencies, ...r.unknownDependencies])],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat: l.hasFloat || r.hasFloat,
+      };
+    }
+
+    case "mul": {
+      let acc: ApproxResult<ApproxInt> = approxOk(approxIntExact(1));
+      const recs: string[] = [];
+      const deps: string[] = [];
+      let hasFloat = false;
+      for (const a of expr.args) {
+        const r = evalChild(a);
+        if (r.hasFloat) hasFloat = true;
+        acc = approxIntMul(acc, r.approx);
+        recs.push(...r.matchedTableRecordIds);
+        deps.push(...r.unknownDependencies);
+      }
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set(recs)],
+        unknownDependencies: [...new Set(deps)],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat,
+      };
+    }
+
+    case "divFloor": {
+      const num = evalChild(expr.numerator);
+      const den = evalChild(expr.denominator);
+      const acc = approxIntFdiv(num.approx, den.approx);
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set([...num.matchedTableRecordIds, ...den.matchedTableRecordIds])],
+        unknownDependencies: [...new Set([...num.unknownDependencies, ...den.unknownDependencies])],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat: num.hasFloat || den.hasFloat,
+      };
+    }
+
+    case "divRatio":
+      return {
+        approx: approxOk(APPROX_INT_TOP),
+        matchedTableRecordIds: [],
+        unknownDependencies: [],
+        hasFloat: true,
+      };
+
+    case "min":
+    case "max": {
+      if (expr.args.length === 0) return defErr(`EMPTY_${expr.op.toUpperCase()}`);
+      const first = evalChild(expr.args[0]!);
+      let acc = first.approx;
+      const recs: string[] = [...first.matchedTableRecordIds];
+      const deps: string[] = [...first.unknownDependencies];
+      let hasFloat = first.hasFloat;
+      const opFn = expr.op === "min" ? approxIntMin : approxIntMax;
+      for (let i = 1; i < expr.args.length; i++) {
+        const r = evalChild(expr.args[i]!);
+        if (r.hasFloat) hasFloat = true;
+        acc = opFn(acc, r.approx);
+        recs.push(...r.matchedTableRecordIds);
+        deps.push(...r.unknownDependencies);
+      }
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set(recs)],
+        unknownDependencies: [...new Set(deps)],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat,
+      };
+    }
+
+    case "clamp": {
+      const v = evalChild(expr.value);
+      const lo = evalChild(expr.minVal);
+      const hi = evalChild(expr.maxVal);
+      const acc = approxIntMin(hi.approx, approxIntMax(lo.approx, v.approx));
+      return {
+        approx: acc,
+        matchedTableRecordIds: [
+          ...new Set([
+            ...v.matchedTableRecordIds,
+            ...lo.matchedTableRecordIds,
+            ...hi.matchedTableRecordIds,
+          ]),
+        ],
+        unknownDependencies: [
+          ...new Set([...v.unknownDependencies, ...lo.unknownDependencies, ...hi.unknownDependencies]),
+        ],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat: v.hasFloat || lo.hasFloat || hi.hasFloat,
+      };
+    }
+
+    case "if": {
+      const condOpts = {
+        timeline,
+        tables,
+        isHoliday: ctx.isHoliday,
+        effectiveRuleIds: ctx.effectiveRuleIds,
+        undecidedRuleIds: ctx.undecidedRuleIds,
+        ruleDependencyTruths: ctx.ruleDependencyTruths,
+        judgmentTruths: ctx.judgmentTruths,
+        actValidityTruths: ctx.actValidityTruths,
+        resolvedParameters: ctx.resolvedParameters,
+      };
+      const condApprox = evalConditionExprApprox(expr.condition, ctx.facts, slotAssignment, condOpts);
+      const condDet = evalConditionExpr3ValDetailed(expr.condition, ctx.facts, slotAssignment, condOpts);
+      if (condApprox.val === null) {
+        return {
+          approx: approxDefinitelyErr(condApprox.errReasons ?? (condDet.error ? [condDet.error] : ["IF_COND_ERROR"])),
+          matchedTableRecordIds: [],
+          unknownDependencies: condDet.unknownDependencies,
+          error: condDet.error ?? condApprox.errReasons?.[0] ?? "IF_COND_ERROR",
+          hasFloat: false,
+        };
+      }
+      if (condApprox.val === "true") {
+        const t = evalChild(expr.thenExpr);
+        const acc = approxIntIf(condApprox, t.approx, approxOk(APPROX_INT_TOP));
+        return {
+          approx: acc,
+          matchedTableRecordIds: t.matchedTableRecordIds,
+          unknownDependencies: [...new Set([...condDet.unknownDependencies, ...t.unknownDependencies])],
+          ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+          hasFloat: t.hasFloat,
+        };
+      }
+      if (condApprox.val === "false") {
+        const e = evalChild(expr.elseExpr);
+        const acc = approxIntIf(condApprox, approxOk(APPROX_INT_TOP), e.approx);
+        return {
+          approx: acc,
+          matchedTableRecordIds: e.matchedTableRecordIds,
+          unknownDependencies: [...new Set([...condDet.unknownDependencies, ...e.unknownDependencies])],
+          ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+          hasFloat: e.hasFloat,
+        };
+      }
+      const t = evalChild(expr.thenExpr);
+      const e = evalChild(expr.elseExpr);
+      const acc = approxIntIf(condApprox, t.approx, e.approx);
+      return {
+        approx: acc,
+        matchedTableRecordIds: [...new Set([...t.matchedTableRecordIds, ...e.matchedTableRecordIds])],
+        unknownDependencies: [
+          ...new Set([
+            ...condDet.unknownDependencies,
+            ...t.unknownDependencies,
+            ...e.unknownDependencies,
+          ]),
+        ],
+        ...(acc.canErr && acc.errReasons?.[0] ? { error: acc.errReasons[0] } : {}),
+        hasFloat: t.hasFloat || e.hasFloat,
+      };
+    }
+
+    case "tableLookup": {
+      const table = tables.find((t) => t.tableId === expr.tableId);
+      if (!table) {
+        if (expr.defaultValue !== undefined) return okExact(expr.defaultValue);
+        return defErr(`UNKNOWN_TABLE:${expr.tableId}`);
+      }
+      const missingKeys: string[] = [];
+      for (const factKey of Object.values(expr.matchFactKeys)) {
+        const fv = ctx.facts[factKey];
+        if (fv === undefined || (isEpistemicStatus(fv) && resolveEpistemic3Val(fv) === "unknown")) {
+          missingKeys.push(factKey);
+        }
+      }
+      if (missingKeys.length > 0) return unkTop(missingKeys);
+      const row = lookupBiTemporalTableRow(
+        table,
+        ctx.facts,
+        expr.matchFactKeys,
+        timeline,
+        expr.temporalAnchorKey,
+      );
+      if (!row) {
+        if (expr.defaultValue !== undefined) return okExact(expr.defaultValue);
+        return defErr(`TABLE_ROW_NOT_FOUND:${expr.tableId}`);
+      }
+      const val = row.values[expr.valueColumn];
+      if (typeof val !== "number") {
+        return defErr(`UNKNOWN_TABLE_COLUMN:${expr.tableId}.${expr.valueColumn}`);
+      }
+      return okExact(val, [row.sourceRecordId]);
     }
   }
 }

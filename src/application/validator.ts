@@ -752,6 +752,16 @@ export function lintStatutePackage(
           ruleId: rule.id,
           message: `규칙 ${rule.id}의 ruleEffective 조건이 존재하지 않는 규칙(${depRuleId})을 참조합니다.`,
         });
+      } else {
+        diagnostics.push({
+          gate: "GATE_2_LINTER",
+          severity: "warning",
+          code: "LEGACY_RULE_EFFECTIVE_DEPENDENCY",
+          ruleId: rule.id,
+          message: `규칙 ${rule.id}가 레거시 op:"ruleEffective"(${depRuleId})를 사용합니다.`,
+          fixHint:
+            'v0.7 (S2)에서는 규범 ID 직접 결합 대신 op:"judgment"(institutionalFact/juralPosition/actValidity/normValid)로 전환하세요.',
+        });
       }
     }
 

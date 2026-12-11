@@ -1,4 +1,5 @@
 import LexKernel.Core
+import LexKernel.Semantics.Approx
 
 /-!
 # LexKernel.Generated.HousingLeaseDecree — AUTO-GENERATED FROM PLANE 1 NORMATIVE IR
@@ -10,6 +11,7 @@ DO NOT EDIT MANUALLY. Regenerate via LexKernel Codegen Projector (`projectToLean
 namespace LexKernel.Generated.HousingLeaseDecree
 
 open LexKernel
+open LexKernel.Semantics
 
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
@@ -131,7 +133,7 @@ structure Input_RULE_HL_DEC_10_11_2023 where
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (approxBoolToTruth3 (aiLe inp.depositWon.toApproxInt (lookupTableApproxInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none)))])
 
 def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
@@ -140,7 +142,7 @@ def evalEpistemic_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : 
   k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2023 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2023 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (approxBoolToTruth3 (aiLe inp.depositWon.toApproxInt (lookupTableApproxInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none)))])
 
 def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2023 (inp : Input_RULE_HL_DEC_10_11_2023) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
@@ -161,7 +163,7 @@ structure Input_RULE_HL_DEC_10_11_2021 where
   deriving Repr, DecidableEq
 
 def evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalEpistemic none), (approxBoolToTruth3 (aiLe inp.depositWon.toApproxInt (lookupTableApproxInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none)))])
 
 def evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalEpistemic none)
@@ -170,7 +172,7 @@ def evalEpistemic_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : 
   k3And2 (evalPreconditionsEpistemic_RULE_HL_DEC_10_11_2021 inp) (k3Not (evalExceptionsEpistemic_RULE_HL_DEC_10_11_2021 inp))
 
 def evalPreconditionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
-  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (evalLe inp.depositWon.toEvalInt (lookupTableEvalInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none))])
+  (k3And [(inp.hasOpposingPowerBeforeAuctionReg.evalAdjudicative none none "tenant" .preconditions false none), (approxBoolToTruth3 (aiLe inp.depositWon.toApproxInt (lookupTableApproxInt table_HL_DEC_SUPER_PRIORITY inp.anchorDate_earliestMortgageDate [("region", inp.region.toLookupKey)] "maxDepositWon" none)))])
 
 def evalExceptionsAdjudicative_RULE_HL_DEC_10_11_2021 (inp : Input_RULE_HL_DEC_10_11_2021) : Truth3 :=
   (inp.subsequentToLeaseholdRegOrder.evalAdjudicative none none "tenant" .exceptions false none)
