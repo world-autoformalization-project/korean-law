@@ -4365,7 +4365,7 @@ test("5.17 v0.7 S1B Round 2 Adversarial Regressions (PROBE 1A/1B, 2A/2B, 3, 4A/4
             quantitativeMods: [
               {
                 outputKey: "q",
-                op: "replace",
+                operation: "replace",
                 expr: {
                   op: "if",
                   condition: { op: "judgment", key: jStip3, label: "불법 중첩" },
