@@ -5,15 +5,19 @@
 
 import {
   collectConditionLabels,
+  collectConditionParamKeys,
   collectConditionTableRefs,
+  collectRuleEffectiveOccurrences,
   collectRuleEffectiveRefs,
   collectSlotIds,
   evalConditionExpr3ValDetailed,
   type ConditionExpr,
   type FactMap,
+  type NormDependency,
+  type RuleEffectiveOccurrence,
   type SlotAssignment3,
 } from "./condition.ts";
-import { isEpistemicStatus, resolveEpistemic3Val } from "./non_boolean.ts";
+import { isEpistemicStatus, resolveEpistemic3Val, type Truth3 } from "./non_boolean.ts";
 import type { HolidayPredicate } from "./temporal_calc.ts";
 import {
   createEventTimeline,
@@ -62,6 +66,14 @@ export type ValueExpr =
       readonly key: string;
       readonly unit?: ValueUnit;
       readonly label: string;
+    }
+  | {
+      /** v0.6 (P0-3): Named rule parameter modifiable by `preActivation.parameterMods` before WFS activation */
+      readonly op: "param";
+      readonly key: string;
+      readonly unit?: ValueUnit;
+      readonly label: string;
+      readonly defaultExpr?: ValueExpr;
     }
   | { readonly op: "add"; readonly args: ReadonlyArray<ValueExpr>; readonly label?: string }
   | { readonly op: "sub"; readonly left: ValueExpr; readonly right: ValueExpr; readonly label?: string }
@@ -117,6 +129,10 @@ export interface ValueEvalContext {
   readonly isHoliday?: HolidayPredicate;
   readonly effectiveRuleIds?: ReadonlySet<string>;
   readonly undecidedRuleIds?: ReadonlySet<string>;
+  /** v0.6 (P0-2): Per-rule 5-dimension `NormDependency` truths from converged WFS */
+  readonly ruleDependencyTruths?: ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>>;
+  /** v0.6 (P0-3): Pre-resolved rule parameters (including `preActivation.parameterMods`) */
+  readonly resolvedParameters?: Readonly<Record<string, ValueEvalResult>>;
 }
 
 export interface ValueEvalResult {
@@ -226,6 +242,13 @@ export function evalValueExpr(
         return errorVal(`INVALID_NUMERIC_FACT:${expr.key}`);
       }
       return knownVal(raw);
+    }
+
+    case "param": {
+      const resolved = ctx.resolvedParameters?.[expr.key];
+      if (resolved) return resolved;
+      if (expr.defaultExpr) return evalChild(expr.defaultExpr);
+      return unknownVal([`param:${expr.key}`]);
     }
 
     case "add": {
@@ -343,6 +366,8 @@ export function evalValueExpr(
         isHoliday: ctx.isHoliday,
         effectiveRuleIds: ctx.effectiveRuleIds,
         undecidedRuleIds: ctx.undecidedRuleIds,
+        ruleDependencyTruths: ctx.ruleDependencyTruths,
+        resolvedParameters: ctx.resolvedParameters,
       });
       if (condRes.error) {
         return errorVal(condRes.error);
@@ -422,6 +447,48 @@ export interface TableReferenceUsage {
   readonly valueColumn: string;
 }
 
+export function collectValueExprParamKeys(
+  expr: ValueExpr | undefined,
+  acc: Set<string> = new Set(),
+): Set<string> {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "const":
+    case "factNum":
+    case "tableLookup":
+      return acc;
+    case "param":
+      acc.add(expr.key);
+      if (expr.defaultExpr) collectValueExprParamKeys(expr.defaultExpr, acc);
+      return acc;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectValueExprParamKeys(a, acc);
+      return acc;
+    case "sub":
+      collectValueExprParamKeys(expr.left, acc);
+      collectValueExprParamKeys(expr.right, acc);
+      return acc;
+    case "divFloor":
+    case "divRatio":
+      collectValueExprParamKeys(expr.numerator, acc);
+      collectValueExprParamKeys(expr.denominator, acc);
+      return acc;
+    case "clamp":
+      collectValueExprParamKeys(expr.value, acc);
+      collectValueExprParamKeys(expr.minVal, acc);
+      collectValueExprParamKeys(expr.maxVal, acc);
+      return acc;
+    case "if":
+      collectConditionParamKeys(expr.condition, acc);
+      collectValueExprParamKeys(expr.thenExpr, acc);
+      collectValueExprParamKeys(expr.elseExpr, acc);
+      return acc;
+  }
+}
+
 export function collectValueExprRuleEffectiveRefs(
   expr: ValueExpr | undefined,
   acc: Set<string> = new Set(),
@@ -432,6 +499,8 @@ export function collectValueExprRuleEffectiveRefs(
     case "factNum":
     case "tableLookup":
       return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprRuleEffectiveRefs(expr.defaultExpr, acc) : acc;
     case "add":
     case "mul":
     case "min":
@@ -460,6 +529,46 @@ export function collectValueExprRuleEffectiveRefs(
   }
 }
 
+export function collectValueExprRuleEffectiveOccurrences(
+  expr: ValueExpr | undefined,
+  acc: RuleEffectiveOccurrence[] = [],
+): RuleEffectiveOccurrence[] {
+  if (!expr) return acc;
+  switch (expr.op) {
+    case "const":
+    case "factNum":
+    case "tableLookup":
+      return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprRuleEffectiveOccurrences(expr.defaultExpr, acc) : acc;
+    case "add":
+    case "mul":
+    case "min":
+    case "max":
+      for (const a of expr.args) collectValueExprRuleEffectiveOccurrences(a, acc);
+      return acc;
+    case "sub":
+      collectValueExprRuleEffectiveOccurrences(expr.left, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.right, acc);
+      return acc;
+    case "divFloor":
+    case "divRatio":
+      collectValueExprRuleEffectiveOccurrences(expr.numerator, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.denominator, acc);
+      return acc;
+    case "clamp":
+      collectValueExprRuleEffectiveOccurrences(expr.value, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.minVal, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.maxVal, acc);
+      return acc;
+    case "if":
+      collectRuleEffectiveOccurrences(expr.condition, false, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.thenExpr, acc);
+      collectValueExprRuleEffectiveOccurrences(expr.elseExpr, acc);
+      return acc;
+  }
+}
+
 export function collectValueExprTableRefs(
   expr: ValueExpr | undefined,
   acc: TableReferenceUsage[] = [],
@@ -469,6 +578,8 @@ export function collectValueExprTableRefs(
     case "const":
     case "factNum":
       return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprTableRefs(expr.defaultExpr, acc) : acc;
     case "add":
     case "mul":
     case "min":
@@ -510,6 +621,8 @@ export function collectValueExprSlotIds(
     case "factNum":
     case "tableLookup":
       return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprSlotIds(expr.defaultExpr, acc) : acc;
     case "add":
     case "mul":
     case "min":
@@ -549,6 +662,8 @@ export function collectValueExprLabels(
     case "factNum":
     case "tableLookup":
       return acc;
+    case "param":
+      return expr.defaultExpr ? collectValueExprLabels(expr.defaultExpr, acc) : acc;
     case "add":
     case "mul":
     case "min":
@@ -583,6 +698,8 @@ export function formatValueExprKo(expr: ValueExpr): string {
       return expr.label ? `${expr.label}(${expr.value})` : String(expr.value);
     case "factNum":
       return `${expr.label}(${expr.key})`;
+    case "param":
+      return `매개변수[${expr.label}(${expr.key})]`;
     case "add":
       return `(${expr.args.map(formatValueExprKo).join(" + ")})`;
     case "sub":

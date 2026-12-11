@@ -7,6 +7,7 @@ import {
   backtranslateRuleKo,
   detectImplicitConflicts,
   evaluateLegalSystem,
+  evaluateMultiRelationCase,
   evaluatePackage,
   evaluatePackageDetailed,
   evaluateRule,
@@ -1408,7 +1409,8 @@ test("Van Gelder WFS + Tarjan SCC detects oscillation (A active, B requires A an
 
   const rep1 = evaluatePackageDetailed(oscPkg, "2024-01-01", { on: true });
   assert.equal(rep1.isStratified, false);
-  assert.equal(rep1.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.equal(rep1.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.ok(rep1.oddNegativeCycles.length >= 1);
   assert.ok(rep1.oscillatingCycles.length >= 1);
   assert.deepEqual([...rep1.undecidedRuleIds].sort(), ["A", "B", "C"]);
   assert.equal(rep1.results.find((r) => r.ruleId === "A")!.finalEffective, false);
@@ -1418,7 +1420,7 @@ test("Van Gelder WFS + Tarjan SCC detects oscillation (A active, B requires A an
   // Parity invariance: adding an unrelated rule D MUST NOT flip A or B!
   const ruleD = mk("D", { op: "fact", key: "on", label: "unrelated" });
   const rep2 = evaluatePackageDetailed({ ...oscPkg, rules: [ruleA, ruleB, ruleC, ruleD] }, "2024-01-01", { on: true });
-  assert.equal(rep2.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.equal(rep2.convergenceStatus, "ODD_CYCLE_UNDECIDED");
   assert.equal(rep2.results.find((r) => r.ruleId === "A")!.finalEffective, false);
   assert.equal(rep2.results.find((r) => r.ruleId === "B")!.finalEffective, false);
   assert.equal(rep2.results.find((r) => r.ruleId === "D")!.finalEffective, true);
@@ -1430,14 +1432,15 @@ test("Van Gelder WFS + Tarjan SCC detects oscillation (A active, B requires A an
   assert.equal(selfRep.results[0]!.finalEffective, false);
   assert.equal(selfRep.results[0]!.overrideStatus, "INACTIVE");
 
-  // 3) Asymmetric negative feedback: B requires NOT(ruleEffective(A)) & overrides A -> UNDECIDED (never biased to {B}!)
+  // 3) Asymmetric negative feedback: B requires NOT(ruleEffective(A)) & overrides A -> 2-neg-edge even cycle (WELL_FOUNDED_UNDECIDED, never biased to {B}!)
   const negB = mk(
     "NEG-B",
     { op: "not", arg: { op: "ruleEffective", ruleId: "A", label: "A 미발동" } },
     [{ targetRuleId: "A", reason: "lexSpecialis", kind: "exclude" }],
   );
   const negRep = evaluatePackageDetailed({ ...oscPkg, rules: [ruleA, negB] }, "2024-01-01", { on: true });
-  assert.equal(negRep.convergenceStatus, "OSCILLATION_DETECTED");
+  assert.equal(negRep.convergenceStatus, "WELL_FOUNDED_UNDECIDED");
+  assert.ok(negRep.evenNegativeCycles.length >= 1);
   assert.deepEqual([...negRep.undecidedRuleIds].sort(), ["A", "NEG-B"]);
 
   // 4) Pure override cycle X <-> Y -> WELL_FOUNDED_UNDECIDED (distinct from ruleEffective oscillation)
@@ -1773,4 +1776,1205 @@ test("v0.5 P1: Executable OverrideKind (RuleModification capMin/replace/actionPa
   assert.ok(diags.some((d) => d.code === "INVALID_RANK_FOR_INVALIDATION"));
   assert.ok(diags.some((d) => d.code === "INVALID_MODIFICATION_TARGET"));
   assert.ok(diags.some((d) => d.code === "REBUT_WITHOUT_CONFLICT_USE_EXCLUDE"));
+});
+
+test("v0.6 P0-2: 3-valued WFS preserves EPISTEMICALLY_UNDECIDED on missing facts and supports all 5 NormDependency modes", () => {
+  const txt = "3치 WFS 테스트 규범";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-WFS3",
+    statuteId: "KR-WFS3",
+    statuteTitle: "3치 WFS 테스트법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+  const mk = (
+    id: string,
+    preconditions: StatutoryRule["preconditions"],
+    overrides: StatutoryRule["overrides"] = [],
+    extra: Partial<StatutoryRule> = {},
+  ): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides,
+    references: [],
+    slots: [],
+    preconditions,
+    effect: {
+      kind: "claim",
+      holder: "partyA",
+      counterparty: "partyB",
+      action: actionTerm(`act_${id}`, "do", { label: id }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+    ...extra,
+  });
+
+  // 1) Missing fact Q on B MUST keep B and C := NOT ruleEffective(B) EPISTEMICALLY_UNDECIDED (never OUT->IN!)
+  //    While false fact P on A makes A INACTIVE and D := NOT ruleEffective(A) ACCEPTED!
+  const ruleA = mk("A", { op: "fact", key: "factP", label: "P" });
+  const ruleB = mk("B", { op: "fact", key: "factQ", label: "Q" });
+  const ruleC = mk("C", { op: "not", arg: { op: "ruleEffective", ruleId: "B", label: "NOT B" } });
+  const ruleD = mk("D", { op: "not", arg: { op: "ruleEffective", ruleId: "A", label: "NOT A" } });
+
+  const pkg: StatutePackage = {
+    lawSlug: "wfs3_test",
+    statuteId: "KR-WFS3",
+    title: "3치 WFS",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [ruleA, ruleB, ruleC, ruleD],
+  };
+
+  const rep = evaluatePackageDetailed(pkg, "2024-01-01", { factP: false });
+  assert.equal(rep.convergenceStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(rep.oddNegativeCycles.length, 0);
+  assert.equal(rep.evenNegativeCycles.length, 0);
+  assert.equal(rep.results.find((r) => r.ruleId === "A")!.overrideStatus, "INACTIVE");
+  assert.equal(rep.results.find((r) => r.ruleId === "D")!.overrideStatus, "ACCEPTED");
+  assert.equal(rep.results.find((r) => r.ruleId === "B")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(rep.results.find((r) => r.ruleId === "C")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(rep.results.find((r) => r.ruleId === "C")!.finalEffective, false);
+
+  // 2) Isolation of cycle-affected undecided rules vs purely epistemic missing-fact rules
+  const cycX = mk("CYC-X", { op: "fact", key: "on", label: "on" });
+  const cycY = mk(
+    "CYC-Y",
+    { op: "ruleEffective", ruleId: "CYC-X", label: "X" },
+    [{ targetRuleId: "CYC-X", reason: "lexSpecialis", kind: "exclude" }],
+  );
+  const unrelatedZ = mk("UNRELATED-Z", { op: "fact", key: "missingZ", label: "missingZ" });
+  const mixedRep = evaluatePackageDetailed(
+    { ...pkg, rules: [cycX, cycY, unrelatedZ] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(mixedRep.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(mixedRep.results.find((r) => r.ruleId === "CYC-X")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(mixedRep.results.find((r) => r.ruleId === "UNRELATED-Z")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+
+  // 3) Typed NormDependency: procedurallyEstablished breaks A-cycle when R-EXCL checks R-BASE's raw body while overriding R-BASE
+  const rBase = mk("R-BASE", { op: "fact", key: "baseFact", label: "base" });
+  const rExcl = mk(
+    "R-EXCL",
+    {
+      op: "and",
+      args: [
+        { op: "ruleEffective", ruleId: "R-BASE", dependency: "procedurallyEstablished", label: "R-BASE 절차 충족" },
+        { op: "fact", key: "specialFlag", label: "특별사유" },
+      ],
+    },
+    [{ targetRuleId: "R-BASE", reason: "lexSpecialis", kind: "exclude" }],
+  );
+  const rValidCheck = mk("R-VALID", {
+    op: "ruleEffective",
+    ruleId: "R-BASE",
+    dependency: "normValid",
+    label: "R-BASE 규범 유효",
+  });
+  const rCondCheck = mk("R-COND", {
+    op: "ruleEffective",
+    ruleId: "R-BASE",
+    dependency: "conditionsSatisfied",
+    label: "R-BASE 순수 요건 충족",
+  });
+  const depRep = evaluatePackageDetailed(
+    { ...pkg, rules: [rBase, rExcl, rValidCheck, rCondCheck] },
+    "2024-01-01",
+    { baseFact: true, specialFlag: true },
+  );
+  assert.equal(depRep.convergenceStatus, "CONVERGED");
+  assert.equal(depRep.results.find((r) => r.ruleId === "R-EXCL")!.overrideStatus, "ACCEPTED");
+  assert.equal(depRep.results.find((r) => r.ruleId === "R-BASE")!.overrideStatus, "OVERRIDDEN");
+  assert.equal(depRep.results.find((r) => r.ruleId === "R-VALID")!.overrideStatus, "ACCEPTED");
+  assert.equal(depRep.results.find((r) => r.ruleId === "R-COND")!.overrideStatus, "ACCEPTED");
+
+  // 4) normValid becomes false when invalidated, and legalEffectObtained becomes false when postActivation voids target
+  const rVoidTarget = mk("R-VT", { op: "fact", key: "on", label: "on" });
+  const rPostVoidMod = mk(
+    "R-PVM",
+    { op: "fact", key: "voidIt", label: "voidIt" },
+    [
+      {
+        targetRuleId: "R-VT",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          postActivation: { validityOverride: { kind: "void", reason: "사후 무효" } },
+        },
+      },
+    ],
+  );
+  const rNeedsEffect = mk("R-EFF", {
+    op: "ruleEffective",
+    ruleId: "R-VT",
+    dependency: "legalEffectObtained",
+    label: "R-VT 법적효과 발생",
+  });
+  const effRep = evaluatePackageDetailed(
+    { ...pkg, rules: [rVoidTarget, rPostVoidMod, rNeedsEffect] },
+    "2024-01-01",
+    { on: true, voidIt: true },
+  );
+  assert.equal(effRep.results.find((r) => r.ruleId === "R-VT")!.overrideStatus, "ACCEPTED");
+  assert.equal(effRep.results.find((r) => r.ruleId === "R-EFF")!.overrideStatus, "INACTIVE");
+});
+
+test("v0.6 P0-3: Two-phase RuleModification evaluates preActivation parameterMods inside WFS with interval monotonicity", () => {
+  const txt = "2단계 규범수정 테스트";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-2P",
+    statuteId: "KR-2P",
+    statuteTitle: "2단계 수정법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+
+  const baseCapRule: StatutoryRule = {
+    id: "R-RENT-BASE",
+    title: "기본 5% 상한 증액권",
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    parameters: {
+      maxCapBps: { op: "const", value: 500, unit: "RATIO_BPS", label: "법정 5% 상한" },
+    },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "factNum", key: "requestedBps", unit: "RATIO_BPS", label: "요청 증액률(bps)" },
+      comparator: "<=",
+      right: { op: "param", key: "maxCapBps", unit: "RATIO_BPS", label: "적용 상한(bps)" },
+      label: "요청 증액률이 적용 상한 이하",
+    },
+    quantitativeOutputs: {
+      appliedCapBps: {
+        label: "적용 상한(bps)",
+        unit: "RATIO_BPS",
+        expr: { op: "param", key: "maxCapBps", unit: "RATIO_BPS", label: "적용 상한(bps)" },
+      },
+    },
+    effect: { kind: "power", holder: "landlord", subject: "tenant", legalChange: actionTerm("increase_rent") },
+    validityEffect: null,
+    koreanSummaryTemplate: "기본 증액권",
+  };
+
+  const ordLowerCapRule: StatutoryRule = {
+    ...baseCapRule,
+    id: "R-ORD-3PCT",
+    title: "조례 3% 하향 수정",
+    rank: "localOrdinance",
+    delegatedFrom: "R-RENT-BASE",
+    parameters: undefined,
+    quantitativeOutputs: undefined,
+    preconditions: { op: "fact", key: "ordinanceApplies", label: "3% 조례 지역" },
+    overrides: [
+      {
+        targetRuleId: "R-RENT-BASE",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          preActivation: {
+            parameterMods: [{ outputKey: "maxCapBps", strategy: "capMin", constantValue: 300 }],
+          },
+          note: "조례로 활성화 전 상한을 300bps로 하향",
+        },
+      },
+    ],
+    effect: { kind: "power", holder: "municipality", subject: "landlord", legalChange: actionTerm("lower_rent_cap") },
+  };
+
+  const pkg: StatutePackage = {
+    lawSlug: "two_phase_mod",
+    statuteId: "KR-2P",
+    title: "2단계 수정",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [baseCapRule, ordLowerCapRule],
+  };
+
+  // 1) Active 3% ordinance with 4% request -> target MUST NOT activate! (Fixes v0.5 P0-3!)
+  const blocked = evaluatePackageDetailed(pkg, "2026-01-01", { ordinanceApplies: true, requestedBps: 400 });
+  const rBlocked = blocked.results.find((r) => r.ruleId === "R-RENT-BASE")!;
+  assert.equal(rBlocked.finalEffective, false);
+  assert.equal(rBlocked.overrideStatus, "INACTIVE");
+
+  // 2) Active 3% ordinance with 2.5% request -> target ACTIVATES with resolved param = 300 bps
+  const allowed = evaluatePackageDetailed(pkg, "2026-01-01", { ordinanceApplies: true, requestedBps: 250 });
+  const rAllowed = allowed.results.find((r) => r.ruleId === "R-RENT-BASE")!;
+  assert.equal(rAllowed.finalEffective, true);
+  assert.equal(rAllowed.computedValues.appliedCapBps?.value, 300);
+
+  // 3) Undecided ordinance modifier (ordinanceApplies omitted):
+  //    - requestedBps = 400 holds for 500 but fails for 300 -> EPISTEMICALLY_UNDECIDED
+  const unkMid = evaluatePackageDetailed(pkg, "2026-01-01", { requestedBps: 400 });
+  assert.equal(unkMid.results.find((r) => r.ruleId === "R-RENT-BASE")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  //    - requestedBps = 200 holds for BOTH 500 and 300 -> ACCEPTED (interval-monotonic!)
+  const unkLow = evaluatePackageDetailed(pkg, "2026-01-01", { requestedBps: 200 });
+  assert.equal(unkLow.results.find((r) => r.ruleId === "R-RENT-BASE")!.overrideStatus, "ACCEPTED");
+});
+
+test("v0.6 P1-4: Unified highest-priority-wins across all 6 ActionTermModification fields + post-modification conflict detection", () => {
+  const txt = "수정 우선순위 및 수정 후 충돌 테스트";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-P14",
+    statuteId: "KR-P14",
+    statuteTitle: "수정충돌법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+
+  const rTarget: StatutoryRule = {
+    id: "R-T",
+    title: "기본 행위 의무",
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: true,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "on", label: "on" },
+    effect: {
+      kind: "duty",
+      bearer: "landlord",
+      beneficiary: "tenant",
+      action: actionTerm("deliver_house", "do", { verb: "deliver", object: "house", label: "주택 인도" }),
+    },
+    validityEffect: null,
+    koreanSummaryTemplate: "주택 인도 의무",
+  };
+
+  // Higher-rank statute modifier sets polarity="refrain" + all 6 fields
+  const rHighMod: StatutoryRule = {
+    ...rTarget,
+    id: "R-MOD-HIGH",
+    rank: "constitution",
+    overrides: [
+      {
+        targetRuleId: "R-T",
+        reason: "lexSuperior",
+        kind: "modify",
+        modification: {
+          postActivation: {
+            actionPatch: {
+              actionId: "deliver_house",
+              polarity: "refrain",
+              verb: "forbid_deliver",
+              object: "restricted_house",
+              label: "헌법상 인도 금지",
+              qualifiersPatch: { scope: "national" },
+            },
+          },
+        },
+      },
+    ],
+    effect: { kind: "power", holder: "state", subject: "landlord", legalChange: actionTerm("restrict_delivery") },
+  };
+
+  // Lower-rank localOrdinance tries to flip polarity back to "do" and overwrite all 6 fields -> MUST NOT override constitution!
+  const rLowMod: StatutoryRule = {
+    ...rTarget,
+    id: "R-MOD-LOW",
+    rank: "localOrdinance",
+    delegatedFrom: "R-T",
+    overrides: [
+      {
+        targetRuleId: "R-T",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          postActivation: {
+            actionPatch: {
+              actionId: "low_action",
+              polarity: "do",
+              verb: "low_verb",
+              object: "low_object",
+              label: "조례상 허용",
+              qualifiersPatch: { scope: "local" },
+            },
+          },
+        },
+      },
+    ],
+    effect: { kind: "power", holder: "municipality", subject: "landlord", legalChange: actionTerm("allow_delivery") },
+  };
+
+  // Peer rule R-PEER also has Duty(landlord->tenant, do deliver_house): NO conflict originally with R-T,
+  // but AFTER R-MOD-HIGH flips R-T to refrain deliver_house, runtimeConflicts & multi-relation MUST detect DEONTIC_POLARITY_CONFLICT!
+  const rPeer: StatutoryRule = {
+    ...rTarget,
+    id: "R-PEER",
+    title: "동일 인도 의무(충돌 검출 대상)",
+    effect: {
+      kind: "duty",
+      bearer: "landlord",
+      beneficiary: "tenant",
+      action: actionTerm("deliver_house", "do", {
+        verb: "deliver",
+        object: "house",
+        qualifiers: { scope: "national" },
+        label: "주택 인도",
+      }),
+    },
+  };
+
+  const pkg: StatutePackage = {
+    lawSlug: "mod_priority_conflict",
+    statuteId: "KR-P14",
+    title: "수정 우선순위",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [rTarget, rHighMod, rLowMod, rPeer],
+  };
+
+  const sysReport = evaluateLegalSystem([pkg], "2026-01-01", { on: true });
+  const rTRes = sysReport.results.find((r) => r.ruleId === "R-T")!;
+  assert.equal(rTRes.finalEffective, true);
+  const effAct = rTRes.effectiveModification!.effectiveActionSpec;
+  assert.ok(typeof effAct === "object");
+  assert.equal(effAct.actionId, "deliver_house", "Higher-rank statute actionId must win");
+  assert.equal(effAct.polarity, "refrain", "Higher-rank statute polarity must win over lower-rank ordinance");
+  assert.equal(effAct.verb, "forbid_deliver");
+  assert.equal(effAct.object, "restricted_house");
+  assert.equal(effAct.label, "헌법상 인도 금지");
+  assert.equal(effAct.qualifiers?.scope, "national");
+
+  // Post-modification runtime conflict detection in evaluateLegalSystem!
+  assert.ok(
+    sysReport.runtimeConflicts.some(
+      (c) =>
+        c.conflictType === "DEONTIC_POLARITY_CONFLICT" &&
+        ((c.ruleAId === "R-T" && c.ruleBId === "R-PEER") || (c.ruleAId === "R-PEER" && c.ruleBId === "R-T")),
+    ),
+    "evaluateLegalSystem MUST detect Hohfeld conflict introduced by post-activation ActionTermModification",
+  );
+
+  // Post-modification conflict detection in evaluateMultiRelationCase (across REL-1 and REL-2 on same house)!
+  const multiReport = evaluateMultiRelationCase([pkg], {
+    defaultTimeline: "2026-01-01",
+    entities: [
+      { entityId: "E-LL", kind: "naturalPerson", name: "임대인" },
+      { entityId: "E-TN", kind: "naturalPerson", name: "임차인" },
+      { entityId: "E-ST", kind: "stateOrgan", name: "국가" },
+      { entityId: "E-MU", kind: "stateOrgan", name: "지자체" },
+      { entityId: "E-HOUSE", kind: "property", name: "대상 주택" },
+    ],
+    relations: [
+      {
+        binding: {
+          relationId: "REL-1",
+          roleBindings: { landlord: "E-LL", tenant: "E-TN", state: "E-ST", municipality: "E-MU" },
+          objectBindings: { house: "E-HOUSE" },
+        },
+        facts: { on: true },
+      },
+      {
+        binding: {
+          relationId: "REL-2",
+          roleBindings: { landlord: "E-LL", tenant: "E-TN", state: "E-ST", municipality: "E-MU" },
+          objectBindings: { house: "E-HOUSE" },
+        },
+        facts: { on: true },
+      },
+    ],
+  });
+  assert.ok(
+    multiReport.crossRelationConflicts.some((c) => c.conflictType === "DEONTIC_POLARITY_CONFLICT"),
+    "evaluateMultiRelationCase MUST bind post-modification effective Hohfeld positions and detect cross-relation conflicts",
+  );
+});
+
+test("v0.6 Unified evalConditionCore: ProofStandard alignment, static slot burden precedence, undecided preservation & Gate 2 checks", () => {
+  const txt = "통합 평가기 및 Gate 2 검증";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-CORE",
+    statuteId: "KR-CORE",
+    statuteTitle: "통합 테스트법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+
+  // 1) ProofStandard declared only in burdenOfProof.standard MUST ALSO apply to Layer 1 epistemicTruth!
+  const stdRule: StatutoryRule = {
+    id: "R-STD",
+    title: "증명도 정합성",
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [
+      {
+        slotId: "SLOT-LANDLORD-EXC",
+        label: "임대인 거절사유",
+        slotKind: { kind: "normativeSlot", burdenBearer: "landlord" },
+        sourceRecordId: src.id,
+        proofStandard: "highProbability",
+      },
+    ],
+    preconditions: {
+      op: "fact",
+      key: "strictFact",
+      burdenOfProof: { bearer: "tenant", role: "constitutive", standard: "beyondReasonableDoubt" },
+      label: "엄격 증명 사실",
+    },
+    exceptions: {
+      op: "slot",
+      slotId: "SLOT-LANDLORD-EXC",
+      label: "임대인 거절사유",
+    },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm("claim_x") },
+    validityEffect: null,
+    koreanSummaryTemplate: "증명도 테스트",
+  };
+
+  // Under-proved fact (primaFacie < beyondReasonableDoubt): Layer 1 epistemic MUST be "unknown" (NOT "true"!)
+  const underRes = evaluateRule(stdRule, {
+    strictFact: { kind: "proved", std: "primaFacie" },
+  });
+  assert.equal(underRes.epistemicTruth, "unknown");
+  assert.equal(underRes.adjudicativeTruth, "false");
+  assert.equal(underRes.burdenResolvedActive, false);
+
+  // 2) Static Plane 1 slot.slotKind.burdenBearer ("landlord") MUST beat caller inp.burdenBearer ("tenant")!
+  const hijackRes = evaluateRule(
+    stdRule,
+    { strictFact: { kind: "proved", std: "beyondReasonableDoubt" } },
+    { "SLOT-LANDLORD-EXC": { kind: "unproven", burdenBearer: "tenant", std: "highProbability" } },
+  );
+  // Landlord bears statutory burden on exception -> unproven exception resolves to FALSE -> tenant's rule ACTIVATES!
+  assert.equal(hijackRes.adjudicativeTruth, "true");
+  assert.equal(hijackRes.burdenResolvedActive, true);
+  assert.equal(hijackRes.burdenResolutionTrace[0]!.burdenBearer, "landlord");
+
+  // 3) "undecided" slot MUST remain "unknown" in both Layer 1 (epistemicTruth) and Layer 2 (adjudicativeTruth)!
+  const undecidedRes = evaluateRule(
+    stdRule,
+    { strictFact: { kind: "proved", std: "beyondReasonableDoubt" } },
+    { "SLOT-LANDLORD-EXC": "undecided" },
+  );
+  assert.equal(undecidedRes.epistemicTruth, "unknown");
+  assert.equal(undecidedRes.adjudicativeTruth, "unknown");
+  assert.equal(undecidedRes.burdenResolvedActive, true, "Layer 3 civil pleading closure preserves unpleaded exception");
+
+  // 4) Gate 2 catches CONFLICTING_PROOF_STANDARD, INCONSISTENT_BURDEN_OF_PROOF_SPEC,
+  //    CONFLICTING_OVERRIDE_KINDS, UNDECLARED_PARAM_REFERENCE, and invalid preActivation.parameterMods
+  const targetRule: StatutoryRule = {
+    ...stdRule,
+    id: "R-TARGET",
+    slots: [],
+    preconditions: { op: "fact", key: "ok", label: "ok" },
+    exceptions: undefined,
+  };
+  const badGate2Rule: StatutoryRule = {
+    ...stdRule,
+    id: "R-BAD-G2",
+    slots: [],
+    overrides: [
+      { targetRuleId: "R-TARGET", reason: "lexSpecialis", kind: "exclude" },
+      {
+        targetRuleId: "R-TARGET",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          preActivation: {
+            parameterMods: [{ outputKey: "missingParam", strategy: "capMin", constantValue: 100 }],
+          },
+        },
+      },
+    ],
+    preconditions: {
+      op: "and",
+      args: [
+        {
+          op: "fact",
+          key: "f1",
+          requiredProofStandard: "primaFacie",
+          burdenOfProof: { bearer: "landlord", role: "constitutive", standard: "highProbability" },
+          label: "충돌 증명도+모순 증명책임",
+        },
+        {
+          op: "cmpExpr",
+          left: { op: "param", key: "undeclaredP", label: "미선언 파라미터" },
+          comparator: "<=",
+          right: { op: "const", value: 10 },
+          label: "미선언 파라미터 참조",
+        },
+      ],
+    },
+    exceptions: undefined,
+  };
+  const g2Diags = lintStatutePackage({
+    lawSlug: "g2_v06",
+    statuteId: "KR-CORE",
+    title: "Gate2 v0.6",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [targetRule, badGate2Rule],
+  });
+  assert.ok(g2Diags.some((d) => d.code === "CONFLICTING_PROOF_STANDARD"));
+  assert.ok(g2Diags.some((d) => d.code === "INCONSISTENT_BURDEN_OF_PROOF_SPEC"));
+  assert.ok(g2Diags.some((d) => d.code === "CONFLICTING_OVERRIDE_KINDS"));
+  assert.ok(g2Diags.some((d) => d.code === "UNDECLARED_PARAM_REFERENCE"));
+  assert.ok(g2Diags.some((d) => d.code === "INVALID_MODIFICATION_TARGET"));
+});
+
+test("v0.6 Adversarial Round 1 Regressions (CE1-CE13): WFS interval monotonicity on E, component-indexed SCC, priority/conflict invariance, expander & Gate 2", () => {
+  const txt = "적대적 회귀 테스트";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-ADV",
+    statuteId: "KR-ADV",
+    statuteTitle: "적대적 테스트법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+  const mk = (id: string, partial: Partial<StatutoryRule>): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "on", label: "on" },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm(`act_${id}`) },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+    ...partial,
+  });
+
+  // CE1 (CRITICAL): Undecided parameter modifier causing div-by-zero in quantitativeOutputs MUST keep
+  // D := legalEffectObtained(R) and X := NOT(D) UNDECIDED (NEVER both ACCEPTED!)
+  const rDiv = mk("R-DIV", {
+    parameters: { d: { op: "const", value: 1, unit: "SCALAR" } },
+    quantitativeOutputs: {
+      q: {
+        label: "100/d",
+        unit: "SCALAR",
+        expr: { op: "divFloor", numerator: { op: "const", value: 100 }, denominator: { op: "param", key: "d", label: "d" } },
+      },
+    },
+  });
+  const mZero = mk("M-ZERO", {
+    preconditions: { op: "fact", key: "unk_fact", label: "미확인 사실" },
+    overrides: [
+      {
+        targetRuleId: "R-DIV",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "d", strategy: "replace", constantValue: 0 }] } },
+      },
+    ],
+  });
+  const dEff = mk("D-EFF", {
+    preconditions: { op: "ruleEffective", ruleId: "R-DIV", dependency: "legalEffectObtained", label: "효과 발생" },
+  });
+  const xNotD = mk("X-NOT-D", {
+    preconditions: { op: "not", arg: { op: "ruleEffective", ruleId: "D-EFF", dependency: "normAccepted", label: "D 미발동" } },
+  });
+  const ce1Rep = evaluatePackageDetailed(
+    { lawSlug: "ce1", statuteId: "KR-ADV", title: "CE1", regime: "civilFlexible", sourceTexts: [src], rules: [rDiv, mZero, dEff, xNotD] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(ce1Rep.results.find((r) => r.ruleId === "D-EFF")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(ce1Rep.results.find((r) => r.ruleId === "X-NOT-D")!.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+
+  // CE2a/CE2b: R-EXCL reads procedurallyEstablished(R-BASE) & overrides R-BASE -> stratified!
+  // With baseFact omitted, MUST be EPISTEMICALLY_UNDECIDED (NOT ODD_CYCLE_UNDECIDED!)
+  const rB = mk("R-B", { preconditions: { op: "fact", key: "baseFact", label: "base" } });
+  const rE = mk("R-E", {
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "ruleEffective", ruleId: "R-B", dependency: "procedurallyEstablished", label: "R-B 절차" },
+        { op: "fact", key: "sp", label: "sp" },
+      ],
+    },
+    overrides: [{ targetRuleId: "R-B", reason: "lexSpecialis", kind: "exclude" }],
+  });
+  const ce2a = evaluatePackageDetailed(
+    { lawSlug: "ce2", statuteId: "KR-ADV", title: "CE2", regime: "civilFlexible", sourceTexts: [src], rules: [rB, rE] },
+    "2024-01-01",
+    { baseFact: true, sp: true },
+  );
+  assert.equal(ce2a.isStratified, true, "P(R-B) -> A(R-E) -> A(R-B) is stratified across components");
+  const ce2b = evaluatePackageDetailed(
+    { lawSlug: "ce2", statuteId: "KR-ADV", title: "CE2", regime: "civilFlexible", sourceTexts: [src], rules: [rB, rE] },
+    "2024-01-01",
+    { sp: true },
+  );
+  assert.equal(ce2b.convergenceStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(ce2b.oddNegativeCycles.length, 0);
+
+  // CE3: normValid self-cycle when target X-OUT is INACTIVE -> MUST detect ODD_CYCLE_UNDECIDED!
+  const xOut = mk("X-OUT", { preconditions: { op: "fact", key: "xOn", label: "xOn" } });
+  const iSelf = mk("I-SELF", {
+    rank: "constitution",
+    normCategory: "competence",
+    preconditions: { op: "ruleEffective", ruleId: "X-OUT", dependency: "normValid", label: "X-OUT 유효" },
+    overrides: [{ targetRuleId: "X-OUT", reason: "lexSuperior", kind: "invalidate" }],
+  });
+  const ce3 = evaluatePackageDetailed(
+    { lawSlug: "ce3", statuteId: "KR-ADV", title: "CE3", regime: "civilFlexible", sourceTexts: [src], rules: [xOut, iSelf] },
+    "2024-01-01",
+    { xOn: false },
+  );
+  assert.equal(ce3.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.ok(ce3.oddNegativeCycles.length >= 1);
+  assert.equal(ce3.results.find((r) => r.ruleId === "I-SELF")!.overrideStatus, "CYCLE_UNDECIDED");
+
+  // CE5 + CE7: Lower-rank unknown replace MUST NOT clobber higher-rank known replace; higher-rank valid beats lower-rank void for legalEffectObtained
+  const rQuant = mk("R-Q", {
+    quantitativeOutputs: { amt: { label: "금액", unit: "KRW", expr: { op: "const", value: 100 } } },
+  });
+  const mConst = mk("M-CONST", {
+    rank: "constitution",
+    overrides: [
+      {
+        targetRuleId: "R-Q",
+        reason: "lexSuperior",
+        kind: "modify",
+        modification: {
+          postActivation: {
+            validityOverride: { kind: "valid" },
+            quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 500 }],
+          },
+        },
+      },
+    ],
+  });
+  const mOrd = mk("M-ORD", {
+    rank: "localOrdinance",
+    delegatedFrom: "R-Q",
+    overrides: [
+      {
+        targetRuleId: "R-Q",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: {
+          postActivation: {
+            validityOverride: { kind: "void", reason: "하위 조례 무효" },
+            quantitativeMods: [{ outputKey: "amt", strategy: "replace", expr: { op: "factNum", key: "missingAmt", label: "누락액" } }],
+          },
+        },
+      },
+    ],
+  });
+  const rUsesQ = mk("R-USES-Q", {
+    preconditions: { op: "ruleEffective", ruleId: "R-Q", dependency: "legalEffectObtained", label: "R-Q 효과" },
+  });
+  const ce57 = evaluatePackageDetailed(
+    { lawSlug: "ce57", statuteId: "KR-ADV", title: "CE57", regime: "civilFlexible", sourceTexts: [src], rules: [rQuant, mConst, mOrd, rUsesQ] },
+    "2024-01-01",
+    { on: true },
+  );
+  const rQRes = ce57.results.find((r) => r.ruleId === "R-Q")!;
+  assert.equal(rQRes.computedValues.amt?.value, 500, "Lower-priority unknown replace MUST NOT clobber constitution replace=500");
+  assert.equal(ce57.results.find((r) => r.ruleId === "R-USES-Q")!.finalEffective, true, "Constitution valid beats ordinance void in legalEffectObtained");
+
+  // CE6: Target blocked by preActivation.additionalPreconditions MUST reflect adjudicativeTruth='false', burdenResolvedActive=false, computedValues={}
+  const rB6 = mk("R-B6", {
+    quantitativeOutputs: { q: { label: "q", unit: "KRW", expr: { op: "const", value: 777 } } },
+  });
+  const m6 = mk("M-6", {
+    overrides: [
+      {
+        targetRuleId: "R-B6",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { additionalPreconditions: { op: "fact", key: "extraOk", label: "추가요건" } } },
+      },
+    ],
+  });
+  const ce6 = evaluatePackageDetailed(
+    { lawSlug: "ce6", statuteId: "KR-ADV", title: "CE6", regime: "civilFlexible", sourceTexts: [src], rules: [rB6, m6] },
+    "2024-01-01",
+    { on: true, extraOk: false },
+  );
+  const rB6Res = ce6.results.find((r) => r.ruleId === "R-B6")!;
+  assert.equal(rB6Res.finalEffective, false);
+  assert.equal(rB6Res.adjudicativeTruth, "false");
+  assert.equal(rB6Res.burdenResolvedActive, false);
+  assert.equal(rB6Res.computedValues.q, undefined);
+  assert.ok(rB6Res.modifiedBy.some((m) => m.includes("M-6")));
+
+  // CE4: op:"slot" with occurrence burdenOfProof.standard > slot.proofStandard preserves evalEpistemic <= evalAdjudicative!
+  const rCe4 = mk("R-CE4", {
+    slots: [
+      {
+        slotId: "S-LOW",
+        label: "슬롯",
+        slotKind: { kind: "normativeSlot", burdenBearer: "tenant" },
+        sourceRecordId: src.id,
+        proofStandard: "primaFacie",
+      },
+    ],
+    preconditions: {
+      op: "slot",
+      slotId: "S-LOW",
+      burdenOfProof: { bearer: "tenant", role: "constitutive", standard: "beyondReasonableDoubt" },
+      label: "엄격 증명 슬롯",
+    },
+  });
+  const ce4Res = evaluateRule(rCe4, {}, { "S-LOW": { kind: "proved", std: "primaFacie" } });
+  assert.equal(ce4Res.epistemicTruth, "unknown");
+  assert.equal(ce4Res.adjudicativeTruth, "false");
+
+  // CE11: Equal-priority conflicting actionPatch polarity MUST be permutation-invariant (never depend on alphabetical rule ID!)
+  const makeCe11 = (idRefrain: string, idDo: string) => {
+    const base = mk("R-BASE11", {
+      effect: { kind: "duty", bearer: "landlord", beneficiary: "tenant", action: actionTerm("deliver_x", "do") },
+    });
+    const peer = mk("R-PEER11", {
+      effect: { kind: "duty", bearer: "landlord", beneficiary: "tenant", action: actionTerm("deliver_x", "do") },
+    });
+    const modRef = mk(idRefrain, {
+      overrides: [{ targetRuleId: "R-BASE11", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { actionPatch: { polarity: "refrain" } } } }],
+    });
+    const modDo = mk(idDo, {
+      overrides: [{ targetRuleId: "R-BASE11", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { actionPatch: { polarity: "do" } } } }],
+    });
+    return evaluateLegalSystem(
+      [{ lawSlug: "ce11", statuteId: "KR-ADV", title: "CE11", regime: "civilFlexible", sourceTexts: [src], rules: [base, peer, modRef, modDo] }],
+      "2024-01-01",
+      { on: true },
+    );
+  };
+  const ce11OrderA = makeCe11("A-REFRAIN", "Z-DO");
+  const ce11OrderB = makeCe11("Z-REFRAIN", "A-DO");
+  assert.equal(ce11OrderA.runtimeConflicts.length, ce11OrderB.runtimeConflicts.length);
+  assert.equal(ce11OrderA.results.find((r) => r.ruleId === "R-BASE11")!.modificationConflicts?.length, 1);
+  assert.equal(ce11OrderB.results.find((r) => r.ruleId === "R-BASE11")!.modificationConflicts?.length, 1);
+
+  // CE9: MutatisMutandisExpander preserves parameters, proponentParty, normCategory, and substitutes burdenOfProof.bearer
+  const mmTarget = mk("MM-T", {
+    normCategory: "competence",
+    proponentParty: "tenant",
+    parameters: { cap: { op: "const", value: 100 } },
+    preconditions: {
+      op: "fact",
+      key: "f1",
+      burdenOfProof: { bearer: "tenant", role: "constitutive", standard: "highProbability" },
+      label: "임차인 사실",
+    },
+  });
+  const mmInvoker = mk("MM-INV", {
+    mutatisMutandis: {
+      targetRuleId: "MM-T",
+      derivedRuleId: "MM-DERIVED",
+      termSubstitutions: [{ from: "tenant", to: "sublessee" }],
+      excludedClauses: [],
+    },
+  });
+  const expanded = expandMutatisMutandis(
+    { lawSlug: "ce9", statuteId: "KR-ADV", title: "CE9", regime: "civilFlexible", sourceTexts: [src], rules: [mmTarget, mmInvoker] },
+    [],
+  );
+  const derived = expanded.derivedRules.find((r) => r.id === "MM-DERIVED")!;
+  assert.ok(derived.parameters?.cap);
+  assert.equal(derived.proponentParty, "sublessee");
+  assert.equal(derived.normCategory, "competence");
+  assert.equal(derived.preconditions.op === "fact" ? derived.preconditions.burdenOfProof?.bearer : undefined, "sublessee");
+
+  // CE10: Symbolic "$proponent" bearer is accepted by Gate 2 (no false INCONSISTENT_BURDEN_OF_PROOF_SPEC)
+  const symRule = mk("R-SYM", {
+    preconditions: {
+      op: "fact",
+      key: "ok",
+      burdenOfProof: { bearer: "$proponent", role: "constitutive", standard: "highProbability" },
+      label: "상징적 주장자",
+    },
+  });
+  const symDiags = lintStatutePackage({ lawSlug: "ce10", statuteId: "KR-ADV", title: "CE10", regime: "civilFlexible", sourceTexts: [src], rules: [symRule] });
+  assert.equal(symDiags.filter((d) => d.code === "INCONSISTENT_BURDEN_OF_PROOF_SPEC").length, 0);
+
+  // CE13: Lean projector emits distinct fields for different NormDependency modes on same target rule
+  const depRule = mk("R-DEP-LEAN", {
+    preconditions: {
+      op: "and",
+      args: [
+        { op: "ruleEffective", ruleId: "R-B", dependency: "normValid", label: "유효" },
+        { op: "not", arg: { op: "ruleEffective", ruleId: "R-B", dependency: "normAccepted", label: "미수용" } },
+      ],
+    },
+  });
+  const leanOut = projectToLean4({
+    lawSlug: "ce13",
+    statuteId: "KR-ADV",
+    title: "CE13",
+    regime: "civilFlexible",
+    sourceTexts: [src],
+    rules: [rB, depRule],
+  });
+  assert.ok(leanOut.artifact.content.includes("eff_R_B_normValid"));
+  assert.ok(leanOut.artifact.content.includes("inp.eff_R_B)"));
+});
+
+test("v0.6 Adversarial Round 2 Regressions (R2-1 to R2-4): mutual parameterMods convergence, upper E interval duality, commutative tier mods, and L1/L2 preActivation alignment", () => {
+  const txt = "적대적 2라운드 회귀 테스트";
+  const hash = sha256Verbatim(txt);
+  const src: SourceTextRecord = {
+    id: "S-ADV2",
+    statuteId: "KR-ADV2",
+    statuteTitle: "적대적 2라운드법",
+    articlePath: "제1조 제1항",
+    rank: "statute",
+    effectiveFrom: "2020-01-01",
+    effectiveTo: null,
+    verbatimText: txt,
+    verbatimHash: hash,
+  };
+  const span = createSourceSpan(src);
+  const mk = (id: string, partial: Partial<StatutoryRule>): StatutoryRule => ({
+    id,
+    title: id,
+    rank: "statute",
+    regime: "civilFlexible",
+    source: span,
+    delegatedFrom: null,
+    mandatory: false,
+    listNature: null,
+    mutatisMutandis: null,
+    overrides: [],
+    references: [],
+    slots: [],
+    preconditions: { op: "fact", key: "on", label: "on" },
+    effect: { kind: "claim", holder: "tenant", counterparty: "landlord", action: actionTerm(`act_${id}`) },
+    validityEffect: null,
+    koreanSummaryTemplate: id,
+    ...partial,
+  });
+
+  // R2-1 (CRITICAL): Mutual parameterMods between two IN rules MUST converge cleanly to {R1, R2} ACCEPTED!
+  const r1 = mk("R1", {
+    parameters: { p1: { op: "const", value: 100 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "param", key: "p1", label: "p1" },
+      comparator: ">=",
+      right: { op: "const", value: 100 },
+      label: "p1 >= 100",
+    },
+    overrides: [
+      {
+        targetRuleId: "R2",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "p2", strategy: "replace", constantValue: 200 }] } },
+      },
+    ],
+  });
+  const r2 = mk("R2", {
+    parameters: { p2: { op: "const", value: 100 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "param", key: "p2", label: "p2" },
+      comparator: ">=",
+      right: { op: "const", value: 100 },
+      label: "p2 >= 100",
+    },
+    overrides: [
+      {
+        targetRuleId: "R1",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "p1", strategy: "replace", constantValue: 200 }] } },
+      },
+    ],
+  });
+  const r21 = evaluatePackageDetailed(
+    { lawSlug: "r21", statuteId: "KR-ADV2", title: "R2-1", regime: "civilFlexible", sourceTexts: [src], rules: [r1, r2] },
+    "2024-01-01",
+    {},
+  );
+  assert.equal(r21.convergenceStatus, "CONVERGED");
+  assert.equal(r21.results.find((r) => r.ruleId === "R1")!.overrideStatus, "ACCEPTED");
+  assert.equal(r21.results.find((r) => r.ruleId === "R2")!.overrideStatus, "ACCEPTED");
+
+  // R2-2A (CRITICAL): ValueExpr.if(NOT ruleEffective(RZ2), 10, 1/0) MUST be phase-invariant under unrelated rules!
+  const makeR22A = (extraCount: number) => {
+    const rb = mk("RB", {
+      quantitativeOutputs: {
+        q: {
+          label: "q",
+          unit: "SCALAR",
+          expr: {
+            op: "if",
+            label: "cond",
+            condition: { op: "not", arg: { op: "ruleEffective", ruleId: "RZ2", label: "NOT RZ2" } },
+            thenExpr: { op: "const", value: 10 },
+            elseExpr: { op: "divFloor", numerator: { op: "const", value: 1 }, denominator: { op: "const", value: 0 } },
+          },
+        },
+      },
+    });
+    const rz1 = mk("RZ1", {
+      preconditions: { op: "ruleEffective", ruleId: "RB", dependency: "legalEffectObtained", label: "RB.E" },
+    });
+    const rz2 = mk("RZ2", {
+      preconditions: { op: "ruleEffective", ruleId: "RZ1", dependency: "normAccepted", label: "RZ1.A" },
+    });
+    const extras = Array.from({ length: extraCount }, (_, i) => mk(`UNREL_${i}`, {}));
+    return evaluatePackageDetailed(
+      { lawSlug: "r22a", statuteId: "KR-ADV2", title: "R2-2A", regime: "civilFlexible", sourceTexts: [src], rules: [rb, rz1, rz2, ...extras] },
+      "2024-01-01",
+      { on: true },
+    );
+  };
+  const r22a0 = makeR22A(0);
+  const r22a1 = makeR22A(1);
+  const r22a2 = makeR22A(2);
+  assert.equal(r22a0.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a1.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a2.convergenceStatus, "ODD_CYCLE_UNDECIDED");
+  assert.equal(r22a0.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22a1.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22a2.results.find((r) => r.ruleId === "RZ1")!.overrideStatus, "CYCLE_UNDECIDED");
+
+  // R2-2B (CRITICAL): Symmetric 2-cycle via RB.E MUST be WELL_FOUNDED_UNDECIDED (never biased to CONVERGED!)
+  const rzOn = mk("RZ_ON", {});
+  const rbSym = mk("RB_SYM", {
+    quantitativeOutputs: {
+      q: {
+        label: "q",
+        unit: "SCALAR",
+        expr: {
+          op: "if",
+          label: "cond",
+          condition: { op: "ruleEffective", ruleId: "RZ_ON", label: "RZ_ON" },
+          thenExpr: { op: "const", value: 10 },
+          elseExpr: { op: "divFloor", numerator: { op: "const", value: 1 }, denominator: { op: "const", value: 0 } },
+        },
+      },
+    },
+  });
+  const rDep = mk("RDEP", {
+    preconditions: { op: "ruleEffective", ruleId: "RB_SYM", dependency: "legalEffectObtained", label: "RB_SYM.E" },
+  });
+  const rNotDepAtk = mk("R_NOT_DEP_ATK", {
+    preconditions: { op: "not", arg: { op: "ruleEffective", ruleId: "RDEP", label: "NOT RDEP" } },
+    overrides: [{ targetRuleId: "RZ_ON", reason: "lexSpecialis", kind: "exclude" }],
+  });
+  const r22b = evaluatePackageDetailed(
+    { lawSlug: "r22b", statuteId: "KR-ADV2", title: "R2-2B", regime: "civilFlexible", sourceTexts: [src], rules: [rzOn, rbSym, rDep, rNotDepAtk] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r22b.results.find((r) => r.ruleId === "RZ_ON")!.overrideStatus, "CYCLE_UNDECIDED");
+  assert.equal(r22b.results.find((r) => r.ruleId === "R_NOT_DEP_ATK")!.overrideStatus, "CYCLE_UNDECIDED");
+
+  // R2-3 (HIGH): Equal-priority mixed replace+capMin and floorMax>capMin MUST be 100% permutation-invariant!
+  const runTierPerm = (idA: string, idB: string, modA: StatutoryRule["overrides"][number]["modification"], modB: StatutoryRule["overrides"][number]["modification"]) => {
+    const t = mk("T-TIER", {
+      quantitativeOutputs: { v: { label: "v", unit: "KRW", expr: { op: "const", value: 500 } } },
+    });
+    const mA = mk(idA, { overrides: [{ targetRuleId: "T-TIER", reason: "lexSpecialis", kind: "modify", modification: modA }] });
+    const mB = mk(idB, { overrides: [{ targetRuleId: "T-TIER", reason: "lexSpecialis", kind: "modify", modification: modB }] });
+    return evaluatePackageDetailed(
+      { lawSlug: "r23", statuteId: "KR-ADV2", title: "R2-3", regime: "civilFlexible", sourceTexts: [src], rules: [t, mA, mB] },
+      "2024-01-01",
+      { on: true },
+    ).results.find((r) => r.ruleId === "T-TIER")!;
+  };
+  const repCap1 = runTierPerm(
+    "A_REP",
+    "Z_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "replace", constantValue: 200 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 100 }] } },
+  );
+  const repCap2 = runTierPerm(
+    "Z_REP",
+    "A_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "replace", constantValue: 200 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 100 }] } },
+  );
+  assert.equal(repCap1.computedValues.v?.value, 100);
+  assert.equal(repCap2.computedValues.v?.value, 100);
+
+  const flrCap1 = runTierPerm(
+    "A_FLR",
+    "Z_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "floorMax", constantValue: 1000 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 300 }] } },
+  );
+  const flrCap2 = runTierPerm(
+    "Z_FLR",
+    "A_CAP",
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "floorMax", constantValue: 1000 }] } },
+    { postActivation: { quantitativeMods: [{ outputKey: "v", strategy: "capMin", constantValue: 300 }] } },
+  );
+  assert.equal(flrCap1.computedValues.v?.status, "unknown");
+  assert.equal(flrCap2.computedValues.v?.status, "unknown");
+  assert.equal(flrCap1.modificationConflicts?.length, 1);
+  assert.equal(flrCap2.modificationConflicts?.length, 1);
+
+  // R2-4 (MEDIUM): Under active preActivation.parameterMods, epistemicTruth === adjudicativeTruth === "false" (no t !<= f violation!)
+  const rP = mk("R-P", {
+    parameters: { cap: { op: "const", value: 500 } },
+    preconditions: {
+      op: "cmpExpr",
+      left: { op: "factNum", key: "req", label: "req" },
+      comparator: "<=",
+      right: { op: "param", key: "cap", label: "cap" },
+      label: "req <= cap",
+    },
+  });
+  const mP = mk("M-P", {
+    overrides: [
+      {
+        targetRuleId: "R-P",
+        reason: "lexSpecialis",
+        kind: "modify",
+        modification: { preActivation: { parameterMods: [{ outputKey: "cap", strategy: "replace", constantValue: 300 }] } },
+      },
+    ],
+  });
+  const r24 = evaluatePackageDetailed(
+    { lawSlug: "r24", statuteId: "KR-ADV2", title: "R2-4", regime: "civilFlexible", sourceTexts: [src], rules: [rP, mP] },
+    "2024-01-01",
+    { on: true, req: 400 },
+  );
+  const rPRes = r24.results.find((r) => r.ruleId === "R-P")!;
+  assert.equal(rPRes.epistemicTruth, "false");
+  assert.equal(rPRes.adjudicativeTruth, "false");
+
+  // R3-1 (HIGH): Deterministic IN quantConflict rejects legalEffectObtained cleanly (CONVERGED/INACTIVE, not EPISTEMICALLY_UNDECIDED),
+  //              and identical unknown replaces do NOT emit a spurious ModificationConflict!
+  const tConf = mk("T_CONF", {
+    quantitativeOutputs: { amt: { label: "amt", unit: "KRW", expr: { op: "const", value: 500 } } },
+  });
+  const m1 = mk("M1", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 100 }] } } }],
+  });
+  const m2 = mk("M2", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 200 }] } } }],
+  });
+  const rAfter = mk("R_AFTER", {
+    preconditions: { op: "ruleEffective", ruleId: "T_CONF", dependency: "legalEffectObtained", label: "T_CONF.E" },
+  });
+  const r31a = evaluatePackageDetailed(
+    { lawSlug: "r31a", statuteId: "KR-ADV2", title: "R3-1A", regime: "civilFlexible", sourceTexts: [src], rules: [tConf, m1, m2, rAfter] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r31a.convergenceStatus, "CONVERGED");
+  assert.equal(r31a.results.find((r) => r.ruleId === "R_AFTER")!.overrideStatus, "INACTIVE");
+
+  const mu1 = mk("MU1", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", expr: { op: "factNum", key: "missingX", label: "x" } }] } } }],
+  });
+  const mu2 = mk("MU2", {
+    overrides: [{ targetRuleId: "T_CONF", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", expr: { op: "factNum", key: "missingX", label: "x" } }] } } }],
+  });
+  const r31b = evaluatePackageDetailed(
+    { lawSlug: "r31b", statuteId: "KR-ADV2", title: "R3-1B", regime: "civilFlexible", sourceTexts: [src], rules: [tConf, mu1, mu2] },
+    "2024-01-01",
+    { on: true },
+  );
+  const tConfUnk = r31b.results.find((r) => r.ruleId === "T_CONF")!;
+  assert.equal(tConfUnk.modificationConflicts ?? undefined, undefined, "Identical unknown replaces MUST NOT emit spurious conflict");
+  assert.deepEqual(tConfUnk.computedValues.amt?.unknownDependencies, ["missingX"]);
+
+  // R3-2 (MEDIUM): Higher-rank constitutional capMin(300) MUST NOT be bypassed by lower-rank localOrdinance replace(1000)!
+  const tHier = mk("T_HIER", {
+    quantitativeOutputs: { amt: { label: "amt", unit: "KRW", expr: { op: "const", value: 200 } } },
+  });
+  const mConstCap = mk("M_CONST_CAP", {
+    rank: "constitution",
+    overrides: [{ targetRuleId: "T_HIER", reason: "lexSuperior", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "capMin", constantValue: 300 }] } } }],
+  });
+  const mOrdRep = mk("M_ORD_REP", {
+    rank: "localOrdinance",
+    delegatedFrom: "T_HIER",
+    overrides: [{ targetRuleId: "T_HIER", reason: "lexSpecialis", kind: "modify", modification: { postActivation: { quantitativeMods: [{ outputKey: "amt", strategy: "replace", constantValue: 1000 }] } } }],
+  });
+  const r32 = evaluatePackageDetailed(
+    { lawSlug: "r32", statuteId: "KR-ADV2", title: "R3-2", regime: "civilFlexible", sourceTexts: [src], rules: [tHier, mConstCap, mOrdRep] },
+    "2024-01-01",
+    { on: true },
+  );
+  assert.equal(r32.results.find((r) => r.ruleId === "T_HIER")!.computedValues.amt?.value, 300);
+
+  // R3-3 (Defense-in-depth): Un-linted cmpExpr embedding ruleEffective throws explicit NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR
+  const rBadCmp = mk("R_BAD_CMP", {
+    preconditions: {
+      op: "cmpExpr",
+      left: {
+        op: "if",
+        label: "bad",
+        condition: { op: "ruleEffective", ruleId: "T_HIER", label: "ref" },
+        thenExpr: { op: "const", value: 100 },
+        elseExpr: { op: "const", value: 10 },
+      },
+      comparator: ">=",
+      right: { op: "const", value: 50 },
+      label: "non-monotonic",
+    },
+  });
+  assert.throws(
+    () =>
+      evaluatePackageDetailed(
+        { lawSlug: "r33", statuteId: "KR-ADV2", title: "R3-3", regime: "civilFlexible", sourceTexts: [src], rules: [tHier, rBadCmp] },
+        "2024-01-01",
+        { on: true },
+      ),
+    /NON_MONOTONIC_RULE_EFFECTIVE_IN_VALUE_EXPR/,
+  );
 });

@@ -35,12 +35,29 @@ export interface QuantitativeOutputModification {
   readonly rationale?: string;
 }
 
+export interface PreActivationModification {
+  readonly additionalPreconditions?: ConditionExpr;
+  readonly additionalExceptions?: ConditionExpr;
+  /** Modifies declared `target.parameters` keys BEFORE WFS rule activation */
+  readonly parameterMods?: ReadonlyArray<QuantitativeOutputModification>;
+}
+
+export interface PostActivationModification {
+  readonly actionPatch?: ActionTermModification;
+  /** Modifies declared `target.quantitativeOutputs` keys AFTER WFS rule activation */
+  readonly quantitativeMods?: ReadonlyArray<QuantitativeOutputModification>;
+  readonly validityOverride?: LegalValidity | null;
+}
+
 /**
- * v0.5 (P1): Executable payload for `OverrideEdge` with `kind: "modify"`.
- * Transforms target rule action terms, quantitative outputs, or validity effects
- * deterministically rather than leaving `modify` as a metadata-only annotation.
+ * v0.5/v0.6: Two-phase executable payload for `OverrideEdge` with `kind: "modify"`.
+ * - `preActivation`: evaluated inside 3-valued WFS before target acceptance.
+ * - `postActivation` (plus backward-compatible top-level aliases): evaluated after acceptance.
  */
 export interface RuleModification {
+  readonly preActivation?: PreActivationModification;
+  readonly postActivation?: PostActivationModification;
+  /** Backward-compatible v0.5 aliases for `postActivation` */
   readonly actionPatch?: ActionTermModification;
   readonly quantitativeMods?: ReadonlyArray<QuantitativeOutputModification>;
   readonly validityOverride?: LegalValidity | null;
@@ -103,6 +120,8 @@ export interface StatutoryRule {
   readonly temporalAnchorKey?: TemporalAnchorKey;
   /** v0.3: 1st-class statutory temporal effect (nextDayZeroHour, Civil Code afterPeriod, backward window, etc.) */
   readonly temporalEffect?: TemporalEffect;
+  /** v0.6 (P0-3): Named parameters referenced via `ValueExpr.op = "param"` and modifiable by `preActivation.parameterMods` */
+  readonly parameters?: Readonly<Record<string, ValueExpr>>;
   /** v0.3: Declarative quantitative ValueExpr outputs bound directly to this statutory norm */
   readonly quantitativeOutputs?: Readonly<Record<string, QuantitativeOutputSpec>>;
   /** v0.3: Populated automatically by MutatisMutandisExpander for derived rules */

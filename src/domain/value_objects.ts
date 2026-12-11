@@ -107,6 +107,8 @@ export type InvalidationScope = "abInitio" | "prospective" | "interPartes";
 export interface ActionTermModification {
   readonly actionId?: string;
   readonly polarity?: "do" | "refrain";
+  readonly verb?: string;
+  readonly object?: string;
   readonly qualifiersPatch?: Readonly<Record<string, string | number | boolean>>;
   readonly label?: string;
 }

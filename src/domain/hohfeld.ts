@@ -116,6 +116,28 @@ export function getPositionAction(p: HohfeldPosition): ActionSpec {
   }
 }
 
+/** v0.6: Returns a new `HohfeldPosition` with its action/legalChange/protectedStatus/blockedChange replaced. */
+export function withReplacedPositionAction(p: HohfeldPosition, action: ActionSpec): HohfeldPosition {
+  switch (p.kind) {
+    case "claim":
+      return Object.freeze({ ...p, action });
+    case "duty":
+      return Object.freeze({ ...p, action });
+    case "privilege":
+      return Object.freeze({ ...p, action });
+    case "noRight":
+      return Object.freeze({ ...p, action });
+    case "power":
+      return Object.freeze({ ...p, legalChange: action });
+    case "liability":
+      return Object.freeze({ ...p, legalChange: action });
+    case "immunity":
+      return Object.freeze({ ...p, protectedStatus: action });
+    case "disability":
+      return Object.freeze({ ...p, blockedChange: action });
+  }
+}
+
 /**
  * Returns the actor who benefits from (seeks activation of) a Hohfeldian position.
  * Used by procedural Non Liquet burden resolution to distinguish asserting party vs opponent.

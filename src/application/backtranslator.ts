@@ -93,8 +93,11 @@ export function formatConditionKo(expr: ConditionExpr): string {
         : `[사실: ${expr.label}]`;
     case "slot":
       return `[빈 슬롯(${expr.slotId}): ${expr.label}]`;
-    case "ruleEffective":
-      return `[선행 규범 발동(\`${expr.ruleId}\`): ${expr.label}]`;
+    case "ruleEffective": {
+      const depTag =
+        expr.dependency && expr.dependency !== "normAccepted" ? `:${expr.dependency}` : "";
+      return `[선행 규범 발동(\`${expr.ruleId}\`${depTag}): ${expr.label}]`;
+    }
     case "cmp":
       return `[수치/조건: ${expr.label} (${expr.key} ${expr.comparator} ${String(expr.value)})]`;
     case "cmpExpr":
@@ -194,8 +197,25 @@ export function backtranslateRuleKo(rule: StatutoryRule): string {
   }
   if (rule.overrides.length > 0) {
     lines.push(
-      `- **우선순위(Override):** ${rule.overrides.map((o) => `\`${o.targetRuleId}\` (${o.reason}${o.kind ? `:${o.kind}` : ""})`).join(", ")}`,
+      `- **우선순위(Override):** ${rule.overrides
+        .map((o) => {
+          const extras: string[] = [o.reason];
+          if (o.kind) extras.push(o.kind);
+          if (o.invalidationScope) extras.push(`scope=${o.invalidationScope}`);
+          if (o.modification?.note) extras.push(`"${o.modification.note}"`);
+          return `\`${o.targetRuleId}\` (${extras.join(":")})`;
+        })
+        .join(", ")}`,
     );
+  }
+  if (rule.proponentParty) {
+    lines.push(`- **절차상 주장 당사자(Proponent):** \`${rule.proponentParty}\``);
+  }
+  if (rule.parameters && Object.keys(rule.parameters).length > 0) {
+    const pRendered = Object.entries(rule.parameters)
+      .map(([k, expr]) => `\`${k}\` = ${formatValueExprKo(expr)}`)
+      .join("; ");
+    lines.push(`- **선언 파라미터(Parameters):** ${pRendered}`);
   }
   if (rule.mutatisMutandis) {
     const subs = rule.mutatisMutandis.termSubstitutions.map((s) => `${s.from}→${s.to}`).join(", ") || "없음";

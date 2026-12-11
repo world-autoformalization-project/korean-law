@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- 3-valued Van Gelder WFS over `(A, P, C, E)` with 5 typed `NormDependency` modes, parity-exact `ConvergenceStatus`, and interval-monotonic `preActivation` parameter/guard modification.
 - Independent mathematical semantic specifications under `docs/semantics/` (`normative-semantics.md`, `epistemic-semantics.md`, `burden-of-proof.md`, `well-founded-semantics.md`, `backend-conformance.md`).
 - Lean 4 Core `Truth3` / `NullableInt` / `Option Int` K3 evaluator semantics, projected `evalActive_*` per-rule evaluators, and 6 end-to-end activation invariant theorems (Theorems 16–21).
 - Per-occurrence non-mutating `BurdenOfProofSpec` (`PropositionRole`, `evalConditionExprProcedural`) and `StatutoryRule.proponentParty` preventing `X ∨ ¬X` Non Liquet collapse.
@@ -38,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Unified `evalConditionCore` to align `ProofStandard` across L1/L2, enforce static slot `burdenBearer` precedence, preserve `"undecided"` slots, and unify highest-priority-wins + post-modification conflict detection.
 - Fixed `RULE-HL-3_3-1-ORDER` Non Liquet burden inversion via `proponentParty: "tenant"` and excluded `kind === "modify"` from static defeat resolution in `conflict_detector.ts`.
 - Replaced raw fallback `OR` branches in `RULE-HL-7-1` and `RULE-HL-6_3-1` with `guardedFallback` and ordinance-aware bps cap checks, and separated heuristic authority in `housing_lease_precedents.ts`.
 - Removed spurious `RULE-CIVIL-618` overrides from `RULE-HL-3-1`, `RULE-HL-4-1`, and `RULE-HL-10` so Civil Code lease formation applies cumulatively with special Housing Lease norms.
