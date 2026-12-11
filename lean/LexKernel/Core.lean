@@ -59,6 +59,55 @@ inductive ProofStandard where
   | primaFacie             -- 보전처분·임차권등기명령 등: 소명
   deriving Repr, DecidableEq
 
+/-- v0.5: 증명도 계층 수치 및 충족 판별 -/
+def ProofStandard.level : ProofStandard -> Nat
+  | .primaFacie            => 1
+  | .highProbability       => 2
+  | .beyondReasonableDoubt => 3
+
+def meetsProofStandard (actual required : ProofStandard) : Bool :=
+  actual.level >= required.level
+
+/-- v0.5: Kleene K3 삼치논리 진리값 -/
+inductive Truth3 where
+  | tTrue
+  | tFalse
+  | tUnknown
+  deriving Repr, DecidableEq
+
+def k3Not : Truth3 -> Truth3
+  | .tTrue    => .tFalse
+  | .tFalse   => .tTrue
+  | .tUnknown => .tUnknown
+
+def k3And2 : Truth3 -> Truth3 -> Truth3
+  | .tFalse, _     => .tFalse
+  | _, .tFalse     => .tFalse
+  | .tTrue, .tTrue => .tTrue
+  | _, _           => .tUnknown
+
+def k3Or2 : Truth3 -> Truth3 -> Truth3
+  | .tTrue, _        => .tTrue
+  | _, .tTrue        => .tTrue
+  | .tFalse, .tFalse => .tFalse
+  | _, _             => .tUnknown
+
+def k3And : List Truth3 -> Truth3
+  | []      => .tTrue
+  | x :: xs => k3And2 x (k3And xs)
+
+def k3Or : List Truth3 -> Truth3
+  | []      => .tFalse
+  | x :: xs => k3Or2 x (k3Or xs)
+
+def evalGuardedFallback (canonicalPresent : Bool) (primary fallback : Truth3) : Truth3 :=
+  if canonicalPresent then primary else fallback
+
+def optBoolToTruth3 : Option Bool -> Truth3
+  | some true  => .tTrue
+  | some false => .tFalse
+  | none       => .tUnknown
+
 /-- C3 (축 2): 법문 명시 사실·입증·추정·간주 상태 -/
 inductive EpistemicStatus (Actor : Type) where
   | proved       (std : ProofStandard)
@@ -83,6 +132,15 @@ def EpistemicStatus.resolvesTo {Actor : Type} : EpistemicStatus Actor -> Bool
   | .legalFiction _ => true
   | .presumed _ _   => true    -- 반증이 없는 한 참으로 취급
   | .unproven _ _   => false   -- 입증책임자 불이익(요건 미충족) 귀결
+
+/-- v0.5: Kleene K3 순수 인식론적 진리값 매핑 (증명도 미달 및 unproven -> tUnknown 보존) -/
+def EpistemicStatus.resolvesTo3 {Actor : Type} (s : EpistemicStatus Actor) (req : ProofStandard) : Truth3 :=
+  match s with
+  | .proved std     => if meetsProofStandard std req then .tTrue else .tUnknown
+  | .disproved std  => if meetsProofStandard std req then .tFalse else .tUnknown
+  | .legalFiction _ => .tTrue
+  | .presumed _ _   => .tTrue
+  | .unproven _ _   => .tUnknown
 
 /-- C4 (축 3): 불확정개념의 '빈 슬롯' 유형 선언 (구체 판단 기준은 Plane 2에서 주입) -/
 inductive SlotKind where
@@ -303,5 +361,220 @@ theorem intMax_le_right (a b : Int) : b <= intMax a b := by
   split
   · omega
   · exact Int.le_refl _
+
+/-! ## v0.5: K3, ProofStandard & 3-State Option Int Evaluator Helpers and Core Lemmas -/
+
+theorem proof_standard_reflexive (s : ProofStandard) : meetsProofStandard s s = true := by
+  cases s <;> decide
+
+theorem proof_standard_transitive (a b c : ProofStandard)
+    (h1 : meetsProofStandard a b = true) (h2 : meetsProofStandard b c = true) :
+    meetsProofStandard a c = true := by
+  cases a <;> cases b <;> cases c <;> simp_all [meetsProofStandard, ProofStandard.level]
+
+theorem k3_not_unknown_is_unknown : k3Not .tUnknown = .tUnknown := rfl
+
+theorem k3_not_involutive (a : Truth3) : k3Not (k3Not a) = a := by
+  cases a <;> rfl
+
+theorem k3_de_morgan_and (a b : Truth3) :
+    k3Not (k3And2 a b) = k3Or2 (k3Not a) (k3Not b) := by
+  cases a <;> cases b <;> rfl
+
+theorem k3_de_morgan_or (a b : Truth3) :
+    k3Not (k3Or2 a b) = k3And2 (k3Not a) (k3Not b) := by
+  cases a <;> cases b <;> rfl
+
+theorem k3And2_eq_true_left {a b : Truth3} (h : k3And2 a b = .tTrue) : a = .tTrue := by
+  cases a <;> cases b <;> first | rfl | cases h
+
+theorem k3And2_eq_true_right {a b : Truth3} (h : k3And2 a b = .tTrue) : b = .tTrue := by
+  cases a <;> cases b <;> first | rfl | cases h
+
+theorem k3Not_eq_true_iff {a : Truth3} (h : k3Not a = .tTrue) : a = .tFalse := by
+  cases a <;> first | rfl | cases h
+
+theorem k3Or2_eq_false_left {a b : Truth3} (h : k3Or2 a b = .tFalse) : a = .tFalse := by
+  cases a <;> cases b <;> first | rfl | cases h
+
+theorem k3Or2_eq_false_right {a b : Truth3} (h : k3Or2 a b = .tFalse) : b = .tFalse := by
+  cases a <;> cases b <;> first | rfl | cases h
+
+theorem evalGuardedFallback_canonical_eq (p f : Truth3) :
+    evalGuardedFallback true p f = p := rfl
+
+/-- 3-state nullable Int input encoding matching TS `undefined` vs `null` vs `number`. -/
+inductive NullableInt where
+  | missing        -- TypeScript `undefined` (unknown / omitted)
+  | nullVal        -- TypeScript `null` (confirmed absent, e.g. no municipal ordinance)
+  | num (v : Int)  -- TypeScript concrete `number` (incl. 0 bps rent freeze)
+  deriving Repr, DecidableEq
+
+def NullableInt.toOptionInt : NullableInt -> Option Int
+  | .num v => some v
+  | _      => none
+
+def NullableInt.isPresent : NullableInt -> Bool
+  | .missing => false
+  | _        => true
+
+def evalNullableIntNeNull : NullableInt -> Truth3
+  | .missing => .tUnknown
+  | .nullVal => .tFalse
+  | .num _   => .tTrue
+
+def evalNullableIntEqNull : NullableInt -> Truth3
+  | .missing => .tUnknown
+  | .nullVal => .tTrue
+  | .num _   => .tFalse
+
+def optAdd (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => some (x + y)
+  | _, _           => none
+
+def optSub (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => some (x - y)
+  | _, _           => none
+
+def optMul (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => some (x * y)
+  | _, _           => none
+
+def optFloorDiv (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => if y == 0 then none else some (Int.ediv x y)
+  | _, _           => none
+
+def optMin (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => some (intMin x y)
+  | _, _           => none
+
+def optMax (a b : Option Int) : Option Int :=
+  match a, b with
+  | some x, some y => some (intMax x y)
+  | _, _           => none
+
+/-- K3 Supervaluation for `ValueExpr.if`: returns shared value if both branches agree under unknown condition. -/
+def optIf (cond : Truth3) (t e : Option Int) : Option Int :=
+  match cond with
+  | .tTrue  => t
+  | .tFalse => e
+  | .tUnknown =>
+    match t, e with
+    | some x, some y => if x == y then some x else none
+    | _, _           => none
+
+def optLe (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x <= y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optLt (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x < y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optGe (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x >= y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optGt (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x > y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optEqInt (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x == y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optNeInt (a b : Option Int) : Truth3 :=
+  match a, b with
+  | some x, some y => if x != y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optEqStr (a b : Option String) : Truth3 :=
+  match a, b with
+  | some x, some y => if x == y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optNeStr (a b : Option String) : Truth3 :=
+  match a, b with
+  | some x, some y => if x != y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optEqBool (a b : Option Bool) : Truth3 :=
+  match a, b with
+  | some x, some y => if x == y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+def optNeBool (a b : Option Bool) : Truth3 :=
+  match a, b with
+  | some x, some y => if x != y then .tTrue else .tFalse
+  | _, _           => .tUnknown
+
+theorem optLe_eq_true_iff {x y : Int} (h : optLe (some x) (some y) = .tTrue) : x <= y := by
+  dsimp [optLe] at h
+  split at h
+  · assumption
+  · cases h
+
+theorem optLt_eq_true_iff {x y : Int} (h : optLt (some x) (some y) = .tTrue) : x < y := by
+  dsimp [optLt] at h
+  split at h
+  · assumption
+  · cases h
+
+theorem optGe_eq_true_iff {x y : Int} (h : optGe (some x) (some y) = .tTrue) : x >= y := by
+  dsimp [optGe] at h
+  split at h
+  · assumption
+  · cases h
+
+theorem optGe_eq_false_iff {x y : Int} (h : optGe (some x) (some y) = .tFalse) : x < y := by
+  dsimp [optGe] at h
+  split at h
+  · cases h
+  · omega
+
+theorem optLt_eq_true_elim {a : Option Int} {y : Int} (h : optLt a (some y) = .tTrue) :
+    ∃ x, a = some x ∧ x < y := by
+  cases a with
+  | none => cases h
+  | some x => exact ⟨x, rfl, optLt_eq_true_iff h⟩
+
+theorem optFloorDiv_some_nonzero (a b : Int) (hb : (b == 0) = false) :
+    optFloorDiv (some a) (some b) = some (intFloorDiv a b) := by
+  dsimp [optFloorDiv, intFloorDiv]
+  rw [hb]
+  rfl
+
+theorem optMul_none_right (a : Option Int) : optMul a none = none := by
+  cases a <;> rfl
+
+theorem optFloorDiv_none_left (b : Option Int) : optFloorDiv none b = none := by
+  cases b <;> rfl
+
+theorem optMin_none_right (a : Option Int) : optMin a none = none := by
+  cases a <;> rfl
+
+theorem optAdd_none_right (a : Option Int) : optAdd a none = none := by
+  cases a <;> rfl
+
+theorem optIf_unknown_none_left (e : Option Int) : optIf .tUnknown none e = none := rfl
+
+theorem optLe_none_right (a : Option Int) : optLe a none = .tUnknown := by
+  cases a <;> rfl
+
+theorem optBoolToTruth3_eq_true_iff {b : Option Bool} (h : optBoolToTruth3 b = .tTrue) :
+    b = some true := by
+  cases b with
+  | none => cases h
+  | some v => cases v <;> first | rfl | cases h
 
 end LexKernel

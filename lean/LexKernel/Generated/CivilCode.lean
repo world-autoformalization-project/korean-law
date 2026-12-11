@@ -37,6 +37,29 @@ def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (Strin
     | some (_, v) => v
     | none => fallback
 
+private def extractAllSome : List (String × Option String) -> Option (List (String × String))
+  | [] => some []
+  | (k, some v) :: rest =>
+    match extractAllSome rest with
+    | some tail => some ((k, v) :: tail)
+    | none => none
+  | (_, none) :: _ => none
+
+def lookupTableOptInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × Option String)) (col : String) (fallback : Option Int) : Option Int :=
+  match extractAllSome keys with
+  | none => none
+  | some resolvedKeys =>
+    let matched := rows.find? fun r =>
+      Date.le r.effectiveFrom asOf &&
+      (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+      rowMatchesKeys r resolvedKeys
+    match matched with
+    | none => fallback
+    | some r =>
+      match r.values.find? (fun p => p.1 == col) with
+      | some (_, v) => some v
+      | none => fallback
+
 /-! ## 1. Verbatim Source Spans (SHA-256 Locked) -/
 
 def src_CIVIL_ART_618 : SourceSpan := {
@@ -71,6 +94,26 @@ def rule_RULE_CIVIL_618 : StatutoryRule String String := {
 }
 
 def allRules : List (StatutoryRule String String) := [rule_RULE_CIVIL_618]
+
+/-! ## 5b. Projected K3 Rule Evaluators (End-to-End Rule Semantics) -/
+
+/-- RULE-CIVIL-618 (제3편 제2장 제7절 제618조 (임대차의 의의)): Projected K3 Rule Input -/
+structure Input_RULE_CIVIL_618 where
+  agreedRentPayment : Option Bool := none
+  agreedUseAndProfit : Option Bool := none
+  deriving Repr, DecidableEq
+
+def evalPreconditions_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  (k3And [(optBoolToTruth3 inp.agreedUseAndProfit), (optBoolToTruth3 inp.agreedRentPayment)])
+
+def evalExceptions_RULE_CIVIL_618 (_ : Input_RULE_CIVIL_618) : Truth3 :=
+  .tFalse
+
+def evalActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Truth3 :=
+  k3And2 (evalPreconditions_RULE_CIVIL_618 inp) (k3Not (evalExceptions_RULE_CIVIL_618 inp))
+
+def evalProceduralActive_RULE_CIVIL_618 (inp : Input_RULE_CIVIL_618) : Bool :=
+  (evalPreconditions_RULE_CIVIL_618 inp == .tTrue) && (evalExceptions_RULE_CIVIL_618 inp != .tTrue)
 
 /-! ## 6. Auto-Generated Kernel Verification Theorems -/
 
