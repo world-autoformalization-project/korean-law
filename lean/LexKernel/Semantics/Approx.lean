@@ -236,22 +236,61 @@ theorem abAnd_gamma_sound (a b : ApproxResult ApproxBool) (x y : Option Bool)
         | none => simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
         | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
 
+private theorem abHasFalse_mono {a b : Option ApproxBool}
+    (h : ∀ vb, b = some vb → ∃ va, a = some va ∧ ApproxBool.le va vb) :
+    approxBoolHasFalse b = true → approxBoolHasFalse a = true := by
+  intro hb
+  cases b with
+  | none => cases hb
+  | some vb =>
+    rcases h vb rfl with ⟨va, rfl, hle⟩
+    cases va <;> cases vb <;> simp_all [ApproxBool.le, Truth3.infoLe, approxBoolHasFalse]
+
+private theorem abHasTrue_mono {a b : Option ApproxBool}
+    (h : ∀ vb, b = some vb → ∃ va, a = some va ∧ ApproxBool.le va vb) :
+    approxBoolHasTrue b = true → approxBoolHasTrue a = true := by
+  intro hb
+  cases b with
+  | none => cases hb
+  | some vb =>
+    rcases h vb rfl with ⟨va, rfl, hle⟩
+    cases va <;> cases vb <;> simp_all [ApproxBool.le, Truth3.infoLe, approxBoolHasTrue]
+
+private theorem combine_tf_mono {t1 f1 t2 f2 : Bool}
+    (ht : t2 = true → t1 = true) (hf : f2 = true → f1 = true) :
+    ∀ v2, (if t2 && f2 then some Truth3.tUnknown else if t2 then some Truth3.tTrue else if f2 then some Truth3.tFalse else none) = some v2 →
+      ∃ v1, (if t1 && f1 then some Truth3.tUnknown else if t1 then some Truth3.tTrue else if f1 then some Truth3.tFalse else none) = some v1 ∧
+        ApproxBool.le v1 v2 := by
+  cases t1 <;> cases f1 <;> cases t2 <;> cases f2 <;>
+    intro v2 hv2 <;> simp_all [ApproxBool.le, Truth3.infoLe]
+
 theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
     (ha : ApproxResult.infoLe ApproxBool.le a1 a2)
     (hb : ApproxResult.infoLe ApproxBool.le b1 b2) :
     ApproxResult.infoLe ApproxBool.le (abAnd a1 b1) (abAnd a2 b2) := by
-  rcases a1 with ⟨va1, ea1⟩; rcases a2 with ⟨va2, ea2⟩
-  rcases b1 with ⟨vb1, eb1⟩; rcases b2 with ⟨vb2, eb2⟩
-  cases va1 <;> cases va2 <;> cases vb1 <;> cases vb2 <;>
-    cases ea1 <;> cases ea2 <;> cases eb1 <;> cases eb2 <;>
-    simp_all [ApproxResult.infoLe, ApproxBool.le, Truth3.infoLe, abAnd, approxBoolHasFalse, approxBoolHasTrue]
-  all_goals
-    rename_i t1 t2
-    try (cases t1 <;> cases t2 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
-  all_goals
-    try (rename_i t3; cases t3 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
-  all_goals
-    try (rename_i t4; cases t4 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
+  have hfA := abHasFalse_mono ha.2
+  have htA := abHasTrue_mono ha.2
+  have hfB := abHasFalse_mono hb.2
+  have htB := abHasTrue_mono hb.2
+  constructor
+  · intro hErr
+    simp only [abAnd, Bool.or_eq_true, Bool.and_eq_true] at hErr ⊢
+    rcases hErr with ⟨heA2, hB2⟩ | ⟨heB2, hA2⟩
+    · left
+      refine ⟨ha.1 heA2, ?_⟩
+      rcases hB2 with h | h
+      · exact Or.inl (htB h)
+      · exact Or.inr (hb.1 h)
+    · right
+      refine ⟨hb.1 heB2, ?_⟩
+      rcases hA2 with h | h
+      · exact Or.inl (htA h)
+      · exact Or.inr (ha.1 h)
+  · intro v2 hv2
+    exact combine_tf_mono
+      (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨htA h.1, htB h.2⟩)
+      (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (hfA x)) (fun x => Or.inr (hfB x)))
+      v2 hv2
 
 theorem abOr_gamma_sound (a b : ApproxResult ApproxBool) (x y : Option Bool)
     (hx : a.inGamma ApproxBool.mem x) (hy : b.inGamma ApproxBool.mem y) :
@@ -291,18 +330,29 @@ theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
     (ha : ApproxResult.infoLe ApproxBool.le a1 a2)
     (hb : ApproxResult.infoLe ApproxBool.le b1 b2) :
     ApproxResult.infoLe ApproxBool.le (abOr a1 b1) (abOr a2 b2) := by
-  rcases a1 with ⟨va1, ea1⟩; rcases a2 with ⟨va2, ea2⟩
-  rcases b1 with ⟨vb1, eb1⟩; rcases b2 with ⟨vb2, eb2⟩
-  cases va1 <;> cases va2 <;> cases vb1 <;> cases vb2 <;>
-    cases ea1 <;> cases ea2 <;> cases eb1 <;> cases eb2 <;>
-    simp_all [ApproxResult.infoLe, ApproxBool.le, Truth3.infoLe, abOr, approxBoolHasFalse, approxBoolHasTrue]
-  all_goals
-    rename_i t1 t2
-    try (cases t1 <;> cases t2 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
-  all_goals
-    try (rename_i t3; cases t3 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
-  all_goals
-    try (rename_i t4; cases t4 <;> simp_all [Truth3.infoLe, approxBoolHasFalse, approxBoolHasTrue])
+  have hfA := abHasFalse_mono ha.2
+  have htA := abHasTrue_mono ha.2
+  have hfB := abHasFalse_mono hb.2
+  have htB := abHasTrue_mono hb.2
+  constructor
+  · intro hErr
+    simp only [abOr, Bool.or_eq_true, Bool.and_eq_true] at hErr ⊢
+    rcases hErr with ⟨heA2, hB2⟩ | ⟨heB2, hA2⟩
+    · left
+      refine ⟨ha.1 heA2, ?_⟩
+      rcases hB2 with h | h
+      · exact Or.inl (hfB h)
+      · exact Or.inr (hb.1 h)
+    · right
+      refine ⟨hb.1 heB2, ?_⟩
+      rcases hA2 with h | h
+      · exact Or.inl (hfA h)
+      · exact Or.inr (ha.1 h)
+  · intro v2 hv2
+    exact combine_tf_mono
+      (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (htA x)) (fun x => Or.inr (htB x)))
+      (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨hfA h.1, hfB h.2⟩)
+      v2 hv2
 
 /-! ## 3. Domain 2: `ApproxInt` (Extended Integer Interval Lattice `[lo, hi]`) -/
 
@@ -631,9 +681,11 @@ theorem aiMin_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
       rcases hy with ⟨vb, hvb, hloB, hhiB⟩
       refine ⟨aiMinInterval va vb, by simp [aiMin, hva, hvb], ?_, ?_⟩
       · rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-        cases la <;> cases lb <;> simp_all [aiMinInterval, optMinLo, leLo, intMin] <;> split <;> split <;> omega
+        cases la <;> cases lb <;> simp_all [aiMinInterval, optMinLo, leLo, intMin] <;>
+          first | omega | (split <;> omega) | (split <;> split <;> omega)
       · rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-        cases ha <;> cases hb <;> simp_all [aiMinInterval, optMinHi, leHi, intMin] <;> try (split <;> split <;> omega) <;> try (split <;> omega)
+        cases ha <;> cases hb <;> simp_all [aiMinInterval, optMinHi, leHi, intMin] <;>
+          first | omega | (split <;> omega) | (split <;> split <;> omega)
 
 theorem aiMax_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
     (hx : a.inGamma ApproxInt.mem x) (hy : b.inGamma ApproxInt.mem y) :
@@ -648,9 +700,11 @@ theorem aiMax_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
       rcases hy with ⟨vb, hvb, hloB, hhiB⟩
       refine ⟨aiMaxInterval va vb, by simp [aiMax, hva, hvb], ?_, ?_⟩
       · rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-        cases la <;> cases lb <;> simp_all [aiMaxInterval, optMaxLo, leLo, intMax] <;> try (split <;> split <;> omega) <;> try (split <;> omega)
+        cases la <;> cases lb <;> simp_all [aiMaxInterval, optMaxLo, leLo, intMax] <;>
+          first | omega | (split <;> omega) | (split <;> split <;> omega)
       · rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-        cases ha <;> cases hb <;> simp_all [aiMaxInterval, optMaxHi, leHi, intMax] <;> split <;> split <;> omega
+        cases ha <;> cases hb <;> simp_all [aiMaxInterval, optMaxHi, leHi, intMax] <;>
+          first | omega | (split <;> omega) | (split <;> split <;> omega)
 
 private theorem intMin4_le_1 (a b c d : Int) : intMin4 a b c d ≤ a :=
   Int.le_trans (intMin_le_left _ _) (intMin_le_left _ _)
@@ -670,6 +724,18 @@ private theorem intMax4_ge_3 (a b c d : Int) : c ≤ intMax4 a b c d :=
 private theorem intMax4_ge_4 (a b c d : Int) : d ≤ intMax4 a b c d :=
   Int.le_trans (intMax_le_right _ _) (intMax_le_right _ _)
 
+private theorem int_mul_le_of_nonpos_left {k a b : Int} (h : a ≤ b) (hk : k ≤ 0) :
+    k * b ≤ k * a := by
+  have hnn : 0 ≤ -k := by omega
+  have h1 : (-k) * a ≤ (-k) * b := Int.mul_le_mul_of_nonneg_left h hnn
+  rw [Int.neg_mul, Int.neg_mul] at h1
+  omega
+
+private theorem int_mul_le_of_nonpos_right {k a b : Int} (h : a ≤ b) (hk : k ≤ 0) :
+    b * k ≤ a * k := by
+  rw [Int.mul_comm b k, Int.mul_comm a k]
+  exact int_mul_le_of_nonpos_left h hk
+
 private theorem int_mul_bounds {al ah bl bh x y : Int}
     (hxL : al ≤ x) (hxH : x ≤ ah) (hyL : bl ≤ y) (hyH : y ≤ bh) :
     intMin4 (al * bl) (al * bh) (ah * bl) (ah * bh) ≤ x * y ∧
@@ -682,8 +748,8 @@ private theorem int_mul_bounds {al ah bl bh x y : Int}
       have h2 := Int.mul_le_mul_of_nonneg_left hyH hk
       exact ⟨Int.le_trans (intMin_le_left _ _) h1, Int.le_trans h2 (intMax_le_right _ _)⟩
     · have hk' : k ≤ 0 := by omega
-      have h1 := Int.mul_le_mul_of_nonpos_left hyH hk'
-      have h2 := Int.mul_le_mul_of_nonpos_left hyL hk'
+      have h1 := int_mul_le_of_nonpos_left hyH hk'
+      have h2 := int_mul_le_of_nonpos_left hyL hk'
       exact ⟨Int.le_trans (intMin_le_right _ _) h1, Int.le_trans h2 (intMax_le_left _ _)⟩
   have ⟨hAL, hAH⟩ := hLinear al
   have ⟨hBL, hBH⟩ := hLinear ah
@@ -693,8 +759,8 @@ private theorem int_mul_bounds {al ah bl bh x y : Int}
     exact ⟨Int.le_trans (intMin_le_left _ _) (Int.le_trans hAL h1),
            Int.le_trans h2 (Int.le_trans hBH (intMax_le_right _ _))⟩
   · have hy' : y ≤ 0 := by omega
-    have h1 := Int.mul_le_mul_of_nonpos_right hxH hy'
-    have h2 := Int.mul_le_mul_of_nonpos_right hxL hy'
+    have h1 := int_mul_le_of_nonpos_right hxH hy'
+    have h2 := int_mul_le_of_nonpos_right hxL hy'
     exact ⟨Int.le_trans (intMin_le_right _ _) (Int.le_trans hBL h1),
            Int.le_trans h2 (Int.le_trans hAH (intMax_le_left _ _))⟩
 
@@ -729,14 +795,23 @@ theorem aiMul_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
         all_goals try exact ⟨trivial, trivial⟩
         exact int_mul_bounds hloA hhiA hloB hhiB
 
+private theorem aiLe_canErr (a b : ApproxResult ApproxInt) :
+    (aiLe a b).canErr = (a.canErr || b.canErr) := by
+  unfold aiLe
+  cases a.val <;> cases b.val <;> rfl
+
 theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
     (hx : a.inGamma ApproxInt.mem x) (hy : b.inGamma ApproxInt.mem y) :
     (aiLe a b).inGamma ApproxBool.mem (cIntLe x y) := by
   cases x with
-  | none => simp [cIntLe, ApproxResult.inGamma, aiLe]; exact Or.inl hx
+  | none =>
+    simp only [cIntLe, ApproxResult.inGamma, aiLe_canErr, Bool.or_eq_true]
+    exact Or.inl hx
   | some dx =>
     cases y with
-    | none => simp [cIntLe, ApproxResult.inGamma, aiLe]; exact Or.inr hy
+    | none =>
+      simp only [cIntLe, ApproxResult.inGamma, aiLe_canErr, Bool.or_eq_true]
+      exact Or.inr hy
     | some dy =>
       rcases hx with ⟨va, hva, hloA, hhiA⟩
       rcases hy with ⟨vb, hvb, hloB, hhiB⟩
@@ -746,7 +821,10 @@ theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
       rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
       cases ha <;> cases lb <;> cases la <;> cases hb <;>
         simp_all [ApproxBool.mem, leLo, leHi] <;>
-        try (split <;> simp_all [ApproxBool.mem] <;> try (split <;> simp_all [ApproxBool.mem]) <;> omega)
+        first
+        | trivial
+        | (split <;> simp_all [ApproxBool.mem] <;> omega)
+        | (split <;> simp_all [ApproxBool.mem] <;> try (split <;> simp_all [ApproxBool.mem] <;> omega) <;> try omega)
 
 theorem aiIf_gamma_sound (c : ApproxResult ApproxBool) (t e : ApproxResult ApproxInt)
     (xc : Option Bool) (xt xe : Option Int)
@@ -756,9 +834,10 @@ theorem aiIf_gamma_sound (c : ApproxResult ApproxBool) (t e : ApproxResult Appro
     (aiIf c t e).inGamma ApproxInt.mem (cIntIf xc xt xe) := by
   cases xc with
   | none =>
+    have hce : c.canErr = true := hc
     cases hcv : c.val with
-    | none => simp [cIntIf, ApproxResult.inGamma, aiIf, hcv]; exact hc
-    | some tv => cases tv <;> simp [cIntIf, ApproxResult.inGamma, aiIf, hcv, hc]
+    | none => simp [cIntIf, ApproxResult.inGamma, aiIf, hcv, hce]
+    | some tv => cases tv <;> simp [cIntIf, ApproxResult.inGamma, aiIf, hcv, hce]
   | some b =>
     rcases hc with ⟨vc, hvc, hmemC⟩
     cases b with
@@ -815,11 +894,10 @@ theorem aiLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
     ApproxResult.infoLe ApproxBool.le (aiLe a1 b1) (aiLe a2 b2) := by
   constructor
   · intro hErr
-    cases hA2 : a2.val <;> cases hB2 : b2.val <;> simp_all [aiLe]
-    all_goals
-      cases hErr with
-      | inl h => exact Or.inl (ha.1 h)
-      | inr h => exact Or.inr (hb.1 h)
+    rw [aiLe_canErr, Bool.or_eq_true] at hErr ⊢
+    cases hErr with
+    | inl h => exact Or.inl (ha.1 h)
+    | inr h => exact Or.inr (hb.1 h)
   · intro v2 hv2
     cases hA2 : a2.val with
     | none => simp [aiLe, hA2] at hv2
@@ -837,7 +915,10 @@ theorem aiLe_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxInt}
         cases ha1 <;> cases ha2 <;> cases lb1 <;> cases lb2 <;>
           cases la1 <;> cases la2 <;> cases hb1 <;> cases hb2 <;>
           simp_all [ApproxBool.le, Truth3.infoLe, optLoLe, optHiLe] <;>
-          try (split <;> simp_all [Truth3.infoLe] <;> try (split <;> simp_all [Truth3.infoLe]) <;> omega)
+          first
+          | trivial
+          | (split <;> simp_all [Truth3.infoLe] <;> omega)
+          | (split <;> simp_all [Truth3.infoLe] <;> try (split <;> simp_all [Truth3.infoLe] <;> omega) <;> try omega)
 
 theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
     {t1 t2 e1 e2 : ApproxResult ApproxInt}
@@ -982,10 +1063,10 @@ theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
           refine ⟨vj, by simp [aiIf, hC1, hJ], ?_, ?_⟩
           · rcases vj with ⟨lj, _⟩; rcases v1 with ⟨l1, _⟩; rcases v2 with ⟨l2, _⟩
             rcases hleJ with ⟨h1, _⟩; rcases hleE with ⟨h2, _⟩
-            cases lj <;> cases l1 <;> cases l2 <;> simp_all [optLoLe] <;> omega
+            cases lj <;> cases l1 <;> cases l2 <;> simp only [optLoLe] at h1 h2 ⊢ <;> first | trivial | omega | cases h1 | cases h2
           · rcases vj with ⟨_, hj'⟩; rcases v1 with ⟨_, h1'⟩; rcases v2 with ⟨_, h2'⟩
             rcases hleJ with ⟨_, h1⟩; rcases hleE with ⟨_, h2⟩
-            cases hj' <;> cases h1' <;> cases h2' <;> simp_all [optHiLe] <;> omega
+            cases hj' <;> cases h1' <;> cases h2' <;> simp only [optHiLe] at h1 h2 ⊢ <;> first | trivial | omega | cases h1 | cases h2
     | tUnknown =>
       cases tc1 with
       | tTrue => simp [ApproxBool.le, Truth3.infoLe] at hleC
@@ -1038,6 +1119,20 @@ def ApproxSet.mem {α : Type} (S : α → Prop) (a : ApproxSet α) : Prop :=
 def proRataNat (a sOther c : Nat) : Nat :=
   min a ((a * c) / (a + sOther))
 
+private theorem nat_div_le_div_right {a b c : Nat} (h : a ≤ b) : a / c ≤ b / c := by
+  by_cases hc : c = 0
+  · subst hc; simp
+  · have hPos : 0 < c := Nat.pos_of_ne_zero hc
+    rw [Nat.le_div_iff_mul_le hPos]
+    exact Nat.le_trans (Nat.div_mul_le_self a c) h
+
+private theorem nat_div_le_div_left {a b c : Nat} (h : b ≤ c) (hb : 0 < b) : a / c ≤ a / b := by
+  rw [Nat.le_div_iff_mul_le hb]
+  exact Nat.le_trans (Nat.mul_le_mul_left (a / c) h) (Nat.div_mul_le_self a c)
+
+private theorem nat_le_min {x a b : Nat} (h1 : x ≤ a) (h2 : x ≤ b) : x ≤ min a b := by
+  omega
+
 theorem proRataNat_le_claim (a s c : Nat) : proRataNat a s c ≤ a :=
   Nat.min_le_left _ _
 
@@ -1048,7 +1143,7 @@ theorem proRataNat_le_cap (a s c : Nat) : proRataNat a s c ≤ c := by
     subst ha; simp
   · have hPos : 0 < a + s := Nat.pos_of_ne_zero h0
     have hMul : a * c ≤ (a + s) * c := Nat.mul_le_mul_right c (Nat.le_add_right a s)
-    have hDiv : (a * c) / (a + s) ≤ ((a + s) * c) / (a + s) := Nat.div_le_div_right hMul
+    have hDiv : (a * c) / (a + s) ≤ ((a + s) * c) / (a + s) := nat_div_le_div_right hMul
     rw [Nat.mul_div_cancel_left c hPos] at hDiv
     exact Nat.le_trans (Nat.min_le_right _ _) hDiv
 
@@ -1056,8 +1151,8 @@ theorem proRataNat_mono_cap {a s c1 c2 : Nat} (hc : c1 ≤ c2) :
     proRataNat a s c1 ≤ proRataNat a s c2 := by
   unfold proRataNat
   have hDiv : (a * c1) / (a + s) ≤ (a * c2) / (a + s) :=
-    Nat.div_le_div_right (Nat.mul_le_mul_left a hc)
-  exact Nat.le_min (Nat.min_le_left _ _) (Nat.le_trans (Nat.min_le_right _ _) hDiv)
+    nat_div_le_div_right (Nat.mul_le_mul_left a hc)
+  exact nat_le_min (Nat.min_le_left _ _) (Nat.le_trans (Nat.min_le_right _ _) hDiv)
 
 theorem proRataNat_anti_other {a s1 s2 c : Nat} (hs : s1 ≤ s2) :
     proRataNat a s2 c ≤ proRataNat a s1 c := by
@@ -1066,8 +1161,8 @@ theorem proRataNat_anti_other {a s1 s2 c : Nat} (hs : s1 ≤ s2) :
   · subst ha; simp
   · have hPos : 0 < a + s1 := by omega
     have hLe : a + s1 ≤ a + s2 := Nat.add_le_add_left hs a
-    have hDiv : (a * c) / (a + s2) ≤ (a * c) / (a + s1) := Nat.div_le_div_left hLe hPos
-    exact Nat.le_min (Nat.min_le_left _ _) (Nat.le_trans (Nat.min_le_right _ _) hDiv)
+    have hDiv : (a * c) / (a + s2) ≤ (a * c) / (a + s1) := nat_div_le_div_left hLe hPos
+    exact nat_le_min (Nat.min_le_left _ _) (Nat.le_trans (Nat.min_le_right _ _) hDiv)
 
 theorem proRataNat_mono_claim {a1 a2 s c : Nat} (ha : a1 ≤ a2) :
     proRataNat a1 s c ≤ proRataNat a2 s c := by
@@ -1075,11 +1170,10 @@ theorem proRataNat_mono_claim {a1 a2 s c : Nat} (ha : a1 ≤ a2) :
   by_cases h1 : a1 = 0
   · subst h1; simp
   · have hPos1 : 0 < a1 := Nat.pos_of_ne_zero h1
-    have hPosDen1 : 0 < a1 + s := by omega
     have hPosDen2 : 0 < a2 + s := by omega
     have hDivLe : (a1 * c) / (a1 + s) ≤ (a2 * c) / (a2 + s) := by
       rw [Nat.le_div_iff_mul_le hPosDen2]
-      set q := (a1 * c) / (a1 + s)
+      let q := (a1 * c) / (a1 + s)
       have hq : q * (a1 + s) ≤ a1 * c := Nat.div_mul_le_self (a1 * c) (a1 + s)
       have hStep1 : q * (a1 + s) * a2 ≤ a1 * c * a2 := Nat.mul_le_mul_right a2 hq
       have hStep2 : q * (a2 + s) * a1 ≤ q * (a1 + s) * a2 := by
@@ -1095,7 +1189,7 @@ theorem proRataNat_mono_claim {a1 a2 s c : Nat} (ha : a1 ≤ a2) :
           rw [Nat.mul_assoc, Nat.mul_comm c a2, ← Nat.mul_assoc, Nat.mul_comm a1 a2, Nat.mul_assoc, Nat.mul_comm a1 c, ← Nat.mul_assoc]
         omega
       exact Nat.le_of_mul_le_mul_right hComb hPos1
-    exact Nat.le_min
+    exact nat_le_min
       (Nat.le_trans (Nat.min_le_left _ _) ha)
       (Nat.le_trans (Nat.min_le_right _ _) hDivLe)
 
@@ -1114,7 +1208,9 @@ private theorem sum_div_le_div_sum (xs : List Nat) (d : Nat) :
   | nil => simp
   | cons h t ih =>
     by_cases hd : d = 0
-    · subst hd; simp
+    · subst hd
+      simp only [List.map_cons, List.sum_cons, Nat.div_zero, Nat.zero_add] at ih ⊢
+      exact ih
     · have hPos : 0 < d := Nat.pos_of_ne_zero hd
       simp only [List.map_cons, List.sum_cons]
       have h1 : h / d * d ≤ h := Nat.div_mul_le_self h d
@@ -1291,7 +1387,7 @@ theorem must_allocLo_sum_le_capLo_with_may
     (entries : List (Nat × Option Nat)) (capLo : Nat)
     (hGe : ∀ p, p ∈ entries → match p.2 with | none => True | some sm => (entries.map Prod.fst).sum - p.1 ≤ sm) :
     (entries.map (fun p => match p.2 with | none => 0 | some sm => proRataNat p.1 sm capLo)).sum ≤ capLo := by
-  set S := (entries.map Prod.fst).sum
+  let S := (entries.map Prod.fst).sum
   have hPointwise : ∀ (ys : List (Nat × Option Nat)),
       (∀ p, p ∈ ys → match p.2 with | none => True | some sm => S - p.1 ≤ sm) →
       (ys.map (fun p => match p.2 with | none => 0 | some sm => proRataNat p.1 sm capLo)).sum ≤
