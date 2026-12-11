@@ -68,8 +68,7 @@ theorem art7_rent_increase_cap_sound (base : Nat) :
 theorem art6_3_renewal_max_once (inp : RenewalRequestInput) (hUsed : inp.alreadyUsedCount >= 1) :
     evalRenewalRequest inp = .rejectedByLimitOnce := by
   unfold evalRenewalRequest
-  have h : (inp.alreadyUsedCount >= 1) = true := decide_eq_true hUsed
-  simp [h]
+  simp [hUsed]
 
 /-- 정리 9 (제6조의3 제1항 제8호 입증책임 귀결):
     임차인이 기한 내(2~6개월 전) 최초 행사하고 연체 등 타 거절 사유가 없을 때,
@@ -84,9 +83,7 @@ theorem art6_3_unproven_actual_residence_renews
       otherRefusalEstablished := false
     } = .renewedTwoYears := by
   unfold evalRenewalRequest EpistemicStatus.resolvesTo
-  have h1 : (2 <= m) = true := decide_eq_true hLow
-  have h2 : (m <= 6) = true := decide_eq_true hHigh
-  simp [h1, h2]
+  simp [hLow, hHigh]
 
 /-- 정리 10 (제6조의3 제6항 손해배상 3중 하한):
     법정 손해배상액은 1호(3개월분), 2호(차액 2년분), 3호(실제손해액) 모두 이상이다. -/
@@ -95,6 +92,11 @@ theorem art6_3_damages_ge_all_floors (monthly diff actual : Nat) :
     diff * 24 <= calcArt6_3Damages monthly diff actual ∧
     actual <= calcArt6_3Damages monthly diff actual := by
   unfold calcArt6_3Damages
-  omega
+  dsimp
+  exact ⟨
+    Nat.le_max_left _ _,
+    Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
+    Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)
+  ⟩
 
 end LexKernel.Theorems
