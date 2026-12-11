@@ -4681,3 +4681,183 @@ test("5.18 v0.7 S1B Round 3 Adversarial Regressions (TEST A/B/C, ATTACK 1A/1B, H
   );
   assert.ok(low2Diags.some((d) => d.code === "UNDECLARED_PARAM_REFERENCE" && d.ruleId === "R-MEAS-UNDECL-PARAM"));
 });
+
+test("5.19 v0.7 S1B Round 4 Adversarial Regressions (param ruleEffective K3 interval & epistemic-WFS mutual fixed-point)", () => {
+  const baseSourceTexts = [
+    {
+      id: "TEST-SRC-1",
+      statuteId: "KR-TEST",
+      statuteTitle: "테스트 법률",
+      articlePath: "제1조 제1항",
+      rank: "statute" as const,
+      effectiveFrom: "2020-01-01" as const,
+      effectiveTo: null,
+      verbatimText: "임대인은 정당한 사유 없이 계약을 해지하지 못한다.",
+      verbatimHash: sha256Verbatim("임대인은 정당한 사유 없이 계약을 해지하지 못한다."),
+    },
+  ];
+  const makePkg = (rules: ReadonlyArray<StatutoryRule>, slug = "syn_r4"): StatutePackage => ({
+    lawSlug: slug,
+    statuteId: "KR-TEST",
+    title: "Round 4 적대적 회귀 테스트 법령",
+    regime: "protectiveTeleological",
+    sourceTexts: baseSourceTexts,
+    rules,
+  });
+
+  // 1) [6960c3af CASE 1] `ValueExpr.if` inside `parameters` referencing active `ruleEffective("R-TRUE")`
+  const jParamTrue = institutionalFactKey("j_param_true_r4", ["x"]);
+  const case1Rep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({ id: "R-TRUE", preconditions: { op: "fact", key: "go", label: "go" } }),
+      makeTestRule({
+        id: "R-PARAM-TRUE",
+        parameters: {
+          p: {
+            op: "if",
+            condition: { op: "ruleEffective", ruleId: "R-TRUE", label: "R-TRUE 활성" },
+            thenExpr: { op: "const", value: 10 },
+            elseExpr: { op: "const", value: 0 },
+          },
+        },
+        preconditions: {
+          op: "cmpExpr",
+          left: { op: "param", key: "p", label: "p" },
+          comparator: "==",
+          right: { op: "const", value: 10 },
+          label: "p == 10",
+        },
+        conclusions: [jParamTrue],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  const rParamTrue = case1Rep.results.find((r) => r.ruleId === "R-PARAM-TRUE")!;
+  assert.equal(rParamTrue.finalEffective, true, "CASE 1: R-PARAM-TRUE must be finalEffective");
+  assert.equal(rParamTrue.epistemicTruth, "true", "CASE 1: R-PARAM-TRUE epistemicTruth must be true");
+  assert.equal(
+    judgmentValuePresence(case1Rep.judgments!.get(canonicalJudgmentKey(jParamTrue))!.pleadingClosure).val,
+    "true",
+    "CASE 1: judgment conclusion must be true in pleadingClosure",
+  );
+
+  // 2) [6960c3af CASE 2] `ValueExpr.if` inside `parameters` referencing undecided `ruleEffective("R-UNDEC")` preserves precision monotonicity (`unknown ⊑_p false`, NEVER `true -> false`)
+  const jParamUndec = institutionalFactKey("j_param_undec_r4", ["x"]);
+  const case2Pkg = makePkg([
+    makeTestRule({ id: "R-UNDEC", preconditions: { op: "fact", key: "missingFact", label: "미확인 사실" } }),
+    makeTestRule({
+      id: "R-PARAM-UNDEC",
+      parameters: {
+        p: {
+          op: "if",
+          condition: { op: "ruleEffective", ruleId: "R-UNDEC", label: "R-UNDEC 활성" },
+          thenExpr: { op: "const", value: 10 },
+          elseExpr: { op: "const", value: 0 },
+        },
+      },
+      preconditions: {
+        op: "not",
+        arg: {
+          op: "cmpExpr",
+          left: { op: "param", key: "p", label: "p" },
+          comparator: "==",
+          right: { op: "const", value: 10 },
+          label: "p == 10",
+        },
+      },
+      conclusions: [jParamUndec],
+    }),
+  ]);
+  const case2Partial = evaluatePackageDetailed(case2Pkg, "2026-06-01", {});
+  const case2Refined = evaluatePackageDetailed(case2Pkg, "2026-06-01", { missingFact: true });
+  const rUndecPartial = case2Partial.results.find((r) => r.ruleId === "R-PARAM-UNDEC")!;
+  const rUndecRefined = case2Refined.results.find((r) => r.ruleId === "R-PARAM-UNDEC")!;
+  assert.equal(rUndecPartial.epistemicTruth, "unknown", "CASE 2: partial state must stay unknown (never collapse to true)");
+  assert.equal(
+    judgmentValuePresence(case2Partial.judgments!.get(canonicalJudgmentKey(jParamUndec))!.epistemic).val,
+    "unknown",
+    "CASE 2: judgment epistemic value must be unknown on partial facts",
+  );
+  assert.equal(rUndecPartial.finalEffective, false, "CASE 2: partial state must not be finalEffective");
+  assert.equal(rUndecRefined.epistemicTruth, "false", "CASE 2: refined state collapses unknown -> false monotonically");
+  assert.equal(
+    judgmentValuePresence(case2Refined.judgments!.get(canonicalJudgmentKey(jParamUndec))!.epistemic).val,
+    "false",
+  );
+
+  // 3) [5416a25d Counterexample 1 & 2] Mutual fixed-point between epistemic `C` and WFS `E` (`legalEffectObtained -> conditionsSatisfied`)
+  const jChain = institutionalFactKey("j_chain_r4", ["x"]);
+  const mKey = measureKey("q_amt_r4", ["x"], "KRW", "sum");
+  const ifCondExpr = {
+    op: "if" as const,
+    condition: { op: "ruleEffective" as const, ruleId: "R-DEP-E", dependency: "conditionsSatisfied" as const, label: "R-DEP-E C" },
+    thenExpr: { op: "const" as const, value: 100 },
+    elseExpr: { op: "const" as const, value: 0 },
+  };
+  const cxRep = evaluatePackageDetailed(
+    makePkg([
+      makeTestRule({ id: "R-BASE-E", preconditions: { op: "fact", key: "go", label: "go" } }),
+      makeTestRule({
+        id: "R-POST-VOID",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        overrides: [
+          {
+            targetRuleId: "R-BASE-E",
+            reason: "mandatoryProvision",
+            kind: "modify",
+            modification: { postActivation: { validityOverride: { kind: "void", reason: "강행 무효" } } },
+          },
+        ],
+      }),
+      makeTestRule({
+        id: "R-DEP-E",
+        preconditions: { op: "ruleEffective", ruleId: "R-BASE-E", dependency: "legalEffectObtained", label: "R-BASE-E E" },
+      }),
+      makeTestRule({
+        id: "R-CHAIN-C",
+        preconditions: { op: "ruleEffective", ruleId: "R-DEP-E", dependency: "conditionsSatisfied", label: "R-DEP-E C" },
+        conclusions: [jChain],
+      }),
+      makeTestRule({
+        id: "R-Q",
+        preconditions: { op: "fact", key: "go", label: "go" },
+        quantitativeOutputs: { amt: { label: "금액", unit: "KRW", expr: ifCondExpr } },
+        conclusions: [
+          {
+            kind: "measure",
+            measureId: "q_amt_r4",
+            args: ["x"],
+            unit: "KRW",
+            aggregation: "sum",
+            expr: ifCondExpr,
+          },
+        ],
+      }),
+    ]),
+    "2026-06-01",
+    { go: true },
+  );
+  const rChain = cxRep.results.find((r) => r.ruleId === "R-CHAIN-C")!;
+  assert.equal(cxRep.ruleDependencyTruths!.get("R-DEP-E")!.conditionsSatisfied, "unknown");
+  assert.equal(rChain.finalEffective, false, "Counterexample 1: R-CHAIN-C must NOT fire on stale pre-void C");
+  assert.equal(rChain.overrideStatus, "EPISTEMICALLY_UNDECIDED");
+  assert.equal(rChain.epistemicTruth, "unknown");
+  assert.equal(
+    judgmentValuePresence(cxRep.judgments!.get(canonicalJudgmentKey(jChain))!.pleadingClosure).val,
+    "unknown",
+    "Counterexample 1: jChain pleadingClosure must agree with R-CHAIN-C",
+  );
+  const rQ = cxRep.results.find((r) => r.ruleId === "R-Q")!;
+  assert.equal(rQ.computedValues.amt?.status, "unknown", "Counterexample 2: computedValues.amt must be unknown");
+  const mState = cxRep.judgments!.get(canonicalJudgmentKey(mKey))!;
+  assert.equal(mState.pleadingClosure.kind, "measure");
+  if (mState.pleadingClosure.kind === "measure") {
+    assert.deepEqual(
+      mState.pleadingClosure.amount.val,
+      { lo: null, hi: null },
+      "Counterexample 2: measure conclusion must agree with computedValues.amt",
+    );
+    assert.equal(mState.pleadingClosure.amount.canErr, true);
+  }
+});

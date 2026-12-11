@@ -1108,40 +1108,79 @@ export function evaluatePackageDetailed(
   );
   const preparedById = new Map(prepared.map((p) => [p.rule.id, p]));
 
-  // 1) Compute layer-isolated L1 Epistemic bounds FIRST (zero L3 `A` dependency) so `wfs_solver`
-  //    component `C` (`conditionsSatisfied`) NEVER launders L3 unpleaded exceptions via `op: "judgment"` or guards!
-  const epistemicPre = solveJudgmentWFSForLayer(prepared, "epistemic", baseEvalOpts, {
+  // 1) Converge layer-isolated L1 Epistemic bounds (`C`) and L3 `wfs` (`A, P, E`) to a mutual fixed point:
+  //    - Zero L3 -> L1 Epistemic Laundering via `op: "judgment"` or L3-defeated guards.
+  //    - Exact agreement even when rules chain `legalEffectObtained -> conditionsSatisfied`.
+  let epistemicLayer = solveJudgmentWFSForLayer(prepared, "epistemic", baseEvalOpts, {
     stipulatedJudgments: options.stipulatedJudgments,
     rawFacts: facts,
   });
-  const wfs = solveWellFoundedPackage(
+  let wfs = solveWellFoundedPackage(
     prepared,
     baseEvalOpts,
     options.stipulatedJudgments,
     facts,
-    { lowerC: epistemicPre.lowerBodies, upperC: epistemicPre.upperBodies },
+    { lowerC: epistemicLayer.lowerBodies, upperC: epistemicLayer.upperBodies },
   );
+  const maxCrossPasses = Math.max(2, prepared.length + 2);
+  let crossConverged = false;
+  for (let pass = 0; pass < maxCrossPasses; pass++) {
+    const nextEpistemic = solveJudgmentWFSForLayer(prepared, "epistemic", baseEvalOpts, {
+      stipulatedJudgments: options.stipulatedJudgments,
+      rawFacts: facts,
+      externalRuleDependencyTruths: wfs.ruleDependencyTruths,
+    });
+    const sameLower =
+      nextEpistemic.lowerBodies.size === epistemicLayer.lowerBodies.size &&
+      [...nextEpistemic.lowerBodies].every((id) => epistemicLayer.lowerBodies.has(id));
+    const sameUpper =
+      nextEpistemic.upperBodies.size === epistemicLayer.upperBodies.size &&
+      [...nextEpistemic.upperBodies].every((id) => epistemicLayer.upperBodies.has(id));
+    if (sameLower && sameUpper) {
+      epistemicLayer = nextEpistemic;
+      crossConverged = true;
+      break;
+    }
+    epistemicLayer = nextEpistemic;
+    wfs = solveWellFoundedPackage(
+      prepared,
+      baseEvalOpts,
+      options.stipulatedJudgments,
+      facts,
+      { lowerC: epistemicLayer.lowerBodies, upperC: epistemicLayer.upperBodies },
+    );
+  }
+  if (!crossConverged) {
+    // Pathological `E <-> C` negative feedback fallback: widen `epistemicBounds` to conservative hull
+    const widenedLower = new Set<string>();
+    const widenedUpper = new Set<string>(epistemicLayer.upperBodies);
+    const checkEp = solveJudgmentWFSForLayer(prepared, "epistemic", baseEvalOpts, {
+      stipulatedJudgments: options.stipulatedJudgments,
+      rawFacts: facts,
+      externalRuleDependencyTruths: wfs.ruleDependencyTruths,
+    });
+    for (const id of epistemicLayer.lowerBodies) {
+      if (checkEp.lowerBodies.has(id)) widenedLower.add(id);
+    }
+    for (const id of checkEp.upperBodies) widenedUpper.add(id);
+    wfs = solveWellFoundedPackage(
+      prepared,
+      baseEvalOpts,
+      options.stipulatedJudgments,
+      facts,
+      { lowerC: widenedLower, upperC: widenedUpper },
+    );
+  }
 
   // 2) Parametric 3-layer Judgment-WFS (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`)
-  //    with per-layer Knaster–Tarski interval duality and L1/L2/L3 `legalEffectObtained` monotonicity.
+  //    using the converged `wfs.ruleDependencyTruths` (100% aligned across `C`, `P`, `A`, `E`).
   const judgmentWfs = solveJudgmentWFS(prepared, baseEvalOpts, {
     stipulatedJudgments: options.stipulatedJudgments,
     rawFacts: facts,
     externalRuleDependencyTruths: wfs.ruleDependencyTruths,
   });
 
-  // Synchronize `conditionsSatisfied` on `ruleDependencyTruths` with converged `judgmentWfs.epistemic.bodyRuleTruths`
-  // so `ruleDependencyTruths.get(id).conditionsSatisfied ≡ epistemicTruth` holds unconditionally.
-  const syncedRuleDependencyTruths = new Map<string, Readonly<Record<NormDependency, Truth3>>>();
-  for (const [rId, deps] of wfs.ruleDependencyTruths.entries()) {
-    const epTruth = judgmentWfs.epistemic.bodyRuleTruths.get(rId) ?? deps.conditionsSatisfied;
-    syncedRuleDependencyTruths.set(
-      rId,
-      epTruth === deps.conditionsSatisfied
-        ? deps
-        : Object.freeze({ ...deps, conditionsSatisfied: epTruth }),
-    );
-  }
+  const syncedRuleDependencyTruths = wfs.ruleDependencyTruths;
 
   const finalEvalOptsBase: EvaluateRuleOptions = {
     ...baseEvalOpts,

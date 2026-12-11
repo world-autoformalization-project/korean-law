@@ -673,9 +673,52 @@ export function solveJudgmentWFSForLayer(
       }
       stepActValidityTruths.set(ck, Object.freeze(mapForKey));
     }
+    const buildStepDepTruths = (
+      lSt: BitState,
+      uSt: BitState,
+    ): ReadonlyMap<string, Readonly<Record<NormDependency, Truth3>>> => {
+      const map = new Map<string, Readonly<Record<NormDependency, Truth3>>>();
+      for (const rId of allRuleIds) {
+        const normValid: Truth3 = isRuleInvalidated(rId, lSt.rules)
+          ? "false"
+          : isRuleInvalidated(rId, uSt.rules)
+            ? "unknown"
+            : "true";
+        const conditionsSatisfied: Truth3 = epistemicLayerRef
+          ? (epistemicLayerRef.bodyRuleTruths.get(rId) ?? "false")
+          : boundsToTruth3(lSt.bodies.has(rId), uSt.bodies.has(rId));
+        const procedurallyEstablished = boundsToTruth3(lSt.rawBodies.has(rId), uSt.rawBodies.has(rId));
+        const normAccepted = boundsToTruth3(lSt.rules.has(rId), uSt.rules.has(rId));
+        const extE = options.externalRuleDependencyTruths?.get(rId)?.legalEffectObtained;
+        const legalEffectObtained: Truth3 =
+          extE !== undefined
+            ? layer === "pleadingClosure"
+              ? extE
+              : boundsToTruth3(lSt.rules.has(rId) && extE === "true", uSt.rules.has(rId))
+            : normAccepted;
+        map.set(
+          rId,
+          Object.freeze({
+            normValid,
+            conditionsSatisfied,
+            procedurallyEstablished,
+            normAccepted,
+            legalEffectObtained,
+          }),
+        );
+      }
+      return map;
+    };
+
+    const stepUndecidedRules = new Set<string>();
+    for (const rId of stepU.rules) {
+      if (!stepL.rules.has(rId)) stepUndecidedRules.add(rId);
+    }
     const paramEvalOpts: EvalConditionOptions = {
       ...evalOpts,
       effectiveRuleIds: stepL.rules,
+      undecidedRuleIds: stepUndecidedRules,
+      ruleDependencyTruths: buildStepDepTruths(stepL, stepU),
       judgmentTruths: stepJudgmentTruths,
       actValidityTruths: stepActValidityTruths,
     };
@@ -985,10 +1028,41 @@ export function solveJudgmentWFSForLayer(
   for (const rId of U.rules) {
     if (!L.rules.has(rId)) layerUndecidedRules.add(rId);
   }
+  const layerDepTruths = new Map<string, Readonly<Record<NormDependency, Truth3>>>();
+  for (const rId of allRuleIds) {
+    const normValid: Truth3 = isRuleInvalidated(rId, L.rules)
+      ? "false"
+      : isRuleInvalidated(rId, U.rules)
+        ? "unknown"
+        : "true";
+    const conditionsSatisfied: Truth3 = epistemicLayerRef
+      ? (epistemicLayerRef.bodyRuleTruths.get(rId) ?? "false")
+      : boundsToTruth3(L.bodies.has(rId), U.bodies.has(rId));
+    const procedurallyEstablished = boundsToTruth3(L.rawBodies.has(rId), U.rawBodies.has(rId));
+    const normAccepted = boundsToTruth3(L.rules.has(rId), U.rules.has(rId));
+    const extE = options.externalRuleDependencyTruths?.get(rId)?.legalEffectObtained;
+    const legalEffectObtained: Truth3 =
+      extE !== undefined
+        ? layer === "pleadingClosure"
+          ? extE
+          : boundsToTruth3(L.rules.has(rId) && extE === "true", U.rules.has(rId))
+        : normAccepted;
+    layerDepTruths.set(
+      rId,
+      Object.freeze({
+        normValid,
+        conditionsSatisfied,
+        procedurallyEstablished,
+        normAccepted,
+        legalEffectObtained,
+      }),
+    );
+  }
   const layerParamEvalOpts: EvalConditionOptions = {
     ...evalOpts,
     effectiveRuleIds: L.rules,
     undecidedRuleIds: layerUndecidedRules,
+    ruleDependencyTruths: layerDepTruths,
     judgmentTruths,
     actValidityTruths,
   };

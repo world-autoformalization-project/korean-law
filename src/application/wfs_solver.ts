@@ -1493,8 +1493,15 @@ export function solveWellFoundedPackage(
     const stepU = bound === "lower" ? negState : unionProductStates(negState, posState);
     const { judgmentTruths: stepJTruths, actValidityTruths: stepAvTruths } =
       buildIntervalJudgmentTruths(stepL, stepU);
+    const stepUndecidedA = new Set<string>();
+    for (const rId of stepU.A) {
+      if (!stepL.A.has(rId)) stepUndecidedA.add(rId);
+    }
     const stepParamOpts: EvalConditionOptions = {
       ...evalOpts,
+      effectiveRuleIds: stepL.A,
+      undecidedRuleIds: stepUndecidedA,
+      ruleDependencyTruths: buildIntervalDepTruths(stepL, stepU),
       judgmentTruths: stepJTruths,
       actValidityTruths: stepAvTruths,
     };
@@ -1591,8 +1598,15 @@ export function solveWellFoundedPackage(
     const stepU = bound === "lower" ? negState : unionProductStates(negState, posState);
     const { judgmentTruths: stepJTruths, actValidityTruths: stepAvTruths } =
       buildIntervalJudgmentTruths(stepL, stepU);
+    const stepUndecidedA = new Set<string>();
+    for (const rId of stepU.A) {
+      if (!stepL.A.has(rId)) stepUndecidedA.add(rId);
+    }
     const stepParamOpts: EvalConditionOptions = {
       ...evalOpts,
+      effectiveRuleIds: stepL.A,
+      undecidedRuleIds: stepUndecidedA,
+      ruleDependencyTruths: buildIntervalDepTruths(stepL, stepU),
       judgmentTruths: stepJTruths,
       actValidityTruths: stepAvTruths,
     };
