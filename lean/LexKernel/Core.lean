@@ -370,7 +370,7 @@ theorem proof_standard_reflexive (s : ProofStandard) : meetsProofStandard s s = 
 theorem proof_standard_transitive (a b c : ProofStandard)
     (h1 : meetsProofStandard a b = true) (h2 : meetsProofStandard b c = true) :
     meetsProofStandard a c = true := by
-  cases a <;> cases b <;> cases c <;> first | rfl | cases h1 | cases h2
+  cases a <;> cases b <;> cases c <;> simp_all [meetsProofStandard, ProofStandard.level]
 
 theorem k3_not_unknown_is_unknown : k3Not .tUnknown = .tUnknown := rfl
 
@@ -519,25 +519,25 @@ def optNeBool (a b : Option Bool) : Truth3 :=
   | _, _           => .tUnknown
 
 theorem optLe_eq_true_iff {x y : Int} (h : optLe (some x) (some y) = .tTrue) : x <= y := by
-  unfold optLe at h
+  dsimp [optLe] at h
   split at h
   · assumption
   · cases h
 
 theorem optLt_eq_true_iff {x y : Int} (h : optLt (some x) (some y) = .tTrue) : x < y := by
-  unfold optLt at h
+  dsimp [optLt] at h
   split at h
   · assumption
   · cases h
 
 theorem optGe_eq_true_iff {x y : Int} (h : optGe (some x) (some y) = .tTrue) : x >= y := by
-  unfold optGe at h
+  dsimp [optGe] at h
   split at h
   · assumption
   · cases h
 
 theorem optGe_eq_false_iff {x y : Int} (h : optGe (some x) (some y) = .tFalse) : x < y := by
-  unfold optGe at h
+  dsimp [optGe] at h
   split at h
   · cases h
   · omega
@@ -550,7 +550,7 @@ theorem optLt_eq_true_elim {a : Option Int} {y : Int} (h : optLt a (some y) = .t
 
 theorem optFloorDiv_some_nonzero (a b : Int) (hb : (b == 0) = false) :
     optFloorDiv (some a) (some b) = some (intFloorDiv a b) := by
-  unfold optFloorDiv intFloorDiv
+  dsimp [optFloorDiv, intFloorDiv]
   rw [hb]
   rfl
 

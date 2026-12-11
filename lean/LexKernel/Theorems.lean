@@ -256,13 +256,15 @@ theorem generated_art6_3_active_implies_once_and_no_overdue
   have hOverdueFalse := k3Or2_eq_false_left hExcFalse
   refine ⟨optBoolToTruth3_eq_true_iff hDem, ?_, ?_⟩
   · cases hCnt : inp.renewalUsedCount with
-    | missing => rw [hCnt] at hUsed; cases hUsed
-    | nullVal => rw [hCnt] at hUsed; cases hUsed
+    | missing => rw [hCnt] at hUsed; dsimp [NullableInt.toOptionInt] at hUsed; cases hUsed
+    | nullVal => rw [hCnt] at hUsed; dsimp [NullableInt.toOptionInt] at hUsed; cases hUsed
     | num u =>
       rw [hCnt] at hUsed
+      dsimp [NullableInt.toOptionInt] at hUsed
       exact ⟨u, rfl, optLt_eq_true_iff hUsed⟩
   · intro m hM
     rw [hM] at hOverdueFalse
+    dsimp [NullableInt.toOptionInt] at hOverdueFalse
     exact optGe_eq_false_iff hOverdueFalse
 
 /-- 정리 20 (End-to-End 생성 IR 증명 — 제6조의3 역법 기간 도과 우회 불가):
