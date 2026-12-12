@@ -1,3 +1,4 @@
+import LexKernel.Application.SlotAnalysis
 import LexKernel.Ports.Export
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
@@ -21,7 +22,8 @@ def layerValues (d : Decision) (i : Nat) : List (String × Json) :=
    ("adjudicative",truth (d.adjudicative.ruleTruth i)),
    ("pleadingClosure",truth (d.closure.ruleTruth i))]
 
-def analysis (p : Program) (c : Case) (id : String) : Except String Json := do
+def analysis (p : Program) (c : Case) (id : String)
+    (d : Decision := p.historyDecision c) : Except String Json := do
   let ids := p.rules.map (·.id)
   unless ids.contains id do throw "unknown sensitivity target"
   let result ← p.analyze c (ids.indexOf id)
@@ -30,7 +32,11 @@ def analysis (p : Program) (c : Case) (id : String) : Except String Json := do
     | .leaf .tFalse => "DETERMINED_INACTIVE"
     | .leaf .tUnknown => "UNRESOLVED"
     | .branch .. => "CONTINGENT_ON_SLOTS"
-  return .mkObj [("status",.str impact),("critical",toJson result.critical)]
+  return .mkObj [("status",.str impact),("critical",toJson result.critical),
+    ("rule",.str id), ("current",truth (d.closure.ruleTruth (ids.indexOf id))),
+    ("scope",.str "independentOpenSlots"), ("slots",toJson (p.openSlots c)),
+    ("observation",.str "rule.pleadingClosure"), ("assumedStandard",.str "beyondReasonableDoubt"),
+    ("caseChecksRepeated",.bool false)]
 
 def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (r : CoreRule) (result : RefEvalResult) : Truth3 :=
@@ -38,22 +44,9 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
   else if ruleBodyActive prog env layer true r result.upper result.lower then .tUnknown
   else .tFalse
 
-private def checkStipulations (p : Program) (c : Case) : Except String Unit := do
-  for (key,v) in c.stipulations do
-    unless p.keys.contains key.canonical do throw "no in-force judgment for stipulation"
-    if v != .tTrue then
-      let direct := p.historyDecision {c with stipulations := c.stipulations.filter (·.1 != key)}
-      if direct.closure.ruleTruth (p.rules.length + p.keys.indexOf key.canonical) == .tTrue then
-        throw "stipulation contradicts established support"
-
-def checkedDecision (p : Program) (c : Case) : Except String Decision := do
-  checkStipulations p c
-  let d := p.historyDecision c
-  let _ ← p.transitions c d.closure
-  return d
-
 @[nospecialize] private def render (laws : List StatutePackage) (p : Program) [p.OriginTable] (c : Case)
-    (sensitivity : Option String) (query : Option EffectQuery) : Except String Json := do
+    (sensitivity : Option String) (query : Option EffectQuery)
+    (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
   checkStipulations p c
   let layers := p.effectLayers c
@@ -123,22 +116,25 @@ def checkedDecision (p : Program) (c : Case) : Except String Decision := do
       ("stipulationDependencies",toJson ((stipulated node).map judgment)),
       ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
-    | some id => analysis p c id
+    | some id => analysis p c id d
     | none => pure Json.null
   let gaps := p.uncovered.map fun (key,sources) =>
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
   let missingPaths := (p.supportGaps c).map fun (id,k) =>
     Json.mkObj [("producer",.str id),("key",judgment k)]
-  return .mkObj [("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
+  let result := Json.mkObj [("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
     ("transitions",toJson (transitions.map (transitionJson c layers transitions))),
     ("obligations",toJson (layers.closure.obligations.map (obligationJson layers))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+  let some q := slots | return result
+  return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze laws p c d q)
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
-    (sensitivity : Option String := none) (query : Option EffectQuery := none) : Except String Json := do
+    (sensitivity : Option String := none) (query : Option EffectQuery := none)
+    (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
   let c := c.atRecord
   if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
   let p ← buildProgram laws c slice
-  render laws p c sensitivity query
+  render laws p c sensitivity query slots
 
 end LexKernel.Application

@@ -196,3 +196,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 여러 결정의 기록을 합산하려면 [심사 기록 묶음](../docs/semantics/review-batch.md)에 각 기록과 본안을 따로 제출합니다.
 
 [관찰 이름](../docs/semantics/observation-keys.md)은 자료의 종류와 함께 확인합니다. 기록에서 보이지 않는 자료도 다른 통로의 이름을 쓸 수 없습니다.
+
+[슬롯 가정 분석](../docs/semantics/slot-analysis.md)은 사건의 원래 기록을 보존하며 허용된 가정별 평가와 배제 사유를 함께 돌려줍니다.

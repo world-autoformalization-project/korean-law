@@ -19,6 +19,7 @@ import LexKernel.JustificationTests
 import LexKernel.RelationTests
 import LexKernel.CrossDomainTests
 import LexKernel.SensitivityTests
+import LexKernel.CompletionTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
 import LexKernel.ExpressiveBoundary
