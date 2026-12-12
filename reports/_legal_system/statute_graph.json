@@ -1822,8 +1822,58 @@
     ],
     [
       "RULE-AL-23-2",
+      "references",
+      "RULE-AL-24-1"
+    ],
+    [
+      "RULE-AL-23-2",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-23-2",
+      "supportedBy",
+      "RULE-AL-24-1"
+    ],
+    [
+      "RULE-AL-24-1",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-24-1",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-2-STAY-2017",
+      "references",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-2-STAY-2017",
+      "references",
+      "RULE-AL-23-2"
+    ],
+    [
+      "RULE-AL-29-2-STAY-2017",
+      "supportedBy",
+      "RULE-AL-23-2"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017",
+      "references",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017",
+      "references",
+      "RULE-AL-24-1"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017",
+      "supportedBy",
+      "RULE-AL-24-1"
     ],
     [
       "RULE-AL-29-2-STAY",
@@ -1848,12 +1898,12 @@
     [
       "RULE-AL-29-2-LIFT",
       "references",
-      "RULE-ADMIN-15-RECORD"
+      "RULE-AL-24-1"
     ],
     [
       "RULE-AL-29-2-LIFT",
       "supportedBy",
-      "RULE-ADMIN-15-RECORD"
+      "RULE-AL-24-1"
     ],
     [
       "RULE-AL-30-1",
@@ -1881,14 +1931,34 @@
       "RULE-AL-23-2"
     ],
     [
-      "RULE-AL-30-1-CONFLICT",
+      "RULE-AL-30-1-AT-ACT",
       "references",
       "RULE-AL-30-1"
     ],
     [
-      "RULE-AL-30-1-CONFLICT",
+      "RULE-AL-30-1-AT-ACT",
       "supportedBy",
       "RULE-AL-30-1"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "references",
+      "RULE-AL-30-1-AT-ACT"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "supportedBy",
+      "RULE-AL-30-1-AT-ACT"
     ],
     [
       "RULE-AL-30-2",
@@ -2211,6 +2281,36 @@
       "RULE-AL-8-2-BASIS"
     ],
     [
+      "RULE-AL-29-2-STAY-2017-APPLIED",
+      "references",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-2-STAY-2017-APPLIED",
+      "references",
+      "RULE-AL-29-2-STAY-2017"
+    ],
+    [
+      "RULE-AL-29-2-STAY-2017-APPLIED",
+      "supportedBy",
+      "RULE-AL-23-2"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017-APPLIED",
+      "references",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017-APPLIED",
+      "references",
+      "RULE-AL-29-2-LIFT-2017"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-2017-APPLIED",
+      "supportedBy",
+      "RULE-AL-24-1"
+    ],
+    [
       "RULE-AL-29-2-STAY-APPLIED",
       "references",
       "RULE-AL-29-1"
@@ -2238,7 +2338,7 @@
     [
       "RULE-AL-29-2-LIFT-APPLIED",
       "supportedBy",
-      "RULE-ADMIN-15-RECORD"
+      "RULE-AL-24-1"
     ],
     [
       "RULE-AL-23-6-APPLIED",
@@ -44556,7 +44656,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-23-2",
       "level": 5,
       "mandatory": true,
@@ -44636,173 +44736,20 @@
                             "args": [
                               {
                                 "args": [
+                                  "RULE-AL-24-1",
                                   {
                                     "args": [
+                                      "administrative_stay_lifting_in_force",
                                       [
-                                        "adminStayDate"
-                                      ],
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "dayLE": {
-                                                  "days": 1,
-                                                  "earlier": {
-                                                    "event": {
-                                                      "key": "adminStayDate"
-                                                    }
-                                                  },
-                                                  "later": {
-                                                    "event": {
-                                                      "key": "adminLiftDate"
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            ],
-                                            "op": "temporal"
-                                          },
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
-                                                  {
-                                                    "onOrBefore": {
-                                                      "earlier": "adminStayDate",
-                                                      "later": "adminLiftDate"
-                                                    }
-                                                  }
-                                                ],
-                                                "op": "temporal"
-                                              },
-                                              {
-                                                "args": [
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "onOrBefore": {
-                                                          "earlier": "adminLiftDate",
-                                                          "later": "adminStayDate"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "op": "temporal"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      "adminLiftLaterSameDay",
-                                                      "같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음",
-                                                      null,
-                                                      null,
-                                                      null
-                                                    ],
-                                                    "op": "fact"
-                                                  }
-                                                ],
-                                                "op": "and"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          }
-                                        ],
-                                        "op": "or"
-                                      },
-                                      {
-                                        "args": [
-                                          "eq",
-                                          {
-                                            "args": [
-                                              1,
-                                              "scalar"
-                                            ],
-                                            "op": "const"
-                                          },
-                                          {
-                                            "args": [
-                                              1,
-                                              "scalar"
-                                            ],
-                                            "op": "const"
-                                          }
-                                        ],
-                                        "op": "cmp"
-                                      }
+                                        "disposition",
+                                        "part",
+                                        "judicialAct"
+                                      ]
                                     ],
-                                    "op": "guarded",
-                                    "stipulationKeys": []
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          "RULE-ADMIN-15-RECORD",
-                                          {
-                                            "args": [
-                                              "administrative_disposition_recorded",
-                                              [
-                                                "agency",
-                                                "recipient",
-                                                "disposition"
-                                              ]
-                                            ],
-                                            "op": "institution"
-                                          }
-                                        ],
-                                        "op": "supportedBy"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "onOrBefore": {
-                                                  "earlier": "dispositionDate",
-                                                  "later": "adminLiftDate"
-                                                }
-                                              }
-                                            ],
-                                            "op": "temporal"
-                                          },
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
-                                                  {
-                                                    "dayLE": {
-                                                      "days": 0,
-                                                      "earlier": {
-                                                        "event": {
-                                                          "key": "adminLiftDate"
-                                                        }
-                                                      },
-                                                      "later": "asOf"
-                                                    }
-                                                  }
-                                                ],
-                                                "op": "temporal"
-                                              },
-                                              {
-                                                "args": [
-                                                  "adminLift",
-                                                  "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
-                                                  null,
-                                                  null,
-                                                  null
-                                                ],
-                                                "op": "fact"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          }
-                                        ],
-                                        "op": "and"
-                                      }
-                                    ],
-                                    "op": "and"
+                                    "op": "institution"
                                   }
                                 ],
-                                "op": "and"
+                                "op": "supportedBy"
                               }
                             ],
                             "op": "not"
@@ -44848,7 +44795,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-ADMIN-15-RECORD"
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-24-1"
       ],
       "regime": "literalOnly",
       "sha256": "e56cf9ea77f7fa95358b2418282501438e93e6ad740be1cd60a1b3a8fffd3479",
@@ -44856,6 +44804,396 @@
       "temporal": null,
       "title": "해당 처분 부분에 관한 집행정지결정의 효력 확인",
       "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "adminLiftDate",
+      "article": "제24조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 정지결정을 취소하는 실제 결정의 효력을 확인함",
+          "phrase": "집행정지의 결정을 취소",
+          "rationale": "공공복리나 사유 소멸만으로 취소결정을 추정하지 않음. 정지결정의 확정과 취소 요건 심사는 범위 밖임",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_stay_lifting_in_force",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-24-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "adminStayDate"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 1,
+                          "earlier": {
+                            "event": {
+                              "key": "adminStayDate"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "adminLiftDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "adminStayDate",
+                              "later": "adminLiftDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "adminLiftDate",
+                                  "later": "adminStayDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "adminLiftLaterSameDay",
+                              "같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "guarded",
+            "stipulationKeys": []
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "adminLiftDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminLiftDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "adminLift",
+                          "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "agency",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "1c2690daee6895a4bc5ef10caef4386e24a34bb5598a5d0ff17c8ecf9f2373b2",
+      "source": "AL-ART-24-1",
+      "temporal": null,
+      "title": "해당 처분 부분에 관한 집행정지 취소결정의 효력 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_stay_order",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "집행정지결정과 그 취소결정의 대상을 별도로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-2-STAY-2017",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-29-2-STAY-2017-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-AL-29-1-2017"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-23-2",
+          {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-2017",
+        "RULE-AL-23-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2-2017",
+      "temporal": null,
+      "title": "제23조 집행정지결정의 제3자 효력 준용",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_stay_lifted",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "집행정지결정과 그 취소결정의 대상을 별도로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-2-LIFT-2017",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-29-2-LIFT-2017-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-AL-29-1-2017"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-24-1",
+          {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-2017",
+        "RULE-AL-24-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2-2017",
+      "temporal": null,
+      "title": "제24조 집행정지 취소결정의 제3자 효력 준용",
+      "to": "2026-05-12",
       "validity": null
     },
     {
@@ -44989,198 +45327,20 @@
       "overrides": [],
       "pre": {
         "args": [
+          "RULE-AL-24-1",
           {
             "args": [
-              {
-                "args": [
-                  [
-                    "adminStayDate"
-                  ],
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "dayLE": {
-                              "days": 1,
-                              "earlier": {
-                                "event": {
-                                  "key": "adminStayDate"
-                                }
-                              },
-                              "later": {
-                                "event": {
-                                  "key": "adminLiftDate"
-                                }
-                              }
-                            }
-                          }
-                        ],
-                        "op": "temporal"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "adminStayDate",
-                                  "later": "adminLiftDate"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "onOrBefore": {
-                                      "earlier": "adminLiftDate",
-                                      "later": "adminStayDate"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              },
-                              {
-                                "args": [
-                                  "adminLiftLaterSameDay",
-                                  "같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "and"
-                          }
-                        ],
-                        "op": "and"
-                      }
-                    ],
-                    "op": "or"
-                  },
-                  {
-                    "args": [
-                      "eq",
-                      {
-                        "args": [
-                          1,
-                          "scalar"
-                        ],
-                        "op": "const"
-                      },
-                      {
-                        "args": [
-                          1,
-                          "scalar"
-                        ],
-                        "op": "const"
-                      }
-                    ],
-                    "op": "cmp"
-                  }
-                ],
-                "op": "guarded",
-                "stipulationKeys": []
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      "RULE-ADMIN-15-RECORD",
-                      {
-                        "args": [
-                          "administrative_disposition_recorded",
-                          [
-                            "agency",
-                            "recipient",
-                            "disposition"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
-                    ],
-                    "op": "supportedBy"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "onOrBefore": {
-                              "earlier": "dispositionDate",
-                              "later": "adminLiftDate"
-                            }
-                          }
-                        ],
-                        "op": "temporal"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "adminLiftDate"
-                                    }
-                                  },
-                                  "later": "asOf"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              "adminLift",
-                              "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
-                              null,
-                              null,
-                              null
-                            ],
-                            "op": "fact"
-                          }
-                        ],
-                        "op": "and"
-                      }
-                    ],
-                    "op": "and"
-                  }
-                ],
-                "op": "and"
-              }
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
             ],
-            "op": "and"
-          },
-          {
-            "args": [
-              {
-                "dayLE": {
-                  "days": 0,
-                  "earlier": {
-                    "fixed": {
-                      "date": "2026-05-12"
-                    }
-                  },
-                  "later": {
-                    "event": {
-                      "key": "adminLiftDate"
-                    }
-                  }
-                }
-              }
-            ],
-            "op": "temporal"
+            "op": "institution"
           }
         ],
-        "op": "and"
+        "op": "supportedBy"
       },
       "proponent": "thirdParty",
       "protectedParty": null,
@@ -45188,7 +45348,7 @@
       "rebuts": [],
       "references": [
         "RULE-AL-29-1",
-        "RULE-ADMIN-15-RECORD"
+        "RULE-AL-24-1"
       ],
       "regime": "literalOnly",
       "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
@@ -45234,7 +45394,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-1",
       "level": 5,
       "mandatory": true,
@@ -45344,7 +45504,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-23-6",
       "level": 5,
       "mandatory": true,
@@ -45398,16 +45558,16 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함",
+          "choice": "저촉 여부를 판단할 때 후속 처분 당시의 기속 대상을 확인함",
           "phrase": "그 사건에 관하여",
-          "rationale": "같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음",
-          "status": "openForPlane2"
+          "rationale": "확정일과 같으면 확정 후에 한 처분이라는 별도 확인이 필요함. 후일 생긴 관계는 소급하지 않음",
+          "status": "modelingAssumption"
         }
       ],
       "conclusions": [
         {
           "args": [
-            "administrative_repeat_conflict",
+            "administrative_agency_bound_at_later_act",
             [
               "disposition",
               "part",
@@ -45425,10 +45585,11 @@
       "derivedFrom": null,
       "effect": null,
       "enumeration": null,
+      "establishedAt": "adminLaterActDate",
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
-      "id": "RULE-AL-30-1-CONFLICT",
+      "from": "2017-07-26",
+      "id": "RULE-AL-30-1-AT-ACT",
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -45470,59 +45631,138 @@
               },
               {
                 "args": [
+                  "adminLaterAct",
+                  "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
+      "source": "AL-ART-30-1",
+      "temporal": null,
+      "title": "후속 처분 당시 취소판결로 기속되는 행정청",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함",
+          "phrase": "그 사건에 관하여",
+          "rationale": "같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_repeat_conflict",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "boundAgency",
+              "laterDisposition"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-30-1-CONFLICT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "administrative_court_cancelled_part",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-AL-30-1-AT-ACT",
                   {
                     "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "adminLaterActDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
+                      "administrative_agency_bound_at_later_act",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct",
+                        "boundAgency",
+                        "laterDisposition"
+                      ]
                     ],
-                    "op": "temporal"
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "AL-SLOT-30-OVERLAP",
+                      "후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨",
+                      "applicant",
+                      "highProbability"
+                    ],
+                    "op": "slot"
                   },
                   {
                     "args": [
-                      {
-                        "args": [
-                          "adminLaterAct",
-                          "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함",
-                          null,
-                          null,
-                          null
-                        ],
-                        "op": "fact"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              "AL-SLOT-30-OVERLAP",
-                              "후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨",
-                              "applicant",
-                              "highProbability"
-                            ],
-                            "op": "slot"
-                          },
-                          {
-                            "args": [
-                              "AL-SLOT-30-CONFLICT",
-                              "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨",
-                              "applicant",
-                              "highProbability"
-                            ],
-                            "op": "slot"
-                          }
-                        ],
-                        "op": "and"
-                      }
+                      "AL-SLOT-30-CONFLICT",
+                      "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨",
+                      "applicant",
+                      "highProbability"
                     ],
-                    "op": "and"
+                    "op": "slot"
                   }
                 ],
                 "op": "and"
@@ -45538,7 +45778,9 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-30-1"
+        "RULE-AL-30-1-AT-ACT",
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
@@ -49765,6 +50007,176 @@
       "conflicts": [],
       "coupled": null,
       "delegation": null,
+      "derivedFrom": "RULE-AL-29-1-2017",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-2-STAY-2017-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-23-2",
+              {
+                "args": [
+                  "administrative_stay_in_force",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-2017",
+        "RULE-AL-29-2-STAY-2017"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2-2017",
+      "temporal": null,
+      "title": "제23조 집행정지결정의 제3자 효력 준용 (준용 전개)",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-AL-29-1-2017",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-2-LIFT-2017-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-24-1",
+              {
+                "args": [
+                  "administrative_stay_lifting_in_force",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-2017",
+        "RULE-AL-29-2-LIFT-2017"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2-2017",
+      "temporal": null,
+      "title": "제24조 집행정지 취소결정의 제3자 효력 준용 (준용 전개)",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
       "derivedFrom": "RULE-AL-29-1",
       "effect": null,
       "enumeration": null,
@@ -49867,198 +50279,20 @@
         "args": [
           {
             "args": [
+              "RULE-AL-24-1",
               {
                 "args": [
-                  {
-                    "args": [
-                      [
-                        "adminStayDate"
-                      ],
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "dayLE": {
-                                  "days": 1,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "adminStayDate"
-                                    }
-                                  },
-                                  "later": {
-                                    "event": {
-                                      "key": "adminLiftDate"
-                                    }
-                                  }
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "onOrBefore": {
-                                      "earlier": "adminStayDate",
-                                      "later": "adminLiftDate"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "adminLiftDate",
-                                          "later": "adminStayDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      "adminLiftLaterSameDay",
-                                      "같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음",
-                                      null,
-                                      null,
-                                      null
-                                    ],
-                                    "op": "fact"
-                                  }
-                                ],
-                                "op": "and"
-                              }
-                            ],
-                            "op": "and"
-                          }
-                        ],
-                        "op": "or"
-                      },
-                      {
-                        "args": [
-                          "eq",
-                          {
-                            "args": [
-                              1,
-                              "scalar"
-                            ],
-                            "op": "const"
-                          },
-                          {
-                            "args": [
-                              1,
-                              "scalar"
-                            ],
-                            "op": "const"
-                          }
-                        ],
-                        "op": "cmp"
-                      }
-                    ],
-                    "op": "guarded",
-                    "stipulationKeys": []
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          "RULE-ADMIN-15-RECORD",
-                          {
-                            "args": [
-                              "administrative_disposition_recorded",
-                              [
-                                "agency",
-                                "recipient",
-                                "disposition"
-                              ]
-                            ],
-                            "op": "institution"
-                          }
-                        ],
-                        "op": "supportedBy"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "dispositionDate",
-                                  "later": "adminLiftDate"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "dayLE": {
-                                      "days": 0,
-                                      "earlier": {
-                                        "event": {
-                                          "key": "adminLiftDate"
-                                        }
-                                      },
-                                      "later": "asOf"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              },
-                              {
-                                "args": [
-                                  "adminLift",
-                                  "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "and"
-                          }
-                        ],
-                        "op": "and"
-                      }
-                    ],
-                    "op": "and"
-                  }
+                  "administrative_stay_lifting_in_force",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
                 ],
-                "op": "and"
-              },
-              {
-                "args": [
-                  {
-                    "dayLE": {
-                      "days": 0,
-                      "earlier": {
-                        "fixed": {
-                          "date": "2026-05-12"
-                        }
-                      },
-                      "later": {
-                        "event": {
-                          "key": "adminLiftDate"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "op": "temporal"
+                "op": "institution"
               }
             ],
-            "op": "and"
+            "op": "supportedBy"
           },
           {
             "args": [
@@ -50125,7 +50359,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-23-6-APPLIED",
       "level": 5,
       "mandatory": true,

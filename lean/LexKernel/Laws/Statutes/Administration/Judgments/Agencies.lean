@@ -37,6 +37,23 @@ def RULE_AL_23_6 : 규범 where
     {phrase := "제30조제1항", choice := "취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함"
      rationale := "제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음"}]
 
+def RULE_AL_30_1_AT_ACT : 규범 where
+  id := "RULE-AL-30-1-AT-ACT"
+  title := "후속 처분 당시 취소판결로 기속되는 행정청"
+  source := art30_1
+  coupledArticleJustification := splitAgency
+  establishedAt := some "adminLaterActDate"
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_AL_30_1.id bound.template 그리고 ordered finalDate "adminLaterActDate" 그리고
+    사실 "adminLaterAct" "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함"
+  primary := boundAtAct.template
+  references := [RULE_AL_30_1.id]
+  interpretiveCommitments := [
+    {phrase := "그 사건에 관하여", choice := "저촉 여부를 판단할 때 후속 처분 당시의 기속 대상을 확인함"
+     rationale := "확정일과 같으면 확정 후에 한 처분이라는 별도 확인이 필요함. 후일 생긴 관계는 소급하지 않음"}]
+
 def RULE_AL_30_1_CONFLICT : 규범 where
   id := "RULE-AL-30-1-CONFLICT"
   title := "후속 처분의 해당 사유와 취소판결의 기속력 저촉"
@@ -45,12 +62,10 @@ def RULE_AL_30_1_CONFLICT : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
-  pre := .supportedBy RULE_AL_30_1.id bound.template 그리고
-    ordered finalDate "adminLaterActDate" 그리고 known "adminLaterActDate" 그리고
-    사실 "adminLaterAct" "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함" 그리고
+  pre := cancellation 그리고 .supportedBy RULE_AL_30_1_AT_ACT.id boundAtAct.template 그리고
     .slot overlap 그리고 .slot inconsistent
   primary := conflict.template
-  references := [RULE_AL_30_1.id]
+  references := RULE_AL_30_1_AT_ACT.id :: cancellationSources
   interpretiveCommitments := [
     {phrase := "그 사건에 관하여", choice := "후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함"
      rationale := "같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음"
@@ -158,7 +173,7 @@ def RULE_AL_30_2_PERFORM : 규범 where
      rationale := "다른 신청의 처리나 취소된 처분의 단순 반복으로 이 의무를 이행한 것으로 보지 않음"
      status := .openForPlane2}]
 
-def agencies := [RULE_AL_30_1,RULE_AL_23_6,RULE_AL_30_1_CONFLICT,RULE_AL_30_2,RULE_AL_30_3,
+def agencies := [RULE_AL_30_1,RULE_AL_23_6,RULE_AL_30_1_AT_ACT,RULE_AL_30_1_CONFLICT,RULE_AL_30_2,RULE_AL_30_3,
   RULE_AL_30_2_DUTY,RULE_AL_30_2_AUTHORITY,RULE_AL_30_2_PERFORM]
 
 end LexKernel.Laws.Statutes.Administration.Judgments

@@ -19,13 +19,16 @@ private def application (name : String) : Signature :=
 def cancelledPart := part "administrative_court_cancelled_part"
 def effect := person "administrative_order_reaches_third_party"
 def effectiveStay := part "administrative_stay_in_force"
+def effectiveLift := part "administrative_stay_lifting_in_force"
 def agencyAdaptation := part "administrative_stay_invokes_agency_binding"
 def stay := part "administrative_stay_order"
 def lift := part "administrative_stay_lifted"
 def bound := office "administrative_binding_on_agency"
-def conflict : Signature :=
-  ⟨"administrative_repeat_conflict",[⟨"disposition",.action⟩,⟨"part",.scope⟩,
+private def later (name : String) : Signature :=
+  ⟨name,[⟨"disposition",.action⟩,⟨"part",.scope⟩,
     ⟨"judicialAct",.action⟩,⟨"boundAgency",.party⟩,⟨"laterDisposition",.action⟩],by decide⟩
+def boundAtAct := later "administrative_agency_bound_at_later_act"
+def conflict := later "administrative_repeat_conflict"
 def reconsider := application "administrative_reconsideration_required"
 def procedural := application "administrative_procedural_cancellation"
 def dutyArises := application "administrative_reconsideration_duty"
@@ -39,7 +42,7 @@ def fixed := person "administrative_retrial_periods_peremptory"
 def canFile := person "administrative_retrial_available"
 def filed := person "administrative_retrial_filed"
 
-def profile : Profile := ⟨"administrativeJudgment",[cancelledPart,effect,effectiveStay,agencyAdaptation,stay,lift,bound,conflict,
-  reconsider,procedural,dutyArises,performed,standing,foreignRetrial,foreignWindow,timely,filedLate,fixed,canFile,filed]⟩
+def profile : Profile := ⟨"administrativeJudgment",[cancelledPart,effect,effectiveStay,effectiveLift,agencyAdaptation,stay,lift,bound,conflict,
+  boundAtAct,reconsider,procedural,dutyArises,performed,standing,foreignRetrial,foreignWindow,timely,filedLate,fixed,canFile,filed]⟩
 
 end LexKernel.Laws.Statutes.Administration.Judgments

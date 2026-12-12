@@ -2791,6 +2791,18 @@
       "expected": "adminThirdParty"
     }
   ],
+  "RULE-AL-24-1": [
+    {
+      "phrase": "집행정지의 결정을 취소",
+      "path": "/anchor",
+      "expected": "adminLiftDate"
+    },
+    {
+      "phrase": "결정으로써",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminLift"
+    }
+  ],
   "RULE-AL-29-1": [
     {
       "phrase": "확정판결",
@@ -2801,6 +2813,49 @@
       "phrase": "제3자",
       "path": "/pre/args/1/args/0",
       "expected": "adminThirdParty"
+    }
+  ],
+  "RULE-AL-29-2-STAY-2017": [
+    {
+      "phrase": "집행정지의 결정",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-23-2"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-AL-29-1-2017"
+    }
+  ],
+  "RULE-AL-29-2-LIFT-2017": [
+    {
+      "phrase": "취소결정",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-24-1"
+    }
+  ],
+  "RULE-AL-29-2-STAY-2017-APPLIED": [
+    {
+      "phrase": "제1항",
+      "path": "/derivedFrom",
+      "expected": "RULE-AL-29-1-2017"
+    },
+    {
+      "phrase": "집행정지의 결정",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-23-2"
+    }
+  ],
+  "RULE-AL-29-2-LIFT-2017-APPLIED": [
+    {
+      "phrase": "제1항",
+      "path": "/derivedFrom",
+      "expected": "RULE-AL-29-1-2017"
+    },
+    {
+      "phrase": "취소결정",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-24-1"
     }
   ],
   "RULE-AL-29-2-STAY": [
@@ -2818,8 +2873,8 @@
   "RULE-AL-29-2-LIFT": [
     {
       "phrase": "취소결정",
-      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/0",
-      "expected": "adminLift"
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-24-1"
     },
     {
       "phrase": "준용한다",
@@ -2842,8 +2897,8 @@
   "RULE-AL-29-2-LIFT-APPLIED": [
     {
       "phrase": "취소결정",
-      "path": "/pre/args/0/args/0/args/1/args/1/args/1/args/1/args/0",
-      "expected": "adminLift"
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-24-1"
     },
     {
       "phrase": "제1항",
@@ -2868,15 +2923,27 @@
       "expected": "administrative_court_cancelled_part"
     }
   ],
+  "RULE-AL-30-1-AT-ACT": [
+    {
+      "phrase": "그 사건에 관하여",
+      "path": "/establishedAt",
+      "expected": "adminLaterActDate"
+    },
+    {
+      "phrase": "기속한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-30-1"
+    }
+  ],
   "RULE-AL-30-1-CONFLICT": [
     {
       "phrase": "그 사건에 관하여",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "AL-SLOT-30-OVERLAP"
     },
     {
       "phrase": "기속한다",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/0",
       "expected": "AL-SLOT-30-CONFLICT"
     }
   ],

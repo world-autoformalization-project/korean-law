@@ -100,7 +100,7 @@
   },
   {
     "articlePath": "제23조 제2항",
-    "effectiveFrom": "2026-05-12",
+    "effectiveFrom": "2017-07-26",
     "effectiveTo": null,
     "id": "AL-ART-23-2",
     "rank": "statute",
@@ -111,7 +111,7 @@
   },
   {
     "articlePath": "제23조 제6항",
-    "effectiveFrom": "2026-05-12",
+    "effectiveFrom": "2017-07-26",
     "effectiveTo": null,
     "id": "AL-ART-23-6",
     "rank": "statute",
@@ -119,6 +119,17 @@
     "statuteTitle": "행정소송법",
     "verbatimHash": "1f0a1918dd6332100c87c7d84043d6a04849b48c7fe8284577c55c058429f1df",
     "verbatimText": "⑥제30조제1항의 규정은 제2항의 규정에 의한 집행정지의 결정에 이를 준용한다."
+  },
+  {
+    "articlePath": "제24조 제1항",
+    "effectiveFrom": "2017-07-26",
+    "effectiveTo": null,
+    "id": "AL-ART-24-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "1c2690daee6895a4bc5ef10caef4386e24a34bb5598a5d0ff17c8ecf9f2373b2",
+    "verbatimText": "①집행정지의 결정이 확정된 후 집행정지가 공공복리에 중대한 영향을 미치거나 그 정지사유가 없어진 때에는 당사자의 신청 또는 직권에 의하여 결정으로써 집행정지의 결정을 취소할 수 있다."
   },
   {
     "articlePath": "제29조 제1항",
@@ -144,6 +155,17 @@
   },
   {
     "articlePath": "제29조 제2항",
+    "effectiveFrom": "2017-07-26",
+    "effectiveTo": "2026-05-12",
+    "id": "AL-ART-29-2-2017",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+    "verbatimText": "②제1항의 규정은 제23조의 규정에 의한 집행정지의 결정 또는 제24조의 규정에 의한 그 집행정지결정의 취소결정에 준용한다."
+  },
+  {
+    "articlePath": "제29조 제2항",
     "effectiveFrom": "2026-05-12",
     "effectiveTo": null,
     "id": "AL-ART-29-2",
@@ -155,7 +177,7 @@
   },
   {
     "articlePath": "제30조 제1항",
-    "effectiveFrom": "2026-05-12",
+    "effectiveFrom": "2017-07-26",
     "effectiveTo": null,
     "id": "AL-ART-30-1",
     "rank": "statute",
