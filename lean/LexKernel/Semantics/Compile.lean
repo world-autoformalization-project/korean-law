@@ -226,6 +226,9 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
   let mut warnings := []
   for check in packages.flatMap (·.inputs) do
     match check with
+    | .retired key replacements =>
+      if (c.fact key).isSome then
+        throw ("retired fact: " ++ key ++ " -> " ++ String.intercalate ", " replacements)
     | .tableKey id k =>
       let some t := (packages.flatMap (·.tables)).find? (·.id == id)
         | throw ("unknown table " ++ id)
