@@ -5,6 +5,7 @@ mod interpretive;
 mod port;
 mod projections;
 mod protocol;
+mod review;
 #[cfg(test)]
 mod tests;
 use anyhow::{bail, ensure, Context, Result};
@@ -68,7 +69,7 @@ fn main() -> Result<()> {
         .collect::<Vec<_>>()
         .as_slice()
     {
-        ["sync"] | ["check"] => {
+        ["sync"] | ["check"] | ["review", _] | ["review", _, "--check"] => {
             let out = kernel().arg("export").output()?;
             ensure!(
                 out.status.success(),
@@ -77,6 +78,14 @@ fn main() -> Result<()> {
             );
             let ir = serde_json::from_slice(&out.stdout)?;
             audit::validate(&ir)?;
+            if args[0] == "review" {
+                let annotation = if args.len() == 3 {
+                    Some(serde_json::from_reader(io::stdin().lock())?)
+                } else {
+                    None
+                };
+                return review::run(&ir, &args[1], annotation);
+            }
             projections::run(&ir, args[0] == "sync")
         }
         ["compare"] => {
@@ -91,7 +100,7 @@ fn main() -> Result<()> {
         ["eval", "--interpretive"] | ["eval", "--mode", "interpretive"] => evaluate(Mode::Interpretive),
         ["eval", "--explore"] | ["eval", "--mode", "exploratory"] => evaluate(Mode::Exploratory),
         _ => bail!(
-            "usage: lexctl check | sync | compare | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
+            "usage: lexctl review ID [--check] | check | sync | compare | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
         ),
     }
 }
