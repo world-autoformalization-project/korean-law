@@ -34,11 +34,12 @@ def standing := person "administrative_third_party_retrial_ground"
 def foreignRetrial := person "administrative_third_party_retrial_abroad"
 def foreignWindow := person "administrative_retrial_within_sixty_days_abroad"
 def timely := person "administrative_retrial_in_time"
+def filedLate := person "administrative_retrial_filed_late"
 def fixed := person "administrative_retrial_periods_peremptory"
 def canFile := person "administrative_retrial_available"
 def filed := person "administrative_retrial_filed"
 
 def profile : Profile := ⟨"administrativeJudgment",[cancelledPart,effect,effectiveStay,agencyAdaptation,stay,lift,bound,conflict,
-  reconsider,procedural,dutyArises,performed,standing,foreignRetrial,foreignWindow,timely,fixed,canFile,filed]⟩
+  reconsider,procedural,dutyArises,performed,standing,foreignRetrial,foreignWindow,timely,filedLate,fixed,canFile,filed]⟩
 
 end LexKernel.Laws.Statutes.Administration.Judgments

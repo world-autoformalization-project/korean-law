@@ -5,7 +5,7 @@
     "statuteTitle": "민사소송법",
     "articlePath": "제173조 제1항",
     "rank": "statute",
-    "effectiveFrom": "2026-10-02",
+    "effectiveFrom": "2025-03-01",
     "effectiveTo": null,
     "verbatimText": "①당사자가 책임질 수 없는 사유로 말미암아 불변기간을 지킬 수 없었던 경우에는 그 사유가 없어진 날부터 2주 이내에 게을리 한 소송행위를 보완할 수 있다. 다만, 그 사유가 없어질 당시 외국에 있던 당사자에 대하여는 이 기간을 30일로 한다.",
     "verbatimHash": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786"
@@ -16,7 +16,7 @@
     "statuteTitle": "민사소송법",
     "articlePath": "제173조 제2항",
     "rank": "statute",
-    "effectiveFrom": "2026-10-02",
+    "effectiveFrom": "2025-03-01",
     "effectiveTo": null,
     "verbatimText": "②제1항의 기간에 대하여는 제172조의 규정을 적용하지 아니한다.",
     "verbatimHash": "0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe"

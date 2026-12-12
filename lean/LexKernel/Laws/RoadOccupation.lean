@@ -2,6 +2,7 @@ import LexKernel.NormativeIR.Enactment
 import LexKernel.Laws.Decrees.RoadActDecree
 import LexKernel.Laws.Statutes.NationalAssemblyAct
 import LexKernel.Laws.Statutes.AdministrativeLitigationAct
+import LexKernel.Laws.Statutes.CivilProcedureAct
 
 /-! The texts are registered editions. The acts assigned to these editions
     and the ordinary commencement route are hypothetical proceedings. -/
@@ -36,9 +37,12 @@ def occupation : Enactment.Profile where
       RoadAct.RULE_ROAD_61_3_ISSUE,RoadAct.RULE_ROAD_61_3_START] ++ supervision)]
   dispute := [Decrees.RoadActDecree.RULE_ROAD_DEC_55_1,RoadAct.RULE_ROAD_61_1,RoadAct.RULE_ROAD_61_1_PERMIT]
 
+def reviewLaws := [AdministrativeBasicAct.statute,AdministrativeLitigationAct.statute,
+  CivilProcedureAct.statute]
+
 def review : Enactment.Profile :=
-  let laws := [AdministrativeBasicAct.statute,AdministrativeLitigationAct.statute]
-  {occupation with name := "roadOccupationReview", plan := plan laws
-                   dispute := occupation.dispute ++ laws.flatMap (·.rules)}
+  {occupation with name := "roadOccupationReview", plan := plan reviewLaws
+                   dispute := occupation.dispute ++ AdministrativeBasicAct.statute.rules ++
+                     AdministrativeLitigationAct.statute.rules}
 
 end LexKernel.Laws.RoadOccupation

@@ -1161,9 +1161,29 @@
       "RULE-NA-134-2"
     ],
     [
+      "RULE-CIVPROC-173-1",
+      "references",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-CIVPROC-173-1",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
       "RULE-CIVPROC-173-2",
       "references",
       "RULE-CIVPROC-173-1"
+    ],
+    [
+      "RULE-CIVPROC-173-2",
+      "references",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-CIVPROC-173-2",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
     ],
     [
       "RULE-CIVPROC-498",
@@ -1631,6 +1651,16 @@
       "RULE-AL-20-1-APPEAL"
     ],
     [
+      "RULE-AL-20-1-FILED-LATE",
+      "references",
+      "RULE-AL-20-1-ELAPSED"
+    ],
+    [
+      "RULE-AL-20-1-FILED-LATE",
+      "supportedBy",
+      "RULE-AL-20-1-ELAPSED"
+    ],
+    [
       "RULE-AL-20-2-ELAPSED",
       "references",
       "RULE-ADMIN-15-RECORD"
@@ -2029,6 +2059,136 @@
       "RULE-AL-31-2-FILED",
       "supportedBy",
       "RULE-AL-31-1-POWER"
+    ],
+    [
+      "RULE-AL-31-2-FILED-LATE",
+      "references",
+      "RULE-AL-31-3"
+    ],
+    [
+      "RULE-AL-31-2-FILED-LATE",
+      "references",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-31-2-FILED-LATE",
+      "supportedBy",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-31-2-FILED-LATE",
+      "supportedBy",
+      "RULE-AL-31-3"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-20-3"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-20-1-ELAPSED"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-20-1-FILED-LATE"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-31-3"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "references",
+      "RULE-AL-31-2-FILED-LATE"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-20-1-ELAPSED"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-20-1-FILED-LATE"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-20-3"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-31-2-FILED-LATE"
+    ],
+    [
+      "RULE-AL-8-2-BASIS",
+      "supportedBy",
+      "RULE-AL-31-3"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "references",
+      "RULE-AL-8-2-BASIS"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "references",
+      "RULE-AL-5-CURE"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "references",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "references",
+      "RULE-CIVPROC-173-1"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "supportedBy",
+      "RULE-AL-5-CURE"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "supportedBy",
+      "RULE-AL-8-2-BASIS"
+    ],
+    [
+      "RULE-AL-8-2-CURE",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION",
+      "references",
+      "RULE-AL-8-2-BASIS"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION",
+      "references",
+      "RULE-CIVPROC-173-2"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION",
+      "supportedBy",
+      "RULE-AL-8-2-BASIS"
     ],
     [
       "RULE-AL-29-2-STAY-APPLIED",
@@ -2084,6 +2244,51 @@
       "RULE-AL-30-3-APPLIED",
       "references",
       "RULE-AL-30-3"
+    ],
+    [
+      "RULE-AL-8-2-CURE-APPLIED",
+      "references",
+      "RULE-CIVPROC-173-1"
+    ],
+    [
+      "RULE-AL-8-2-CURE-APPLIED",
+      "references",
+      "RULE-AL-8-2-CURE"
+    ],
+    [
+      "RULE-AL-8-2-CURE-APPLIED",
+      "supportedBy",
+      "RULE-AL-5-CURE"
+    ],
+    [
+      "RULE-AL-8-2-CURE-APPLIED",
+      "supportedBy",
+      "RULE-AL-8-2-BASIS"
+    ],
+    [
+      "RULE-AL-8-2-CURE-APPLIED",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "references",
+      "RULE-CIVPROC-173-2"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "references",
+      "RULE-AL-8-2-EXCLUSION"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "supportedBy",
+      "RULE-AL-8-2-BASIS"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
     ]
   ],
   "rules": [
@@ -30788,6 +30993,77 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "사유 소멸일에 적용되는 조항에서 해당 사건의 기산 원인을 확인함",
+          "phrase": "그 사유가 없어진 날",
+          "rationale": "준용을 정하는 법률이 먼저 시행된 경우에도 이 조의 판본 공백을 유지함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_obstacle_ended",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-03-01",
+      "id": "RULE-CIVPROC-173-1-START",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "dayLE": {
+              "days": 0,
+              "earlier": {
+                "event": {
+                  "key": "cureObstacleEndedDate"
+                }
+              },
+              "later": "asOf"
+            }
+          }
+        ],
+        "op": "temporal"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786",
+      "source": "CIVPROC-ART-173-1",
+      "temporal": null,
+      "title": "추후보완의 장애 사유가 없어진 날의 도래",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제173조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
           "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
           "phrase": "책임질 수 없는 사유",
           "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
@@ -30819,14 +31095,14 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-10-02",
+      "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-1",
       "level": 5,
       "mandatory": true,
@@ -30849,19 +31125,19 @@
             "args": [
               {
                 "args": [
+                  "RULE-CIVPROC-173-1-START",
                   {
-                    "dayLE": {
-                      "days": 0,
-                      "earlier": {
-                        "event": {
-                          "key": "cureObstacleEndedDate"
-                        }
-                      },
-                      "later": "asOf"
-                    }
+                    "args": [
+                      "procedural_cure_obstacle_ended",
+                      [
+                        "cureApplicant",
+                        "missedAct"
+                      ]
+                    ],
+                    "op": "institution"
                   }
                 ],
-                "op": "temporal"
+                "op": "supportedBy"
               },
               {
                 "args": [
@@ -30872,13 +31148,111 @@
                         "args": [
                           {
                             "args": [
-                              "civilPeremptoryMissed",
-                              "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                              null,
-                              null,
-                              null
+                              {
+                                "args": [
+                                  "civilPeremptoryMissed",
+                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      [
+                                        "adminCureForAnnulment"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminCureForAnnulment",
+                                              "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "adminCureForRetrial"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminCureForRetrial",
+                                              "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  }
+                                ],
+                                "op": "and"
+                              }
                             ],
-                            "op": "fact"
+                            "op": "and"
                           },
                           {
                             "args": [
@@ -31131,7 +31505,9 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVPROC-173-1-START"
+      ],
       "regime": "literalOnly",
       "sha256": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786",
       "source": "CIVPROC-ART-173-1",
@@ -31174,7 +31550,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-10-02",
+      "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-2",
       "level": 5,
       "mandatory": true,
@@ -31186,19 +31562,19 @@
         "args": [
           {
             "args": [
+              "RULE-CIVPROC-173-1-START",
               {
-                "dayLE": {
-                  "days": 0,
-                  "earlier": {
-                    "event": {
-                      "key": "cureObstacleEndedDate"
-                    }
-                  },
-                  "later": "asOf"
-                }
+                "args": [
+                  "procedural_cure_obstacle_ended",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
+                ],
+                "op": "institution"
               }
             ],
-            "op": "temporal"
+            "op": "supportedBy"
           },
           {
             "args": [
@@ -31207,13 +31583,111 @@
                 "args": [
                   {
                     "args": [
-                      "civilPeremptoryMissed",
-                      "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                      null,
-                      null,
-                      null
+                      {
+                        "args": [
+                          "civilPeremptoryMissed",
+                          "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "adminCureForAnnulment"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminCureForAnnulment",
+                                      "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              [
+                                "adminCureForRetrial"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminCureForRetrial",
+                                      "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          }
+                        ],
+                        "op": "and"
+                      }
                     ],
-                    "op": "fact"
+                    "op": "and"
                   },
                   {
                     "args": [
@@ -31245,7 +31719,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-CIVPROC-173-1"
+        "RULE-CIVPROC-173-1",
+        "RULE-CIVPROC-173-1-START"
       ],
       "regime": "literalOnly",
       "sha256": "0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe",
@@ -41629,6 +42104,97 @@
     },
     {
       "anchor": "asOf",
+      "article": "제20조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "실제 제소일에 제1항의 90일이 이미 지났는지를 확인함",
+          "phrase": "90일 이내",
+          "rationale": "제2항의 1년 도과나 그 정당한 사유의 부재로 이 기간의 도과를 추론하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_filed_after_ninety_days",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "establishedAt": "annulmentFilingDate",
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-20-1-FILED-LATE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "annulmentFiled",
+              "이 원고가 실제 취소소송을 제기함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "RULE-AL-20-1-ELAPSED",
+              {
+                "args": [
+                  "annulment_ninety_days_elapsed",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-20-1-ELAPSED"
+      ],
+      "regime": "literalOnly",
+      "sha256": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
+      "source": "AL-ART-20-1",
+      "temporal": null,
+      "title": "취소소송 실제 제소일의 90일 도과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제20조 제2항",
       "authorizes": [],
       "canonical": null,
@@ -45754,7 +46320,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함",
+      "coupled": "국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -45845,7 +46411,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함",
+      "coupled": "국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -46808,6 +47374,2293 @@
     },
     {
       "anchor": "asOf",
+      "article": "제31조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정과 인지의 순서를 확인한 뒤 실제 재심청구일에 제2항 중 한 기간이라도 지났는지 확인함",
+          "phrase": "제기하여야 한다",
+          "rationale": "기간 준수의 증명 실패만으로 도과를 인정하지 않으며 날짜와 연장 사유를 도과의 관점에서 다시 확인함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_filed_late",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "establishedAt": "adminRetrialDate",
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-2-FILED-LATE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "adminRetrialFiled",
+              "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-AL-31-3",
+                  {
+                    "args": [
+                      "administrative_retrial_periods_peremptory",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct",
+                        "thirdParty"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "adminFinalDate",
+                          "later": "adminFinalKnownDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminFinalKnownDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-31-2",
+                                  {
+                                    "args": [
+                                      "administrative_retrial_in_time",
+                                      [
+                                        "disposition",
+                                        "part",
+                                        "judicialAct",
+                                        "thirdParty"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 31,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "adminFinalKnownDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "AL-SLOT-5-RETRIAL",
+                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
+                                                          "thirdParty",
+                                                          "highProbability"
+                                                        ],
+                                                        "op": "slot"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 61,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "adminFinalKnownDate"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  }
+                                                ],
+                                                "op": "or"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "adminRetrialShortExtended",
+                                                      "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "dayLE": {
+                                                          "days": 0,
+                                                          "earlier": "asOf",
+                                                          "later": {
+                                                            "event": {
+                                                              "key": "adminRetrialShortEnd"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "AL-SLOT-5-RETRIAL",
+                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
+                                                  "thirdParty",
+                                                  "highProbability"
+                                                ],
+                                                "op": "slot"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 61,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "adminFinalKnownDate"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "adminRetrialForeignExtended",
+                                                          "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": "asOf",
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "adminRetrialForeignEnd"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "or"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "elapsed": {
+                                                  "event": "adminFinalDate",
+                                                  "months": 12
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminRetrialLongExtended",
+                                              "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "adminRetrialLongEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-31-3",
+        "RULE-AL-31-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626",
+      "source": "AL-ART-31-2",
+      "temporal": null,
+      "title": "제3자 재심의 실제 청구일에 이미 지난 불변기간",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "보완하는 당사자와 행위를 맞춘 뒤 국외 추완 해당성을 별도 판단함",
+          "phrase": "국외에서의 소송행위추완",
+          "rationale": "원래의 제3자 재심청구에 관한 국외 판단과 공유하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cure_abroad",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-5-CURE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "adminCureForAnnulment",
+                      "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "adminCureForRetrial"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminCureForRetrial",
+                                  "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          [
+                            "civilPeremptoryMissed"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilPeremptoryMissed",
+                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "adminCureForRetrial",
+                      "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "civilPeremptoryMissed"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilPeremptoryMissed",
+                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          [
+                            "adminCureForAnnulment"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminCureForAnnulment",
+                                  "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "args": [
+              "AL-SLOT-5-CURE",
+              "이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함",
+              "cureApplicant",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4",
+      "source": "AL-ART-5",
+      "temporal": null,
+      "title": "국외에서의 소송행위추완에 대한 30일 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제8조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "취소소송 90일과 제3자 재심의 두 불변기간 중 해당 기간을 놓친 때의 준용 범위를 별도 심사함",
+          "phrase": "특별한 규정이 없는 사항",
+          "rationale": "취소소송 1년 경과나 인지 전의 재심청구로 불변기간 도과를 추론하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cure_basis",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-8-2-BASIS",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "AL-SLOT-8-CURE",
+              "이 불변기간의 추후보완에 특별한 규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있음",
+              "cureApplicant",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "adminCureActMissed",
+                  "해당 당사자가 이 소송행위의 원래 불변기간을 실제로 놓침",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "adminCureForAnnulment",
+                              "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "adminCureForRetrial"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminCureForRetrial",
+                                          "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "civilPeremptoryMissed"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "civilPeremptoryMissed",
+                                          "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "RULE-AL-20-3",
+                              {
+                                "args": [
+                                  "annulment_ninety_days_peremptory",
+                                  [
+                                    "plaintiff",
+                                    "disposition",
+                                    "annulmentAction"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "supportedBy"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-20-1-ELAPSED",
+                                  {
+                                    "args": [
+                                      "annulment_ninety_days_elapsed",
+                                      [
+                                        "plaintiff",
+                                        "disposition",
+                                        "annulmentAction"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "annulmentFilingDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "annulmentFiled",
+                                              "이 원고가 실제 취소소송을 제기함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "annulmentFilingDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "RULE-AL-20-1-FILED-LATE",
+                                                  {
+                                                    "args": [
+                                                      "annulment_filed_after_ninety_days",
+                                                      [
+                                                        "plaintiff",
+                                                        "disposition",
+                                                        "annulmentAction"
+                                                      ]
+                                                    ],
+                                                    "op": "institution"
+                                                  }
+                                                ],
+                                                "op": "supportedBy"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "annulmentFiled",
+                                                  "이 원고가 실제 취소소송을 제기함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "annulmentFilingDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "annulmentFiled"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "annulmentFiled",
+                                                  "이 원고가 실제 취소소송을 제기함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "annulmentFiled",
+                                                  "이 원고가 실제 취소소송을 제기함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "dayLE": {
+                                                          "days": 0,
+                                                          "earlier": {
+                                                            "event": {
+                                                              "key": "annulmentFilingDate"
+                                                            }
+                                                          },
+                                                          "later": "asOf"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "RULE-AL-20-1-FILED-LATE",
+                                                      {
+                                                        "args": [
+                                                          "annulment_filed_after_ninety_days",
+                                                          [
+                                                            "plaintiff",
+                                                            "disposition",
+                                                            "annulmentAction"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
+                                                    ],
+                                                    "op": "supportedBy"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "adminCureForRetrial",
+                              "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "civilPeremptoryMissed"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "civilPeremptoryMissed",
+                                          "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "adminCureForAnnulment"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminCureForAnnulment",
+                                          "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-31-3",
+                                  {
+                                    "args": [
+                                      "administrative_retrial_periods_peremptory",
+                                      [
+                                        "disposition",
+                                        "part",
+                                        "judicialAct",
+                                        "thirdParty"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "adminFinalDate",
+                                          "later": "adminFinalKnownDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "adminFinalKnownDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "RULE-AL-31-2",
+                                                  {
+                                                    "args": [
+                                                      "administrative_retrial_in_time",
+                                                      [
+                                                        "disposition",
+                                                        "part",
+                                                        "judicialAct",
+                                                        "thirdParty"
+                                                      ]
+                                                    ],
+                                                    "op": "institution"
+                                                  }
+                                                ],
+                                                "op": "supportedBy"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 31,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "adminFinalKnownDate"
+                                                                    }
+                                                                  },
+                                                                  "later": "asOf"
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          "AL-SLOT-5-RETRIAL",
+                                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
+                                                                          "thirdParty",
+                                                                          "highProbability"
+                                                                        ],
+                                                                        "op": "slot"
+                                                                      }
+                                                                    ],
+                                                                    "op": "not"
+                                                                  },
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          {
+                                                                            "dayLE": {
+                                                                              "days": 61,
+                                                                              "earlier": {
+                                                                                "event": {
+                                                                                  "key": "adminFinalKnownDate"
+                                                                                }
+                                                                              },
+                                                                              "later": "asOf"
+                                                                            }
+                                                                          }
+                                                                        ],
+                                                                        "op": "temporal"
+                                                                      }
+                                                                    ],
+                                                                    "op": "not"
+                                                                  }
+                                                                ],
+                                                                "op": "or"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "adminRetrialShortExtended",
+                                                                      "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                                      null,
+                                                                      null,
+                                                                      null
+                                                                    ],
+                                                                    "op": "fact"
+                                                                  },
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "dayLE": {
+                                                                          "days": 0,
+                                                                          "earlier": "asOf",
+                                                                          "later": {
+                                                                            "event": {
+                                                                              "key": "adminRetrialShortEnd"
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    ],
+                                                                    "op": "temporal"
+                                                                  }
+                                                                ],
+                                                                "op": "and"
+                                                              }
+                                                            ],
+                                                            "op": "and"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "AL-SLOT-5-RETRIAL",
+                                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
+                                                                  "thirdParty",
+                                                                  "highProbability"
+                                                                ],
+                                                                "op": "slot"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          {
+                                                                            "dayLE": {
+                                                                              "days": 61,
+                                                                              "earlier": {
+                                                                                "event": {
+                                                                                  "key": "adminFinalKnownDate"
+                                                                                }
+                                                                              },
+                                                                              "later": "asOf"
+                                                                            }
+                                                                          }
+                                                                        ],
+                                                                        "op": "temporal"
+                                                                      }
+                                                                    ],
+                                                                    "op": "not"
+                                                                  },
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          "adminRetrialForeignExtended",
+                                                                          "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                                          null,
+                                                                          null,
+                                                                          null
+                                                                        ],
+                                                                        "op": "fact"
+                                                                      },
+                                                                      {
+                                                                        "args": [
+                                                                          {
+                                                                            "dayLE": {
+                                                                              "days": 0,
+                                                                              "earlier": "asOf",
+                                                                              "later": {
+                                                                                "event": {
+                                                                                  "key": "adminRetrialForeignEnd"
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        ],
+                                                                        "op": "temporal"
+                                                                      }
+                                                                    ],
+                                                                    "op": "and"
+                                                                  }
+                                                                ],
+                                                                "op": "or"
+                                                              }
+                                                            ],
+                                                            "op": "and"
+                                                          }
+                                                        ],
+                                                        "op": "or"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "elapsed": {
+                                                                  "event": "adminFinalDate",
+                                                                  "months": 12
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "adminRetrialLongExtended",
+                                                              "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                              null,
+                                                              null,
+                                                              null
+                                                            ],
+                                                            "op": "fact"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 0,
+                                                                  "earlier": "asOf",
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "adminRetrialLongEnd"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              [
+                                "adminRetrialDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminRetrialFiled",
+                                          "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "adminRetrialDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "RULE-AL-31-2-FILED-LATE",
+                                              {
+                                                "args": [
+                                                  "administrative_retrial_filed_late",
+                                                  [
+                                                    "disposition",
+                                                    "part",
+                                                    "judicialAct",
+                                                    "thirdParty"
+                                                  ]
+                                                ],
+                                                "op": "institution"
+                                              }
+                                            ],
+                                            "op": "supportedBy"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminRetrialFiled",
+                                              "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "adminRetrialDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "adminRetrialFiled"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminRetrialFiled",
+                                              "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminRetrialFiled",
+                                              "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "adminRetrialDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "RULE-AL-31-2-FILED-LATE",
+                                                  {
+                                                    "args": [
+                                                      "administrative_retrial_filed_late",
+                                                      [
+                                                        "disposition",
+                                                        "part",
+                                                        "judicialAct",
+                                                        "thirdParty"
+                                                      ]
+                                                    ],
+                                                    "op": "institution"
+                                                  }
+                                                ],
+                                                "op": "supportedBy"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-20-3",
+        "RULE-AL-20-1-ELAPSED",
+        "RULE-AL-20-1-FILED-LATE",
+        "RULE-AL-31-3",
+        "RULE-AL-31-2",
+        "RULE-AL-31-2-FILED-LATE"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002",
+      "source": "AL-ART-8-2",
+      "temporal": null,
+      "title": "행정소송 불변기간 도과와 추후보완 규정의 준용 범위",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제8조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "국외 추완은 30일로 하고 사유 소멸 당시 외국 소재에 따른 별도의 단서 준용 여부는 열어 둠",
+          "phrase": "민사소송법",
+          "rationale": "장애 소멸일과 무귀책은 원규칙에서 유지함. 기간 조건만으로 추완 가능성을 확정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cure_period_condition",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-8-2-CURE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-8-2-CURE-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "period",
+        "targetRuleId": "RULE-CIVPROC-173-1"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-8-2-BASIS",
+              {
+                "args": [
+                  "administrative_cure_basis",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVPROC-173-1-START",
+                  {
+                    "args": [
+                      "procedural_cure_obstacle_ended",
+                      [
+                        "cureApplicant",
+                        "missedAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 15,
+                              "earlier": {
+                                "event": {
+                                  "key": "cureObstacleEndedDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "RULE-AL-5-CURE",
+                                          {
+                                            "args": [
+                                              "administrative_cure_abroad",
+                                              [
+                                                "cureApplicant",
+                                                "missedAct"
+                                              ]
+                                            ],
+                                            "op": "institution"
+                                          }
+                                        ],
+                                        "op": "supportedBy"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "curePartyAbroadAtRemoval",
+                                              "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              "AL-SLOT-8-FOREIGN",
+                                              "이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨",
+                                              "cureApplicant",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 31,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "cureObstacleEndedDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cureThirtyExtended",
+                                          "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": "asOf",
+                                              "later": {
+                                                "event": {
+                                                  "key": "cureThirtyAdjustedEnd"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cureTwoWeeksExtended",
+                                  "2주 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "cureTwoWeeksAdjustedEnd"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-5-CURE",
+                                  {
+                                    "args": [
+                                      "administrative_cure_abroad",
+                                      [
+                                        "cureApplicant",
+                                        "missedAct"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "curePartyAbroadAtRemoval",
+                                      "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      "AL-SLOT-8-FOREIGN",
+                                      "이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨",
+                                      "cureApplicant",
+                                      "highProbability"
+                                    ],
+                                    "op": "slot"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 31,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "cureObstacleEndedDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "cureThirtyExtended",
+                                      "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": "asOf",
+                                          "later": {
+                                            "event": {
+                                              "key": "cureThirtyAdjustedEnd"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-8-2-BASIS",
+        "RULE-AL-5-CURE",
+        "RULE-CIVPROC-173-1-START",
+        "RULE-CIVPROC-173-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002",
+      "source": "AL-ART-8-2",
+      "temporal": null,
+      "title": "행정소송 추후보완 기간을 대입한 민사소송법 제173조 제1항의 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제8조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함",
+          "phrase": "준용한다",
+          "rationale": "원래 소송행위의 기간에 적용할 규정은 별도임",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cure_adjustment_referral",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-8-2-EXCLUSION",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-8-2-EXCLUSION-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "missed",
+        "targetRuleId": "RULE-CIVPROC-173-2"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-8-2-BASIS",
+          {
+            "args": [
+              "administrative_cure_basis",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-8-2-BASIS",
+        "RULE-CIVPROC-173-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002",
+      "source": "AL-ART-8-2",
+      "temporal": null,
+      "title": "행정소송 추후보완 기간에 대한 민사소송법 제173조 제2항의 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
@@ -47394,6 +50247,534 @@
       "source": "AL-ART-30-3",
       "temporal": null,
       "title": "신청에 따른 처분이 절차 위법으로 취소된 경우의 준용 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제8조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
+          "phrase": "책임질 수 없는 사유",
+          "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
+          "status": "openForPlane2"
+        },
+        {
+          "choice": "사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함",
+          "phrase": "그 사유가 없어진 날부터",
+          "rationale": "불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "사유 소멸 당시 해당 당사자의 소재를 확인함",
+          "phrase": "외국에 있던 당사자",
+          "rationale": "주소·거소, 신청 시점의 체류와 구분함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_available",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CIVPROC-173-1",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-8-2-CURE-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "CIVPROC-173-UNAVOIDABLE",
+              "당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음",
+              "cureApplicant",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVPROC-173-1-START",
+                  {
+                    "args": [
+                      "procedural_cure_obstacle_ended",
+                      [
+                        "cureApplicant",
+                        "missedAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-AL-8-2-BASIS",
+                      {
+                        "args": [
+                          "administrative_cure_basis",
+                          [
+                            "cureApplicant",
+                            "missedAct"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-CIVPROC-173-1-START",
+                          {
+                            "args": [
+                              "procedural_cure_obstacle_ended",
+                              [
+                                "cureApplicant",
+                                "missedAct"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 15,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "cureObstacleEndedDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "RULE-AL-5-CURE",
+                                                  {
+                                                    "args": [
+                                                      "administrative_cure_abroad",
+                                                      [
+                                                        "cureApplicant",
+                                                        "missedAct"
+                                                      ]
+                                                    ],
+                                                    "op": "institution"
+                                                  }
+                                                ],
+                                                "op": "supportedBy"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "curePartyAbroadAtRemoval",
+                                                      "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "AL-SLOT-8-FOREIGN",
+                                                      "이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨",
+                                                      "cureApplicant",
+                                                      "highProbability"
+                                                    ],
+                                                    "op": "slot"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 31,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "cureObstacleEndedDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cureThirtyExtended",
+                                                  "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": "asOf",
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "cureThirtyAdjustedEnd"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cureTwoWeeksExtended",
+                                          "2주 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": "asOf",
+                                              "later": {
+                                                "event": {
+                                                  "key": "cureTwoWeeksAdjustedEnd"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "RULE-AL-5-CURE",
+                                          {
+                                            "args": [
+                                              "administrative_cure_abroad",
+                                              [
+                                                "cureApplicant",
+                                                "missedAct"
+                                              ]
+                                            ],
+                                            "op": "institution"
+                                          }
+                                        ],
+                                        "op": "supportedBy"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "curePartyAbroadAtRemoval",
+                                              "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              "AL-SLOT-8-FOREIGN",
+                                              "이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨",
+                                              "cureApplicant",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 31,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "cureObstacleEndedDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cureThirtyExtended",
+                                              "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "cureThirtyAdjustedEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-173-1",
+        "RULE-AL-8-2-CURE"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002",
+      "source": "AL-ART-8-2",
+      "temporal": null,
+      "title": "행정소송 추후보완 기간을 대입한 민사소송법 제173조 제1항의 준용 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제8조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",
+          "phrase": "제1항의 기간",
+          "rationale": "원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_excludes_court_adjustment",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CIVPROC-173-2",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVPROC-173-1-START",
+              {
+                "args": [
+                  "procedural_cure_obstacle_ended",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "RULE-AL-8-2-BASIS",
+              {
+                "args": [
+                  "administrative_cure_basis",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-173-2",
+        "RULE-AL-8-2-EXCLUSION"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002",
+      "source": "AL-ART-8-2",
+      "temporal": null,
+      "title": "행정소송 추후보완 기간에 대한 민사소송법 제173조 제2항의 준용 (준용 전개)",
       "to": null,
       "validity": null
     }

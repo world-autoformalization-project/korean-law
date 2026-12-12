@@ -198,6 +198,84 @@ test("only the third-party retrial short clock changes for an overseas request",
   assert.equal(annual.state("AL-31-2-FILED"),"false");
 });
 
+test("the administrative cure adapts the missed clock, retaining cause, dates and party", () => {
+  const q = (facts,slots,events,asOf) => evaluate("8_CURE",{facts,slots,events,asOf});
+  const applied = "AL-8-2-CURE-APPLIED";
+  assert.equal(q().state(applied),"true");
+  assert.equal(q({adminCureForRetrial:true}).state(applied),"false");
+  assert.equal(q({adminCureActMissed:false}).state(applied),"false");
+  const timely = q({annulmentFiled:true},{},{annulmentFilingDate:"2026-10-15"});
+  assert.equal(timely.state("AL-20-2-FILED"),"true");
+  assert.equal(timely.state(applied),"false");
+  assert.equal(q({annulmentFiled:true}).state(applied),"unknown");
+  assert.equal(q({},{"AL-SLOT-8-CURE":undefined}).state(applied),"unknown");
+  assert.equal(q({},{"AL-SLOT-8-CURE":no}).state(applied),"false");
+  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":no}).state(applied),"false");
+  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":no}).state("AL-8-2-CURE"),"true");
+  assert.equal(q({},{"AL-SLOT-5-CURE":undefined}).state(applied),"unknown");
+  assert.equal(q({},{"AL-SLOT-5-CURE":no}).state(applied),"false");
+  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":no}).state(applied),"unknown");
+  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":no,"AL-SLOT-8-FOREIGN":yes})
+    .state(applied),"true");
+  assert.equal(q({},{},{cureObstacleEndedDate:"2027-01-01"}).state(applied),"false");
+  assert.equal(q({},{},{cureObstacleEndedDate:undefined}).state(applied),"unknown");
+  for (const date of ["2026-10-01","2026-10-02"]) {
+    const earlier = q({},{},{dispositionDate:"2026-06-01",dispositionKnownDate:"2026-06-01",
+      cureObstacleEndedDate:date},"2026-10-03");
+    assert.equal(earlier.state(applied),"true");
+  }
+  const yearOnly = q({longPeriodExtended:false},{},{dispositionDate:"2025-12-29",dispositionKnownDate:"2026-12-01"});
+  assert.equal(yearOnly.state("AL-20-2-ELAPSED"),"true");
+  assert.equal(yearOnly.state(applied),"false");
+
+  const third = (proof,learned="2026-09-06") => evaluate("31_THIRD",{
+    asOf:"2026-10-26",events:{adminFinalKnownDate:learned,adminRetrialDate:undefined,
+      cureObstacleEndedDate:"2026-10-12"},
+    facts:{adminRetrialFiled:false,adminCureForRetrial:true,adminCureActMissed:true},
+    slots:{"AL-SLOT-5-RETRIAL":proof,"CIVPROC-173-UNAVOIDABLE":yes,"AL-SLOT-8-CURE":yes}
+  });
+  assert.equal(third(no).state(applied),"true");
+  assert.equal(third(yes).state(applied),"false");
+  assert.equal(third(no,"2026-11-02").state(applied),"false");
+  assert.equal(third(undefined).state(applied),"unknown");
+});
+
+test("the cure checks the particular peremptory clock on the actual filing date", () => {
+  const applied = "AL-8-2-CURE-APPLIED";
+  const original = (date,cause,extension=false) => evaluate("8_CURE",{
+    facts:{annulmentFiled:true,longPeriodExtended:false,shortPeriodExtended:extension},
+    events:{dispositionDate:"2025-09-12",annulmentFilingDate:date,annulmentShortAdjustedEnd:"2026-12-01"},
+    slots:{"AL-SLOT-20-2-CAUSE":cause}
+  });
+  for (const cause of [no,undefined,yes]) {
+    const timely = original("2026-11-30",cause);
+    assert.equal(timely.state("AL-20-1-ELAPSED"),"true");
+    assert.equal(timely.state("AL-20-1-FILED-LATE"),"false");
+    assert.equal(timely.state("AL-20-2-FILED"),cause===yes?"true":cause===no?"false":"unknown");
+    assert.equal(timely.state(applied),"false");
+  }
+  assert.equal(original("2026-12-01",no).state(applied),"true");
+  assert.equal(original("2026-12-01",no,true).state(applied),"false");
+  assert.equal(original("2026-08-25",no).state(applied),"false");
+  assert.equal(original(undefined,no).state(applied),"unknown");
+
+  const third = (date,injury) => evaluate("31_THIRD",{
+    asOf:"2026-10-26",facts:{adminCureForRetrial:true,adminCureActMissed:true},
+    events:{adminFinalKnownDate:"2026-09-07",adminRetrialDate:date,cureObstacleEndedDate:"2026-10-12"},
+    slots:{"AL-SLOT-31-INJURY":injury,"AL-SLOT-8-CURE":yes,"CIVPROC-173-UNAVOIDABLE":yes}
+  });
+  for (const injury of [no,undefined,yes]) {
+    const timely = third("2026-10-07",injury);
+    assert.equal(timely.state("AL-31-2"),"false");
+    assert.equal(timely.state("AL-31-2-FILED-LATE"),"false");
+    assert.equal(timely.state(applied),"false");
+    assert.equal(third("2026-10-12",injury).state("AL-31-2-FILED-LATE"),"true");
+    assert.equal(third("2026-10-12",injury).state(applied),"true");
+  }
+  assert.equal(third("2026-09-04",no).state(applied),"false");
+  assert.equal(third(undefined,no).state(applied),"unknown");
+});
+
 test("the conflict identifies the court order, original part, agency and later act", () => {
   const bindings = [
     ["disposition","action","old"],["part","scope","January"],["judicialAct","action","judgment"],

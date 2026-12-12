@@ -2,16 +2,31 @@
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
+## RULE-CIVPROC-173-1-START · 제173조 제1항 — 추후보완의 장애 사유가 없어진 날의 도래
+
+> ①당사자가 책임질 수 없는 사유로 말미암아 불변기간을 지킬 수 없었던 경우에는 그 사유가 없어진 날부터 2주 이내에 게을리 한 소송행위를 보완할 수 있다. 다만, 그 사유가 없어질 당시 외국에 있던 당사자에 대하여는 이 기간을 30일로 한다.
+
+원문 CIVPROC-ART-173-1 · SHA-256 ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786
+
+- 적용 기준 cureObstacleEndedDate · 2025-03-01부터 미정까지(종료일 제외)
+- 요건 cureObstacleEndedDate ≤ 평가일
+- 예외 없음
+- 도출 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)
+- 공통 원문 사유 사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함
+- 해석 선택 [modelingAssumption] 그 사유가 없어진 날 → 사유 소멸일에 적용되는 조항에서 해당 사건의 기산 원인을 확인함 (준용을 정하는 법률이 먼저 시행된 경우에도 이 조의 판본 공백을 유지함)
+- 대조 항목 ‘그 사유가 없어진 날’ → `/pre/args/0/dayLE/earlier/event/key` = `cureObstacleEndedDate` · 검토 대기
+
 ## RULE-CIVPROC-173-1 · 제173조 제1항 — 불변기간을 놓친 당사자의 소송행위 추후보완 가능성
 
 > ①당사자가 책임질 수 없는 사유로 말미암아 불변기간을 지킬 수 없었던 경우에는 그 사유가 없어진 날부터 2주 이내에 게을리 한 소송행위를 보완할 수 있다. 다만, 그 사유가 없어질 당시 외국에 있던 당사자에 대하여는 이 기간을 30일로 한다.
 
 원문 CIVPROC-ART-173-1 · SHA-256 ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786
 
-- 적용 기준 cureObstacleEndedDate · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (cureObstacleEndedDate ≤ 평가일 그리고 ((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정(사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval)) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))) [period]))
+- 적용 기준 cureObstacleEndedDate · 2025-03-01부터 미정까지(종료일 제외)
+- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 (주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정(사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval)) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))) [period]))
 - 예외 없음
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
+- 공통 원문 사유 사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함
 - 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함 (기간이 지난 사실만으로 추후보완을 인정하지 않음)
 - 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
 - 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
@@ -27,8 +42,8 @@
 
 원문 CIVPROC-ART-173-2 · SHA-256 0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe
 
-- 적용 기준 cureObstacleEndedDate · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (cureObstacleEndedDate ≤ 평가일 그리고 (이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) [missed])
+- 적용 기준 cureObstacleEndedDate · 2025-03-01부터 미정까지(종료일 제외)
+- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 ((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 (주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) [missed])
 - 예외 없음
 - 도출 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
 - 해석 선택 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)

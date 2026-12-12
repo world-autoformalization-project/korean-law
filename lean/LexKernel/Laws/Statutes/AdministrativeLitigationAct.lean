@@ -1,6 +1,7 @@
 import LexKernel.Laws.Statutes.Administration.Judgments.Agencies
 import LexKernel.Laws.Statutes.Administration.Judgments.Retrial
 import LexKernel.Laws.Statutes.Administration.Review
+import LexKernel.Laws.Statutes.Administration.Cure
 
 namespace LexKernel.Laws.Statutes.AdministrativeLitigationAct
 open Administration
@@ -114,6 +115,23 @@ def RULE_AL_20_1_ELAPSED : 규범 := clock "RULE-AL-20-1-ELAPSED"
   ((.neg appeal 그리고 .neg waitingKnowledge 그리고 knowledgeSequence 그리고 shortExpired "dispositionKnownDate") 또는
    (appeal 그리고 .neg waitingService 그리고 serviceSequence 그리고 shortExpired "reviewServiceDate")) shortElapsed.template
 
+def RULE_AL_20_1_FILED_LATE : 규범 where
+  id := "RULE-AL-20-1-FILED-LATE"
+  title := "취소소송 실제 제소일의 90일 도과"
+  source := para1
+  coupledArticleJustification := separate
+  category := .constitutive
+  regime := .literalOnly
+  proponent := "plaintiff"
+  establishedAt := some "annulmentFilingDate"
+  pre := 사실 "annulmentFiled" "이 원고가 실제 취소소송을 제기함" 그리고
+    .supportedBy RULE_AL_20_1_ELAPSED.id shortElapsed.template
+  primary := shortElapsedAtFiling.template
+  references := [RULE_AL_20_1_ELAPSED.id]
+  interpretiveCommitments := [
+    {phrase := "90일 이내", choice := "실제 제소일에 제1항의 90일이 이미 지났는지를 확인함"
+     rationale := "제2항의 1년 도과나 그 정당한 사유의 부재로 이 기간의 도과를 추론하지 않음"}]
+
 def RULE_AL_20_1 : 규범 where
   id := "RULE-AL-20-1"
   title := "안 날 또는 재결서 정본 송달일부터 90일 요건"
@@ -215,7 +233,8 @@ def statute : StatutePackage where
   stipulable := [reviewRequired.template]
   rules := priorReview ++ [RULE_AL_20_1_APPEAL,RULE_AL_20_1_UNAWARE,RULE_AL_20_1_FILED_BEFORE_KNOWLEDGE,
     RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
-    RULE_AL_20_1_ELAPSED,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
-    Judgments.effects ++ Judgments.agencies ++ Judgments.retrial
+    RULE_AL_20_1_ELAPSED,RULE_AL_20_1_FILED_LATE,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,
+    RULE_AL_20_3,RULE_AL_20_2_FILED] ++ Judgments.effects ++ Judgments.agencies ++ Judgments.retrial ++
+    Cure.rules RULE_AL_20_3 RULE_AL_20_1_ELAPSED RULE_AL_20_1_FILED_LATE
 
 end LexKernel.Laws.Statutes.AdministrativeLitigationAct

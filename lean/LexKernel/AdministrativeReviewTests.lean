@@ -26,7 +26,7 @@ private def review (competent linked observed : Bool) (annulled := false)
       | _ => request.fact k
     slot := fun k => if k == Administration.initialNullity.id then some (.disproved .highProbability)
       else request.slot k }
-  let result ← proceedings c [AdministrativeBasicAct.statute,AdministrativeLitigationAct.statute]
+  let result ← proceedings c Laws.RoadOccupation.reviewLaws
   let some a := result.downstream | throw "unresolved system"
   return (a.support RoadAct.RULE_ROAD_61_1_PERMIT, a.support RULE_ADMIN_15,
     a.support RULE_AL_20_1, a.support RULE_AL_20_2_FILED)
