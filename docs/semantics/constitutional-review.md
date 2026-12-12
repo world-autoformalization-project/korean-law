@@ -1,6 +1,6 @@
 # 위헌결정과 규범의 시간적 효력
 
-[헌법재판소법 제47조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1014324681)는 2026년 3월 12일 시행본에서 다섯 항을 옮겼다. 형사소송법 제423조는 [2024년 2월 13일](https://www.law.go.kr/lsInfoP.do?efYd=20240213&lsiSeq=260231), [2026년 7월 1일](https://www.law.go.kr/lsInfoP.do?efYd=20260701&lsiSeq=281865), [2026년 10월 2일](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290189) 시행본과 [개정 연혁](https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010102&lsId=001671)을 대조해 2024년 2월 13일부터 같은 문언을 사용한다. 각 시작일은 이식한 판본의 하한이다.
+[헌법재판소법 제47조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1014324681)는 [2014년 5월 20일 시행본](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=153986)부터 2026년 3월 12일 시행본까지 다섯 항의 문언이 같다. 형사소송법 제423조와 제434조는 [2004년 10월 16일](https://www.law.go.kr/LSW/lsInfoP.do?docType=JO&joNo=032700&lsiSeq=59542), [2024년 2월 13일](https://www.law.go.kr/lsInfoP.do?efYd=20240213&lsiSeq=260231), [2026년 7월 1일](https://www.law.go.kr/lsInfoP.do?efYd=20260701&lsiSeq=281865), [2026년 10월 2일](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290189) 시행본과 [개정 연혁](https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010102&lsId=001671)을 대조해 2004년 10월 16일부터 같은 문언을 사용한다. 각 시작일은 이식한 판본의 하한이다.
 
 | 질문 | 독립된 판단과 가정 |
 |---|---|
@@ -16,7 +16,7 @@
 
 ## 재심 대상의 시간 범위와 사건별 판단
 
-제47조 제3항과 제4항은 [법률 제12597호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=153986)의 2014년 5월 20일 개정으로 현재의 소급 범위와 재심 규정을 두었다. 수록한 2026년 시행본만으로 그 이전의 위헌결정을 판단하지 않는다.
+[법률 제12597호 개정문과 부칙](https://law.go.kr/LSW/nwRvsLsInfoR.do?lsiSeq=153986&print=print)은 2014년 5월 20일 공포일부터 제2항 단서를 삭제하고 제3항을 신설했으며, 종전 제3항과 제4항을 한 항씩 옮겼다. 이 모형은 결정일에 적용되는 제1항부터 제3항까지를 선택한다. 이전 결정에 대해 당시에 효력이 어떻게 발생했는지는 보류한다. 청구가 나중에 접수된 사실만으로 앞선 결정에 새 소급 기준을 적용하지 않는다. 이미 확정된 사건에 대한 구법의 효과나 경과 규정은 별도 확인이 필요하다.
 
 1. `RULE-CCA-47-4-SCOPE`는 특정 위헌결정, 대상 조항과 유죄판결을 연결한다. `finalConvictionBasedOnReviewedNorm`과 확정일 `convictionFinalDate`를 확인한다. 선고일 `convictionJudgmentDate`도 제출하면 선고가 확정보다 늦은 기록을 배제한다. 전부 소급과 제한 소급의 근거가 모두 비어 있으면 형벌 관련성만으로 이 단계를 통과하지 않는다.
 2. 제한 소급에서 기산일보다 앞서 이미 확정된 판결은 시간상 겹칠 수 없다고 본다. 기산일 이후 확정은 겹칠 가능성만 뜻한다. `RULE-CCA-47-4`는 이때 실제 사건에 효력 상실이 미치는지를 `CCA-SLOT-47-4-SCOPE`로 받는다. 자료를 생략하면 청구사유도 미정이다. 이 슬롯은 청구인 부담의 고도 개연성을 택한 모형 설정이다. 선고와 확정 사이에 선행 합헌결정이 있었던 경우에도 날짜만으로 결론을 정하지 않는다.
@@ -34,7 +34,7 @@
 
 ## 기각결정과 같은 이유의 재청구
 
-[형사소송법 제434조](https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0434&lsiSeq=290189&urlMode=lsScJoRltInfoR) 두 항도 제423조와 같은 세 시행본에서 각각 문언이 일치한다. 직접 청구에는 `RULE-CPA-434-1`·`RULE-CPA-434-2`를 적용한다. 제47조 제5항이 준용하는 두 경로는 원판결 법원에 대한 제423조의 준용 근거를 사용한다. 원규칙의 나머지 요건은 유지한다.
+[형사소송법 제434조](https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0434&lsiSeq=290189&urlMode=lsScJoRltInfoR) 두 항의 직접 청구에는 `RULE-CPA-434-1`·`RULE-CPA-434-2`를 적용한다. 제47조 제5항이 준용하는 두 경로는 원판결 법원에 대한 제423조의 준용 근거를 사용한다. 원규칙의 나머지 요건은 유지한다.
 
 | 조문과 경로 | 확인해야 할 자료 | 이 판단의 한계 |
 |---|---|---|

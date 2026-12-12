@@ -1291,7 +1291,7 @@
 
 원문 CPA-ART-423 · SHA-256 8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc
 
-- 적용 기준 retrialRequestDate · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 retrialRequestDate · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (해당 판결에 관해 형사소송법에 따른 재심을 실제 청구함 (ordinaryCriminalRetrial) [retrialBasis] 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
@@ -1305,7 +1305,7 @@
 
 원문 CPA-ART-434-1 · SHA-256 c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd
 
-- 적용 기준 asOf · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (RULE-CPA-423의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) [forum] 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
 - 예외 없음
 - 도출 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)
@@ -1321,7 +1321,7 @@
 
 원문 CPA-ART-434-2 · SHA-256 6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6
 
-- 적용 기준 retrialDismissalDate · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 retrialDismissalDate · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (RULE-CPA-423의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) [forum] 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 미결 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · highProbability · 부담 court)))))
 - 예외 없음
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
@@ -1341,11 +1341,13 @@
 
 원문 CCA-ART-47-1 · SHA-256 5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (이 기관은 법원임 (reviewBodyIsCourt) 또는 (이 기관은 그 밖의 국가기관임 (reviewBodyIsStateOrgan) 또는 이 기관은 지방자치단체임 (reviewBodyIsLocalGovernment))))
+- 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (이 기관은 법원임 (reviewBodyIsCourt) 또는 (이 기관은 그 밖의 국가기관임 (reviewBodyIsStateOrgan) 또는 이 기관은 지방자치단체임 (reviewBodyIsLocalGovernment))))
 - 예외 없음
 - 도출 제도적 사실 invalidity_binds_body(decision, reviewedNorm, body)
 - 해석 선택 [modelingAssumption] 기속 → 위헌결정의 존재와 대상 및 수범기관을 연결함 (판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음)
+- 해석 선택 [modelingAssumption] 위헌결정 → 결정일로 기속 및 효력 상실 조항의 판본을 선택함 (수록 전 결정은 판본 공백으로 두고 결정이 없었다고 보지 않음)
+- 대조 항목 ‘위헌결정’ → `/anchor` = `unconstitutionalityDate` · 검토 대기
 - 대조 항목 ‘기속’ → `/conclusions/0/args/0` = `invalidity_binds_body` · 검토 대기
 
 ## RULE-CCA-47-2 · 제47조 제2항 — 위헌결정일로부터의 효력 상실
@@ -1354,11 +1356,12 @@
 
 원문 CCA-ART-47-2 · SHA-256 26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 부정(미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant)))
+- 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 부정(미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant)))
 - 예외 없음
 - 도출 제도적 사실 invalid_from_decision(decision, reviewedNorm)
 - 해석 선택 [modelingAssumption] 결정이 있는 날부터 → 제3항이 적용되지 않는 대상은 결정일을 포함함 (형벌 관련성 미확정은 비형벌 규정으로 간주하지 않음)
+- 대조 항목 ‘그 결정이 있는 날’ → `/anchor` = `unconstitutionalityDate` · 검토 대기
 - 대조 항목 ‘결정이 있는 날부터’ → `/conclusions/0/args/0` = `invalid_from_decision` · 검토 대기
 
 ## RULE-CCA-47-3 · 제47조 제3항 — 형벌 조항의 효력 상실과 전부 소급
@@ -1367,12 +1370,13 @@
 
 원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 주 분기 선택 조건 [관찰(priorConstitutionalityDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
+- 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 주 분기 선택 조건 [관찰(priorConstitutionalityDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
 - 예외 없음
 - 도출 제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)
 - 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
 - 해석 선택 [modelingAssumption] 소급하여 → 종전 합헌결정의 부재가 확인되어야 전부 소급함 (자료 공백으로 소급 범위를 넓히지 않음)
+- 대조 항목 ‘소급하여’ → `/anchor` = `unconstitutionalityDate` · 검토 대기
 - 대조 항목 ‘소급하여’ → `/conclusions/0/args/0` = `penal_invalid_ab_initio` · 검토 대기
 
 ## RULE-CCA-47-3-LIMIT · 제47조 제3항 — 종전 합헌결정 다음 날부터의 효력 상실
@@ -1381,12 +1385,13 @@
 
 원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality) 그리고 priorConstitutionalityDate + 1일 ≤ unconstitutionalityDate)))
+- 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality) 그리고 priorConstitutionalityDate + 1일 ≤ unconstitutionalityDate)))
 - 예외 없음
 - 도출 제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)
 - 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
 - 해석 선택 [modelingAssumption] 그 결정이 있는 날의 다음 날 → 해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함 (같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘)
+- 대조 항목 ‘제2항에도 불구하고’ → `/anchor` = `unconstitutionalityDate` · 검토 대기
 - 대조 항목 ‘다음 날’ → `/conclusions/0/args/0` = `penal_invalid_after_prior_decision` · 검토 대기
 
 ## RULE-CCA-47-4-SCOPE · 제47조 제4항 — 형벌 조항의 소급 실효와 유죄판결의 시간상 중복 가능성
@@ -1395,7 +1400,7 @@
 
 원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 (convictionFinalDate ≤ 평가일 그리고 (주 분기 선택 조건 [관찰(convictionJudgmentDate) 중 하나라도 기록에 있음]에 해당하면 [convictionJudgmentDate이(가) convictionFinalDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 priorConstitutionalityDate + 1일 ≤ convictionFinalDate)))))
 - 예외 없음
 - 도출 제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)
@@ -1413,7 +1418,7 @@
 
 원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 (RULE-CCA-47-4-SCOPE의 지지 경로로 성립한 판단 (제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)) 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 미결 판단 종전 합헌결정 다음 날부터의 효력 상실이 이 유죄판결의 해당 조항 적용에 미침 (CCA-SLOT-47-4-SCOPE · highProbability · 부담 applicant))))
 - 예외 없음
 - 도출 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)
@@ -1429,8 +1434,8 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (해당 유죄판결에 대하여 이 위헌결정을 들어 제4항의 재심을 실제 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일))))
+- 적용 기준 retrialRequestDate · 2014-05-20부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (해당 유죄판결에 대하여 이 위헌결정을 들어 제4항의 재심을 실제 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일))))
 - 예외 없음
 - 도출 제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)
 - 공통 원문 사유 위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함
@@ -1444,7 +1449,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 retrialRequestDate · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 (RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant)))
 - 예외 없음
 - 도출 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)
@@ -1459,7 +1464,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial))
 - 예외 없음
 - 도출 제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial)
@@ -1474,7 +1479,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial))
 - 예외 없음
 - 도출 제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial)
@@ -1489,7 +1494,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 retrialRequestDate · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
@@ -1504,7 +1509,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
 - 예외 없음
 - 도출 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)
@@ -1521,7 +1526,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 retrialDismissalDate · 2026-03-12부터 미정까지(종료일 제외)
+- 적용 기준 retrialDismissalDate · 2014-05-20부터 미정까지(종료일 제외)
 - 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 미결 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · highProbability · 부담 court)))))
 - 예외 없음
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)

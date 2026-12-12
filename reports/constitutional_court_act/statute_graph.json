@@ -168,7 +168,7 @@
   },
   "rules": [
     {
-      "anchor": "asOf",
+      "anchor": "unconstitutionalityDate",
       "article": "제47조 제1항",
       "authorizes": [],
       "canonical": null,
@@ -178,6 +178,12 @@
           "choice": "위헌결정의 존재와 대상 및 수범기관을 연결함",
           "phrase": "기속",
           "rationale": "판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "결정일로 기속 및 효력 상실 조항의 판본을 선택함",
+          "phrase": "위헌결정",
+          "rationale": "수록 전 결정은 판본 공백으로 두고 결정이 없었다고 보지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -202,7 +208,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-1",
       "level": 5,
       "mandatory": true,
@@ -227,43 +233,18 @@
               {
                 "args": [
                   {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "unconstitutionalityDate"
                         }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                      },
+                      "later": "asOf"
+                    }
                   }
                 ],
-                "op": "and"
+                "op": "temporal"
               }
             ],
             "op": "and"
@@ -325,7 +306,7 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "unconstitutionalityDate",
       "article": "제47조 제2항",
       "authorizes": [],
       "canonical": null,
@@ -358,7 +339,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-2",
       "level": 5,
       "mandatory": true,
@@ -383,43 +364,18 @@
               {
                 "args": [
                   {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "unconstitutionalityDate"
                         }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                      },
+                      "later": "asOf"
+                    }
                   }
                 ],
-                "op": "and"
+                "op": "temporal"
               }
             ],
             "op": "and"
@@ -455,7 +411,7 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "unconstitutionalityDate",
       "article": "제47조 제3항",
       "authorizes": [],
       "canonical": null,
@@ -488,7 +444,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-3",
       "level": 5,
       "mandatory": true,
@@ -513,43 +469,18 @@
               {
                 "args": [
                   {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "unconstitutionalityDate"
                         }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                      },
+                      "later": "asOf"
+                    }
                   }
                 ],
-                "op": "and"
+                "op": "temporal"
               }
             ],
             "op": "and"
@@ -654,7 +585,7 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "unconstitutionalityDate",
       "article": "제47조 제3항",
       "authorizes": [],
       "canonical": null,
@@ -687,7 +618,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-3-LIMIT",
       "level": 5,
       "mandatory": true,
@@ -712,43 +643,18 @@
               {
                 "args": [
                   {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "unconstitutionalityDate"
                         }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                      },
+                      "later": "asOf"
+                    }
                   }
                 ],
-                "op": "and"
+                "op": "temporal"
               }
             ],
             "op": "and"
@@ -859,7 +765,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-4-SCOPE",
       "level": 5,
       "mandatory": true,
@@ -1061,7 +967,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-4",
       "level": 5,
       "mandatory": true,
@@ -1195,7 +1101,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-REQUEST",
       "level": 5,
       "mandatory": true,
@@ -1220,43 +1126,18 @@
               {
                 "args": [
                   {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "unconstitutionalityDate"
                         }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                      },
+                      "later": "asOf"
+                    }
                   }
                 ],
-                "op": "and"
+                "op": "temporal"
               }
             ],
             "op": "and"
@@ -1374,7 +1255,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5",
       "level": 5,
       "mandatory": true,
@@ -1494,7 +1375,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-DISMISS",
       "level": 5,
       "mandatory": true,
@@ -1576,7 +1457,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-REPEAT",
       "level": 5,
       "mandatory": true,
@@ -1657,7 +1538,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-FORUM",
       "level": 5,
       "mandatory": true,
@@ -1863,7 +1744,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-DISMISS-APPLIED",
       "level": 5,
       "mandatory": true,
@@ -1990,7 +1871,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-03-12",
+      "from": "2014-05-20",
       "id": "RULE-CCA-47-5-REPEAT-APPLIED",
       "level": 5,
       "mandatory": true,

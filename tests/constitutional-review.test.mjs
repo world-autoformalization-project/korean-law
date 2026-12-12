@@ -31,6 +31,24 @@ test("binding depends on the addressee, cessation follows the norm and never pro
   check({...ordinary,timeline:{...ordinary.timeline,asOf:"2026-09-30"}},{1:true,2:true});
 });
 
+test("the edition follows the decision, independently of the motion and the date of review",()=>{
+  for (const date of ["2014-05-20","2026-03-11","2026-03-12"]) {
+    const motion = dates(base,{unconstitutionalityDate:date,convictionFinalDate:"2013-04-26",retrialRequestDate:date});
+    check(motion,{1:true,3:true,4:true,"5-FORUM":true});
+    check(dates(ordinary,{unconstitutionalityDate:date}),{1:true,2:true});
+    check(dates(limited,{unconstitutionalityDate:date,priorConstitutionalityDate:"2013-03-02"}),
+      {3:false,"3-LIMIT":true});
+  }
+  const previous = dates(base,{unconstitutionalityDate:"2014-05-19",convictionFinalDate:"2013-04-26"});
+  const gap = check(previous,{"4-SCOPE":"unknown",4:"unknown","5-REQUEST":true,5:"unknown"});
+  for (const id of [1,2,3,"3-LIMIT"]) assert.equal(rule(gap,id),undefined);
+  for (const key of ["penal_invalid_ab_initio","penal_invalid_after_prior_decision"]) {
+    assert.ok(gap.coverageGaps.some(g=>g.key.args[0]===key&&g.excludedSourceVersions.includes("CCA-ART-47-3")));
+  }
+  assert.ok(evaluate(review(previous)).error);
+  check(dates(base,{unconstitutionalityDate:undefined}),{1:"unknown",3:"unknown",4:"unknown"});
+});
+
 test("a silent record does not license unlimited retroactivity or a fictitious earlier holding",()=>{
   check(facts(base,{priorConstitutionality:undefined}),{3:"unknown","3-LIMIT":"unknown"});
   check(dates(limited,{priorConstitutionalityDate:undefined}),{3:false,"3-LIMIT":"unknown"});
@@ -84,7 +102,9 @@ test("direct criminal retrial jurisdiction requires a dated application and the 
   assert.equal(row("2026-10-04").epistemic,"false");
   assert.equal(row("2026-10-02",{isOriginalJudgmentCourt:false}).epistemic,"false");
   assert.equal(row("2026-10-02",{ordinaryCriminalRetrial:false}).epistemic,"false");
-  assert.equal(row("2024-02-12"),undefined);
+  assert.equal(row("2004-10-15"),undefined);
+  assert.equal(row("2004-10-16").epistemic,"true");
+  assert.equal(row("2024-02-12").epistemic,"true");
   assert.equal(row("2024-02-13").epistemic,"true");
 });
 

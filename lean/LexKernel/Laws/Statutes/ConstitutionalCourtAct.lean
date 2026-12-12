@@ -9,7 +9,6 @@ private def decision := "unconstitutionalityDate"
 private def prior := "priorConstitutionalityDate"
 private def issued : ConditionExpr :=
   사실 "normDeclaredUnconstitutional" "대상 법률 또는 조항에 대한 위헌결정이 있음" 그리고
-  .temporal (.dayLE (.fixed ⟨2026,3,12⟩) (.event decision)) 그리고
   .temporal (.dayLE (.event decision) .asOf)
 private def hadPrior := 사실 "priorConstitutionality" "같은 대상에 대한 선행 합헌결정이 있음"
 private def split3 := some "전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름"
@@ -17,7 +16,8 @@ private def split3 := some "전부 소급과 종전 합헌결정 다음 날까�
 def RULE_CCA_47_1 : 규범 where
   id := "RULE-CCA-47-1"
   title := "위헌결정의 기관 기속"
-  source := ⟨"CCA-ART-47-1","제47조 제1항",⟨2026,3,12⟩,none,
+  anchor := decision
+  source := ⟨"CCA-ART-47-1","제47조 제1항",⟨2014,5,20⟩,none,
     "5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f"⟩
   regime := .literalOnly
   category := .constitutive
@@ -28,12 +28,15 @@ def RULE_CCA_47_1 : 규범 where
   primary := Concepts.binds.template
   interpretiveCommitments := [
     {phrase := "기속", choice := "위헌결정의 존재와 대상 및 수범기관을 연결함"
-     rationale := "판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음"}]
+     rationale := "판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음"},
+    {phrase := "위헌결정", choice := "결정일로 기속 및 효력 상실 조항의 판본을 선택함"
+     rationale := "수록 전 결정은 판본 공백으로 두고 결정이 없었다고 보지 않음"}]
 
 def RULE_CCA_47_2 : 규범 where
   id := "RULE-CCA-47-2"
   title := "위헌결정일로부터의 효력 상실"
-  source := ⟨"CCA-ART-47-2","제47조 제2항",⟨2026,3,12⟩,none,
+  anchor := decision
+  source := ⟨"CCA-ART-47-2","제47조 제2항",⟨2014,5,20⟩,none,
     "26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef"⟩
   regime := .literalOnly
   category := .constitutive
@@ -47,7 +50,8 @@ def RULE_CCA_47_2 : 규범 where
 def RULE_CCA_47_3 : 규범 where
   id := "RULE-CCA-47-3"
   title := "형벌 조항의 효력 상실과 전부 소급"
-  source := ⟨"CCA-ART-47-3","제47조 제3항",⟨2026,3,12⟩,none,
+  anchor := decision
+  source := ⟨"CCA-ART-47-3","제47조 제3항",⟨2014,5,20⟩,none,
     "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466"⟩
   regime := .literalOnly
   category := .constitutive
@@ -64,8 +68,8 @@ def RULE_CCA_47_3 : 규범 where
 def RULE_CCA_47_3_LIMIT : 규범 where
   id := "RULE-CCA-47-3-LIMIT"
   title := "종전 합헌결정 다음 날부터의 효력 상실"
-  source := ⟨"CCA-ART-47-3","제47조 제3항",⟨2026,3,12⟩,none,
-    "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466"⟩
+  anchor := decision
+  source := RULE_CCA_47_3.source
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
@@ -84,7 +88,7 @@ private def split4 := some "소급 기간과 겹칠 가능성이 있는 유죄 �
 def RULE_CCA_47_4_SCOPE : 규범 where
   id := "RULE-CCA-47-4-SCOPE"
   title := "형벌 조항의 소급 실효와 유죄판결의 시간상 중복 가능성"
-  source := ⟨"CCA-ART-47-4","제47조 제4항",⟨2026,3,12⟩,none,
+  source := ⟨"CCA-ART-47-4","제47조 제4항",⟨2014,5,20⟩,none,
     "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc"⟩
   coupledArticleJustification := split4
   regime := .criminalStrict
@@ -130,7 +134,7 @@ def RULE_CCA_47_5_REQUEST : 규범 where
   title := "위헌결정과 해당 유죄판결을 특정한 실제 재심청구"
   coupledArticleJustification := split5
   anchor := "retrialRequestDate"
-  source := ⟨"CCA-ART-47-5","제47조 제5항",⟨2026,3,12⟩,none,
+  source := ⟨"CCA-ART-47-5","제47조 제5항",⟨2014,5,20⟩,none,
     "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0"⟩
   regime := .literalOnly
   category := .constitutive

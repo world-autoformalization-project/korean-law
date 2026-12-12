@@ -3152,12 +3152,22 @@
   ],
   "RULE-CCA-47-1": [
     {
+      "phrase": "위헌결정",
+      "path": "/anchor",
+      "expected": "unconstitutionalityDate"
+    },
+    {
       "phrase": "기속",
       "path": "/conclusions/0/args/0",
       "expected": "invalidity_binds_body"
     }
   ],
   "RULE-CCA-47-2": [
+    {
+      "phrase": "그 결정이 있는 날",
+      "path": "/anchor",
+      "expected": "unconstitutionalityDate"
+    },
     {
       "phrase": "결정이 있는 날부터",
       "path": "/conclusions/0/args/0",
@@ -3167,11 +3177,21 @@
   "RULE-CCA-47-3": [
     {
       "phrase": "소급하여",
+      "path": "/anchor",
+      "expected": "unconstitutionalityDate"
+    },
+    {
+      "phrase": "소급하여",
       "path": "/conclusions/0/args/0",
       "expected": "penal_invalid_ab_initio"
     }
   ],
   "RULE-CCA-47-3-LIMIT": [
+    {
+      "phrase": "제2항에도 불구하고",
+      "path": "/anchor",
+      "expected": "unconstitutionalityDate"
+    },
     {
       "phrase": "다음 날",
       "path": "/conclusions/0/args/0",

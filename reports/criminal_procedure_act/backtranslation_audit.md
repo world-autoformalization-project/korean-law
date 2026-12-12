@@ -54,7 +54,7 @@
 
 원문 CPA-ART-423 · SHA-256 8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc
 
-- 적용 기준 retrialRequestDate · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 retrialRequestDate · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (해당 판결에 관해 형사소송법에 따른 재심을 실제 청구함 (ordinaryCriminalRetrial) [retrialBasis] 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
@@ -68,7 +68,7 @@
 
 원문 CPA-ART-434-1 · SHA-256 c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd
 
-- 적용 기준 asOf · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (RULE-CPA-423의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) [forum] 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
 - 예외 없음
 - 도출 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)
@@ -84,7 +84,7 @@
 
 원문 CPA-ART-434-2 · SHA-256 6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6
 
-- 적용 기준 retrialDismissalDate · 2024-02-13부터 미정까지(종료일 제외)
+- 적용 기준 retrialDismissalDate · 2004-10-16부터 미정까지(종료일 제외)
 - 요건 (RULE-CPA-423의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) [forum] 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 미결 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · highProbability · 부담 court)))))
 - 예외 없음
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
