@@ -16,3 +16,4 @@ import LexKernel.TransitionTests
 import LexKernel.JustificationTests
 import LexKernel.RelationTests
 import LexKernel.CrossDomainTests
+import LexKernel.SensitivityTests

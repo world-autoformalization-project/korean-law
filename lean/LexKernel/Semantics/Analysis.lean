@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Dependencies
 import LexKernel.Semantics.FiniteRelation
 
 namespace LexKernel
@@ -14,15 +14,16 @@ def Impact.critical : Impact → List String
   | .leaf _ => []
   | .branch k a b => (k :: a.critical ++ b.critical).eraseDups
 
-def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) : Impact :=
+/-- Every completion supplies all open slots. Guard selection can therefore
+    use their presence once, before searching any of the assignments. -/
+private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
+    (c : Case) (i : Nat) (slots : List String) : Impact :=
   match slots with
-  | [] =>
-    let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-    .leaf ((refEvalProgram (p.compile c layer) (p.environment c) layer).ruleTruth i)
+  | [] => .leaf ((refEvalProgram compiled (p.environment c) layer).ruleTruth i)
   | k :: rest =>
     let set := fun e => { c with slot := fun key => if key == k then some e else c.slot key }
-    let a := p.sensitivity (set (.proved .beyondReasonableDoubt)) i rest
-    let b := p.sensitivity (set (.disproved .beyondReasonableDoubt)) i rest
+    let a := explore p compiled layer (set (.proved .beyondReasonableDoubt)) i rest
+    let b := explore p compiled layer (set (.disproved .beyondReasonableDoubt)) i rest
     if a == b then a else .branch k a b
 
 def Program.openSlots (p : Program) (c : Case) : List String :=
@@ -32,10 +33,22 @@ def Program.openSlots (p : Program) (c : Case) : List String :=
       then some s.id else none
     | _ => none).eraseDups
 
+private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List String) :=
+  let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
+  let value := fun k => if slots.contains k then some (.proved .beyondReasonableDoubt) else c.slot k
+  let supplied := { c with slot := value }
+  let compiled := p.compile supplied layer
+  let deps := slotDependencies compiled compiled.graph i
+  (compiled,layer,supplied,slots.filter deps.contains)
+
+def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) : Impact :=
+  let (compiled,layer,supplied,keys) := prepareSearch p c i slots
+  explore p compiled layer supplied i keys
+
 def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact := do
-  let keys := p.openSlots c
-  if keys.length > 12 then throw s!"search limit: {keys.length} open slots"
-  return p.sensitivity c i keys
+  let (compiled,layer,supplied,keys) := prepareSearch p c i (p.openSlots c)
+  if keys.length > 12 then throw s!"search limit: {keys.length} reachable open slots"
+  return explore p compiled layer supplied i keys
 
 structure Participant where
   id : String
