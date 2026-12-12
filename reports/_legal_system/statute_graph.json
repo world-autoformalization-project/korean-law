@@ -66,6 +66,51 @@
       "RULE-CIVIL-5-2"
     ],
     [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "references",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "references",
+      "RULE-CIVIL-ADD-10429-2-2-EVENT"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "references",
+      "RULE-CIVIL-ADD-10429-2-2-5Y"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2-EVENT",
+      "references",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2-5Y",
+      "references",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "references",
+      "RULE-CIVIL-ADD-10429-2-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "references",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "references",
+      "RULE-CIVIL-ADD-10429-2-2-EVENT"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "references",
+      "RULE-CIVIL-ADD-10429-2-2-5Y"
+    ],
+    [
       "RULE-CIVIL-770-1",
       "references",
       "RULE-CIVIL-768"
@@ -4130,6 +4175,583 @@
         }
       },
       "title": "미성년자의 법정대리인 동의에 관한 속임수",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제10429호, 2011. 3. 7.> 제1조 (시행일)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "시행일 당일부터 날짜별 적용 규칙에 포함함",
+          "phrase": "2013년 7월 1일부터",
+          "rationale": "시행일은 법률에서 정한 고정일이므로 사건 입력으로 변경하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_10429_commenced",
+            []
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-ADD-10429-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "eq",
+          {
+            "args": [
+              0,
+              "scalar"
+            ],
+            "op": "const"
+          },
+          {
+            "args": [
+              0,
+              "scalar"
+            ],
+            "op": "const"
+          }
+        ],
+        "op": "cmp"
+      },
+      "proponent": "person",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "d8700729aeb0b11d209e2757472c65380c628af49007fb79b6ffaeabdd786c5b",
+      "source": "CIVIL-ADD-10429-1",
+      "temporal": null,
+      "title": "법률 제10429호 시행",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제1항 (금치산자 등에 관한 경과조치)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "시행 당시 효력이 있는 종전 선고를 확인함",
+          "phrase": "이미 금치산 또는 한정치산의 선고를 받은 사람",
+          "rationale": "선고 청구와 이미 효력을 잃은 선고를 제외함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "제2항의 실효 사유가 없을 때에만 계속 적용을 확인함",
+          "phrase": "종전의 규정을 적용한다",
+          "rationale": "후견 개시나 선임이 미정일 때 절차 종결만으로 부존재를 인정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_10429_former_rules_apply",
+            [
+              "person"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-ADD-10429-2-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civil_10429_commenced",
+                      []
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "interdictedAt10429Commencement",
+                      "시행 당시 종전 금치산 선고의 효력이 있었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "quasiInterdictedAt10429Commencement",
+                      "시행 당시 종전 한정치산 선고의 효력이 있었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "civil_10429_guardianship_event",
+                          [
+                            "person"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "civil_10429_five_years_elapsed",
+                          []
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "person",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-ADD-10429-1",
+        "RULE-CIVIL-ADD-10429-2-2-EVENT",
+        "RULE-CIVIL-ADD-10429-2-2-5Y"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "21a361599095b9d771cd19ecbbbe59f40e2d4e428a7295aeffdadb4dec60dd93",
+      "source": "CIVIL-ADD-10429-2-1",
+      "temporal": null,
+      "title": "종전 금치산·한정치산 규정의 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civil10429FirstEventDate",
+      "article": "부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "closedHistory": true,
+      "commitments": [
+        {
+          "choice": "시행일 이후 같은 사람에게 처음 발생한 해당 사건의 종류와 일자를 확인함",
+          "phrase": "이 법에 따라",
+          "rationale": "시행 전 사건은 이 법에 따른 사유가 될 수 없으며 개시·선임일 당일부터 반영함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_10429_guardianship_event",
+            [
+              "person"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-ADD-10429-2-2-EVENT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "civil_10429_commenced",
+                  []
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civil10429AdultGuardianship",
+                      "성년후견 개시",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "civil10429LimitedGuardianship",
+                          "한정후견 개시",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civil10429SpecificGuardianship",
+                              "특정후견 개시",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "civil10429SupervisorAppointed",
+                              "임의후견감독인 선임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "civil10429FirstEventDate",
+                      "expiry": "civil10429FirstEventDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "person",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-ADD-10429-1"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68",
+      "source": "CIVIL-ADD-10429-2-2",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civil10429FirstEventDate",
+          "expiry": "civil10429FirstEventDate",
+          "startMonths": 0
+        }
+      },
+      "title": "시행 후 최초 후견 개시 또는 임의후견감독인 선임",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치, 5년 경과 시점)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "closedHistory": true,
+      "commitments": [
+        {
+          "choice": "2013년 7월 1일 0시부터 5년이 지난 2018년 7월 1일 0시를 이 경로의 시작으로 둠",
+          "phrase": "이 법 시행일부터 5년이 경과한 때",
+          "rationale": "시행 첫날을 포함하며 행위 기한의 휴일 연장 없이 효력이 바뀌는 고정일로 처리함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_10429_five_years_elapsed",
+            []
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-07-01",
+      "id": "RULE-CIVIL-ADD-10429-2-2-5Y",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "civil_10429_commenced",
+              []
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "judgment"
+      },
+      "proponent": "person",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-ADD-10429-1"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68",
+      "source": "CIVIL-ADD-10429-2-2-5Y",
+      "temporal": null,
+      "title": "시행일부터 5년 경과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "기준일에 실효 사유가 이미 발생했는지만 확인함",
+          "phrase": "장래를 향하여",
+          "rationale": "종전 규정의 부적용만으로 선고의 실효나 과거 행위의 효력 변동을 추론하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_10429_declaration_lapsed",
+            [
+              "person"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-ADD-10429-2-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civil_10429_commenced",
+                      []
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "interdictedAt10429Commencement",
+                      "시행 당시 종전 금치산 선고의 효력이 있었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "quasiInterdictedAt10429Commencement",
+                      "시행 당시 종전 한정치산 선고의 효력이 있었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civil_10429_guardianship_event",
+                      [
+                        "person"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civil_10429_five_years_elapsed",
+                      []
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "person",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-ADD-10429-2-1",
+        "RULE-CIVIL-ADD-10429-1",
+        "RULE-CIVIL-ADD-10429-2-2-EVENT",
+        "RULE-CIVIL-ADD-10429-2-2-5Y"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68",
+      "source": "CIVIL-ADD-10429-2-2",
+      "temporal": null,
+      "title": "종전 금치산·한정치산 선고의 장래 실효",
       "to": null,
       "validity": null
     },

@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilCode.GuardianshipTransition
 import LexKernel.Laws.Statutes.CivilCode.Kinship
 import LexKernel.Laws.Statutes.CivilCode.Capacity
 import LexKernel.Laws.Statutes.CivilCode.Cancellation
@@ -27,8 +28,8 @@ def RULE_CIVIL_618 : 규범 where
 
 def statute : StatutePackage where
   lawPath := "statutes/civil_code"
-  title := "민법 (미성년자의 능력, 법률행위의 취소, 임대차, 혈족, 상속)"
+  title := "민법 (미성년자의 능력, 후견 경과조치, 법률행위의 취소, 임대차, 혈족, 상속)"
   statuteId := "KR-LAW-CIVIL-CODE"
-  rules := cancellationRules ++ [RULE_CIVIL_618] ++ successionRules ++ capacityRules ++ Kinship.rules
+  rules := cancellationRules ++ [RULE_CIVIL_618] ++ successionRules ++ capacityRules ++ GuardianshipTransition.rules ++ Kinship.rules
 
 end LexKernel.Laws.Statutes.CivilCode
