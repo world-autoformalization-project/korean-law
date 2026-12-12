@@ -378,7 +378,7 @@ structure ApproxInt where
 
 def ApproxInt.exact (v : Int) : ApproxInt := { lo := some v, hi := some v }
 
-/-- Non-emptiness / well-formedness invariant for `ApproxInt` (`lo ≤ hi`, matching TS `approxIntInterval`). -/
+/-- Non-emptiness / well-formedness invariant for `ApproxInt` (`lo ≤ hi`). -/
 def ApproxInt.wf (i : ApproxInt) : Prop :=
   match i.lo, i.hi with
   | some l, some h => l ≤ h

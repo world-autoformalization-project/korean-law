@@ -9,8 +9,8 @@ evaluation (`RefEvaluator.lean`) and kernel invariants (`KernelTheorems.lean`).
 
 Design principles:
 - **5 orthogonal `JudgmentKeyIR` constructors** (`normValid`, `institutionalFact`,
-  `juralPosition`, `actValidity`, `measure`) — zero `ruleApplied` backdoor.
-- **Crisp 4-way normative defeat**: `exclude` (rule applicability), `rebut` (conclusion
+  `juralPosition`, `actValidity`, `measure`) plus private support witnesses for producer-specific queries.
+- **Normative defeat**: `exclude` (rule applicability), `rebut` (conclusion
   `JudgmentKeyIR` against equal/lower rank producers), `invalidate` (`normValid`).
 - **Parametric 3-layer evaluation** (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`).
 - **Zero Mathlib**, 100% pure Lean 4.14.0 core, `DecidableEq` + `Repr` for fast `by decide`.
@@ -18,9 +18,10 @@ Design principles:
 
 namespace LexKernel.Semantics
 
-/-- 5 orthogonal canonical judgment identity keys (1:1 with `src/domain/judgment.ts`). -/
+/-- Canonical identity keys and internal support witnesses. -/
 inductive JudgmentKeyIR where
   | normValid         (normId : String)
+  | supportPath       (producer : String) (judgmentIdx : Nat)
   | institutionalFact (predicateId : String) (args : List String)
   | juralPosition     (kind : String) (actor counterparty actionKey : String)
   | actValidity       (targetAct : String)
@@ -56,10 +57,13 @@ inductive CoreAtom where
 inductive CoreCond where
   | cConst (v : ApproxResult ApproxBool)
   | atom   (a : CoreAtom)
-  | cNot   (c : CoreCond)
-  | cAnd   (a b : CoreCond)
-  | cOr    (a b : CoreCond)
+  | nand (a b : CoreCond)
   deriving Repr, DecidableEq
+
+/-- One connective. The true operand avoids duplicating the subtree at a negation. -/
+def CoreCond.cNot (a : CoreCond) := a.nand (.cConst (.ok .tTrue))
+def CoreCond.cAnd (a b : CoreCond) := (a.nand b).cNot
+def CoreCond.cOr (a b : CoreCond) := a.cNot.nand b.cNot
 
 /-- Law-agnostic rule node inside a `CoreProgram`.
     Rules reference judgments by index `0 .. prog.judgments.length - 1`, and rule-targeted
@@ -107,9 +111,7 @@ def ApproxResult.nonEmpty {α : Type} (r : ApproxResult α) : Prop :=
 def CoreCond.wf : CoreCond → Prop
   | .cConst v   => v.nonEmpty
   | .atom _     => True
-  | .cNot c     => c.wf
-  | .cAnd c1 c2 => c1.wf ∧ c2.wf
-  | .cOr c1 c2  => c1.wf ∧ c2.wf
+  | .nand a b => a.wf ∧ b.wf
 
 def CoreRule.wf (r : CoreRule) : Prop :=
   r.pre.wf ∧ (match r.exc with | none => True | some e => e.wf)

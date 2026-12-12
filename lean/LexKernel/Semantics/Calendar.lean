@@ -1,0 +1,80 @@
+import LexKernel.NormativeIR.Rule
+
+namespace LexKernel
+
+def monthDays (y m : Nat) : Nat :=
+  if m == 2 then
+    if y % 400 == 0 || (y % 4 == 0 && y % 100 != 0) then 29 else 28
+  else if [4, 6, 9, 11].contains m then 30 else 31
+
+def Date.parse (s : String) : Option Date := do
+  let [ys,ms,ds] := s.splitOn "-" | none
+  guard (ys.length == 4 && ms.length == 2 && ds.length == 2)
+  let (y,m,d) := (← ys.toNat?, ← ms.toNat?, ← ds.toNat?)
+  guard (y > 0 && m > 0 && m ≤ 12 && d > 0 && d ≤ monthDays y m)
+  return ⟨y,m,d⟩
+
+def Date.iso (d : Date) : String :=
+  let pad := fun (n : Nat) => if n < 10 then "0" ++ toString n else toString n
+  String.mk (List.replicate (4 - (toString d.year).length) '0') ++
+    s!"{d.year}-{pad d.month}-{pad d.day}"
+
+def Date.shift (d : Date) (months : Int) : Date :=
+  let k := (Int.ofNat (12*d.year + d.month - 1) + months).toNat
+  let (y,m) := (k/12, k%12+1)
+  ⟨y,m,min d.day (monthDays y m)⟩
+
+def Date.next (d : Date) : Date :=
+  if d.day < monthDays d.year d.month then { d with day := d.day + 1 }
+  else { d.shift 1 with day := 1 }
+
+/-- First elapsed day. A missing corresponding day makes month-end the last included day. -/
+def Date.elapsed (d : Date) (months : Nat) (excludeFirst := true) : Date :=
+  let start := if excludeFirst then d.next else d
+  let target := start.shift months
+  if target.day < start.day then target.next else target
+
+/-- Monday is 0 in the proleptic Gregorian calendar. -/
+def Date.weekday (d : Date) : Nat :=
+  let y := d.year - 1
+  let earlier := ((List.range (d.month - 1)).map fun m => monthDays d.year (m+1)).sum
+  (365*y + y/4 - y/100 + y/400 + earlier + d.day - 1) % 7
+
+def Date.nextBusinessDay (d : Date) (holidays : List Date) : Date :=
+  let rec advance : Nat → Date → Date
+    | 0, day => day
+    | n+1, day => if day.weekday ≥ 5 || holidays.contains day then advance n day.next else day
+  advance (3 * (holidays.length + 1)) d
+
+def Date.previous (d : Date) : Date :=
+  if d.day > 1 then {d with day := d.day - 1}
+  else
+    let prev := d.shift (-1)
+    {prev with day := monthDays prev.year prev.month}
+
+/-- Opt in to holiday extension only for a period whose last day can be extended. -/
+def Date.periodEnd (d : Date) (months : Nat) (excludeFirst := true)
+    (extend := false) (holidays : List Date := []) : Date :=
+  let last := (d.elapsed months excludeFirst).previous
+  if extend then last.nextBusinessDay holidays else last
+
+structure EventTimeline where
+  asOf : Date
+  event : String → Option Date
+
+def TemporalEffect.holds (t : EventTimeline) : TemporalEffect → Option Bool
+  | .nextDay keys byEvent => do
+    let reference ← match byEvent with
+      | none => some t.asOf
+      | some k => t.event k
+    let dates ← keys.mapM t.event
+    guard (!dates.isEmpty)
+    return dates.all (·.lt reference)
+  | .elapsed k n => do return ((← t.event k).elapsed n).le t.asOf
+  | .window k e a b => do
+    let d ← t.event k
+    let whenHeld ← t.event e
+    return whenHeld.le t.asOf && (d.shift (-Int.ofNat a)).le whenHeld && whenHeld.le (d.shift (-Int.ofNat b))
+  | .duration _ => none
+
+end LexKernel

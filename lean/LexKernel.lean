@@ -9,3 +9,7 @@ import LexKernel.Generated.CivilCode
 import LexKernel.Generated.HousingLease
 import LexKernel.Generated.HousingLeaseDecree
 import LexKernel.Generated.Conformance
+import LexKernel.Application.Allocation
+import LexKernel.RevisionTests
+import LexKernel.LicensingTests
+import LexKernel.LoweringSafety

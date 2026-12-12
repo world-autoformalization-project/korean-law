@@ -1,10 +1,7 @@
 /-!
 # LexKernel.Core — Plane 1 Pure Statutory Normative IR (Lean 4)
 
-Plane 1 원칙 (Zero Interpretive Leakage):
-이 모듈에는 판례의 구체적 판단 요소나 학설이 전혀 포함되지 않으며,
-오직 공포된 성문법 원문 자체의 1차 규범 의미와
-Plane 2(해석·판례 플러그인 레이어)를 위한 빈 타입 슬롯(`StatutorySlot`)만 정의합니다.
+해석이 필요한 개념의 판단은 외부 입력으로만 받는다.
 -/
 
 namespace LexKernel
@@ -148,37 +145,51 @@ structure StatutorySlot where
   source : SourceSpan
   deriving Repr, DecidableEq
 
+
+/-- Signed conduct and institutional change share a single action identity. -/
+structure ActionTerm where
+  id : String
+  refrain : Bool := false
+  qualifiers : List (String × String) := []
+  deriving Repr, DecidableEq
+
+def ActionTerm.flip (a : ActionTerm) : ActionTerm := { a with refrain := !a.refrain }
+
+@[simp] theorem ActionTerm.flip_flip (a : ActionTerm) : a.flip.flip = a := by
+  cases a
+  simp [flip]
+
 /-- C2: 호펠드(Hohfeld) 8대 기본 법적 지위 -/
-inductive HohfeldPosition (Actor Action : Type) where
-  | claim      (holder : Actor) (counterparty : Actor) (act : Action)
-  | duty       (bearer : Actor) (beneficiary : Actor)  (act : Action)
-  | privilege  (holder : Actor) (counterparty : Actor) (act : Action)
-  | noRight    (bearer : Actor) (counterparty : Actor) (act : Action)
-  | power      (holder : Actor) (subject : Actor)      (effect : String)
-  | liability  (bearer : Actor) (actor : Actor)        (effect : String)
-  | immunity   (holder : Actor) (counterparty : Actor) (effect : String)
-  | disability (bearer : Actor) (counterparty : Actor) (effect : String)
+inductive HohfeldPosition (Actor : Type) where
+  | claim      (holder : Actor) (counterparty : Actor) (act : ActionTerm)
+  | duty       (bearer : Actor) (beneficiary : Actor)  (act : ActionTerm)
+  | privilege  (holder : Actor) (counterparty : Actor) (act : ActionTerm)
+  | noRight    (bearer : Actor) (counterparty : Actor) (act : ActionTerm)
+  | power      (holder : Actor) (subject : Actor)      (effect : ActionTerm)
+  | liability  (bearer : Actor) (actor : Actor)        (effect : ActionTerm)
+  | immunity   (holder : Actor) (counterparty : Actor) (effect : ActionTerm)
+  | disability (bearer : Actor) (counterparty : Actor) (effect : ActionTerm)
   deriving Repr, DecidableEq
 
 /-- 호펠드 상관관계 (Correlative): Claim ↔ Duty, Privilege ↔ NoRight, Power ↔ Liability, Immunity ↔ Disability -/
-def HohfeldPosition.correlative {Actor Action : Type} :
-    HohfeldPosition Actor Action -> HohfeldPosition Actor Action
+def HohfeldPosition.correlative {Actor : Type} :
+    HohfeldPosition Actor -> HohfeldPosition Actor
   | .claim h c a      => .duty c h a
   | .duty b h a       => .claim h b a
-  | .privilege h c a  => .noRight c h a
-  | .noRight b c a    => .privilege c b a
+  | .privilege h c a  => .noRight c h a.flip
+  | .noRight b c a    => .privilege c b a.flip
   | .power h s e      => .liability s h e
   | .liability b a e  => .power a b e
   | .immunity h c e   => .disability c h e
   | .disability b c e => .immunity c b e
 
 /-- 호펠드 대립관계 (Opposite): Claim ↔ NoRight, Duty ↔ Privilege, Power ↔ Disability, Liability ↔ Immunity -/
-def HohfeldPosition.opposite {Actor Action : Type} :
-    HohfeldPosition Actor Action -> HohfeldPosition Actor Action
+def HohfeldPosition.opposite {Actor : Type} :
+    HohfeldPosition Actor -> HohfeldPosition Actor
   | .claim h c a      => .noRight h c a
   | .noRight h c a    => .claim h c a
-  | .duty b c a       => .privilege b c a
-  | .privilege b c a  => .duty b c a
+  | .duty b c a       => .privilege b c a.flip
+  | .privilege b c a  => .duty b c a.flip
   | .power h s e      => .disability h s e
   | .disability h s e => .power h s e
   | .liability b a e  => .immunity b a e
@@ -254,41 +265,17 @@ def allowEContrario : ListNature -> Bool
   | .exhaustive   => true
   | .illustrative => false
 
-/-- C5: 한국 법령 '준용(Mutatis Mutandis)' 구조 -/
-structure MutatisMutandis where
-  targetRuleId      : String
-  termSubstitutions : List (String × String)
-  excludedClauses   : List String
-  deriving Repr, DecidableEq
-
-/-- Plane 1 순수 성문법 규범 단위 -/
-structure StatutoryRule (Actor Action : Type) where
-  id              : String
-  title           : String
-  rank            : NormRank
-  regime          : InterpretationRegime
-  source          : SourceSpan
-  delegatedFrom   : Option String
-  mandatory       : Bool
-  listNature      : Option ListNature
-  mutatisMutandis : Option MutatisMutandis
-  overrides       : List (String × OverrideReason)
-  slots           : List StatutorySlot
-  effect          : HohfeldPosition Actor Action
-  validityEffect  : Option (LegalValidity Actor)
-  deriving Repr
-
 /-! ## Core Meta-Theorems (법철학·법학방법론 기반 코어 정리) -/
 
 /-- 정리 1: 호펠드 상관관계는 대합(Involution)이다. -/
-theorem hohfeld_correlative_involution {Actor Action : Type} (p : HohfeldPosition Actor Action) :
+theorem hohfeld_correlative_involution {Actor : Type} (p : HohfeldPosition Actor) :
     p.correlative.correlative = p := by
-  cases p <;> rfl
+  cases p <;> simp [HohfeldPosition.opposite, HohfeldPosition.correlative]
 
 /-- 정리 2: 호펠드 대립관계는 대합(Involution)이다. -/
-theorem hohfeld_opposite_involution {Actor Action : Type} (p : HohfeldPosition Actor Action) :
+theorem hohfeld_opposite_involution {Actor : Type} (p : HohfeldPosition Actor) :
     p.opposite.opposite = p := by
-  cases p <;> rfl
+  cases p <;> simp [HohfeldPosition.opposite, HohfeldPosition.correlative]
 
 /-- 정리 3: 법률상 간주("~로 본다")는 어떠한 경우에도 반증 불가능하다. -/
 theorem legalFiction_irrebuttable {Actor : Type} (s : SourceSpan) :
@@ -394,12 +381,12 @@ theorem k3Or2_eq_false_right {a b : Truth3} (h : k3Or2 a b = .tFalse) : b = .tFa
 theorem evalGuardedFallback_canonical_eq (p f : Truth3) :
     evalGuardedFallback true p f = p := rfl
 
-/-- 4-state nullable Int input encoding matching TS `undefined` vs `null` vs integer `number` vs `EpistemicStatus`. -/
+/-- 4-state nullable Int input encoding distinguishing `undefined` vs `null` vs integer `number` vs `EpistemicStatus`. -/
 inductive NullableInt where
-  | missing                                 -- TypeScript `undefined` (unknown / omitted)
-  | nullVal                                 -- TypeScript `null` (confirmed absent, e.g. no municipal ordinance)
-  | num (v : Int)                           -- TypeScript concrete integer `number` (incl. 0 bps rent freeze)
-  | epistemic (s : EpistemicStatus String)  -- TypeScript `EpistemicStatus` on a numeric `cmp` key
+  | missing                                 -- `undefined` (unknown / omitted)
+  | nullVal                                 -- `null` (confirmed absent, e.g. no municipal ordinance)
+  | num (v : Int)                           -- concrete integer `number` (incl. 0 bps rent freeze)
+  | epistemic (s : EpistemicStatus String)  -- `EpistemicStatus` on a numeric `cmp` key
   deriving Repr, DecidableEq
 
 def NullableInt.isPresent : NullableInt -> Bool
@@ -440,7 +427,7 @@ inductive LookupKeyVal where
   | nonString
   deriving Repr, DecidableEq
 
-/-! ## v0.6: 4-Layer Epistemic / Adjudicative / Procedural Burden Algebra (1:1 TS Conformance) -/
+/-! ## v0.6: 4-Layer Epistemic / Adjudicative / Procedural Burden Algebra -/
 
 inductive BranchKind where
   | preconditions
@@ -465,7 +452,7 @@ def PropositionRole.toBurdenRole : PropositionRole -> BurdenRole
   | .extinctive   => .opponent
   | .inhibitive   => .opponent
 
-/-- Unified 6-operator comparator matching TypeScript `Comparator` (`< | <= | > | >= | == | !=`). -/
+/-- Unified 6-operator comparator matching `Comparator` (`< | <= | > | >= | == | !=`). -/
 inductive CmpOp where
   | lt
   | le
@@ -512,7 +499,7 @@ def resolveEffectiveBearer (staticBearer inputBearer : Option String) : Option S
   | some b => some b
   | none   => normalizeBearer inputBearer
 
-/-- Mirrors TypeScript `resolveUnprovenUnderBurden` bit-for-bit. -/
+/-- Resolve the burden at this occurrence with its polarity. -/
 def resolveUnprovenUnderBurden
     (burdenBearer : Option String)
     (proponentActor : String)
@@ -604,7 +591,7 @@ def evalMismatchCmp : CmpOp -> Truth3
   | .ne => .tTrue
   | _   => .tUnknown
 
-/-- Mirrors TS `boolean | EpistemicStatus | undefined` on a boolean fact leaf. -/
+/-- Encodes `boolean | EpistemicStatus | undefined` on a boolean fact leaf. -/
 inductive EpistemicInput where
   | omitted
   | boolVal (b : Bool)
@@ -654,7 +641,7 @@ def EpistemicInput.evalCmpBoolAdjudicative
     | .tFalse   => evalBoolCmp op false rhs
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
 
-/-- Mirrors TS `EpistemicStatus | "undecided"` on a Plane 1 `StatutorySlot`. -/
+/-- Encodes `EpistemicStatus | "undecided"` on a Plane 1 `StatutorySlot`. -/
 inductive SlotInput where
   | undecided
   | epistemic (s : EpistemicStatus String)
@@ -677,7 +664,7 @@ def SlotInput.evalAdjudicative
   | .undecided   => .tUnknown
   | .epistemic s => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
 
-/-- Mirrors TS `string | EpistemicStatus | undefined` on a string `cmp` / `tableLookup` key. -/
+/-- Encodes `string | EpistemicStatus | undefined` on a string `cmp` / `tableLookup` key. -/
 inductive StringFactInput where
   | omitted
   | strVal (v : String)
@@ -961,5 +948,67 @@ theorem nullableInt_evalIntCmpEpistemic_ge_eq_false_elim_ex
   | epistemic s =>
     dsimp [NullableInt.evalIntCmpEpistemic, evalMismatchCmp] at h
     cases hS : s.resolvesTo3Opt req <;> rw [hS] at h <;> cases h
+
+-- Compatibility for the generated declarations until the registry switches over.
+namespace Generated
+inductive HohfeldPosition (Actor Action : Type) where
+  | claim      (holder : Actor) (counterparty : Actor) (act : Action)
+  | duty       (bearer : Actor) (beneficiary : Actor)  (act : Action)
+  | privilege  (holder : Actor) (counterparty : Actor) (act : Action)
+  | noRight    (bearer : Actor) (counterparty : Actor) (act : Action)
+  | power      (holder : Actor) (subject : Actor)      (effect : String)
+  | liability  (bearer : Actor) (actor : Actor)        (effect : String)
+  | immunity   (holder : Actor) (counterparty : Actor) (effect : String)
+  | disability (bearer : Actor) (counterparty : Actor) (effect : String)
+  deriving Repr, DecidableEq
+
+/-- 호펠드 상관관계 (Correlative): Claim ↔ Duty, Privilege ↔ NoRight, Power ↔ Liability, Immunity ↔ Disability -/
+def HohfeldPosition.correlative {Actor Action : Type} :
+    HohfeldPosition Actor Action -> HohfeldPosition Actor Action
+  | .claim h c a      => .duty c h a
+  | .duty b h a       => .claim h b a
+  | .privilege h c a  => .noRight c h a
+  | .noRight b c a    => .privilege c b a
+  | .power h s e      => .liability s h e
+  | .liability b a e  => .power a b e
+  | .immunity h c e   => .disability c h e
+  | .disability b c e => .immunity c b e
+
+/-- 호펠드 대립관계 (Opposite): Claim ↔ NoRight, Duty ↔ Privilege, Power ↔ Disability, Liability ↔ Immunity -/
+def HohfeldPosition.opposite {Actor Action : Type} :
+    HohfeldPosition Actor Action -> HohfeldPosition Actor Action
+  | .claim h c a      => .noRight h c a
+  | .noRight h c a    => .claim h c a
+  | .duty b c a       => .privilege b c a
+  | .privilege b c a  => .duty b c a
+  | .power h s e      => .disability h s e
+  | .disability h s e => .power h s e
+  | .liability b a e  => .immunity b a e
+  | .immunity b a e   => .liability b a e
+
+structure MutatisMutandis where
+  targetRuleId      : String
+  termSubstitutions : List (String × String)
+  excludedClauses   : List String
+  deriving Repr, DecidableEq
+
+/-- Plane 1 순수 성문법 규범 단위 -/
+structure StatutoryRule (Actor Action : Type) where
+  id              : String
+  title           : String
+  rank            : NormRank
+  regime          : InterpretationRegime
+  source          : SourceSpan
+  delegatedFrom   : Option String
+  mandatory       : Bool
+  listNature      : Option ListNature
+  mutatisMutandis : Option MutatisMutandis
+  overrides       : List (String × OverrideReason)
+  slots           : List StatutorySlot
+  effect          : HohfeldPosition Actor Action
+  validityEffect  : Option (LegalValidity Actor)
+  deriving Repr
+
+end Generated
 
 end LexKernel

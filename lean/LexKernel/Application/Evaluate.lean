@@ -1,0 +1,114 @@
+import LexKernel.Ports.Export
+import LexKernel.Ports.CaseInput
+import LexKernel.Semantics.Analysis
+import LexKernel.Semantics.Dependencies
+
+namespace LexKernel.Application
+open Lean Semantics Ports
+
+def truth : Truth3 → Json
+  | .tTrue => .str "true"
+  | .tFalse => .str "false"
+  | .tUnknown => .str "unknown"
+
+def resultAmount (v : Amount) : Json :=
+  match v.val with
+  | none => .mkObj [("status",.str "error")]
+  | some i =>
+    let known := !v.canErr && i.lo.isSome && i.lo == i.hi
+    .mkObj [("status",.str (if known then "known" else "unknown")),
+      ("value",if known then toJson i.lo else .null), ("lo",toJson i.lo), ("hi",toJson i.hi),
+      ("canErr",toJson v.canErr)]
+
+def layerValues (d : Decision) (i : Nat) : List (String × Json) :=
+  [("epistemic",truth (d.epistemic.ruleTruth i)),
+   ("adjudicative",truth (d.adjudicative.ruleTruth i)),
+   ("pleadingClosure",truth (d.closure.ruleTruth i))]
+
+def analysis (p : Program) (c : Case) (id : String) : Except String Json := do
+  let ids := p.rules.map (·.id)
+  unless ids.contains id do throw "unknown sensitivity target"
+  let result ← p.analyze c (ids.indexOf id)
+  let impact := match result with
+    | .leaf .tTrue => "DETERMINED_ACTIVE"
+    | .leaf .tFalse => "DETERMINED_INACTIVE"
+    | .leaf .tUnknown => "UNRESOLVED"
+    | .branch .. => "CONTINGENT_ON_SLOTS"
+  return .mkObj [("status",.str impact),("critical",toJson result.critical)]
+
+def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+    (r : CoreRule) (result : RefEvalResult) : Truth3 :=
+  if ruleBodyActive prog env layer false r result.lower result.upper then .tTrue
+  else if ruleBodyActive prog env layer true r result.upper result.lower then .tUnknown
+  else .tFalse
+
+def checkedDecision (p : Program) (c : Case) : Except String Decision := do
+  let d := p.decideCase c
+  for (key,v) in c.stipulations do
+    unless p.keys.contains key.canonical do throw "no in-force judgment for stipulation"
+    if v != .tTrue then
+      let direct := p.decideCase {c with stipulations := c.stipulations.filter (·.1 != key)}
+      if direct.closure.ruleTruth (p.rules.length + p.keys.indexOf key.canonical) == .tTrue then
+        throw "stipulation contradicts established support"
+  return d
+
+def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
+    (sensitivity : Option String := none) : Except String Json := do
+  let p ← buildProgram laws c slice
+  let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
+  let d ← checkedDecision p c
+  let env := p.environment c
+  let procedural := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
+  let compiled := p.compile c procedural
+  let epistemic := p.compile c .epistemic
+  let graph := compiled.graph
+  let mut results := []
+  for (r,i) in indexed do
+    let active := d.closure.ruleTruth i == Truth3.tTrue
+    let accepted := if active then p.established d.closure r else []
+    let values := if active then r.outputs.map (fun (k,v) => (k,resultAmount (v.eval c p.tables))) else []
+    let defeated := indexed.filterMap fun (other,j) =>
+      if d.closure.ruleTruth j == Truth3.tTrue && other.overrides.any (·.target == r.id) then some other.id else none
+    let unresolved := indexed.filterMap fun (other,j) =>
+      if d.closure.ruleTruth j == Truth3.tUnknown && other.overrides.any (·.target == r.id) then some other.id else none
+    let normValid := if ruleInvalidated compiled i d.closure.lower then Truth3.tFalse
+      else if ruleInvalidated compiled i d.closure.upper then Truth3.tUnknown else Truth3.tTrue
+    let some er := epistemic.rules[i]? | throw "invalid epistemic index"
+    let some pr := compiled.rules[i]? | throw "invalid procedural index"
+    let incomplete := values.any (fun (_,v) => optional v "status" != .str "known") ||
+      r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
+    let effectStatus := if active && incomplete then Truth3.tUnknown
+      else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
+    let outcome := Json.mkObj (layerValues d i ++ [
+      ("slotDependencies",toJson (slotDependencies compiled graph i)),
+      ("normValid",truth normValid),
+      ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
+      ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
+      ("effectFullyDetermined",truth effectStatus), ("possibleDefeaters",toJson unresolved),
+      ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
+      ("fiction",if active then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
+      ("anchor",.str (c.anchor r.anchor).iso),
+      ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values),
+      ("effect",toJson ((Judgment.firstPosition accepted).map position)),
+      ("conclusions",toJson (accepted.map judgment)),
+      ("validity",toJson ((Judgment.firstValidity accepted).map reprStr))])
+    results := (r.id,outcome) :: results
+  let judgments := (p.keys.zip (List.range p.keys.length)).map fun (k,j) =>
+    let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
+      let (r,i) := pair
+      if r.claims.contains k then
+        let attacks : List String := indexed.filterMap fun (attack : StatutoryRule × Nat) =>
+          let (a,n) := attack
+          if a.rebuts.any (·.canonical == k) && a.rank.level >= r.rank.level &&
+             d.closure.ruleTruth n == Truth3.tTrue then some a.id else none
+        some (Json.mkObj [("rule",.str r.id), ("rebuttedBy",toJson attacks),
+          ("supportTruth",truth (p.supportTruth d.closure r k)), ("ruleTruth",truth (d.closure.ruleTruth i))])
+      else none
+    Json.mkObj (layerValues d (p.rules.length + j) ++ [("key",judgment k), ("slotDependencies",toJson (slotDependencies compiled graph (p.rules.length + j))), ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
+  let extra ← match sensitivity with
+    | some id => analysis p c id
+    | none => pure Json.null
+  return .mkObj [("convergence",.str (classify graph d.closure)),
+    ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+
+end LexKernel.Application

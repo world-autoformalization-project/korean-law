@@ -1,0 +1,229 @@
+import LexKernel.Semantics.JudgmentIR
+import Lean.Data.Json
+
+/-! The public law authoring language. No I/O and no executable callbacks in a law. -/
+namespace LexKernel
+open Lean Semantics
+
+abbrev Position := HohfeldPosition String
+
+/-- Reduce both descriptions of one legal relation to the same typed identity. -/
+def canonicalPosition : Position → Position
+  | p@(.duty ..) | p@(.noRight ..) | p@(.liability ..) | p@(.disability ..) => p.correlative
+  | p => p
+
+theorem correlative_identity (p : Position) :
+    canonicalPosition p.correlative = canonicalPosition p := by
+  cases p <;> simp [canonicalPosition, HohfeldPosition.correlative]
+
+private theorem canonical_side (p : Position) :
+    canonicalPosition p = p ∨ canonicalPosition p = p.correlative := by
+  cases p <;> first | exact Or.inl rfl | exact Or.inr rfl
+
+/-- Normalization merges exactly the two perspectives of a relation. -/
+theorem canonicalPosition_eq_iff (p q : Position) :
+    canonicalPosition p = canonicalPosition q ↔ p = q ∨ p = q.correlative := by
+  constructor
+  · intro h
+    rcases canonical_side p with hp | hp <;> rcases canonical_side q with hq | hq <;>
+      rw [hp,hq] at h
+    · exact .inl h
+    · exact .inr h
+    · exact .inr (by rw [← h, hohfeld_correlative_involution])
+    · exact .inl (by simpa only [hohfeld_correlative_involution] using congrArg HohfeldPosition.correlative h)
+  · rintro (rfl | rfl)
+    · rfl
+    · exact correlative_identity q
+
+theorem jural_square (p : Position) :
+    p.opposite.correlative = p.correlative.opposite := by
+  cases p <;> simp [HohfeldPosition.correlative, HohfeldPosition.opposite]
+
+inductive Dimension where
+  | won | scalar | bps | months
+  deriving Repr, DecidableEq, ToJson
+
+/-- Construction is unit checked. No implicit Float conversion or partial division. -/
+inductive ValueExpr : Dimension → Type where
+  | const {u} (v : Int) : ValueExpr u
+  | input {u} (key : String) : ValueExpr u
+  | add {u} (a b : ValueExpr u) : ValueExpr u
+  | least {u} (a b : ValueExpr u) : ValueExpr u
+  | greatest {u} (a b : ValueExpr u) : ValueExpr u
+  | scale {u} (a : ValueExpr u) (factor : Nat) : ValueExpr u
+  | divFloor {u} (a : ValueExpr u) (d : Nat) (positive : 0 < d := by decide) : ValueExpr u
+  | applyRate (a : ValueExpr .won) (rate : ValueExpr .bps) : ValueExpr .won
+  | percentToBps (percent : ValueExpr .scalar) : ValueExpr .bps
+  | ifAbsent {u} (key : String) (absent present : ValueExpr u) : ValueExpr u
+  | lookup (table column regionKey anchor : String) : ValueExpr .won
+
+abbrev Money := ValueExpr .won
+
+inductive TemporalEffect where
+  | nextDay (keys : List String) (byEvent : Option String := none)
+  | elapsed (event : String) (months : Nat)
+  | window (expiry event : String) (startMonths endMonths : Nat)
+  | duration (months : Nat)
+  deriving Repr, ToJson
+
+inductive Judgment where
+  | institution (predicate : String) (args : List String)
+  | position (p : Position)
+  | validity (act : String) (status : LegalValidity String)
+  deriving Repr, DecidableEq
+
+structure Slot where
+  id : String
+  label : String
+  bearer : String
+  standard : ProofStandard := .highProbability
+  deriving Repr
+
+inductive ConditionExpr where
+  | fact (key label : String) (standard : Option ProofStandard := none)
+      (bearer : Option String := none) (role : Option BurdenRoleIR := none)
+  | slot (s : Slot)
+  | judgment (key : Judgment)
+  | normValid (ruleId : String)
+  | supportedBy (producer : String) (key : Judgment)
+  | absent (key : String)
+  | cmp {u : Dimension} (op : CmpOp) (a b : ValueExpr u)
+  | temporal (check : TemporalEffect)
+  | neg (a : ConditionExpr)
+  | both (a b : ConditionExpr)
+  | either (a b : ConditionExpr)
+  | guarded (canonicalKeys : List String) (primary fallback : ConditionExpr)
+  | clause (id : String) (body : ConditionExpr)
+
+inductive NormCategory where
+  | conduct | constitutive | competence | evidentiary
+  deriving Repr, DecidableEq, ToJson
+
+inductive CommitmentStatus where
+  | settledStatutory | modelingAssumption | openForPlane2
+  deriving Repr, ToJson
+
+structure Commitment where
+  phrase : String
+  choice : String
+  rationale : String
+  status : CommitmentStatus := .modelingAssumption
+  deriving Repr, ToJson
+
+structure Source where
+  id : String
+  article : String
+  startDate : Date
+  endDate : Option Date
+  sha256 : String
+  deriving Repr
+
+structure Delegation where
+  parentId : String
+  subject : String
+  scope : String
+  deriving Repr, DecidableEq, ToJson
+
+structure MutatisMutandis where
+  targetRuleId : String
+  derivedRuleId : String
+  replaceClause : String
+  newOverrideTarget : String
+  deriving Repr, ToJson
+
+inductive Defeat where
+  | exclude | invalidate
+  deriving Repr, DecidableEq, ToJson
+
+structure Edge where
+  target : String
+  kind : Defeat
+  reason : OverrideReason
+
+structure StatutoryRule where
+  id : String
+  title : String
+  source : Source
+  rank : NormRank := .statute
+  regime : InterpretationRegime := .protectiveTeleological
+  category : NormCategory := .conduct
+  mandatory : Bool := true
+  proponent : String
+  pre : ConditionExpr
+  exc : Option ConditionExpr := none
+  primary : Judgment
+  temporal : Option TemporalEffect := none
+  anchor : String := "asOf"
+  additional : List Judgment := []
+  rebuts : List Judgment := []
+  overrides : List Edge := []
+  references : List String := []
+  delegatedFrom : Option Delegation := none
+  authorizes : List String := []
+  outputs : List (String × Money) := []
+  mutatis : Option MutatisMutandis := none
+  interpretiveCommitments : List Commitment := []
+  coupledArticleJustification : Option String := none
+  fiction : Option String := none
+  protectedParty : Option String := none
+  enumeration : Option ListNature := none
+  derivedFrom : Option String := none
+
+/-- A rule must establish something. Positions and act statuses are projections. -/
+def StatutoryRule.conclusions (r : StatutoryRule) := r.primary :: r.additional
+
+def Judgment.firstPosition (xs : List Judgment) : Option Position :=
+  xs.findSome? (fun | .position p => some p | _ => none)
+
+def Judgment.firstValidity (xs : List Judgment) : Option (LegalValidity String) :=
+  xs.findSome? (fun | .validity _ v => some v | _ => none)
+
+def StatutoryRule.effect (r : StatutoryRule) := Judgment.firstPosition r.conclusions
+def StatutoryRule.validity (r : StatutoryRule) := Judgment.firstValidity r.conclusions
+
+structure BiTemporalTable where
+  id : String
+  rows : List BiTemporalRow
+
+structure AggregateCap where
+  scopeRole : String
+  amountKey : String
+  capKey : String
+  deriving ToJson
+
+inductive InputConstraint where
+  | tableKey (table key : String)
+  | nonnegative (id : String) (keys : List String)
+  | redundant (id : String) (canonical coarse : List String)
+  | ratio (id base target pct : String) (toleranceBps : Nat)
+  deriving ToJson
+
+structure Mutex where
+  ruleIds : List String
+  limit : Nat
+  deriving ToJson
+
+structure StatutePackage where
+  mutexes : List Mutex := []
+  inputs : List InputConstraint := []
+  lawPath : String
+  title : String
+  statuteId : String
+  rules : List StatutoryRule
+  tables : List BiTemporalTable := []
+  stipulable : List Judgment := []
+  aggregateCaps : List AggregateCap := []
+
+def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
+  d.parentId = p.id ∧ p.rank.level > c.rank.level ∧
+  d.subject ∈ p.authorizes ∧ d.scope ≠ "" ∧ c.delegatedFrom = some d
+
+
+/-- Lean's elaborator checks the unit of both operands of a comparison. -/
+scoped infixr:35 " 그리고 " => ConditionExpr.both
+scoped infixr:30 " 또는 " => ConditionExpr.either
+scoped notation "사실 " key:arg label:arg => ConditionExpr.fact key label
+scoped notation "판단 " key:arg => ConditionExpr.judgment key
+scoped notation "규범" => StatutoryRule
+
+end LexKernel
