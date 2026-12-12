@@ -150,3 +150,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 등록된 입법 기록은 `node scripts/run.mjs enact`로 평가한다. [입력 예와 변경 이력](../docs/semantics/enactment.md#등록된-계획의-명령행-실행)을 참조한다.
 
 경로 증거를 사건에 연결할 때는 [경로와 당사자](../docs/semantics/kinship.md)에서 선언한 역할 순서와 관측된 수량을 대조합니다.
+
+[소급효과 조회](../docs/semantics/civil-cancellation.md)는 결론에 연결된 사람과 행위의 사건별 식별자를 사용합니다.
