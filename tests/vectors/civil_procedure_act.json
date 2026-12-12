@@ -43,6 +43,42 @@
     }
   },
   {
+    "vectorId": "CIVPROC_CURE",
+    "description": "불변기간을 지키지 못한 무귀책 사유가 없어진 당시 외국에 있던 당사자의 30일째.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-31",
+        "events": {
+          "civilPeremptoryLastDay": "2026-11-26",
+          "cureObstacleEndedDate": "2026-12-01"
+        }
+      },
+      "facts": {
+        "civilPeremptoryMissed": true,
+        "curePartyAbroadAtRemoval": true,
+        "cureTwoWeeksExtended": false,
+        "cureThirtyExtended": false
+      },
+      "slotInputs": {
+        "CIVPROC-173-UNAVOIDABLE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVPROC-173-1": "true",
+          "RULE-CIVPROC-173-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:procedural_cure_available(cureApplicant,missedAct)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "CIVPROC_PROVISIONAL",
     "description": "상소기간 말일에는 가집행 인적 효력과 기판력이 다름.",
     "request": {

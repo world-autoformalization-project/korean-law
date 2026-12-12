@@ -2070,6 +2070,38 @@
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
+## RULE-CIVPROC-173-1 · 제173조 제1항 — 불변기간을 놓친 당사자의 소송행위 추후보완 가능성
+
+> ①당사자가 책임질 수 없는 사유로 말미암아 불변기간을 지킬 수 없었던 경우에는 그 사유가 없어진 날부터 2주 이내에 게을리 한 소송행위를 보완할 수 있다. 다만, 그 사유가 없어질 당시 외국에 있던 당사자에 대하여는 이 기간을 30일로 한다.
+
+원문 CIVPROC-ART-173-1 · SHA-256 ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786
+
+- 적용 기준 cureObstacleEndedDate · 2026-10-02부터 미정까지(종료일 제외)
+- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (cureObstacleEndedDate ≤ 평가일 그리고 ((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정(사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval)) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))) [period]))
+- 예외 없음
+- 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
+- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함 (기간이 지난 사실만으로 추후보완을 인정하지 않음)
+- 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
+- 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
+- 대조 항목 ‘책임질 수 없는 사유’ → `/pre/args/0/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
+- 대조 항목 ‘그 사유가 없어진 날부터’ → `/anchor` = `cureObstacleEndedDate` · 검토 대기
+- 대조 항목 ‘2주 이내’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `15` · 검토 대기
+- 대조 항목 ‘외국에 있던 당사자’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `curePartyAbroadAtRemoval` · 검토 대기
+- 대조 항목 ‘30일’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `31` · 검토 대기
+
+## RULE-CIVPROC-173-2 · 제173조 제2항 — 추후보완 기간에 대한 제172조 적용 배제
+
+> ②제1항의 기간에 대하여는 제172조의 규정을 적용하지 아니한다.
+
+원문 CIVPROC-ART-173-2 · SHA-256 0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe
+
+- 적용 기준 cureObstacleEndedDate · 2026-10-02부터 미정까지(종료일 제외)
+- 요건 (cureObstacleEndedDate ≤ 평가일 그리고 (이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) [missed])
+- 예외 없음
+- 도출 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
+- 해석 선택 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
+- 대조 항목 ‘제172조의 규정을 적용하지 아니한다’ → `/conclusions/0/args/0` = `procedural_cure_excludes_court_adjustment` · 검토 대기
+
 ## RULE-CIVPROC-498-BAR · 제498조 — 상소기간 또는 기간 내 적법한 상소에 따른 확정 차단
 
 > 판결은 상소를 제기할 수 있는 기간 또는 그 기간 이내에 적법한 상소제기가 있을 때에는 확정되지 아니한다.

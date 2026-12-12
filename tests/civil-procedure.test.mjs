@@ -30,6 +30,30 @@ function evaluate({ facts, events, slots, grounding, procedure, recorded, asOf }
   return { row, state, bound: state("216-BIND") };
 }
 
+test("the procedural cure period runs from removal of the obstacle for the same party", () => {
+  const row = (asOf,abroad,slots = {},facts = {},events = {}) => evaluate({
+    asOf,events:{civilPeremptoryLastDay:"2026-11-26",cureObstacleEndedDate:day(1),...events},
+    facts:{civilPeremptoryMissed:true,curePartyAbroadAtRemoval:abroad,cureTwoWeeksExtended:false,
+      cureThirtyExtended:false,...facts},slots:{"173-UNAVOIDABLE":yes,...slots}
+  });
+  for (const [asOf,abroad,expected] of [
+    [day(15),undefined,"true"],[day(16),undefined,"unknown"],[day(16),false,"false"],
+    [day(31),true,"true"],["2027-01-05",true,"false"],["2027-01-05",undefined,"false"]
+  ]) {
+    const d = row(asOf,abroad);
+    assert.equal(d.state("173-1"),expected);
+    assert.equal(d.state("173-2"),"true");
+  }
+  assert.equal(row(day(16),true,{"173-UNAVOIDABLE":no}).state("173-1"),"false");
+  assert.equal(row(day(16),true,{"173-UNAVOIDABLE":undefined}).state("173-1"),"unknown");
+  assert.equal(row(day(16),true,{},{civilPeremptoryMissed:false}).state("173-1"),"false");
+  assert.equal(row(day(16),false,{},{cureTwoWeeksExtended:undefined}).state("173-1"),"unknown");
+  assert.equal(row(day(16),true,{},{},{cureObstacleEndedDate:undefined}).state("173-1"),"unknown");
+  assert.equal(row(day(16),true,{},{},{cureObstacleEndedDate:day(17)}).state("173-1"),"false");
+  assert.equal(row(day(16),true,{},{},{civilPeremptoryLastDay:day(16)}).state("173-1"),"false");
+  assert.equal(row(day(22),true).bound,"true");
+});
+
 test("timely proper appeal blocks finality even against a contrary summary", () => {
   const filed = (date, status) => evaluate({
     events: { civilAppealDate: day(date) }, slots: { "498-ADMISSIBLE": status }

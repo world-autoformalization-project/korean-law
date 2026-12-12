@@ -2,6 +2,9 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.CivilProcedureAct
 
+def unavoidable : Slot :=
+  ⟨"CIVPROC-173-UNAVOIDABLE","당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음","cureApplicant",.highProbability⟩
+
 def admissibleAppeal : Slot :=
   ⟨"CIVPROC-498-ADMISSIBLE","선고된 이 부분에 대한 상소가 적법함","appellant",.highProbability⟩
 def operativePart : Slot :=

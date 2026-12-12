@@ -2062,6 +2062,40 @@
       "expected": "civil_finality_bar"
     }
   ],
+  "RULE-CIVPROC-173-1": [
+    {
+      "phrase": "책임질 수 없는 사유",
+      "path": "/pre/args/0/args/0",
+      "expected": "CIVPROC-173-UNAVOIDABLE"
+    },
+    {
+      "phrase": "그 사유가 없어진 날부터",
+      "path": "/anchor",
+      "expected": "cureObstacleEndedDate"
+    },
+    {
+      "phrase": "2주 이내",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 15
+    },
+    {
+      "phrase": "외국에 있던 당사자",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "curePartyAbroadAtRemoval"
+    },
+    {
+      "phrase": "30일",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 31
+    }
+  ],
+  "RULE-CIVPROC-173-2": [
+    {
+      "phrase": "제172조의 규정을 적용하지 아니한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "procedural_cure_excludes_court_adjustment"
+    }
+  ],
   "RULE-CIVPROC-216-1": [
     {
       "phrase": "확정판결",

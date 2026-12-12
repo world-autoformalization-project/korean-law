@@ -45,6 +45,7 @@ def profiles : List Profile := [
     Statutes.ConstitutionalCourtAct.Concepts.retrialAvailable,Statutes.ConstitutionalCourtAct.Concepts.adaptedProcedure,
     Statutes.CriminalProcedureAct.Concepts.retrialForum]⟩,
   Statutes.CivilProcedureAct.Concepts.profile,
+  Statutes.CivilProcedureAct.Concepts.cureProfile,
   Statutes.Administration.Judgments.profile,
   ⟨"administrativeAction",[recorded, operative, voidInitially, reviewRequired, reviewOptional,
     showingRequired, withoutDecision, withoutAppeal, filedWithoutDecision, filedWithoutAppeal,
