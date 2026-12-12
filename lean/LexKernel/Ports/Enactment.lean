@@ -15,13 +15,6 @@ private def exact (j : Json) (keys : List String) : Except String Unit := do
   for (k,_) in ← fields j do
     unless keys.contains k do throw ("unexpected enactment field: " ++ k)
 
-private def dates : TemporalEffect → List String
-  | .dayLE a b _ => [a,b].filterMap fun | .event k => some k | _ => none
-  | .nextDay keys event => keys ++ event.toList
-  | .onOrBefore a b | .window a b .. => [a,b]
-  | .elapsed k _ => [k]
-  | .duration _ => []
-
 private def record (rules : List StatutoryRule) (j : Json) (dispute := false) :
     Except String Case := do
   exact j (["timeline","facts","slotInputs","rosters"] ++ if dispute then ["procedure"] else [])
@@ -29,7 +22,7 @@ private def record (rules : List StatutoryRule) (j : Json) (dispute := false) :
   exact t ["asOf","events","recorded","evidenceFrom","disclosed","requiredEvents"]
   let leaves := rules.flatMap StatutoryRule.leaves
   let events := (rules.flatMap fun r => r.anchor :: r.premiseDate.toList) ++
-    (leaves.flatMap fun | .temporal e => dates e | _ => [])
+    (leaves.flatMap fun | .temporal e => e.eventKeys | _ => [])
   exact (optional t "events" (.mkObj [])) events
   let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
   exact (optional j "slotInputs" (.mkObj [])) slots

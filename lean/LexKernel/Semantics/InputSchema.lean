@@ -3,6 +3,15 @@ import LexKernel.Semantics.Quantity
 namespace LexKernel
 open Semantics
 
+/-- Named observations in a temporal condition. Fixed dates and the cutoff
+    are not caller-supplied events. -/
+def TemporalEffect.eventKeys : TemporalEffect → List String
+  | .dayLE a b _ => [a,b].filterMap fun | .event k => some k | _ => none
+  | .nextDay keys event => keys ++ event.toList
+  | .onOrBefore a b | .window a b .. => [a,b]
+  | .elapsed k _ => [k]
+  | .duration _ => []
+
 /-- A name has one quantity dimension across both branches, outputs, and editions. -/
 def ValueExpr.inputs : {u : Dimension} → ValueExpr u → List (String × Dimension)
   | u, .input k => [(k,u)]

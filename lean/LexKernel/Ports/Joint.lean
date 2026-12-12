@@ -18,13 +18,6 @@ private def parseRow (j : Json) : Except String Row := do
   let args ← (← (← g.getObjVal? "bindings").getArr?).toList.mapM Ports.argument
   return ⟨← string g "profile",← string g "scope",args⟩
 
-private def events : TemporalEffect → List String
-  | .dayLE a b _ => [a,b].filterMap fun | .event k => some k | _ => none
-  | .nextDay ks byEvent => ks ++ byEvent.toList
-  | .onOrBefore a b | .window a b .. => [a,b]
-  | .elapsed k _ => [k]
-  | .duration _ => []
-
 private def flatten (rows : List (Instance × Json)) (field : String)
     (allowed : List String) (dated := false) : Except String Json := do
   let mut entries := []
@@ -49,7 +42,7 @@ private def observations (families : List Family) (laws : List StatutePackage) (
   let numeric := (rules.flatMap StatutoryRule.inputs).map Prod.fst
   let facts := numeric ++ leaves.filterMap fun | .fact k .. | .absent k => some k | _ => none
   let dates := extra ++ (rules.flatMap fun r => r.anchor :: r.premiseDate.toList) ++
-    (leaves.flatMap fun | .temporal t => events t | _ => [])
+    (leaves.flatMap fun | .temporal t => t.eventKeys | _ => [])
   let mut required := []
   for (row,v) in rows do
     let t := optional v "timeline" (.mkObj [])

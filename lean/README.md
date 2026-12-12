@@ -192,3 +192,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [고정점 평가](../docs/semantics/well-founded-semantics.md)에서 판단의 인덱스와 반박 후보를 한 단계 안에서 재사용합니다. 단계별 동등성 및 예제의 두 경계는 Lean 커널에서 검증합니다.
 
 [효력 상실 범위](../docs/semantics/edition-review.md)는 심판 대상과 원문 및 시행일을 따라 추적합니다.
+
+여러 결정의 기록을 합산하려면 [심사 기록 묶음](../docs/semantics/review-batch.md)에 각 기록과 본안을 따로 제출합니다.
