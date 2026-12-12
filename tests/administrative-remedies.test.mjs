@@ -115,6 +115,16 @@ test("prior review, pending periods and the filing-date assessment are independe
     [req("2026-06-12",false),{"AL-18-1":true,"AL-20-2-FILED":true}],
     [req("2026-07-01",false),{...pending,"AL-18-1":true}],
     [req("2026-07-01",true),{...pending,"AL-18-1":false}],
+    [req("2026-07-01",true,{},{administrativeAppealAvailable:undefined}),
+      {...pending,"AL-20-1-APPEAL":true,"AL-20-1-UNAWARE":false}],
+    [req("2026-07-01",false,{},{administrativeAppealAvailable:undefined}),
+      {"AL-20-1-APPEAL":"unknown"}],
+    [req("2026-07-01",true,{},{administrativeAppealFiled:false}),
+      {"AL-20-1-APPEAL":false,"AL-20-1-PENDING":false}],
+    [req("2026-07-01",true,{},{administrativeAppealAvailable:undefined},{"AL-SLOT-20-1-REVIEW":undefined}),
+      {"AL-20-1-APPEAL":"unknown"}],
+    [req("2026-07-01",false,{},{administrativeAppealAvailable:false}),
+      {"AL-20-1-APPEAL":false}],
     [req("2026-07-01"),{...pending,"AL-18-1":"unknown"}],
     [req("2026-07-01",false,noDates,{reviewNotDecided:true}),pending],
     [req("2026-07-01",false,noDates),{"AL-20-1-PENDING":"unknown","AL-20-2-PENDING":"unknown",
@@ -129,5 +139,23 @@ test("prior review, pending periods and the filing-date assessment are independe
     [ordinary("2027-06-02",{dispositionKnownDate:"2027-05-15"},{},{"AL-SLOT-20-2-CAUSE":proof()}),
       {"AL-20-2-ELAPSED":true,"AL-20-2":true,"AL-20-2-FILED":true}],
     [ordinary("2026-09-02",{},{shortPeriodExtended:undefined}),{"AL-20-1-ELAPSED":"unknown"}]
+  ]);
+});
+
+test("filing does not supply the missing knowledge date or imply elapsed time", () => {
+  const day = "2026-06-02";
+  const missing = {dispositionKnownDate:undefined};
+  const flag = "AL-20-1-FILED-BEFORE-KNOWLEDGE";
+  const before = {"AL-20-1-UNAWARE":true,[flag]:true,"AL-20-1-ELAPSED":false,"AL-20-1-PENDING":false};
+  check([
+    [ordinary(day),before],
+    [ordinary(day,missing, {dispositionNotKnown:true}),before],
+    [ordinary(day,missing),{"AL-20-1-UNAWARE":"unknown",[flag]:"unknown",
+      "AL-20-1-ELAPSED":"unknown","AL-20-1":"unknown"}],
+    [ordinary(day,{}, {annulmentFiled:false}),{...before,[flag]:false}],
+    [ordinary("2026-06-03"),{"AL-20-1-UNAWARE":false,[flag]:false,"AL-20-1":true}],
+    [ordinary("2026-06-03",{annulmentFilingDate:day}),
+      {"AL-20-1-UNAWARE":false,[flag]:true,"AL-20-1":true,"AL-20-1-ELAPSED":false}],
+    [ordinary(day,{dispositionKnownDate:"2026-05-30"}),{"AL-20-1-UNAWARE":false,[flag]:false}]
   ]);
 });

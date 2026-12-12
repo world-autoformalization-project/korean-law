@@ -13,6 +13,12 @@ private def para2 : Source :=
     "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568"⟩
 private def separate := some "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함"
 
+/-- The existing aggregate observation includes mandatory review. A separate
+    stipulation of that narrower statutory ground is sufficient by itself. -/
+private def reviewAvailable : ConditionExpr :=
+  let aggregate := 사실 "administrativeAppealAvailable" "제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음"
+  .guarded [] (판단 reviewRequired.template 또는 aggregate) aggregate
+
 def RULE_AL_20_1_APPEAL : 규범 where
   id := "RULE-AL-20-1-APPEAL"
   title := "행정심판에 따른 취소소송 제소기간 기산 특례"
@@ -23,11 +29,14 @@ def RULE_AL_20_1_APPEAL : 규범 where
   proponent := "plaintiff"
   pre := appealed 그리고
     .temporal (.dayLE (.event "administrativeAppealDate") .asOf) 그리고
-    (사실 "administrativeAppealAvailable" "제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음" 또는
+    (reviewAvailable 또는
       사실 "incorrectAppealNotice" "행정청이 행정심판청구가 가능하다고 잘못 알림") 그리고
     .slot applicableReview
   primary := appealRoute.template
   interpretiveCommitments := [
+    {phrase := "제18조제1항 단서에 규정한 경우"
+     choice := "같은 사건에 전치 규정이 적용되면 심판청구 가능 사유 중 하나로 인정함"
+     rationale := "별도 전치 판단이 없으면 단서까지 포함한 청구 가능 자료를 사용함. 임의 전치만으로 청구 가능성을 부정하지 않음"},
     {phrase := "행정심판청구가 있은 때"
      choice := "청구 가능성 또는 오고지와 실제 청구를 요구하고 청구기간 등 적용 전제는 원고 부담의 고도 개연성 슬롯으로 둠"
      rationale := "청구를 접수했다는 사실만으로 기산점을 옮기지 않음"}]
@@ -56,9 +65,33 @@ private def clock (id title : String) (source : Source) (condition : ConditionEx
   references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
 
 private def waitingDecision := appeal 그리고 orderedAppeal 그리고 reviewPending
+private def waitingKnowledge := ConditionExpr.guarded ["dispositionKnownDate"]
+  (knowledgeSequence 그리고 .neg (available "dispositionKnownDate"))
+  (사실 "dispositionNotKnown" "기준일까지 해당 원고가 처분등이 있음을 알지 못함")
 private def waitingService := appeal 그리고 orderedAppeal 그리고
   .guarded ["reviewServiceDate"] (serviceSequence 그리고 .neg (available "reviewServiceDate"))
     (waitingDecision 또는 사실 "reviewNotServed" "기준일까지 이 심판의 재결서 정본이 송달되지 않음")
+
+def RULE_AL_20_1_UNAWARE : 규범 := clock "RULE-AL-20-1-UNAWARE"
+  "일반 기산점인 처분 인지일 전" para1
+  (.neg appeal 그리고 waitingKnowledge) knowledgePending.template
+
+def RULE_AL_20_1_FILED_BEFORE_KNOWLEDGE : 규범 where
+  id := "RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE"
+  title := "일반 기산점인 처분 인지일보다 앞선 제소 기록"
+  source := para1
+  coupledArticleJustification := separate
+  category := .constitutive
+  regime := .literalOnly
+  proponent := "plaintiff"
+  establishedAt := some "annulmentFilingDate"
+  pre := 사실 "annulmentFiled" "이 원고가 실제 취소소송을 제기함" 그리고
+    .supportedBy RULE_AL_20_1_UNAWARE.id knowledgePending.template
+  primary := filedBeforeKnowledge.template
+  references := [RULE_AL_20_1_UNAWARE.id]
+  interpretiveCommitments := [
+    {phrase := "처분등이 있음을 안 날부터", choice := "제소 당시 기록상 인지 전인지 따로 대조함"
+     rationale := "순서의 재확인에만 사용함. 제소 사실로 인지일을 보충하거나 기간 도과를 추론하지 않음"}]
 
 def RULE_AL_20_1_PENDING : 규범 := clock "RULE-AL-20-1-PENDING"
   "심판 특례상 90일 기산 전" para1 waitingService shortPending.template
@@ -78,7 +111,7 @@ private def shortExpired (event : String) := available event 그리고 .neg (nin
 
 def RULE_AL_20_1_ELAPSED : 규범 := clock "RULE-AL-20-1-ELAPSED"
   "조정 말일을 반영한 90일 도과" para1
-  ((.neg appeal 그리고 knowledgeSequence 그리고 shortExpired "dispositionKnownDate") 또는
+  ((.neg appeal 그리고 .neg waitingKnowledge 그리고 knowledgeSequence 그리고 shortExpired "dispositionKnownDate") 또는
    (appeal 그리고 .neg waitingService 그리고 serviceSequence 그리고 shortExpired "reviewServiceDate")) shortElapsed.template
 
 def RULE_AL_20_1 : 규범 where
@@ -180,7 +213,8 @@ def statute : StatutePackage where
   title := "행정소송법"
   statuteId := "KR-LAW-ADMIN-LITIGATION"
   stipulable := [reviewRequired.template]
-  rules := priorReview ++ [RULE_AL_20_1_APPEAL,RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
+  rules := priorReview ++ [RULE_AL_20_1_APPEAL,RULE_AL_20_1_UNAWARE,RULE_AL_20_1_FILED_BEFORE_KNOWLEDGE,
+    RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
     RULE_AL_20_1_ELAPSED,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
     Judgments.effects ++ Judgments.agencies ++ Judgments.retrial
 

@@ -111,15 +111,47 @@
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (administrativeAppealDate ≤ 평가일 그리고 ((제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable) 또는 행정청이 행정심판청구가 가능하다고 잘못 알림 (incorrectAppealNotice)) 그리고 미결 판단 청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨 (AL-SLOT-20-1-REVIEW · highProbability · 부담 plaintiff))))
+- 요건 (이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (administrativeAppealDate ≤ 평가일 그리고 ((주 분기 선택 조건 [판단(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction)) 중 하나라도 값에 합의함]에 해당하면 [(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction) 또는 제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable))], 그 밖에는 [제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable)] 또는 행정청이 행정심판청구가 가능하다고 잘못 알림 (incorrectAppealNotice)) 그리고 미결 판단 청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨 (AL-SLOT-20-1-REVIEW · highProbability · 부담 plaintiff))))
 - 예외 없음
 - 도출 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
+- 해석 선택 [modelingAssumption] 제18조제1항 단서에 규정한 경우 → 같은 사건에 전치 규정이 적용되면 심판청구 가능 사유 중 하나로 인정함 (별도 전치 판단이 없으면 단서까지 포함한 청구 가능 자료를 사용함. 임의 전치만으로 청구 가능성을 부정하지 않음)
 - 해석 선택 [modelingAssumption] 행정심판청구가 있은 때 → 청구 가능성 또는 오고지와 실제 청구를 요구하고 청구기간 등 적용 전제는 원고 부담의 고도 개연성 슬롯으로 둠 (청구를 접수했다는 사실만으로 기산점을 옮기지 않음)
+- 대조 항목 ‘제18조제1항 단서에 규정한 경우’ → `/pre/args/1/args/1/args/0/args/0/args/1/args/0/args/0/args/0` = `annulment_review_required_by_other_act` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/0/args/0` = `administrativeAppealFiled` · 검토 대기
 - 대조 항목 ‘잘못 알린 경우’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `incorrectAppealNotice` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/0/args/0/dayLE/earlier/event/key` = `administrativeAppealDate` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/1/args/1/args/0` = `AL-SLOT-20-1-REVIEW` · 검토 대기
+
+## RULE-AL-20-1-UNAWARE · 제20조 제1항 — 일반 기산점인 처분 인지일 전
+
+> ①취소소송은 처분등이 있음을 안 날부터 90일 이내에 제기하여야 한다. 다만, 제18조제1항 단서에 규정한 경우와 그 밖에 행정심판청구를 할 수 있는 경우 또는 행정청이 행정심판청구를 할 수 있다고 잘못 알린 경우에 행정심판청구가 있은 때의 기간은 재결서의 정본을 송달받은 날부터 기산한다.
+
+원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 (부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 주 분기 선택 조건 [관찰(dispositionKnownDate) 중 하나라도 기록에 있음]에 해당하면 [(dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 부정(dispositionKnownDate ≤ 평가일))], 그 밖에는 [기준일까지 해당 원고가 처분등이 있음을 알지 못함 (dispositionNotKnown)]))
+- 예외 없음
+- 도출 제도적 사실 annulment_disposition_knowledge_pending(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
+- 대조 항목 ‘처분등이 있음을 안 날’ → `/pre/args/1/args/1/args/0/0` = `dispositionKnownDate` · 검토 대기
+- 대조 항목 ‘안 날부터’ → `/conclusions/0/args/0` = `annulment_disposition_knowledge_pending` · 검토 대기
+
+## RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE · 제20조 제1항 — 일반 기산점인 처분 인지일보다 앞선 제소 기록
+
+> ①취소소송은 처분등이 있음을 안 날부터 90일 이내에 제기하여야 한다. 다만, 제18조제1항 단서에 규정한 경우와 그 밖에 행정심판청구를 할 수 있는 경우 또는 행정청이 행정심판청구를 할 수 있다고 잘못 알린 경우에 행정심판청구가 있은 때의 기간은 재결서의 정본을 송달받은 날부터 기산한다.
+
+원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-20-1-UNAWARE의 지지 경로로 성립한 판단 (제도적 사실 annulment_disposition_knowledge_pending(plaintiff, disposition, annulmentAction)))
+- 예외 없음
+- 지위 개시 당시 요건 annulmentFilingDate
+- 도출 제도적 사실 annulment_filed_before_recorded_knowledge(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
+- 해석 선택 [modelingAssumption] 처분등이 있음을 안 날부터 → 제소 당시 기록상 인지 전인지 따로 대조함 (순서의 재확인에만 사용함. 제소 사실로 인지일을 보충하거나 기간 도과를 추론하지 않음)
+- 대조 항목 ‘제기하여야 한다’ → `/establishedAt` = `annulmentFilingDate` · 검토 대기
+- 대조 항목 ‘안 날부터’ → `/pre/args/1/args/0` = `RULE-AL-20-1-UNAWARE` · 검토 대기
 
 ## RULE-AL-20-1-PENDING · 제20조 제1항 — 심판 특례상 90일 기산 전
 
@@ -156,7 +188,7 @@
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 (dispositionKnownDate ≤ 평가일 그리고 부정((dispositionKnownDate ≤ 평가일 그리고 (부정(dispositionKnownDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd))))))) 또는 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 부정(reviewServiceDate ≤ 평가일))], 그 밖에는 [((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])) 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]))) 그리고 (((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 (reviewServiceDate ≤ 평가일 그리고 부정((reviewServiceDate ≤ 평가일 그리고 (부정(reviewServiceDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd))))))))))
+- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (부정(주 분기 선택 조건 [관찰(dispositionKnownDate) 중 하나라도 기록에 있음]에 해당하면 [(dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 부정(dispositionKnownDate ≤ 평가일))], 그 밖에는 [기준일까지 해당 원고가 처분등이 있음을 알지 못함 (dispositionNotKnown)]) 그리고 (dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 (dispositionKnownDate ≤ 평가일 그리고 부정((dispositionKnownDate ≤ 평가일 그리고 (부정(dispositionKnownDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd)))))))) 또는 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 부정(reviewServiceDate ≤ 평가일))], 그 밖에는 [((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])) 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]))) 그리고 (((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 (reviewServiceDate ≤ 평가일 그리고 부정((reviewServiceDate ≤ 평가일 그리고 (부정(reviewServiceDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd))))))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
