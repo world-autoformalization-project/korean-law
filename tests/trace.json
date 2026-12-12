@@ -939,5 +939,95 @@
       "path": "/pre/args/1/args/1/args/1/args/2/op",
       "expected": "add"
     }
+  ],
+  "RULE-CIVIL-ADD-10429-1": [
+    {
+      "phrase": "2013년 7월 1일부터",
+      "path": "/commitments/0/choice",
+      "expected": "시행일 당일부터 날짜별 적용 규칙에 포함함"
+    },
+    {
+      "phrase": "시행한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_10429_commenced"
+    }
+  ],
+  "RULE-CIVIL-ADD-10429-2-1": [
+    {
+      "phrase": "금치산",
+      "path": "/pre/args/0/args/1/args/0/args/0",
+      "expected": "interdictedAt10429Commencement"
+    },
+    {
+      "phrase": "한정치산",
+      "path": "/pre/args/0/args/1/args/1/args/0",
+      "expected": "quasiInterdictedAt10429Commencement"
+    },
+    {
+      "phrase": "종전의 규정을 적용한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_10429_former_rules_apply"
+    }
+  ],
+  "RULE-CIVIL-ADD-10429-2-2-EVENT": [
+    {
+      "phrase": "성년후견",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "civil10429AdultGuardianship"
+    },
+    {
+      "phrase": "한정후견",
+      "path": "/pre/args/1/args/0/args/1/args/0/args/0",
+      "expected": "civil10429LimitedGuardianship"
+    },
+    {
+      "phrase": "특정후견",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0",
+      "expected": "civil10429SpecificGuardianship"
+    },
+    {
+      "phrase": "임의후견감독인",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/0",
+      "expected": "civil10429SupervisorAppointed"
+    },
+    {
+      "phrase": "개시되거나",
+      "path": "/pre/args/1/args/1/args/0/window/event",
+      "expected": "civil10429FirstEventDate"
+    }
+  ],
+  "RULE-CIVIL-ADD-10429-2-2-5Y": [
+    {
+      "phrase": "이 법 시행일부터 5년이 경과한 때",
+      "path": "/commitments/0/choice",
+      "expected": "2013년 7월 1일 0시부터 5년이 지난 2018년 7월 1일 0시를 이 경로의 시작으로 둠"
+    },
+    {
+      "phrase": "이 법 시행일부터",
+      "path": "/pre/args/0/args/0",
+      "expected": "civil_10429_commenced"
+    }
+  ],
+  "RULE-CIVIL-ADD-10429-2-2": [
+    {
+      "phrase": "제1항의 금치산자 또는 한정치산자",
+      "path": "/pre/args/0/args/1/op",
+      "expected": "or"
+    },
+    {
+      "phrase": "또는 이 법 시행일부터",
+      "path": "/pre/args/1/op",
+      "expected": "or"
+    },
+    {
+      "phrase": "5년이 경과한 때",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "civil_10429_five_years_elapsed"
+    },
+    {
+      "phrase": "장래를 향하여 그 효력을 잃는다",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_10429_declaration_lapsed"
+    }
   ]
 }

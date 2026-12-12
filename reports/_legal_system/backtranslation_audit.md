@@ -1,4 +1,4 @@
-# 민법 (미성년자의 능력, 법률행위의 취소, 임대차, 혈족, 상속) 원문 대조
+# 민법 (미성년자의 능력, 후견 경과조치, 법률행위의 취소, 임대차, 혈족, 상속) 원문 대조
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
@@ -420,6 +420,87 @@
 - 해석 선택 [modelingAssumption] 제1항과 같다 → 동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제 (미성년자 부분만 이식하고 피한정후견인은 제외)
 - 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CONSENT-TRICK` · 검토 대기
 - 대조 항목 ‘제1항과 같다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기
+
+## RULE-CIVIL-ADD-10429-1 · 부칙 <법률 제10429호, 2011. 3. 7.> 제1조 (시행일) — 법률 제10429호 시행
+
+> 이 법은 2013년 7월 1일부터 시행한다.
+
+원문 CIVIL-ADD-10429-1 · SHA-256 d8700729aeb0b11d209e2757472c65380c628af49007fb79b6ffaeabdd786c5b
+
+- 적용 기준 asOf · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 0(scalar) = 0(scalar)
+- 예외 없음
+- 도출 제도적 사실 civil_10429_commenced()
+- 해석 선택 [modelingAssumption] 2013년 7월 1일부터 → 시행일 당일부터 날짜별 적용 규칙에 포함함 (시행일은 법률에서 정한 고정일이므로 사건 입력으로 변경하지 않음)
+- 대조 항목 ‘2013년 7월 1일부터’ → `/commitments/0/choice` = `시행일 당일부터 날짜별 적용 규칙에 포함함` · 검토 대기
+- 대조 항목 ‘시행한다’ → `/conclusions/0/args/0` = `civil_10429_commenced` · 검토 대기
+
+## RULE-CIVIL-ADD-10429-2-1 · 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제1항 (금치산자 등에 관한 경과조치) — 종전 금치산·한정치산 규정의 적용
+
+> ① 이 법 시행 당시 이미 금치산 또는 한정치산의 선고를 받은 사람에 대하여는 종전의 규정을 적용한다.
+
+원문 CIVIL-ADD-10429-2-1 · SHA-256 21a361599095b9d771cd19ecbbbe59f40e2d4e428a7295aeffdadb4dec60dd93
+
+- 적용 기준 asOf · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 ((제도적 사실 civil_10429_commenced() 그리고 (시행 당시 종전 금치산 선고의 효력이 있었음 (interdictedAt10429Commencement) 또는 시행 당시 종전 한정치산 선고의 효력이 있었음 (quasiInterdictedAt10429Commencement))) 그리고 부정((제도적 사실 civil_10429_guardianship_event(person) 또는 제도적 사실 civil_10429_five_years_elapsed())))
+- 예외 없음
+- 도출 제도적 사실 civil_10429_former_rules_apply(person)
+- 해석 선택 [modelingAssumption] 이미 금치산 또는 한정치산의 선고를 받은 사람 → 시행 당시 효력이 있는 종전 선고를 확인함 (선고 청구와 이미 효력을 잃은 선고를 제외함)
+- 해석 선택 [modelingAssumption] 종전의 규정을 적용한다 → 제2항의 실효 사유가 없을 때에만 계속 적용을 확인함 (후견 개시나 선임이 미정일 때 절차 종결만으로 부존재를 인정하지 않음)
+- 대조 항목 ‘금치산’ → `/pre/args/0/args/1/args/0/args/0` = `interdictedAt10429Commencement` · 검토 대기
+- 대조 항목 ‘한정치산’ → `/pre/args/0/args/1/args/1/args/0` = `quasiInterdictedAt10429Commencement` · 검토 대기
+- 대조 항목 ‘종전의 규정을 적용한다’ → `/conclusions/0/args/0` = `civil_10429_former_rules_apply` · 검토 대기
+
+## RULE-CIVIL-ADD-10429-2-2-EVENT · 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치) — 시행 후 최초 후견 개시 또는 임의후견감독인 선임
+
+> ② 제1항의 금치산자 또는 한정치산자에 대하여 이 법에 따라 성년후견, 한정후견, 특정후견이 개시되거나 임의후견감독인이 선임된 경우 또는 이 법 시행일부터 5년이 경과한 때에는 그 금치산 또는 한정치산의 선고는 장래를 향하여 그 효력을 잃는다.
+
+원문 CIVIL-ADD-10429-2-2 · SHA-256 2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68
+
+- 적용 기준 civil10429FirstEventDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 civil_10429_commenced() 그리고 ((성년후견 개시 (civil10429AdultGuardianship) 또는 (한정후견 개시 (civil10429LimitedGuardianship) 또는 (특정후견 개시 (civil10429SpecificGuardianship) 또는 임의후견감독인 선임 (civil10429SupervisorAppointed)))) 그리고 civil10429FirstEventDate 기준 0~0개월 전 구간에 civil10429FirstEventDate 발생(평가일까지)))
+- 예외 없음
+- 시간 효과 civil10429FirstEventDate 기준 0~0개월 전 구간에 civil10429FirstEventDate 발생(평가일까지)
+- 도출 제도적 사실 civil_10429_guardianship_event(person)
+- 공통 원문 사유 제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함
+- 해석 선택 [modelingAssumption] 이 법에 따라 → 시행일 이후 같은 사람에게 처음 발생한 해당 사건의 종류와 일자를 확인함 (시행 전 사건은 이 법에 따른 사유가 될 수 없으며 개시·선임일 당일부터 반영함)
+- 대조 항목 ‘성년후견’ → `/pre/args/1/args/0/args/0/args/0` = `civil10429AdultGuardianship` · 검토 대기
+- 대조 항목 ‘한정후견’ → `/pre/args/1/args/0/args/1/args/0/args/0` = `civil10429LimitedGuardianship` · 검토 대기
+- 대조 항목 ‘특정후견’ → `/pre/args/1/args/0/args/1/args/1/args/0/args/0` = `civil10429SpecificGuardianship` · 검토 대기
+- 대조 항목 ‘임의후견감독인’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/0` = `civil10429SupervisorAppointed` · 검토 대기
+- 대조 항목 ‘개시되거나’ → `/pre/args/1/args/1/args/0/window/event` = `civil10429FirstEventDate` · 검토 대기
+
+## RULE-CIVIL-ADD-10429-2-2-5Y · 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치, 5년 경과 시점) — 시행일부터 5년 경과
+
+> ② 제1항의 금치산자 또는 한정치산자에 대하여 이 법에 따라 성년후견, 한정후견, 특정후견이 개시되거나 임의후견감독인이 선임된 경우 또는 이 법 시행일부터 5년이 경과한 때에는 그 금치산 또는 한정치산의 선고는 장래를 향하여 그 효력을 잃는다.
+
+원문 CIVIL-ADD-10429-2-2-5Y · SHA-256 2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68
+
+- 적용 기준 asOf · 2018-07-01부터 미정까지(종료일 제외)
+- 요건 제도적 사실 civil_10429_commenced()
+- 예외 없음
+- 도출 제도적 사실 civil_10429_five_years_elapsed()
+- 공통 원문 사유 제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함
+- 해석 선택 [modelingAssumption] 이 법 시행일부터 5년이 경과한 때 → 2013년 7월 1일 0시부터 5년이 지난 2018년 7월 1일 0시를 이 경로의 시작으로 둠 (시행 첫날을 포함하며 행위 기한의 휴일 연장 없이 효력이 바뀌는 고정일로 처리함)
+- 대조 항목 ‘이 법 시행일부터 5년이 경과한 때’ → `/commitments/0/choice` = `2013년 7월 1일 0시부터 5년이 지난 2018년 7월 1일 0시를 이 경로의 시작으로 둠` · 검토 대기
+- 대조 항목 ‘이 법 시행일부터’ → `/pre/args/0/args/0` = `civil_10429_commenced` · 검토 대기
+
+## RULE-CIVIL-ADD-10429-2-2 · 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치) — 종전 금치산·한정치산 선고의 장래 실효
+
+> ② 제1항의 금치산자 또는 한정치산자에 대하여 이 법에 따라 성년후견, 한정후견, 특정후견이 개시되거나 임의후견감독인이 선임된 경우 또는 이 법 시행일부터 5년이 경과한 때에는 그 금치산 또는 한정치산의 선고는 장래를 향하여 그 효력을 잃는다.
+
+원문 CIVIL-ADD-10429-2-2 · SHA-256 2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68
+
+- 적용 기준 asOf · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 ((제도적 사실 civil_10429_commenced() 그리고 (시행 당시 종전 금치산 선고의 효력이 있었음 (interdictedAt10429Commencement) 또는 시행 당시 종전 한정치산 선고의 효력이 있었음 (quasiInterdictedAt10429Commencement))) 그리고 (제도적 사실 civil_10429_guardianship_event(person) 또는 제도적 사실 civil_10429_five_years_elapsed()))
+- 예외 없음
+- 도출 제도적 사실 civil_10429_declaration_lapsed(person)
+- 공통 원문 사유 제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함
+- 해석 선택 [modelingAssumption] 장래를 향하여 → 기준일에 실효 사유가 이미 발생했는지만 확인함 (종전 규정의 부적용만으로 선고의 실효나 과거 행위의 효력 변동을 추론하지 않음)
+- 대조 항목 ‘제1항의 금치산자 또는 한정치산자’ → `/pre/args/0/args/1/op` = `or` · 검토 대기
+- 대조 항목 ‘또는 이 법 시행일부터’ → `/pre/args/1/op` = `or` · 검토 대기
+- 대조 항목 ‘5년이 경과한 때’ → `/pre/args/1/args/1/args/0/args/0` = `civil_10429_five_years_elapsed` · 검토 대기
+- 대조 항목 ‘장래를 향하여 그 효력을 잃는다’ → `/conclusions/0/args/0` = `civil_10429_declaration_lapsed` · 검토 대기
 
 ## RULE-CIVIL-768 · 제4편 제1장 제768조 (혈족의 정의) — 직계 또는 방계 혈족의 성립
 

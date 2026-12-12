@@ -28,6 +28,11 @@
 | RULE-CIVIL-5-2 | 제1편 제2장 제1절 제5조 제2항 (미성년자의 능력) | 제도적 사실 voidable_for_minor_consent(civilAct) |
 | RULE-CIVIL-17-1 | 제1편 제2장 제1절 제17조 제1항 (제한능력자의 속임수) | 제도적 사실 capacity_trick_precludes_rescission(declarant, civilAct) |
 | RULE-CIVIL-17-2 | 제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수) | 제도적 사실 consent_trick_precludes_rescission(declarant, civilAct) |
+| RULE-CIVIL-ADD-10429-1 | 부칙 <법률 제10429호, 2011. 3. 7.> 제1조 (시행일) | 제도적 사실 civil_10429_commenced() |
+| RULE-CIVIL-ADD-10429-2-1 | 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제1항 (금치산자 등에 관한 경과조치) | 제도적 사실 civil_10429_former_rules_apply(person) |
+| RULE-CIVIL-ADD-10429-2-2-EVENT | 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치) | 제도적 사실 civil_10429_guardianship_event(person) |
+| RULE-CIVIL-ADD-10429-2-2-5Y | 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치, 5년 경과 시점) | 제도적 사실 civil_10429_five_years_elapsed() |
+| RULE-CIVIL-ADD-10429-2-2 | 부칙 <법률 제10429호, 2011. 3. 7.> 제2조 제2항 (금치산자 등에 관한 경과조치) | 제도적 사실 civil_10429_declaration_lapsed(person) |
 | RULE-CIVIL-768 | 제4편 제1장 제768조 (혈족의 정의) | 제도적 사실 blood_relative(self, relative) |
 | RULE-CIVIL-770-1 | 제4편 제1장 제770조 제1항 (혈족의 촌수의 계산) | 제도적 사실 lineal_degree_matches(self, relative, bloodDegree) |
 | RULE-CIVIL-770-2 | 제4편 제1장 제770조 제2항 (혈족의 촌수의 계산) | 제도적 사실 collateral_degree_matches(self, relative, bloodDegree) |
@@ -82,6 +87,15 @@
 - "RULE-CIVIL-5-2" → "RULE-CIVIL-5-1" ("references")
 - "RULE-CIVIL-17-1" → "RULE-CIVIL-5-2" ("exclude")
 - "RULE-CIVIL-17-2" → "RULE-CIVIL-5-2" ("exclude")
+- "RULE-CIVIL-ADD-10429-2-1" → "RULE-CIVIL-ADD-10429-1" ("references")
+- "RULE-CIVIL-ADD-10429-2-1" → "RULE-CIVIL-ADD-10429-2-2-EVENT" ("references")
+- "RULE-CIVIL-ADD-10429-2-1" → "RULE-CIVIL-ADD-10429-2-2-5Y" ("references")
+- "RULE-CIVIL-ADD-10429-2-2-EVENT" → "RULE-CIVIL-ADD-10429-1" ("references")
+- "RULE-CIVIL-ADD-10429-2-2-5Y" → "RULE-CIVIL-ADD-10429-1" ("references")
+- "RULE-CIVIL-ADD-10429-2-2" → "RULE-CIVIL-ADD-10429-2-1" ("references")
+- "RULE-CIVIL-ADD-10429-2-2" → "RULE-CIVIL-ADD-10429-1" ("references")
+- "RULE-CIVIL-ADD-10429-2-2" → "RULE-CIVIL-ADD-10429-2-2-EVENT" ("references")
+- "RULE-CIVIL-ADD-10429-2-2" → "RULE-CIVIL-ADD-10429-2-2-5Y" ("references")
 - "RULE-CIVIL-770-1" → "RULE-CIVIL-768" ("references")
 - "RULE-CIVIL-770-2" → "RULE-CIVIL-768" ("references")
 - "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")

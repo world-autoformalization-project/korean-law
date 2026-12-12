@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Represent continuation and prospective expiry under Act 10429 using dated sources and ordinary conditions.
 - Apply Civil Act articles 768 and 770 to directed parent links with uncertain membership.
 - Prove finite reachability for paths of arbitrary length and project uncertain party relations into Lean cases.
 - Resolve authorized arguments and enacted paths in a shared well-founded program for each procedural layer.

@@ -460,5 +460,86 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CIVIL_10429_UNCERTAIN",
+    "description": "5년이 지나기 전에 후견 개시와 선임 자료가 없으면 계속 적용과 실효가 미정이다.",
+    "request": {
+      "timeline": {
+        "asOf": "2018-06-30",
+        "events": {}
+      },
+      "facts": {
+        "interdictedAt10429Commencement": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-ADD-10429-1": "true",
+          "RULE-CIVIL-ADD-10429-2-1": "unknown",
+          "RULE-CIVIL-ADD-10429-2-2": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:civil_10429_former_rules_apply(person)": "unknown",
+          "institutionalFact:civil_10429_declaration_lapsed(person)": "unknown"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVIL_10429_EARLY",
+    "description": "특정후견 개시일부터 종전 한정치산 선고가 장래를 향해 효력을 잃는다.",
+    "request": {
+      "timeline": {
+        "asOf": "2016-01-20",
+        "events": {
+          "civil10429FirstEventDate": "2016-01-20"
+        }
+      },
+      "facts": {
+        "quasiInterdictedAt10429Commencement": true,
+        "civil10429SpecificGuardianship": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-ADD-10429-1": "true",
+          "RULE-CIVIL-ADD-10429-2-1": "false",
+          "RULE-CIVIL-ADD-10429-2-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:civil_10429_former_rules_apply(person)": "false",
+          "institutionalFact:civil_10429_declaration_lapsed(person)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVIL_10429_SUNSET",
+    "description": "시행일부터 5년이 지나면 후견 개시 자료가 없어도 종전 금치산 선고가 실효된다.",
+    "request": {
+      "timeline": {
+        "asOf": "2018-07-01",
+        "events": {}
+      },
+      "facts": {
+        "interdictedAt10429Commencement": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-ADD-10429-1": "true",
+          "RULE-CIVIL-ADD-10429-2-1": "false",
+          "RULE-CIVIL-ADD-10429-2-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:civil_10429_former_rules_apply(person)": "false",
+          "institutionalFact:civil_10429_declaration_lapsed(person)": "true"
+        }
+      }
+    }
   }
 ]
