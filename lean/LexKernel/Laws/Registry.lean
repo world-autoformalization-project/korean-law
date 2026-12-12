@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilProcedureAct
 import LexKernel.Laws.Joint
 import LexKernel.Laws.Profiles
 import LexKernel.Laws.Constitution.RepublicOfKorea
@@ -14,7 +15,7 @@ namespace LexKernel.Laws
 
 def registry : List StatutePackage :=
   [Statutes.CivilCode.statute, Statutes.HousingLease.statute, Decrees.HousingLeaseDecree.statute, Statutes.CriminalAct.statute, Statutes.CriminalProcedureAct.statute, Constitution.RepublicOfKorea.statute,
-    Statutes.NationalAssemblyAct.statute, Statutes.PromulgationAct.statute, Statutes.RoadAct.statute,
+    Statutes.NationalAssemblyAct.statute, Statutes.CivilProcedureAct.statute, Statutes.PromulgationAct.statute, Statutes.RoadAct.statute,
     Decrees.RoadActDecree.statute]
 
 open Statutes.HousingLease Decrees.HousingLeaseDecree

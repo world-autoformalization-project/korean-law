@@ -47,3 +47,4 @@ import LexKernel.SlotEvidenceTests
 import LexKernel.EnactmentConstitutionTests
 import LexKernel.EnactmentRoadTests
 import LexKernel.AdaptationTests
+import LexKernel.CivilProcedureTests

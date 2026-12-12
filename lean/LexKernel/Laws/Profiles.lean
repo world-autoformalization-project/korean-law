@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
 import LexKernel.NormativeIR.Profile
 import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
 import LexKernel.Laws.Statutes.CivilCode.Concepts
@@ -16,6 +17,7 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
+  Statutes.CivilProcedureAct.Concepts.profile,
   ⟨"roadDecree",[Statutes.PromulgationAct.decreeWaitingPeriod, Statutes.RoadAct.Concepts.decreePublished,
     Statutes.RoadAct.Concepts.decreeInForce]⟩,
   ⟨"roadPermit",[Statutes.RoadAct.Concepts.listedKind, Statutes.RoadAct.Concepts.permitIssued]⟩,

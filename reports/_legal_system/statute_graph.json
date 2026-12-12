@@ -1081,6 +1081,196 @@
       "RULE-NA-134-2"
     ],
     [
+      "RULE-CIVPROC-498",
+      "references",
+      "RULE-CIVPROC-498-BAR"
+    ],
+    [
+      "RULE-CIVPROC-216-1",
+      "references",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-216-1",
+      "supportedBy",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-216-2",
+      "references",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-216-2",
+      "supportedBy",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-216-2-FULL",
+      "references",
+      "RULE-CIVPROC-216-2"
+    ],
+    [
+      "RULE-CIVPROC-216-2-FULL",
+      "supportedBy",
+      "RULE-CIVPROC-216-2"
+    ],
+    [
+      "RULE-CIVPROC-218-1",
+      "references",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-1",
+      "references",
+      "RULE-CIVPROC-218-2"
+    ],
+    [
+      "RULE-CIVPROC-218-1",
+      "supportedBy",
+      "RULE-CIVPROC-218-2"
+    ],
+    [
+      "RULE-CIVPROC-218-1",
+      "supportedBy",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-2",
+      "references",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-2",
+      "supportedBy",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-3",
+      "references",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-3",
+      "supportedBy",
+      "RULE-CIVPROC-498"
+    ],
+    [
+      "RULE-CIVPROC-218-4-1",
+      "references",
+      "RULE-CIVPROC-218-1"
+    ],
+    [
+      "RULE-CIVPROC-218-4-1",
+      "supportedBy",
+      "RULE-CIVPROC-218-4-2-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-218-4-2",
+      "references",
+      "RULE-CIVPROC-218-2"
+    ],
+    [
+      "RULE-CIVPROC-218-4-3",
+      "references",
+      "RULE-CIVPROC-218-3"
+    ],
+    [
+      "RULE-CIVPROC-218-4",
+      "references",
+      "RULE-CIVPROC-218-4-1-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-218-4",
+      "references",
+      "RULE-CIVPROC-218-4-3-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-218-4",
+      "supportedBy",
+      "RULE-CIVPROC-218-4-1-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-218-4",
+      "supportedBy",
+      "RULE-CIVPROC-218-4-3-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "references",
+      "RULE-CIVPROC-216-1"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "references",
+      "RULE-CIVPROC-216-2-FULL"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "references",
+      "RULE-CIVPROC-218-1"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "references",
+      "RULE-CIVPROC-218-3"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "supportedBy",
+      "RULE-CIVPROC-216-1"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "supportedBy",
+      "RULE-CIVPROC-216-2-FULL"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "supportedBy",
+      "RULE-CIVPROC-218-1"
+    ],
+    [
+      "RULE-CIVPROC-216-BIND",
+      "supportedBy",
+      "RULE-CIVPROC-218-3"
+    ],
+    [
+      "RULE-CIVPROC-218-4-1-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-1"
+    ],
+    [
+      "RULE-CIVPROC-218-4-1-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-4-1"
+    ],
+    [
+      "RULE-CIVPROC-218-4-1-APPLIED",
+      "supportedBy",
+      "RULE-CIVPROC-218-4-2-APPLIED"
+    ],
+    [
+      "RULE-CIVPROC-218-4-2-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-2"
+    ],
+    [
+      "RULE-CIVPROC-218-4-2-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-4-2"
+    ],
+    [
+      "RULE-CIVPROC-218-4-3-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-3"
+    ],
+    [
+      "RULE-CIVPROC-218-4-3-APPLIED",
+      "references",
+      "RULE-CIVPROC-218-4-3"
+    ],
+    [
       "RULE-ROAD-61-3",
       "references",
       "RULE-KR-75"
@@ -27664,6 +27854,4340 @@
       "source": "NA-ART-134-2",
       "temporal": null,
       "title": "송달에 따른 임명권자의 사직원 접수 금지와 해임 금지 발생",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제498조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상소 가능한 부분 하나에 대해 계산을 마친 상소기간 말일을 받아 당일까지 확정 장애로 둠",
+          "phrase": "상소를 제기할 수 있는 기간",
+          "rationale": "송달·불변기간·휴일 조정과 포기 여부는 별도의 심사가 필요함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "이 부분의 상소 한 건을 대상으로 실제 제기일을 우선하고 적법성은 별도로 판단함",
+          "phrase": "적법한 상소제기",
+          "rationale": "기간 내 제기한 적법한 상소의 취하나 상급심 재판은 이 경로의 범위 밖임",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_finality_bar",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "상소로 인한 확정 장애와 기간 도과 후의 제한된 확정 판단을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-498-BAR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-10-02"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "civilJudgmentDate",
+                      "later": "civilAppealLastDay"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 1,
+                          "earlier": {
+                            "event": {
+                              "key": "civilAppealLastDay"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  [
+                    "civilAppealDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "civilAppealDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "civilJudgmentDate",
+                                      "later": "civilAppealDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "civilAppealDate",
+                                          "later": "civilAppealLastDay"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      "CIVPROC-498-ADMISSIBLE",
+                                      "선고된 이 부분에 대한 상소가 적법함",
+                                      "appellant",
+                                      "highProbability"
+                                    ],
+                                    "op": "slot"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "civilAppealDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilNoTimelyAppeal",
+                                  "상소기간 내 이 부분에 대한 적법한 상소제기가 없었음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "civilNoTimelyAppeal",
+                          "상소기간 내 이 부분에 대한 적법한 상소제기가 없었음",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  }
+                ],
+                "op": "guarded"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "appellant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "696f17d25eecef7e83fea2b99190753040e01d499b035f6964a3b549898c035c",
+      "source": "CIVPROC-ART-498",
+      "temporal": null,
+      "title": "상소기간 또는 기간 내 적법한 상소에 따른 확정 차단",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제498조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상소기간 도과와 적법한 상소가 없다는 자료 및 나머지 요건을 모두 요구함",
+          "phrase": "확정되지 아니한다",
+          "rationale": "장애 경로가 배제되거나 자료가 없는 경우 그 사실만으로 확정을 인정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_final_judgment",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "상소로 인한 확정 장애와 기간 도과 후의 제한된 확정 판단을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-498",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-10-02"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "civilJudgmentDate",
+                      "later": "civilAppealLastDay"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 1,
+                      "earlier": {
+                        "event": {
+                          "key": "civilAppealLastDay"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "civilAppealDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilAppealDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilJudgmentDate",
+                                              "later": "civilAppealDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilAppealDate",
+                                                  "later": "civilAppealLastDay"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "CIVPROC-498-ADMISSIBLE",
+                                              "선고된 이 부분에 대한 상소가 적법함",
+                                              "appellant",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilAppealDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "civilNoTimelyAppeal",
+                                          "상소기간 내 이 부분에 대한 적법한 상소제기가 없었음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilNoTimelyAppeal",
+                                  "상소기간 내 이 부분에 대한 적법한 상소제기가 없었음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "guarded"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_finality_bar",
+                                  [
+                                    "decision",
+                                    "claim"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilOtherFinalityRequirements",
+                              "이 부분에 대한 그 밖의 확정 요건을 충족하고 확정 효력이 유지됨",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              [
+                                "civilAppealDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "civilJudgmentDate",
+                                      "later": "civilAppealDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498-BAR"
+      ],
+      "regime": "literalOnly",
+      "sha256": "696f17d25eecef7e83fea2b99190753040e01d499b035f6964a3b549898c035c",
+      "source": "CIVPROC-ART-498",
+      "temporal": null,
+      "title": "상소기간이 지난 민사판결 부분의 확정 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제216조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "주문에 포함되는 판단을 특정하고 상계 판단은 제2항 경로로 별도 심사함",
+          "phrase": "주문에 포함된 것",
+          "rationale": "이유에 언급되는 모든 사실에 효력을 확장하거나 상계의 한도를 우회하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_operative_scope",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "주문 범위와 특정 후소 당사자에 대한 구속을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-216-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVPROC-498",
+              {
+                "args": [
+                  "civil_final_judgment",
+                  [
+                    "decision",
+                    "claim"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilSetOffIssue",
+                      "조회 대상은 상계를 주장한 청구의 성립 여부임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  "CIVPROC-216-OPERATIVE",
+                  "후소에서 다투는 이 판단이 전소 주문에 포함됨",
+                  "proponent",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498"
+      ],
+      "regime": "literalOnly",
+      "sha256": "cc2420fed42ff6e03008197d3d5af73c01f612d055e718ee90547969f9e8b225",
+      "source": "CIVPROC-ART-216-1",
+      "temporal": null,
+      "title": "확정판결의 주문에 포함된 판단",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제216조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상계 청구의 처음부터 산정한 조회액과 대항액 중 작은 원화 금액만 객관적으로 포섭함",
+          "phrase": "대항한 액수에 한하여",
+          "rationale": "상계 주장이 인용되었는지와 청구의 성립 여부가 판단되었는지를 구분함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_set_off_scope",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "조회액 중 구속되는 액수와 조회액 전부의 포섭을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-216-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {
+        "civilSetOffCoveredWon": {
+          "args": [
+            {
+              "args": [
+                "civilSetOffQueryWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            {
+              "args": [
+                "civilSetOffOpposedWon",
+                "won"
+              ],
+              "op": "input"
+            }
+          ],
+          "op": "min"
+        }
+      },
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVPROC-498",
+              {
+                "args": [
+                  "civil_final_judgment",
+                  [
+                    "decision",
+                    "claim"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "civilSetOffIssue",
+                  "조회 대상은 상계를 주장한 청구의 성립 여부임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilSetOffDecided",
+                      "상계로 주장한 이 청구의 성립 여부를 실제로 판단함",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "gt",
+                          {
+                            "args": [
+                              "civilSetOffOpposedWon",
+                              "won"
+                            ],
+                            "op": "input"
+                          },
+                          {
+                            "args": [
+                              0,
+                              "won"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          "gt",
+                          {
+                            "args": [
+                              "civilSetOffQueryWon",
+                              "won"
+                            ],
+                            "op": "input"
+                          },
+                          {
+                            "args": [
+                              0,
+                              "won"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498"
+      ],
+      "regime": "literalOnly",
+      "sha256": "574c92b2609333208cd9e1c4e6740c28b1f293495053606cb25c07a8fdce038b",
+      "source": "CIVPROC-ART-216-2",
+      "temporal": null,
+      "title": "상계로 대항한 금액 한도 내의 기판력",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제216조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "civil_set_off_portion_covered",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "조회액 중 구속되는 액수와 조회액 전부의 포섭을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-216-2-FULL",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVPROC-216-2",
+              {
+                "args": [
+                  "civil_set_off_scope",
+                  [
+                    "decision",
+                    "claim"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "le",
+              {
+                "args": [
+                  "civilSetOffQueryWon",
+                  "won"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  "civilSetOffOpposedWon",
+                  "won"
+                ],
+                "op": "input"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-216-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "574c92b2609333208cd9e1c4e6740c28b1f293495053606cb25c07a8fdce038b",
+      "source": "CIVPROC-ART-216-2",
+      "temporal": null,
+      "title": "상계 청구 조회액 전부에 관한 기판력의 객관적 범위",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
+          "phrase": "종결한 뒤",
+          "rationale": "승계일이 기준일과 같으면 시각의 선후를 추가 확인함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함",
+          "phrase": "그를 위하여",
+          "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_effect_reaches_person",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "instrument",
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-CIVPROC-498",
+                      {
+                        "args": [
+                          "civil_final_judgment",
+                          [
+                            "decision",
+                            "claim"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilNamedParty",
+                              "이 효력 대상자가 소송의 당사자임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "CIVPROC-218-HOLDER",
+                              "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
+                              "proponent",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          [
+                            "civilSuccessionDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "civilWithoutArgument",
+                                      "변론 없이 선고한 판결임",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilJudgmentDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilJudgmentDate",
+                                                  "later": "civilSuccessionDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionDate",
+                                                      "later": "civilJudgmentDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilLaterSameDay",
+                                                  "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "civilWithoutArgument",
+                                          "변론 없이 선고한 판결임",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilArgumentCloseDate",
+                                              "later": "civilJudgmentDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 1,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "civilArgumentCloseDate"
+                                                    }
+                                                  },
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "civilSuccessionDate"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilArgumentCloseDate",
+                                                      "later": "civilSuccessionDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "civilSuccessionDate",
+                                                          "later": "civilArgumentCloseDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "civilLaterSameDay",
+                                                      "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              "RULE-CIVPROC-218-2",
+                              {
+                                "args": [
+                                  "civil_succession_presumed_later",
+                                  [
+                                    "decision",
+                                    "claim",
+                                    "affected"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "supportedBy"
+                          }
+                        ],
+                        "op": "guarded"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilNamedParty",
+                      "이 효력 대상자가 소송의 당사자임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "CIVPROC-218-HOLDER",
+                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVPROC-218-SUCCESSOR",
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "civilSuccessionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "civilSuccessionOccurred",
+                          "기준일까지 이 청구에 관하여 승계가 이루어짐",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498",
+        "RULE-CIVPROC-218-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "f3b892e278665b939b304b59443774ed7a8dbf9cfeebe8d6ead4b764c3d983bf",
+      "source": "CIVPROC-ART-218-1",
+      "temporal": null,
+      "title": "당사자·기준시점 후 승계인·목적물 소지자에 대한 효력",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "evidentiary",
+      "commitments": [
+        {
+          "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
+          "phrase": "진술하지 아니한 때",
+          "rationale": "예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함",
+          "phrase": "추정한다",
+          "rationale": "이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_succession_presumed_later",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          [
+            "civilSuccessionDate"
+          ],
+          {
+            "args": [
+              "eq",
+              {
+                "args": [
+                  0,
+                  "scalar"
+                ],
+                "op": "const"
+              },
+              {
+                "args": [
+                  1,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              "civilEarlierSuccessionEstablished",
+              "기준시각 이전 또는 그 시각에 이미 승계한 것으로 확인됨",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "guarded"
+      },
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "instrument",
+              {
+                "args": [
+                  "RULE-CIVPROC-498",
+                  {
+                    "args": [
+                      "civil_final_judgment",
+                      [
+                        "decision",
+                        "claim"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVPROC-218-SUCCESSOR",
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "civilSuccessionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "civilSuccessionOccurred",
+                          "기준일까지 이 청구에 관하여 승계가 이루어짐",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilWithoutArgument",
+                              "변론 없이 선고한 판결임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              [
+                                "civilSuccessionStatementDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilSuccessionStatementDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilJudgmentDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionStatementDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilJudgmentDate",
+                                                  "later": "civilSuccessionStatementDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionStatementDate",
+                                                      "later": "civilJudgmentDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilStatementLaterSameDay",
+                                                  "최초 진술이 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  "civilSuccessionNotStated",
+                                  "해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "guarded"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "civilArgumentCloseDate",
+                                      "later": "civilJudgmentDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "civilSuccessionStatementDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilSuccessionStatementDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 1,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "civilArgumentCloseDate"
+                                                    }
+                                                  },
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "civilSuccessionStatementDate"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilArgumentCloseDate",
+                                                      "later": "civilSuccessionStatementDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "civilSuccessionStatementDate",
+                                                          "later": "civilArgumentCloseDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "civilStatementLaterSameDay",
+                                                      "최초 진술이 같은 날의 법정 기준시각보다 뒤임",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      "civilSuccessionNotStated",
+                                      "해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "guarded"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilJudgmentDate"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "civilSuccessionDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilJudgmentDate",
+                                              "later": "civilSuccessionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilSuccessionDate",
+                                                  "later": "civilJudgmentDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "civilLaterSameDay",
+                                              "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "civilWithoutArgument",
+                                      "변론 없이 선고한 판결임",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "civilArgumentCloseDate",
+                                          "later": "civilJudgmentDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilArgumentCloseDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilArgumentCloseDate",
+                                                  "later": "civilSuccessionDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionDate",
+                                                      "later": "civilArgumentCloseDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilLaterSameDay",
+                                                  "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6529674ce959322112c5f80bca34f86b4e5357c44a0d106cdb1a4802a355a7f2",
+      "source": "CIVPROC-ART-218-2",
+      "temporal": null,
+      "title": "승계사실 미진술에 따른 승계 시기의 추정",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 타인을 위한 소송수행에 해당하는지 별도 심사함",
+          "phrase": "다른 사람을 위하여",
+          "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_effect_reaches_person",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "instrument",
+              {
+                "args": [
+                  "RULE-CIVPROC-498",
+                  {
+                    "args": [
+                      "civil_final_judgment",
+                      [
+                        "decision",
+                        "claim"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              "CIVPROC-218-BENEFICIARY",
+              "이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임",
+              "proponent",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-498"
+      ],
+      "regime": "literalOnly",
+      "sha256": "8f428bf11ec51ca97a42300ed1c479c5906b2251a44d7c58be1d89f5ae6c172c",
+      "source": "CIVPROC-ART-218-3",
+      "temporal": null,
+      "title": "다른 사람을 위한 소송의 그 다른 사람에 대한 효력",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_provisional_timing_for_person",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "준용 대상인 제1항·제2항·제3항의 전개 경로와 적용 결과를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-CIVPROC-218-4-1-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-CIVPROC-218-1"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-10-02"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  "civilProvisionalEnforcement",
+                  "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilNamedParty",
+                      "이 효력 대상자가 소송의 당사자임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "CIVPROC-218-HOLDER",
+                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  [
+                    "civilSuccessionDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilWithoutArgument",
+                              "변론 없이 선고한 판결임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 1,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "civilJudgmentDate"
+                                        }
+                                      },
+                                      "later": {
+                                        "event": {
+                                          "key": "civilSuccessionDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "civilJudgmentDate",
+                                          "later": "civilSuccessionDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilSuccessionDate",
+                                              "later": "civilJudgmentDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          "civilLaterSameDay",
+                                          "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "civilArgumentCloseDate",
+                                      "later": "civilJudgmentDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilArgumentCloseDate"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "civilSuccessionDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilArgumentCloseDate",
+                                              "later": "civilSuccessionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilSuccessionDate",
+                                                  "later": "civilArgumentCloseDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "civilLaterSameDay",
+                                              "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "RULE-CIVPROC-218-4-2-APPLIED",
+                      {
+                        "args": [
+                          "civil_succession_presumed_later",
+                          [
+                            "decision",
+                            "claim",
+                            "affected"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  }
+                ],
+                "op": "guarded"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제1항",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_provisional_timing",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "준용 대상인 제1항·제2항·제3항의 전개 경로와 적용 결과를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-CIVPROC-218-4-2-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-CIVPROC-218-2"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "fixed": {
+                          "date": "2026-10-02"
+                        }
+                      },
+                      "later": {
+                        "event": {
+                          "key": "civilJudgmentDate"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "civilJudgmentDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "civilProvisionalEnforcement",
+              "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제2항",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_provisional_beneficiary",
+            [
+              "decision",
+              "claim"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "준용 대상인 제1항·제2항·제3항의 전개 경로와 적용 결과를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-CIVPROC-218-4-3-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-CIVPROC-218-3"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "fixed": {
+                          "date": "2026-10-02"
+                        }
+                      },
+                      "later": {
+                        "event": {
+                          "key": "civilJudgmentDate"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "civilJudgmentDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "civilProvisionalEnforcement",
+              "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제3항",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "civil_provisional_effect",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "준용 대상인 제1항·제2항·제3항의 전개 경로와 적용 결과를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVPROC-218-4-1-APPLIED",
+              {
+                "args": [
+                  "civil_effect_reaches_person",
+                  [
+                    "decision",
+                    "claim",
+                    "affected"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "RULE-CIVPROC-218-4-3-APPLIED",
+              {
+                "args": [
+                  "civil_effect_reaches_person",
+                  [
+                    "decision",
+                    "claim",
+                    "affected"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-4-1-APPLIED",
+        "RULE-CIVPROC-218-4-3-APPLIED"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "이 사람에 대한 가집행 선고의 인적 효력 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제216조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "후소에서 전소 판단과 저촉되는 판단을 할 수 없는 범위를 특정함",
+          "phrase": "기판력",
+          "rationale": "선행 판단의 정당성이나 후소의 구체적 재판 형식을 이 판단에서 도출하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_res_judicata",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "주문 범위와 특정 후소 당사자에 대한 구속을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-216-BIND",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVPROC-216-1",
+                  {
+                    "args": [
+                      "civil_operative_scope",
+                      [
+                        "decision",
+                        "claim"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "RULE-CIVPROC-216-2-FULL",
+                  {
+                    "args": [
+                      "civil_set_off_portion_covered",
+                      [
+                        "decision",
+                        "claim"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-CIVPROC-218-1",
+                      {
+                        "args": [
+                          "civil_effect_reaches_person",
+                          [
+                            "decision",
+                            "claim",
+                            "affected"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      "RULE-CIVPROC-218-3",
+                      {
+                        "args": [
+                          "civil_effect_reaches_person",
+                          [
+                            "decision",
+                            "claim",
+                            "affected"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "CIVPROC-216-IDENTITY",
+                  "해당 판단과 저촉되는 후소 쟁점이 동일한 대상과 기준시점의 권리관계에 관한 것임",
+                  "proponent",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-216-1",
+        "RULE-CIVPROC-216-2-FULL",
+        "RULE-CIVPROC-218-1",
+        "RULE-CIVPROC-218-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "cc2420fed42ff6e03008197d3d5af73c01f612d055e718ee90547969f9e8b225",
+      "source": "CIVPROC-ART-216-1",
+      "temporal": null,
+      "title": "해당 후소의 사람과 쟁점 전부에 대한 기판력 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
+          "phrase": "종결한 뒤",
+          "rationale": "승계일이 기준일과 같으면 시각의 선후를 추가 확인함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함",
+          "phrase": "그를 위하여",
+          "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_effect_reaches_person",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CIVPROC-218-1",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-1-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "fixed": {
+                                  "date": "2026-10-02"
+                                }
+                              },
+                              "later": {
+                                "event": {
+                                  "key": "civilJudgmentDate"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "civilJudgmentDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      "civilProvisionalEnforcement",
+                      "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "civilNamedParty",
+                          "이 효력 대상자가 소송의 당사자임",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "CIVPROC-218-HOLDER",
+                          "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
+                          "proponent",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilJudgmentDate"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "civilSuccessionDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilJudgmentDate",
+                                              "later": "civilSuccessionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilSuccessionDate",
+                                                  "later": "civilJudgmentDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "civilLaterSameDay",
+                                              "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "civilWithoutArgument",
+                                      "변론 없이 선고한 판결임",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "civilArgumentCloseDate",
+                                          "later": "civilJudgmentDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilArgumentCloseDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilArgumentCloseDate",
+                                                  "later": "civilSuccessionDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionDate",
+                                                      "later": "civilArgumentCloseDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilLaterSameDay",
+                                                  "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "RULE-CIVPROC-218-4-2-APPLIED",
+                          {
+                            "args": [
+                              "civil_succession_presumed_later",
+                              [
+                                "decision",
+                                "claim",
+                                "affected"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilNamedParty",
+                      "이 효력 대상자가 소송의 당사자임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "CIVPROC-218-HOLDER",
+                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVPROC-218-SUCCESSOR",
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "civilSuccessionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "civilSuccessionOccurred",
+                          "기준일까지 이 청구에 관하여 승계가 이루어짐",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-1",
+        "RULE-CIVPROC-218-4-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제1항 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "evidentiary",
+      "commitments": [
+        {
+          "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
+          "phrase": "진술하지 아니한 때",
+          "rationale": "예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함",
+          "phrase": "추정한다",
+          "rationale": "이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_succession_presumed_later",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CIVPROC-218-2",
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          [
+            "civilSuccessionDate"
+          ],
+          {
+            "args": [
+              "eq",
+              {
+                "args": [
+                  0,
+                  "scalar"
+                ],
+                "op": "const"
+              },
+              {
+                "args": [
+                  1,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              "civilEarlierSuccessionEstablished",
+              "기준시각 이전 또는 그 시각에 이미 승계한 것으로 확인됨",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "guarded"
+      },
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-2-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-10-02"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  "civilProvisionalEnforcement",
+                  "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVPROC-218-SUCCESSOR",
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "civilSuccessionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "civilSuccessionOccurred",
+                          "기준일까지 이 청구에 관하여 승계가 이루어짐",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilWithoutArgument",
+                              "변론 없이 선고한 판결임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              [
+                                "civilSuccessionStatementDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilSuccessionStatementDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilJudgmentDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionStatementDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilJudgmentDate",
+                                                  "later": "civilSuccessionStatementDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionStatementDate",
+                                                      "later": "civilJudgmentDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilStatementLaterSameDay",
+                                                  "최초 진술이 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  "civilSuccessionNotStated",
+                                  "해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "guarded"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "civilArgumentCloseDate",
+                                      "later": "civilJudgmentDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "civilSuccessionStatementDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilSuccessionStatementDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 1,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "civilArgumentCloseDate"
+                                                    }
+                                                  },
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "civilSuccessionStatementDate"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilArgumentCloseDate",
+                                                      "later": "civilSuccessionStatementDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "civilSuccessionStatementDate",
+                                                          "later": "civilArgumentCloseDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "civilStatementLaterSameDay",
+                                                      "최초 진술이 같은 날의 법정 기준시각보다 뒤임",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      "civilSuccessionNotStated",
+                                      "해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "guarded"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      [
+                        "civilSuccessionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civilWithoutArgument",
+                                  "변론 없이 선고한 판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "civilJudgmentDate"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "civilSuccessionDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "civilJudgmentDate",
+                                              "later": "civilSuccessionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilSuccessionDate",
+                                                  "later": "civilJudgmentDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "civilLaterSameDay",
+                                              "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "civilWithoutArgument",
+                                      "변론 없이 선고한 판결임",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "civilArgumentCloseDate",
+                                          "later": "civilJudgmentDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 1,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "civilArgumentCloseDate"
+                                                }
+                                              },
+                                              "later": {
+                                                "event": {
+                                                  "key": "civilSuccessionDate"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "civilArgumentCloseDate",
+                                                  "later": "civilSuccessionDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "civilSuccessionDate",
+                                                      "later": "civilArgumentCloseDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "civilLaterSameDay",
+                                                  "승계가 같은 날의 법정 기준시각보다 뒤임",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-2",
+        "RULE-CIVPROC-218-4-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제2항 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제218조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 타인을 위한 소송수행에 해당하는지 별도 심사함",
+          "phrase": "다른 사람을 위하여",
+          "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_effect_reaches_person",
+            [
+              "decision",
+              "claim",
+              "affected"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CIVPROC-218-3",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-218-4-3-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-10-02"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "civilJudgmentDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  "civilProvisionalEnforcement",
+                  "이 부분에 가집행 선고가 있고 그 효력이 유지됨",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "CIVPROC-218-BENEFICIARY",
+              "이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임",
+              "proponent",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "proponent",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-218-3",
+        "RULE-CIVPROC-218-4-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc",
+      "source": "CIVPROC-ART-218-4",
+      "temporal": null,
+      "title": "가집행 선고에 대한 준용 · 제218조 제3항 (준용 전개)",
       "to": null,
       "validity": null
     },
