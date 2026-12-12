@@ -74,3 +74,5 @@
 [유형이 있는 관계](../docs/semantics/relations.md)의 개체·역할과 유한 양화는 Semantics/Grounding.lean에서 기존 판단과 조건식으로 전개한다.
 
 [추론 근거 공격](../docs/semantics/justification.md)은 맥락별 선호의 적용 범위를 독립적인 논증별로 검사한다.
+
+[사건 이력](../docs/semantics/transitions.md)은 행사 당시 권능과 자료의 적용일·기록일을 구별한다.

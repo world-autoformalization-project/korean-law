@@ -156,8 +156,40 @@ struct Evidence {
     caller: BTreeSet<String>,
 }
 
+// Use the kernel's record projection for both proposal factors and caller slots.
+// Clear withheld timestamps too, so a newly proposed slot has its own provenance.
+fn restrict_to_record(case: &mut V, baseline: &V) -> Result<()> {
+    let dated = ["evidenceFrom", "disclosed"];
+    let keys: BTreeSet<_> = dated
+        .iter()
+        .filter_map(|field| case["timeline"][field].as_object())
+        .flat_map(|map| map.keys().cloned())
+        .collect();
+    if keys.is_empty() {
+        return Ok(());
+    }
+    let visible = array(&baseline["admittedObservations"])?;
+    for key in keys {
+        if visible.iter().any(|value| value == &key) {
+            continue;
+        }
+        for field in ["facts", "slotInputs"] {
+            if let Some(map) = case.get_mut(field).and_then(V::as_object_mut) {
+                map.remove(&key);
+            }
+        }
+        for field in dated {
+            if let Some(map) = case["timeline"].get_mut(field).and_then(V::as_object_mut) {
+                map.remove(&key);
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Evidence {
     fn apply(&mut self, case: &mut V, baseline: &V, mode: Mode) -> Result<V> {
+        restrict_to_record(case, baseline)?;
         let mut available = BTreeSet::new();
         for r in baseline["rules"]
             .as_object()
@@ -172,6 +204,8 @@ impl Evidence {
         if case.get("slotInputs").is_none() {
             case["slotInputs"] = json!({});
         }
+        let mut origins = vec![];
+        let onset = case["timeline"]["evidenceFrom"].clone();
         let slots = case["slotInputs"].as_object_mut().context("slotInputs")?;
         let mut supplied = vec![];
         for (id, v) in slots.iter() {
@@ -190,6 +224,18 @@ impl Evidence {
             let status = if slots.contains_key(id) {
                 "callerSpecified"
             } else if mode.admits(authority) {
+                // Lean already sorted the admitted observations by descending onset.
+                if let Some(key) = baseline["admittedObservations"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(V::as_str)
+                    .find(|key| {
+                        onset.get(*key).is_some() && p.evaluated.iter().any(|f| f["name"] == *key)
+                    })
+                {
+                    origins.push((id, onset[key].clone()));
+                }
                 self.applied.insert(id);
                 slots.insert(id.into(), p.evidence.clone());
                 "applied"
@@ -202,6 +248,9 @@ impl Evidence {
                 "aggregationAuthority":AGGREGATION.name(),"effectiveAuthority":authority.name(),
                 "reference":p.reference,"factors":p.factors,"evaluatedFactors":p.evaluated,
                 "heuristicWarning":p.warning,"evidence":p.evidence}));
+        }
+        for (id, date) in origins {
+            case["timeline"]["evidenceFrom"][id] = date;
         }
         Ok(
             json!({"mode":mode.name(),"callerAssertions":self.caller,"suppliedSlots":supplied,
@@ -331,6 +380,9 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     if out["sensitivity"] != strict["sensitivity"] {
         out["strictSensitivity"] = strict["sensitivity"].clone();
     }
+    out.as_object_mut()
+        .context("kernel response")?
+        .remove("admittedObservations");
     out["interpretation"] = provenance;
     Ok(out)
 }
@@ -438,6 +490,21 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn proposal_inherits_latest_used_factor_onset() -> Result<()> {
+        let mut case = json!({
+            "facts":{"workplaceOrSchoolProximity":true, "landlordConcreteResidencePlan":true},
+            "timeline":{"evidenceFrom":{"workplaceOrSchoolProximity":"2026-03-01",
+                "landlordConcreteResidencePlan":"2026-01-01"}}
+        });
+        let slot = housing_lease::Method::ResidenceScorecard.slot();
+        let baseline = json!({"rules":{"r":{"slotDependencies":[slot]}},
+            "admittedObservations":["workplaceOrSchoolProximity","landlordConcreteResidencePlan"]});
+        Evidence::default().apply(&mut case, &baseline, Mode::Exploratory)?;
+        assert_eq!(case["timeline"]["evidenceFrom"][slot], "2026-03-01");
+        Ok(())
+    }
 
     #[test]
     fn support_is_resolved_by_relation_and_rule_across_amounts() -> Result<()> {

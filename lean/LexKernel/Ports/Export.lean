@@ -77,6 +77,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     (r.roster.toList.map fun spec => ("roster",toJson spec)) ++
     (r.grouping.toList.map fun g => ("grouping",toJson g)) ++
     (r.scopedEffect.toList.map fun spec => ("scopedEffect",toJson spec)) ++
+    (if r.terminatesState then [("terminatesState",.bool true)] else []) ++
     (r.transition.toList.map fun s => ("transition",toJson s)) ++
     (r.adaptedGrantEvent.toList.map fun k => ("adaptedGrantEvent",.str k))
 

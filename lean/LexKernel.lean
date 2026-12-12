@@ -26,3 +26,4 @@ import LexKernel.RosterAnalysisTests
 import LexKernel.AllocationTests
 import LexKernel.ScopedEffectTests
 import LexKernel.GroundingTests
+import LexKernel.HistoryTests

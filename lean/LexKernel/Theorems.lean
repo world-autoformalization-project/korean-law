@@ -57,13 +57,13 @@ theorem open_record_has_no_pleading_default (p : Program) (c : Case)
 
 
 private def sampleCase : Case :=
-  ⟨⟨⟨2026,6,1⟩, fun _ => none⟩,fun _ => none,fun _ => none,[],.civilPleading,[]⟩
+  {timeline := ⟨⟨2026,6,1⟩,fun _ => none⟩, fact := fun _ => none, slot := fun _ => none}
 
 private def manySlots : Program :=
   let slots := (List.range 31).map fun i =>
     ConditionExpr.slot {id := toString i, label := "open", bearer := "A"}
   let cond := slots.foldr ConditionExpr.both (.absent "test")
-  ⟨[{RULE_HL_4_1 with pre := cond}],[],[],[]⟩
+  {rules := [{RULE_HL_4_1 with pre := cond}], keys := [], tables := []}
 
 theorem sensitivity_does_not_wrap :
     (manySlots.analyze sampleCase 0).toOption = none := by

@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Dependencies
+import LexKernel.Semantics.Transitions
 import LexKernel.Semantics.FiniteRelation
 
 namespace LexKernel
@@ -19,7 +19,10 @@ def Impact.critical : Impact → List String
 private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
     (c : Case) (i : Nat) (slots : List String) : Impact :=
   match slots with
-  | [] => .leaf ((refEvalProgram compiled (p.environment c) layer).ruleTruth i)
+  | [] =>
+    let actual := if p.rules.any (fun r => r.transition.any (fun s => (c.timeline.event s.event).isSome ||
+      (c.recorded s.event).isSome)) then p.historyLayer c layer else compiled
+    .leaf ((refEvalProgram actual (p.environment c) layer).ruleTruth i)
   | k :: rest =>
     let set := fun e => { c with slot := fun key => if key == k then some e else c.slot key }
     let a := explore p compiled layer (set (.proved .beyondReasonableDoubt)) i rest
@@ -27,7 +30,7 @@ private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
     if a == b then a else .branch k a b
 
 def Program.openSlots (p : Program) (c : Case) : List String :=
-  ((p.rules.flatMap StatutoryRule.leaves).filterMap fun
+  (((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
     | .slot s =>
       if ((c.slot s.id).map (·.resolvesTo3Opt (some s.standard))).getD .tUnknown == .tUnknown
       then some s.id else none
@@ -37,8 +40,8 @@ private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List Strin
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
   let value := fun k => if slots.contains k then some (.proved .beyondReasonableDoubt) else c.slot k
   let supplied := { c with slot := value }
-  let compiled := p.compile supplied layer
-  let deps := slotDependencies compiled compiled.graph i
+  let (compiled,prior) := p.historyTrace supplied layer
+  let deps := slotDependencies compiled compiled.graph i ++ (prior i).slots
   (compiled,layer,supplied,slots.filter deps.contains)
 
 def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) : Impact :=

@@ -99,21 +99,53 @@ def parseCase (j : Json) : Except String Case := do
   let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
     if k == "asOf" then throw "asOf is reserved"
     return (k, ← parseDate (← v.getStr?))
-  for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
-    unless (events.lookup k).isSome do throw ("required event missing: " ++ k)
+  let recorded ← (← fields (optional timeline "recorded" (.mkObj []))).mapM fun (k,v) => do
+    let some occurrence := events.lookup k | throw ("record without event: " ++ k)
+    let date ← parseDate (← v.getStr?)
+    unless occurrence.le date do throw ("record before event: " ++ k)
+    return (k,date)
   let facts ← (← fields (← j.getObjVal? "facts")).mapM fun (k,v) => do
     let value ← parseFact v
     return (k, value)
   let slots ← (← fields (optional j "slotInputs" (.mkObj []))).filterMapM fun (k,v) => do
     if v == Json.str "undecided" then return none
     return some (k, ← parseEvidence v)
+  let dates := fun field => do
+    (← fields (optional timeline field (.mkObj []))).mapM fun (k,v) => do
+      unless (facts.lookup k).isSome || (slots.lookup k).isSome do
+        throw ("date without evidence: " ++ k)
+      return (k, ← parseDate (← v.getStr?))
+  let fromDates ← dates "evidenceFrom"
+  let disclosed ← dates "disclosed"
   let stips ← (← (optional j "stipulatedJudgments" (.arr #[])).getArr?).toList.mapM parseStipulation
   if (stips.map Prod.fst).eraseDups.length != stips.length then throw "duplicate stipulation"
   let procedure ← match ← (optional j "procedure" (.str "civilPleading")).getStr? with
     | "civilPleading" => pure Procedure.civilPleading
     | "openRecord" => pure .openRecord
     | _ => throw "unknown procedure"
-  return { timeline := ⟨asOf, fun k => events.lookup k⟩, fact := fun k => facts.lookup k
-           slot := fun k => slots.lookup k, stipulations := stips, procedure, rosters }
+  let c := Case.atRecord {
+    timeline := ⟨asOf,events.lookup⟩, fact := facts.lookup, slot := slots.lookup
+    stipulations := stips, procedure, rosters, recorded := recorded.lookup
+    evidenceFrom := fromDates.lookup, disclosed := disclosed.lookup }
+  for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
+    unless (c.timeline.event k).isSome do throw ("required event missing: " ++ k)
+  return c
+
+/-- Adapters must run proposals only over the already admitted observation
+    keys. No dates are interpreted or compared again by the adapter. -/
+def withRecordVisibility (j : Json) (c : Case) (result : Json) : Except String Json := do
+  let timeline := optional j "timeline"
+  let dated ← ["disclosed","evidenceFrom"].mapM fun k => do
+    return (← fields (optional timeline k (.mkObj []))).map Prod.fst
+  let keys := dated.flatten.eraseDups
+  if keys.isEmpty then return result
+  let visible := keys.filter fun k => (c.fact k).isSome || (c.slot k).isSome
+  -- Latest applicable onset first, so a combined observation cannot be backdated.
+  let latest := visible.mergeSort fun a b =>
+    match c.evidenceFrom a, c.evidenceFrom b with
+    | some x, some y => y.le x
+    | _, none => true
+    | none, some _ => false
+  return result.setObjVal! "admittedObservations" (toJson latest)
 
 end LexKernel.Ports

@@ -275,7 +275,7 @@ private def rule : StatutoryRule where
     (.fact "summary" "summary")
   primary := .institution "j" []
 
-private def program : Program := ⟨[rule],[rule.primary],[],[]⟩
+private def program : Program := {rules := [rule], keys := [rule.primary], tables := []}
 
 private def scenario (x y : Bool) : Case where
   timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩

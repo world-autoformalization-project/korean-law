@@ -40,11 +40,11 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
 
 private def decisionWithTransitions (p : Program) (c : Case) :
     Except String (Decision × List TransitionRecord) := do
-  let d := p.decideCase c
+  let d := p.historyDecision c
   for (key,v) in c.stipulations do
     unless p.keys.contains key.canonical do throw "no in-force judgment for stipulation"
     if v != .tTrue then
-      let direct := p.decideCase {c with stipulations := c.stipulations.filter (·.1 != key)}
+      let direct := p.historyDecision {c with stipulations := c.stipulations.filter (·.1 != key)}
       if direct.closure.ruleTruth (p.rules.length + p.keys.indexOf key.canonical) == .tTrue then
         throw "stipulation contradicts established support"
   return (d, ← p.transitions c d.closure)
@@ -56,6 +56,8 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
   let a := r.act
   let q := r.query c.timeline.asOf
   Json.mkObj [("rule",.str r.rule), ("spec",toJson r.spec), ("result",judgment r.result),
+    ("establishes",toJson a.establishes),
+    ("knownFrom",toJson ((a.knownFrom.orElse (fun _ => a.occurred)).map Date.iso)),
     ("occurred",toJson (a.occurred.map Date.iso)), ("scheduledFrom",toJson (a.scope.begins.map Date.iso)),
     ("power",truth a.power), ("exercise",truth a.exercise), ("lawful",truth a.lawful),
     ("valid",truth (a.valid q.knownAt)), ("effective",truth (a.effective q)),
@@ -75,16 +77,18 @@ private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : Statut
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none) : Except String Json := do
+  let c := c.atRecord
   if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
   let p ← buildProgram laws c slice
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
   let (d,transitions) ← decisionWithTransitions p c
   let env := p.environment c
   let procedural := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-  let compiled := p.compile c procedural
-  let epistemic := p.compile c .epistemic
+  let (authoritative,prior) := p.historyTrace c procedural
+  let compiled := authoritative
+  let epistemic := p.historyLayer c .epistemic
   let graph := compiled.graph
-  let stipulated := Justification.stipulationDependencies p c d compiled graph
+  let stipulated := Justification.stipulationDependencies p c d compiled graph prior
   let mut results := []
   for (r,i) in indexed do
     let active := d.closure.ruleTruth i == Truth3.tTrue
@@ -97,7 +101,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     let normValid := if ruleInvalidated compiled i d.closure.lower then Truth3.tFalse
       else if ruleInvalidated compiled i d.closure.upper then Truth3.tUnknown else Truth3.tTrue
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
-    let some pr := compiled.rules[i]? | throw "invalid procedural index"
+    let some pr := authoritative.rules[i]? | throw "invalid procedural index"
     let ratios := do
       let spec ← r.roster
       guard (!spec.weights.isEmpty && accepted.contains r.primary)
@@ -116,11 +120,11 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     let outcome := Json.mkObj (layerValues d i ++
       (view.toList.map fun v => ("scopedEffect",v)) ++
       (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
-      ("slotDependencies",toJson (slotDependencies compiled graph i)),
+      ("slotDependencies",toJson (((slotDependencies compiled graph i ++ (prior i).slots).eraseDups))),
       ("stipulationDependencies",toJson ((stipulated i).map judgment)),
       ("normValid",truth normValid),
       ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
-      ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
+      ("procedurallyEstablished",truth (bodyStatus authoritative env procedural pr d.closure)),
       ("effectFullyDetermined",truth effectStatus), ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
       ("fiction",if active then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
@@ -134,11 +138,11 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
       let (r,i) := pair
       if r.claims.contains k then
-        some (justificationPath p c d compiled graph stipulated k r i)
+        some (justificationPath p c d compiled graph stipulated k r i prior)
       else none
     let node := p.rules.length + j
     Json.mkObj (layerValues d node ++ [("key",judgment k),
-      ("slotDependencies",toJson (slotDependencies compiled graph node)),
+      ("slotDependencies",toJson (((slotDependencies compiled graph node ++ (prior node).slots).eraseDups))),
       ("stipulationDependencies",toJson ((stipulated node).map judgment)),
       ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
