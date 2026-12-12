@@ -73,6 +73,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)] ++
+    (r.grouping.toList.map fun g => ("grouping",toJson g)) ++
     (r.transition.toList.map fun s => ("transition",toJson s)) ++
     (r.adaptedGrantEvent.toList.map fun k => ("adaptedGrantEvent",.str k))
 

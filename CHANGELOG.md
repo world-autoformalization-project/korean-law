@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model finite relations with uncertain membership, open populations and grouped allocation.
 - Record justification paths, distinguish attacks and evaluate contextual arguments with the Lean fixed point.
 - Connect lease termination to registration and continuation through an institutional judgment.
 - Compare acquisition and exercise dates in adapted institutional transitions.
