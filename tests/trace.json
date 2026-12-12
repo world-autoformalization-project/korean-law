@@ -782,5 +782,111 @@
       "path": "/pre/args/1/args/0/args/0",
       "expected": "predeceased_spouse_substitutes"
     }
+  ],
+  "RULE-CIVIL-4-1960": [
+    {
+      "phrase": "20세",
+      "path": "/pre/args/1/args/2/args/0",
+      "expected": 20
+    },
+    {
+      "phrase": "성년",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_age_majority"
+    }
+  ],
+  "RULE-CIVIL-4-2013": [
+    {
+      "phrase": "19세",
+      "path": "/pre/args/1/args/2/args/0",
+      "expected": 19
+    },
+    {
+      "phrase": "성년",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_age_majority"
+    }
+  ],
+  "RULE-CIVIL-826_2": [
+    {
+      "phrase": "혼인",
+      "path": "/pre/args/1/args/0",
+      "expected": "validMarriageAsMinorByAct"
+    },
+    {
+      "phrase": "성년자로 본다",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_deemed_majority"
+    }
+  ],
+  "RULE-CIVIL-6": [
+    {
+      "phrase": "범위를 정하여",
+      "path": "/pre/args/1/args/0",
+      "expected": "dispositionWithinPermission"
+    },
+    {
+      "phrase": "임의로 처분",
+      "path": "/conclusions/0/args/0",
+      "expected": "independent_disposition"
+    }
+  ],
+  "RULE-CIVIL-5-1": [
+    {
+      "phrase": "권리만을 얻거나",
+      "path": "/exc/args/0/args/0",
+      "expected": "onlyAcquiresRights"
+    },
+    {
+      "phrase": "의무만을 면하는",
+      "path": "/exc/args/1/args/0/args/0",
+      "expected": "onlyReleasedFromDuty"
+    },
+    {
+      "phrase": "동의",
+      "path": "/conclusions/0/args/0",
+      "expected": "representative_consent_required"
+    }
+  ],
+  "RULE-CIVIL-5-2": [
+    {
+      "phrase": "전항",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "representative_consent_required"
+    },
+    {
+      "phrase": "위반",
+      "path": "/pre/args/1/op",
+      "expected": "not"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/conclusions/0/args/0",
+      "expected": "voidable_for_minor_consent"
+    }
+  ],
+  "RULE-CIVIL-17-1": [
+    {
+      "phrase": "능력자로 믿게",
+      "path": "/pre/args/1/args/0",
+      "expected": "CIVIL-SLOT-CAPACITY-TRICK"
+    },
+    {
+      "phrase": "취소할 수 없다",
+      "path": "/overrides/0/target",
+      "expected": "RULE-CIVIL-5-2"
+    }
+  ],
+  "RULE-CIVIL-17-2": [
+    {
+      "phrase": "동의가 있는 것으로 믿게",
+      "path": "/pre/args/1/args/0",
+      "expected": "CIVIL-SLOT-CONSENT-TRICK"
+    },
+    {
+      "phrase": "제1항과 같다",
+      "path": "/overrides/0/target",
+      "expected": "RULE-CIVIL-5-2"
+    }
   ]
 }

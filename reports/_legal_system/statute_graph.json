@@ -41,6 +41,31 @@
       "RULE-CIVIL-1009-2"
     ],
     [
+      "RULE-CIVIL-5-1",
+      "references",
+      "RULE-CIVIL-6"
+    ],
+    [
+      "RULE-CIVIL-5-1",
+      "references",
+      "RULE-CIVIL-826_2"
+    ],
+    [
+      "RULE-CIVIL-5-2",
+      "references",
+      "RULE-CIVIL-5-1"
+    ],
+    [
+      "RULE-CIVIL-17-1",
+      "exclude",
+      "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-17-2",
+      "exclude",
+      "RULE-CIVIL-5-2"
+    ],
+    [
       "RULE-HL-3-1",
       "references",
       "RULE-CIVIL-618"
@@ -3006,6 +3031,1095 @@
         }
       },
       "title": "피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제4조(성년기)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "행위일에 이미 완성한 연수를 입력",
+          "phrase": "만20세",
+          "rationale": "조회일의 연령과 구별하고 생년월일 계산은 별도 확인",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_age_majority",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1960-01-01",
+      "id": "RULE-CIVIL-4-1960",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "civilActDate",
+                  "expiry": "civilActDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "completedCivilAgeAtAct",
+                  "scalar"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  20,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "7b1385db0588f2c58cc85d04a52da5f7708c63ac8e3d8ed70f23ad4d9611c11e",
+      "source": "CIVIL-ART-4-1960",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "성년기 도달의 종전 기준",
+      "to": "2013-07-01",
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제4조(성년)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "행위일에 이미 완성한 연수를 입력",
+          "phrase": "19세",
+          "rationale": "개정 시행일 당일부터 새 연령을 적용",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_age_majority",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-4-2013",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "civilActDate",
+                  "expiry": "civilActDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "completedCivilAgeAtAct",
+                  "scalar"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  19,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "01afc46e3b228ff24dc5062d238cf74a0b7cbe1676a1f039b43aabcdb2ac175b",
+      "source": "CIVIL-ART-4-2013",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "성년 도달 기준",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제4편 제3장 제4절 제1관 제826조의2(성년의제)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "혼인의 성립과 시점은 별도 확인",
+          "phrase": "혼인을 한 때",
+          "rationale": "혼인의 유효성이나 같은 날의 선후를 날짜만으로 추론하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_deemed_majority",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": "미성년자의 혼인에 의한 민사상 성년의제",
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-826_2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "civilActDate",
+                  "expiry": "civilActDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              "validMarriageAsMinorByAct",
+              "행위 당시까지 미성년자로서 유효한 혼인을 함",
+              null,
+              "counterparty",
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "778919cd238bbcf0975c9adf9fde61b3a6d12c93ceb141495ab9c0b4fa278d8a",
+      "source": "CIVIL-ART-826_2",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "혼인에 따른 성년의제",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제6조(처분을 허락한 재산)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "해당 행위 시점에 유효한 처분 허락을 전제",
+          "phrase": "범위를 정하여",
+          "rationale": "허락의 취소나 재산의 동일성은 외부 확인",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "independent_disposition",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-6",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "civilActDate",
+                      "expiry": "civilActDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "completedCivilAgeAtAct",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_age_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_deemed_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "dispositionWithinPermission",
+              "행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당",
+              null,
+              "counterparty",
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc",
+      "source": "CIVIL-ART-6",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "처분 허락 범위 안의 독자 처분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제5조 제1항 (미성년자의 능력)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제6조의 허락 범위에서는 개별 동의 요구를 제외",
+          "phrase": "동의를 얻어야",
+          "rationale": "별도 영업 허락 등 다른 특칙이 없는 본인의 행위만 심사",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "representative_consent_required",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          {
+            "args": [
+              "onlyAcquiresRights",
+              "권리만을 얻는 행위",
+              null,
+              "counterparty",
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "onlyReleasedFromDuty",
+                  "의무만을 면하는 행위",
+                  null,
+                  "counterparty",
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "independent_disposition",
+                      [
+                        "declarant",
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-5-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "civilActDate",
+                  "expiry": "civilActDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "ge",
+                  {
+                    "args": [
+                      "completedCivilAgeAtAct",
+                      "scalar"
+                    ],
+                    "op": "input"
+                  },
+                  {
+                    "args": [
+                      0,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civil_age_majority",
+                              [
+                                "declarant",
+                                "civilAct"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civil_deemed_majority",
+                              [
+                                "declarant",
+                                "civilAct"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "not"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "declarant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-6",
+        "RULE-CIVIL-826_2"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "6eca6c2334268b166624e12d3a2042070da0008adcbca33f025dbbaf3c72e4be",
+      "source": "CIVIL-ART-5-1",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "미성년자 법률행위의 동의 요건",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제5조 제2항 (미성년자의 능력)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "행위 당시 본인이 주장할 수 있는 취소 원인만 표시",
+          "phrase": "취소할 수 있다",
+          "rationale": "실제 행사와 도달, 사후 추인 및 기간 경과는 별도 검토",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "동의와 동의 요건을 없애는 사정의 증명 위험을 상대방에 배정",
+          "phrase": "전항의 규정에 위반",
+          "rationale": "미성년을 원인으로 취소를 주장하는 본인과 다투는 상황의 모형 가정이며 미입력은 미정으로 유지",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "voidable_for_minor_consent",
+            [
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-5-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "representative_consent_required",
+                  [
+                    "declarant",
+                    "civilAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "representativeConsentAtAct",
+                  "행위 당시 유효한 법정대리인의 동의",
+                  null,
+                  "counterparty",
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "declarant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-5-1"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "60fef579f159645d6b95dfb255aab712535eee28b4393c3083e040cca52124ac",
+      "source": "CIVIL-ART-5-2",
+      "temporal": null,
+      "title": "동의를 받지 않은 미성년자 행위의 취소 가능성",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제17조 제1항 (제한능력자의 속임수)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "미성년을 이유로 한 취소만 제한",
+          "phrase": "그 행위를 취소할 수 없다",
+          "rationale": "착오 또는 사기에 의한 별도 취소 경로에 전파하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "capacity_trick_precludes_rescission",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-17-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "lexSpecialis",
+          "target": "RULE-CIVIL-5-2"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "civilActDate",
+                      "expiry": "civilActDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "completedCivilAgeAtAct",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_age_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_deemed_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "CIVIL-SLOT-CAPACITY-TRICK",
+              "속임수로 행위능력이 있다고 믿게 함",
+              "counterparty",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "88344ea0385fc4db5d60b30a430949992dead6a91063837d37bd4003ba700f8a",
+      "source": "CIVIL-ART-17-1",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "미성년자의 행위능력에 관한 속임수",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제",
+          "phrase": "제1항과 같다",
+          "rationale": "미성년자 부분만 이식하고 피한정후견인은 제외",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "consent_trick_precludes_rescission",
+            [
+              "declarant",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-07-01",
+      "id": "RULE-CIVIL-17-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "lexSpecialis",
+          "target": "RULE-CIVIL-5-2"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "civilActDate",
+                      "expiry": "civilActDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "completedCivilAgeAtAct",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_age_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "civil_deemed_majority",
+                                  [
+                                    "declarant",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "CIVIL-SLOT-CONSENT-TRICK",
+              "속임수로 법정대리인의 동의가 있다고 믿게 함",
+              "counterparty",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "c9058bfa742c471fa608907a67f0ef44ad978fa1d8afae64374d4cb03a90d8c7",
+      "source": "CIVIL-ART-17-2",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "미성년자의 법정대리인 동의에 관한 속임수",
       "to": null,
       "validity": null
     },

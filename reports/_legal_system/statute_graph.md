@@ -20,6 +20,14 @@
 | RULE-CIVIL-1009-2 | 제5편 제1장 제1009조 제2항 (법정상속분) | 제도적 사실 statutory_shares_with_spouse(estate) |
 | RULE-CIVIL-1010-1 | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor) |
 | RULE-CIVIL-1010-2 | 제5편 제1장 제1010조 제2항 (대습상속분) | 제도적 사실 relative_shares_within_predecessor_share(civilSubstitutes, predecessor) |
+| RULE-CIVIL-4-1960 | 제1편 제2장 제1절 제4조(성년기) | 제도적 사실 civil_age_majority(declarant, civilAct) |
+| RULE-CIVIL-4-2013 | 제1편 제2장 제1절 제4조(성년) | 제도적 사실 civil_age_majority(declarant, civilAct) |
+| RULE-CIVIL-826_2 | 제4편 제3장 제4절 제1관 제826조의2(성년의제) | 제도적 사실 civil_deemed_majority(declarant, civilAct) |
+| RULE-CIVIL-6 | 제1편 제2장 제1절 제6조(처분을 허락한 재산) | 제도적 사실 independent_disposition(declarant, civilAct) |
+| RULE-CIVIL-5-1 | 제1편 제2장 제1절 제5조 제1항 (미성년자의 능력) | 제도적 사실 representative_consent_required(declarant, civilAct) |
+| RULE-CIVIL-5-2 | 제1편 제2장 제1절 제5조 제2항 (미성년자의 능력) | 제도적 사실 voidable_for_minor_consent(civilAct) |
+| RULE-CIVIL-17-1 | 제1편 제2장 제1절 제17조 제1항 (제한능력자의 속임수) | 제도적 사실 capacity_trick_precludes_rescission(declarant, civilAct) |
+| RULE-CIVIL-17-2 | 제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수) | 제도적 사실 consent_trick_precludes_rescission(declarant, civilAct) |
 | RULE-HL-3-1 | 제3조 제1항 | 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party<br>법률행위 효력 lease · relativeValid true<br>제도적 사실 opposing_power(tenant, house) |
 | RULE-HL-3-4 | 제3조 제4항 | 지위 의무 · transferee → tenant · 작위 assume_landlord_position_and_return_deposit |
 | RULE-HL-3_2-2 | 제3조의2 제2항 | 지위 청구권 · tenant → auctionCourt · 작위 priority_deposit_repayment_over_junior_creditors |
@@ -66,6 +74,11 @@
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1003-2" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1009-1" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1009-2" ("references")
+- "RULE-CIVIL-5-1" → "RULE-CIVIL-6" ("references")
+- "RULE-CIVIL-5-1" → "RULE-CIVIL-826_2" ("references")
+- "RULE-CIVIL-5-2" → "RULE-CIVIL-5-1" ("references")
+- "RULE-CIVIL-17-1" → "RULE-CIVIL-5-2" ("exclude")
+- "RULE-CIVIL-17-2" → "RULE-CIVIL-5-2" ("exclude")
 - "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")
 - "RULE-HL-3-4" → "RULE-HL-3-1" ("references")
 - "RULE-HL-3_2-2" → "RULE-HL-3-1" ("references")

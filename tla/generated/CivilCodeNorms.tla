@@ -1,7 +1,7 @@
 ---- MODULE CivilCodeNorms ----
 EXTENDS FiniteSets, Integers
-Rules == {}
-OverrideEdges == {}
+Rules == {"RULE-CIVIL-17-1", "RULE-CIVIL-17-2", "RULE-CIVIL-5-2"}
+OverrideEdges == {<<"RULE-CIVIL-17-1", "RULE-CIVIL-5-2">>, <<"RULE-CIVIL-17-2", "RULE-CIVIL-5-2">>}
 ConflictPairs == {}
 VARIABLES activeRules
 
