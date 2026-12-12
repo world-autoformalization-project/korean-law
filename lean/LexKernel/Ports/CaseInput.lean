@@ -1,0 +1,80 @@
+import LexKernel.Semantics.Compile
+
+namespace LexKernel.Ports
+open Lean
+
+abbrev Fields := List (String × Json)
+
+def fields (j : Json) : Except String Fields := do
+  return (← j.getObj?).fold (fun xs k v => (k,v)::xs) []
+
+def optional (j : Json) (key : String) (fallback : Json := Json.null) :=
+  (j.getObjVal? key).toOption.getD fallback
+
+def string (j : Json) (key : String) : Except String String := do
+  (← j.getObjVal? key).getStr?
+
+def parseDate (s : String) : Except String Date :=
+  match Date.parse s with
+  | some d => .ok d
+  | none => .error ("invalid date " ++ s)
+
+def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
+  for (key,_) in ← fields j do
+    unless ["kind","std","burdenBearer"].contains key do throw ("unsupported evidence field: " ++ key)
+  let std ← match ← string j "std" with
+    | "highProbability" => pure ProofStandard.highProbability
+    | "primaFacie" => pure .primaFacie
+    | "beyondReasonableDoubt" => pure .beyondReasonableDoubt
+    | _ => throw "unknown standard"
+  match ← string j "kind" with
+  | "proved" => return .proved std
+  | "disproved" => return .disproved std
+  | "unproven" =>
+    let bearer ← string j "burdenBearer"
+    if isBlankString bearer then throw "missing burden bearer"
+    return .unproven bearer std
+  | _ => throw "unknown evidence kind"
+
+def parseFact (j : Json) : Except String Fact := do
+  match j with
+  | .null => return .absent
+  | .bool b => return .flag b
+  | .str s => return .text s
+  | .num _ => return .number (← j.getInt?)
+  | .obj _ => return .evidence (← parseEvidence j)
+  | _ => throw "invalid fact"
+
+def parseStipulation (j : Json) : Except String (Judgment × Truth3) := do
+  let key ← j.getObjVal? "key"
+  unless (← string key "kind") == "institutionalFact" do throw "invalid stipulation"
+  let args ← (← (← key.getObjVal? "args").getArr?).toList.mapM Json.getStr?
+  let v ← match ← string j "value" with
+    | "true" => pure Truth3.tTrue
+    | "false" => pure .tFalse
+    | "unknown" => pure .tUnknown
+    | _ => throw "invalid stipulated truth"
+  return (.institution (← string key "predicateId") args, v)
+
+def parseCase (j : Json) : Except String Case := do
+  let timeline ← j.getObjVal? "timeline"
+  let asOf ← parseDate (← string timeline "asOf")
+  let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
+    if k == "asOf" then throw "asOf is reserved"
+    return (k, ← parseDate (← v.getStr?))
+  let facts ← (← fields (← j.getObjVal? "facts")).mapM fun (k,v) => do
+    let value ← parseFact v
+    return (k, value)
+  let slots ← (← fields (optional j "slotInputs" (.mkObj []))).filterMapM fun (k,v) => do
+    if v == Json.str "undecided" then return none
+    return some (k, ← parseEvidence v)
+  let stips ← (← (optional j "stipulatedJudgments" (.arr #[])).getArr?).toList.mapM parseStipulation
+  if (stips.map Prod.fst).eraseDups.length != stips.length then throw "duplicate stipulation"
+  let procedure ← match ← (optional j "procedure" (.str "civilPleading")).getStr? with
+    | "civilPleading" => pure Procedure.civilPleading
+    | "openRecord" => pure .openRecord
+    | _ => throw "unknown procedure"
+  return { timeline := ⟨asOf, fun k => events.lookup k⟩, fact := fun k => facts.lookup k
+           slot := fun k => slots.lookup k, stipulations := stips, procedure }
+
+end LexKernel.Ports

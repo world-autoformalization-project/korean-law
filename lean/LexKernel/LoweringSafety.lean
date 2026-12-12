@@ -1,0 +1,106 @@
+import LexKernel.Expressiveness
+import LexKernel.Semantics.Compile
+
+/-!
+Specialize a statutory condition to the source language of the NAND proof.
+Only this proof module uses the source formula. The evaluator still runs
+`Program.lower` directly. The correspondence fixes the same atomic evidence,
+calendar, quantity operations and judgment indices on both sides.
+-/
+
+namespace LexKernel
+open Semantics Expressiveness
+
+/-- Retain the propositional structure before the NAND translation. Facts
+    already depend on the polarity at their occurrence. Slots and judgment
+    references are observed later, at each pair of WFS bounds. -/
+noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer) (who : String)
+    (negative : Bool) : ConditionExpr → Formula
+  | .fact k _ standard bearer role =>
+    .constant (.ok (match evidence c k with
+      | none => .tUnknown
+      | some e => match l with
+        | .epistemic => e.resolvesTo3Opt standard
+        | .adjudicative | .pleadingClosure =>
+          e.evalAdjudicative standard bearer who .preconditions negative (role.map burdenRoleIRToCore)))
+  | .slot s => .atom (.slot s.id s.standard s.bearer none)
+  | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
+  | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
+  | .supportedBy id k => .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
+  | .absent k => .constant (.ok (c.absent k))
+  | .cmp op a b => .constant (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
+  | .temporal t => .constant (.ok (optBoolToTruth3 (t.holds c.timeline)))
+  | .neg a => .neg (p.sourceFormula c l who (!negative) a)
+  | .both a b => .both (p.sourceFormula c l who negative a) (p.sourceFormula c l who negative b)
+  | .either a b => .either (p.sourceFormula c l who negative a) (p.sourceFormula c l who negative b)
+  | .guarded keys a b =>
+    let stipulated := a.leaves.any fun
+      | .judgment k => (c.stipulations.lookup k.canonical).isSome
+      | _ => false
+    if keys.any c.present || stipulated then p.sourceFormula c l who negative a
+    else p.sourceFormula c l who negative b
+  | .clause _ a => p.sourceFormula c l who negative a
+
+/-- Structural equality of the generated trees, including private witnesses
+    for producer-specific support. Guards specialize before compilation. -/
+theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
+    (who : String) (negative : Bool) (e : ConditionExpr) :
+    p.lower c l who negative e = (p.sourceFormula c l who negative e).compile := by
+  induction e generalizing negative with
+  | fact k _ _ _ _ =>
+    simp only [Program.lower, Program.sourceFormula, Formula.compile]
+    cases evidence c k <;> cases l <;> rfl
+  | slot _ | judgment _ | normValid _ | supportedBy _ _ | absent _ | cmp _ _ _ | temporal _ => rfl
+  | neg a ih => simp only [Program.lower, Program.sourceFormula, Formula.compile, ih]
+  | both a b ha hb | either a b ha hb =>
+    simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]
+  | clause _ a ih => exact ih negative
+  | guarded keys a b ha hb =>
+    simp only [Program.lower, Program.sourceFormula, ha, hb]
+    rw [Bool.or_comm, apply_ite Formula.compile]
+    rfl
+
+/-- All components of the result agree, even when arithmetic can fail.
+    The input polarity applies to both fact specialization and WFS lookup. -/
+theorem Program.lower_correct (p : Program) (c : Case) (l : EvalLayer)
+    (who : String) (pos neg : List Bool) (negative : Bool) (e : ConditionExpr) :
+    evalCondPolarity (p.compile c l) (p.environment c) l who negative pos neg
+        (p.lower c l who negative e) =
+      (p.sourceFormula c l who negative e).eval
+        (fun n => evalAtomPolarity (p.compile c l) (p.environment c) l who n pos neg) negative := by
+  rw [Program.lower_eq_compile, compile_correct]
+
+/-- Compilation uses positive polarity at prerequisites and negative polarity
+    at exceptions. Absence of an exception remains absence in the result. -/
+theorem Program.compiled_conditions_correct (p : Program) (c : Case) (l : EvalLayer)
+    (pos neg : List Bool) (i : Nat) (r : StatutoryRule) (h : p.rules[i]? = some r) :
+    let prog := p.compile c l
+    let env := p.environment c
+    let observe := fun n => evalAtomPolarity prog env l r.proponent n pos neg
+    ∃ row, prog.rules[i]? = some row ∧ row.proponent = r.proponent ∧
+      evalCondPolarity prog env l row.proponent false pos neg row.pre =
+        (p.sourceFormula c l r.proponent false r.pre).eval observe false ∧
+      row.exc.map (evalCondPolarity prog env l row.proponent true pos neg) =
+        r.exc.map (fun e => (p.sourceFormula c l r.proponent true e).eval observe true) := by
+  dsimp only
+  have rows : ∃ row, (p.compile c l).rules[i]? = some row ∧ row.proponent = r.proponent ∧
+      row.pre = p.lower c l r.proponent false r.pre ∧
+      row.exc = r.exc.map (p.lower c l r.proponent true) := by
+    simp only [Program.compile, List.getElem?_map, h, Option.map]
+    exact ⟨_,rfl,rfl,rfl,rfl⟩
+  obtain ⟨row, found, who, pre, exc⟩ := rows
+  refine ⟨row, found, who, ?_, ?_⟩
+  · rw [who, pre, Program.lower_correct]
+  · rw [who, exc]
+    cases r.exc with
+    | none => rfl
+    | some e => simp only [Option.map, Program.lower_correct]
+
+/-- The private block starts beyond the public keys, even if an input
+    stipulates the same proposition as the designated producer. -/
+theorem Program.private_support_not_stipulable (p : Program) (c : Case) (offset : Nat) :
+    (p.environment c).stipulated (p.keys.length + offset) = none := by
+  have h : p.keys[p.keys.length + offset]? = none := List.getElem?_eq_none (by omega)
+  simp [Program.environment, h]
+
+end LexKernel

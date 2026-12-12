@@ -1,0 +1,253 @@
+import LexKernel.Semantics.Quantity
+import LexKernel.Semantics.RefEvaluator
+
+namespace LexKernel
+open Lean Semantics
+
+def Judgment.canonical : Judgment → Judgment
+  | .position p => .position (canonicalPosition p)
+  | k => k
+
+theorem correlative_satisfaction (w : Judgment → Truth3) (p : Position) :
+    w (Judgment.position p.correlative).canonical = w (Judgment.position p).canonical := by
+  simp [Judgment.canonical, correlative_identity]
+
+def positionParts : Position → String × String × String × ActionTerm
+  | .claim a b t => ("claim",a,b,t)
+  | .duty a b t => ("duty",a,b,t)
+  | .privilege a b t => ("privilege",a,b,t)
+  | .noRight a b t => ("noRight",a,b,t)
+  | .power a b t => ("power",a,b,t)
+  | .liability a b t => ("liability",a,b,t)
+  | .immunity a b t => ("immunity",a,b,t)
+  | .disability a b t => ("disability",a,b,t)
+
+def Judgment.ir : Judgment → JudgmentKeyIR
+  | .position p =>
+    let (kind,a,b,act) := positionParts (canonicalPosition p)
+    .juralPosition kind a b (toJson (act.id,act.refrain,act.qualifiers)).compress
+  | .institution id args => .institutionalFact id args
+  | .validity a k => .actValidity (toJson (a,reprStr k)).compress
+
+def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
+    ConditionExpr → ConditionExpr
+  | .both l r => .both (replaceClause key replacement l) (replaceClause key replacement r)
+  | .either l r => .either (replaceClause key replacement l) (replaceClause key replacement r)
+  | .neg a => .neg (replaceClause key replacement a)
+  | .guarded ks a b => .guarded ks (replaceClause key replacement a) (replaceClause key replacement b)
+  | .clause k b => if k == key then replacement else .clause k (replaceClause key replacement b)
+  | a => a
+
+def ConditionExpr.leaves : ConditionExpr → List ConditionExpr
+  | .both a b | .either a b | .guarded _ a b => a.leaves ++ b.leaves
+  | .neg a => a.leaves
+  | .clause k a => .clause k a :: a.leaves
+  | a => [a]
+
+def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
+  let mut expanded := rules
+  for r in rules do
+    if let some spec := r.mutatis then
+      let some target := rules.find? (·.id == spec.targetRuleId)
+        | throw s!"{r.id}: unresolved reference"
+      if target.mutatis.isSome || expanded.any (·.id == spec.derivedRuleId) then
+        throw s!"{r.id}: cyclic, nested or duplicate reference"
+      unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
+        throw s!"{r.id}: missing or ambiguous clause"
+      expanded := expanded ++ [{ target with
+        id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
+        derivedFrom := some target.id, pre := ConditionExpr.replaceClause spec.replaceClause r.pre target.pre
+        references := [target.id, r.id], coupledArticleJustification := none
+        overrides := target.overrides.map fun edge => {edge with target := spec.newOverrideTarget} }]
+  return expanded
+
+structure Program where
+  rules : List StatutoryRule
+  keys : List Judgment
+  tables : List BiTemporalTable
+
+def StatutoryRule.leaves (r : StatutoryRule) :=
+  r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
+
+def StatutoryRule.claims (r : StatutoryRule) :=
+  r.conclusions.map Judgment.canonical
+
+/-- Private witnesses are ordinary judgment rows. Public stipulations cannot write them. -/
+def Program.origins (p : Program) : List (String × Judgment) :=
+  let queried := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun
+    | .supportedBy id k => some (id,k.canonical)
+    | _ => none)
+  let attacked := (p.rules.flatMap (·.rebuts)).map Judgment.canonical
+  let contested := p.rules.flatMap fun r =>
+    (r.claims.filter (attacked.contains ·)).map (r.id,·)
+  (queried ++ contested).eraseDups
+
+/-- A path without any possible rebut has exactly its producer's status. -/
+def Program.supportTruth (p : Program) (result : RefEvalResult) (r : StatutoryRule)
+    (k : Judgment) : Truth3 :=
+  let path := (r.id,k.canonical)
+  if !r.claims.contains k.canonical then .tFalse
+  else if p.origins.contains path then
+    result.ruleTruth (p.rules.length + p.keys.length + p.origins.indexOf path)
+  else result.ruleTruth ((p.rules.map (·.id)).indexOf r.id)
+
+def Program.established (p : Program) (result : RefEvalResult) (r : StatutoryRule) :=
+  r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
+
+/-- Validate the same expanded declarations for both execution and export. -/
+def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
+  let rules ← expandMutatis (packages.flatMap (·.rules))
+  let ids := rules.map (·.id)
+  unless ids.eraseDups == ids do throw "duplicate rule"
+  for r in rules do
+    unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
+    for leaf in r.leaves do
+      match leaf with
+      | .fact key _ _ (some who) role =>
+        if isBlankString who then throw ("empty static burden bearer: " ++ key)
+        if let some assignment := role then
+          let proponent := who == "$proponent" || who == r.proponent
+          unless proponent == (burdenRoleIRToCore assignment == .proponent) do
+            throw ("inconsistent burden assignment: " ++ key)
+      | .supportedBy id k =>
+        unless rules.any (fun a => a.id == id && a.claims.contains k.canonical) do
+          throw ("unknown support path: " ++ id)
+      | .normValid id => unless ids.contains id do throw ("unknown norm: " ++ id)
+      | _ => pure ()
+  return rules
+
+/-- With no static assignment, input may name a party in the rule or a procedural role. -/
+def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
+  ["$proponent","$opponent",r.proponent].contains who ||
+  r.conclusions.any (fun
+    | .position p =>
+      let (_,a,b,_) := positionParts p
+      a == who || b == who
+    | _ => false) ||
+  r.leaves.any (fun | .slot s => s.bearer == who | _ => false)
+
+def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) := do
+  let mut warnings := []
+  for check in packages.flatMap (·.inputs) do
+    match check with
+    | .tableKey id k =>
+      let some t := (packages.flatMap (·.tables)).find? (·.id == id)
+        | throw ("unknown table " ++ id)
+      if let some value := c.fact k then
+        let .text token := value | throw ("invalid table key " ++ k)
+        unless t.rows.any (fun row => row.matchKeys.contains (k,token)) do
+          throw ("unknown table key " ++ k)
+    | .nonnegative id keys =>
+      for k in keys do
+        match c.fact k with
+        | some (.number n) => if n < 0 then throw (id ++ ": negative " ++ k)
+        | none | some .absent => pure ()
+        | _ => throw (id ++ ": invalid number " ++ k)
+    | .redundant id primary fallback =>
+      if primary.any c.present && fallback.any c.present then warnings := id :: warnings
+    | .ratio id a b pct tolerance =>
+      match c.fact a, c.fact b, c.fact pct with
+      | some (.number x), some (.number y), some (.number z) =>
+        if x == 0 || ((y-x)*10000 - x*z*100).natAbs > x.toNat*tolerance then
+          warnings := id :: warnings
+      | _,_,_ => pure ()
+  return warnings
+
+def evidence (c : Case) (k : String) : Option (EpistemicStatus String) :=
+  match c.fact k with
+  | some (.evidence e) => some e
+  | some (.flag true) => some (.proved .beyondReasonableDoubt)
+  | some (.flag false) => some (.disproved .beyondReasonableDoubt)
+  | _ => none
+
+def buildProgram (packages : List StatutePackage) (c : Case)
+    (slice : List String := []) : Except String Program := do
+  let allRules ← checkedRules packages
+  let rules := allRules.filter fun r =>
+    let d := c.anchor r.anchor
+    (slice.isEmpty || slice.contains r.id) && r.source.startDate.le d &&
+      (r.source.endDate.map (d.lt ·)).getD true
+  let _ ← inputDiagnostics packages c
+  for r in rules do
+    for leaf in r.leaves do
+      if let .normValid id := leaf then
+        unless rules.any (·.id == id) do throw ("unavailable norm: " ++ id)
+      if let .fact key _ _ bearer role := leaf then
+        if (c.fact key).isSome && (evidence c key).isNone then throw ("expected boolean evidence: " ++ key)
+        if let some (.unproven who _) := evidence c key then
+          if bearer.isNone && role.isNone && !r.acceptsBearer who then
+            throw ("unknown burden bearer: " ++ key)
+  let ids := rules.map (·.id)
+  unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
+    throw "duplicate or unavailable rule"
+  let keys := (rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
+    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
+  return ⟨rules,keys,packages.flatMap (·.tables)⟩
+
+def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
+    (negative : Bool) : ConditionExpr → CoreCond
+  | .fact k _ std bearer role =>
+    let v := match evidence c k with
+      | none => Truth3.tUnknown
+      | some e => if layer == .epistemic then e.resolvesTo3Opt std else
+          e.evalAdjudicative std bearer proponent .preconditions negative (role.map burdenRoleIRToCore)
+    .cConst (.ok v)
+  | .slot s => .atom (.slot s.id s.standard s.bearer none)
+  | .supportedBy id k => .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
+  | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
+  | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
+  | .temporal t => .cConst (.ok (optBoolToTruth3 (t.holds c.timeline)))
+  | .absent k => .cConst (.ok (c.absent k))
+  | .cmp op a b => .cConst (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
+  | .neg a => .cNot (p.lower c layer proponent (!negative) a)
+  | .both a b => .cAnd (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)
+  | .either a b => .cOr (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)
+  | .guarded ks a b =>
+    let stipulated := a.leaves.any fun
+      | .judgment k => (c.stipulations.lookup k.canonical).isSome
+      | _ => false
+    if stipulated || ks.any c.present then p.lower c layer proponent negative a
+    else p.lower c layer proponent negative b
+  | .clause _ a => p.lower c layer proponent negative a
+
+def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
+  let ids := p.rules.map (·.id)
+  let paths := p.origins.zip (List.range p.origins.length)
+  let rows := p.rules.map fun r =>
+    let edges := fun kind => (r.overrides.filter (·.kind == kind)).filterMap fun e =>
+      if ids.contains e.target then some (ids.indexOf e.target) else none
+    let lower := p.lower c layer r.proponent
+    { id := r.id, rankLevel := r.rank.level, proponent := r.proponent
+      pre := lower false r.pre, exc := r.exc.map (lower true)
+      conclusions := r.claims.map (p.keys.indexOf ·) ++ paths.filterMap (fun ((id,k),n) =>
+        if r.id == id && r.claims.contains k then some (p.keys.length+n) else none)
+      excludes := edges .exclude, invalidates := edges .invalidate
+      rebuts := r.rebuts.map (fun k => p.keys.indexOf k.canonical) ++ paths.filterMap (fun ((_,k),n) =>
+        if r.rebuts.any (·.canonical == k) then some (p.keys.length+n) else none) : CoreRule }
+  ⟨rows,p.keys.map Judgment.ir ++ p.origins.map (fun (id,k) => .supportPath id (p.keys.indexOf k))⟩
+
+def Program.environment (p : Program) (c : Case) : CaseEnv :=
+  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot s => some s | _ => none)
+  let value := fun k => do
+    let s ← slots.find? (·.id == k)
+    return (← c.slot k).resolvesTo3Opt (some s.standard)
+  { factVal := fun _ => .ok .tUnknown
+    slotVal := fun k => .ok ((value k).getD .tUnknown)
+    slotExplicitUnproven := fun k => value k == some .tUnknown
+    stipulated := fun i => do
+      let k ← p.keys[i]?
+      let (_,v) ← c.stipulations.find? (fun s => s.1.canonical == k)
+      return .ok v }
+
+structure Decision where
+  epistemic : RefEvalResult
+  adjudicative : RefEvalResult
+  closure : RefEvalResult
+
+def Program.decideCase (p : Program) (c : Case) : Decision :=
+  let env := p.environment c
+  let run := fun layer => refEvalProgram (p.compile c layer) env layer
+  let adj := run .adjudicative
+  ⟨run .epistemic, adj, if c.procedure == .civilPleading then run .pleadingClosure else adj⟩
+
+end LexKernel

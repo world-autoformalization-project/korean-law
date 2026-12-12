@@ -117,27 +117,6 @@ private theorem abAnd_nonEmpty {a b : ApproxResult ApproxBool}
       | true => unfold ApproxResult.nonEmpty; decide
     | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
 
-private theorem abOr_nonEmpty {a b : ApproxResult ApproxBool}
-    (ha : a.nonEmpty) (hb : b.nonEmpty) : (abOr a b).nonEmpty := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases ea with
-    | false => simp [ApproxResult.nonEmpty] at ha
-    | true =>
-      cases vb with
-      | none =>
-        cases eb with
-        | false => simp [ApproxResult.nonEmpty] at hb
-        | true => unfold ApproxResult.nonEmpty; decide
-      | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
-  | some va' =>
-    cases va' <;> cases ea <;> cases vb with
-    | none =>
-      cases eb with
-      | false => simp [ApproxResult.nonEmpty] at hb
-      | true => unfold ApproxResult.nonEmpty; decide
-    | some vb' => cases vb' <;> cases eb <;> (unfold ApproxResult.nonEmpty; decide)
 
 /-- Truth order on `ApproxResult ApproxBool`: `r1 ≤_t r2` iff `r2` is at least as true
     and at most as false as `r1` across both definite (`isDef*`) and possible (`canBe*`) projections. -/
@@ -236,64 +215,6 @@ private theorem canBeFalse_abAnd (a b : ApproxResult ApproxBool) :
     | none => cases va' <;> rfl
     | some vb' => cases va' <;> cases vb' <;> rfl
 
-private theorem isDefTrue_abOr {a b : ApproxResult ApproxBool}
-    (ha : a.nonEmpty) (hb : b.nonEmpty) :
-    isDefTrue (abOr a b) = (isDefTrue a || isDefTrue b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases ea with
-    | false => simp [ApproxResult.nonEmpty] at ha
-    | true =>
-      cases vb with
-      | none => cases eb <;> simp_all [abOr, isDefTrue, ApproxResult.nonEmpty]
-      | some vb' => cases vb' <;> cases eb <;> rfl
-  | some va' =>
-    cases vb with
-    | none =>
-      cases eb with
-      | false => simp [ApproxResult.nonEmpty] at hb
-      | true => cases va' <;> cases ea <;> rfl
-    | some vb' => cases va' <;> cases ea <;> cases vb' <;> cases eb <;> rfl
-
-private theorem canBeTrue_abOr (a b : ApproxResult ApproxBool) :
-    canBeTrue (abOr a b) = (canBeTrue a || canBeTrue b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none => cases vb with
-    | none => rfl
-    | some vb' => cases vb' <;> rfl
-  | some va' =>
-    cases vb with
-    | none => cases va' <;> rfl
-    | some vb' => cases va' <;> cases vb' <;> rfl
-
-private theorem isDefFalse_abOr (a b : ApproxResult ApproxBool) :
-    isDefFalse (abOr a b) = (isDefFalse a && isDefFalse b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => cases ea <;> cases eb <;> rfl
-    | some vb' => cases ea <;> cases vb' <;> cases eb <;> rfl
-  | some va' =>
-    cases vb with
-    | none => cases va' <;> cases ea <;> cases eb <;> rfl
-    | some vb' => cases va' <;> cases ea <;> cases vb' <;> cases eb <;> rfl
-
-private theorem canBeFalse_abOr (a b : ApproxResult ApproxBool) :
-    canBeFalse (abOr a b) = (canBeFalse a && canBeFalse b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => rfl
-    | some vb' => cases vb' <;> rfl
-  | some va' =>
-    cases vb with
-    | none => cases va' <;> rfl
-    | some vb' => cases va' <;> cases vb' <;> rfl
-
 private theorem abNot_truthLe {a b : ApproxResult ApproxBool} (h : truthLe a b) :
     truthLe (abNot b) (abNot a) := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -319,24 +240,6 @@ private theorem abAnd_truthLe {a1 a2 b1 b2 : ApproxResult ApproxBool}
     intro h; cases h with
     | inl h1 => exact Or.inl (ha.2.2.2 h1)
     | inr h2 => exact Or.inr (hb.2.2.2 h2)
-
-private theorem abOr_truthLe {a1 a2 b1 b2 : ApproxResult ApproxBool}
-    (ha1 : a1.nonEmpty) (ha2 : a2.nonEmpty) (hb1 : b1.nonEmpty) (hb2 : b2.nonEmpty)
-    (ha : truthLe a1 a2) (hb : truthLe b1 b2) :
-    truthLe (abOr a1 b1) (abOr a2 b2) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [isDefTrue_abOr ha1 hb1, isDefTrue_abOr ha2 hb2, Bool.or_eq_true, Bool.or_eq_true]
-    intro h; cases h with
-    | inl h1 => exact Or.inl (ha.1 h1)
-    | inr h2 => exact Or.inr (hb.1 h2)
-  · rw [canBeTrue_abOr, canBeTrue_abOr, Bool.or_eq_true, Bool.or_eq_true]
-    intro h; cases h with
-    | inl h1 => exact Or.inl (ha.2.1 h1)
-    | inr h2 => exact Or.inr (hb.2.1 h2)
-  · rw [isDefFalse_abOr, isDefFalse_abOr, Bool.and_eq_true, Bool.and_eq_true]
-    intro ⟨h1, h2⟩; exact ⟨ha.2.2.1 h1, hb.2.2.1 h2⟩
-  · rw [canBeFalse_abOr, canBeFalse_abOr, Bool.and_eq_true, Bool.and_eq_true]
-    intro ⟨h1, h2⟩; exact ⟨ha.2.2.2 h1, hb.2.2.2 h2⟩
 
 private theorem isDefTrue_imp_canBeTrue {r : ApproxResult ApproxBool}
     (h : isDefTrue r = true) : canBeTrue r = true := by
@@ -458,9 +361,7 @@ private theorem evalCondPolarity_nonEmpty
   induction c with
   | cConst v => intro _; exact hc
   | atom a => intro neg'; exact evalAtomPolarity_nonEmpty prog env henv layer proponent neg' pos neg a
-  | cNot c ih => intro neg'; exact abNot_nonEmpty (ih hc (!neg'))
-  | cAnd c1 c2 ih1 ih2 => intro neg'; exact abAnd_nonEmpty (ih1 hc.1 neg') (ih2 hc.2 neg')
-  | cOr c1 c2 ih1 ih2 => intro neg'; exact abOr_nonEmpty (ih1 hc.1 neg') (ih2 hc.2 neg')
+  | nand a b ha hb => intro n; exact abNot_nonEmpty (abAnd_nonEmpty (ha hc.1 (!n)) (hb hc.2 (!n)))
 
 private theorem evalAtomPolarity_truthLe
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
@@ -590,65 +491,21 @@ private theorem evalCondPolarity_truthLe
   | atom a =>
     intro negated
     exact evalAtomPolarity_truthLe prog env layer proponent hposLen hnegLen hpos hneg a negated
-  | cNot c ih =>
-    intro negated
-    cases negated with
-    | false =>
-      simp only [evalCondPolarity, Bool.not_false, Bool.false_eq_true, ↓reduceIte]
-      have hSub := ih hc true
-      simp only [↓reduceIte] at hSub
-      exact abNot_truthLe hSub
-    | true =>
-      simp only [evalCondPolarity, Bool.not_true, ↓reduceIte]
-      have hSub := ih hc false
-      simp only [Bool.false_eq_true, ↓reduceIte] at hSub
-      exact abNot_truthLe hSub
-  | cAnd c1 c2 ih1 ih2 =>
-    intro negated
-    cases negated with
-    | false =>
-      simp only [evalCondPolarity, Bool.false_eq_true, ↓reduceIte]
-      have h1 := ih1 hc.1 false; simp only [Bool.false_eq_true, ↓reduceIte] at h1
-      have h2 := ih2 hc.2 false; simp only [Bool.false_eq_true, ↓reduceIte] at h2
-      exact abAnd_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 false)
-        h1 h2
-    | true =>
-      simp only [evalCondPolarity, ↓reduceIte]
-      have h1 := ih1 hc.1 true; simp only [↓reduceIte] at h1
-      have h2 := ih2 hc.2 true; simp only [↓reduceIte] at h2
-      exact abAnd_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 true)
-        h1 h2
-  | cOr c1 c2 ih1 ih2 =>
-    intro negated
-    cases negated with
-    | false =>
-      simp only [evalCondPolarity, Bool.false_eq_true, ↓reduceIte]
-      have h1 := ih1 hc.1 false; simp only [Bool.false_eq_true, ↓reduceIte] at h1
-      have h2 := ih2 hc.2 false; simp only [Bool.false_eq_true, ↓reduceIte] at h2
-      exact abOr_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 false)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 false)
-        h1 h2
-    | true =>
-      simp only [evalCondPolarity, ↓reduceIte]
-      have h1 := ih1 hc.1 true; simp only [↓reduceIte] at h1
-      have h2 := ih2 hc.2 true; simp only [↓reduceIte] at h2
-      exact abOr_truthLe
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c1 hc.1 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 c2 hc.2 true)
-        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 c2 hc.2 true)
-        h1 h2
+  | nand a b ha hb =>
+    intro n
+    cases n
+    · exact abNot_truthLe (abAnd_truthLe
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 a hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 a hc.1 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 b hc.2 true)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 b hc.2 true)
+        (ha hc.1 true) (hb hc.2 true))
+    · exact abNot_truthLe (abAnd_truthLe
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 a hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 a hc.1 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos1 neg1 b hc.2 false)
+        (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 b hc.2 false)
+        (ha hc.1 false) (hb hc.2 false))
 
 private theorem ruleBodyActive_mono
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer) (isUpper : Bool)
@@ -1161,9 +1018,7 @@ private theorem evalCondPolarity_infoLe_epistemic
     | slot s _ _ _ => exact hle.2.2.1 s
     | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | normValid _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
-  | cNot c ih => intro negated; exact abNot_info_monotone (ih (!negated))
-  | cAnd c1 c2 ih1 ih2 => intro negated; exact abAnd_info_monotone (ih1 negated) (ih2 negated)
-  | cOr c1 c2 ih1 ih2 => intro negated; exact abOr_info_monotone (ih1 negated) (ih2 negated)
+  | nand a b ha hb => intro n; exact abNot_info_monotone (abAnd_info_monotone (ha (!n)) (hb (!n)))
 
 /-- **Universal Theorem 2 (`epistemic_precision_monotonicity`):**
     If `env1 ⊑_p env2`, then under L1 (`epistemic`) evaluation on ANY well-formed `CoreProgram`,
@@ -1401,9 +1256,7 @@ private theorem evalCondPolarity_L1_le_L2
       · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | normValid _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
-  | cNot c ih => intro negated; exact abNot_info_monotone (ih (!negated))
-  | cAnd c1 c2 ih1 ih2 => intro negated; exact abAnd_info_monotone (ih1 negated) (ih2 negated)
-  | cOr c1 c2 ih1 ih2 => intro negated; exact abOr_info_monotone (ih1 negated) (ih2 negated)
+  | nand a b ha hb => intro n; exact abNot_info_monotone (abAnd_info_monotone (ha (!n)) (hb (!n)))
 
 private theorem evalCondPolarity_L2_eq_L3
     (prog : CoreProgram) (env : CaseEnv)
@@ -1414,9 +1267,7 @@ private theorem evalCondPolarity_L2_eq_L3
   induction c with
   | cConst _ => intro _; rfl
   | atom a => intro _; cases a <;> rfl
-  | cNot c ih => intro neg'; simp only [evalCondPolarity, ih (!neg')]
-  | cAnd c1 c2 ih1 ih2 => intro neg'; simp only [evalCondPolarity, ih1 neg', ih2 neg']
-  | cOr c1 c2 ih1 ih2 => intro neg'; simp only [evalCondPolarity, ih1 neg', ih2 neg']
+  | nand a b ha hb => intro n; simp only [evalCondPolarity, ha (!n), hb (!n)]
 
 /-- **Universal Theorem 4 (`evalLayer_refinement_chain`):**
     Across ANY well-formed `CoreProgram` and `CaseEnv`, the three evaluation layers form a

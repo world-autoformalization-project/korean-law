@@ -216,7 +216,7 @@ def computeAftWfs (n : Nat) (Γ : List Bool → List Bool → List Bool) : List 
 
 /-! ## 3. CoreProgram Condition & Judgment-WFS Operator `Γ_prog` -/
 
-/-- Maps `BurdenRoleIR` to `LexKernel.BurdenRole` for 1:1 parity with `Core.lean` & TS `non_boolean.ts`. -/
+/-- Maps `BurdenRoleIR` to `LexKernel.BurdenRole`. -/
 def burdenRoleIRToCore : BurdenRoleIR → BurdenRole
   | .constitutive => .proponent
   | .impeditive   => .opponent
@@ -286,20 +286,49 @@ def evalCondPolarity
     (posState negState : List Bool) : CoreCond → ApproxResult ApproxBool
   | .cConst v   => v
   | .atom a     => evalAtomPolarity prog env layer proponent negated posState negState a
-  | .cNot c     => abNot (evalCondPolarity prog env layer proponent (!negated) posState negState c)
-  | .cAnd c1 c2 => abAnd (evalCondPolarity prog env layer proponent negated posState negState c1)
-                         (evalCondPolarity prog env layer proponent negated posState negState c2)
-  | .cOr c1 c2  => abOr  (evalCondPolarity prog env layer proponent negated posState negState c1)
-                         (evalCondPolarity prog env layer proponent negated posState negState c2)
+  | .nand a b => abNot (abAnd
+      (evalCondPolarity prog env layer proponent (!negated) posState negState a)
+      (evalCondPolarity prog env layer proponent (!negated) posState negState b))
+
+section
+variable (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (who : String)
+  (n : Bool) (x y : List Bool) (a b : CoreCond)
+
+theorem abAnd_true (v : ApproxResult ApproxBool) :
+    abAnd v (.ok .tTrue) = v := by
+  rcases v with ⟨_|⟨_|_|_⟩,f⟩ <;> cases f <;> rfl
+
+theorem neg_twice (v : ApproxResult ApproxBool) : abNot (abNot v) = v := by
+  rcases v with ⟨_|⟨_|_|_⟩,f⟩ <;> rfl
+
+theorem deMorgan_exact (a b : ApproxResult ApproxBool) :
+    abNot (abAnd (abNot a) (abNot b)) = abOr a b := by
+  rcases a with ⟨_|⟨_|_|_⟩,ea⟩ <;> rcases b with ⟨_|⟨_|_|_⟩,eb⟩ <;>
+    cases ea <;> cases eb <;> rfl
+
+@[simp] theorem eval_cNot :
+    evalCondPolarity p e l who n x y a.cNot =
+      abNot (evalCondPolarity p e l who (!n) x y a) := by
+  simp only [CoreCond.cNot, evalCondPolarity, abAnd_true]
+
+@[simp] theorem eval_cAnd :
+    evalCondPolarity p e l who n x y (a.cAnd b) =
+      abAnd (evalCondPolarity p e l who n x y a) (evalCondPolarity p e l who n x y b) := by
+  simp only [CoreCond.cAnd, eval_cNot, evalCondPolarity, Bool.not_not, abAnd_true, neg_twice]
+
+@[simp] theorem eval_cOr :
+    evalCondPolarity p e l who n x y (a.cOr b) =
+      abOr (evalCondPolarity p e l who n x y a) (evalCondPolarity p e l who n x y b) := by
+  simp only [CoreCond.cOr, evalCondPolarity, eval_cNot, Bool.not_not, abAnd_true, deMorgan_exact]
+end
 
 /-- Extracts the boolean activation predicate from a rule's `(pre, exc)` under `EvalLayer` and
     bound mode (`isUpper = false` for `Γ_L` lower/must bound, `isUpper = true` for `Γ_U` upper/may bound):
     - `epistemic` & `adjudicative`:
       - Lower (`must`): `pre` is definitely `.tTrue` (`!canErr ∧ val = some .tTrue`) AND `exc` (if any) is definitely `.tFalse` (`!canErr ∧ val = some .tFalse`).
       - Upper (`may`): `pre` can be `.tTrue` (`approxBoolHasTrue pre.val`) AND `exc` (if any) can be `.tFalse` (`approxBoolHasFalse exc.val`).
-    - `pleadingClosure` (Layer 3):
-      - Lower (`must`): `pre` is definitely `.tTrue` AND `exc` is NOT definitely `.tTrue` (i.e. `exc ≠ ok .tTrue`).
-      - Upper (`may`): `pre` can be `.tTrue` AND `exc` is NOT definitely `.tTrue`.
+    - `pleadingClosure` (Layer 3) uses the same prerequisite bounds.
+      Both require `canBeFalse exc`. A definite error cannot discharge an exception.
     Notice `mustActive(L1) → mustActive(L2) → mustActive(L3)` and `mayActive(L3) → mayActive(L2) → mayActive(L1)`! -/
 def isDefTrue (r : ApproxResult ApproxBool) : Bool :=
   !r.canErr && r.val == some .tTrue

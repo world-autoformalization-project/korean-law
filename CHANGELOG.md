@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Proved condition lowering and expressiveness limits in Lean. Added producer-specific support, typed institutional and act conclusions, and per-path rebuttal checks.
 - Multi-rule `CoreProgram` + AFT Judgment-WFS `by decide` conformance projector (`core_program_projector.ts`, Housing Lease + non-lease Administrative Licensing fixture) and Lean Theorem 25.
 - Unified AFT integer-interval `evalValueExprApprox` in TypeScript (`value_expr.ts`/`condition.ts`) and Lean `Approx.lean` (`aiLt`/`aiGe`/`aiGt`/`aiEq`/`aiNe`), plus Gate 2 `LEGACY_RULE_EFFECTIVE_DEPENDENCY` warning.
 - Lean 4 universal `CoreProgram` reference evaluator (`Semantics/{JudgmentIR,RefEvaluator,KernelTheorems}.lean`) proving WFS convergence, precision monotonicity, layer refinement, and conflict safety.

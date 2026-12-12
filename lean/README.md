@@ -18,3 +18,7 @@ Self-contained **Lean 4 (`v4.14.0`)** project with zero external library depende
 ```bash
 npm run lean:build   # runs `lake --dir=lean build`
 ```
+
+## Typed rule kernel
+
+The pure rule language lives in `LexKernel/NormativeIR`. `Semantics/Compile.lean` constructs signed rule and judgment dependencies. `LoweringSafety.lean` connects the actual condition translation to the expressiveness proof. The existing generated declarations stay isolated under `LexKernel.Generated` until the registry switches over.
