@@ -5,14 +5,30 @@
     "ruleId": "RULE-CA-13",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
-        "criminalElementUnawarenessFound": true,
-        "criminalSpecialProvisionApplies": false
+        "criminalElementUnawarenessFound": true
       },
       "slotInputs": {},
-      "procedure": "openRecord"
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "ca_13_unawareness_exception",
+            "args": [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          },
+          "value": "false"
+        }
+      ]
     },
     "expected": {
       "epistemicTruth": "true",
@@ -26,7 +42,10 @@
     "ruleId": "RULE-CA-13",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
         "criminalElementUnawarenessFound": true
@@ -46,11 +65,13 @@
     "ruleId": "RULE-CA-14",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
-        "criminalElementUnawarenessFound": true,
-        "criminalSpecialProvisionApplies": true
+        "criminalElementUnawarenessFound": true
       },
       "slotInputs": {
         "CA-SLOT-14-NEGLECT": {
@@ -58,12 +79,80 @@
           "std": "beyondReasonableDoubt"
         }
       },
-      "procedure": "openRecord"
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "ca_13_unawareness_exception",
+            "args": [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          },
+          "value": "true"
+        },
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "ca_14_negligence_penalty",
+            "args": [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          },
+          "value": "true"
+        }
+      ]
     },
     "expected": {
       "epistemicTruth": "true",
       "adjudicativeTruth": "true",
       "burdenResolvedActive": true
+    }
+  },
+  {
+    "vectorId": "CA_14_UNRESOLVED",
+    "description": "제13조 예외만 확인했고 해당 과실처벌 규정의 적용은 미정",
+    "ruleId": "RULE-CA-14",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
+      },
+      "facts": {
+        "criminalElementUnawarenessFound": true
+      },
+      "slotInputs": {
+        "CA-SLOT-14-NEGLECT": {
+          "kind": "proved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "ca_13_unawareness_exception",
+            "args": [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
     }
   }
 ]

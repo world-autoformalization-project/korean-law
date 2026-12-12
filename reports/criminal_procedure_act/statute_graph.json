@@ -13,11 +13,31 @@
   ],
   "module": {
     "aggregateCaps": [],
-    "inputs": [],
+    "inputs": [
+      {
+        "retired": {
+          "key": "chargedCaseNotCrime",
+          "replacements": [
+            "cpa_325_case_not_criminal"
+          ]
+        }
+      }
+    ],
     "mutexes": [],
     "path": "statutes/criminal_procedure_act",
     "statuteId": "KR-LAW-CRIMINAL-PROCEDURE-ACT",
-    "stipulable": [],
+    "stipulable": [
+      {
+        "args": [
+          "cpa_325_case_not_criminal",
+          [
+            "defendant",
+            "chargedFacts"
+          ]
+        ],
+        "op": "institution"
+      }
+    ],
     "tables": [],
     "title": "형사소송법"
   },
@@ -30,7 +50,7 @@
       "category": "evidentiary",
       "commitments": [
         {
-          "choice": "범죄사실에 한정해 사용할 수 있는 증거의 유무를 입력받음",
+          "choice": "기준일까지의 공소사실에 관해 사용할 수 있는 증거의 유무를 확인함",
           "phrase": "증거에 의하여야",
           "rationale": "개별 증거의 증거능력과 종합적인 증명도를 분리함",
           "status": "modelingAssumption"
@@ -65,13 +85,34 @@
       "overrides": [],
       "pre": {
         "args": [
-          "chargedFactsBasedOnEvidence",
-          "범죄사실 인정의 기초로 삼을 증거가 있음",
-          null,
-          "prosecutor",
-          null
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "criminalActDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              "chargedFactsBasedOnEvidence",
+              "해당 피고인의 이 공소사실에 관하여 인정의 기초로 쓸 증거가 있음",
+              null,
+              "prosecutor",
+              null
+            ],
+            "op": "fact"
+          }
         ],
-        "op": "fact"
+        "op": "and"
       },
       "proponent": "prosecutor",
       "protectedParty": null,
@@ -133,25 +174,46 @@
           {
             "args": [
               {
-                "args": [
-                  "evidence_basis",
-                  [
-                    "chargedFacts"
-                  ]
-                ],
-                "op": "institution"
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "criminalActDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
               }
             ],
-            "op": "judgment"
+            "op": "temporal"
           },
           {
             "args": [
-              "CPA-SLOT-307-2-CHARGED-FACTS",
-              "심리 대상 범죄사실 전체의 증명",
-              "prosecutor",
-              "beyondReasonableDoubt"
+              {
+                "args": [
+                  {
+                    "args": [
+                      "evidence_basis",
+                      [
+                        "chargedFacts"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "CPA-SLOT-307-2-CHARGED-FACTS",
+                  "심리 대상 범죄사실 전체의 증명",
+                  "prosecutor",
+                  "beyondReasonableDoubt"
+                ],
+                "op": "slot"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -188,11 +250,11 @@
         {
           "choice": "본안판결 단계가 확인된 한 피고사건만 처리",
           "phrase": "판결로써",
-          "rationale": "절차상 종결 사유와 판결 선고 자체는 외부에서 확인",
+          "rationale": "공소사실상 행위일은 특정하되 실제 행위를 추정하지 않으며 판결 선고 자체는 외부에서 확인",
           "status": "modelingAssumption"
         },
         {
-          "choice": "법적 평가를 독립 입력으로 유지",
+          "choice": "이 피고사건의 법률상 범죄 불성립을 증명도와 구별한 외부 법률평가로 받음",
           "phrase": "범죄로 되지 아니하거나",
           "rationale": "범죄사실이 증명되어도 별도로 무죄 사유가 성립할 수 있음",
           "status": "modelingAssumption"
@@ -253,20 +315,26 @@
         "args": [
           {
             "args": [
-              "criminalMeritsDecisionDue",
-              "본안판결을 할 단계임",
-              null,
-              "court",
-              null
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "criminalActDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
             ],
-            "op": "fact"
+            "op": "temporal"
           },
           {
             "args": [
               {
                 "args": [
-                  "chargedCaseNotCrime",
-                  "피고사건이 법률상 범죄로 되지 않음",
+                  "criminalMeritsDecisionDue",
+                  "기준일에 이 피고사건의 본안판결 단계에 도달함",
                   null,
                   "court",
                   null
@@ -279,7 +347,7 @@
                     "args": [
                       {
                         "args": [
-                          "charged_facts_established",
+                          "cpa_325_case_not_criminal",
                           [
                             "defendant",
                             "chargedFacts"
@@ -289,12 +357,32 @@
                       }
                     ],
                     "op": "judgment"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "charged_facts_established",
+                              [
+                                "defendant",
+                                "chargedFacts"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "not"
                   }
                 ],
-                "op": "not"
+                "op": "or"
               }
             ],
-            "op": "or"
+            "op": "and"
           }
         ],
         "op": "and"

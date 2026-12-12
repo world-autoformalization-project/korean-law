@@ -3,6 +3,9 @@ import LexKernel.Laws.Statutes.CriminalAct.Slots
 
 namespace LexKernel.Laws.Statutes.CriminalAct
 
+private def actDated : ConditionExpr :=
+  .temporal (.dayLE (.event "criminalActDate") .asOf)
+
 private def noPunishment : Judgment :=
   .position (.duty "court" "defendant" { id := "punish_charged_act", refrain := true })
 
@@ -14,20 +17,18 @@ def RULE_CA_9 : 규범 where
   anchor := "criminalActDate"
   regime := .criminalStrict
   proponent := "court"
-  pre := .cmp (u := .scalar) .lt (.input "completedAgeAtActYears") (.const 14)
+  pre := actDated 그리고 .cmp (u := .scalar) .lt (.input "completedAgeAtActYears") (.const 14)
   primary := noPunishment
   additional := [Concepts.underCriminalAge.template]
   interpretiveCommitments := [
-    { phrase := "14세되지 아니한", choice := "행위 당시의 만 나이를 정수로 입력"
+    { phrase := "14세되지 아니한", choice := "기준일까지 발생한 해당 행위 당시 피고인의 만 나이를 정수로 입력"
       rationale := "심리 시점의 나이와 구별하며 생년월일 계산은 외부에서 수행" }]
 
 private def unaware : ConditionExpr :=
-  .fact "criminalElementUnawarenessFound" "죄의 성립요소인 사실의 인식 결여가 확인됨"
+  .fact "criminalElementUnawarenessFound" "해당 피고인이 이 행위에서 해당 성립요소인 사실을 인식하지 못했음이 확인됨"
     none (some "$proponent")
 
-private def specialProvision : ConditionExpr :=
-  .fact "criminalSpecialProvisionApplies" "해당 행위에 적용되는 특별한 처벌 규정이 법률에 있음"
-    none (some "$proponent")
+private def exceptionApplies := 판단 Concepts.unawarenessException.template
 
 def RULE_CA_13 : 규범 where
   id := "RULE-CA-13"
@@ -37,12 +38,12 @@ def RULE_CA_13 : 규범 where
   anchor := "criminalActDate"
   regime := .criminalStrict
   proponent := "court"
-  pre := unaware 그리고 .neg specialProvision
+  pre := actDated 그리고 unaware 그리고 .neg exceptionApplies
   primary := noPunishment
   interpretiveCommitments := [
     { phrase := "인식하지 못한", choice := "인식 결여가 확인된 경우만 입력"
       rationale := "인식의 증명이 부족하다는 이유로 인식 결여를 확정하지 않음" },
-    { phrase := "다만, 법률에 특별한 규정이 있는 경우", choice := "적용 가능한 특별규정이 없음을 요건에서 확인"
+    { phrase := "다만, 법률에 특별한 규정이 있는 경우", choice := "해당 성립요소에 대한 불인식에도 적용하는 예외가 없다는 외부 법률평가를 요구"
       rationale := "민사 절차의 단서 종결로 법률 검토의 누락을 보충하지 않음" }]
 
 def RULE_CA_14 : 규범 where
@@ -54,14 +55,16 @@ def RULE_CA_14 : 규범 where
   regime := .criminalStrict
   category := .constitutive
   proponent := "prosecutor"
-  pre := unaware 그리고 .slot neglectCause 그리고 specialProvision
+  pre := actDated 그리고 unaware 그리고 .slot neglectCause 그리고
+    exceptionApplies 그리고 판단 Concepts.negligenceProvision.template
+  references := [RULE_CA_13.id]
   primary := Concepts.negligenceBasis.template
   interpretiveCommitments := [
     { phrase := "주의(注意)를 게을리하여", choice := "주의 해태와 불인식의 인과관계를 검사 부담의 단일 슬롯으로 둠"
       rationale := "공소사실의 일부로 심리하는 경우를 상정하고 구체적 주의 기준은 열어 둠"
       status := .openForPlane2 },
-    { phrase := "경우에만", choice := "해당 과실행위에 대한 특별규정 요건의 충족까지만 판단"
-      rationale := "다른 구성요건과 위법성 및 책임은 별도 검토 대상임" }]
+    { phrase := "경우에만", choice := "불인식 예외와 이 과실행위를 처벌하는 특별규정의 적용을 각각 확인"
+      rationale := "일반적 예외 판단만으로 과실처벌 규정을 추론하지 않으며 다른 구성요건과 위법성 및 책임도 별도 검토함" }]
 
 def RULE_CA_21_1 : 규범 where
   id := "RULE-CA-21-1"
@@ -71,14 +74,14 @@ def RULE_CA_21_1 : 규범 where
   anchor := "criminalActDate"
   regime := .criminalStrict
   proponent := "court"
-  pre := .slot presentAttack 그리고 .slot unlawfulAttack 그리고
-    (.fact "defendedOwnInterest" "자기의 법익을 방위하기 위한 행위" none (some "court") 또는
-      .fact "defendedAnotherInterest" "타인의 법익을 방위하기 위한 행위" none (some "court")) 그리고
+  pre := actDated 그리고 .slot presentAttack 그리고 .slot unlawfulAttack 그리고
+    (.fact "defendedOwnInterest" "해당 피고인이 자신의 법익을 방위하려고 한 행위" none (some "court") 또는
+      .fact "defendedAnotherInterest" "해당 피고인이 타인의 법익을 방위하려고 한 행위" none (some "court")) 그리고
     .slot reasonableDefense
   primary := noPunishment
   additional := [Concepts.justifiedDefense.template]
   interpretiveCommitments := [
-    { phrase := "현재의 부당한 침해", choice := "현재성과 부당성을 별개로 판단"
+    { phrase := "현재의 부당한 침해", choice := "한 방위행위와 그 대상인 동일 침해의 현재성과 부당성을 따로 판단"
       rationale := "한 쟁점의 판단만으로 다른 쟁점을 확정하지 않음"
       status := .openForPlane2 },
     { phrase := "상당한 이유", choice := "법원의 외부 평가를 사용하고 세 슬롯은 모든 등급의 확정 입력을 수용"
@@ -89,7 +92,9 @@ def statute : StatutePackage where
   lawPath := "statutes/criminal_act"
   title := "형법"
   statuteId := "KR-LAW-CRIMINAL-ACT"
-  inputs := [.nonnegative "CA-IC-NONNEGATIVE-AGE" ["completedAgeAtActYears"]]
+  stipulable := [Concepts.unawarenessException.template,Concepts.negligenceProvision.template]
+  inputs := [.retired "criminalSpecialProvisionApplies" ["ca_13_unawareness_exception","ca_14_negligence_penalty"],
+    .nonnegative "CA-IC-NONNEGATIVE-AGE" ["completedAgeAtActYears"]]
   rules := [RULE_CA_9, RULE_CA_13, RULE_CA_14, RULE_CA_21_1]
 
 end LexKernel.Laws.Statutes.CriminalAct

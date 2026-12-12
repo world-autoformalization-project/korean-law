@@ -5,15 +5,30 @@
     "ruleId": "RULE-CPA-325",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
         "chargedFactsBasedOnEvidence": true,
-        "criminalMeritsDecisionDue": true,
-        "chargedCaseNotCrime": false
+        "criminalMeritsDecisionDue": true
       },
       "slotInputs": {},
-      "procedure": "openRecord"
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "cpa_325_case_not_criminal",
+            "args": [
+              "defendant",
+              "chargedFacts"
+            ]
+          },
+          "value": "false"
+        }
+      ]
     },
     "expected": {
       "epistemicTruth": "unknown",
@@ -27,12 +42,14 @@
     "ruleId": "RULE-CPA-325",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
         "chargedFactsBasedOnEvidence": true,
-        "criminalMeritsDecisionDue": true,
-        "chargedCaseNotCrime": false
+        "criminalMeritsDecisionDue": true
       },
       "slotInputs": {
         "CPA-SLOT-307-2-CHARGED-FACTS": {
@@ -40,7 +57,20 @@
           "std": "highProbability"
         }
       },
-      "procedure": "openRecord"
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "cpa_325_case_not_criminal",
+            "args": [
+              "defendant",
+              "chargedFacts"
+            ]
+          },
+          "value": "false"
+        }
+      ]
     },
     "expected": {
       "epistemicTruth": "unknown",
@@ -54,12 +84,14 @@
     "ruleId": "RULE-CPA-325",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
         "chargedFactsBasedOnEvidence": true,
-        "criminalMeritsDecisionDue": true,
-        "chargedCaseNotCrime": false
+        "criminalMeritsDecisionDue": true
       },
       "slotInputs": {
         "CPA-SLOT-307-2-CHARGED-FACTS": {
@@ -67,7 +99,20 @@
           "std": "beyondReasonableDoubt"
         }
       },
-      "procedure": "openRecord"
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "cpa_325_case_not_criminal",
+            "args": [
+              "defendant",
+              "chargedFacts"
+            ]
+          },
+          "value": "false"
+        }
+      ]
     },
     "expected": {
       "epistemicTruth": "true",
@@ -81,12 +126,98 @@
     "ruleId": "RULE-CPA-325",
     "request": {
       "timeline": {
-        "asOf": "2026-06-01"
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
       },
       "facts": {
         "chargedFactsBasedOnEvidence": true,
-        "criminalMeritsDecisionDue": true,
-        "chargedCaseNotCrime": false
+        "criminalMeritsDecisionDue": true
+      },
+      "slotInputs": {
+        "CPA-SLOT-307-2-CHARGED-FACTS": {
+          "kind": "proved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "cpa_325_case_not_criminal",
+            "args": [
+              "defendant",
+              "chargedFacts"
+            ]
+          },
+          "value": "false"
+        }
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    }
+  },
+  {
+    "vectorId": "CPA_325_LEGAL_GROUND",
+    "description": "범죄사실이 증명되어도 별도 법률평가로 무죄 선고 의무가 성립",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true
+      },
+      "slotInputs": {
+        "CPA-SLOT-307-2-CHARGED-FACTS": {
+          "kind": "proved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord",
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "cpa_325_case_not_criminal",
+            "args": [
+              "defendant",
+              "chargedFacts"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    }
+  },
+  {
+    "vectorId": "CPA_325_LAW_OPEN",
+    "description": "범죄사실은 증명되었으나 법률상 범죄 불성립 여부는 미정",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "criminalActDate": "2026-04-03"
+        }
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true
       },
       "slotInputs": {
         "CPA-SLOT-307-2-CHARGED-FACTS": {
@@ -97,8 +228,8 @@
       "procedure": "openRecord"
     },
     "expected": {
-      "epistemicTruth": "false",
-      "adjudicativeTruth": "false",
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
       "burdenResolvedActive": false
     }
   }

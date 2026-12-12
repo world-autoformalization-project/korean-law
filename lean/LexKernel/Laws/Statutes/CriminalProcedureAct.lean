@@ -3,6 +3,10 @@ import LexKernel.Laws.Statutes.CriminalProcedureAct.Slots
 
 namespace LexKernel.Laws.Statutes.CriminalProcedureAct
 
+/-- Date alleged in the charge. It does not establish that the act happened. -/
+private def chargeDated : ConditionExpr :=
+  .temporal (.dayLE (.event "criminalActDate") .asOf)
+
 def RULE_CPA_307_1 : 규범 where
   id := "RULE-CPA-307-1"
   title := "범죄사실 인정의 증거 기초"
@@ -11,10 +15,10 @@ def RULE_CPA_307_1 : 규범 where
   regime := .criminalStrict
   category := .evidentiary
   proponent := "prosecutor"
-  pre := .fact "chargedFactsBasedOnEvidence" "범죄사실 인정의 기초로 삼을 증거가 있음" none (some "prosecutor")
+  pre := chargeDated 그리고 .fact "chargedFactsBasedOnEvidence" "해당 피고인의 이 공소사실에 관하여 인정의 기초로 쓸 증거가 있음" none (some "prosecutor")
   primary := Concepts.evidenceBasis.template
   interpretiveCommitments := [
-    { phrase := "증거에 의하여야", choice := "범죄사실에 한정해 사용할 수 있는 증거의 유무를 입력받음"
+    { phrase := "증거에 의하여야", choice := "기준일까지의 공소사실에 관해 사용할 수 있는 증거의 유무를 확인함"
       rationale := "개별 증거의 증거능력과 종합적인 증명도를 분리함" }]
 
 def RULE_CPA_307_2 : 규범 where
@@ -25,7 +29,7 @@ def RULE_CPA_307_2 : 규범 where
   regime := .criminalStrict
   category := .evidentiary
   proponent := "prosecutor"
-  pre := 판단 Concepts.evidenceBasis.template 그리고 .slot chargedFacts
+  pre := chargeDated 그리고 판단 Concepts.evidenceBasis.template 그리고 .slot chargedFacts
   references := [RULE_CPA_307_1.id]
   primary := Concepts.chargedFactsEstablished.template
   interpretiveCommitments := [
@@ -40,15 +44,15 @@ def RULE_CPA_325 : 규범 where
     "13a28eac9cb4eaff36616e83b3201ff194cadff63844baa8618a2f38b55b0450"⟩
   regime := .criminalStrict
   proponent := "court"
-  pre := .fact "criminalMeritsDecisionDue" "본안판결을 할 단계임" none (some "court") 그리고
-    (.fact "chargedCaseNotCrime" "피고사건이 법률상 범죄로 되지 않음" none (some "court") 또는
+  pre := chargeDated 그리고 .fact "criminalMeritsDecisionDue" "기준일에 이 피고사건의 본안판결 단계에 도달함" none (some "court") 그리고
+    (판단 Concepts.legallyNotCrime.template 또는
       .neg (판단 Concepts.chargedFactsEstablished.template))
   references := [RULE_CPA_307_2.id]
   primary := .position (.duty "court" "defendant" { id := "pronounce_acquittal_by_judgment" })
   interpretiveCommitments := [
     { phrase := "판결로써", choice := "본안판결 단계가 확인된 한 피고사건만 처리"
-      rationale := "절차상 종결 사유와 판결 선고 자체는 외부에서 확인" },
-    { phrase := "범죄로 되지 아니하거나", choice := "법적 평가를 독립 입력으로 유지"
+      rationale := "공소사실상 행위일은 특정하되 실제 행위를 추정하지 않으며 판결 선고 자체는 외부에서 확인" },
+    { phrase := "범죄로 되지 아니하거나", choice := "이 피고사건의 법률상 범죄 불성립을 증명도와 구별한 외부 법률평가로 받음"
       rationale := "범죄사실이 증명되어도 별도로 무죄 사유가 성립할 수 있음" },
     { phrase := "증명이 없는", choice := "제307조의 범죄사실 증명 판단을 층별로 부정"
       rationale := "증명 실패의 재판상 효과를 사실의 반대 증명이나 기록 미입력과 구별함" }]
@@ -57,6 +61,8 @@ def statute : StatutePackage where
   lawPath := "statutes/criminal_procedure_act"
   title := "형사소송법"
   statuteId := "KR-LAW-CRIMINAL-PROCEDURE-ACT"
+  inputs := [.retired "chargedCaseNotCrime" ["cpa_325_case_not_criminal"]]
+  stipulable := [Concepts.legallyNotCrime.template]
   rules := [RULE_CPA_307_1, RULE_CPA_307_2, RULE_CPA_325]
 
 end LexKernel.Laws.Statutes.CriminalProcedureAct
