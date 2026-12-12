@@ -77,7 +77,7 @@ structure Program where
   rules : List StatutoryRule
   keys : List Judgment
   tables : List BiTemporalTable
-  /-- A missing version of a table-backed producer is a gap in this corpus. -/
+  /-- A missing version of a registered producer is a gap in this corpus. -/
   uncovered : List (Judgment × List String) := []
   /-- All source editions permitted by this request, prior to temporal selection. -/
   editions : List StatutoryRule := []
@@ -219,15 +219,19 @@ def evidence (c : Case) (k : String) : Option (EpistemicStatus String) :=
 
 /-- A partial historical series is an evidence gap. Explicit test slices
     intentionally close their boundary. Both selections use the same policy. -/
-def coverageAt (tables : List BiTemporalTable) (allRules rules : List StatutoryRule)
+def coverageAt (allRules rules : List StatutoryRule)
     (keys : List Judgment) (closedSlice : Bool) : List (Judgment × List String) :=
-  let tableSources := (tables.flatMap (·.rows)).map (·.sourceRecordId)
   if closedSlice then [] else keys.filterMap fun k => do
     guard (!rules.any (fun r => r.claims.contains k))
-    let missing := allRules.filter fun r =>
-      tableSources.contains r.source.id && r.claims.contains k
+    let missing := allRules.filter fun r => !r.closedHistory && r.claims.contains k
     guard (!missing.isEmpty)
     return (k, (missing.map (·.source.id)).eraseDups)
+
+/-- An alternative producer of the public conclusion cannot supply the
+    named witness. Only a producer excluded by temporal selection is a gap. -/
+def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
+  !p.closedSlice && !p.rules.any (·.id == id) &&
+    p.editions.any (fun r => !r.closedHistory && r.id == id && r.claims.contains k.canonical)
 
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
@@ -255,7 +259,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   let keys := (rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let tables := packages.flatMap (·.tables)
-  let uncovered := coverageAt tables allRules rules keys (!slice.isEmpty)
+  let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
   return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
     !slice.isEmpty⟩
 
@@ -274,7 +278,9 @@ def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : Stri
           e.evalAdjudicative std bearer proponent .preconditions negative (role.map burdenRoleIRToCore)
     .cConst (.ok v)
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
-  | .supportedBy id k => .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
+  | .supportedBy id k =>
+    if p.missingOrigin id k then .cConst (.ok .tUnknown)
+    else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .temporal t => .cConst (.ok (optBoolToTruth3 (t.holds c.timeline)))

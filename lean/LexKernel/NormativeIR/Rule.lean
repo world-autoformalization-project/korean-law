@@ -212,6 +212,8 @@ structure StatutoryRule where
   grouping : Option Grouping := none
   roster : Option RosterSpec := none
   temporal : Option TemporalEffect := none
+  /-- Explicit certification that this path does not exist outside the declared interval. -/
+  closedHistory : Bool := false
   anchor : String := "asOf"
   additional : List Judgment := []
   rebuts : List Judgment := []

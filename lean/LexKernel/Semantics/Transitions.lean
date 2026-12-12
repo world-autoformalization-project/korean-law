@@ -123,7 +123,7 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
     r.source.startDate.le d && (r.source.endDate.map (d.lt ·)).getD true
   let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
-  let uncovered := coverageAt p.tables source rules keys p.closedSlice
+  let uncovered := coverageAt source rules keys p.closedSlice
   ({p with rules,keys,uncovered},atCase)
 
 /-- The provenance of frozen premises is independent of present-day producers. -/

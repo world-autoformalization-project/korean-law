@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Keep missing statutory editions open for ordinary judgments and named support paths, including historical replay.
 - Map the Lean-native review to proofs, counterexamples, actual provision ports and residual assumptions.
 - Use typed ports to supply downstream statutory rules with operative allocation and state results from a preceding program.
 - Use the law and available evidence at each exercise, freeze earlier acts before evaluating later ones and query effective state independently of declaration order.
