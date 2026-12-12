@@ -95,3 +95,77 @@ test("ill-formed or oversized assumptions fail before any subset can be reported
     {assignments:Array(33).fill([true,true])},{assignments:null},{mode:"exploratory"}].map(request);
   for (const row of run([...inputs,{...request(),relations:[]},{...request(),joint:[]}])) assert.ok(row.error);
 });
+
+const rent = {
+  timeline:{asOf:"2026-06-01"},
+  facts:{monthsSinceLastIncrease:13,currentRentWon:1000000,requestedRentWon:1030000,localOrdinanceCapBps:300},
+  slotAnalysis:{rule:"RULE-HL-7-1",slots:["HL-SLOT-7-1-INCREASE","HL-SLOT-7-1-REDUCTION"],
+    assignments:[[true,false],[false,true]],expressionCheck:true}
+};
+
+test("the rent rule remains executable when agreement on correlated assessments has no single expression",()=>{
+  const unrestricted = {...rent,slotAnalysis:{...rent.slotAnalysis,assignments:undefined}};
+  const [listed,all,missing,empty] = run([rent,unrestricted,
+    {...rent,facts:{...rent.facts,monthsSinceLastIncrease:undefined}},
+    {...rent,slotAnalysis:{...rent.slotAnalysis,assignments:[]}}]);
+  const x = listed.slotAnalysis;
+  assert.equal(x.current.epistemic.rule,"unknown");
+  assert.equal(x.summary.epistemic.rule.common,"unknown");
+  const matches = vector=>x.rows.filter(r=>vector.every((v,i)=>v==="unknown" || String(r.assignment[i])===v));
+  for (const [layer,observations] of Object.entries(x.summary)) {
+    for (const [field,summary] of Object.entries(observations)) {
+      const check = summary.expressionCheck;
+      assert.equal(check.status,"notRepresentable");
+      for (const [key,result] of [["positive","true"],["negative","false"]]) {
+        const selected = matches(check[key]);
+        assert.ok(selected.length>0);
+        assert.ok(selected.every(r=>r.decision[layer][field]===result));
+        assert.ok(check[key].every((v,i)=>v==="unknown" || check.commonRefinement[i]===v));
+      }
+      assert.deepEqual(matches(check.commonRefinement),[]);
+      assert.equal(all.slotAnalysis.summary[layer][field].expressionCheck.status,"representable");
+    }
+  }
+  // The same display with a missing prerequisite has no positive witness.
+  // Representability now holds while the public judgment remains open.
+  assert.deepEqual(missing.slotAnalysis.summary.epistemic.judgment,
+    {common:"unknown",values:["unknown","false"],expressionCheck:{status:"representable"}});
+  assert.equal(empty.slotAnalysis.summary.epistemic.judgment.expressionCheck.status,"noAcceptedRows");
+  assert.deepEqual(run([rent],["eval"])[0].slotAnalysis,x);
+});
+
+test("the maximum independent table stays within the declared search budget",()=>{
+  const slots = [...rent.slotAnalysis.slots,a,b,"HL-SLOT-10-CONTRARY"];
+  const [out,invalid] = run([{...rent,slotAnalysis:{...rent.slotAnalysis,slots,assignments:undefined}},
+    request({expressionCheck:"true"})]);
+  assert.equal(out.slotAnalysis.rows.length,32);
+  assert.equal(out.slotAnalysis.summary.epistemic.rule.expressionCheck.status,"representable");
+  assert.ok(invalid.error);
+});
+
+test("fewest specified coordinates across all witness pairs, even after permuting rows or columns",()=>{
+  const slots = [...rent.slotAnalysis.slots,"HL-SLOT-10-CONTRARY"];
+  const permutations = [[0,1,2],[1,0,2],[0,2,1],[1,2,0],[2,0,1],[2,1,0]];
+  // FTT,TFT,TTF admits a cost-three pair TUU/UTT, but UFU/FUU costs two.
+  // With TTT replacing TTF, the optimum is unique.
+  for (const third of [false,true]) {
+    const rows = [[false,true,true],[true,false,true],[true,true,third]];
+    const cases = permutations.map(order=>{
+      const permute = values=>order.map(i=>values[i]);
+      return {...rent,slotAnalysis:{...rent.slotAnalysis,slots:permute(slots),
+        assignments:rows.map(permute).reverse()}};
+    });
+    const out = run([...cases,{...cases[0],slotAnalysis:{...cases[0].slotAnalysis,assignments:rows}}]);
+    for (const [i,item] of out.entries()) {
+      const check = item.slotAnalysis.summary.epistemic.rule.expressionCheck;
+      const order = permutations[i] ?? permutations[0];
+      assert.equal(check.specified,2);
+      assert.equal([...check.positive,...check.negative].filter(v=>v!=="unknown").length,2);
+      const original = values=>slots.map((_,j)=>values[order.indexOf(j)]);
+      assert.deepEqual(original(check.negative),["false","unknown","unknown"]);
+      if (third) assert.deepEqual(original(check.positive),["unknown","false","unknown"]);
+    }
+    assert.deepEqual(out[0].slotAnalysis.summary.epistemic.rule.expressionCheck,
+      out.at(-1).slotAnalysis.summary.epistemic.rule.expressionCheck);
+  }
+});

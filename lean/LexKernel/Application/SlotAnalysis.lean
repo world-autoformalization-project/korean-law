@@ -2,6 +2,7 @@ import LexKernel.Application.CheckedDecision
 import LexKernel.Application.Justification
 import LexKernel.Ports.SlotAnalysis
 import LexKernel.Semantics.Analysis
+import LexKernel.Semantics.ExpressionCheck
 
 namespace LexKernel.Application.SlotAnalysis
 open Lean Semantics Ports Completion
@@ -55,11 +56,28 @@ private def layers (f : Reading → Json) (o : Observation) : Json :=
 private def reading (r : Reading) : Json :=
   .mkObj [("rule",truth r.rule),("support",truth r.support),("judgment",truth r.judgment)]
 
-private def summarize (accepted : List Observation) : Json :=
+private def profile (n : Nat) (a : Assignment) : Except String (Input n) := do
+  if h : n = a.length then
+    return fun i => if (a.get (Fin.cast h i)).2 then .tTrue else .tFalse
+  else throw "slotAnalysis assignment width"
+
+private def expressionCheck {n : Nat} (worlds : List (Input n × Truth3)) : Json :=
+  if worlds.isEmpty then .mkObj [("status",.str "noAcceptedRows")] else
+  match obstruction worlds with
+  | none => .mkObj [("status",.str "representable")]
+  | some (pos,neg) =>
+    let vector := fun (ρ : Input n) => Json.arr (Array.ofFn (truth ∘ ρ))
+    .mkObj [("status",.str "notRepresentable"), ("specified",toJson (cost (pos,neg))),
+      ("positive",vector pos),
+      ("negative",vector neg),("commonRefinement",vector (combine pos neg))]
+
+private def summarize {n : Nat} (accepted : List (Input n × Observation)) (check : Bool) : Json :=
   let field := fun (f : Observation → Truth3) =>
-    let values := accepted.map f
-    Json.mkObj [("common",((agreed values).map truth).getD .null),
+    let worlds := accepted.map fun (ρ,o) => (ρ,f o)
+    let values := worlds.map Prod.snd
+    let base := Json.mkObj [("common",((agreed values).map truth).getD .null),
       ("values",toJson (values.eraseDups.map truth))]
+    if check then base.setObjVal! "expressionCheck" (expressionCheck worlds) else base
   let layer := fun (f : Observation → Reading) =>
     Json.mkObj [("rule",field (Reading.rule ∘ f)),("support",field (Reading.support ∘ f)),
       ("judgment",field (Reading.judgment ∘ f))]
@@ -93,13 +111,13 @@ private def summarize (accepted : List Observation) : Json :=
     | .error reason => rows := rows.push (Json.mkObj [values,("error",.str reason)])
     | .ok decision =>
       let sample := observe decision
-      accepted := sample :: accepted
+      accepted := (← profile q.slots.length a,sample) :: accepted
       rows := rows.push (Json.mkObj [values,("decision",layers reading sample),
         ("inputContradictions",toJson (← inputDiagnostics laws updated))])
   return .mkObj [("rule",.str q.rule),("primary",judgment r.primary.canonical),
     ("scope",.str (if q.explicit.isSome then "listed" else "independent")),
     ("slots",toJson columns),("assumedStandard",label ProofStandard.beyondReasonableDoubt),
     ("current",layers reading (observe d)), ("accepted",toJson accepted.length),
-    ("summary",summarize accepted.reverse),("rows",toJson rows)]
+    ("summary",summarize accepted.reverse q.expressionCheck),("rows",toJson rows)]
 
 end LexKernel.Application.SlotAnalysis

@@ -9,6 +9,7 @@ structure Query where
   slots : List String
   explicit : Option (List Assignment)
   undecided : List String
+  expressionCheck : Bool := false
 
 /-- Check the pairing even for a directly constructed Lean query, so a
     hand-built row cannot silently overwrite a column outside its scope. -/
@@ -27,7 +28,7 @@ def Query.choices (q : Query) : Except String (List Assignment) := do
 def parse (j : Json) (c : Case) : Except String (Option Query) := do
   let .ok q := j.getObjVal? "slotAnalysis" | return none
   for (k,_) in ← fields q do
-    unless ["rule","slots","assignments"].contains k do
+    unless ["rule","slots","assignments","expressionCheck"].contains k do
       throw ("unknown slotAnalysis field: " ++ k)
   let rule ← string q "rule"
   let columns ← (← q.getObjVal? "slots").getArr?
@@ -49,6 +50,7 @@ def parse (j : Json) (c : Case) : Except String (Option Query) := do
         if values.size != slots.length then throw "slotAnalysis assignment width"
         return slots.zip (← values.toList.mapM Json.getBool?)
       pure (some choices)
-  return some ⟨rule,slots,explicit,undecided⟩
+  let check ← (optional q "expressionCheck" (.bool false)).getBool?
+  return some ⟨rule,slots,explicit,undecided,check⟩
 
 end LexKernel.Ports.SlotAnalysis

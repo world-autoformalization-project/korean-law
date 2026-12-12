@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Completion
 import LexKernel.Semantics.CompiledSafety
 import LexKernel.Semantics.Composition
 
@@ -294,23 +295,6 @@ theorem ambiguous (i : Fin f.sources.length) {x y : f.Values}
 
 end Solution
 
-private def assignments : (n : Nat) → List (Fin n → Truth3)
-  | 0 => [fun _ => .tUnknown]
-  | n+1 => (assignments n).flatMap fun rest =>
-    [Truth3.tUnknown,.tTrue,.tFalse].map fun a => Fin.cases a rest
-
-private theorem complete {n : Nat} (x : Fin n → Truth3) : x ∈ assignments n := by
-  induction n with
-  | zero =>
-    have eq : x = fun _ => .tUnknown := funext fun i => Fin.elim0 i
-    simp [assignments,eq]
-  | succ n ih =>
-    rw [assignments]
-    refine List.mem_flatMap.mpr ⟨fun i => x i.succ,ih _,List.mem_map.mpr ⟨x 0,?_,?_⟩⟩
-    · cases x 0 <;> simp
-    · funext i
-      cases i using Fin.cases <;> rfl
-
 private abbrev Row (f : Feedback) := f.Values × Except String f.Values
 
 private def compatible (x y : f.Values) (r : f.Row) : Bool :=
@@ -376,9 +360,9 @@ private def search (verify : f.Values → f.Values → Bool)
 def solve (maxAssignments : Nat := 729) : Except String (f.Solution c) := do
   let n := f.sources.length
   if n > maxAssignments || 3^n > maxAssignments then throw "feedback assignment budget"
-  let rows := (assignments n).map fun x => (x,f.trial c x)
+  let rows := (Completion.profiles n).map fun x => (x,f.trial c x)
   have full : ∀ x, (x,f.trial c x) ∈ rows :=
-    fun x => List.mem_map.mpr ⟨x,complete x,rfl⟩
+    fun x => List.mem_map.mpr ⟨x,Completion.mem_profiles x,rfl⟩
   let verify := fun x y => rows.all (f.compatible x y)
   have sound : ∀ x y, f.trial c x = .ok y → verify x y = true →
       ∀ z, Below x z → ∃ t, f.trial c z = .ok t ∧ Below y t := by
@@ -422,14 +406,14 @@ private def embed : (js : List f.Index) → (Fin js.length → Truth3) → f.Val
   | k::ks, v => fun i => if k = i then v ⟨0,by simp⟩ else embed ks (fun j => v j.succ) i
 
 private def localRows (js : List f.Index) : List f.Row :=
-  (assignments js.length).map fun v =>
+  (Completion.profiles js.length).map fun v =>
     let x := f.embed js v
     (x,f.trial c x)
 
 private theorem covers (js : List f.Index) (z : f.Values) :
     ∃ x, (x,f.trial c x) ∈ f.localRows c js ∧ ∀ j ∈ js, x j = z j := by
   let v := fun i => z (js.get i)
-  refine ⟨f.embed js v,List.mem_map.mpr ⟨v,complete v,rfl⟩,?_⟩
+  refine ⟨f.embed js v,List.mem_map.mpr ⟨v,Completion.mem_profiles v,rfl⟩,?_⟩
   intro j hj
   dsimp [v]
   induction js with

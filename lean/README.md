@@ -198,3 +198,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [관찰 이름](../docs/semantics/observation-keys.md)은 자료의 종류와 함께 확인합니다. 기록에서 보이지 않는 자료도 다른 통로의 이름을 쓸 수 없습니다.
 
 [슬롯 가정 분석](../docs/semantics/slot-analysis.md)은 사건의 원래 기록을 보존하며 허용된 가정별 평가와 배제 사유를 함께 돌려줍니다.
+
+[부분표의 표현 가능성](../docs/semantics/completion-boundary.md)은 고정된 입력 공간과 하나의 출력에 관한 성질입니다. 상충을 보이는 관찰 쌍도 확인할 수 있습니다.
