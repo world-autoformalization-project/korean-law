@@ -133,6 +133,11 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
+    if let some s := r.scopedEffect then
+      let events := [s.beginsEvent,s.occursEvent]
+      if s.persons.isEmpty || s.persons.eraseDups != s.persons || events.contains "asOf" ||
+          (s.persons ++ [s.objectId,s.jurisdiction] ++ events).any isBlankString then
+        throw ("invalid scoped effect: " ++ r.id)
     if let some plan := r.grouping then
       let caps := packages.flatMap (·.aggregateCaps)
       unless caps.any (fun cap => (r.outputs.lookup cap.amountKey).isSome &&

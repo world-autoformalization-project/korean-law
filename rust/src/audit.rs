@@ -681,6 +681,16 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 g["uniformEvents"]
             );
         }
+        if let Some(spec) = r.get("scopedEffect") {
+            out += &format!(
+                "- 주결론의 효력 범위 {} · 대상 {} · 관할 {} · 효력 기산 사건 {} · 발생 사건 {}\n",
+                spec["persons"],
+                nonblank(&spec["objectId"])?,
+                nonblank(&spec["jurisdiction"])?,
+                nonblank(&spec["beginsEvent"])?,
+                nonblank(&spec["occursEvent"])?
+            );
+        }
         if let Some(spec) = r.get("transition") {
             out += &format!(
                 "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
@@ -746,6 +756,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         Some(
                             "pre"
                                 | "transition"
+                                | "scopedEffect"
                                 | "roster"
                                 | "grouping"
                                 | "adaptedGrantEvent"

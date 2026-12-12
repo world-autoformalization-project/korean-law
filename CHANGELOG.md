@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Project a primary judgment over a declared personal, object, territorial and temporal scope.
 - Support concurrent aggregate cap schemes sharing a scope and preserve singleton output.
 - Enumerate membership assignments for up to eight uncertain members of a closed roster and preserve base WFS results.
 - Eliminate repeated producer scans in each fixed-point step using equality-proved Lean compiler rewrites.

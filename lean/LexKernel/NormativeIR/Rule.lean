@@ -166,6 +166,16 @@ def TransitionSpec.condition (s : TransitionSpec) (authority : ConditionExpr)
     (exerciseLabel : String) : ConditionExpr :=
   .both authority (.both (.fact s.exercise exerciseLabel) (.temporal (.elapsed s.event s.afterMonths)))
 
+/-- Read-only applicability of the primary conclusion. Its legal starting
+    point may precede the event establishing support in the current record. -/
+structure ScopedEffectSpec where
+  persons : List String
+  objectId : String
+  jurisdiction : String
+  beginsEvent : String
+  occursEvent : String
+  deriving ToJson
+
 /-- Combine contracts before the statutory conditions and amount are evaluated. -/
 structure Grouping where
   identityRole : String
@@ -197,6 +207,7 @@ structure StatutoryRule where
   exc : Option ConditionExpr := none
   primary : Judgment
   transition : Option TransitionSpec := none
+  scopedEffect : Option ScopedEffectSpec := none
   grouping : Option Grouping := none
   roster : Option RosterSpec := none
   temporal : Option TemporalEffect := none

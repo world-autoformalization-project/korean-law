@@ -68,3 +68,5 @@
 [닫힌 명단의 소속 분석](LexKernel/Application/RosterAnalysis.lean)은 지정한 명단의 미정 인원이 8명 이하인 경우 두 소속값의 모든 조합을 확인한다. 기본 판정과 별도로 규칙별 층별 결과의 건수와 증인 하나씩을 보인다. 열려 있는 명단, 모순되는 완성, 관계 배분과의 혼용은 거부한다. [의결 사례](../docs/semantics/assembly-vote.md) 참조.
 
 [복수 상한](../docs/semantics/relations.md)의 독립 배분과 공통 귀속 검사는 Application/Allocation.lean이 수행한다.
+
+[효력 범위 조회](../docs/semantics/transitions.md)는 기록일 현재 개별 주결론이 지정한 법률관계와 과거 기준일에 적용되는지 확인한다.
