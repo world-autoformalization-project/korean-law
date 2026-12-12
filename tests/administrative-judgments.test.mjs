@@ -20,7 +20,7 @@ function evaluate(name, { facts, events, slots, asOf, grounding, evidenceFrom } 
   const state = id => rule(id).epistemic;
   const debts = out.obligations.filter(d => d.rule === "RULE-AL-30-2-DUTY");
   const binding = out.judgments.find(j => j.key.args[0] === "administrative_binding_on_agency");
-  return { rule, state, debts, gaps: out.coverageGaps, binding };
+  return { rule, state, debts, gaps: out.coverageGaps, supportGaps:out.supportGaps, binding };
 }
 
 test("a cancellation follows the finality date across editions and a missing edition stays open", () => {
@@ -178,6 +178,29 @@ test("injury, inability without fault, omitted method and materiality are indepe
   for (const key of ["adminCouldNotParticipate","adminMissedSubmission","adminThirdParty"]) {
     assert.equal(evaluate("31_THIRD", { facts: { [key]: false } }).state("AL-31-1"), "false");
   }
+});
+
+test("the third-party retrial reads the direct effect in the filing-date edition", () => {
+  for (const date of ["2026-05-11","2026-05-12"]) {
+    const now = evaluate("31_PRIOR",{asOf:date,events:{adminRetrialDate:date}});
+    const after = evaluate("31_PRIOR",{events:{adminRetrialDate:date}});
+    assert.equal(now.state(date === "2026-05-11" ? "AL-29-1-DIRECT-2017" : "AL-29-1-DIRECT"),"true");
+    assert.equal(now.supportGaps.some(g => g.producer.startsWith("RULE-AL-29-1")),false);
+    assert.equal(after.supportGaps.some(g => g.producer.startsWith("RULE-AL-29-1")),false);
+    assert.equal(now.state("AL-31-1-POWER"),"true");
+    assert.equal(now.state("AL-31-2-FILED"),"true");
+    assert.equal(after.state("AL-31-2-FILED"),"true");
+    assert.equal(after.state("AL-31-1-POWER"),"false");
+  }
+  const ordinary = evaluate("31_PRIOR",{slots:{"AL-SLOT-5-RETRIAL":no}});
+  assert.equal(ordinary.state("AL-31-2-FILED"),"false");
+  const open = evaluate("31_PRIOR",{slots:{"AL-SLOT-5-RETRIAL":undefined}});
+  assert.equal(open.state("AL-31-2-FILED"),"unknown");
+  assert.equal(open.state("AL-31-2"),"false");
+  const stay = evaluate("29_PRIOR_STAY");
+  assert.equal(stay.state("AL-29-2-STAY-2017-APPLIED"),"true");
+  assert.equal(stay.state("AL-29-1-DIRECT-2017"),"false");
+  assert.equal(stay.state("AL-31-1"),"false");
 });
 
 test("the two limits are inclusive and the original filing survives their expiry", () => {
