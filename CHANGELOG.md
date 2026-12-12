@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Compare alternative procedural reasons for the same appointment dispute in a revisable interpretive fixture.
 - Replay a named observation and its dates under separately declared slot policies without sharing adjudicated outcomes.
 - Retain the detailed route for admitted evidence whose value is unavailable at the time of an exercise.
 - Certify feedback refinements with one local table per output when a Lean dependency proof also covers failed trials.
