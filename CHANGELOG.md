@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Bind exercise conditions to a dated act and its named authority across the procedural layers.
 - Prove preservation under order-preserving package splits and sufficient conditions for feedback agreement with well-founded semantics.
 - Distinguish legal effect intervals and named displacement from act occurrence and record visibility.
 - Move typed signatures and binding into the law-facing IR while retaining the same compiled identities.

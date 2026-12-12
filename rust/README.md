@@ -28,3 +28,5 @@ The CLI forwards optional quantity units to Lean. The statute scaffolder accepts
 성공은 현재 자료와 검토 형식이 일치한다는 의미다. 검토자 신원과 자격, 법률적 동등성은 확인하지 않는다. 검토 의견은 원문이나 규칙, 보고서의 `humanReview` 상태를 변경하지 않는다.
 
 Transition comparisons include an optional exclusive end event and the IDs of any displaced effects declared by the law.
+
+The comparison records the exercise event used to evaluate historical premises.

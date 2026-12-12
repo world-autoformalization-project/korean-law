@@ -153,4 +153,59 @@ private def independent := change "another" false
 #guard state [scheduled,{replace with rank := .presidentialDecree}] (timeline apr) == none
 #guard state [scheduled,{replace with primary := .institution "another" []}] (timeline apr) == none
 
+-- Immediate exercises may need a complete set of prerequisites in addition
+-- to the power path. The record includes an application date and a filing date.
+private def immediate : StatutoryRule :=
+  {grant with
+    id := "immediate", exerciseAt := some "receipt", anchor := "receipt"
+    primary := .institution "immediate" []
+    pre := .both spec.authorization (.fact "exercised" "additional prerequisite")}
+
+private def immediateCase (g : StatutoryRule) (c : Case) (act := immediate) :=
+  (do
+    let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules := [g,act]}] c
+    let d := p.historyDecision c
+    return (p.supportTruth d.closure act act.primary,(p.supportGaps c).map Prod.fst)
+    : Except String (Truth3 × List String)).toOption
+
+#guard immediateCase grant (input mar) == some (.tTrue,[])
+#guard immediateCase expired (input mar) == some (.tTrue,[])
+#guard immediateCase late (input mar) == some (.tFalse,[])
+#guard immediateCase incomplete (input mar) == some (.tUnknown,[grant.id])
+#guard immediateCase grant {input mar with disclosed := fun _ => some mar} == some (.tTrue,[])
+#guard immediateCase grant {input mar with recorded := fun _ => some mar} == some (.tTrue,[])
+#guard immediateCase grant {input mar with recorded := fun _ => some apr.next} == some (.tUnknown,[])
+private def afterExercise (key : String) :=
+  {input mar with evidenceFrom := fun k => if k == key then some mar else none}
+#guard immediateCase grant (afterExercise "authorized") == some (.tUnknown,[])
+#guard immediateCase grant (afterExercise "exercised") == some (.tUnknown,[])
+#guard immediateCase grant {input mar with fact := fun k => some (.flag (k != "exercised"))} ==
+  some (.tFalse,[])
+#guard immediateCase grant {input mar with timeline := ⟨jan,(input mar).timeline.event⟩} ==
+  some (.tFalse,[])
+#guard immediateCase grant {input mar with timeline := ⟨feb,(input mar).timeline.event⟩} ==
+  some (.tTrue,[])
+#guard immediateCase grant (input mar) {immediate with pre := .either spec.authorization grant.pre} == none
+#guard immediateCase grant (input mar) {immediate with transition := some spec} == none
+
+-- An anchor selected today cannot backdate the exercise provision itself.
+private def newAct := {immediate with anchor := "asOf",source := incomplete.source}
+#guard immediateCase grant (input mar) newAct == some (.tUnknown,[])
+#guard immediateCase grant (input mar) {newAct with closedHistory := true} == some (.tFalse,[])
+
+-- Today's second grant cannot support a first exercise at an earlier date.
+private def succession (date : Date) (reverse : Bool) : Except String Truth3 := do
+  let a := {immediate with
+    primary := first.primary, exerciseAt := some "end", anchor := "end", id := "end"}
+  let b := {immediate with pre := secondSpec.authorization}
+  let rules := if reverse then [b,a,grant] else [grant,a,b]
+  let c := input date
+  let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules}] c
+  return p.supportTruth (p.historyDecision c).closure b b.primary
+
+#guard (succession jan false).toOption == some .tTrue
+#guard (succession feb true).toOption == some .tTrue
+#guard (succession mar true).toOption == some .tFalse
+#guard (succession mar false).toOption == some .tFalse
+
 end LexKernel.HistoryTests

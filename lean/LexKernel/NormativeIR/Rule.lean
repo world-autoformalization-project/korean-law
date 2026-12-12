@@ -207,6 +207,8 @@ structure StatutoryRule where
   exc : Option ConditionExpr := none
   primary : Judgment
   transition : Option TransitionSpec := none
+  /-- Freeze all prerequisites of an immediate exercise on this event date. -/
+  exerciseAt : Option String := none
   terminatesState : Bool := false
   /-- Exclusive end event for this state effect. Omission means no declared end. -/
   effectiveUntil : Option String := none

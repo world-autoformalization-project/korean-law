@@ -148,6 +148,15 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
           s.jurisdiction == t.jurisdiction do throw ("incompatible supersession: " ++ r.id)
   unless acyclicEffects replacements.length replacements do throw "cyclic supersession"
 
+/-- Every successful branch of an immediate exercise needs a positive
+    producer-specific power. Other prerequisites can vary by branch. -/
+private def requiresPower : ConditionExpr → Bool
+  | .supportedBy _ (.position (.power ..)) => true
+  | .clause _ a => requiresPower a
+  | .both a b => requiresPower a || requiresPower b
+  | .either a b | .guarded _ a b => requiresPower a && requiresPower b
+  | _ => false
+
 /-- Validate the same expanded declarations for both execution and export. -/
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
@@ -164,6 +173,9 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
+    if let some event := r.exerciseAt then
+      if isBlankString event || event == "asOf" || r.transition.isSome || !requiresPower r.pre then
+        throw ("invalid immediate exercise: " ++ r.id)
     if let some s := r.scopedEffect then
       let events := [s.beginsEvent,s.occursEvent]
       if s.persons.isEmpty || s.persons.eraseDups != s.persons || events.contains "asOf" ||

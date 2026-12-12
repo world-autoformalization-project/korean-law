@@ -113,13 +113,16 @@ private def Program.preTruth (p : Program) (c : Case) (result : RefEvalResult)
 
 /-- Re-select editions at exercise. Scheduled dates (e.g. a future expiry)
     remain available for comparisons. Only explicitly later records are hidden. -/
-private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
+def Case.atExercise (c : Case) (date : Date) : Case :=
   let event := c.timeline.event
   let visible := fun k => !(c.evidenceFrom k).any (date.lt ·)
-  let atCase := {c with
+  {c with
     timeline := ⟨date,event⟩
     fact := fun k => if visible k then c.fact k else none
     slot := fun k => if visible k then c.slot k else none}
+
+private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
+  let atCase := c.atExercise date
   let source := if p.editions.isEmpty then p.rules else p.editions
   let rules := source.filter fun r =>
     let d := atCase.anchor r.anchor
@@ -128,6 +131,19 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let uncovered := coverageAt source rules keys p.closedSlice
   ({p with rules,keys,uncovered},atCase)
+
+/-- Distinguish an expired but historically available grant from one
+    that becomes available only after the exercise. Exceptions stay current. -/
+def Program.supportGaps (p : Program) (c : Case) : List (String × Judgment) :=
+  let c := c.atRecord
+  let missing := fun (q : Program) (a : ConditionExpr) => a.leaves.filterMap fun
+    | .supportedBy id k => if q.missingOrigin id k then some (id,k.canonical) else none
+    | _ => none
+  (p.rules.flatMap fun r =>
+    let q := match r.exerciseAt.bind c.timeline.event with
+      | some date => if date.lt c.timeline.asOf then (p.atOccurrence c date).1 else p
+      | none => p
+    missing q r.pre ++ (r.exc.map (missing p)).getD []).eraseDups
 
 /-- The provenance of frozen premises is independent of present-day producers. -/
 structure HistoricalInputs where
@@ -139,16 +155,27 @@ private structure AtExercise where
   exercise : Truth3
   inputs : HistoricalInputs := {}
 
+private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise) :
+    Option Truth3 := do
+  let key ← r.exerciseAt
+  let some date := c.timeline.event key | return .tUnknown
+  if c.timeline.asOf.lt date then return .tFalse
+  unless r.source.startDate.le date && (r.source.endDate.map (date.lt ·)).getD true do
+    return if r.closedHistory then .tFalse else .tUnknown
+  if date.lt c.timeline.asOf then return (prior.map (·.power)).getD .tUnknown
+  none
+
 /-- Delay, exceptions and attacks stay in the evaluation-date fixed point. -/
 private def Program.compileAt (p : Program) (c : Case) (layer : EvalLayer)
     (prior : List (String × AtExercise)) : CoreProgram :=
   let compiled := p.compile c layer
-  if prior.isEmpty then compiled else
+  if prior.isEmpty && !p.rules.any (·.exerciseAt.isSome) then compiled else
     {compiled with rules := (compiled.rules.zip p.rules).map fun (row,r) =>
-      match prior.lookup r.id, r.pre with
-      | some a, .both _ (.both _ delay) =>
+      match immediate r c (prior.lookup r.id), prior.lookup r.id, r.pre with
+      | some value, _, _ => {row with pre := .cConst (.ok value)}
+      | none, some a, .both _ (.both _ delay) =>
         {row with pre := .cAnd (.cConst (.ok a.power)) (.cAnd (.cConst (.ok a.exercise)) (p.lower c layer r.proponent false delay))}
-      | _,_ => row}
+      | _,_,_ => row}
 
 private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     (prior : List (String × AtExercise)) (nodes : List SignedNode) : HistoricalInputs :=
@@ -167,12 +194,13 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
    (stips ++ earlier.flatMap (·.stipulations)).eraseDups⟩
 
 /-- One WFS per distinct earlier date. Each batch sees exactly the same
-    previously fixed premises. The transition syntax enforces a delay of
-    at least one day, including for a zero-month interval. -/
+    previously fixed premises. Same-day immediate exercises share their
+    WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     (trace := false) : List (String × AtExercise) := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
-  let events := source.filterMap fun r => r.transition.map fun s => (r,s.event)
+  let events := source.filterMap fun r =>
+    (r.exerciseAt.orElse fun _ => r.transition.map (·.event)).map (r,·)
   let mut prior : List (String × AtExercise) := []
   let mut dated := []
   for (r,k) in events do
@@ -189,9 +217,13 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     let previous := prior
     for (day,r) in dated do
       if day != date then continue
-      let .both power (.both exercise _) := r.pre | continue
+      let some (power,exercise) := (match r.exerciseAt, r.pre with
+        | some k, _ => some (r.pre, ConditionExpr.temporal (.window k k 0 0))
+        | none, .both a (.both b _) => some (a,b)
+        | _,_ => none) | continue
       if !old.rules.any (·.id == r.id) then
-        prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
+        let absent := if r.exerciseAt.isSome && !r.closedHistory then Truth3.tUnknown else .tFalse
+        prior := (r.id,{power := absent, exercise := .tUnknown}) :: prior
         continue
       let cond := old.lower input layer r.proponent false power
       let status := fun body =>
@@ -216,7 +248,7 @@ def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProg
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
     CoreProgram × (Nat → HistoricalInputs) :=
   let c := c.atRecord
-  if !p.rules.any (·.transition.isSome) then (p.compile c layer,fun _ => {}) else
+  if !p.rules.any (fun r => r.transition.isSome || r.exerciseAt.isSome) then (p.compile c layer,fun _ => {}) else
   let prior := p.authorities c layer true
   let compiled := p.compileAt c layer prior
   if prior.isEmpty then (compiled,fun _ => {}) else

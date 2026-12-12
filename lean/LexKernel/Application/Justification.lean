@@ -85,7 +85,13 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
-  let leaves := occurrences c false r.pre ++ (r.exc.map (occurrences c true)).getD []
+  let date := r.exerciseAt.bind c.timeline.event
+  let atAct := match date with
+    | some d => if d.lt c.timeline.asOf then c.atExercise d else c
+    | none => c
+  let required := occurrences atAct false r.pre
+  let exceptions := (r.exc.map (occurrences c true)).getD []
+  let leaves := required ++ exceptions
   let premises := leaves.filterMap fun (leaf,neg) =>
     match leaf with
     | .judgment key => some (key.canonical,neg,none)
@@ -99,17 +105,19 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     assumptions := r.interpretiveCommitments }
   let attacks := objections p d a r
   let rebutted := attacks.filterMap Prod.snd
-  let evidenceRefs := leaves.filterMap fun (leaf,neg) => do
-    let ref ← evidenceRef c ctx r leaf
+  let refs := fun (input : Case) (xs : List (ConditionExpr × Bool)) => xs.filterMap fun (leaf,neg) => do
+    let ref ← evidenceRef input ctx r leaf
     return Json.mkObj [("negative",toJson neg),("reference",ref)]
+  let evidenceRefs := refs atAct required ++ refs c exceptions
   .mkObj [("rule",.str a.id),("rebuttedBy",toJson rebutted),
     ("supportTruth",truth (p.supportTruth d.closure r k)), ("ruleTruth",truth (d.closure.ruleTruth i)),
     ("sourceReferences",toJson a.sourceReferences), ("inferenceRule",.str a.inference),
     ("interpretiveAssumptions",toJson a.assumptions), ("attacks",toJson (attacks.map Prod.fst)),
     ("evidenceReferences",toJson evidenceRefs),
-    ("guardSelections",toJson (switches c r.pre ++ (r.exc.map (switches c)).getD [])),
-    ("applicableContext",.mkObj [("issue",.str ctx.issue),("stage",.str ctx.stage),
-      ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)]),
+    ("guardSelections",toJson (switches atAct r.pre ++ (r.exc.map (switches c)).getD [])),
+    ("applicableContext",.mkObj ([("issue",.str ctx.issue),("stage",.str ctx.stage),
+      ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)] ++
+      (r.exerciseAt.toList.map fun _ => ("exerciseAt",toJson (date.map Date.iso))))),
     ("premises",toJson (premises.map fun (key,neg,producer) =>
       Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
