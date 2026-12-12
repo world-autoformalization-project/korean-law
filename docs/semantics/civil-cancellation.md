@@ -1,0 +1,26 @@
+# 민법 취소와 대리의 표현 범위
+
+## 원문과 적용 범위
+
+[민법 법률 제21454호 시행본](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20260317&lsiSeq=284415)에서 아래 열 개 항·조를 [원문 기록](../../src/laws/statutes/civil_code/source_texts.json)에 고정했다. 시작일 2026-03-17은 이 판본의 적용 시작일이다. 이전 연혁과 경과 규정을 채우지 않았으므로 원행위와 도달이 모두 이 판본에 속하는 사건만 검토한다. 이전 판본의 규칙이 빠진 경우 후속 판단의 거짓을 실체법상 부정으로 해석할 수 없다.
+
+| 국가법령정보센터 조문 | [실행 규칙](../../lean/LexKernel/Laws/Statutes/CivilCode/Cancellation.lean)에서 확인하는 질문 |
+|---|---|
+| [제109조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0109&lsiSeq=284415&urlMode=lsScJoRltInfoR) | 중요부분 착오인가. 표의자의 중과실로 인한 것인가. 착오 취소에 대해 보호되는 제삼자인가. |
+| [제110조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0110&lsiSeq=284415&urlMode=lsScJoRltInfoR) | 사기·강박이 원인인가. 제삼자가 행한 경우 상대방이 알았거나 알 수 있었는가. 이 취소에 관해 선의인 제삼자인가. |
+| [제140조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0140&lsiSeq=284415&urlMode=lsScJoRltInfoR) | 행사 직전 표의자, 대리인 또는 승계인에게 취소권이 있는가. |
+| [제111조 제1항](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0111&lsiSeq=284415&urlMode=lsScJoRltInfoR)과 [제114조 제1항](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0114&lsiSeq=284415&urlMode=lsScJoRltInfoR) | 취소 표시가 도달했는가. [권한 내에서 현명한 대리인](../../lean/LexKernel/Laws/Statutes/CivilCode/Agency.lean)의 표시를 본인에게 귀속할 수 있는가. |
+| [제142조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0142&lsiSeq=284415&urlMode=lsScJoRltInfoR)와 [제141조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0141&lsiSeq=284415&urlMode=lsScJoRltInfoR) | 권능을 가진 자가 확정된 상대방에게 행사했는가. 당사자 사이 원행위를 처음부터 무효로 보는가. 제한능력자인 원행위자가 받은 이익이 남아 있는가. |
+
+[사건 벡터](../../tests/vectors/civil_code.json)의 CIVIL_THIRD_PARTY_FRAUD에서 상대방은 사기를 몰랐으나 알 수 있었다. 취소가 도달한 6월 15일에는 당사자 사이 소급무효와 선의의 제삼자에 대한 대항 제한이 함께 성립한다. [반례 검사](../../tests/civil-cancellation.test.mjs)는 도달 전날, 원행위 전 도달, 상대방 인식 가능성 미상, 현명 누락, 원인별 선의가 다른 경우를 분리한다. 중과실은 상대방, 선의는 보호를 주장하는 자가 부담하도록 설정했다. 이는 절차 모형의 선택이다.
+
+제110조 제2항의 참은 취소 제한이 해소됐다는 뜻이다. 제삼자 관여를 X, 상대방의 인식 또는 인식 가능성을 Y로 두면 식은 ¬X ∨ Y다. ¬X ∨ (X ∧ Y)로 쓰면 X가 미상이고 Y가 참일 때 미정으로 남는다. 행위자가 누구라도 이 제한을 통과하는 사건에서 불필요한 증명을 요구하는 오류를 반례 검사로 막았다.
+
+제141조 단서는 소급무효와 별개로 상환의무를 심사한다. 원행위자가 제한능력자이고 이익을 받았으며 그 이익이 남았을 때 그 한도로 상환할 의무를 표시한다. 대리인이 취소한 경우에도 상환 주체는 제한능력자다. 현존이익의 가액과 다른 상환 근거는 계산하지 않는다.
+
+## 반례로 본 한계
+
+- 권능 보유, 행사, 법률효과는 별개다. 대리인이 권한 내에서 통지해도 현명이 빠지면 제114조 제1항의 귀속 경로는 실패한다. 제115조, 수동대리, 표현대리, 무권대리의 추인을 다루지 않으므로 이 실패만으로 본인이 구속되지 않는다고 결론 내릴 수 없다.
+- 동일한 취소에 관해 당사자와 제삼자의 지위가 다르다. 단일 유효성 값으로 양쪽을 설명하면 보호받는 제삼자의 지위가 사라진다. 이 모형은 상대방 사이의 무효와 원인별 대항 제한을 나누지만 권리 이전 사슬, 취득 시점별 선의, 물권 귀속을 계산하지 않는다. 제삼자 보호 경로가 실패해도 대항 가능성이 도출되지 않는다.
+- 소급무효는 도달 이후에 성립하는 제도적 판단이다. JSONL은 두 시점의 법률관계를 다시 계산하거나 제618조 등의 과거 결론을 철회하지 않는다. 월 단위 전이의 0개월은 익일이므로 동일 사건일을 양 끝에 둔 기간 검사로 도달 당일을 포함했다. 원행위와 도달의 같은 날 순서는 알 수 없다.
+- 한 사건은 원행위 한 건, 사기·강박 행위자 한 명, 포괄적 취소 표시 한 건, 보호를 구하는 제삼자 한 명을 가정한다. 역할의 동일성, 중요부분, 대리권 범위와 선의는 입력에 의존한다. 추인과 취소권 소멸 기간은 cancellationPowerPreserved로 별도 확인하며 제한능력만을 원인으로 한 취소는 제외한다. 이 모형의 실행 성공은 이러한 판단 자체의 정당성을 입증하지 않는다.

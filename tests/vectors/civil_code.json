@@ -92,5 +92,66 @@
       "burdenResolvedActive": false
     },
     "ruleId": "RULE-CIVIL-618"
+  },
+  {
+    "vectorId": "CIVIL_THIRD_PARTY_FRAUD",
+    "description": "제삼자 사기를 상대방이 알 수 있었던 경우 취소가 도달하면 당사자 사이에서 소급무효이고 선의의 제삼자에게 대항할 수 없음",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-15",
+        "events": {
+          "civilActDate": "2026-04-01",
+          "cancellationReceiptDate": "2026-06-15"
+        }
+      },
+      "facts": {
+        "cancellerIsDeclarant": true,
+        "cancellerIsAgent": false,
+        "cancellerIsSuccessor": false,
+        "civilCounterpartyDetermined": true,
+        "cancellationDirectedToCounterparty": true,
+        "cancellationPowerPreserved": true,
+        "thirdPartyInduced": true,
+        "counterpartyKnewInducement": false
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-MATERIAL-MISTAKE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-FRAUD": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-COULD-KNOW": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-THIRD-PARTY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-110-2": "true",
+          "RULE-CIVIL-110-1": "true",
+          "RULE-CIVIL-140": "true",
+          "RULE-CIVIL-142": "true",
+          "RULE-CIVIL-141": "true",
+          "RULE-CIVIL-110-3": "true",
+          "RULE-CIVIL-109-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:civil_act_void_from_inception(declarant,counterparty,civilAct)": "true"
+        }
+      }
+    }
   }
 ]

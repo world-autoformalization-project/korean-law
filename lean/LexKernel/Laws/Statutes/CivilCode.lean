@@ -1,4 +1,4 @@
-import LexKernel.NormativeIR.Rule
+import LexKernel.Laws.Statutes.CivilCode.Cancellation
 
 namespace LexKernel.Laws.Statutes.CivilCode
 
@@ -24,9 +24,9 @@ def RULE_CIVIL_618 : 규범 where
 
 def statute : StatutePackage where
   lawPath := "statutes/civil_code"
-  title := "민법 (제3편 채권 제2장 제7절 임대차)"
+  title := "민법 (법률행위의 취소와 임대차)"
   statuteId := "KR-LAW-CIVIL-CODE"
-  rules := [
+  rules := cancellationRules ++ [
     RULE_CIVIL_618]
 
 end LexKernel.Laws.Statutes.CivilCode
