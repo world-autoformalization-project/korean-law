@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Express pre-commencement succession eligibility through a common statutory applicability declaration and existing temporal tests.
 - Connect constitutional promulgation and reconsideration duties to dated performances and implementation of reviewed legislation.
 - Connect constitutional acting authority, appointment selection and duty to impeachment service under National Assembly Act article 134.
 - Freeze institutional status premises at a triggering event without introducing a fictitious exercise of power.
