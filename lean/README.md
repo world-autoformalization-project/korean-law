@@ -182,3 +182,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [제3자 재심사유](../docs/semantics/administrative-judgments.md)는 취소판결의 직접 효력을 별도 경로로 추적합니다.
 
 [위헌결정의 효력](../docs/semantics/constitutional-review.md)과 재심청구는 각각의 기준일에 맞는 판본으로 검토합니다.
+
+[취소소송 기간과 추완](../docs/semantics/administrative-remedies.md)의 연혁 검사는 처분 기록과 장애 사유 소멸일에 적용되는 판본을 구별합니다.

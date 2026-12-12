@@ -7,7 +7,7 @@ namespace LexKernel.Laws.Statutes.AdministrativeBasicAct
 open Administration
 
 private def article : Source :=
-  ⟨"ADMIN-ART-15","제15조",⟨2025,9,19⟩,none,
+  ⟨"ADMIN-ART-15","제15조",⟨2021,3,23⟩,none,
     "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e"⟩
 private def splitReason := some "처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함"
 
