@@ -90,3 +90,5 @@
 [CapacityArgumentTests](LexKernel/CapacityArgumentTests.lean) distinguishes public conclusions from named statutory paths under hypothetical attacks and alternative arguments.
 
 The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest paths, common endpoints and the preservation of returned distances under admissible refinements.
+
+[Typed declarations](LexKernel/NormativeIR/Grounding.lean) expose signatures and binding to law packages. The compiler, finite relations and their preservation proofs remain in [Grounding](LexKernel/Semantics/Grounding.lean). A signature fixes the roles and sorts. Distinct acts still need distinct input identifiers.
