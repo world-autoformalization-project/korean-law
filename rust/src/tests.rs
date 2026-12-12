@@ -11,6 +11,22 @@ fn registry() -> V {
 }
 
 #[test]
+fn chief_justice_title_does_not_admit_citations() {
+    let mut ir = registry();
+    ir["modules"][0]["title"] = json!("대법원장이 지명하는 자");
+    audit::validate(&ir).unwrap();
+    for title in [
+        "대법원 결정",
+        "대법원장이 언급한 판례",
+        "대법원장 2020다12345",
+        "2025헌라1",
+    ] {
+        ir["modules"][0]["title"] = json!(title);
+        assert!(audit::validate(&ir).is_err());
+    }
+}
+
+#[test]
 fn wrong_tier_or_authorization_is_rejected() {
     let mut ir = registry();
     audit::validate(&ir).unwrap();
