@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Pin zero ordinance limits on both quantitative and percentage routes.
 - Compile the selected guard branches once and restrict exact sensitivity search to reachable open slots.
 - Exercise burden, dispute, quorum and scoped effects together in a synthetic Lean case.
 - Apply the recorded household clause to both decree editions before eligibility and distribution.

@@ -83,6 +83,23 @@ for (const [base,delta,rate] of [[100000019,5000000,null],[19,0,null],[20,1,null
     assert.equal(evaluate(rent(base,base+delta+1,rate)).rules[id].epistemic,"false");
   });
 }
+test("zero ordinance cap binds both amount and percentage routes", () => {
+  const amount = rent(1000,1000,0);
+  const excess = rent(1000,1001,0);
+  excess.facts.requestedIncreaseRatioPct = 0;
+  const percent = rate => ({...amount, facts: {monthsSinceLastIncrease:12,
+    requestedIncreaseRatioPct: rate, localOrdinanceCapBps:0}});
+  for (const [exe,args] of [[kernel,[]],[ctl,["eval"]]]) {
+    const outcomes = batch(exe,args,[amount,excess,percent(0),percent(1),
+      rent(1000,1001,null),rent(1000,1001,undefined)]);
+    const results = outcomes.map(x => x.rules["RULE-HL-7-1"]);
+    assert.equal(results[0].computedValues.maxRentIncreaseWon.value,0);
+    assert.equal(results[0].computedValues.maxRentAfterIncreaseWon.value,1000);
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      assert.deepEqual(results.map(r => r[layer]),["true","false","true","false","true","unknown"]);
+    }
+  }
+});
 test("omitted ordinance and explicit absence differ",()=>{
   const id="RULE-HL-7-1";
   assert.equal(evaluate(rent(100,105)).rules[id].epistemic,"unknown");
