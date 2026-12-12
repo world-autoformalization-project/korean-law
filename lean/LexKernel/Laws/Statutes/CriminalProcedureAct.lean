@@ -61,7 +61,7 @@ def RULE_CPA_423 : 규범 where
   id := "RULE-CPA-423"
   title := "재심 청구의 관할"
   anchor := "retrialRequestDate"
-  source := ⟨"CPA-ART-423","제423조",⟨2024,2,13⟩,none,
+  source := ⟨"CPA-ART-423","제423조",⟨2004,10,16⟩,none,
     "8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc"⟩
   regime := .criminalStrict
   category := .competence
@@ -80,7 +80,7 @@ private def directForum := ConditionExpr.clause "forum"
 def RULE_CPA_434_1 : 규범 where
   id := "RULE-CPA-434-1"
   title := "재심청구 전체가 이유 없다고 인정한 법원의 기각결정 의무"
-  source := ⟨"CPA-ART-434-1","제434조 제1항",⟨2024,2,13⟩,none,
+  source := ⟨"CPA-ART-434-1","제434조 제1항",⟨2004,10,16⟩,none,
     "c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd"⟩
   regime := .criminalStrict
   category := .conduct
@@ -101,7 +101,7 @@ def RULE_CPA_434_1 : 규범 where
 def RULE_CPA_434_2 : 규범 where
   id := "RULE-CPA-434-2"
   title := "이유 없다는 기각결정 뒤 동일한 이유의 재심청구 제한"
-  source := ⟨"CPA-ART-434-2","제434조 제2항",⟨2024,2,13⟩,none,
+  source := ⟨"CPA-ART-434-2","제434조 제2항",⟨2004,10,16⟩,none,
     "6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6"⟩
   anchor := "retrialDismissalDate"
   regime := .criminalStrict

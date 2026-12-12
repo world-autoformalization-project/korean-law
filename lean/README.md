@@ -180,3 +180,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [행정청의 기속](../docs/semantics/administrative-judgments.md)은 후속 처분 당시의 대상 부분과 관할을 기준으로도 확인합니다.
 
 [제3자 재심사유](../docs/semantics/administrative-judgments.md)는 취소판결의 직접 효력을 별도 경로로 추적합니다.
+
+[위헌결정의 효력](../docs/semantics/constitutional-review.md)과 재심청구는 각각의 기준일에 맞는 판본으로 검토합니다.
