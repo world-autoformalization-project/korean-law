@@ -2794,6 +2794,22 @@
 - 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
 - 대조 항목 ‘제3자’ → `/pre/args/1/args/0` = `adminThirdParty` · 검토 대기
 
+## RULE-AL-23-2 · 제23조 제2항 — 해당 처분 부분에 관한 집행정지결정의 효력 확인
+
+> ②취소소송이 제기된 경우에 처분등이나 그 집행 또는 절차의 속행으로 인하여 생길 회복하기 어려운 손해를 예방하기 위하여 긴급한 필요가 있다고 인정할 때에는 본안이 계속되고 있는 법원은 당사자의 신청 또는 직권에 의하여 처분등의 효력이나 그 집행 또는 절차의 속행의 전부 또는 일부의 정지(이하 “執行停止”라 한다)를 결정할 수 있다. 다만, 처분의 효력정지는 처분등의 집행 또는 절차의 속행을 정지함으로써 목적을 달성할 수 있는 경우에는 허용되지 아니한다.
+
+원문 AL-ART-23-2 · SHA-256 e56cf9ea77f7fa95358b2418282501438e93e6ad740be1cd60a1b3a8fffd3479
+
+- 적용 기준 adminStayDate · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminStayDate 당일 또는 그 이전 그리고 (adminStayDate ≤ 평가일 그리고 (제23조 집행정지결정이 해당 처분 부분에 관하여 효력을 가짐 (adminStay) 그리고 ["adminLiftDate","adminLift"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정((["adminStayDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(adminStayDate + 1일 ≤ adminLiftDate 또는 (adminStayDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate이(가) adminStayDate 당일 또는 그 이전 그리고 같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음 (adminLiftLaterSameDay))))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate ≤ 평가일 그리고 제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐 (adminLift))))))], 그 밖에는 [1(scalar) = 1(scalar)]))))
+- 예외 없음
+- 도출 제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)
+- 해석 선택 [modelingAssumption] 전부 또는 일부의 정지 → 처분의 효력·집행·절차 속행 중 지정된 대상과 범위에 관해 실제 효력이 있는 결정만 확인함 (주문과 효력은 독립 자료임. 발령 요건 충족이나 다른 부분의 정지, 원처분의 취소를 추론하지 않음)
+- 해석 선택 [modelingAssumption] 정지 → 같은 부분의 정지 취소 기록이 있으면 효력과 선후를 추가 확인함 (정지와 취소가 같은 날인 경우 별도의 순서 자료를 요구함)
+- 대조 항목 ‘정지’ → `/anchor` = `adminStayDate` · 검토 대기
+- 대조 항목 ‘전부 또는 일부의 정지’ → `/pre/args/1/args/1/args/1/args/0/args/0` = `adminStay` · 검토 대기
+- 대조 항목 ‘정지’ → `/pre/args/1/args/1/args/1/args/1/args/0/1` = `adminLift` · 검토 대기
+
 ## RULE-AL-29-2-STAY · 제29조 제2항 — 제23조 집행정지결정의 제3자 효력 준용
 
 > ②제1항의 규정은 제23조의 규정에 의한 집행정지의 결정 또는 제24조의 규정에 의한 그 집행정지결정의 취소결정에 준용한다.
@@ -2801,12 +2817,12 @@
 원문 AL-ART-29-2 · SHA-256 5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (1(scalar) = 1(scalar) 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminStayDate 당일 또는 그 이전 그리고 (adminStayDate ≤ 평가일 그리고 (2026-05-12 ≤ adminStayDate 그리고 제23조 집행정지결정이 해당 처분 부분에 관하여 효력을 가짐 (adminStay))))))
+- 요건 RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct))
 - 예외 없음
 - 도출 제도적 사실 administrative_stay_order(disposition, part, judicialAct)
 - 공통 원문 사유 집행정지결정과 그 취소결정의 대상을 별도로 추적함
 - 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 대조 항목 ‘집행정지의 결정’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `adminStay` · 검토 대기
+- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0` = `RULE-AL-23-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/mutatis/targetRuleId` = `RULE-AL-29-1` · 검토 대기
 
 ## RULE-AL-29-2-LIFT · 제29조 제2항 — 제24조 집행정지 취소결정의 제3자 효력 준용
@@ -2816,12 +2832,12 @@
 원문 AL-ART-29-2 · SHA-256 5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (["adminStayDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [adminStayDate이(가) adminLiftDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate ≤ 평가일 그리고 (2026-05-12 ≤ adminLiftDate 그리고 제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐 (adminLift))))))
+- 요건 ((["adminStayDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(adminStayDate + 1일 ≤ adminLiftDate 또는 (adminStayDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate이(가) adminStayDate 당일 또는 그 이전 그리고 같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음 (adminLiftLaterSameDay))))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate ≤ 평가일 그리고 제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐 (adminLift))))) 그리고 2026-05-12 ≤ adminLiftDate)
 - 예외 없음
 - 도출 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct)
 - 공통 원문 사유 집행정지결정과 그 취소결정의 대상을 별도로 추적함
 - 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 대조 항목 ‘취소결정’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `adminLift` · 검토 대기
+- 대조 항목 ‘취소결정’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/0` = `adminLift` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/mutatis/targetRuleId` = `RULE-AL-29-1` · 검토 대기
 
 ## RULE-AL-30-1 · 제30조 제1항 — 해당 취소 사건에 관하여 기속되는 행정청
@@ -2831,14 +2847,28 @@
 원문 AL-ART-30-1 · SHA-256 e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 미결 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · highProbability · 부담 applicant)))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) [instrument] 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 미결 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · highProbability · 부담 applicant)))
 - 예외 없음
 - 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
 - 공통 원문 사유 대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함
 - 해석 선택 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
 - 대조 항목 ‘당사자인 행정청’ → `/pre/args/1/args/0/args/0` = `adminAgencyIsParty` · 검토 대기
 - 대조 항목 ‘관계행정청’ → `/pre/args/1/args/1/args/0` = `AL-SLOT-30-RELATED` · 검토 대기
-- 대조 항목 ‘확정판결’ → `/pre/args/0/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
+
+## RULE-AL-23-6 · 제23조 제6항 — 집행정지결정에 대한 행정청 기속 규정의 준용
+
+> ⑥제30조제1항의 규정은 제2항의 규정에 의한 집행정지의 결정에 이를 준용한다.
+
+원문 AL-ART-23-6 · SHA-256 1f0a1918dd6332100c87c7d84043d6a04849b48c7fe8284577c55c058429f1df
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct))
+- 예외 없음
+- 도출 제도적 사실 administrative_stay_invokes_agency_binding(disposition, part, judicialAct)
+- 해석 선택 [modelingAssumption] 제30조제1항 → 취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함 (제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음)
+- 대조 항목 ‘제2항’ → `/pre/args/0` = `RULE-AL-23-2` · 검토 대기
+- 대조 항목 ‘제30조제1항’ → `/mutatis/targetRuleId` = `RULE-AL-30-1` · 검토 대기
 
 ## RULE-AL-30-1-CONFLICT · 제30조 제1항 — 후속 처분의 해당 사유와 취소판결의 기속력 저촉
 
@@ -3021,11 +3051,11 @@
 원문 AL-ART-29-2 · SHA-256 5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 ((1(scalar) = 1(scalar) 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminStayDate 당일 또는 그 이전 그리고 (adminStayDate ≤ 평가일 그리고 (2026-05-12 ≤ adminStayDate 그리고 제23조 집행정지결정이 해당 처분 부분에 관하여 효력을 가짐 (adminStay)))))) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 원규칙 RULE-AL-29-1
-- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/0` = `adminStay` · 검토 대기
+- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/0` = `RULE-AL-23-2` · 검토 대기
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
 
 ## RULE-AL-29-2-LIFT-APPLIED · 제29조 제2항 — 제24조 집행정지 취소결정의 제3자 효력 준용 (준용 전개)
@@ -3035,12 +3065,29 @@
 원문 AL-ART-29-2 · SHA-256 5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 ((["adminStayDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [adminStayDate이(가) adminLiftDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate ≤ 평가일 그리고 (2026-05-12 ≤ adminLiftDate 그리고 제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐 (adminLift)))))) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (((["adminStayDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(adminStayDate + 1일 ≤ adminLiftDate 또는 (adminStayDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate이(가) adminStayDate 당일 또는 그 이전 그리고 같은 날 이 집행정지결정 뒤에 정지 취소결정이 있었음 (adminLiftLaterSameDay))))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminLiftDate 당일 또는 그 이전 그리고 (adminLiftDate ≤ 평가일 그리고 제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐 (adminLift))))) 그리고 2026-05-12 ≤ adminLiftDate) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 원규칙 RULE-AL-29-1
-- 대조 항목 ‘취소결정’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/0` = `adminLift` · 검토 대기
+- 대조 항목 ‘취소결정’ → `/pre/args/0/args/0/args/1/args/1/args/1/args/1/args/0` = `adminLift` · 검토 대기
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
+
+## RULE-AL-23-6-APPLIED · 제23조 제6항 — 집행정지결정에 대한 행정청 기속 규정의 준용 (준용 전개)
+
+> ⑥제30조제1항의 규정은 제2항의 규정에 의한 집행정지의 결정에 이를 준용한다.
+
+원문 AL-ART-23-6 · SHA-256 1f0a1918dd6332100c87c7d84043d6a04849b48c7fe8284577c55c058429f1df
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 미결 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · highProbability · 부담 applicant)))
+- 예외 없음
+- 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
+- 원규칙 RULE-AL-30-1
+- 해석 선택 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
+- 대조 항목 ‘제30조제1항’ → `/derivedFrom` = `RULE-AL-30-1` · 검토 대기
+- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/0` = `RULE-AL-23-2` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/0/args/0` = `adminAgencyIsParty` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `AL-SLOT-30-RELATED` · 검토 대기
 
 ## RULE-AL-30-3-APPLIED · 제30조 제3항 — 신청에 따른 처분이 절차 위법으로 취소된 경우의 준용 (준용 전개)
 

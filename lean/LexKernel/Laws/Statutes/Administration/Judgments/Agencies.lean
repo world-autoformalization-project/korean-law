@@ -13,7 +13,7 @@ def RULE_AL_30_1 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
-  pre := cancellation 그리고
+  pre := .clause "instrument" cancellation 그리고
     (사실 "adminAgencyIsParty" "평가하는 행정청이 이 취소소송의 당사자임" 또는 .slot related)
   primary := bound.template
   references := cancellationSources
@@ -21,6 +21,21 @@ def RULE_AL_30_1 : 규범 where
     {phrase := "그 밖의 관계행정청", choice := "이 사건과 행정청의 관계를 별도 심사함"
      rationale := "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음"
      status := .openForPlane2}]
+
+def RULE_AL_23_6 : 규범 where
+  id := "RULE-AL-23-6"
+  title := "집행정지결정에 대한 행정청 기속 규정의 준용"
+  source := art23_6
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := stayInForce
+  primary := agencyAdaptation.template
+  references := [RULE_AL_23_2.id,RULE_AL_30_1.id]
+  mutatis := some ⟨RULE_AL_30_1.id,"RULE-AL-23-6-APPLIED","instrument",none⟩
+  interpretiveCommitments := [
+    {phrase := "제30조제1항", choice := "취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함"
+     rationale := "제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음"}]
 
 def RULE_AL_30_1_CONFLICT : 규범 where
   id := "RULE-AL-30-1-CONFLICT"
@@ -138,7 +153,7 @@ def RULE_AL_30_2_PERFORM : 규범 where
      rationale := "다른 신청의 처리나 취소된 처분의 단순 반복으로 이 의무를 이행한 것으로 보지 않음"
      status := .openForPlane2}]
 
-def agencies := [RULE_AL_30_1,RULE_AL_30_1_CONFLICT,RULE_AL_30_2,RULE_AL_30_3,
+def agencies := [RULE_AL_30_1,RULE_AL_23_6,RULE_AL_30_1_CONFLICT,RULE_AL_30_2,RULE_AL_30_3,
   RULE_AL_30_2_DUTY,RULE_AL_30_2_AUTHORITY,RULE_AL_30_2_PERFORM]
 
 end LexKernel.Laws.Statutes.Administration.Judgments

@@ -19,7 +19,8 @@ function evaluate(name, { facts, events, slots, asOf, grounding } = {}) {
   const rule = id => out.rules["RULE-" + id];
   const state = id => rule(id).epistemic;
   const debts = out.obligations.filter(d => d.rule === "RULE-AL-30-2-DUTY");
-  return { rule, state, debts, gaps: out.coverageGaps };
+  const binding = out.judgments.find(j => j.key.args[0] === "administrative_binding_on_agency");
+  return { rule, state, debts, gaps: out.coverageGaps, binding };
 }
 
 test("a cancellation follows the finality date across editions and a missing edition stays open", () => {
@@ -74,6 +75,43 @@ test("a stay or its lifting has a separate producer and cannot ground a third-pa
     .state("AL-29-2-LIFT-APPLIED"), "false");
   assert.equal(evaluate("29_LIFT", { facts: { adminThirdParty: false } })
     .state("AL-29-2-LIFT-APPLIED"), "false");
+});
+
+test("a stay binds the party agency without a third party or a cancellation judgment", () => {
+  const facts = {adminAgencyIsParty:true,adminThirdParty:false,adminPriorApplication:true,adminRefusal:true};
+  const x = evaluate("29_STAY",{facts});
+  for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+    assert.equal(x.rule("AL-23-2")[layer],"true");
+    assert.equal(x.rule("AL-23-6-APPLIED")[layer],"true");
+    assert.equal(x.binding[layer],"true");
+    for (const id of ["AL-29-2-STAY-APPLIED","AL-30-1","AL-30-1-CONFLICT","AL-30-2-DUTY","AL-31-1"]) {
+      assert.equal(x.rule(id)[layer],"false",id);
+    }
+  }
+  const other = proof => evaluate("29_STAY",{facts:{adminAgencyIsParty:false},
+    slots:{"AL-SLOT-30-RELATED":proof}});
+  assert.equal(other(yes).binding.epistemic,"true");
+  assert.equal(other(no).binding.epistemic,"false");
+  assert.equal(other(no).state("AL-29-2-STAY-APPLIED"),"true");
+  assert.equal(other(undefined).binding.epistemic,"unknown");
+  assert.equal(evaluate("29_STAY",{facts:{...facts,adminStay:undefined}}).binding.epistemic,"unknown");
+  assert.equal(evaluate("29_STAY",{facts:{...facts,adminStay:false}}).binding.epistemic,"false");
+  assert.equal(evaluate("29_STAY",{facts,asOf:"2026-07-19"}).binding.epistemic,"false");
+});
+
+test("a lifting affects only the specified stay, with order required on a shared day", () => {
+  const d = (date,after) => evaluate("29_STAY",{
+    facts:{adminAgencyIsParty:true,adminLift:true,adminLiftLaterSameDay:after},events:{adminLiftDate:date}
+  });
+  const lifted = d("2026-08-10");
+  assert.equal(lifted.state("AL-29-2-LIFT-APPLIED"),"true");
+  assert.equal(lifted.state("AL-29-2-STAY-APPLIED"),"false");
+  assert.equal(lifted.binding.epistemic,"false");
+  assert.equal(lifted.state("ADMIN-15"),"true");
+  assert.equal(d("2026-09-21").binding.epistemic,"true");
+  assert.equal(d("2026-07-20").binding.epistemic,"unknown");
+  assert.equal(d("2026-07-20",true).binding.epistemic,"false");
+  assert.equal(d("2026-07-20",false).binding.epistemic,"true");
 });
 
 test("both grounds for a new decision create just one debt, owed on the same application", () => {

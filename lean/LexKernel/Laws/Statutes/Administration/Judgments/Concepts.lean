@@ -18,6 +18,8 @@ private def application (name : String) : Signature :=
 
 def cancelledPart := part "administrative_court_cancelled_part"
 def effect := person "administrative_order_reaches_third_party"
+def effectiveStay := part "administrative_stay_in_force"
+def agencyAdaptation := part "administrative_stay_invokes_agency_binding"
 def stay := part "administrative_stay_order"
 def lift := part "administrative_stay_lifted"
 def bound := office "administrative_binding_on_agency"
@@ -34,7 +36,7 @@ def fixed := person "administrative_retrial_periods_peremptory"
 def canFile := person "administrative_retrial_available"
 def filed := person "administrative_retrial_filed"
 
-def profile : Profile := ⟨"administrativeJudgment",[cancelledPart,effect,stay,lift,bound,conflict,
+def profile : Profile := ⟨"administrativeJudgment",[cancelledPart,effect,effectiveStay,agencyAdaptation,stay,lift,bound,conflict,
   reconsider,procedural,dutyArises,performed,standing,timely,fixed,canFile,filed]⟩
 
 end LexKernel.Laws.Statutes.Administration.Judgments

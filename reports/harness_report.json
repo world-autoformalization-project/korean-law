@@ -52,7 +52,7 @@
       "states": 16
     }
   ],
-  "rules": 183,
+  "rules": 186,
   "schema": "lexkernel/1",
-  "traceLinks": 503
+  "traceLinks": 512
 }
