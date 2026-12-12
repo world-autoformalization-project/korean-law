@@ -76,6 +76,16 @@
       "RULE-AL-20-2"
     ],
     [
+      "RULE-AL-29-1-CANCEL-2017",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-1-CANCEL-2017",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
       "RULE-AL-29-1-CANCEL",
       "references",
       "RULE-ADMIN-15-RECORD"
@@ -86,14 +96,24 @@
       "RULE-ADMIN-15-RECORD"
     ],
     [
+      "RULE-AL-29-1-2017",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-29-1-2017",
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
       "RULE-AL-29-1",
       "references",
       "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-29-1",
-      "supportedBy",
-      "RULE-AL-29-1-CANCEL"
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-AL-29-2-STAY",
@@ -132,8 +152,8 @@
     ],
     [
       "RULE-AL-30-1",
-      "supportedBy",
-      "RULE-AL-29-1-CANCEL"
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-AL-30-1-CONFLICT",
@@ -152,8 +172,8 @@
     ],
     [
       "RULE-AL-30-2",
-      "supportedBy",
-      "RULE-AL-29-1-CANCEL"
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-AL-30-3",
@@ -167,8 +187,8 @@
     ],
     [
       "RULE-AL-30-3",
-      "supportedBy",
-      "RULE-AL-29-1-CANCEL"
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-AL-30-2-DUTY",
@@ -314,11 +334,6 @@
       "RULE-AL-30-3-APPLIED",
       "references",
       "RULE-AL-30-3"
-    ],
-    [
-      "RULE-AL-30-3-APPLIED",
-      "supportedBy",
-      "RULE-AL-29-1-CANCEL"
     ]
   ],
   "module": {
@@ -1416,7 +1431,7 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "adminFinalDate",
       "article": "제29조 제1항",
       "authorizes": [],
       "canonical": null,
@@ -1425,7 +1440,186 @@
         {
           "choice": "확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함",
           "phrase": "취소하는 확정판결",
-          "rationale": "제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음. 이 판본 시행 뒤 확정된 부분만 다룸",
+          "rationale": "확정일로 판본을 선택함. 제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "한 번에 처분 하나의 분리된 부분 하나를 평가함",
+          "phrase": "처분등",
+          "rationale": "취소 범위 밖으로 효력을 전파하지 않으며 취소의 소급 범위는 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_court_cancelled_part",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-1-CANCEL-2017",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ADMIN-15-RECORD",
+              {
+                "args": [
+                  "administrative_disposition_recorded",
+                  [
+                    "agency",
+                    "recipient",
+                    "disposition"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "dispositionDate",
+                      "later": "adminJudgmentDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "adminJudgmentDate",
+                          "later": "adminFinalDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminFinalDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "adminAnnuls",
+                              "이 처분을 취소하는 종국판결임",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminFinal",
+                                  "그 판결의 확정과 효력 유지를 확인함",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  "adminPartCovered",
+                                  "평가하는 처분의 이 부분이 취소 주문에 포함됨",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1-2017",
+      "temporal": null,
+      "title": "취소 확정판결이 미치는 처분 부분",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "adminFinalDate",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함",
+          "phrase": "취소하는 확정판결",
+          "rationale": "확정일로 판본을 선택함. 제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음",
           "status": "modelingAssumption"
         },
         {
@@ -1517,15 +1711,11 @@
                             "dayLE": {
                               "days": 0,
                               "earlier": {
-                                "fixed": {
-                                  "date": "2026-05-12"
-                                }
-                              },
-                              "later": {
                                 "event": {
                                   "key": "adminFinalDate"
                                 }
-                              }
+                              },
+                              "later": "asOf"
                             }
                           }
                         ],
@@ -1535,26 +1725,20 @@
                         "args": [
                           {
                             "args": [
-                              {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "adminFinalDate"
-                                    }
-                                  },
-                                  "later": "asOf"
-                                }
-                              }
+                              "adminAnnuls",
+                              "이 처분을 취소하는 종국판결임",
+                              null,
+                              null,
+                              null
                             ],
-                            "op": "temporal"
+                            "op": "fact"
                           },
                           {
                             "args": [
                               {
                                 "args": [
-                                  "adminAnnuls",
-                                  "이 처분을 취소하는 종국판결임",
+                                  "adminFinal",
+                                  "그 판결의 확정과 효력 유지를 확인함",
                                   null,
                                   null,
                                   null
@@ -1563,28 +1747,13 @@
                               },
                               {
                                 "args": [
-                                  {
-                                    "args": [
-                                      "adminFinal",
-                                      "그 판결의 확정과 효력 유지를 확인함",
-                                      null,
-                                      null,
-                                      null
-                                    ],
-                                    "op": "fact"
-                                  },
-                                  {
-                                    "args": [
-                                      "adminPartCovered",
-                                      "평가하는 처분의 이 부분이 취소 주문에 포함됨",
-                                      null,
-                                      null,
-                                      null
-                                    ],
-                                    "op": "fact"
-                                  }
+                                  "adminPartCovered",
+                                  "평가하는 처분의 이 부분이 취소 주문에 포함됨",
+                                  null,
+                                  null,
+                                  null
                                 ],
-                                "op": "and"
+                                "op": "fact"
                               }
                             ],
                             "op": "and"
@@ -1648,8 +1817,8 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
-      "id": "RULE-AL-29-1",
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-1-2017",
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1663,7 +1832,6 @@
               "instrument",
               {
                 "args": [
-                  "RULE-AL-29-1-CANCEL",
                   {
                     "args": [
                       "administrative_court_cancelled_part",
@@ -1676,7 +1844,7 @@
                     "op": "institution"
                   }
                 ],
-                "op": "supportedBy"
+                "op": "judgment"
               }
             ],
             "op": "clause"
@@ -1699,7 +1867,98 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1-CANCEL"
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1-2017",
+      "temporal": null,
+      "title": "취소 확정판결의 제3자에 대한 효력",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "instrument",
+              {
+                "args": [
+                  {
+                    "args": [
+                      "administrative_court_cancelled_part",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
@@ -2142,7 +2401,6 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1-CANCEL",
               {
                 "args": [
                   "administrative_court_cancelled_part",
@@ -2155,7 +2413,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -2189,7 +2447,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1-CANCEL"
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
@@ -2400,7 +2659,6 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1-CANCEL",
               {
                 "args": [
                   "administrative_court_cancelled_part",
@@ -2413,7 +2671,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -2454,7 +2712,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1-CANCEL"
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
@@ -2519,7 +2778,6 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1-CANCEL",
               {
                 "args": [
                   "administrative_court_cancelled_part",
@@ -2532,7 +2790,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -2568,7 +2826,8 @@
       "rebuts": [],
       "references": [
         "RULE-AL-30-2",
-        "RULE-AL-29-1-CANCEL"
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67",
@@ -4290,7 +4549,6 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1-CANCEL",
               {
                 "args": [
                   "administrative_court_cancelled_part",
@@ -4303,7 +4561,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -4321,7 +4579,6 @@
                 "args": [
                   {
                     "args": [
-                      "RULE-AL-29-1-CANCEL",
                       {
                         "args": [
                           "administrative_court_cancelled_part",
@@ -4334,7 +4591,7 @@
                         "op": "institution"
                       }
                     ],
-                    "op": "supportedBy"
+                    "op": "judgment"
                   },
                   {
                     "args": [

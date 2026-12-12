@@ -160,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Use the finality date for Administrative Litigation Act Article 29(1) and keep an earlier edition gap distinct from proof of no cancellation.
 - Check party and nonparty assertions together for the same identified subject in an annulment case.
 - Share declared roster meanings across stages and restrict each stage to its own active rosters without dropping unknown input silently.
 - Validate affirmative identity assertions only for explicitly paired parties in the selected profile.

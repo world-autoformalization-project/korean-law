@@ -153,7 +153,9 @@
 | RULE-AL-20-2 | 제20조 제2항 | 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-3 | 제20조 제3항 | 제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-FILED | 제20조 제2항 | 제도적 사실 annulment_filed_in_time(plaintiff, disposition, annulmentAction) |
+| RULE-AL-29-1-CANCEL-2017 | 제29조 제1항 | 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) |
 | RULE-AL-29-1-CANCEL | 제29조 제1항 | 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) |
+| RULE-AL-29-1-2017 | 제29조 제1항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-1 | 제29조 제1항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-2-STAY | 제29조 제2항 | 제도적 사실 administrative_stay_order(disposition, part, judicialAct) |
 | RULE-AL-29-2-LIFT | 제29조 제2항 | 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) |
@@ -456,8 +458,8 @@
 - "RULE-ADMIN-15-VOID" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-ADMIN-15" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-ADMIN-15" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-ADMIN-15" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-ADMIN-15" → "RULE-ADMIN-15-RECORD" ("supportedBy")
-- "RULE-ADMIN-15" → "RULE-AL-29-1-CANCEL" ("supportedBy")
 - "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
@@ -473,10 +475,14 @@
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("references")
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-1" ("supportedBy")
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("supportedBy")
+- "RULE-AL-29-1-CANCEL-2017" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-29-1-CANCEL-2017" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-29-1-CANCEL" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-29-1-CANCEL" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-29-1-2017" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-AL-29-1-2017" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL" ("references")
-- "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-29-2-STAY" → "RULE-AL-29-1" ("references")
 - "RULE-AL-29-2-STAY" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-29-2-STAY" → "RULE-ADMIN-15-RECORD" ("supportedBy")
@@ -484,14 +490,14 @@
 - "RULE-AL-29-2-LIFT" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-29-2-LIFT" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-30-1" → "RULE-AL-29-1-CANCEL" ("references")
-- "RULE-AL-30-1" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-1" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-30-1-CONFLICT" → "RULE-AL-30-1" ("references")
 - "RULE-AL-30-1-CONFLICT" → "RULE-AL-30-1" ("supportedBy")
 - "RULE-AL-30-2" → "RULE-AL-29-1-CANCEL" ("references")
-- "RULE-AL-30-2" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-2" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-30-3" → "RULE-AL-30-2" ("references")
 - "RULE-AL-30-3" → "RULE-AL-29-1-CANCEL" ("references")
-- "RULE-AL-30-3" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-3" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-30-2-DUTY" → "RULE-AL-30-2" ("references")
 - "RULE-AL-30-2-DUTY" → "RULE-AL-30-3-APPLIED" ("references")
 - "RULE-AL-30-2-DUTY" → "RULE-AL-30-2" ("supportedBy")
@@ -521,4 +527,3 @@
 - "RULE-AL-29-2-LIFT-APPLIED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-30-3-APPLIED" → "RULE-AL-30-2" ("references")
 - "RULE-AL-30-3-APPLIED" → "RULE-AL-30-3" ("references")
-- "RULE-AL-30-3-APPLIED" → "RULE-AL-29-1-CANCEL" ("supportedBy")

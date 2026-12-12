@@ -16,7 +16,7 @@ def RULE_AL_30_1 : 규범 where
   pre := cancellation 그리고
     (사실 "adminAgencyIsParty" "평가하는 행정청이 이 취소소송의 당사자임" 또는 .slot related)
   primary := bound.template
-  references := [RULE_AL_29_1_CANCEL.id]
+  references := cancellationSources
   interpretiveCommitments := [
     {phrase := "그 밖의 관계행정청", choice := "이 사건과 행정청의 관계를 별도 심사함"
      rationale := "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음"
@@ -54,7 +54,7 @@ def RULE_AL_30_2 : 규범 where
   pre := cancellation 그리고 사실 "adminPriorApplication" "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임" 그리고
     .clause "cause" (사실 "adminRefusal" "이전 신청에 대한 거부처분임")
   primary := reconsider.template
-  references := [RULE_AL_29_1_CANCEL.id]
+  references := cancellationSources
 
 def RULE_AL_30_3 : 규범 where
   id := "RULE-AL-30-3"
@@ -66,7 +66,7 @@ def RULE_AL_30_3 : 규범 where
   pre := cancellation 그리고 사실 "adminPriorApplication" "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임" 그리고
     사실 "adminProceduralGround" "이 부분의 취소 이유가 절차의 위법임"
   primary := procedural.template
-  references := [RULE_AL_30_2.id,RULE_AL_29_1_CANCEL.id]
+  references := RULE_AL_30_2.id :: cancellationSources
   mutatis := some ⟨RULE_AL_30_2.id,"RULE-AL-30-3-APPLIED","cause",none⟩
   interpretiveCommitments := [
     {phrase := "신청에 따른 처분", choice := "신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈"
