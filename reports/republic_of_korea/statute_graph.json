@@ -737,6 +737,14 @@
             "withinDays",
             "15"
           ]
+        ],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
         ]
       },
       "category": "conduct",
@@ -784,6 +792,14 @@
                   "withinDays",
                   "15"
                 ]
+              ],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
               ]
             }
           ],
@@ -797,7 +813,15 @@
               "counterparty": "assembly",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -818,6 +842,14 @@
             "withinDays",
             "15"
           ]
+        ],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
         ]
       },
       "enumeration": null,
@@ -840,6 +872,14 @@
               "withinDays",
               "15"
             ]
+          ],
+          "scopes": [
+            {
+              "context": "bill",
+              "instance": null,
+              "office": "presidency",
+              "parameter": true
+            }
           ]
         },
         "jurisdiction": "KR",
@@ -920,6 +960,14 @@
             "withinDays",
             "15"
           ]
+        ],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
         ]
       },
       "outputs": {},
@@ -1168,7 +1216,15 @@
                     "counterparty": "assembly",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -3066,7 +3122,15 @@
         "counterparty": "assembly",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -3086,7 +3150,15 @@
               "counterparty": "assembly",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -3102,7 +3174,15 @@
         "counterparty": "assembly",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -3118,7 +3198,15 @@
         "counterparty": "president",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -3291,7 +3379,15 @@
                     "counterparty": "assembly",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -5225,7 +5321,15 @@
         "counterparty": "president",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [],
@@ -5238,7 +5342,15 @@
               "counterparty": "assembly",
               "kind": "disability",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -5263,7 +5375,15 @@
         "counterparty": "assembly",
         "kind": "disability",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -5279,7 +5399,15 @@
         "counterparty": "assembly",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -5353,7 +5481,15 @@
         "counterparty": "assembly",
         "kind": "claim",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "category": "conduct",
       "commitments": [],
@@ -5366,7 +5502,15 @@
               "counterparty": "president",
               "kind": "duty",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "plenary",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -5379,7 +5523,15 @@
               "counterparty": "president",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "plenary",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -5395,7 +5547,15 @@
         "counterparty": "president",
         "kind": "duty",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -5412,7 +5572,15 @@
           "counterparty": "president",
           "kind": "duty",
           "polarity": "do",
-          "qualifiers": []
+          "qualifiers": [],
+          "scopes": [
+            {
+              "context": "bill",
+              "instance": null,
+              "office": "plenary",
+              "parameter": true
+            }
+          ]
         },
         "jurisdiction": "KR",
         "objectId": "bill",
@@ -5439,7 +5607,15 @@
         "counterparty": "president",
         "kind": "privilege",
         "polarity": "refrain",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -5564,7 +5740,15 @@
                     "counterparty": "president",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "plenary",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -5859,6 +6043,14 @@
                         "withinDays",
                         "15"
                       ]
+                    ],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
                     ]
                   }
                 ],
@@ -5997,7 +6189,15 @@
         "counterparty": "president",
         "kind": "claim",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "conduct",
       "commitments": [],
@@ -6010,7 +6210,15 @@
               "counterparty": "assembly",
               "kind": "duty",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -6032,7 +6240,15 @@
               "counterparty": "assembly",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -6048,7 +6264,15 @@
         "counterparty": "assembly",
         "kind": "duty",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -6065,7 +6289,15 @@
           "counterparty": "assembly",
           "kind": "duty",
           "polarity": "do",
-          "qualifiers": []
+          "qualifiers": [],
+          "scopes": [
+            {
+              "context": "bill",
+              "instance": null,
+              "office": "presidency",
+              "parameter": true
+            }
+          ]
         },
         "jurisdiction": "KR",
         "objectId": "bill",
@@ -6105,7 +6337,15 @@
         "counterparty": "assembly",
         "kind": "privilege",
         "polarity": "refrain",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -6168,7 +6408,15 @@
         "counterparty": "assembly",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "assemblySpeaker",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -6194,7 +6442,15 @@
               "counterparty": "assembly",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "assemblySpeaker",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -6207,7 +6463,15 @@
               "counterparty": "assembly",
               "kind": "duty",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "bill",
+                  "instance": null,
+                  "office": "assemblySpeaker",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -6223,7 +6487,15 @@
         "counterparty": "assembly",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "assemblySpeaker",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -6240,7 +6512,15 @@
           "counterparty": "assembly",
           "kind": "duty",
           "polarity": "do",
-          "qualifiers": []
+          "qualifiers": [],
+          "scopes": [
+            {
+              "context": "bill",
+              "instance": null,
+              "office": "assemblySpeaker",
+              "parameter": true
+            }
+          ]
         },
         "jurisdiction": "KR",
         "objectId": "bill",
@@ -6280,7 +6560,15 @@
         "counterparty": "speaker",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "bill",
+            "instance": null,
+            "office": "assemblySpeaker",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -6297,7 +6585,15 @@
                     "counterparty": "assembly",
                     "kind": "duty",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -6647,7 +6943,15 @@
                     "counterparty": "assembly",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -8628,7 +8932,15 @@
                     "counterparty": "assembly",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "bill",
+                        "instance": null,
+                        "office": "assemblySpeaker",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -8782,7 +9094,15 @@
         "counterparty": "officer",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -8802,7 +9122,15 @@
               "counterparty": "officer",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "impeachmentMotion",
+                  "instance": null,
+                  "office": "plenary",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -8818,7 +9146,15 @@
         "counterparty": "officer",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -8834,7 +9170,15 @@
         "counterparty": "assembly",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "plenary",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -9290,7 +9634,15 @@
                     "counterparty": "officer",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "impeachmentMotion",
+                        "instance": null,
+                        "office": "plenary",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -9344,7 +9696,15 @@
         "counterparty": "officer",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "office",
+            "parameter": true
+          }
+        ]
       },
       "category": "constitutive",
       "commitments": [
@@ -9364,7 +9724,15 @@
               "counterparty": "state",
               "kind": "disability",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "impeachmentMotion",
+                  "instance": null,
+                  "office": "office",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -9391,7 +9759,15 @@
         "counterparty": "state",
         "kind": "disability",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "office",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -9407,7 +9783,15 @@
         "counterparty": "state",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "office",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -9603,7 +9987,15 @@
                         "counterparty": "officer",
                         "kind": "power",
                         "polarity": "do",
-                        "qualifiers": []
+                        "qualifiers": [],
+                        "scopes": [
+                          {
+                            "context": "impeachmentMotion",
+                            "instance": null,
+                            "office": "fullBench",
+                            "parameter": true
+                          }
+                        ]
                       }
                     ],
                     "op": "position"
@@ -9703,7 +10095,15 @@
         "counterparty": "officer",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "fullBench",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -9723,7 +10123,15 @@
               "counterparty": "officer",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "impeachmentMotion",
+                  "instance": null,
+                  "office": "fullBench",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -9739,7 +10147,15 @@
         "counterparty": "officer",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "fullBench",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -9755,7 +10171,15 @@
         "counterparty": "constitutionalCourt",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "impeachmentMotion",
+            "instance": null,
+            "office": "fullBench",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -9904,7 +10328,15 @@
         "counterparty": "candidate",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "motion",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -9924,7 +10356,15 @@
               "counterparty": "candidate",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "motion",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -9940,7 +10380,15 @@
         "counterparty": "candidate",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "motion",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -9956,7 +10404,15 @@
         "counterparty": "president",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "motion",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -10861,7 +11317,15 @@
         "counterparty": "candidate",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "competence",
       "commitments": [
@@ -10881,7 +11345,15 @@
               "counterparty": "candidate",
               "kind": "power",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "justiceAppointment",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -10897,7 +11369,15 @@
         "counterparty": "candidate",
         "kind": "power",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -10913,7 +11393,15 @@
         "counterparty": "president",
         "kind": "immunity",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -10987,7 +11475,15 @@
         "counterparty": "president",
         "kind": "claim",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "category": "conduct",
       "commitments": [
@@ -11007,7 +11503,15 @@
               "counterparty": "constitutionalCourt",
               "kind": "duty",
               "polarity": "do",
-              "qualifiers": []
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "justiceAppointment",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
             }
           ],
           "op": "position"
@@ -11023,7 +11527,15 @@
         "counterparty": "constitutionalCourt",
         "kind": "duty",
         "polarity": "do",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "enumeration": null,
       "exc": null,
@@ -11040,7 +11552,15 @@
           "counterparty": "constitutionalCourt",
           "kind": "duty",
           "polarity": "do",
-          "qualifiers": []
+          "qualifiers": [],
+          "scopes": [
+            {
+              "context": "justiceAppointment",
+              "instance": null,
+              "office": "presidency",
+              "parameter": true
+            }
+          ]
         },
         "jurisdiction": "KR",
         "objectId": "justiceSeat",
@@ -11069,7 +11589,15 @@
         "counterparty": "constitutionalCourt",
         "kind": "privilege",
         "polarity": "refrain",
-        "qualifiers": []
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "justiceAppointment",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
       },
       "outputs": {},
       "overrides": [],
@@ -11086,7 +11614,15 @@
                     "counterparty": "candidate",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "justiceAppointment",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"
@@ -11232,7 +11768,15 @@
                     "counterparty": "candidate",
                     "kind": "power",
                     "polarity": "do",
-                    "qualifiers": []
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "justiceAppointment",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
                   }
                 ],
                 "op": "position"

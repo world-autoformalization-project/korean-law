@@ -30,13 +30,14 @@ private def laterPublication := publication "RULE-KR-53-6-PUBLISH"
 private def speakerPublication := publication "RULE-KR-53-6-SPEAKER-PUBLISH"
 private def noTimelyReturn := 사실 "noBillReturnWithin15Days" "15일 기한 내 재의 요구 없음"
 private def initialDuty : ObligationSpec where
-  duty := .duty "president" "assembly" {id := "promulgate_unless_returned",qualifiers := [("withinDays","15")]}
+  duty := .duty "president" "assembly"
+    { (Concepts.presidential "promulgate_unless_returned" "bill").action true with qualifiers := [("withinDays","15")]}
   objectId := "bill"
   jurisdiction := "KR"
   performances := [firstPublication,laterPublication]
   releases := [⟨"RULE-KR-53-2",requested⟩,speakerPublication]
   violation := some ("RULE-KR-53-5",missed)
-private def firstPower := Judgment.position (.power "president" "assembly" {id := "promulgate_passed_bill"})
+private def firstPower := Concepts.firstPublication.template "assembly"
 private def firstScope := some "제1항의 정부 이송에 따른 공포 의무·권능과 공포일의 실제 행사를 구분함"
 
 def RULE_KR_53_1 : 규범 where
@@ -76,14 +77,15 @@ def RULE_KR_53_3 : 규범 where
   pre := 판단 received 그리고
     (사실 "billReturnPartial" "법률안 일부만 재의 요구" 또는
       사실 "billReturnAmended" "법률안을 수정하여 재의 요구")
-  primary := .position (.disability "president" "assembly" {id := "return_partial_or_amended_bill"})
+  primary := .position (.disability "president" "assembly"
+    ((Concepts.presidential "return_partial_or_amended_bill" "bill").action true))
   additional := [invalidForm]
   references := [RULE_KR_53_1.id]
 
 private def objection := 사실 "billObjection" "대통령이 해당 법률안에 이의가 있음"
 
 private def reconsiderationPower :=
-  Judgment.position (.power "president" "assembly" {id := "request_reconsideration_of_bill"})
+  Concepts.returnForReconsideration.template "assembly"
 private def requestScope := some "재의 요구의 권능과 이미 행사한 요구의 기한·형식을 다른 시점에서 검사함"
 
 def RULE_KR_53_2_POWER : 규범 where
@@ -118,7 +120,7 @@ def RULE_KR_53_2 : 규범 where
     .neg (판단 invalidForm) 그리고
     .guarded [published] (byDate returned published) (.cmp (u := .scalar) .eq (.const 0) (.const 0)) 그리고
     presidentialExerciseAt returned "재의 요구" "billReturnByImpeachedOfficer" "billReturnAlternativeAuthorized"
-      "request_reconsideration_of_bill" "bill"
+      "request_reconsideration_of_bill" Concepts.returnForReconsideration
   primary := requested
   references := [RULE_KR_53_2_POWER.id,RULE_KR_53_3.id,RULE_KR_65_2.id,RULE_KR_65_3.id,
     RULE_KR_71.id,"RULE-NA-134-2"]
@@ -137,10 +139,10 @@ private def confirmedAgain := Concepts.lawConfirmedOnRevote.template
 private def confirmedSilence := Concepts.lawConfirmedByInaction.template
 
 private def resubmission := some "제4항 재의 의무와 재표결 실시, 재의결에 의한 확정을 나누어 확인함"
-private def reconsiderPower := Judgment.position (.power "assembly" "president" {id := "reconsider_bill"})
+private def reconsiderPower := Concepts.reconsider.template "president"
 private def reconsidered := Concepts.billReconsidered.template
 private def reconsiderDuty : ObligationSpec where
-  duty := .duty "assembly" "president" {id := "reconsider_bill"}
+  duty := .duty "assembly" "president" (Concepts.reconsider.action true)
   objectId := "bill"
   jurisdiction := "KR"
   performances := [⟨"RULE-KR-53-4-RECONSIDER",reconsidered⟩]
@@ -204,9 +206,9 @@ private def noPriorReturn : ConditionExpr := .guarded [returned]
 private def noPublication : ConditionExpr := .guarded [published] (pastDue receipt 15 (.event published))
   (사실 "noBillPublicationWithin15Days" "15일 기한 내 공포 없음")
 
-private def presidentPublishes := .neg speaker 그리고
+private def presidentPublishes (grant : Office.Power) : ConditionExpr := .neg speaker 그리고
   presidentialExerciseAt published "법률 공포" "billPublicationByImpeachedOfficer" "billPublicationAlternativeAuthorized"
-    "promulgate_law" "bill"
+    "promulgate_law" grant
 
 def RULE_KR_53_1_PUBLISH : 규범 where
   id := "RULE-KR-53-1-PUBLISH"
@@ -219,7 +221,8 @@ def RULE_KR_53_1_PUBLISH : 규범 where
   proponent := "president"
   exerciseAt := some published
   exc := noPublicationYet
-  pre := .supportedBy RULE_KR_53_1.id firstPower 그리고 inPeriod published 그리고 noPriorReturn 그리고 presidentPublishes
+  pre := .supportedBy RULE_KR_53_1.id firstPower 그리고 inPeriod published 그리고 noPriorReturn 그리고
+    presidentPublishes Concepts.firstPublication
   primary := promulgated
   references := [RULE_KR_53_1.id,RULE_KR_65_2.id,RULE_KR_65_3.id,RULE_KR_71.id,"RULE-NA-134-2"]
   interpretiveCommitments := [
@@ -247,9 +250,9 @@ def RULE_KR_53_5 : 규범 where
 private def commonDuty := some "같은 제6항에서 대통령의 즉시 공포 의무와 별도 기한 경과 후 국회의장의 공포를 나누어 확인함"
 private def immediate := Concepts.confirmedLawRequiresPromulgation.template
 private def confirmed := 판단 confirmedAgain 또는 판단 confirmedSilence
-private def laterPower := Judgment.position (.power "president" "assembly" {id := "promulgate_confirmed_law"})
+private def laterPower := Concepts.laterPublication.template "assembly"
 private def laterDuty : ObligationSpec where
-  duty := .duty "president" "assembly" {id := "promulgate_without_delay"}
+  duty := .duty "president" "assembly" ((Concepts.presidential "promulgate_without_delay" "bill").action true)
   objectId := "bill"
   jurisdiction := "KR"
   performances := [laterPublication]
@@ -270,10 +273,10 @@ def RULE_KR_53_6 : 규범 where
   obligation := some laterDuty
   references := [RULE_KR_53_4.id,RULE_KR_53_5.id]
 
-private def speakerPower := Judgment.position (.power "speaker" "assembly" {id := "promulgate_law"})
+private def speakerPower := Concepts.speakerPublication.template "assembly"
 private def retransferred := 판단 confirmedAgain 그리고 byDate revote again 그리고 occurred again
 private def speakerDuty : ObligationSpec where
-  duty := .duty "speaker" "assembly" {id := "promulgate_law"}
+  duty := .duty "speaker" "assembly" (Concepts.speakerPublication.action true)
   objectId := "bill"
   jurisdiction := "KR"
   performances := [speakerPublication]
@@ -319,7 +322,7 @@ def RULE_KR_53_6_PUBLISH : 규범 where
   proponent := "president"
   exerciseAt := some published
   exc := noPublicationYet
-  pre := .supportedBy RULE_KR_53_6.id laterPower 그리고 presidentPublishes 그리고
+  pre := .supportedBy RULE_KR_53_6.id laterPower 그리고 presidentPublishes Concepts.laterPublication 그리고
     ((retransferred 그리고 byDate again published) 또는
       (판단 confirmedSilence 그리고 pastDue receipt 15 (.event published)))
   primary := promulgated
