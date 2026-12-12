@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Kept all four protected CI checks and routed the hooks and protocol checks through the native build tools.
 - Retired legacy Lean `EvalInt` and `CondEval` types in `Core.lean` in favor of unified `ApproxResult ApproxInt` / `ApproxResult ApproxBool` across `lean_projector.ts` and `Theorems.lean`.
 - Migrated Housing Lease Art. 6(1)–(2) (`RULE-HL-6-1`/`RULE-HL-6-2`) to Typed Judgment `implied_lease_renewal`, eliminating all legacy `op: "ruleEffective"` references from registered Korean laws.
 - Restored full verbatim `law.go.kr` texts in `housing_lease` and `housing_lease_decree` `source_texts.json`, re-locked SHA-256 hashes, and resynced projections.

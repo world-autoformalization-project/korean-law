@@ -18,3 +18,5 @@ npm run tla:check-amendment   # expects 0 violations
 ```
 
 All handcrafted and generated TLA+ modules are verified automatically in [GitHub Actions CI](../.github/workflows/ci.yml).
+
+Run all generated models with `node scripts/run.mjs tlc`. The runner checks the declared invariant name and TLC exit code for each expected counterexample in `protocols.json`.

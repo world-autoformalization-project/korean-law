@@ -3,3 +3,5 @@ lean/.lake/
 tla2tools.jar
 *.log
 states/
+
+rust/target/
