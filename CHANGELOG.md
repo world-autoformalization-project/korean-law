@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Let law modules reject superseded evidence fields and point to their replacements.
 - Keep an unanswered external judgment unknown when no edition can produce it.
 - Keep guarded and negated dates inside the premises of exported statutes and audits.
 - Model the Article 53 legislative procedure and distinguish impeachment resolution, suspension, jurisdiction, votes and removal under Articles 65, 111 and 113.

@@ -23,4 +23,17 @@ private def guarded : ConditionExpr := .guarded ["detail"]
 example : allowInterpretiveOp .literalOnly .literal .disadvantageous = true := rfl
 example : allowInterpretiveOp .literalOnly .analogy .disadvantageous = false := rfl
 
+private def migration : StatutePackage := {
+  lawPath := "test", title := "test", statuteId := "test", rules := []
+  inputs := [.retired "previous" ["first","second"]] }
+
+private def record (key : String) (f : Fact) : Case where
+  timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩
+  fact k := if k == key then some f else none
+  slot _ := none
+
+#guard (inputDiagnostics [migration] (record "previous" (.flag false))).toOption.isNone
+#guard (inputDiagnostics [migration] (record "previous" .absent)).toOption.isNone
+#guard (inputDiagnostics [migration] (record "first" (.flag true))).toOption == some []
+
 end LexKernel.InputSchemaTests

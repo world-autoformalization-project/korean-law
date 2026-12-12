@@ -276,6 +276,7 @@ structure AggregateCap where
   deriving ToJson
 
 inductive InputConstraint where
+  | retired (key : String) (replacements : List String)
   | tableKey (table key : String)
   | nonnegative (id : String) (keys : List String)
   | redundant (id : String) (canonical coarse : List String)
