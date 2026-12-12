@@ -11,10 +11,10 @@ Thank you for contributing to the formalization of Korean statutory law. This gu
 * **`main` is strictly protected.** Direct pushes to `main` are blocked both locally (`.githooks/pre-commit`) and on GitHub (Branch Protection Rules).
 * All work—including documentation, CI updates, and hotfixes—must be submitted via a **Pull Request** from a dedicated feature branch.
 * Required CI checks before merge:
-  1. `TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)`
-  2. `Lean 4 Kernel Proof Verification (lake build)`
-  3. `TLA+ TLC Temporal & Normative Model Checking`
-  4. `Docs, Changelog & PR Hygiene`
+  1. TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
+  2. Lean 4 Kernel Proof Verification (lake build)
+  3. TLA+ TLC Temporal & Normative Model Checking
+  4. Docs, Changelog & PR Hygiene
 
 ---
 
@@ -26,7 +26,7 @@ Following industry best practices (Google Engineering Practices — Small CLs), 
 
 | PR Type | Branch Prefix | Scope Example |
 | :--- | :--- | :--- |
-| **Core Engine Feature** | `feat/core-<topic>` | Adding a new IR primitive or domain evaluator (`src/domain/`, `src/application/`) |
+| **Core Engine Feature** | `feat/core-<topic>` | Adding a new IR primitive or domain evaluator (`lean/LexKernel/NormativeIR/`, `lean/LexKernel/Application/`) |
 | **Statute Porting** | `feat/law-<slug>` | Porting one Korean statute or decree (`src/laws/<tier>/<slug>/` + projections + tests) |
 | **Legal Amendment Sync** | `fix/law-<slug>-amendment` | Updating `source_texts.json`, hashes, rules, and projections for a promulgated amendment |
 | **Formal Proofs / Protocols** | `feat/formal-<topic>` | Adding Lean 4 theorems or TLA+ protocol specs |
@@ -77,7 +77,7 @@ This sets `git config core.hooksPath .githooks` and activates:
   1. Blocks accidental commits directly on `main`.
   2. Runs `npm run test:arch` (ArchRules 1–10: Hexagonal boundaries, Plane 1/2 firewall, Korean hierarchy, doc coverage).
   3. Runs `npm test` (full unit, scenario, model-checker, and adversarial legal suite).
-  4. Runs `npm run harness` (7-Gate verification + zero-drift Lean/TLA+ check).
+  4. Runs `npm run harness` (7-Gate verification + Lean export and zero-drift report/TLA+ check).
   5. Validates `CHANGELOG.md` formatting (`npm run check:changelog`).
 * **`.githooks/commit-msg`:** Rejects commit messages that violate Conventional Commits 1.0.0.
 
@@ -103,3 +103,4 @@ If you use the Python [`pre-commit`](https://pre-commit.com/) framework, `.pre-c
    ```
 3. Inspect the generated `reports/<lawSlug>/backtranslation_audit.md` against the verbatim statutory text.
 4. Open a PR using `.github/pull_request_template.md`, complete every checkbox honestly, and wait for all CI checks to pass.
+5. Confirm the latest head is up to date, all four required checks succeeded on that revision and required reviews are satisfied. Squash-merge through GitHub, then verify the merge on `main`. If the head changes, recheck CI.

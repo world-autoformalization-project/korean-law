@@ -1,79 +1,46 @@
-# Burden of Proof & Plane 2 Authority Policy (`LexKernel` v0.6)
+# 증명책임과 절차
 
----
+## 역할과 증명 실패
 
-## 1. Rosenberg Proposition Roles & Non-Mutating Per-Occurrence Resolution
+[역할](../../lean/LexKernel/Semantics/JudgmentIR.lean)은 규칙이 채택되는 쪽에 유리한지를 기준으로 [부담 방향](../../lean/LexKernel/Semantics/RefEvaluator.lean)에 대응합니다. 이 대응은 현재 모형의 선택입니다.
 
-Objective burden of proof (객관적 증명책임 분배 규범설) classifies statutory propositions into four roles:
+| 역할 | 명칭 | 모형상 위험 부담 |
+|---|---|---|
+| `constitutive` | 권리발생사실 | 규칙의 채택을 주장하는 쪽 |
+| `impeditive` | 권리장애사실 | 상대방 |
+| `extinctive` | 권리소멸사실 | 상대방 |
+| `obstructive` | 권리저지사실 | 상대방 |
 
-| `PropositionRole` | Korean Term | `BurdenRole` | Party Bearing Non Liquet Risk |
+1. `.fact`에 정한 역할이 우선합니다. 부담자와 역할을 함께 쓰면 [checkedRules](../../lean/LexKernel/Semantics/Compile.lean)가 주장자와의 일치 여부를 확인합니다. 역할이 없으면 규칙에 적은 부담자를 씁니다.
+2. `.slot`은 슬롯 정의의 부담자와 증명도를 씁니다. 사건 자료가 이 배정을 변경할 수 없습니다.
+3. 정적 배정이 없는 사실에만 `unproven.burdenBearer`가 관여합니다. `$proponent`, `$opponent`, 해당 규칙의 주장자, 지위의 당사자 또는 슬롯 부담자를 받습니다. 허용된 이름도 실제 증명책임의 귀속을 입증하지는 않습니다. 귀속이 중요한 요건은 작성 시 명시합니다.
+
+`.cmp`는 수량 구간의 비교입니다. 숫자 미입력은 증명 실패로 처리하지 않습니다.
+
+## 발생 위치와 극성
+
+증거 층에서 명시적인 증명 실패와 요구 증명도에 미달한 증거는 미정입니다. 재판 층에서는 같은 사실의 각 발생 위치에서 따로 처리합니다. 입력된 사건과 다른 규칙의 증거를 변경하지 않습니다.
+
+- 부정 극성 N은 단서 안에 있는지와 그 안에서 부정이 홀수 회인지의 배타적 논리합입니다.
+- 주장자가 부담하면 해당 원자의 대체값은 N입니다. 상대방이 부담하면 ¬N입니다. 둘 다 지정되지 않으면 [기본 계산](../../lean/LexKernel/Core.lean)은 거짓을 반환합니다.
+- 예를 들어 주장자 부담 사실 X에 명시적인 증명 실패가 있으면 요건의 X와 ¬X 각각이 실패합니다. 증거 층의 X는 여전히 미정입니다.
+- 생략한 사실과 미결 슬롯은 두 층에서 모두 미정입니다. 명시적 `"undecided"`는 해석 제안으로 덮어쓰지 않습니다.
+
+## 종결 정책
+
+다음 표는 오류와 외부 공격이 없는 단일 규칙의 본문에 대한 것입니다. `openRecord`는 재판 층을 유지합니다. `civilPleading`은 단서가 거짓일 수 있으면 그 단서를 적용하지 않습니다. 요건이 미정인 채로 남으면 채택도 미정일 수 있습니다.
+
+| 요건 | 단서 | 재판 층 | 민사 종결 |
 |---|---|---|---|
-| `"constitutive"` | 권리발생사실 | `"proponent"` | Party asserting rule activation (`proponentActor`) |
-| `"impeditive"` | 권리장애사실 | `"opponent"` | Party opposing rule activation |
-| `"extinctive"` | 권리소멸사실 | `"opponent"` | Party opposing rule activation |
-| `"inhibitive"` | 권리저지사실 | `"opponent"` | Party opposing rule activation |
+| 참 | 거짓 | 참 | 참 |
+| 참 | 미정 | 미정 | 참 |
+| 참 | 참 | 거짓 | 거짓 |
+| 미정 | 거짓 또는 미정 | 미정 | 미정 |
+| 미정 | 참 | 거짓 | 거짓 |
+| 거짓 | 모두 | 거짓 | 거짓 |
 
-where `proponentActor = rule.proponentParty ?? getPositionBeneficiary(rule.effect)`.
+단서가 항상 오류이면 `canBeFalse`가 거짓입니다. [고정점](well-founded-semantics.md)에서는 하한과 상한에 맞춰 의존 명제를 읽고 규칙 사이의 공격도 적용합니다. [표현력 증명](../../lean/LexKernel/Expressiveness.lean)의 `no_pleading_condition`은 위 종결 정책을 같은 입력의 일반 조건식으로 정의할 수 없음을 보입니다.
 
-### Canonical Non-Overlapping Precedence (Static Statute > Caller Input)
+## 해석 근거
 
-When a leaf (`fact`, `cmp`, or `slot`) is explicitly `unproven` or fails `effectiveStd` (under-proved), its burden bearer is resolved in strict precedence order (identical in TS and Lean 4):
-1. **Tier 1 (Occurrence Spec):** `expr.burdenOfProof` (`bearer` + `role.toBurdenRole()`). Gate 2 (`INCONSISTENT_BURDEN_OF_PROOF_SPEC`) statically verifies that `bearer` matches `role` relative to `proponentActor`.
-2. **Tier 2 (Statutory Slot Definition):** `slot.slotKind.burdenBearer` (for `normativeSlot`). Caller runtime input can NEVER hijack a Plane 1 statutory slot burden bearer.
-3. **Tier 3 (Caller Input Fallback):** `inp.burdenBearer` ONLY when Tiers 1 and 2 are unspecified.
-
-### Per-Occurrence Polarity Rule (No Global Fact Mutation)
-
-At AST position with `(branch ∈ {preconditions, exceptions}, negatedInBranch ∈ Bool)`:
-
-$$\text{effectiveNegated} = (\text{branch} = \text{exceptions}) \oplus \text{negatedInBranch}$$
-
-$$\text{resolveUnproven} = \begin{cases} \text{effectiveNegated} & \text{if } \text{wantsRuleActive} = \text{true (proponent bears burden)} \\ \neg \text{effectiveNegated} & \text{if } \text{wantsRuleActive} = \text{false (opponent bears burden)} \end{cases}$$
-
-Because resolution is computed **per AST occurrence** without mutating `FactMap`, a proponent bearing the burden on `unproven` $X$ fails **both** $X$ (`false`) and $\neg X$ (`false`), preventing tautological collapse of $X \lor \neg X \mapsto \text{true}$.
-
----
-
-## 2. Omitted Inputs vs Explicit `unproven`: Layer 2 vs Layer 3 Truth Table
-
-- **Omitted facts** (`undefined` / `.omitted` / `.missing`) and **`"undecided"` slots** ALWAYS remain $\mathbf{u}$ in **both** Layer 1 (`evalEpistemic`) and Layer 2 (`evalAdjudicative`).
-- ONLY explicit `unproven` or insufficient `ProofStandard` triggers `resolveUnproven`.
-- Consequently, the **Epistemic-to-Adjudicative Refinement Theorem** holds unconditionally:
-
-$$\forall r, \sigma: \quad \llbracket r \rrbracket_{\text{epi}}(\sigma) \sqsubseteq \llbracket r \rrbracket_{\text{adj}}(\sigma)$$
-
-| $\text{pre}_{\text{adj}}$ | $\text{exc}_{\text{adj}}$ | Layer 2 `evalAdjudicative` ($\text{pre}_{\text{adj}} \land_{K3} \neg_{K3} \text{exc}_{\text{adj}}$) | Layer 3 `evalBurdenActive` ($\text{pre}_{\text{adj}} = \mathbf{t} \land \text{exc}_{\text{adj}} \neq \mathbf{t}$) |
-|---|---|---|---|
-| $\mathbf{t}$ | $\mathbf{f}$ | $\mathbf{t}$ | `true` |
-| $\mathbf{t}$ | $\mathbf{u}$ | $\mathbf{u}$ (open/omitted exception flagged) | `true` (civil pleading closure: unpleaded defense) |
-| $\mathbf{t}$ | $\mathbf{t}$ | $\mathbf{f}$ | `false` |
-| $\mathbf{u}$ | $\mathbf{f}$ / $\mathbf{u}$ | $\mathbf{u}$ | `false` |
-| $\mathbf{u}$ | $\mathbf{t}$ | $\mathbf{f}$ | `false` |
-| $\mathbf{f}$ | any | $\mathbf{f}$ | `false` |
-
----
-
-## 3. Plane 2 Authority Model & `ExecutionMode` Enforcement
-
-Plane 2 separates **institutional provenance** (`SourceTier`, WHO authored the citation) from **epistemic justification** (`ReasoningAuthority`, HOW the reasoning step is grounded) with **zero overlapping tags**:
-
-- `SourceTier`: `"statute" | "supremeCourtEnBanc" | "constitutionalCourt" | "supremeCourtPanel" | "lowerCourt" | "agencyRuling" | "scholarlyCommentary" | "pluginInternal"`.
-- `ReasoningAuthority` (ranked): `"experimentalHeuristic"(1) < "modelingAssumption"(2) < "scholarlyDoctrine"(3) < "judicialReasoning"(4) < "judicialHolding"(5) < "statutoryText"(6)`.
-- Anti-authority-laundering invariant:
-  1. `effectiveAuthority ≤ min(factorAuthority, aggregationAuthority)`.
-  2. Heuristic `AggregationMethod` (`countScorecard`, `weightedThreshold`, `deterministicThreshold`) requires `aggregationAuthority ∈ {modelingAssumption, experimentalHeuristic}` and `sourceTier ∈ {pluginInternal, scholarlyCommentary}`.
-  3. Any judicial `SourceTier` or `ReasoningAuthority ∈ {judicialHolding, judicialReasoning}` MUST cite a Korean court case number.
-
-### Execution Modes (`evaluatePackageWithPlugin`)
-
-| `ExecutionMode` | Allowed `effectiveAuthority` | Allowed `SourceTier` | Allowed `AggregationMethod` | Inadmissible Slot Handling |
-|---|---|---|---|---|
-| **`"strict"`** (default) | `statutoryText`, `judicialHolding` | `statute`, `supremeCourtEnBanc`, `constitutionalCourt`, `supremeCourtPanel` | `directRule`, `manualAdjudication` | Downgraded to `"undecided"` (stays $\mathbf{u}$ in L1/L2) + recorded in `downgradedSlots` |
-| **`"interpretive"`** | `+ judicialReasoning`, `scholarlyDoctrine` | All except `pluginInternal` | `directRule`, `manualAdjudication` | Downgraded to `"undecided"` + recorded in `downgradedSlots` |
-| **`"exploratory"`** | All valid (non-laundered) | All | All | Accepted; marks `heuristicDependent = true` whenever authority ≤ `modelingAssumption` |
-
-### Transitive Authority Taint Propagation
-
-Every `RuleEvaluationResult` records `effectiveAuthorityCeiling` and `heuristicDependent`:
-- Directly from every accepted slot in the rule's `preconditions`, `exceptions`, or `quantitativeOutputs`.
-- Transitively across `ruleEffective` dependencies and active `override`/`modify` attackers (`ceiling(target) := min(ceiling(target), ceiling(source))`), preventing heuristic conclusions from being laundered through downstream rules.
+[해석 어댑터](../../src/interpretive/README.md)는 근거의 권위와 실행 모드에 따라 제안을 적용합니다. 제안에 구조적으로 의존하는 결과와 실제로 기본 판정에서 달라진 결과를 구분합니다. 사용자 입력의 진정성은 검증하지 않습니다.

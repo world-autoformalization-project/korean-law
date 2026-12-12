@@ -27,6 +27,7 @@ Every core boundary must maintain its own `README.md`:
 * `src/interpretive/README.md`
 * `src/harness/README.md`
 * `lean/README.md`
+* `rust/README.md`
 * `tla/README.md`
 
 ---

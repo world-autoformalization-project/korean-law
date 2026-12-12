@@ -15,12 +15,16 @@
 
 ---
 
+## Lean implementation map
+
+The following boundaries remain in force after the language migration. Historical TypeScript path names below identify responsibilities. The executable equivalents are `lean/LexKernel/Core.lean`, `NormativeIR/`, `Semantics/`, `Ports/`, `Application/` and `Laws/Registry.lean`. The Lean registry is the only registry. Slot declarations live in Lean. Law source records remain in `src/laws/`. Rust owns the filesystem, source audit, protocol projections and CLI. Plane 2 stays under `src/interpretive/`. Consult [rust/README.md](rust/README.md) before editing adapters.
+
 ## 2. Hard Architectural Invariants (Mechanically Enforced)
 
 1. **Explicit Interpretive Commitments & Case-Law Isolation (Plane 1 Discipline):**
    * `src/laws/**` and `lean/LexKernel/**` encode **enacted statutory rules** with **explicit, traceable baseline `interpretiveCommitments`** whenever prose formalization requires a concrete modeling choice (e.g., `익일 0시`, `divFloor`).
    * **NEVER** leak case law citations (`대법원`, `전원합의체`, `헌재`, `판례`, `2020다12345`) or scholarly doctrine (`다수설`, `소수설`, `통설`, `학설`) into *any* Plane 1 string field (`title`, `label`, `koreanSummaryTemplate`, `slots`, `interpretiveCommitments`).
-   * Keep open-textured concepts as empty `StatutorySlot`s in `slots.ts`; Plane 2 plugins belong exclusively in `src/interpretive/`.
+   * Keep open-textured concepts as empty `StatutorySlot`s in `Slots.lean`; Plane 2 plugins belong exclusively in `src/interpretive/`.
 
 2. **Korean Legal Hierarchy & Atomic Rules (`src/laws/<tier>/<slug>/`):**
    * `constitution/` (`constitution`) · `statutes/` (`statute`) · `decrees/` (`presidentialDecree` + `delegatedFrom`) · `ministerial_rules/` (`ministerialRule` + `delegatedFrom`).
@@ -33,12 +37,13 @@
    * `src/ports/**`: Contracts only (may import only `domain/` or `ports/`).
    * `src/application/**` (incl. `projectors/**`): Pure only (zero `node:fs`/`child_process`, zero `infrastructure/`/`laws/`/`harness/`/`interpretive/`).
    * `src/laws/**`: Zero I/O (must load source texts via injected `SourceRepositoryPort`).
-   * `src/harness/**`: Law-agnostic (import only `../laws/registry.ts`).
+   * `src/harness/**`: Law-agnostic (import only `LexKernel.Laws.Registry`).
    * **Plane 1 → Plane 2 Firewall:** `domain/`, `ports/`, `application/`, `laws/` NEVER import `src/interpretive/`.
-   * Every law directory MUST be registered in `src/laws/registry.ts` and follow the SRP file layout.
+   * Every law directory MUST be registered in `lean/LexKernel/Laws/Registry.lean` and follow the SRP file layout.
 
 4. **PR Splitting, Documentation & Changelog Rules (ArchRule 10 + CI):**
    * **Never push directly to `main`.** Always work on a scoped feature branch.
+   * For every requested improvement, open a PR, verify all required GitHub checks on the current head, then squash-merge through GitHub and verify the result on `main`. Preserve branch protections and resolve failures before merging.
    * **1 PR = 1 Functional Concern:** Split core engine changes, statute porting, docs, and CI/tooling into separate (or stacked) PRs per [`CONTRIBUTING.md`](CONTRIBUTING.md).
    * **Conventional Commits 1.0.0** are enforced on commits (`.githooks/commit-msg`) and PR titles (CI).
    * Update `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) concisely on every functional PR.
@@ -55,7 +60,7 @@ npm run hooks:install
 # Scaffold a new Korean law module
 npm run port-law -- --tier statutes --id labor_standards --statute-id KR-LAW-LABOR --title "근로기준법" --regime protectiveTeleological
 
-# Lock SHA-256 hashes & regenerate zero-drift Lean 4 / TLA+ projections
+# Lock SHA-256 hashes & review the Lean anchors and regenerate reports and TLA+
 npm run port-law -- --lock-all
 npm run sync-projections
 

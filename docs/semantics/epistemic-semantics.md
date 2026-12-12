@@ -1,73 +1,42 @@
-# Epistemic Semantics Specification (`LexKernel` v0.6)
+# 증거와 부분 정보의 의미론
 
----
+## 세 진리값
 
-## 1. Kleene Strong Three-Valued Logic ($K_3$)
+오류가 없는 명제는 강한 Kleene 논리 K₃를 따릅니다. 정보 순서에서 미정 ⊑ 참, 미정 ⊑ 거짓이고 참과 거짓은 비교할 수 없습니다.
 
-All Layer-1 epistemic evaluations map into $\mathbb{T}_3 = \{\mathbf{t}, \mathbf{f}, \mathbf{u}\}$ ordered by the information lattice $\mathbf{u} \sqsubseteq \mathbf{t}$ and $\mathbf{u} \sqsubseteq \mathbf{f}$:
+- 부정은 참과 거짓을 맞바꾸고 미정은 그대로 둡니다.
+- 논리곱은 거짓이 하나라도 있으면 거짓, 모두 참이면 참, 그 밖에는 미정입니다.
+- 논리합은 참이 하나라도 있으면 참, 모두 거짓이면 거짓, 그 밖에는 미정입니다.
 
-- $\neg_{K3}(\mathbf{t}) = \mathbf{f}$, $\neg_{K3}(\mathbf{f}) = \mathbf{t}$, $\neg_{K3}(\mathbf{u}) = \mathbf{u}$.
-- $a \land_{K3} b = \mathbf{f}$ if either is $\mathbf{f}$; $\mathbf{t}$ if both are $\mathbf{t}$; else $\mathbf{u}$.
-- $a \lor_{K3} b = \mathbf{t}$ if either is $\mathbf{t}$; $\mathbf{f}$ if both are $\mathbf{f}$; else $\mathbf{u}$.
+[근사 결과](../../lean/LexKernel/Semantics/Approx.lean)는 가능한 정상값과 오류 가능성을 분리합니다. `.ok .tUnknown`은 정상적인 미정입니다. 정상값이 전혀 없는 경우는 항상 오류입니다. 부정의 이중 적용과 드모르간 법칙은 [오류 가능성까지 포함한 동치](../../lean/LexKernel/Semantics/RefEvaluator.lean)로 확인합니다.
 
-Every connective is monotone with respect to $\sqsubseteq$ and satisfies involution ($\neg\neg a = a$) and De Morgan laws (mechanically proved in [`lean/LexKernel/Core.lean`](../../lean/LexKernel/Core.lean)).
+## 증명도
 
----
+`primaFacie` < `highProbability` < `beyondReasonableDoubt` 순으로 증명도를 비교합니다. `.fact`의 선택적 증명도와 `.slot`의 증명도는 각 선언에서 결정합니다. 요구 증명도가 없으면 등급의 추가 제한이 없습니다.
 
-## 2. Proof Standard Hierarchy & Single Precedence Rule
+| 사건 자료 | 증거 층의 결과 |
+|---|---|
+| 불리언 | 입력한 값 |
+| `proved` 또는 `disproved` | 요구 증명도 이상이면 각각 참 또는 거짓, 미달하면 미정 |
+| `unproven` | 미정 |
+| 생략한 사실, 생략한 슬롯, `"undecided"` 슬롯 | 미정 |
 
-`ProofStandard` forms a strict total order:
+[Core](../../lean/LexKernel/Core.lean)의 법률상 의제와 추정은 내부 표현에 포함됩니다. 외부 증거 입력은 [허용된 형식](../../lean/LexKernel/Ports/CaseInput.lean)만 받습니다. 명시적 증명 실패의 절차 효과는 [증명책임](burden-of-proof.md)에서 다룹니다.
 
-$$\text{primaFacie}(1) < \text{highProbability}(2) < \text{beyondReasonableDoubt}(3)$$
+## 수량과 부재
 
-`meetsProofStandard(actual, required) ⇔ level(actual) ≥ level(required)`.
+[수량 평가](../../lean/LexKernel/Semantics/Quantity.lean)는 원, 개월, bp와 스칼라를 구별합니다.
 
-**Canonical Effective Proof Standard (identical in TS Epistemic, TS Adjudicative, and Lean 4):**
-- On `op: "fact"` / `op: "cmp"`: `effectiveStd = expr.burdenOfProof?.standard ?? expr.requiredProofStandard`.
-- On `op: "slot"`: `effectiveStd = expr.burdenOfProof?.standard ?? slot?.proofStandard`.
-- Gate 2 (`CONFLICTING_PROOF_STANDARD`) rejects any node declaring contradictory standards.
+| 값 | `.absent` | 수치 입력 |
+|---|---|---|
+| 생략 | 미정 | 상하한 미상 |
+| `null` | 참 | 상하한 미상 |
+| 정수 v | 거짓 | [v, v] |
 
-For any `EpistemicStatus` input:
-- `proved(std)` → $\mathbf{t}$ if `meetsProofStandard(std, effectiveStd)`, else $\mathbf{u}$.
-- `disproved(std)` → $\mathbf{f}$ if `meetsProofStandard(std, effectiveStd)`, else $\mathbf{u}$.
-- `legalFiction` / `presumed` → $\mathbf{t}$.
-- `unproven` / omitted (`undefined`) / `"undecided"` slot → $\mathbf{u}$.
+`.ifAbsent k a b`는 명시적 부재일 때 a를, 존재할 때 b를 선택합니다. 부재 여부가 미정이면 가능한 두 결과의 구간과 오류 가능성을 합칩니다. 두 가지 모두 같은 확정값이면 그 값이 유지됩니다. 서로 관련된 두 식을 독립적으로 근사하면 정밀도가 떨어질 수 있습니다. 예를 들어 같은 미상 키를 검사하는 두 식의 양쪽 분기가 각각 100과 0, 0과 100이면 합의 실제 값은 100이지만 구간 합은 [0, 200]입니다.
 
----
+## 상세 입력과 요약 입력
 
-## 3. Three-State Nullable Values & Conservative Partial `ValueExpr`
+`.guarded keys primary fallback`은 키 중 하나라도 사건의 사실, 날짜 또는 증거를 받은 슬롯에 있거나 주 분기의 판단에 명시적인 합의가 있으면 주 분기를 선택합니다. 그 외에는 요약 분기를 사용합니다. 사실의 `null`은 제공된 값이며 슬롯의 `"undecided"`는 Lean에서 증거 미입력입니다. 상세 날짜가 있는 사건에서 요약 개월 수로 날짜 검사를 우회할 수 없습니다.
 
-Numeric fact inputs distinguish **three** states (preventing JS `null → 0` coercion and silent omission):
-1. **`.missing` (`undefined`)**: Unknown / omitted → yields `status: "unknown"` (`none` in Lean).
-2. **`.nullVal` (`null`)**: Confirmed absence (e.g., no municipal ordinance enacted) → `!= null` evaluates to $\mathbf{f}$, `== null` evaluates to $\mathbf{t}$, relational operators (`<, <=, >, >=`) yield $\mathbf{u}$.
-3. **`.num(v)` (concrete number, incl. `0`)**: Confirmed numeric value (e.g., `0 bps` rent freeze ordinance) → `!= null` evaluates to $\mathbf{t}$.
-
-### `ValueExpr.if` (`optIf`): K3 Conservative Partial Evaluation with Identical-Branch Collapse
-
-When `cond` evaluates to $\mathbf{u}$:
-- If **both** `thenExpr` and `elseExpr` evaluate to `known` with the **exact same value** $v$, `if` collapses to `known(v)`.
-- Otherwise, `if` returns `unknown` carrying the union of `unknownDependencies`.
-
-> **Important Scope Clarification (Not Full Supervaluation):**
-> This rule is **$O(1)$ compositional K3 conservative partial evaluation with identical-branch collapse**, NOT van Fraassen supervaluation over shared variables. For example, $( \text{if } P \text{ then } 100 \text{ else } 0 ) + ( \text{if } P \text{ then } 0 \text{ else } 100 )$ with $P = \mathbf{u}$ evaluates conservatively to $\mathbf{u}$ (not $100$). Soundness is strictly preserved (never produces a false determinate value); completeness over correlated symbolic variables is deferred to SMT/symbolic backends.
-
----
-
-## 4. `guardedFallback` Anti-Bypass Semantics
-
-For `{ op: "guardedFallback", canonicalKeys, disablePolicy, primary, fallback }`:
-- Let $\mathit{present}(k)$ hold iff `facts[k] !== undefined || timeline.events[k] !== undefined` (in Lean: `isPresent` / `hasEvent_k`).
-- `canonicalPresent` is $\bigvee_{k \in \text{canonicalKeys}} \mathit{present}(k)$ under `"anyPresentDisablesFallback"` (default), or $\bigwedge_{k} \mathit{present}(k)$ under `"allPresentDisablesFallback"`.
-- Evaluation:
-
-$$\llbracket \text{guardedFallback}(p, f) \rrbracket = \begin{cases} \llbracket p \rrbracket & \text{if } \text{canonicalPresent} = \text{true} \\ \llbracket f \rrbracket & \text{if } \text{canonicalPresent} = \text{false} \end{cases}$$
-
-Once canonical inputs are present, `fallback` is completely unreachable—preventing coarse ratios or approximate month counts from bypassing statutory caps or calendar windows.
-
----
-
-## 5. Layer-1 Rule Equation
-
-$$\llbracket r \rrbracket_{\text{epi}}(\sigma) = \llbracket r.\text{preconditions} \rrbracket_{\text{epi}}(\sigma) \land_{K3} \neg_{K3} \llbracket r.\text{exceptions} \rrbracket_{\text{epi}}(\sigma)$$
-
-(where absent `exceptions` defaults to $\mathbf{f}$).
+증거 층에서 오류가 없는 본문은 요건 ∧ ¬단서입니다. 생략된 단서는 거짓에 해당합니다. 규칙의 채택과 명제의 지지 여부는 [고정점 계산](well-founded-semantics.md)에서 각각 결정합니다.

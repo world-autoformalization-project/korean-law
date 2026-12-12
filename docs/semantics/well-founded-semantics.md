@@ -1,60 +1,26 @@
-# Well-Founded Semantics & Two-Phase Modification (`LexKernel` v0.6)
+# 판단과 규칙의 고정점
 
----
+[Compile](../../lean/LexKernel/Semantics/Compile.lean)은 사건 시점에 적용되는 규칙을 찾고, 역할과 행위의 방향을 보존하면서 상관 지위를 같은 판단으로 정규화합니다. 사실, 수치 비교, 시간 조건은 해당 사건에 고정됩니다. 준용은 표지한 절만 교체합니다. 순환·중첩 준용과 대상 절 누락은 오류입니다.
 
-## 1. Unified Fixed-Point Normative Semantics
+## 유한 격자
 
-`solveWellFoundedPackage` (`src/application/wfs_solver.ts`) is the **sole canonical fixed-point solver** for inter-rule dependencies and defeasible overrides. When a rule set contains only `override` edges and 2-valued bodies, Van Gelder's Well-Founded Semantics coincides identically with Dung's Grounded Extension (`resolveGroundedOverrides` is retained strictly as a thin backward-compatible adapter).
+규칙 집합 R과 판단 집합 J의 서로소 합을 D라 두고 각 층에서 하한 L과 상한 U를 구합니다. L에 속하면 참, U 밖이면 거짓, 나머지는 미정입니다. 초기 상태는 (∅, D)입니다. 양의 의존은 내부 고정점 X, 음의 의존은 반대쪽 경계에서 읽습니다.
 
----
+- L′ = lfp X. step(false, X, U)
+- U′ = lfp X. step(true, X, L)
 
-## 2. Three-Valued Product Lattice $\mathcal{P}(R)^4$ & Typed `NormDependency`
+`stepProgram`은 요건을 만족하고 채택된 배제자나 무효화자가 없는 규칙을 포함합니다. 판단은 지지 경로 중 하나 이상이 살아 있으면 도출됩니다. 반박자는 생산자의 위계 이상이어야 해당 경로를 막습니다. 명시된 합의 명제도 최하위 지지 경로로 반박될 수 있습니다. 거짓으로 명시한 합의는 요약 입력을 통한 우회를 차단합니다. 합의를 제거해도 해당 결론이 독립적으로 확정되는 경우, 이를 거짓이나 미상으로 덮는 입력은 모순 오류로 반환합니다.
 
-Every `op: "ruleEffective"` condition carries an explicit `dependency?: NormDependency` (default `"normAccepted"`):
+[구현](../../lean/LexKernel/Semantics/RefEvaluator.lean)과 [일반 정리](../../lean/LexKernel/Semantics/KernelTheorems.lean)의 전제를 함께 확인합니다. 고정점은 각 입력의 새로운 프로그램에서 계산합니다. 이전 사건의 채택값은 재사용하지 않습니다.
 
-| `NormDependency` | Meaning | WFS Component |
-|---|---|---|
-| `"normValid"` | Rule is in force and not defeated by an `IN` `invalidate` edge | Derived from `invalidatorsOf(r)` and $A$ |
-| `"conditionsSatisfied"` | Pure Layer-1 K3 satisfaction (`preK3 = t ∧ excK3 = f`) without burden or overrides | $C \in [L_C, U_C]$ |
-| `"procedurallyEstablished"` | Layer-2/3 procedural body (`preAdj`, `excAdj`) WITHOUT defeat by `override` edges | $P \in [L_P, U_P]$ |
-| `"normAccepted"` (default) | Procedurally established, passing `preActivation` modifiers, and NOT defeated by any `exclude`/`rebut`/`invalidate` attacker | $A \in [L_A, U_A]$ |
-| `"legalEffectObtained"` | `normAccepted`, no blocking `postActivation` invalidation/conflict, and no error/unknown quantitative outputs | $E \in [L_E, U_E]$ |
+조건의 결합 연산은 `NAND(a,b) = ¬(a ∧ b)`입니다. 두 자식의 극성을 뒤집으며 `¬a = NAND(a,참)`으로 같은 하위 식을 복제하지 않습니다. [조건식 보존 정리](../../lean/LexKernel/LoweringSafety.lean)는 각 층과 임의의 상하한에서 오류 가능성까지 동일함을 보입니다.
 
-### Three-Valued Body Bounds (Preventing `unknown → OUT` False Activation)
+특정 근거를 요구하는 `supportedBy(A,J)`와 반박 대상은 J와 별개의 내부 경로 키를 둡니다. 해당 키는 A만 생성하며 J의 반박을 같은 위계로 받습니다. [private_support_not_stipulable](../../lean/LexKernel/LoweringSafety.lean)은 임의의 사건에서 이 내부 영역의 키를 외부 합의로 설정할 수 없음을 보입니다. 그 밖의 경로는 규칙 채택 상태로 충분합니다.
 
-For each rule $r$:
-- **Lower (definite) body** $\text{body}_L(r, \text{pos}, \text{neg})$: requires $\text{pre}_{\text{adj}} = \mathbf{t} \land \text{exc}_{\text{adj}} \neq \mathbf{t}$.
-- **Upper (possible) body** $\text{body}_U(r, \text{pos}, \text{neg})$: requires $\text{pre}_{\text{adj}} \neq \mathbf{f} \land \text{exc}_{\text{adj}} \neq \mathbf{t}$.
+## 절차와 변경
 
-Because $\text{body}_L \implies \text{body}_U$, an omitted precondition fact ($\text{pre}_{\text{adj}} = \mathbf{u}$) places $r$ into $U \setminus L = \text{UNDECIDED}$ (NEVER `OUT`). Consequently, any downstream rule $C := \neg \text{ruleEffective}(r)$ also remains `UNDECIDED` rather than falsely firing as `IN`.
+미결 예외를 처리하는 방침은 사건에서 선택합니다. 예외와 부정의 중첩은 극성을 뒤집습니다. 지정된 수권 규칙이 변경의 근거인 명제를 지지할 때 [Revision](../../lean/LexKernel/NormativeIR/Revision.lean)은 기본 경로와 변경 경로를 구분합니다. 우선하는 변경이 성립하면 그 경로의 추가 요건과 예외를 검사합니다. 경로가 채택된 뒤에만 지위와 산식을 출력합니다. 변경의 성립이 불확실하면 양쪽 경로가 미정으로 남을 수 있습니다.
 
----
+## 진단
 
-## 3. Interval-Monotonic `preActivation` Modification Inside WFS
-
-When `OverrideEdge` with `kind = "modify"` supplies a `preActivation` payload (`additionalPreconditions`, `additionalExceptions`, or `parameterMods` targeting `target.parameters`):
-- **In $\Gamma_L(U_k)$ (definite acceptance):**
-  - Restrictive guards (`additionalPreconditions`, `additionalExceptions`) are evaluated assuming all modifiers in $U_k$ apply (anti-monotone in $U_k$).
-  - Undecided parameter modifiers $\Delta = (U_k \cap \text{ParamMod}(r)) \setminus \text{cur}_A$ are universally quantified ($\forall W \subseteq \Delta$, target must satisfy $\text{body}_L$).
-- **In $\Gamma_U(L_k)$ (possible acceptance):**
-  - Restrictive guards are evaluated assuming only definitely accepted modifiers in $L_k$ apply (anti-monotone in $L_k$).
-  - Undecided parameter modifiers $\Delta = ((L_k \cup \text{cur}_A) \cap \text{ParamMod}(r)) \setminus L_k$ are existentially quantified ($\exists W \subseteq \Delta$, target satisfies $\text{body}_U$).
-
-By Knaster–Tarski on the finite product lattice $\mathcal{P}(R)^4$, alternating iteration preserves:
-
-$$\emptyset = L_0 \subseteq L_1 \subseteq \dots \subseteq L^* \subseteq U^* \subseteq \dots \subseteq U_1 \subseteq U_0 \subseteq R$$
-
-and terminates in at most $4|R| + 1$ outer iterations on the 4-component product lattice $\mathcal{P}(R)^4$ (height $4|R|$) with zero parity bias; the implementation enforces a fail-fast convergence assertion at ceiling $4|R| + 2$.
-
----
-
-## 4. Honest Parity-Exact Cycle Classification
-
-Tarjan SCC decomposition over the signed dependency graph (`pos` vs `neg` edges) classifies the converged `undecidedSet` ($U_A^* \setminus L_A^*$) in polynomial time via parity-doubled BFS on $V \times \{0, 1\}$:
-
-| `ConvergenceStatus` | Exact Mathematical Condition |
-|---|---|
-| `"CONVERGED"` | `undecidedSet` is empty ($L_A^* = U_A^*$). |
-| `"EPISTEMICALLY_UNDECIDED"` | `undecidedSet` is non-empty, with **zero** negative cycles inside `undecidedSet` (caused purely by omitted facts / undecided slots). |
-| `"WELL_FOUNDED_UNDECIDED"` | Every negative SCC in `undecidedSet` contains **only even-parity negative cycles** (may admit multiple 2-valued total stable models, e.g., mutual defeat $A \leftrightarrow B$). |
-| `"ODD_CYCLE_UNDECIDED"` | At least one SCC in the converged `undecidedSet` contains an **odd-parity negative cycle** (e.g., $A \xrightarrow{+} B \xrightarrow{-} A$). Note: in general logic programs, an odd negative cycle does not by itself rule out a global 2-valued stable model when an external `IN` or undecided branch breaks the cycle; however, any node already defeated by a definitely `IN` attacker is eliminated from `undecidedSet` prior to classification, so `ODD_CYCLE_UNDECIDED` specifically flags an undefeated residual odd negative cycle inside the well-founded undecided core. |
+[Dependencies](../../lean/LexKernel/Semantics/Dependencies.lean)는 잔여 미정 노드에서 부정 간선마다 부호를 뒤집는 도달성 검사를 수행합니다. 부호를 포함한 방문 상태 수는 최대 2|D|입니다. 홀수 부정 순환이 있으면 `ODD_CYCLE_UNDECIDED`, 짝수 부정 순환만 있으면 `WELL_FOUNDED_UNDECIDED`, 부정 순환이 없는 미정은 `EPISTEMICALLY_UNDECIDED`입니다. 모든 노드가 결정되면 `CONVERGED`입니다. 구조적 경로는 원인 후보입니다. 특정 사건에서 실제로 결과가 달라지는지는 슬롯 재평가로 확인합니다.

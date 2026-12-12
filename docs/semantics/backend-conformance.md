@@ -1,52 +1,27 @@
-# Cross-Backend Conformance Specification (`LexKernel` v0.6)
+# 검증 경계와 이전 안내
 
----
+## 실행 계약
 
-## 1. Backend Correspondence Matrix
+| 산출물 | 기준 | 확인 수단 |
+|---|---|---|
+| 법령 DSL | [Lean 규칙](../../lean/LexKernel/NormativeIR/Rule.lean) | 단위 검사, 위임, 선언별 원문 식별자 |
+| 판정과 산식 | [Lean 프로그램](../../lean/LexKernel/Semantics/Compile.lean) | 일반 정리, 독립 기대값, 전체 사건 회귀 |
+| 한국어 감사 | `lexkernel/1`과 동결한 원문 | SHA-256, 원문 구절과 노드 대조, 보고서 재생성 |
+| 유한 시간 모형 | [프로토콜 선언](../../tla/protocols.json) | Rust BFS, 별도 TLC 실행 |
+| 규범 충돌 모형 | Lean에서 내보낸 충돌 쌍과 배제 관계 | 모듈별 유한 부분집합 TLC 검사 |
 
-Every backend implements a well-defined slice of the `docs/semantics/` specification from the single Plane 1 Normative IR:
+`npm run harness:strict`가 현재 빌드와 생성 파일 일치 여부를 검사합니다. [상세 검사 단계](../../src/harness/README.md)를 참고하세요. `reports/harness_report.json`에는 규칙 수, 대조 항목 수, BFS 상태 수, 최초 반례가 들어갑니다. 이 파일은 CI의 성공 증명서로 사용하지 않습니다.
 
-| Semantic Concern | TypeScript (`src/`) | Lean 4 (`lean/LexKernel/`) | TLA+ (`tla/generated/`) |
-|---|---|---|---|
-| **Layer 1: Epistemic K3** | `evalConditionCore(mode="epistemic")` → `epistemicTruth` | `evalEpistemic_<R> : Truth3` | — |
-| **Layer 2: Adjudicative K3** | `evalConditionCore(mode="procedural")` → `adjudicativeTruth` | `evalAdjudicative_<R> : Truth3` | — |
-| **Layer 3: Procedural Closure** | `isBurdenActive(preAdj, excAdj)` → `burdenResolvedActive` | `evalBurdenActive_<R> : Bool` | — |
-| **Quantitative `ValueExpr` & `BiTemporalTable`** | `evalValueExpr` (3-state `known`/`unknown`/`error`) | `calc_*` (`Int`) + `opt*` / `lookupTableOptInt` (`Option Int`) | — |
-| **Override Fixed-Point** | `solveWellFoundedPackage` (3-valued Van Gelder AFP) | — (roadmap) | `GroundedIter` (`FinalEffectiveSet`, Dung subset) |
-| **Temporal / Race Protocols** | `runModelCheck` (BFS over `TemporalProtocolIR`) | Arithmetic boundary theorems (`Theorems.lean`) | TLC exhaustive state-space verification (`*.tla`) |
+## 이전 경계
 
----
+이전 공개 TypeScript 모듈을 호출하던 코드는 [JSONL 계약](../../lean/README.md)으로 전환합니다. 추가 엔진은 Rust에 있습니다. Node는 명령 실행과 독립 테스트만 담당합니다.
 
-## 2. Exact Single-Rule Equivalence Contract (`TS ≡ Lean 4`)
+- `evaluatePackageDetailed` 호출은 `lexctl eval` 한 줄로 대체합니다. 원문·해석·판정의 근거를 확인하려면 `source`, `judgments[].paths`, `interpretation`을 함께 확인합니다. 단일 규칙 격리는 테스트용입니다.
+- 판정 키는 구조로 비교합니다. 구분자로 합친 문자열은 과거 기대값을 읽을 때만 사용합니다. 직접적인 규칙 ID 의존은 법적 명제나 `normValid`로 작성합니다.
+- `revisions`는 수권 규칙의 명제, 추가 요건·예외와 지위·효력·산식의 대체를 명시적 규칙 경로로 전개합니다. 동순위는 작성자가 해소해야 합니다. 예전의 자유 형식 매개변수 패치와 필드별 자동 병합, 동적 플러그인 API는 호환되지 않습니다.
+- 해석기의 `strict`, `interpretive`, `exploratory`는 허용하는 근거의 범위가 다릅니다. 현재 실험적 제안은 마지막 모드에만 적용합니다. 외부 권위 레이블을 신뢰해 판정하는 경로는 없습니다. `roleBindings`는 관계 안에서 역할별 식별자를 연결합니다. 한 번의 배분 요청은 공동 상한 체계 한 개를 사용합니다.
+- [고정 기대값](../../tests/vectors)은 단일 규칙 31건과 복수 규칙 6건입니다. 기존 5건 중 제6조의3 배제 사례는 기준일을 만료 후로 옮겨 기존 기대값을 유지했습니다. 당초 만료 전 입력도 별도로 남기고 제6조와 그 파생 판단의 기대값을 거짓으로 바로잡았습니다. 별도 인허가 4건은 [Lean 사례](../../lean/LexKernel/LicensingTests.lean)입니다. [이전 92개 검사 그룹의 이관 범위](../MIGRATION_COVERAGE.md)에 차이를 기록했습니다. 이전 테스트 전체와 증명 전체의 일대일 동등성은 입증하지 않았습니다.
 
-For every registered statutory rule $r$ and every integer-valued normalized input $\sigma$ (with temporal oracle values pre-evaluated by `temporal_calc.ts` and supplied as `Option Bool`):
+## 결과가 보장하는 범위
 
-$$\begin{aligned}
-\text{evalRule}_{\text{TS}}(r, \sigma).\text{epistemicTruth} &= \text{evalEpistemic}_r(\widehat{\sigma}) \\
-\text{evalRule}_{\text{TS}}(r, \sigma).\text{adjudicativeTruth} &= \text{evalAdjudicative}_r(\widehat{\sigma}) \\
-\text{evalRule}_{\text{TS}}(r, \sigma).\text{burdenResolvedActive} &= \text{evalBurdenActive}_r(\widehat{\sigma})
-\end{aligned}$$
-
-where $\widehat{\sigma}$ maps TypeScript inputs to Lean `Input_<R>` literals:
-- `undefined` → `.omitted` / `.missing` / `.undecided`
-- `null` → `.nullVal`
-- integer `n` → `.num n`
-- `EpistemicStatus` → `EpistemicInput` / `SlotInput` / `NullableInt.epistemic`
-
----
-
-## 3. Automated CI Differential Conformance Pipeline
-
-Conformance is verified mechanically on every PR across two coupled CI gates:
-1. **Projection & Drift Check (Node 24 — Gate 6):** `projectConformanceToLean4` executes TypeScript `evaluateRule` over every law module's `conformanceVectors` and deterministically emits `lean/LexKernel/Generated/Conformance.lean`, asserting 0% drift against the committed file.
-2. **Kernel Proof Check (Lean 4 v4.14.0 — `lake build`):** Lean's kernel checks every generated `conformance_*` theorem via `by decide`, proving that the Lean 4 projected evaluators produce the exact same `(epistemicTruth, adjudicativeTruth, burdenResolvedActive)` triple as TypeScript on every vector. Any single semantic divergence fails CI immediately.
-
----
-
-## 4. Explicit Verification Boundaries (Non-Overclaim Discipline)
-
-To distinguish **Syntactic**, **Logical**, and **Semantic** correctness honestly:
-1. **Integer Domain:** Lean 4 `ValueExpr` proofs operate over mathematical integers (`Int` / `Int.ediv` with positive statutory divisors). Non-integer floats in conformance vectors are explicitly rejected rather than silently truncated.
-2. **Calendar Arithmetic Oracle:** Korean Civil Code Art. 157–161 calendar arithmetic (`nextDayZeroHour`, leap-year month-ends, backward windows) is verified by TypeScript unit/boundary suites (`tests/legal_application.test.ts`); Lean receives the resolved `temporal_* : Option Bool` values.
-3. **Package-Level WFS & Global Constraints:** Cross-rule 3-valued Van Gelder WFS, two-phase `RuleModification`, and multi-relation `GlobalConstraintSpec` currently execute and are verified in TypeScript (with override-only Dung subsets verified in TLA+ TLC).
-4. **Semantic Fidelity:** Cross-backend conformance guarantees `TS ≡ Lean 4 ≡ TLA+` relative to the Plane 1 IR; alignment between the IR and real-world Korean statutory interpretation remains audited via Gate 5 verbatim back-translation and human legal review.
+일반 정리는 각각 명시된 전제 아래 추상 프로그램의 고정점, 충돌 방지, 근사 연산과 배분의 성질을 다룹니다. 사례 테스트는 지정된 입력에만 해당합니다. 원문 해시는 저장한 기록의 동일성을 확인합니다. 공식 원문 최신성, 모든 법령·부칙의 포괄성, 한국어와 형식식 사이의 의미 동등성은 별도 검토 대상입니다.
