@@ -15,6 +15,7 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
 def profiles : List Profile := [
   ⟨"assembly",[ordinaryQuorum,motionPassed,motionRejectedOnTie]⟩,
   ⟨"legislation",[passedBillReceived,partialOrAmendedReturn,reconsiderationRequested,
+    billReconsidered,initialPromulgationDeadlineMissed,lawPromulgated,
     lawConfirmedOnRevote,lawConfirmedByInaction,confirmedLawRequiresPromulgation,promulgatedLawInForce]⟩,
   ⟨"impeachment",[impeachmentResolution,impeachmentExerciseSupported,resolutionServed,officialAuthoritySuspended,
     impeachmentConcurrenceThreshold,removedFromOffice,noCivilExemptionFromImpeachment,
