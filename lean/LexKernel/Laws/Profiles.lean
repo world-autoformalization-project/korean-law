@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.Administration.Judgments.Concepts
 import LexKernel.Laws.Statutes.Administration.Concepts
 import LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
 import LexKernel.NormativeIR.Profile
@@ -19,6 +20,7 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
   Statutes.CivilProcedureAct.Concepts.profile,
+  Statutes.Administration.Judgments.profile,
   ⟨"administrativeAction",[recorded, operative, voidInitially, appealRoute, shortPeriod,
     longPeriod, fixedPeriod, timelyFiling]⟩,
   ⟨"roadDecree",[Statutes.PromulgationAct.decreeWaitingPeriod, Statutes.RoadAct.Concepts.decreePublished,

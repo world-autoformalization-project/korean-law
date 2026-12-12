@@ -191,5 +191,536 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "AL_29_ORDER",
+    "description": "취소 부분만 제3자에게 효력이 생기며 관계없는 행정청은 기속되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminAgencyIsParty": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-RELATED": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-2-FILED": "true",
+          "RULE-ADMIN-15": "false",
+          "RULE-AL-29-1-CANCEL": "true",
+          "RULE-AL-29-1": "true",
+          "RULE-AL-30-1": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_court_cancelled_part(disposition,part,judicialAct)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_29_UNTOUCHED",
+    "description": "같은 처분의 다른 부분은 기속력과 재처분의무의 범위 밖임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": false,
+        "adminThirdParty": true,
+        "adminAgencyIsParty": true,
+        "adminPriorApplication": true,
+        "adminRefusal": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15": "true",
+          "RULE-AL-29-1": "false",
+          "RULE-AL-30-1": "false",
+          "RULE-AL-30-2-DUTY": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_court_cancelled_part(disposition,part,judicialAct)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_29_STAY",
+    "description": "집행정지결정의 제3자 효력과 처분 자체의 취소는 구분함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminStayDate": "2026-07-20"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": false,
+        "adminAnnuls": false,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminStay": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15": "true",
+          "RULE-AL-29-1": "false",
+          "RULE-AL-29-2-STAY": "true",
+          "RULE-AL-29-2-STAY-APPLIED": "true",
+          "RULE-AL-31-1": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_stay_order(disposition,part,judicialAct)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_29_LIFT",
+    "description": "정지결정의 취소결정도 제3자에게 효력이 미침.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminStayDate": "2026-07-20",
+          "adminLiftDate": "2026-08-10"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": false,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminLift": true,
+        "adminStay": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15": "true",
+          "RULE-AL-29-2-LIFT": "true",
+          "RULE-AL-29-2-LIFT-APPLIED": "true",
+          "RULE-AL-29-2-STAY-APPLIED": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_stay_lifted(disposition,part,judicialAct)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_30_AGENCY",
+    "description": "당사자인 처분청의 동일한 사유 반복과 이전 신청 재처분의무.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminLaterActDate": "2026-09-03"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminAgencyIsParty": true,
+        "adminLaterAct": true,
+        "adminPriorApplication": true,
+        "adminRefusal": true,
+        "adminNoReconsideration": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-OVERLAP": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-CONFLICT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-30-1": "true",
+          "RULE-AL-30-1-CONFLICT": "true",
+          "RULE-AL-30-2": "true",
+          "RULE-AL-30-2-DUTY": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_repeat_conflict(disposition,part,judicialAct,boundAgency,laterDisposition)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_30_FRESH",
+    "description": "관계행정청에는 기속력이 있지만 시기가 달라 사유가 중복되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminLaterActDate": "2026-09-03"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminAgencyIsParty": false,
+        "adminLaterAct": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-RELATED": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-OVERLAP": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-CONFLICT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-30-1": "true",
+          "RULE-AL-30-1-CONFLICT": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_repeat_conflict(disposition,part,judicialAct,boundAgency,laterDisposition)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_30_PROCEDURE",
+    "description": "거부가 아니어도 절차 위법으로 취소되어 재처분의무가 생긴 뒤 이행함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminReconsideredDate": "2026-09-08"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminPriorApplication": true,
+        "adminRefusal": false,
+        "adminProceduralGround": true,
+        "adminSameApplication": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-COMPETENCE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-COMPLIANCE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-30-2": "false",
+          "RULE-AL-30-3": "true",
+          "RULE-AL-30-3-APPLIED": "true",
+          "RULE-AL-30-2-DUTY": "true",
+          "RULE-AL-30-2-AUTHORITY": "true",
+          "RULE-AL-30-2-PERFORM": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_reconsideration_performed(disposition,part,judicialAct,agency,priorApplication,applicant)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_31_THIRD",
+    "description": "제3자의 재심청구가 두 기간을 지켰어도 처분이 곧바로 살아나지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminFinalKnownDate": "2026-09-03",
+          "adminRetrialDate": "2026-09-18"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminCouldNotParticipate": true,
+        "adminMissedSubmission": true,
+        "adminRetrialShortExtended": false,
+        "adminRetrialLongExtended": false,
+        "adminRetrialFiled": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-31-1": "true",
+          "RULE-AL-31-2": "true",
+          "RULE-AL-31-3": "true",
+          "RULE-AL-31-1-POWER": "true",
+          "RULE-AL-31-2-FILED": "true",
+          "RULE-ADMIN-15": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_retrial_in_time(disposition,part,judicialAct,thirdParty)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_31_LATE",
+    "description": "뒤늦게 알았어도 확정일부터 1년이 지나면 재심기간을 넘김.",
+    "request": {
+      "timeline": {
+        "asOf": "2027-09-03",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminFinalKnownDate": "2027-08-28",
+          "adminRetrialDate": "2027-09-02"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminCouldNotParticipate": true,
+        "adminMissedSubmission": true,
+        "adminRetrialShortExtended": false,
+        "adminRetrialLongExtended": false,
+        "adminRetrialFiled": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-31-1": "true",
+          "RULE-AL-31-2": "false",
+          "RULE-AL-31-3": "true",
+          "RULE-AL-31-1-POWER": "false",
+          "RULE-AL-31-2-FILED": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_retrial_in_time(disposition,part,judicialAct,thirdParty)": "false"
+        }
+      }
+    }
   }
 ]

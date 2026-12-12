@@ -49,3 +49,4 @@ import LexKernel.EnactmentRoadTests
 import LexKernel.AdaptationTests
 import LexKernel.CivilProcedureTests
 import LexKernel.AdministrativeReviewTests
+import LexKernel.AdministrativeJudgmentTests

@@ -1,5 +1,6 @@
 import LexKernel.Laws.Statutes.Administration.Concepts
 import LexKernel.Laws.Statutes.Administration.Slots
+import LexKernel.Laws.Statutes.Administration.Judgments.Concepts
 import LexKernel.Laws.Statutes.RoadAct.Concepts
 
 namespace LexKernel.Laws.Statutes.AdministrativeBasicAct
@@ -67,15 +68,20 @@ def RULE_ADMIN_15 : 규범 where
   proponent := "agency"
   pre := .supportedBy RULE_ADMIN_15_RECORD.id recorded.template 그리고
     .neg (.slot initialNullity) 그리고
-    continuing "annulmentEffectiveDate" "noAnnulment" "기준일까지 취소 없음" (some "competentAnnulment") 그리고
+    .guarded ["adminJudgmentDate","adminFinalDate","adminAnnuls","adminFinal","adminPartCovered"]
+      (.neg (.supportedBy "RULE-AL-29-1-CANCEL" Judgments.cancelledPart.template))
+      (.cmp (u := .scalar) .eq (.const 1) (.const 1)) 그리고
+    continuing "annulmentEffectiveDate" "noAnnulment" "기준일까지 별도 심사하는 판결 외에 취소 없음" (some "competentAnnulment") 그리고
     continuing "withdrawalEffectiveDate" "noWithdrawal" "기준일까지 철회 없음" (some "competentWithdrawal") 그리고
     continuing "dispositionExpiryDate" "noOtherExpiry" "기준일까지 기간 만료 등 다른 소멸 사유 없음" none
   primary := operative.template
-  references := [RULE_ADMIN_15_RECORD.id]
+  references := [RULE_ADMIN_15_RECORD.id,"RULE-AL-29-1-CANCEL"]
   interpretiveCommitments := [
+    {phrase := "취소", choice := "취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함"
+     rationale := "그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음"},
     {phrase := "소멸되기 전까지는"
      choice := "취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함"
-     rationale := "부분 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음"},
+     rationale := "평가 단위 밖의 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음"},
     {phrase := "유효한 것으로 통용된다"
      choice := "처분의 적법성과 구별하고 무효 여부 미정은 그대로 보존함"
      rationale := "단서의 입증 부족만으로 처음부터 효력이 있다고 확정하지 않음"}]

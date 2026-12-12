@@ -2272,17 +2272,22 @@
   "RULE-ADMIN-15": [
     {
       "phrase": "취소",
-      "path": "/pre/args/1/args/1/args/0/args/0/0",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/0",
       "expected": "annulmentEffectiveDate"
     },
     {
+      "phrase": "취소",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0/args/0",
+      "expected": "RULE-AL-29-1-CANCEL"
+    },
+    {
       "phrase": "철회",
-      "path": "/pre/args/1/args/1/args/1/args/0/args/0/0",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/0",
       "expected": "withdrawalEffectiveDate"
     },
     {
       "phrase": "기간의 경과",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/0",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/0",
       "expected": "dispositionExpiryDate"
     },
     {
@@ -2364,6 +2369,269 @@
       "phrase": "취소소송은",
       "path": "/pre/args/1/args/1/args/1/args/0",
       "expected": "RULE-AL-20-2"
+    }
+  ],
+  "RULE-AL-29-1-CANCEL": [
+    {
+      "phrase": "취소하는",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "adminAnnuls"
+    },
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "adminFinal"
+    },
+    {
+      "phrase": "처분등",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminPartCovered"
+    }
+  ],
+  "RULE-AL-29-1": [
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "RULE-AL-29-1-CANCEL"
+    },
+    {
+      "phrase": "제3자",
+      "path": "/pre/args/1/args/0",
+      "expected": "adminThirdParty"
+    }
+  ],
+  "RULE-AL-29-2-STAY": [
+    {
+      "phrase": "집행정지의 결정",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminStay"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-AL-29-1"
+    }
+  ],
+  "RULE-AL-29-2-LIFT": [
+    {
+      "phrase": "취소결정",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminLift"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-AL-29-1"
+    }
+  ],
+  "RULE-AL-29-2-STAY-APPLIED": [
+    {
+      "phrase": "집행정지의 결정",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminStay"
+    },
+    {
+      "phrase": "제1항",
+      "path": "/derivedFrom",
+      "expected": "RULE-AL-29-1"
+    }
+  ],
+  "RULE-AL-29-2-LIFT-APPLIED": [
+    {
+      "phrase": "취소결정",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminLift"
+    },
+    {
+      "phrase": "제1항",
+      "path": "/derivedFrom",
+      "expected": "RULE-AL-29-1"
+    }
+  ],
+  "RULE-AL-30-1": [
+    {
+      "phrase": "당사자인 행정청",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "adminAgencyIsParty"
+    },
+    {
+      "phrase": "관계행정청",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "AL-SLOT-30-RELATED"
+    },
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-29-1-CANCEL"
+    }
+  ],
+  "RULE-AL-30-1-CONFLICT": [
+    {
+      "phrase": "그 사건에 관하여",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-30-OVERLAP"
+    },
+    {
+      "phrase": "기속한다",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-30-CONFLICT"
+    }
+  ],
+  "RULE-AL-30-2": [
+    {
+      "phrase": "신청을 거부",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "adminRefusal"
+    },
+    {
+      "phrase": "이전의 신청",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "adminPriorApplication"
+    }
+  ],
+  "RULE-AL-30-2-DUTY": [
+    {
+      "phrase": "거부",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-30-2"
+    },
+    {
+      "phrase": "다시 이전의 신청",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_reconsideration_duty"
+    }
+  ],
+  "RULE-AL-30-2-AUTHORITY": [
+    {
+      "phrase": "그 처분을 행한 행정청",
+      "path": "/pre/args/1/args/0",
+      "expected": "AL-SLOT-30-COMPETENCE"
+    },
+    {
+      "phrase": "처분을 하여야 한다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "decide_prior_application"
+    }
+  ],
+  "RULE-AL-30-2-PERFORM": [
+    {
+      "phrase": "판결의 취지에 따라",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-30-COMPLIANCE"
+    },
+    {
+      "phrase": "이전의 신청",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "adminSameApplication"
+    }
+  ],
+  "RULE-AL-30-3": [
+    {
+      "phrase": "절차의 위법",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "adminProceduralGround"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-AL-30-2"
+    }
+  ],
+  "RULE-AL-30-3-APPLIED": [
+    {
+      "phrase": "절차의 위법",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminProceduralGround"
+    },
+    {
+      "phrase": "신청에 따른 처분",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "adminPriorApplication"
+    },
+    {
+      "phrase": "제2항",
+      "path": "/derivedFrom",
+      "expected": "RULE-AL-30-2"
+    }
+  ],
+  "RULE-AL-31-1": [
+    {
+      "phrase": "권리 또는 이익의 침해",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "AL-SLOT-31-INJURY"
+    },
+    {
+      "phrase": "책임없는 사유",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-31-EXCUSE"
+    },
+    {
+      "phrase": "참가하지 못함",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "adminCouldNotParticipate"
+    },
+    {
+      "phrase": "영향을 미칠",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-31-MATERIAL"
+    },
+    {
+      "phrase": "제출하지 못한",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "adminMissedSubmission"
+    }
+  ],
+  "RULE-AL-31-1-POWER": [
+    {
+      "phrase": "재심의 청구",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-31-1"
+    },
+    {
+      "phrase": "청구를 할 수 있다",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_retrial_available"
+    }
+  ],
+  "RULE-AL-31-2": [
+    {
+      "phrase": "안 날",
+      "path": "/pre/args/1/args/0/args/0/onOrBefore/later",
+      "expected": "adminFinalKnownDate"
+    },
+    {
+      "phrase": "30일",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0/args/0/dayLE/days",
+      "expected": 31
+    },
+    {
+      "phrase": "확정된 날",
+      "path": "/pre/args/1/args/0/args/0/onOrBefore/earlier",
+      "expected": "adminFinalDate"
+    },
+    {
+      "phrase": "1년",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/elapsed/months",
+      "expected": 12
+    }
+  ],
+  "RULE-AL-31-2-FILED": [
+    {
+      "phrase": "제기하여야 한다",
+      "path": "/pre/args/1/args/0",
+      "expected": "adminRetrialFiled"
+    },
+    {
+      "phrase": "제1항의 규정에 의한 청구",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-31-1-POWER"
+    }
+  ],
+  "RULE-AL-31-3": [
+    {
+      "phrase": "불변기간",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_retrial_periods_peremptory"
     }
   ]
 }

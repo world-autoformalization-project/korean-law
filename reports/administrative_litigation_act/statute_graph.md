@@ -7,6 +7,25 @@
 | RULE-AL-20-2 | 제20조 제2항 | 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-3 | 제20조 제3항 | 제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-FILED | 제20조 제2항 | 제도적 사실 annulment_filed_in_time(plaintiff, disposition, annulmentAction) |
+| RULE-AL-29-1-CANCEL | 제29조 제1항 | 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) |
+| RULE-AL-29-1 | 제29조 제1항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-29-2-STAY | 제29조 제2항 | 제도적 사실 administrative_stay_order(disposition, part, judicialAct) |
+| RULE-AL-29-2-LIFT | 제29조 제2항 | 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) |
+| RULE-AL-30-1 | 제30조 제1항 | 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency) |
+| RULE-AL-30-1-CONFLICT | 제30조 제1항 | 제도적 사실 administrative_repeat_conflict(disposition, part, judicialAct, boundAgency, laterDisposition) |
+| RULE-AL-30-2 | 제30조 제2항 | 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant) |
+| RULE-AL-30-3 | 제30조 제3항 | 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant) |
+| RULE-AL-30-2-DUTY | 제30조 제2항 | 제도적 사실 administrative_reconsideration_duty(disposition, part, judicialAct, agency, priorApplication, applicant)<br>지위 의무 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication] |
+| RULE-AL-30-2-AUTHORITY | 제30조 제2항 | 지위 권능 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication] |
+| RULE-AL-30-2-PERFORM | 제30조 제2항 | 제도적 사실 administrative_reconsideration_performed(disposition, part, judicialAct, agency, priorApplication, applicant) |
+| RULE-AL-31-1 | 제31조 제1항 | 제도적 사실 administrative_third_party_retrial_ground(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-31-2 | 제31조 제2항 | 제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-31-3 | 제31조 제3항 | 제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-31-1-POWER | 제31조 제1항 | 제도적 사실 administrative_retrial_available(disposition, part, judicialAct, thirdParty)<br>지위 권능 · thirdParty → court · 작위 seek_administrative_retrial [직위 retrialApplicant · 대상 변수 judicialAct] |
+| RULE-AL-31-2-FILED | 제31조 제2항 | 제도적 사실 administrative_retrial_filed(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-29-2-STAY-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-29-2-LIFT-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-30-3-APPLIED | 제30조 제3항 | 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant) |
 
 - "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("references")
@@ -23,3 +42,52 @@
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("references")
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-1" ("supportedBy")
 - "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("supportedBy")
+- "RULE-AL-29-1-CANCEL" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-29-1-CANCEL" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-29-2-STAY" → "RULE-AL-29-1" ("references")
+- "RULE-AL-29-2-STAY" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-29-2-STAY" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-29-2-LIFT" → "RULE-AL-29-1" ("references")
+- "RULE-AL-29-2-LIFT" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-29-2-LIFT" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-30-1" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-AL-30-1" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-1-CONFLICT" → "RULE-AL-30-1" ("references")
+- "RULE-AL-30-1-CONFLICT" → "RULE-AL-30-1" ("supportedBy")
+- "RULE-AL-30-2" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-AL-30-2" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-3" → "RULE-AL-30-2" ("references")
+- "RULE-AL-30-3" → "RULE-AL-29-1-CANCEL" ("references")
+- "RULE-AL-30-3" → "RULE-AL-29-1-CANCEL" ("supportedBy")
+- "RULE-AL-30-2-DUTY" → "RULE-AL-30-2" ("references")
+- "RULE-AL-30-2-DUTY" → "RULE-AL-30-3-APPLIED" ("references")
+- "RULE-AL-30-2-DUTY" → "RULE-AL-30-2" ("supportedBy")
+- "RULE-AL-30-2-DUTY" → "RULE-AL-30-3-APPLIED" ("supportedBy")
+- "RULE-AL-30-2-AUTHORITY" → "RULE-AL-30-2-DUTY" ("references")
+- "RULE-AL-30-2-AUTHORITY" → "RULE-AL-30-2-DUTY" ("supportedBy")
+- "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("references")
+- "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("supportedBy")
+- "RULE-AL-31-1" → "RULE-AL-29-1" ("references")
+- "RULE-AL-31-1" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-31-2" → "RULE-AL-29-1" ("references")
+- "RULE-AL-31-2" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-31-3" → "RULE-AL-29-1" ("references")
+- "RULE-AL-31-3" → "RULE-AL-31-2" ("references")
+- "RULE-AL-31-3" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-31-1-POWER" → "RULE-AL-31-1" ("references")
+- "RULE-AL-31-1-POWER" → "RULE-AL-31-2" ("references")
+- "RULE-AL-31-1-POWER" → "RULE-AL-31-1" ("supportedBy")
+- "RULE-AL-31-1-POWER" → "RULE-AL-31-2" ("supportedBy")
+- "RULE-AL-31-2-FILED" → "RULE-AL-31-1-POWER" ("references")
+- "RULE-AL-31-2-FILED" → "RULE-AL-31-1-POWER" ("supportedBy")
+- "RULE-AL-29-2-STAY-APPLIED" → "RULE-AL-29-1" ("references")
+- "RULE-AL-29-2-STAY-APPLIED" → "RULE-AL-29-2-STAY" ("references")
+- "RULE-AL-29-2-STAY-APPLIED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-29-2-LIFT-APPLIED" → "RULE-AL-29-1" ("references")
+- "RULE-AL-29-2-LIFT-APPLIED" → "RULE-AL-29-2-LIFT" ("references")
+- "RULE-AL-29-2-LIFT-APPLIED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-30-3-APPLIED" → "RULE-AL-30-2" ("references")
+- "RULE-AL-30-3-APPLIED" → "RULE-AL-30-3" ("references")
+- "RULE-AL-30-3-APPLIED" → "RULE-AL-29-1-CANCEL" ("supportedBy")
