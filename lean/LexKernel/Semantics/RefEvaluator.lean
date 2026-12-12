@@ -415,6 +415,94 @@ def stepProgram
         let stipUnrebutted := !judgmentRebuttedAtRank prog j 0 negState
         stipGate && (stipUnrebutted || derivedOk))
 
+/-! Executable specialization of the same step. A state can be shorter or
+    longer than the program. Preserve the total lookup convention in either
+    case. No well-formedness or density assumption is needed for this rewrite. -/
+private def activeRules (rules : List CoreRule) (state : List Bool) : List CoreRule :=
+  (rules.zip state).filterMap fun (r,b) => if b then some r else none
+
+private theorem active_any (rules : List CoreRule) (state : List Bool) (p : CoreRule → Bool) :
+    (activeRules rules state).any p =
+      (List.range rules.length).any (fun i =>
+        match rules[i]? with
+        | none => false
+        | some r => getBool state i && p r) := by
+  induction rules generalizing state with
+  | nil => simp [activeRules]
+  | cons r rs ih =>
+    cases state with
+    | nil =>
+      simp only [activeRules, List.zip_nil_right, List.filterMap_nil, List.any_nil]
+      symm
+      apply List.any_eq_false.mpr
+      intro i _
+      cases (r::rs)[i]? <;> simp [getBool]
+    | cons b bs =>
+      unfold activeRules at *
+      cases b <;> simp [List.range_succ_eq_map, List.any_map, Function.comp_def, getBool, ih]
+
+/-- Use one shared list of active attack targets, including invalidations. -/
+private def defeats (rows : List CoreRule) : List Nat :=
+  rows.flatMap (fun r => r.excludes ++ r.invalidates)
+
+private theorem defeats_eq (p : CoreProgram) (neg : List Bool) (i : Nat) :
+    (defeats (activeRules p.rules neg)).contains i = ruleDefeatedBy p i neg := by
+  simp only [defeats, ruleDefeatedBy, List.contains_eq_any_beq, List.any_flatMap,
+    List.any_append, active_any]
+
+private def rebuts (rows : List CoreRule) (j rank : Nat) : Bool :=
+  rows.any (fun r => r.rebuts.contains j && decide (rank ≤ r.rankLevel))
+
+private theorem rebuts_eq (p : CoreProgram) (neg : List Bool) (j rank : Nat) :
+    rebuts (activeRules p.rules neg) j rank = judgmentRebuttedAtRank p j rank neg := by
+  simp only [rebuts, judgmentRebuttedAtRank, active_any, Bool.and_assoc]
+
+/-- Test each conclusion at its own producer's rank, then pool surviving paths. -/
+private def supported (pos neg : List CoreRule) : List Nat :=
+  pos.flatMap (fun r => r.conclusions.filter (fun j => !rebuts neg j r.rankLevel))
+
+private theorem supported_eq (p : CoreProgram) (pos neg : List Bool) (j : Nat) :
+    (supported (activeRules p.rules pos) (activeRules p.rules neg)).contains j =
+      (List.range p.rules.length).any (fun i =>
+        match p.rules[i]? with
+        | none => false
+        | some r => getBool pos i && r.conclusions.contains j &&
+            !judgmentRebuttedAtRank p j r.rankLevel neg) := by
+  have eq (rs : List CoreRule) :
+      (supported rs (activeRules p.rules neg)).contains j =
+      rs.any (fun r => r.conclusions.contains j &&
+          !judgmentRebuttedAtRank p j r.rankLevel neg) := by
+    simp only [supported, List.contains_eq_any_beq, List.any_flatMap]
+    apply congrArg (List.any _)
+    funext r
+    apply Bool.eq_iff_iff.mpr
+    simp [List.any_eq_true, List.mem_filter, rebuts_eq]
+  simp only [eq, active_any, Bool.and_assoc]
+
+private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+    (upper : Bool) (pos neg : List Bool) : List Bool :=
+  let n := prog.rules.length
+  let rules := prog.rules.toArray
+  let attackers := activeRules prog.rules neg
+  let excluded := defeats attackers
+  let established := supported (activeRules prog.rules pos) attackers
+  mkBoolList (n + prog.judgments.length) fun idx =>
+    if idx < n then
+      match rules[idx]? with
+      | none => false
+      | some r => ruleBodyActive prog env layer upper r pos neg && !excluded.contains idx
+    else
+      let j := idx - n
+      match env.stipulated j with
+      | none => established.contains j
+      | some v =>
+        (if upper then canBeTrue v else isDefTrue v) &&
+          (!rebuts attackers j 0 || established.contains j)
+
+@[csimp] theorem stepProgram_eq_indexed : @stepProgram = @stepIndexed := by
+  funext p e l upper pos neg
+  simp only [stepIndexed, stepProgram, List.getElem?_toArray, defeats_eq, supported_eq, rebuts_eq]
+
 /-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)
     and `Γ_U = stepProgram true` (may).
     Starts at `(L_0, U_0) = (allFalse N, allTrue N)` and converges monotonically in `N + 1` steps! -/
@@ -454,5 +542,32 @@ def RefEvalResult.judgmentTruth (prog : CoreProgram) (res : RefEvalResult) (jIdx
   | true, true   => .tTrue
   | false, false => .tFalse
   | _, _         => .tUnknown
+
+/-- Stipulations are fixed throughout the iteration. Capture the table in
+    the environment so the closure only reads it, with the original total
+    function as fallback outside the judgment range. -/
+private def cachedEnv (n : Nat) (e : CaseEnv) : CaseEnv :=
+  let cache := ((List.range n).map e.stipulated).toArray
+  { e with stipulated := fun i => match cache[i]? with
+      | some v => v
+      | none => e.stipulated i }
+
+private theorem cachedEnv_eq (n : Nat) (e : CaseEnv) : cachedEnv n e = e := by
+  have h : (cachedEnv n e).stipulated = e.stipulated := by
+    funext i
+    simp only [cachedEnv, List.getElem?_toArray, List.getElem?_map]
+    by_cases hi : i < n
+    · rw [List.getElem?_range hi]; rfl
+    · rw [List.getElem?_eq_none (by rw [List.length_range]; omega)]; rfl
+  change {e with stipulated := (cachedEnv n e).stipulated} = e
+  rw [h]
+
+private def refEvalCached (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) : RefEvalResult :=
+  refEvalProgram p (cachedEnv p.judgments.length e) l
+
+@[csimp] theorem refEvalProgram_eq_cached : @refEvalProgram = @refEvalCached := by
+  funext p e l
+  unfold refEvalCached
+  rw [cachedEnv_eq]
 
 end LexKernel.Semantics
