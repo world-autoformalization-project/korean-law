@@ -104,3 +104,5 @@ TemporalEffect.dayLE compares two calendar dates with an optional displacement i
 Grounding.Signature.template names the slots in a registered declaration. A concrete use binds identifiers by role and kind. Signature.within adds the legal scope to distinguish repeated acts involving the same parties.
 
 [Law vocabulary](../docs/semantics/vocabulary.md) separates signatures from rule conditions and keeps a common concept in one module when statutes and decrees exchange it.
+
+Historical grants exclude future anchors. Transition state is local to the ordered parties, object, jurisdiction and result. A supplied observation shared by distinct scopes is ambiguous and rejected. See [transitions](../docs/semantics/transitions.md).

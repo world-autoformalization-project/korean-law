@@ -173,8 +173,7 @@ structure Result where
 /-- Candidate causes used by this state query, including other producers.
     The act's own scope and history determine actual effectiveness. -/
 def Result.related (res : Result) (s : StateOrigin) : List TransitionRecord :=
-  res.records.filter fun r => r.result.canonical == s.record.result.canonical &&
-    r.spec.observed == s.record.spec.observed
+  res.records.filter s.record.sameState
 
 def Result.prior (res : Result) (s : StateOrigin) : Truth3 :=
   ((evidence res.sourceCase.atRecord s.record.spec.observed).map (·.resolvesTo3Opt none)).getD .tUnknown
