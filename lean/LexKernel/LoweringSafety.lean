@@ -26,7 +26,9 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
-  | .supportedBy id k => .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
+  | .supportedBy id k =>
+    if p.missingOrigin id k then .constant (.ok .tUnknown)
+    else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .absent k => .constant (.ok (c.absent k))
   | .cmp op a b => .constant (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
   | .temporal t => .constant (.ok (optBoolToTruth3 (t.holds c.timeline)))
@@ -50,7 +52,10 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
   | fact k _ _ _ _ =>
     simp only [Program.lower, Program.sourceFormula, Formula.compile]
     cases evidence c k <;> cases l <;> rfl
-  | slot _ | judgment _ | normValid _ | supportedBy _ _ | absent _ | cmp _ _ _ | temporal _ => rfl
+  | slot _ | judgment _ | normValid _ | absent _ | cmp _ _ _ | temporal _ => rfl
+  | supportedBy id k =>
+    simp only [Program.lower, Program.sourceFormula]
+    split <;> rfl
   | neg a ih => simp only [Program.lower, Program.sourceFormula, Formula.compile, ih]
   | both a b ha hb | either a b ha hb =>
     simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]

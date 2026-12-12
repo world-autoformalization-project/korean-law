@@ -74,6 +74,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)] ++
+    (if r.closedHistory then [("closedHistory",toJson true)] else []) ++
     (r.roster.toList.map fun spec => ("roster",toJson spec)) ++
     (r.grouping.toList.map fun g => ("grouping",toJson g)) ++
     (r.scopedEffect.toList.map fun spec => ("scopedEffect",toJson spec)) ++

@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -61,4 +62,25 @@ test("a later tenancy blocks the right while the numerical criterion still holds
   assert.equal(out.judgments.find(j => j.key.args[0] === "decree_threshold_met").epistemic,"true");
   assert.equal(out.rules["RULE-HL-8-1"].pleadingClosure,"false");
   assert.equal(out.rules["RULE-HL-DEC-10-11-2023"].pleadingClosure,"false");
+});
+
+test("a missing non-table edition leaves both the public power and named grant open", () => {
+  const {request} = JSON.parse(readFileSync("tests/vectors/civil_code.json","utf8"))
+    .find(v=>v.vectorId==="CIVIL_THIRD_PARTY_FRAUD");
+  const run = date => {
+    request.timeline.events.civilActDate = date;
+    return JSON.parse(execFileSync(exe,["eval"],{input:JSON.stringify(request)+"\n",encoding:"utf8"}));
+  };
+  const before = run("2026-03-16");
+  const gap = before.coverageGaps.find(g=>g.excludedSourceVersions.includes("CIVIL-ART-140"));
+  assert.deepEqual(before.supportGaps,[{key:gap.key,producer:"RULE-CIVIL-140"}]);
+  const power = before.judgments.find(j=>JSON.stringify(j.key)===JSON.stringify(gap.key));
+  for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+    assert.equal(power[layer],"unknown");
+    assert.equal(before.rules["RULE-CIVIL-142"][layer],"unknown");
+    assert.equal(before.rules["RULE-CIVIL-141"][layer],"unknown");
+  }
+  const active = run("2026-03-17");
+  assert.deepEqual(active.supportGaps,[]);
+  assert.equal(active.rules["RULE-CIVIL-141"].epistemic,"true");
 });

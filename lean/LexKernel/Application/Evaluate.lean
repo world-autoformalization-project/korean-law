@@ -150,7 +150,9 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     | none => pure Json.null
   let gaps := p.uncovered.map fun (key,sources) =>
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
-  return .mkObj [("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
+  let missingPaths := p.origins.filterMap fun (id,k) =>
+    if p.missingOrigin id k then some (Json.mkObj [("producer",.str id),("key",judgment k)]) else none
+  return .mkObj [("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
     ("transitions",toJson (transitions.map (transitionJson c transitions))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
 

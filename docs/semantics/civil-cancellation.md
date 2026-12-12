@@ -2,7 +2,7 @@
 
 ## 원문과 적용 범위
 
-[민법 법률 제21454호 시행본](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20260317&lsiSeq=284415)에서 아래 열 개 항·조를 [원문 기록](../../src/laws/statutes/civil_code/source_texts.json)에 고정했다. 시작일 2026-03-17은 이 판본의 적용 시작일이다. 이전 연혁과 경과 규정을 채우지 않았으므로 원행위와 도달이 모두 이 판본에 속하는 사건만 검토한다. 이전 판본의 규칙이 빠진 경우 후속 판단의 거짓을 실체법상 부정으로 해석할 수 없다.
+[민법 법률 제21454호 시행본](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20260317&lsiSeq=284415)에서 아래 열 개 항·조를 [원문 기록](../../src/laws/statutes/civil_code/source_texts.json)에 고정했다. 시작일 2026-03-17은 이 판본의 적용 시작일이다. 이전 연혁과 경과 규정을 채우지 않았으므로 원행위와 도달이 모두 이 판본에 속하는 사건만 검토한다. 이전 판본의 취소권 규칙이 빠진 경우 제142조가 참조한 권능 경로는 미정이다. 다른 요건이 거짓이면 별도로 배제될 수 있다.
 
 | 국가법령정보센터 조문 | [실행 규칙](../../lean/LexKernel/Laws/Statutes/CivilCode/Cancellation.lean)에서 확인하는 질문 |
 |---|---|

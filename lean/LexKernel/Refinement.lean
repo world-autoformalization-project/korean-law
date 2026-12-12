@@ -83,7 +83,13 @@ private theorem lower_refines (who : String) (x y : List Bool) (n : Bool)
     simpa only [Observations, factReading] using h
   | temporal | absent => exact ok_refines h
   | cmp | slot => exact h
-  | judgment | supportedBy | normValid =>
+  | supportedBy id k =>
+    simp only [atBounds, lower]
+    split
+    · exact ApproxResult.infoLe_refl truth3_infoLe_refl _
+    · simp only [evalCondPolarity, evalAtomPolarity, ir, compile, List.length_map]
+      exact ApproxResult.infoLe_refl truth3_infoLe_refl _
+  | judgment | normValid =>
     simp only [atBounds, lower, evalCondPolarity, evalAtomPolarity, invalidates_eq p c d]
     simp only [ir, compile, List.length_map]
     exact ApproxResult.infoLe_refl truth3_infoLe_refl _

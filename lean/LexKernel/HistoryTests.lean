@@ -41,9 +41,13 @@ private def run (rules : List StatutoryRule) (c := input mar) : Except String (T
 
 private def start := change "receipt" false
 private def stop := change "end" true
-private def late := {grant with source := {grant.source with startDate := mar}}
+private def incomplete := {grant with source := {grant.source with startDate := mar}}
+private def late := {incomplete with closedHistory := true}
 private def expired := {grant with source := {grant.source with endDate := some mar}}
 
+-- Absent history leaves a named path open even when another producer exists.
+#guard (run [incomplete,start]).toOption == some (.tUnknown,.tUnknown)
+#guard (run [incomplete,{grant with id := "other"},start]).toOption == some (.tUnknown,.tUnknown)
 #guard (run [late,start]).toOption == some (.tFalse,.tUnknown)
 #guard (run [grant,start] {input mar with evidenceFrom := fun _ => some mar}).toOption ==
   some (.tUnknown,.tUnknown)
@@ -60,7 +64,7 @@ private def secondSpec := { spec with power := "end", act := "advance" }
 private def second := { start with
   pre := secondSpec.condition secondSpec.authorization "exercised"
   transition := some secondSpec }
-private def febGrant := {grant with source := {grant.source with startDate := feb}}
+private def febGrant := {grant with closedHistory := true, source := {grant.source with startDate := feb}}
 
 #guard (run [febGrant,first,second] (input jan)).toOption == some (.tFalse,.tUnknown)
 #guard (run [second,first,febGrant] (input jan)).toOption == some (.tFalse,.tUnknown)
@@ -80,7 +84,7 @@ private def historicalConditions : Except String (List Judgment) := do
 #guard historicalConditions.toOption == some [.institution "premise" []]
 
 private def coverage : Except String Truth3 := do
-  let tabled := {late with
+  let tabled := {incomplete with
     id := "tabled", source := {late.source with id := "T"}, primary := .institution "present" []}
   let conditional := {grant with pre := .neg (.judgment tabled.primary)}
   let rules := [tabled,conditional,start]
