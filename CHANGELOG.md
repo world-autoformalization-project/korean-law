@@ -148,6 +148,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Run each group of legal fixtures in bounded batches and verify every response count.
 - Kept all four protected CI checks and routed the hooks and protocol checks through the native build tools.
 - Moved all registered statutory definitions and evaluation to Lean with a JSONL interface, separated optional Rust interpretation, and switched CI and hooks to the native build.
 - Retired legacy Lean `EvalInt` and `CondEval` types in `Core.lean` in favor of unified `ApproxResult ApproxInt` / `ApproxResult ApproxBool` across `lean_projector.ts` and `Theorems.lean`.
