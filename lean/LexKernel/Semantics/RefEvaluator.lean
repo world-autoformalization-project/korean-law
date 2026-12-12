@@ -441,6 +441,15 @@ private theorem active_any (rules : List CoreRule) (state : List Bool) (p : Core
       unfold activeRules at *
       cases b <;> simp [List.range_succ_eq_map, List.any_map, Function.comp_def, getBool, ih]
 
+/-- Consume the rule and state lists together, avoiding two linked-list
+    lookups per attacker. This includes short and oversize input states. -/
+private def invalidatedByActive (p : CoreProgram) (i : Nat) (s : List Bool) : Bool :=
+  (activeRules p.rules s).any (·.invalidates.contains i)
+
+@[csimp] theorem ruleInvalidated_eq_active : @ruleInvalidated = @invalidatedByActive := by
+  funext p i s
+  exact (active_any p.rules s (·.invalidates.contains i)).symm
+
 /-- Use one shared list of active attack targets, including invalidations. -/
 private def defeats (rows : List CoreRule) : List Nat :=
   rows.flatMap (fun r => r.excludes ++ r.invalidates)
@@ -562,12 +571,116 @@ private theorem cachedEnv_eq (n : Nat) (e : CaseEnv) : cachedEnv n e = e := by
   change {e with stipulated := (cachedEnv n e).stipulated} = e
   rw [h]
 
+/-! Facts, slots and constant subtrees do not read either approximation.
+    Resolve them once at their actual polarity for this layer and record.
+    Retain dynamic judgments and norm-validity queries at every iteration. -/
+private def foldNand : CoreCond → CoreCond → CoreCond
+  | .cConst x, .cConst y => .cConst (abNot (abAnd x y))
+  | x, y => .nand x y
+
+private def foldBody (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (who : String)
+    (n : Bool) : CoreCond → CoreCond
+  | .atom a@(.fact ..) | .atom a@(.slot ..) => .cConst (evalAtomPolarity p e l who n [] [] a)
+  | .nand x y => foldNand (foldBody p e l who (!n) x) (foldBody p e l who (!n) y)
+  | t => t
+
+private def foldRule (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (r : CoreRule) :=
+  { r with pre := foldBody p e l r.proponent false r.pre,
+           exc := r.exc.map (foldBody p e l r.proponent true) }
+
+private def foldProgram (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) :=
+  { p with rules := p.rules.map (foldRule p e l) }
+
+section
+variable (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (u : Bool) (a b : List Bool)
+
+private theorem fold_invalid (i : Nat) (s : List Bool) :
+    ruleInvalidated (foldProgram p e l) i s = ruleInvalidated p i s := by
+  simp only [ruleInvalidated, foldProgram, List.length_map, List.getElem?_map]
+  apply congrArg (List.any _)
+  funext k
+  cases p.rules[k]? <;> rfl
+
+private theorem fold_defeat (i : Nat) :
+    ruleDefeatedBy (foldProgram p e l) i b = ruleDefeatedBy p i b := by
+  simp only [ruleDefeatedBy, foldProgram, List.length_map, List.getElem?_map]
+  apply congrArg (List.any _)
+  funext k
+  cases p.rules[k]? <;> rfl
+
+private theorem fold_rebut (j rank : Nat) :
+    judgmentRebuttedAtRank (foldProgram p e l) j rank b = judgmentRebuttedAtRank p j rank b := by
+  simp only [judgmentRebuttedAtRank, foldProgram, List.length_map, List.getElem?_map]
+  apply congrArg (List.any _)
+  funext k
+  cases p.rules[k]? <;> rfl
+
+private theorem fold_nand (who : String) (n : Bool) (x y : CoreCond) :
+    evalCondPolarity p e l who n a b (foldNand x y) = evalCondPolarity p e l who n a b (.nand x y) := by
+  cases x <;> cases y <;> rfl
+
+private theorem fold_eval (who : String) (n : Bool) (t : CoreCond) :
+    evalCondPolarity (foldProgram p e l) e l who n a b (foldBody p e l who n t) =
+    evalCondPolarity p e l who n a b t := by
+  have hlen : (foldProgram p e l).rules.length = p.rules.length := by simp [foldProgram]
+  induction t generalizing n with
+  | cConst => rfl
+  | atom x =>
+    cases x <;> first | rfl | simp only [foldBody, evalCondPolarity, evalAtomPolarity, hlen, fold_invalid]
+  | nand x y hx hy =>
+    simp only [foldBody, fold_nand, evalCondPolarity, hx, hy]
+
+private theorem fold_active (r : CoreRule) :
+    ruleBodyActive (foldProgram p e l) e l u (foldRule p e l r) a b =
+    ruleBodyActive p e l u r a b := by
+  unfold ruleBodyActive
+  cases h : r.exc <;> simp only [foldRule, h, Option.map, fold_eval]
+
+private theorem fold_step :
+    stepProgram (foldProgram p e l) e l u a b = stepProgram p e l u a b := by
+  have hr : (foldProgram p e l).rules = p.rules.map (foldRule p e l) := rfl
+  have hj : (foldProgram p e l).judgments = p.judgments := rfl
+  simp only [stepProgram, hr, hj, List.length_map, List.getElem?_map, fold_defeat, fold_rebut]
+  apply congrArg (mkBoolList _)
+  funext i
+  split
+  · cases p.rules[i]? <;> simp only [Option.map, fold_active]
+  · have hd (j : Nat) :
+        (List.range p.rules.length).any (fun k =>
+          match (p.rules[k]?).map (foldRule p e l) with
+          | none => false
+          | some r => getBool a k && r.conclusions.contains j && !judgmentRebuttedAtRank p j r.rankLevel b) =
+        (List.range p.rules.length).any (fun k =>
+          match p.rules[k]? with
+          | none => false
+          | some r => getBool a k && r.conclusions.contains j && !judgmentRebuttedAtRank p j r.rankLevel b) := by
+        apply congrArg (List.any _)
+        funext k
+        cases p.rules[k]? <;> rfl
+    simp only [hd]
+
+private theorem fold_loop (fuel : Nat) :
+    refWfsLoop (foldProgram p e l) e l fuel a b = refWfsLoop p e l fuel a b := by
+  have hlen : (foldProgram p e l).rules.length = p.rules.length := by simp [foldProgram]
+  have hj : (foldProgram p e l).judgments = p.judgments := rfl
+  induction fuel generalizing a b with
+  | zero => rfl
+  | succ n ih => simp only [refWfsLoop, hlen, hj, fold_step, ih]
+
+private theorem fold_correct :
+    refEvalProgram (foldProgram p e l) e l = refEvalProgram p e l := by
+  have hlen : (foldProgram p e l).rules.length = p.rules.length := by simp [foldProgram]
+  have hj : (foldProgram p e l).judgments = p.judgments := rfl
+  simp only [refEvalProgram, hlen, hj, fold_loop]
+end
+
 private def refEvalCached (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) : RefEvalResult :=
-  refEvalProgram p (cachedEnv p.judgments.length e) l
+  let env := cachedEnv p.judgments.length e
+  refEvalProgram (foldProgram p env l) env l
 
 @[csimp] theorem refEvalProgram_eq_cached : @refEvalProgram = @refEvalCached := by
   funext p e l
   unfold refEvalCached
-  rw [cachedEnv_eq]
+  simp only [cachedEnv_eq, fold_correct]
 
 end LexKernel.Semantics

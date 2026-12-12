@@ -110,16 +110,30 @@ def Program.origins (p : Program) : List (String × Judgment) :=
     (r.claims.filter (attacked.contains ·)).map (r.id,·)
   (queried ++ contested).eraseDups
 
+/-- Share the ordered witness list within a compilation or projection.
+    Indexing by the program prevents reusing today's witnesses at an earlier
+    exercise or in a different slice. Every instance has exactly one value. -/
+class Program.OriginTable (p : Program) where
+  paths : List (String × Judgment)
+  exactPaths : paths = p.origins
+
+instance Program.originTable (p : Program) : p.OriginTable := ⟨p.origins, rfl⟩
+
+theorem Program.originTable_unique (p : Program) (t : p.OriginTable) :
+    t = p.originTable := by
+  cases t with
+  | mk paths h => subst paths; rfl
+
 /-- A path without any possible rebut has exactly its producer's status. -/
-def Program.supportTruth (p : Program) (result : RefEvalResult) (r : StatutoryRule)
+@[nospecialize] def Program.supportTruth (p : Program) [table : p.OriginTable] (result : RefEvalResult) (r : StatutoryRule)
     (k : Judgment) : Truth3 :=
   let path := (r.id,k.canonical)
   if !r.claims.contains k.canonical then .tFalse
-  else if p.origins.contains path then
-    result.ruleTruth (p.rules.length + p.keys.length + p.origins.indexOf path)
+  else if table.paths.contains path then
+    result.ruleTruth (p.rules.length + p.keys.length + table.paths.indexOf path)
   else result.ruleTruth ((p.rules.map (·.id)).indexOf r.id)
 
-def Program.established (p : Program) (result : RefEvalResult) (r : StatutoryRule) :=
+@[nospecialize] def Program.established (p : Program) [p.OriginTable] (result : RefEvalResult) (r : StatutoryRule) :=
   r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
 
 /-- Every successful branch must depend positively on the named grant.
@@ -381,7 +395,7 @@ def Program.resolvedOrigin (p : Program) (id : String) (k : Judgment) : Option T
   (p.accrued.lookup (id,k.canonical)).orElse fun _ =>
     if p.missingOrigin id k then some .tUnknown else none
 
-def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
+@[nospecialize] def Program.lower (p : Program) [table : p.OriginTable] (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
   | .fact k _ std bearer role =>
     let v := match evidence c k with
@@ -392,7 +406,7 @@ def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : Stri
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
   | .supportedBy id k =>
     if let some v := p.resolvedOrigin id k then .cConst (.ok v)
-    else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
+    else .atom (.judgment (p.keys.length + table.paths.indexOf (id,k.canonical)))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .temporal t => .cConst (.ok (optBoolToTruth3 (t.holds c.timeline)))
@@ -408,7 +422,8 @@ def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : Stri
 
 def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   let ids := p.rules.map (·.id)
-  let paths := p.origins.zip (List.range p.origins.length)
+  letI table := p.originTable
+  let paths := table.paths.zip (List.range table.paths.length)
   let rows := p.rules.map fun r =>
     let edges := fun kind => (r.overrides.filter (·.kind == kind)).filterMap fun e =>
       if ids.contains e.target then some (ids.indexOf e.target) else none
@@ -420,7 +435,7 @@ def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :
       excludes := edges .exclude, invalidates := edges .invalidate
       rebuts := r.rebuts.map (fun k => p.keys.indexOf k.canonical) ++ paths.filterMap (fun ((_,k),n) =>
         if r.rebuts.any (·.canonical == k) then some (p.keys.length+n) else none) : CoreRule }
-  ⟨rows,p.keys.map Judgment.ir ++ p.origins.map (fun (id,k) => .supportPath id (p.keys.indexOf k))⟩
+  ⟨rows,p.keys.map Judgment.ir ++ table.paths.map (fun (id,k) => .supportPath id (p.keys.indexOf k))⟩
 
 def Program.openPremise (p : Program) (k : Judgment) : Bool :=
   p.externalPremises.contains k || p.uncovered.any (·.1 == k)
