@@ -1,0 +1,143 @@
+[
+  {
+    "vectorId": "KR_49_ATTENDANCE_HALF",
+    "description": "재적의원 절반 출석은 전원 찬성해도 정족수 미달",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "assemblyOrdinaryVote": true
+      },
+      "rosters": {
+        "assemblyMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "absent",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-49-QUORUM": "false",
+          "RULE-KR-49-PASS": "false",
+          "RULE-KR-49-TIE": "false"
+        },
+        "judgments": {
+          "institutionalFact:assembly_motion_passed(assembly,motion)": "false",
+          "institutionalFact:assembly_motion_rejected_on_tie(assembly,motion)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "KR_49_PASS",
+    "description": "기권과 결석을 구별해 출석자 3명 중 2명 찬성",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "assemblyOrdinaryVote": true
+      },
+      "rosters": {
+        "assemblyMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "abstain",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "absent",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-49-QUORUM": "true",
+          "RULE-KR-49-PASS": "true",
+          "RULE-KR-49-TIE": "false"
+        },
+        "judgments": {
+          "institutionalFact:assembly_motion_passed(assembly,motion)": "true",
+          "institutionalFact:assembly_motion_rejected_on_tie(assembly,motion)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "KR_49_TIE",
+    "description": "기권자를 제외하고 가부동수 부결 판단",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "assemblyOrdinaryVote": true
+      },
+      "rosters": {
+        "assemblyMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "no",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "abstain",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-49-QUORUM": "true",
+          "RULE-KR-49-PASS": "false",
+          "RULE-KR-49-TIE": "true"
+        },
+        "judgments": {
+          "institutionalFact:assembly_motion_passed(assembly,motion)": "false",
+          "institutionalFact:assembly_motion_rejected_on_tie(assembly,motion)": "true"
+        }
+      }
+    }
+  }
+]

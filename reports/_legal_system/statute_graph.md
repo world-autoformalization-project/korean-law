@@ -48,6 +48,9 @@
 | RULE-CPA-307-1 | 제307조 제1항 | 제도적 사실 evidence_basis(chargedFacts) |
 | RULE-CPA-307-2 | 제307조 제2항 | 제도적 사실 charged_facts_established(defendant, chargedFacts) |
 | RULE-CPA-325 | 제325조(무죄의 판결) | 지위 의무 · court → defendant · 작위 pronounce_acquittal_by_judgment |
+| RULE-KR-49-QUORUM | 제3장 국회 제49조 | 제도적 사실 assembly_ordinary_quorum(assembly, motion) |
+| RULE-KR-49-PASS | 제3장 국회 제49조 | 제도적 사실 assembly_motion_passed(assembly, motion) |
+| RULE-KR-49-TIE | 제3장 국회 제49조 | 제도적 사실 assembly_motion_rejected_on_tie(assembly, motion) |
 
 - "RULE-CIVIL-142" → "RULE-CIVIL-140" ("supportedBy")
 - "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")
@@ -100,3 +103,5 @@
 - "RULE-HL-8-1" → "RULE-HL-DEC-10-11-2021" ("delegates")
 - "RULE-CPA-307-2" → "RULE-CPA-307-1" ("references")
 - "RULE-CPA-325" → "RULE-CPA-307-2" ("references")
+- "RULE-KR-49-PASS" → "RULE-KR-49-QUORUM" ("references")
+- "RULE-KR-49-TIE" → "RULE-KR-49-QUORUM" ("references")

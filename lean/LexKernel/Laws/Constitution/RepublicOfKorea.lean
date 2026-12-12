@@ -1,0 +1,77 @@
+import LexKernel.NormativeIR.Rule
+
+namespace LexKernel.Laws.Constitution.RepublicOfKorea
+
+private def article49 : Source :=
+  ⟨"KR-ART-49", "제3장 국회 제49조", ⟨1988, 2, 25⟩, none,
+    "9bb71d086533dae5d462b21d977813d0f65adb5f67c872b45998769d7ea93d14"⟩
+
+private def members : RosterSpec where
+  id := "assemblyMembers"
+  classes := ["yes","no","abstain","absent"]
+
+private def count (classes : List String) : ValueExpr .scalar := .count members.id classes
+private def quorum := Judgment.institution "assembly_ordinary_quorum" ["assembly","motion"]
+private def commonSource := some "한 조문의 출석정족수, 가결 요건, 동수 부결 의제를 별도 판단으로 추적"
+
+def RULE_KR_49_QUORUM : 규범 where
+  id := "RULE-KR-49-QUORUM"
+  title := "일반 의결의 재적의원 과반수 출석"
+  source := article49
+  coupledArticleJustification := commonSource
+  rank := .constitution
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "assembly"
+  roster := some members
+  pre := .fact "assemblyOrdinaryVote" "헌법 또는 법률에 특별한 규정이 없는 표결" none (some "assembly") 그리고
+    .cmp .gt (count ["yes","no","abstain"]) (count ["absent"])
+  primary := quorum
+  interpretiveCommitments := [
+    { phrase := "특별한 규정이 없는 한", choice := "특별규정 부재를 확인한 한 건의 표결을 입력"
+      rationale := "특별규정 검토 누락을 일반 정족수의 적용 근거로 삼지 않음" },
+    { phrase := "재적의원 과반수의 출석", choice := "출석자가 결석자보다 많은지 비교"
+      rationale := "표결 당시 재적의원 명단에서 각 의원은 한 분류에만 속함" }]
+
+def RULE_KR_49_PASS : 규범 where
+  id := "RULE-KR-49-PASS"
+  title := "일반 의결의 출석의원 과반수 찬성"
+  source := article49
+  coupledArticleJustification := commonSource
+  rank := .constitution
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "assembly"
+  roster := some members
+  pre := 판단 quorum 그리고 .cmp .gt (count ["yes"]) (count ["no","abstain"])
+  references := [RULE_KR_49_QUORUM.id]
+  primary := .institution "assembly_motion_passed" ["assembly","motion"]
+  interpretiveCommitments := [
+    { phrase := "출석의원 과반수의 찬성", choice := "찬성 수가 반대와 기권의 합보다 커야 함"
+      rationale := "기권한 출석의원도 출석의원 수에 포함함" }]
+
+def RULE_KR_49_TIE : 규범 where
+  id := "RULE-KR-49-TIE"
+  title := "일반 의결의 가부동수 부결 의제"
+  source := article49
+  coupledArticleJustification := commonSource
+  rank := .constitution
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "assembly"
+  roster := some members
+  pre := 판단 quorum 그리고 .cmp .eq (count ["yes"]) (count ["no"])
+  references := [RULE_KR_49_QUORUM.id]
+  primary := .institution "assembly_motion_rejected_on_tie" ["assembly","motion"]
+  fiction := some "가부동수인 때에는 부결된 것으로 본다."
+  interpretiveCommitments := [
+    { phrase := "가부동수", choice := "출석정족수가 충족된 표결에서 찬성과 반대 수가 같은 경우로 한정"
+      rationale := "기권은 가부 양쪽에서 제외하고 전원 기권도 수적 동수로 처리" }]
+
+def statute : StatutePackage where
+  lawPath := "constitution/republic_of_korea"
+  title := "대한민국헌법"
+  statuteId := "KR-CONSTITUTION"
+  rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE]
+
+end LexKernel.Laws.Constitution.RepublicOfKorea
