@@ -1,4 +1,4 @@
-import LexKernel.NormativeIR.Rule
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 
 namespace LexKernel.Laws.Decrees.HousingLeaseDecree
 
@@ -43,7 +43,7 @@ private def thresholdRule (id : String) (source : Source) : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := .cmp .le (.input "depositWon") threshold
-  primary := .institution "decree_threshold_met" ["tenant","house"]
+  primary := Statutes.HousingLease.Concepts.decreeThresholdMet.template
   references := ["RULE-HL-8-1"]
   coupledArticleJustification := some "제10조와 제11조가 함께 수록된 버전별 원문에서 제11조의 보증금 기준만 판단함"
   anchor := "earliestMortgageDate"
@@ -69,13 +69,13 @@ private def protection (id title version : String) (source : Source) : 규범 wh
   mandatory := true
   proponent := "tenant"
   pre := 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
-    판단 (.institution "decree_threshold_met" ["tenant","house"])
+    판단 (Statutes.HousingLease.Concepts.decreeThresholdMet.template)
   exc := some (사실 "subsequentToLeaseholdRegOrder" "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제")
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "super_priority_decree_protected_amount", qualifiers := [("decreeVersion", version)] })
   references := ["RULE-HL-8-1"]
   enumeration := some .exhaustive
-  additional := [.institution "super_priority_eligible" ["tenant","house"]]
+  additional := [Statutes.HousingLease.Concepts.superPriorityEligible.template]
   coupledArticleJustification := some "제10조 제4항의 배분 단위를 먼저 정하고 제1항·제2항의 금액과 제3항의 공동 상한을 같은 단위에 적용하므로 합산 계획과 금액 산식을 연결함. 제11조 금액 기준은 독립 판단으로 참조함"
   anchor := "earliestMortgageDate"
   delegatedFrom := some ⟨"RULE-HL-8-1", "smallTenantDeposit", "임차인 및 보증금 중 일정액의 범위와 기준"⟩

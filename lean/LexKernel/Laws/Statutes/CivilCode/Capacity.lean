@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilCode.Concepts
 import LexKernel.Laws.Statutes.CivilCode.CapacitySources
 import LexKernel.Laws.Statutes.CivilCode.Slots
 
@@ -5,10 +6,8 @@ namespace LexKernel.Laws.Statutes.CivilCode
 
 private def age : ValueExpr .scalar := .input "completedCivilAgeAtAct"
 private def actDated : ConditionExpr := .temporal (.window "civilActDate" "civilActDate" 0 0)
-private def ageMajority := Judgment.institution "civil_age_majority" ["declarant","civilAct"]
-private def marriedMajority := Judgment.institution "civil_deemed_majority" ["declarant","civilAct"]
 private def minor : ConditionExpr :=
-  actDated 그리고 .cmp .ge age (.const 0) 그리고 .neg (판단 ageMajority) 그리고 .neg (판단 marriedMajority)
+  actDated 그리고 .cmp .ge age (.const 0) 그리고 .neg (판단 Concepts.ageMajority.template) 그리고 .neg (판단 Concepts.deemedMajority.template)
 
 def RULE_CIVIL_4_1960 : 규범 where
   id := "RULE-CIVIL-4-1960"
@@ -19,7 +18,7 @@ def RULE_CIVIL_4_1960 : 규범 where
   anchor := "civilActDate"
   proponent := "counterparty"
   pre := actDated 그리고 .cmp .ge age (.const 20)
-  primary := ageMajority
+  primary := Concepts.ageMajority.template
   interpretiveCommitments := [
     { phrase := "만20세", choice := "행위일에 이미 완성한 연수를 입력"
       rationale := "조회일의 연령과 구별하고 생년월일 계산은 별도 확인" }]
@@ -33,7 +32,7 @@ def RULE_CIVIL_4_2013 : 규범 where
   anchor := "civilActDate"
   proponent := "counterparty"
   pre := actDated 그리고 .cmp .ge age (.const 19)
-  primary := ageMajority
+  primary := Concepts.ageMajority.template
   interpretiveCommitments := [
     { phrase := "19세", choice := "행위일에 이미 완성한 연수를 입력"
       rationale := "개정 시행일 당일부터 새 연령을 적용" }]
@@ -47,7 +46,7 @@ def RULE_CIVIL_826_2 : 규범 where
   category := .constitutive
   proponent := "counterparty"
   pre := actDated 그리고 .fact "validMarriageAsMinorByAct" "행위 당시까지 미성년자로서 유효한 혼인을 함" none (some "counterparty")
-  primary := marriedMajority
+  primary := Concepts.deemedMajority.template
   fiction := some "미성년자의 혼인에 의한 민사상 성년의제"
   interpretiveCommitments := [
     { phrase := "혼인을 한 때", choice := "혼인의 성립과 시점은 별도 확인"
@@ -62,7 +61,7 @@ def RULE_CIVIL_6 : 규범 where
   category := .competence
   proponent := "counterparty"
   pre := minor 그리고 .fact "dispositionWithinPermission" "행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당" none (some "counterparty")
-  primary := .institution "independent_disposition" ["declarant","civilAct"]
+  primary := Concepts.independentDisposition.template
   interpretiveCommitments := [
     { phrase := "범위를 정하여", choice := "해당 행위 시점에 유효한 처분 허락을 전제"
       rationale := "허락의 취소나 재산의 동일성은 외부 확인" }]
@@ -79,7 +78,7 @@ def RULE_CIVIL_5_1 : 규범 where
   exc := some (.fact "onlyAcquiresRights" "권리만을 얻는 행위" none (some "counterparty") 또는
     .fact "onlyReleasedFromDuty" "의무만을 면하는 행위" none (some "counterparty") 또는 판단 RULE_CIVIL_6.primary)
   references := [RULE_CIVIL_6.id,RULE_CIVIL_826_2.id]
-  primary := .institution "representative_consent_required" ["declarant","civilAct"]
+  primary := Concepts.consentRequired.template
   interpretiveCommitments := [
     { phrase := "동의를 얻어야", choice := "제6조의 허락 범위에서는 개별 동의 요구를 제외"
       rationale := "별도 영업 허락 등 다른 특칙이 없는 본인의 행위만 심사" }]
@@ -92,7 +91,7 @@ def RULE_CIVIL_17_1 : 규범 where
   regime := .civilFlexible
   proponent := "counterparty"
   pre := minor 그리고 .slot capacityTrick
-  primary := .institution "capacity_trick_precludes_rescission" ["declarant","civilAct"]
+  primary := Concepts.capacityTrickBarsRescission.template
   overrides := [⟨"RULE-CIVIL-5-2",.exclude,.lexSpecialis⟩]
   interpretiveCommitments := [
     { phrase := "그 행위를 취소할 수 없다", choice := "미성년을 이유로 한 취소만 제한"
@@ -106,7 +105,7 @@ def RULE_CIVIL_17_2 : 규범 where
   regime := .civilFlexible
   proponent := "counterparty"
   pre := minor 그리고 .slot consentTrick
-  primary := .institution "consent_trick_precludes_rescission" ["declarant","civilAct"]
+  primary := Concepts.consentTrickBarsRescission.template
   overrides := [⟨"RULE-CIVIL-5-2",.exclude,.lexSpecialis⟩]
   interpretiveCommitments := [
     { phrase := "제1항과 같다", choice := "동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제"
@@ -122,7 +121,7 @@ def RULE_CIVIL_5_2 : 규범 where
   proponent := "declarant"
   pre := 판단 RULE_CIVIL_5_1.primary 그리고
     .neg (.fact "representativeConsentAtAct" "행위 당시 유효한 법정대리인의 동의" none (some "counterparty"))
-  primary := .institution "voidable_for_minor_consent" ["civilAct"]
+  primary := Concepts.minorConsentGround.template
   references := [RULE_CIVIL_5_1.id]
   interpretiveCommitments := [
     { phrase := "취소할 수 있다", choice := "행위 당시 본인이 주장할 수 있는 취소 원인만 표시"

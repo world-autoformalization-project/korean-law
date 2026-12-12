@@ -73,6 +73,7 @@ test("4 Statutes are declarative and reachable from the Lean registry",()=>{
   checkReachable(graph,["LexKernel","Main"],graph.keys());
   checkReachable(graph,["LexKernel.Laws.Registry"],[...graph.keys()].filter(name=>name.startsWith("LexKernel.Laws.")));
   for(const file of lean.filter(p=>p.includes("/Laws/")&&!p.endsWith("/Slots.lean"))) {
+    assert.doesNotMatch(leanCode(read(file)),/\.institution\b/,"use a named concept signature in "+file);
     assert.doesNotMatch(leanCode(read(file)),/:\s*(?:Statutory)?Slot\s+(?:where|:=)/,file);
   }
 });

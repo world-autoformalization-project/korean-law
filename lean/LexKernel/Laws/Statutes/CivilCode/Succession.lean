@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilCode.Concepts
 import LexKernel.Laws.Statutes.CivilCode.SuccessionSources
 
 namespace LexKernel.Laws.Statutes.CivilCode
@@ -41,7 +42,7 @@ def RULE_CIVIL_1009_1 : 규범 where
   pre := opened 그리고 sameRank 그리고
     .cmp .ge (.count coheirs.id ["peer"]) (.const 2) 그리고
     .cmp .eq (.count coheirs.id ["spouse"]) (.const 0)
-  primary := .institution "equal_statutory_shares" ["estate"]
+  primary := Concepts.equalShares.template
   interpretiveCommitments := [
     { phrase := "균분", choice := "배우자 없는 명단에서 비배우자 각자의 가중치를 1로 둠"
       rationale := "배우자가 함께 상속하는 경우 제2항에서 비배우자의 균분과 배우자 가산을 함께 산출" }]
@@ -59,7 +60,7 @@ def RULE_CIVIL_1009_2 : 규범 where
     linealPeers 그리고
     .cmp .ge (.count coheirs.id ["peer"]) (.const 1) 그리고
     .cmp .ge (.count coheirs.id ["spouse"]) (.const 1)
-  primary := .institution "statutory_shares_with_spouse" ["estate"]
+  primary := Concepts.sharesWithSpouse.template
   references := [RULE_CIVIL_1009_1.id]
   interpretiveCommitments := [
     { phrase := "공동으로 상속", choice := "비배우자의 직계비속·직계존속 두 분류 중 정확히 하나만 성립해야 함"
@@ -79,15 +80,6 @@ private def predeceased : ConditionExpr :=
    .temporal (.onOrBefore "successionOpeningDate" "predecessorDeathDate") 그리고
    qualified "predecessorDiedEarlierSameDay" "같은 날 피대습자가 상속개시보다 먼저 사망했음")
 
-private def substitution : Judgment :=
-  .institution "descendants_take_predecessor_rank" ["civilSubstitutes","predecessor"]
-
-private def spouseEligible : Judgment :=
-  .institution "predeceased_spouse_substitutes" ["civilSubstitutes","predecessor"]
-
-private def branchLimit : Judgment :=
-  .institution "limited_to_predecessor_share" ["civilSubstitutes","predecessor"]
-
 def RULE_CIVIL_1001 : 규범 where
   id := "RULE-CIVIL-1001"
   title := "상속할 직계비속 또는 형제자매의 순위를 갈음하는 직계비속"
@@ -102,7 +94,7 @@ def RULE_CIVIL_1001 : 규범 where
      qualified "predecessorDisqualified1004" "제1004조에 따른 상속결격" 또는
      qualified "predecessorLostRight1004_2" "제1004조의2에 따라 상속인이 되지 못함") 그리고
     .cmp .ge (.count substitutes.id ["descendant"]) (.const 1)
-  primary := substitution
+  primary := Concepts.descendantsTakeRank.template
   interpretiveCommitments := [
     { phrase := "상속개시전에", choice := "사망일이 앞서거나 같은 날 선사망이 확인된 경우에 인정"
       rationale := "같은 날 발생한 두 사건의 선후가 미정이면 일자만으로 판단하지 않음" },
@@ -120,7 +112,7 @@ def RULE_CIVIL_1003_2 : 규범 where
   roster := some substitutes
   pre := predecessorQualified 그리고 predeceased 그리고
     .cmp .ge (.count substitutes.id ["spouse"]) (.const 1)
-  primary := spouseEligible
+  primary := Concepts.spouseSubstitutes.template
   references := [RULE_CIVIL_1001.id]
   interpretiveCommitments := [
     { phrase := "상속개시전에 사망한 사람의 배우자", choice := "선사망을 확인한 경우에만 해당 배우자의 대습 자격을 인정"
@@ -138,8 +130,8 @@ def RULE_CIVIL_1010_1 : 규범 where
   regime := .civilFlexible
   category := .constitutive
   proponent := "heir"
-  pre := 판단 substitution
-  primary := branchLimit
+  pre := 판단 Concepts.descendantsTakeRank.template
+  primary := Concepts.branchLimit.template
   references := [RULE_CIVIL_1001.id]
   interpretiveCommitments := [
     { phrase := "사람의 상속분에 의한다", choice := "해당 피대습자의 상속분을 배분 기준으로 지정"
@@ -155,10 +147,10 @@ def RULE_CIVIL_1010_1_SOLE : 규범 where
   category := .constitutive
   proponent := "heir"
   roster := some {substitutes with weights := [("descendant",1),("spouse",1)]}
-  pre := .supportedBy RULE_CIVIL_1010_1.id branchLimit 그리고
+  pre := .supportedBy RULE_CIVIL_1010_1.id Concepts.branchLimit.template 그리고
     .cmp .eq (.count substitutes.id ["descendant"]) (.const 1) 그리고
     .cmp .eq (.count substitutes.id ["spouse"]) (.const 0)
-  primary := .institution "sole_descendant_takes_predecessor_share" ["civilSubstitutes","predecessor"]
+  primary := Concepts.soleDescendantShare.template
   references := [RULE_CIVIL_1010_1.id]
   interpretiveCommitments := [
     { phrase := "사람의 상속분에 의한다", choice := "적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시"
@@ -173,11 +165,11 @@ def RULE_CIVIL_1010_2 : 규범 where
   category := .constitutive
   proponent := "heir"
   roster := some {substitutes with weights := spouseWeights "descendant"}
-  pre := (판단 branchLimit 그리고
+  pre := (판단 Concepts.branchLimit.template 그리고
     .cmp .ge (.count substitutes.id ["descendant"]) (.const 2) 그리고
     (.cmp .eq (.count substitutes.id ["spouse"]) (.const 0) 또는 predeceased)) 또는
-    판단 spouseEligible
-  primary := .institution "relative_shares_within_predecessor_share" ["civilSubstitutes","predecessor"]
+    판단 Concepts.spouseSubstitutes.template
+  primary := Concepts.branchShares.template
   references := [RULE_CIVIL_1010_1.id,RULE_CIVIL_1003_2.id,RULE_CIVIL_1009_1.id,RULE_CIVIL_1009_2.id]
   interpretiveCommitments := [
     { phrase := "제1009조에 의하여", choice := "직계비속에게 균분하고 공동상속하는 배우자에게 5할 가산"

@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilCode.Concepts
 import LexKernel.Laws.Statutes.CivilCode.GuardianshipTransition
 import LexKernel.Laws.Statutes.CivilCode.Kinship
 import LexKernel.Laws.Statutes.CivilCode.Capacity
@@ -24,7 +25,7 @@ def RULE_CIVIL_618 : 규범 where
   interpretiveCommitments := [{ phrase := "약정", choice := "성립을 주장하는 임차인을 두 약정의 증명책임자로 둠", rationale := "임차인 청구 모형에서 요건별 증명책임을 고정" }]
   primary := .position (.claim "tenant" "landlord"
     { id := "use_and_profit_leased_property" })
-  additional := [.institution "lease_formed" ["tenant","landlord"]]
+  additional := [Concepts.leaseFormed.template]
 
 def statute : StatutePackage where
   lawPath := "statutes/civil_code"

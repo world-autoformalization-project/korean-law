@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CivilCode.Concepts
 import LexKernel.Laws.Statutes.CivilCode.CancellationSources
 import LexKernel.Laws.Statutes.CivilCode.Slots
 
@@ -10,10 +11,10 @@ def authorizedAgent : ConditionExpr :=
   asserted "cancellerIsAgent" "해당 표의자의 대리인" 그리고 .slot authorityScope
 
 def noticeReceived : Judgment :=
-  .institution "cancellation_notice_received" ["canceller","counterparty","civilAct"]
+  Concepts.noticeReceived.template
 
 def representedNotice : Judgment :=
-  .institution "cancellation_notice_attributed_to_principal" ["declarant","counterparty","civilAct"]
+  Concepts.representedNotice.template
 
 def RULE_CIVIL_114_1 : 규범 where
   id := "RULE-CIVIL-114-1"

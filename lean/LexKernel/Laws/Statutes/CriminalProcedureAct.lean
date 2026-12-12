@@ -1,9 +1,7 @@
+import LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts
 import LexKernel.Laws.Statutes.CriminalProcedureAct.Slots
 
 namespace LexKernel.Laws.Statutes.CriminalProcedureAct
-
-private def evidenceBasis := Judgment.institution "evidence_basis" ["chargedFacts"]
-private def proof := Judgment.institution "charged_facts_established" ["defendant","chargedFacts"]
 
 def RULE_CPA_307_1 : 규범 where
   id := "RULE-CPA-307-1"
@@ -14,7 +12,7 @@ def RULE_CPA_307_1 : 규범 where
   category := .evidentiary
   proponent := "prosecutor"
   pre := .fact "chargedFactsBasedOnEvidence" "범죄사실 인정의 기초로 삼을 증거가 있음" none (some "prosecutor")
-  primary := evidenceBasis
+  primary := Concepts.evidenceBasis.template
   interpretiveCommitments := [
     { phrase := "증거에 의하여야", choice := "범죄사실에 한정해 사용할 수 있는 증거의 유무를 입력받음"
       rationale := "개별 증거의 증거능력과 종합적인 증명도를 분리함" }]
@@ -27,9 +25,9 @@ def RULE_CPA_307_2 : 규범 where
   regime := .criminalStrict
   category := .evidentiary
   proponent := "prosecutor"
-  pre := 판단 evidenceBasis 그리고 .slot chargedFacts
+  pre := 판단 Concepts.evidenceBasis.template 그리고 .slot chargedFacts
   references := [RULE_CPA_307_1.id]
-  primary := proof
+  primary := Concepts.chargedFactsEstablished.template
   interpretiveCommitments := [
     { phrase := "합리적인 의심이 없는 정도", choice := "검사 부담의 범죄사실 전체에 단일 증명도를 요구"
       rationale := "증거 종합은 외부 평가에 맡기고 입력자가 증명책임을 바꿀 수 없게 함"
@@ -44,7 +42,7 @@ def RULE_CPA_325 : 규범 where
   proponent := "court"
   pre := .fact "criminalMeritsDecisionDue" "본안판결을 할 단계임" none (some "court") 그리고
     (.fact "chargedCaseNotCrime" "피고사건이 법률상 범죄로 되지 않음" none (some "court") 또는
-      .neg (판단 proof))
+      .neg (판단 Concepts.chargedFactsEstablished.template))
   references := [RULE_CPA_307_2.id]
   primary := .position (.duty "court" "defendant" { id := "pronounce_acquittal_by_judgment" })
   interpretiveCommitments := [
