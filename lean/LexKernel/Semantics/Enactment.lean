@@ -58,7 +58,11 @@ private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
   let some act := rules.find? (·.id == m.exercise) | throw "missing exercise path"
   let some start := rules.find? (·.id == m.commencement) | throw "missing commencement path"
   let .institution _ roles := act.primary | throw "expected institutional exercise"
-  let .power .. := m.power | throw "expected a power"
+  let .power _ _ action := m.power | throw "expected a power"
+  unless action.scopes.all (fun scope =>
+      if scope.parameter then roles == [scope.context] && scope.instanceKey.all (·.2 == m.id.id)
+      else scope.context == m.id.id) do
+    throw "grant belongs to a different instrument"
   unless ![m.producer,act.id,start.id].any isBlankString &&
       m.producer != act.id && m.producer != start.id &&
       requires m.producer (.position m.power) false act.pre &&
@@ -79,51 +83,78 @@ private def checkText (t : StatutePackage) (m : Measure) (rank : NormRank) : Exc
         !isBlankString r.id && !isBlankString r.source.id && !isBlankString r.source.sha256 &&
         r.source.startDate == m.date && r.source.endDate.isNone) do
     throw ("expected a single prospective edition: " ++ t.statuteId)
-  let _ ← checkedRules [t]
+
+/-- Repeals take the rank and delegation of the named target. -/
+private def Plan.target (p : Plan) (m : Measure) : Except String StatutePackage := do
+  if let some old := m.change.prior then
+    let some prior := p.measures.find? (·.id == old) | throw "unregistered predecessor"
+    let some t := prior.change.text | throw "expected a prior edition"
+    unless prior.date.lt m.date && m.change.text.all (fun next =>
+        next.statuteId == t.statuteId && next.rules.head?.map (·.rank) == t.rules.head?.map (·.rank)) do
+      throw "unrelated or non-earlier predecessor"
+    return t
+  let some t := m.change.text | throw "missing text"
+  return t
+
+private def Plan.rankOf (p : Plan) (m : Measure) : NormRank :=
+  (((p.target m).toOption.bind (·.rules.head?)).map (·.rank)).getD p.rank
+
+/-- A declared power alone does not imply competence to regulate a subject.
+    A delegated measure uses a single subject-specific grant throughout. -/
+private def checkDelegation (grant : StatutoryRule) (r : StatutoryRule) : Except String Unit := do
+  if r.rank == .presidentialDecree || r.rank == .ministerialRule || r.delegatedFrom.isSome then
+    let some d := r.delegatedFrom | throw "missing delegation"
+    unless grant.authorizes == [d.subject] && !isBlankString d.subject && !isBlankString d.scope &&
+        d.parentId == grant.id && grant.rank.level > r.rank.level do
+      throw "outside declared delegation"
 
 private def Plan.validate (p : Plan) : Except String Unit := do
   let ids := p.measures.map Measure.id
   unless ids.eraseDups == ids do throw "duplicate instrument"
-  let authority ← checkedRules p.authorities
-  let _ ← checkedRules p.standing
+  let roots ← checkedRules p.authorities
   let texts := p.measures.filterMap (·.change.text)
-  let downstream ← checkedRules (p.standing ++ texts)
-  Composition.isolated authority downstream
+  let catalog ← checkedRules (p.authorities ++ texts)
+  let _ ← checkedRules (p.standing ++ texts ++ p.authorities)
+  Composition.independentOf roots ((p.standing ++ texts).flatMap (·.rules))
   let reserved := (p.authorities ++ p.standing).map StatutePackage.statuteId
   let mut creations := []
   let mut days := []
   for m in p.measures do
     let _ ← m.key
-    let (act,_) ← paths authority m p.rank
-    -- Inspect all editions here. The grant need only be in force at exercise.
-    unless authority.any (fun r => r.id == m.producer && r.conclusions.contains (.position m.power)) do
-      throw "undeclared grant"
+    let target ← p.target m
+    let rank := p.rankOf m
+    unless rank.level ≤ p.rank.level do throw "change above plan ceiling"
+    -- Declaration checks do not put any candidate into a running program.
+    let (act,start) ← paths catalog m rank
+    let some grant := catalog.find? (·.id == m.producer) | throw "undeclared grant"
+    unless grant.conclusions.contains (.position m.power) do throw "wrong power"
     for premise in act.pre.leaves do
       if let .supportedBy id (.position (.power ..)) := premise then
-        unless authority.any (fun r => r.id == id && r.rank.level > p.rank.level) do
+        unless catalog.any (fun r => r.id == id && r.rank.level > rank.level) do
           throw "insufficient grant rank"
+    for owner in p.measures do
+      if owner.change.text.any (fun t => t.rules.any (fun r =>
+          [grant.id,act.id,start.id].contains r.id)) then
+        unless owner.date.lt m.date do throw "non-prior legislative authority"
+        if p.measures.any (fun other => other.date == m.date && other.change.prior == some owner.id) then
+          throw "simultaneous authority change"
     unless Date.parse m.date.iso == some m.date do throw "invalid change date"
     if let some t := m.change.text then
-      checkText t m p.rank
+      checkText t m rank
       for r in t.rules do
         for edge in r.overrides do
-          unless downstream.any (fun target => target.id == edge.target && target.rank.level ≤ r.rank.level) do
+          unless catalog.any (fun target => target.id == edge.target && target.rank.level ≤ r.rank.level) do
             throw "missing or superior override target"
-    let statute ← match m.change.prior with
-      | none => do
-        let some t := m.change.text | throw "missing text"
-        if reserved.contains t.statuteId || creations.contains t.statuteId then
-          throw "duplicate or protected statute"
-        creations := t.statuteId :: creations
-        pure t.statuteId
-      | some old => do
-        let some prior := p.measures.find? (·.id == old) | throw "unregistered predecessor"
-        let some t := prior.change.text | throw "expected a prior edition"
-        unless prior.date.lt m.date && (m.change.text.all (·.statuteId == t.statuteId)) do
-          throw "unrelated or non-earlier predecessor"
-        pure t.statuteId
-    if days.contains (statute,m.date) then throw "simultaneous changes to one statute"
-    days := (statute,m.date) :: days
+    for r in target.rules do
+      checkDelegation grant r
+    if let .replace _ next := m.change then
+      for r in next.rules do checkDelegation grant r
+    if m.change.prior.isNone then
+      if reserved.contains target.statuteId || creations.contains target.statuteId then
+        throw "duplicate or protected statute"
+      creations := target.statuteId :: creations
+    if days.contains (target.statuteId,m.date) then throw "simultaneous changes to one statute"
+    days := (target.statuteId,m.date) :: days
 
 /-- Both stages retain their own normalized record and checked compilation. -/
 structure Assessment (packages : List StatutePackage) where
@@ -156,40 +187,51 @@ def Assessment.support {packages} (a : Assessment packages) (r : StatutoryRule) 
 
 structure Step (plan : Plan) where
   measure : Measure
-  record : Assessment plan.authorities
-  previous : Assessment plan.authorities
-  exercise : StatutoryRule
-  commencement : StatutoryRule
+  basis : List (Measure × StatutePackage)
+  record : Assessment (plan.authorities ++ basis.map Prod.snd)
+  previous : Assessment (plan.authorities ++ basis.map Prod.snd)
   prior : Truth3
   listed : measure ∈ plan.measures
-  checked : paths record.program.rules measure plan.rank = .ok (exercise,commencement)
 
 variable {plan : Plan}
 
+/-- A rejected or terminated enabling text can have no selected exercise or
+    commencement. Static errors were rejected against the declaration catalog. -/
+def Step.selected (s : Step plan) :=
+  (paths s.record.program.rules s.measure (plan.rankOf s.measure)).toOption
+
 /-- Read the named commencement path on the preceding day's own record.
     An unavailable edition or either unresolved layer cannot certify absence. -/
-def Step.earlier (s : Step plan) : Truth3 :=
+def Step.earlier (s : Step plan) (start : StatutoryRule) : Truth3 :=
   let a := s.previous
-  match a.program.rules.find? (·.id == s.commencement.id) with
-  | none => if s.commencement.closedHistory then .tFalse else .tUnknown
+  match a.program.rules.find? (·.id == start.id) with
+  | none => if start.closedHistory then .tFalse else .tUnknown
   | some r => k3Or2 (a.program.supportTruth a.decision.epistemic r r.primary)
       (a.program.supportTruth a.decision.closure r r.primary)
 
 def Step.effective (s : Step plan) : Truth3 :=
-  k3And [s.prior, k3Not s.earlier, s.record.support s.exercise, s.record.support s.commencement]
+  match s.selected with
+  | none => .tFalse
+  | some (act,start) =>
+    k3And [s.prior, k3Not (s.earlier start), s.record.support act, s.record.support start]
 
 private theorem and_true (x y : Truth3) :
     k3And2 x y = .tTrue ↔ x = .tTrue ∧ y = .tTrue := by
   cases x <;> cases y <;> decide
 
 theorem Step.authorized (s : Step plan) (ok : s.effective = .tTrue) :
-    s.prior = .tTrue ∧ s.earlier = .tFalse ∧ ∀ r ∈ [s.exercise, s.commencement],
+    ∃ act start, s.selected = some (act,start) ∧
+      s.prior = .tTrue ∧ s.earlier start = .tFalse ∧ ∀ r ∈ [act,start],
       let d := s.record.program.historyDecision s.record.input
       s.record.program.supportTruth d.epistemic r r.primary = .tTrue ∧
       s.record.program.supportTruth d.closure r r.primary = .tTrue := by
-  simp only [effective, k3And, Assessment.support, and_true, s.record.decided] at ok
+  unfold effective at ok
+  split at ok
+  · contradiction
+  rename_i act start selected
+  simp only [k3And, Assessment.support, and_true, s.record.decided] at ok
   have neg : ∀ x, k3Not x = .tTrue → x = .tFalse := by intro x; cases x <;> simp [k3Not]
-  refine ⟨ok.1, neg _ ok.2.1, ?_⟩
+  refine ⟨act,start,selected,ok.1, neg _ ok.2.1, ?_⟩
   intro r hr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
@@ -234,9 +276,84 @@ theorem edition_origin (steps : List (Step plan)) (t : StatutePackage) (h : t �
     exact ⟨s,hs,s.listed,accepted,original,_,source,rfl⟩
   · contradiction
 
+/-- All changes on one day read the same prior state. The edition cutoffs
+    retain earlier texts for the compiler's exercise-time selection. -/
+private def before (steps : List (Step plan)) (m : Measure) :=
+  steps.filter fun s => s.measure.date.lt m.date
+
+private def basisFor (steps : List (Step plan)) (m : Measure) :=
+  let prior := before steps m
+  prior.filterMap fun s => do
+    let t ← release prior s
+    return (s.measure,t)
+
+/-- Each step was compiled against the exact prefix of this execution. -/
+inductive Replay (p : Plan) : List (Step p) → Prop where
+  | empty : Replay p []
+  | next {steps} (history : Replay p steps) (s : Step p)
+      (basis : s.basis = basisFor steps s.measure)
+      (prior : s.prior = (s.measure.change.prior.map (status steps)).getD .tTrue) :
+      Replay p (steps ++ [s])
+
+/-- Every non-root package read when assessing a measure came from an
+    accepted, strictly earlier measure in this very execution. -/
+theorem Replay.authority_origin {steps} (h : Replay plan steps) (s : Step plan) (hs : s ∈ steps)
+    (origin : Measure) (t : StatutePackage) (ht : (origin,t) ∈ s.basis) :
+    ∃ parent ∈ steps, parent.measure = origin ∧ parent.effective = .tTrue ∧
+      parent.measure.date.toOrd < s.measure.date.toOrd ∧
+      ∃ original cutoff, parent.measure.change.text = some original ∧ t = untilDate original cutoff := by
+  induction h with
+  | empty => contradiction
+  | @next xs h last basis _ ih =>
+    rcases List.mem_append.mp hs with earlier | now
+    · obtain ⟨parent,hp,rest⟩ := ih earlier
+      exact ⟨parent,List.mem_append_left _ hp,rest⟩
+    · obtain rfl := List.mem_singleton.mp now
+      rw [basis] at ht
+      obtain ⟨parent,hp,read⟩ := List.mem_filterMap.mp ht
+      obtain ⟨mem,lt⟩ := List.mem_filter.mp hp
+      cases source : release (before xs s.measure) parent with
+      | none => simp [source] at read
+      | some text =>
+        simp [source] at read
+        obtain ⟨rfl,rfl⟩ := read
+        refine ⟨parent,List.mem_append_left _ mem,rfl,?_,of_decide_eq_true lt,?_⟩
+        · unfold release at source
+          split at source
+          · assumption
+          · contradiction
+        · unfold release at source
+          split at source
+          · obtain ⟨original,src,rfl⟩ := Option.map_eq_some'.mp source
+            exact ⟨original,_,src,rfl⟩
+          · contradiction
+
+/-- Follow one or more uses of actual released editions through the trace.
+    Chronology is derived from compilation provenance at each hop. -/
+inductive Depends (steps : List (Step plan)) : Measure → Measure → Prop where
+  | direct {s : Step plan} {parent : Measure} (member : s ∈ steps)
+      (t : StatutePackage) (read : (parent,t) ∈ s.basis) :
+      Depends steps s.measure parent
+  | trans {a b c} : Depends steps a b → Depends steps b c → Depends steps a c
+
+theorem Replay.descending {steps} (h : Replay plan steps) {a b} (chain : Depends steps a b) :
+    b.date.toOrd < a.date.toOrd := by
+  induction chain with
+  | direct member t read =>
+    obtain ⟨_,_,rfl,_,lt,_⟩ := h.authority_origin _ member _ t read
+    exact lt
+  | trans _ _ ab bc => exact Nat.lt_trans bc ab
+
+theorem Replay.no_bootstrap {steps} (h : Replay plan steps) (m : Measure) :
+    ¬ Depends steps m m := fun chain => Nat.lt_irrefl _ (h.descending chain)
+
 structure Result (p : Plan) where
   steps : List (Step p)
-  downstream : Option (Assessment (p.standing ++ editions steps))
+  replay : Replay p steps
+  downstream : Option (Assessment (p.standing ++ editions steps ++ p.authorities))
+
+def Result.packages (r : Result plan) : Option (List StatutePackage) :=
+  r.downstream.map fun _ => plan.standing ++ editions r.steps ++ plan.authorities
 
 /-- The key is the typed, fully grounded commencement judgment. No case
     may supply a package, a support value, or a choice of authority. -/
@@ -247,28 +364,32 @@ def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
   let supplied := records.map Prod.fst
   unless supplied.eraseDups == supplied && supplied.all keys.contains do
     throw "unknown or duplicate instrument record"
-  let mut steps : List (Step plan) := []
+  let mut trace : { steps // Replay plan steps } := ⟨[],.empty⟩
   let order := fun (a b : Measure) => a.date.le b.date
   for h : m in plan.measures.mergeSort order do
     if dispute.timeline.asOf.lt m.date then continue
+    -- Nobody may act on a guessed resolution of a previous day.
+    if (before trace.val m).any (·.effective == .tUnknown) then break
     let some c := records.lookup (← m.key) | throw "missing instrument record"
     unless c.timeline.asOf == m.date do throw "wrong commencement cutoff"
-    let a ← assess plan.authorities {c with procedure := .openRecord}
-    let previous ← assess plan.authorities {c with
+    let history := trace
+    let basis := basisFor history.val m
+    let a ← assess (plan.authorities ++ basis.map Prod.snd) {c with procedure := .openRecord}
+    let previous ← assess (plan.authorities ++ basis.map Prod.snd) {c with
       timeline := {c.timeline with asOf := m.date.previous}, procedure := .openRecord}
     if let some d := a.input.timeline.event m.event then
       unless Date.parse d.iso == some d && (a.input.recorded m.event).all d.le do
         throw "invalid exercise date or recording order"
-    let before := (m.change.prior.map (status steps)).getD .tTrue
-    match selected : paths a.program.rules m plan.rank with
-    | .error e => throw e
-    | .ok (act,start) =>
-      let listed := (List.mergeSort_perm plan.measures order).mem_iff.mp h
-      let s : Step plan := ⟨m,a,previous,act,start,before,listed,selected⟩
-      if s.earlier == .tTrue then throw "already in force before declared date"
-      steps := steps ++ [s]
-  if steps.any (·.effective == .tUnknown) then return ⟨steps,none⟩
-  let result ← assess (plan.standing ++ editions steps) dispute
-  return ⟨steps,some result⟩
+    let predecessor := (m.change.prior.map (status history.val)).getD .tTrue
+    let listed := (List.mergeSort_perm plan.measures order).mem_iff.mp h
+    let s : Step plan := ⟨m,basis,a,previous,predecessor,listed⟩
+    let next : { steps // Replay plan steps } :=
+      ⟨history.val ++ [s],.next history.property s rfl rfl⟩
+    if s.selected.any (fun (_,start) => s.earlier start == .tTrue) then
+      throw "already in force before declared date"
+    trace := next
+  if trace.val.any (·.effective == .tUnknown) then return ⟨trace.val,trace.property,none⟩
+  let result ← assess (plan.standing ++ editions trace.val ++ plan.authorities) dispute
+  return ⟨trace.val,trace.property,some result⟩
 
 end LexKernel.Enactment

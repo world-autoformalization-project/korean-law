@@ -256,11 +256,16 @@ private def validate (here other : List StatutoryRule) (amounts states : List St
         if foreignKeys.contains k.canonical then throw "cross-stage judgment dependency"
       | _ => pure ()
 
+/-- The protected program may not read a candidate judgment or attack
+    a candidate definition. Enactment permits the converse dependency. -/
+def independentOf (source candidates : List StatutoryRule) : Except String Unit :=
+  validate source candidates [] []
+
 /-- Check a boundary with no value transfer, including all inactive editions.
     Both sides must have passed checkedRules separately. -/
 def isolated (a b : List StatutoryRule) : Except String Unit := do
-  validate a b [] []
-  validate b a [] []
+  independentOf a b
+  independentOf b a
 
 /-- A single pass. Both rule programs use the case's timeline and procedure.
     The intermediate case is derived internally from checked producer results.

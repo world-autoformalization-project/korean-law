@@ -175,4 +175,108 @@ private def separate := do
   return (status result.steps enact.id, status result.steps unrelated.id)
 #guard separate.toOption == some (.tTrue,.tFalse)
 
+/-! Enabling legislation, delegated instruments and an administrative act.
+    This entire declaration set is synthetic. -/
+private def subject := "facilityClasses"
+private def delegatedPower : Position := .power "minister" "operators" {id := "list"}
+private def delegate := {grant with
+  id := "delegate", rank := .statute, authorizes := [subject]
+  source := {grant.source with startDate := day 1}
+  pre := .fact "withinScope" "specific matter"
+  primary := .position delegatedPower}
+private def issue := {delegate with
+  id := "issueList", exerciseAt := some "signed"
+  pre := .supportedBy delegate.id delegate.primary
+  primary := .institution "listPublished" ["decree"]}
+private def commenced : Signature := ⟨"listBinds",[⟨"decree",.action⟩],by decide⟩
+private def commence := {delegate with
+  id := "commenceList", category := .constitutive
+  pre := .supportedBy issue.id issue.primary 그리고 .temporal (.dayLE (.event "signed") .asOf 1)
+  primary := commenced.template}
+private def enabling := {enact with
+  change := .enact (package "law" [delegate,issue,commence])}
+private def listRule := {delegate with
+  id := "class", rank := .presidentialDecree, authorizes := []
+  delegatedFrom := some ⟨delegate.id,subject,"classes of facilities"⟩
+  source := {delegate.source with startDate := day 2}
+  pre := .fact "listed" "listed"
+  primary := permission}
+private def regulation : Measure :=
+  ⟨⟨"list"⟩,day 2,delegate.id,delegatedPower,issue.id,"signed",commence.id,commenced,
+    .enact (package "decree" [listRule])⟩
+
+private def delegatedRecord (m : Measure) (c : Case) := (commenced.ground (m.id,()),c)
+private def published := delegatedRecord regulation (sample (day 2) "signed")
+private def series (ms := [regulation,enabling]) (rs := [published,first])
+    (d := day 3) (applied := day 2) := do
+  let result ← run {plan with measures := ms} rs (sample d "application" applied)
+  let disposition := match result.downstream with
+    | none => none
+    | some a => some (a.decision.closure.ruleTruth 2)
+  return (result.steps.map Step.effective, disposition)
+
+#guard (series [regulation,enabling]).toOption == some ([.tTrue,.tTrue],some .tTrue)
+#guard (series [enabling,regulation] [first,published] (day 3) (day 2).previous).toOption ==
+  some ([.tTrue,.tTrue],some .tFalse)
+#guard (series [enabling,regulation] [first] (day 1)).toOption == some ([.tTrue],some .tFalse)
+#guard (series [enabling,regulation] [record enabling {first.2 with fact := fun _ => none}]).toOption ==
+  some ([.tUnknown],none)
+#guard (series [enabling,regulation] [record enabling {first.2 with fact := fun _ => some (.flag false)},published]).toOption ==
+  some ([.tFalse,.tFalse],some .tFalse)
+#guard (series [enabling,regulation] [first,delegatedRecord regulation
+  {published.2 with evidenceFrom := fun _ => some (day 2)}]).toOption == some ([.tTrue,.tUnknown],none)
+
+private def offScope (d : Option Delegation) :=
+  series [enabling,{regulation with change := .enact (package "decree" [{listRule with delegatedFrom := d}])}]
+#guard (offScope none).toOption.isNone
+#guard (offScope (some ⟨delegate.id,"other","classes"⟩)).toOption.isNone
+#guard (offScope (some ⟨grant.id,subject,"classes"⟩)).toOption.isNone
+#guard (offScope (some ⟨delegate.id,subject," "⟩)).toOption.isNone
+#guard (series [enabling,{regulation with change := .enact (package "decree" [{listRule with rank := .statute}])}]).toOption.isNone
+#guard (series [enabling,{regulation with date := day 1, change := .enact (package "decree" [{listRule with source := delegate.source}])}]).toOption.isNone
+
+-- Even if the act would have enough votes, a prior revocation of the
+-- enabling edition cannot be repaired by the record of a later regulation.
+private def endGrant := {enact with id := ⟨"end"⟩, date := ⟨2026,1,17⟩, change := .repeal enabling.id}
+private def revoked := record endGrant (sample endGrant.date)
+#guard (series [enabling,regulation,endGrant] [first,published,revoked]).toOption ==
+  some ([.tTrue,.tTrue,.tFalse],some .tFalse)
+#guard (series [enabling,regulation,endGrant] [first,published,record endGrant
+  {revoked.2 with fact := fun _ => some (.flag false)}]).toOption ==
+  some ([.tTrue,.tFalse,.tTrue],some .tTrue)
+private def substitute := {endGrant with change := .replace enabling.id (package "law"
+  [{current with id := "amended", source := {grant.source with startDate := endGrant.date}}])}
+#guard (series [enabling,regulation,substitute] [first,published,revoked]).toOption ==
+  some ([.tTrue,.tTrue,.tFalse],some .tFalse)
+private def endList := {regulation with id := ⟨"endList"⟩, date := day 3, change := .repeal regulation.id}
+private def endPublication := delegatedRecord endList (sample (day 3) "signed")
+#guard (series [endList,enabling,regulation] [first,published,endPublication]).toOption ==
+  some ([.tTrue,.tTrue,.tTrue],some .tTrue)
+#guard (series [endList,enabling,regulation] [first,published,endPublication] (day 3) (day 3)).toOption ==
+  some ([.tTrue,.tTrue,.tTrue],some .tFalse)
+
+-- Both the recorded act and its producer mention the same power, but that
+-- grant still cannot be applied to another instrument or template role.
+private def bound (scope : ActionScope) := do
+  let p : Position := .power "A" "B" {id := "publish",scopes := [scope]}
+  let g := {grant with primary := Judgment.position p}
+  let action := {exercise with pre := .supportedBy g.id g.primary}
+  let m := {enact with power := p}
+  let r ← run {plan with authorities := [package "authority" [g,action,start]], measures := [m]}
+    [first] first.2
+  return status r.steps m.id
+
+#guard (bound {office := "chair",context := "a"}).toOption == some .tTrue
+#guard (bound {office := "chair",context := "other"}).toOption.isNone
+#guard (bound {office := "chair",context := "bill",parameter := true}).toOption == some .tTrue
+#guard (bound {office := "chair",context := "other",parameter := true}).toOption.isNone
+#guard (bound {office := "chair",context := "bill",parameter := true,instanceKey := some ("case","other")}).toOption.isNone
+
+-- An earlier regulation can resolve a negative prerequisite in the law
+-- governing later changes. Hiding it would incorrectly allow its own repeal.
+private def conditional := {enabling with change := .enact (package "law"
+  [{delegate with pre := .neg (.judgment permission)},issue,commence])}
+#guard (series [endList,conditional,regulation] [first,published,endPublication] (day 3) (day 3)).toOption ==
+  some ([.tTrue,.tTrue,.tFalse],some .tTrue)
+
 end LexKernel.EnactmentTests
