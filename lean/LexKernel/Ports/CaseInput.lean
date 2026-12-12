@@ -70,6 +70,15 @@ private def parseRoster (j : Json) : Except String Roster := do
     return Member.mk (← string row "id") (← string row "class") membership
   return rosterOf rows (← (optional j "openWorld" (.bool true)).getBool?)
 
+def checkRequestedUnits (laws : List StatutePackage) (j : Json) : Except String Unit := do
+  let supplied ← fields (optional j "units" (.mkObj []))
+  if supplied.isEmpty then return
+  let schema := (laws.flatMap (·.rules)).flatMap StatutoryRule.inputs
+  for (k,v) in supplied do
+    let some u := schema.lookup k | throw ("unknown quantity: " ++ k)
+    unless (optional j "facts").getObjVal? k |>.isOk do throw ("unit without value: " ++ k)
+    unless v == toJson u do throw ("unit mismatch: " ++ k)
+
 def parseCase (j : Json) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)
@@ -78,6 +87,8 @@ def parseCase (j : Json) : Except String Case := do
   let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
     if k == "asOf" then throw "asOf is reserved"
     return (k, ← parseDate (← v.getStr?))
+  for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
+    unless (events.lookup k).isSome do throw ("required event missing: " ++ k)
   let facts ← (← fields (← j.getObjVal? "facts")).mapM fun (k,v) => do
     let value ← parseFact v
     return (k, value)

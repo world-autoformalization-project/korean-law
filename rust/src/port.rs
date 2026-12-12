@@ -77,7 +77,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     ensure!(
         matches!(
             regime,
-            "criminalStrict" | "taxStrict" | "civilFlexible" | "protectiveTeleological"
+            "literalOnly"
+                | "criminalStrict"
+                | "taxStrict"
+                | "civilFlexible"
+                | "protectiveTeleological"
         ),
         "invalid regime"
     );

@@ -92,7 +92,10 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
       return spec.shares roster
     let uncertainShare := ratios.any (fun xs => xs.any (fun x =>
       x.lower.numerator * x.upper.denominator != x.upper.numerator * x.lower.denominator))
-    let incomplete := uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known") ||
+    let unboundedRoster := r.roster.any fun spec =>
+      !spec.weights.isEmpty && accepted.contains r.primary &&
+        ((c.rosters.lookup spec.id).map (·.openWorld)).getD true
+    let incomplete := unboundedRoster || uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known") ||
       r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
     let effectStatus := if active && incomplete then Truth3.tUnknown
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i

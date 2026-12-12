@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Quantity
+import LexKernel.Semantics.InputSchema
 import LexKernel.Semantics.RefEvaluator
 
 namespace LexKernel
@@ -123,6 +123,13 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   unless ids.eraseDups == ids do throw "duplicate rule"
+  let leaves := rules.flatMap StatutoryRule.leaves
+  checkSlotSchema (leaves.filterMap fun | .slot s => some s | _ => none)
+  let inputs := rules.flatMap StatutoryRule.inputs
+  checkDimensions inputs
+  for leaf in leaves do
+    if let .fact k .. := leaf then
+      if (inputs.lookup k).isSome then throw ("quantity used as boolean: " ++ k)
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
@@ -209,6 +216,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     (slice.isEmpty || slice.contains r.id) && r.source.startDate.le d &&
       (r.source.endDate.map (d.lt ·)).getD true
   checkRosters rules c.rosters
+  checkNumericFacts rules c
   let _ ← inputDiagnostics packages c
   for r in rules do
     for leaf in r.leaves do

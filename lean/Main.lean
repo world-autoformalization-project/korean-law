@@ -4,6 +4,7 @@ import LexKernel.Application.Allocation
 open Lean LexKernel LexKernel.Ports
 
 def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
+  checkRequestedUnits Laws.registry j
   let c ← parseCase j
   if !fixture then
     if (j.getObjVal? "ruleIds").isOk then throw "rule selection is limited to fixtures"

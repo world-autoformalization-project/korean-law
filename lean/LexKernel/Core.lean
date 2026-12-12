@@ -224,6 +224,7 @@ inductive OverrideReason where
 
 /-- C6: 법영역별 해석 가드레일 (Plane 2 해석 레이어에 적용되는 제약 태그) -/
 inductive InterpretationRegime where
+  | literalOnly            -- 문언 외의 확장 해석은 이 모형에서 허용하지 않음
   | criminalStrict         -- 형법: 피고인 불리 유추 절대 금지, 유리 유추 비대칭 허용
   | taxStrict              -- 조세법: 엄격해석 원칙
   | civilFlexible          -- 민사법: 흠결 보충 허용
@@ -246,6 +247,7 @@ inductive EffectDirection where
 def allowInterpretiveOp (r : InterpretationRegime) (op : InterpretiveOp) (dir : EffectDirection) : Bool :=
   match r, op, dir with
   | _, .literal, _                            => true
+  | .literalOnly, _, _                        => false
   | .criminalStrict, .analogy, .disadvantageous => false
   | .criminalStrict, .teleologicalReduction, .disadvantageous => false
   | .criminalStrict, _, _                     => true

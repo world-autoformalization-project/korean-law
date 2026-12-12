@@ -1,0 +1,44 @@
+import LexKernel.Semantics.Quantity
+
+namespace LexKernel
+open Semantics
+
+/-- A name has one quantity dimension across both branches, outputs, and editions. -/
+def ValueExpr.inputs : {u : Dimension} → ValueExpr u → List (String × Dimension)
+  | u, .input k => [(k,u)]
+  | _, .add a b | _, .least a b | _, .greatest a b | _, .ifAbsent _ a b =>
+    a.inputs ++ b.inputs
+  | _, .applyRate a b => a.inputs ++ b.inputs
+  | _, .scale a _ | _, .divFloor a .. | _, .percentToBps a => a.inputs
+  | _, _ => []
+
+def ConditionExpr.inputs : ConditionExpr → List (String × Dimension)
+  | .cmp _ x y => x.inputs ++ y.inputs
+  | .neg a | .clause _ a => a.inputs
+  | .both a b | .either a b | .guarded _ a b => a.inputs ++ b.inputs
+  | _ => []
+
+def StatutoryRule.inputs (r : StatutoryRule) :=
+  r.pre.inputs ++ (r.exc.map ConditionExpr.inputs).getD [] ++
+    r.outputs.flatMap (fun x => x.2.inputs)
+
+def checkDimensions (inputs : List (String × Dimension)) : Except String Unit := do
+  for (k,u) in inputs do
+    unless !isBlankString k && inputs.lookup k == some u do
+      throw ("conflicting quantity dimensions: " ++ k)
+
+def checkSlotSchema (slots : List Slot) : Except String Unit := do
+  for s in slots do
+    unless !isBlankString s.id && !isBlankString s.bearer &&
+        slots.all (fun other => other.id != s.id ||
+          (other.standard == s.standard && other.bearer == s.bearer)) do
+      throw ("inconsistent slot declaration: " ++ s.id)
+
+def checkNumericFacts (rules : List StatutoryRule) (c : Case) : Except String Unit := do
+  for (k,u) in (rules.flatMap StatutoryRule.inputs).eraseDups do
+    match c.fact k with
+    | none | some .absent | some (.number _) => pure ()
+    | some (.wonInterval _) => unless u == .won do throw ("expected won input: " ++ k)
+    | _ => throw ("expected integer input: " ++ k)
+
+end LexKernel

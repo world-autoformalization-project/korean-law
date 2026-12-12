@@ -18,3 +18,4 @@ import LexKernel.RelationTests
 import LexKernel.CrossDomainTests
 import LexKernel.SensitivityTests
 import LexKernel.RosterTests
+import LexKernel.InputSchemaTests
