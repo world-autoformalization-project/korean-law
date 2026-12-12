@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
 import { join, resolve, delimiter } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -29,20 +29,33 @@ function tlc() {
   if (!existsSync(jar)) throw Error("Set TLA_JAR or install tla2tools.jar in the checkout root");
   const models = readdirSync(dir).filter(p => p.endsWith(".tla")).map(p => p.slice(0,-4));
   for (const p of protocols) if (!models.includes(p.moduleName)) throw Error("missing model " + p.moduleName);
-  for (const name of models) {
-    const p = protocols.find(p => p.moduleName === name);
-    const violation = p?.expectedOutcome === "MUST_VIOLATE_INVARIANT" && p.expectedViolatedInvariant;
+  function check(folder, name, violation, config) {
     const cwd = mkdtempSync(join(tmpdir(), "lex-tlc-"));
     try {
-      for (const ext of [".cfg",".tla"]) copyFileSync(join(dir,name+ext),join(cwd,name+ext));
+      copyFileSync(join(folder,name+".tla"),join(cwd,name+".tla"));
+      writeFileSync(join(cwd,name+".cfg"),config ?? readFileSync(join(folder,name+".cfg")));
       const r = spawnSync("java",["-XX:+UseParallelGC","-cp",jar,"tlc2.TLC","-workers","1","-config",name+".cfg",name+".tla"],{env,cwd,encoding:"utf8"});
       if (r.error) throw r.error;
       const log = r.stdout+r.stderr;
       const ok = violation ? r.status === 12 && log.includes("Invariant "+violation+" is violated")
         : r.status === 0 && log.includes("No error has been found");
       if (!ok) throw Error(name+" exit "+r.status+"\n"+log);
-      console.log(name, violation || "OK");
+      console.log(name, violation || "OK", log.match(/\d+ distinct states found/)?.[0] ?? "");
     } finally { rmSync(cwd,{recursive:true,force:true}); }
+  }
+  for (const name of models) {
+    const p = protocols.find(p => p.moduleName === name);
+    check(dir, name, p?.expectedOutcome === "MUST_VIOLATE_INVARIANT" && p.expectedViolatedInvariant);
+  }
+  // Every safety property in the independent experiment must also detect
+  // its own deliberately faulty transition. Only temporary configs change.
+  const research = "tla/research";
+  const name = "InstitutionalAuthority";
+  const config = readFileSync(join(research,name+".cfg"),"utf8");
+  check(research, name, false, config);
+  for (const [,property] of config.matchAll(/^INVARIANT (\w+)\r?$/gm)) {
+    if (property === "TypeOK") continue;
+    check(research, name, property, config.replace('Fault = "None"', `Fault = "${property}"`));
   }
 }
 
