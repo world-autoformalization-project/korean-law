@@ -32,7 +32,7 @@
 - `coverageGaps`는 선택된 규칙 중 해당 판단을 지지할 생산자가 없고, 시기별 표에 연결된 생산자가 적용 기간 밖인 경우를 표시합니다. 적용 자료가 없는 것만으로 거짓을 확정하지 않습니다. 다른 명백한 요건 실패는 그대로 반영합니다.
 - `normValid`는 무효화 공격의 결과입니다. `conditionsSatisfied`와 `procedurallyEstablished`는 배제 전 요건입니다. `pleadingClosure`는 배제 후 채택 여부입니다. `effectFullyDetermined`는 해당 경로의 결론과 금액이 확정됐는지 표시합니다.
 - `rules[id].conclusions`에는 그 규칙에서 반박을 통과한 결론만 들어갑니다. `effect`와 `validity`는 그중 첫 지위와 첫 행위 효력이며 없으면 `null`입니다. 내보내기에서는 선언된 전체 목록과 그 첫 항목들을 표시합니다. `judgments[].paths[].supportTruth`는 해당 경로의 지지 상태이고 `ruleTruth`는 규칙 채택 여부입니다.
-- `judgments[].paths`에서 같은 결론의 지지 규칙과 반박을 확인합니다. `sensitivity`는 선택한 규칙에 영향을 주는 슬롯을 전수 검사합니다. 열린 슬롯 12개를 넘으면 오류를 반환합니다.
+- `judgments[].paths`에서 같은 결론의 지지 규칙과 반박을 확인합니다. `sensitivity`는 선택한 규칙에 영향을 주는 슬롯을 전수 검사합니다. 선택한 규칙에서 도달 가능한 열린 슬롯이 12개를 넘으면 오류를 반환합니다. 모든 열린 슬롯을 제공한 상태에서 조건 분기를 선택하므로, 슬롯을 추가할 때 바뀌는 분기와 간접적인 공격 경로도 반영합니다.
 - `relations`에 각 사건과 `id`, `scope`를 함께 넣으면 동일 주택별 공동 상한을 배분합니다. `openWorld` 기본값은 `true`입니다. `roleBindings`의 역할별 개체 ID로 판정 후 지위를 구체화합니다. 바인딩하지 않은 역할은 관계마다 구분합니다. `boundEffects`와 `boundValidities`에 지위와 행위 효력을 각각 모읍니다. 명단이 완전할 때만 `false`를 사용합니다. 공동 상한 불일치와 중복 ID는 오류입니다.
 
 `lexkernel export`는 감사용 `lexkernel/1` 전체 트리를 출력합니다. 커널에 파일 I/O, 해석 플러그인, 법령명에 의존하는 분기를 넣지 마세요.
