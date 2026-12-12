@@ -193,6 +193,68 @@
     }
   },
   {
+    "vectorId": "AL_20_BEFORE_REVIEW",
+    "description": "전치 의무가 없는 사건의 심판 중 제소는 기산 전이며 기간 준수는 별도 검토가 필요함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-07-01",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "administrativeAppealDate": "2026-06-15",
+          "reviewDecisionDate": "2026-08-10",
+          "reviewServiceDate": "2026-08-15",
+          "annulmentFilingDate": "2026-07-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": true,
+        "administrativeAppealAvailable": true,
+        "incorrectAppealNotice": false
+      },
+      "slotInputs": {
+        "AL-SLOT-20-1-REVIEW": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "annulment_review_required_by_other_act",
+            "args": [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          },
+          "value": "false"
+        }
+      ]
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-18-1": "true",
+          "RULE-AL-20-1-PENDING": "true",
+          "RULE-AL-20-2-PENDING": "true",
+          "RULE-AL-20-1-ELAPSED": "false",
+          "RULE-AL-20-2-ELAPSED": "false",
+          "RULE-AL-20-1": "unknown",
+          "RULE-AL-20-2": "unknown",
+          "RULE-AL-20-2-FILED": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_in_time(plaintiff,disposition,annulmentAction)": "unknown"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_29_PRIOR",
     "description": "2017년 시행 판본에서 확정된 취소판결도 해당 처분 부분의 통용을 배제함.",
     "request": {

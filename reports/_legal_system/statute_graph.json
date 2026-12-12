@@ -1476,6 +1476,96 @@
       "RULE-ADMIN-15-RECORD"
     ],
     [
+      "RULE-AL-18-1",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-18-1",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-PENDING",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-PENDING",
+      "references",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-1-PENDING",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-PENDING",
+      "supportedBy",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-2-PENDING",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-2-PENDING",
+      "references",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-2-PENDING",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-2-PENDING",
+      "supportedBy",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-1-ELAPSED",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-ELAPSED",
+      "references",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-1-ELAPSED",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-ELAPSED",
+      "supportedBy",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-2-ELAPSED",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-2-ELAPSED",
+      "references",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-2-ELAPSED",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-2-ELAPSED",
+      "supportedBy",
+      "RULE-AL-20-1-APPEAL"
+    ],
+    [
       "RULE-AL-20-1",
       "references",
       "RULE-ADMIN-15-RECORD"
@@ -1487,6 +1577,11 @@
     ],
     [
       "RULE-AL-20-1",
+      "references",
+      "RULE-AL-20-1-PENDING"
+    ],
+    [
+      "RULE-AL-20-1",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
     ],
@@ -1494,6 +1589,11 @@
       "RULE-AL-20-1",
       "supportedBy",
       "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-1",
+      "supportedBy",
+      "RULE-AL-20-1-PENDING"
     ],
     [
       "RULE-AL-20-2",
@@ -1507,6 +1607,11 @@
     ],
     [
       "RULE-AL-20-2",
+      "references",
+      "RULE-AL-20-2-PENDING"
+    ],
+    [
+      "RULE-AL-20-2",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
     ],
@@ -1514,6 +1619,11 @@
       "RULE-AL-20-2",
       "supportedBy",
       "RULE-AL-20-1-APPEAL"
+    ],
+    [
+      "RULE-AL-20-2",
+      "supportedBy",
+      "RULE-AL-20-2-PENDING"
     ],
     [
       "RULE-AL-20-3",
@@ -37259,6 +37369,122 @@
     },
     {
       "anchor": "asOf",
+      "article": "제18조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "이 사건의 재결 전치 규정은 외부 법률판단으로 확인함",
+          "phrase": "다른 법률",
+          "rationale": "다른 법률의 미검토를 규정 부재로 보지 않음. 이 항의 적용 여부로 기간 준수나 소송 적법성을 정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_review_optional_under_article_18_1",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "annulment_review_required_by_other_act",
+                      [
+                        "plaintiff",
+                        "disposition",
+                        "annulmentAction"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d",
+      "source": "AL-ART-18-1",
+      "temporal": null,
+      "title": "다른 법률의 재결 전치 규정이 없는 경우의 직접 제소",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제20조 제1항",
       "authorizes": [],
       "canonical": null,
@@ -37394,12 +37620,1530 @@
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_service_pending",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-20-1-PENDING",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-AL-20-1-APPEAL",
+                  {
+                    "args": [
+                      "annulment_after_review",
+                      [
+                        "plaintiff",
+                        "disposition",
+                        "annulmentAction"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "administrativeAppealDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      [
+                        "reviewServiceDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "administrativeAppealDate",
+                                          "later": "reviewDecisionDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "reviewDecisionDate",
+                                      "later": "reviewServiceDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "reviewServiceDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-20-1-APPEAL",
+                                  {
+                                    "args": [
+                                      "annulment_after_review",
+                                      [
+                                        "plaintiff",
+                                        "disposition",
+                                        "annulmentAction"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "reviewDecisionDate"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "reviewDecisionDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "reviewNotDecided",
+                                          "기준일까지 이 심판에 재결이 없음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              "reviewNotServed",
+                              "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-20-1-APPEAL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
+      "source": "AL-ART-20-1",
+      "temporal": null,
+      "title": "심판 특례상 90일 기산 전",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제20조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_review_decision_pending",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-20-2-PENDING",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-AL-20-1-APPEAL",
+                  {
+                    "args": [
+                      "annulment_after_review",
+                      [
+                        "plaintiff",
+                        "disposition",
+                        "annulmentAction"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "administrativeAppealDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      [
+                        "reviewDecisionDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "reviewDecisionDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          "reviewNotDecided",
+                          "기준일까지 이 심판에 재결이 없음",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-20-1-APPEAL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568",
+      "source": "AL-ART-20-2",
+      "temporal": null,
+      "title": "심판 특례상 1년 기산 전",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제20조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_ninety_days_elapsed",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-20-1-ELAPSED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-AL-20-1-APPEAL",
+                          {
+                            "args": [
+                              "annulment_after_review",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "dispositionDate",
+                              "later": "dispositionKnownDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "dispositionKnownDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "dispositionKnownDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 91,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "dispositionKnownDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "shortPeriodExtended",
+                                              "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "annulmentShortAdjustedEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-AL-20-1-APPEAL",
+                      {
+                        "args": [
+                          "annulment_after_review",
+                          [
+                            "plaintiff",
+                            "disposition",
+                            "annulmentAction"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-20-1-APPEAL",
+                                  {
+                                    "args": [
+                                      "annulment_after_review",
+                                      [
+                                        "plaintiff",
+                                        "disposition",
+                                        "annulmentAction"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "reviewServiceDate"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "dispositionDate",
+                                                          "later": "administrativeAppealDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "administrativeAppealDate",
+                                                          "later": "reviewDecisionDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "reviewDecisionDate",
+                                                      "later": "reviewServiceDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "reviewServiceDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "RULE-AL-20-1-APPEAL",
+                                                  {
+                                                    "args": [
+                                                      "annulment_after_review",
+                                                      [
+                                                        "plaintiff",
+                                                        "disposition",
+                                                        "annulmentAction"
+                                                      ]
+                                                    ],
+                                                    "op": "institution"
+                                                  }
+                                                ],
+                                                "op": "supportedBy"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "dispositionDate",
+                                                          "later": "administrativeAppealDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "reviewDecisionDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 0,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "reviewDecisionDate"
+                                                                    }
+                                                                  },
+                                                                  "later": "asOf"
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "reviewNotDecided",
+                                                          "기준일까지 이 심판에 재결이 없음",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      }
+                                                    ],
+                                                    "op": "guarded"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              "reviewNotServed",
+                                              "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "administrativeAppealDate",
+                                          "later": "reviewDecisionDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "reviewDecisionDate",
+                                      "later": "reviewServiceDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "reviewServiceDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "reviewServiceDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 91,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "reviewServiceDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "shortPeriodExtended",
+                                                  "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": "asOf",
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "annulmentShortAdjustedEnd"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-20-1-APPEAL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
+      "source": "AL-ART-20-1",
+      "temporal": null,
+      "title": "조정 말일을 반영한 90일 도과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제20조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_year_elapsed",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-20-2-ELAPSED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-AL-20-1-APPEAL",
+                          {
+                            "args": [
+                              "annulment_after_review",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "dispositionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "elapsed": {
+                                          "event": "dispositionDate",
+                                          "months": 12
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "longPeriodExtended",
+                                      "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": "asOf",
+                                          "later": {
+                                            "event": {
+                                              "key": "annulmentLongAdjustedEnd"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-AL-20-1-APPEAL",
+                      {
+                        "args": [
+                          "annulment_after_review",
+                          [
+                            "plaintiff",
+                            "disposition",
+                            "annulmentAction"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "RULE-AL-20-1-APPEAL",
+                                  {
+                                    "args": [
+                                      "annulment_after_review",
+                                      [
+                                        "plaintiff",
+                                        "disposition",
+                                        "annulmentAction"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "reviewDecisionDate"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "reviewDecisionDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "reviewNotDecided",
+                                          "기준일까지 이 심판에 재결이 없음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "dispositionDate",
+                                      "later": "administrativeAppealDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "administrativeAppealDate",
+                                      "later": "reviewDecisionDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "reviewDecisionDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "elapsed": {
+                                                  "event": "reviewDecisionDate",
+                                                  "months": 12
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "longPeriodExtended",
+                                              "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "annulmentLongAdjustedEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-20-1-APPEAL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568",
+      "source": "AL-ART-20-2",
+      "temporal": null,
+      "title": "정당한 사유와 독립된 1년 도과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제20조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
       "commitments": [
         {
           "choice": "초일을 빼고 90일째까지 인정하며 토요일·공휴일 연장은 검토한 말일을 별도 입력함",
           "phrase": "90일 이내",
-          "rationale": "연장 여부가 없으면 통상 기간 경과 후 미정으로 남김. 송달 전 제소는 이 경로에서 판단하지 않음",
+          "rationale": "연장 여부가 없으면 통상 기간 경과 후 미정으로 남김",
           "status": "modelingAssumption"
+        },
+        {
+          "choice": "송달 전 제소에 기산 유예가 미치는지는 원고 부담의 고도 개연성 슬롯으로 둠",
+          "phrase": "송달받은 날부터",
+          "rationale": "기산 전에는 기간 도과나 전치 요건 충족을 추론하지 않음",
+          "status": "openForPlane2"
         }
       ],
       "conclusions": [
@@ -37592,127 +39336,260 @@
                 "args": [
                   {
                     "args": [
-                      "RULE-AL-20-1-APPEAL",
                       {
                         "args": [
-                          "annulment_after_review",
-                          [
-                            "plaintiff",
-                            "disposition",
-                            "annulmentAction"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
-                    ],
-                    "op": "supportedBy"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
+                          "RULE-AL-20-1-APPEAL",
                           {
                             "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "dispositionDate",
-                                  "later": "administrativeAppealDate"
-                                }
-                              }
+                              "annulment_after_review",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
                             ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "administrativeAppealDate",
-                                  "later": "reviewDecisionDate"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
+                            "op": "institution"
                           }
                         ],
-                        "op": "and"
+                        "op": "supportedBy"
                       },
                       {
                         "args": [
                           {
                             "args": [
                               {
-                                "onOrBefore": {
-                                  "earlier": "reviewDecisionDate",
-                                  "later": "reviewServiceDate"
-                                }
+                                "args": [
+                                  {
+                                    "args": [
+                                      "RULE-AL-20-1-APPEAL",
+                                      {
+                                        "args": [
+                                          "annulment_after_review",
+                                          [
+                                            "plaintiff",
+                                            "disposition",
+                                            "annulmentAction"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ],
+                                    "op": "supportedBy"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "dispositionDate",
+                                              "later": "administrativeAppealDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "reviewServiceDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "onOrBefore": {
+                                                              "earlier": "dispositionDate",
+                                                              "later": "administrativeAppealDate"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "onOrBefore": {
+                                                              "earlier": "administrativeAppealDate",
+                                                              "later": "reviewDecisionDate"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "reviewDecisionDate",
+                                                          "later": "reviewServiceDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "dayLE": {
+                                                          "days": 0,
+                                                          "earlier": {
+                                                            "event": {
+                                                              "key": "reviewServiceDate"
+                                                            }
+                                                          },
+                                                          "later": "asOf"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "RULE-AL-20-1-APPEAL",
+                                                      {
+                                                        "args": [
+                                                          "annulment_after_review",
+                                                          [
+                                                            "plaintiff",
+                                                            "disposition",
+                                                            "annulmentAction"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
+                                                    ],
+                                                    "op": "supportedBy"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "onOrBefore": {
+                                                              "earlier": "dispositionDate",
+                                                              "later": "administrativeAppealDate"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          [
+                                                            "reviewDecisionDate"
+                                                          ],
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "reviewDecisionDate"
+                                                                        }
+                                                                      },
+                                                                      "later": "asOf"
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "reviewNotDecided",
+                                                              "기준일까지 이 심판에 재결이 없음",
+                                                              null,
+                                                              null,
+                                                              null
+                                                            ],
+                                                            "op": "fact"
+                                                          }
+                                                        ],
+                                                        "op": "guarded"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              },
+                                              {
+                                                "args": [
+                                                  "reviewNotServed",
+                                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          }
+                                        ],
+                                        "op": "guarded"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "not"
                           },
                           {
                             "args": [
                               {
                                 "args": [
                                   {
-                                    "dayLE": {
-                                      "days": 0,
-                                      "earlier": {
-                                        "event": {
-                                          "key": "reviewServiceDate"
-                                        }
-                                      },
-                                      "later": "asOf"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              },
-                              {
-                                "args": [
-                                  {
                                     "args": [
                                       {
                                         "args": [
                                           {
-                                            "dayLE": {
-                                              "days": 91,
-                                              "earlier": {
-                                                "event": {
-                                                  "key": "reviewServiceDate"
-                                                }
-                                              },
-                                              "later": "asOf"
+                                            "onOrBefore": {
+                                              "earlier": "dispositionDate",
+                                              "later": "administrativeAppealDate"
                                             }
                                           }
                                         ],
                                         "op": "temporal"
-                                      }
-                                    ],
-                                    "op": "not"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          "shortPeriodExtended",
-                                          "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인",
-                                          null,
-                                          null,
-                                          null
-                                        ],
-                                        "op": "fact"
                                       },
                                       {
                                         "args": [
                                           {
-                                            "dayLE": {
-                                              "days": 0,
-                                              "earlier": "asOf",
-                                              "later": {
-                                                "event": {
-                                                  "key": "annulmentShortAdjustedEnd"
-                                                }
-                                              }
+                                            "onOrBefore": {
+                                              "earlier": "administrativeAppealDate",
+                                              "later": "reviewDecisionDate"
                                             }
                                           }
                                         ],
@@ -37720,9 +39597,98 @@
                                       }
                                     ],
                                     "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "reviewDecisionDate",
+                                          "later": "reviewServiceDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
                                   }
                                 ],
-                                "op": "or"
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "reviewServiceDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 91,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "reviewServiceDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "shortPeriodExtended",
+                                              "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "annulmentShortAdjustedEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
                               }
                             ],
                             "op": "and"
@@ -37732,9 +39698,40 @@
                       }
                     ],
                     "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-AL-20-1-PENDING",
+                          {
+                            "args": [
+                              "annulment_service_pending",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      },
+                      {
+                        "args": [
+                          "AL-SLOT-20-1-EARLY",
+                          "재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침",
+                          "plaintiff",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
                   }
                 ],
-                "op": "and"
+                "op": "or"
               }
             ],
             "op": "or"
@@ -37748,7 +39745,8 @@
       "rebuts": [],
       "references": [
         "RULE-ADMIN-15-RECORD",
-        "RULE-AL-20-1-APPEAL"
+        "RULE-AL-20-1-APPEAL",
+        "RULE-AL-20-1-PENDING"
       ],
       "regime": "literalOnly",
       "sha256": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
@@ -37770,6 +39768,12 @@
           "phrase": "1년",
           "rationale": "90일 기간의 인지일·송달일과 이 항의 처분일·재결일을 구별함",
           "status": "modelingAssumption"
+        },
+        {
+          "choice": "재결 전 제소의 보호 여부는 원고 부담의 고도 개연성 슬롯으로 둠",
+          "phrase": "裁決이 있은 날부터",
+          "rationale": "재결일이 오지 않은 상태와 이미 1년이 지난 상태를 구별함",
+          "status": "openForPlane2"
         },
         {
           "choice": "원고 부담의 고도 개연성 슬롯으로 두고 이 항의 1년 요건에만 적용함",
@@ -37892,19 +39896,19 @@
                               {
                                 "args": [
                                   {
-                                    "elapsed": {
-                                      "event": "dispositionDate",
-                                      "months": 12
-                                    }
+                                    "args": [
+                                      {
+                                        "elapsed": {
+                                          "event": "dispositionDate",
+                                          "months": 12
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
                                   }
                                 ],
-                                "op": "temporal"
-                              }
-                            ],
-                            "op": "not"
-                          },
-                          {
-                            "args": [
+                                "op": "not"
+                              },
                               {
                                 "args": [
                                   {
@@ -37935,18 +39939,18 @@
                                   }
                                 ],
                                 "op": "and"
-                              },
-                              {
-                                "args": [
-                                  "AL-SLOT-20-2-CAUSE",
-                                  "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
-                                  "plaintiff",
-                                  "highProbability"
-                                ],
-                                "op": "slot"
                               }
                             ],
                             "op": "or"
+                          },
+                          {
+                            "args": [
+                              "AL-SLOT-20-2-CAUSE",
+                              "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
+                              "plaintiff",
+                              "highProbability"
+                            ],
+                            "op": "slot"
                           }
                         ],
                         "op": "or"
@@ -37961,67 +39965,106 @@
                 "args": [
                   {
                     "args": [
-                      "RULE-AL-20-1-APPEAL",
                       {
                         "args": [
-                          "annulment_after_review",
-                          [
-                            "plaintiff",
-                            "disposition",
-                            "annulmentAction"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
-                    ],
-                    "op": "supportedBy"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
+                          "RULE-AL-20-1-APPEAL",
                           {
                             "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "dispositionDate",
-                                  "later": "administrativeAppealDate"
-                                }
-                              }
+                              "annulment_after_review",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
                             ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "administrativeAppealDate",
-                                  "later": "reviewDecisionDate"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
+                            "op": "institution"
                           }
                         ],
-                        "op": "and"
+                        "op": "supportedBy"
                       },
                       {
                         "args": [
                           {
                             "args": [
                               {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "reviewDecisionDate"
-                                    }
+                                "args": [
+                                  {
+                                    "args": [
+                                      "RULE-AL-20-1-APPEAL",
+                                      {
+                                        "args": [
+                                          "annulment_after_review",
+                                          [
+                                            "plaintiff",
+                                            "disposition",
+                                            "annulmentAction"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ],
+                                    "op": "supportedBy"
                                   },
-                                  "later": "asOf"
-                                }
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "dispositionDate",
+                                              "later": "administrativeAppealDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "reviewDecisionDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "reviewDecisionDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              "reviewNotDecided",
+                                              "기준일까지 이 심판에 재결이 없음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "guarded"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "not"
                           },
                           {
                             "args": [
@@ -38030,73 +40073,157 @@
                                   {
                                     "args": [
                                       {
-                                        "elapsed": {
-                                          "event": "reviewDecisionDate",
-                                          "months": 12
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "administrativeAppealDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "administrativeAppealDate",
+                                          "later": "reviewDecisionDate"
                                         }
                                       }
                                     ],
                                     "op": "temporal"
                                   }
                                 ],
-                                "op": "not"
+                                "op": "and"
                               },
                               {
                                 "args": [
                                   {
                                     "args": [
                                       {
-                                        "args": [
-                                          "longPeriodExtended",
-                                          "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인",
-                                          null,
-                                          null,
-                                          null
-                                        ],
-                                        "op": "fact"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "dayLE": {
-                                              "days": 0,
-                                              "earlier": "asOf",
-                                              "later": {
-                                                "event": {
-                                                  "key": "annulmentLongAdjustedEnd"
-                                                }
-                                              }
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "reviewDecisionDate"
                                             }
-                                          }
-                                        ],
-                                        "op": "temporal"
+                                          },
+                                          "later": "asOf"
+                                        }
                                       }
                                     ],
-                                    "op": "and"
+                                    "op": "temporal"
                                   },
                                   {
                                     "args": [
-                                      "AL-SLOT-20-2-CAUSE",
-                                      "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
-                                      "plaintiff",
-                                      "highProbability"
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "elapsed": {
+                                                      "event": "reviewDecisionDate",
+                                                      "months": 12
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "longPeriodExtended",
+                                                  "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": "asOf",
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "annulmentLongAdjustedEnd"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      },
+                                      {
+                                        "args": [
+                                          "AL-SLOT-20-2-CAUSE",
+                                          "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
+                                          "plaintiff",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      }
                                     ],
-                                    "op": "slot"
+                                    "op": "or"
                                   }
                                 ],
-                                "op": "or"
+                                "op": "and"
                               }
                             ],
-                            "op": "or"
+                            "op": "and"
                           }
                         ],
                         "op": "and"
                       }
                     ],
                     "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-AL-20-2-PENDING",
+                          {
+                            "args": [
+                              "annulment_review_decision_pending",
+                              [
+                                "plaintiff",
+                                "disposition",
+                                "annulmentAction"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      },
+                      {
+                        "args": [
+                          "AL-SLOT-20-2-EARLY",
+                          "재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침",
+                          "plaintiff",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
                   }
                 ],
-                "op": "and"
+                "op": "or"
               }
             ],
             "op": "or"
@@ -38110,7 +40237,8 @@
       "rebuts": [],
       "references": [
         "RULE-ADMIN-15-RECORD",
-        "RULE-AL-20-1-APPEAL"
+        "RULE-AL-20-1-APPEAL",
+        "RULE-AL-20-2-PENDING"
       ],
       "regime": "literalOnly",
       "sha256": "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568",

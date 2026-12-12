@@ -1,5 +1,16 @@
 [
   {
+    "articlePath": "제18조 제1항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-18-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d",
+    "verbatimText": "①취소소송은 법령의 규정에 의하여 당해 처분에 대한 행정심판을 제기할 수 있는 경우에도 이를 거치지 아니하고 제기할 수 있다. 다만, 다른 법률에 당해 처분에 대한 행정심판의 재결을 거치지 아니하면 취소소송을 제기할 수 없다는 규정이 있는 때에는 그러하지 아니하다."
+  },
+  {
     "articlePath": "제20조 제1항",
     "effectiveFrom": "2026-05-12",
     "effectiveTo": null,
