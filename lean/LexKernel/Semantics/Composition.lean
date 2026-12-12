@@ -130,7 +130,8 @@ private def delivered (c : Case) (records : List TransitionRecord) (d : Case) (a
     d.fact (a.origin.port.address "principal") == some (.wonInterval a.origin.principal)) &&
     (states.all fun s => d.fact s.port.address == flag (s.record.state c records))
 
-private def transfer (raw c : Case) (records : List TransitionRecord) (awards : List Award) (states : List StateOrigin) :
+private def transfer (raw c : Case) (targetRosters : List (String × Roster))
+    (records : List TransitionRecord) (awards : List Award) (states : List StateOrigin) :
     Except String { d : Case // delivered c records d awards states } := do
   let bindings := (awards.flatMap fun a =>
     [(a.origin.port.address "award",some (Fact.wonInterval a.amount)),
@@ -142,6 +143,7 @@ private def transfer (raw c : Case) (records : List TransitionRecord) (awards : 
     throw "stage input collision"
   -- As-of results cannot supply a fact for an earlier exercise of a power.
   let d := {c with
+    rosters := targetRosters
     fact := fun k => if reserved k then (bindings.lookup k).join else c.fact k
     evidenceFrom := fun k => if reserved k then some c.timeline.asOf else c.evidenceFrom k}
   if h : delivered c records d awards states then return ⟨d,h⟩
@@ -241,6 +243,7 @@ private def validate (here other : List StatutoryRule) (amounts states : List St
         r.rebuts.any (fun k => foreignKeys.contains k.canonical) then
       throw ("cross-stage definition or attack: " ++ r.id)
     if indirect r.pre || r.exc.any indirect || r.outputs.any (fun o => auxiliary o.2) ||
+        r.roster.any (fun s => reserved s.id) ||
         r.transition.any (fun t => reserved t.observed || t.lawful.any reserved) then
       throw "indirect read of reserved stage key"
     for (k,u) in r.inputs do
@@ -268,24 +271,25 @@ def isolated (a b : List StatutoryRule) : Except String Unit := do
   independentOf a b
   independentOf b a
 
-/-- A single pass. Both rule programs use the case's timeline and procedure.
-    The intermediate case is derived internally from checked producer results.
-    The published consumer answer is conditional on source procedural closure. -/
-def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
+private def runStages (producer consumer : Case → Except String Program)
+    (before after : List StatutoryRule) (c : Case) (plan : Plan) :
     Except String Result := do
   unless c.stipulations.isEmpty do throw "composition does not admit stipulations"
   -- Visibility is established before edition selection or expression evaluation.
   -- Keep raw metadata only for rejecting attempts to shadow stage bindings.
   let raw := c
-  let c := raw.atRecord
-  let p ← buildProgram producers c
+  let visible := raw.atRecord
+  let c := {visible with rosters := visible.stageRosters before}
+  let p ← producer c
   let d := p.historyDecision c
   let records ← certify (p.transitions c d.closure)
   let awards ← certify (distribute p c d plan)
   let states ← certify (plan.states.mapM (observe p c records.val))
-  let input ← transfer raw c records.val awards.val states.val
-  let q ← buildProgram consumers input.val
+  let input ← transfer raw c (visible.stageRosters after)
+    records.val awards.val states.val
+  let q ← consumer input.val
   let schema ← certify (checkSharedObservations (p.editions ++ q.editions))
+  checkRosters (p.rules ++ q.rules) visible.rosters
   validate p.editions q.editions [] []
   validate q.editions p.editions (awards.val.flatMap fun a =>
     [a.origin.port.address "award",a.origin.port.address "principal"]) (states.val.map (·.port.address))
@@ -293,5 +297,21 @@ def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
   let _ ← q.transitions input.val result.closure
   return ⟨c,plan,p,d,records.val,awards.val,states.val,q,input.val,schema.property,input.property,
     result.closure,rfl,records.property,awards.property,states.property,rfl⟩
+
+/-- A single pass. Both rule programs use the case's timeline and procedure.
+    The intermediate case is derived internally from checked producer results.
+    The published consumer answer is conditional on source procedural closure. -/
+def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
+    Except String Result :=
+  runStages (fun x => buildProgram producers x) (fun y => buildProgram consumers y)
+    (producers.flatMap StatutePackage.rules) (consumers.flatMap StatutePackage.rules) c plan
+
+theorem run_congr {a b u v : List StatutePackage}
+    (first : ∀ x, buildProgram a x = buildProgram b x)
+    (second : ∀ x, buildProgram u x = buildProgram v x)
+    (before : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
+    (after : u.flatMap StatutePackage.rules = v.flatMap StatutePackage.rules)
+    (c : Case) (plan : Plan) : run a u c plan = run b v c plan := by
+  simp only [run,first,second,before,after]
 
 end LexKernel.Composition

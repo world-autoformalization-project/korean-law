@@ -69,7 +69,8 @@ theorem arguments (c : Case) (ctx : Justification.Context) (d : Justification.Di
 theorem transfer {u v : List StatutePackage} (second : Repartition u v)
     (c : Case) (plan : Composition.Plan) :
     Composition.run a u c plan = Composition.run b v c plan := by
-  simp only [Composition.run,h.build,second.build]
+  exact Composition.run_congr (fun x => h.build x) (fun x => second.build x)
+    h.rules second.rules c plan
 
 theorem trial {u v : List StatutePackage} (second : Repartition u v)
     (c : Case) (plan : Composition.Plan) (sources : List String)

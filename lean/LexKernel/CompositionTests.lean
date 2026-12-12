@@ -219,4 +219,29 @@ private def dormant := {producer with source := {producer.source with startDate 
 #guard (Composition.run (pkg [dormant]) (pkg [targetQuestion notice]) (sample none) {}).toOption.isNone
 #guard (Composition.run (pkg [dormant]) (pkg [targetQuestion producer.pre]) (sample none) {}).toOption.isSome
 
+private def roll : RosterSpec := ⟨"panel",["chair","member"],["chair"],[("chair",2),("member",1)]⟩
+private def elect (r : StatutoryRule) (s := roll) :=
+  {r with roster := some s, pre := .cmp .ge (.count s.id ["member"]) (.const 1)}
+private def memberList := rosterOf [⟨"M","member",.tTrue⟩] false
+private def panelCase := {sample none with rosters := [("panel",memberList)]}
+private def withRolls (one two : StatutoryRule) (c := panelCase) := do
+  let res ← Composition.run (pkg [one]) (pkg [two]) c {}
+  return (res.sourceCase.rosters.length,res.input.rosters.length,
+    res.producer.rules.head?.map (fun _ => res.sourceDecision.closure.ruleTruth 0),res.closure.ruleTruth 0)
+private def approved := consumer "approved" producer.pre
+#guard (withRolls (elect producer) approved).toOption == some (1,0,some .tTrue,.tTrue)
+#guard (withRolls producer (elect approved)).toOption == some (0,1,some .tTrue,.tTrue)
+#guard (withRolls producer approved).toOption.isNone
+#guard (withRolls (elect producer) (elect approved) {panelCase with
+  rosters := panelCase.rosters ++ panelCase.rosters}).toOption.isNone
+#guard (withRolls (elect producer) (elect approved {roll with
+  classes := ["member","chair"], weights := [("member",1),("chair",1)]})).toOption == some (1,1,some .tTrue,.tTrue)
+#guard (withRolls (elect producer) (elect approved {roll with unique := []}) (sample none)).toOption.isNone
+#guard (withRolls (elect dormant) (elect approved {roll with unique := []})).toOption.isNone
+#guard (withRolls (elect dormant) approved).toOption.isNone
+#guard (withRolls (elect dormant) (elect approved)).toOption == some (0,1,none,.tTrue)
+#guard (withRolls (elect producer) (elect approved {roll with
+  classes := ["member","guest"],unique := [],weights := []}) (sample none)).toOption.isNone
+#guard (checkedRules (pkg [elect producer,elect approved {roll with unique := []}])).toOption.isNone
+
 end LexKernel.CompositionTests

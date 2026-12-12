@@ -19,6 +19,7 @@ def Stage.input (s : Stage) (source : String) (raw : Case) : Case :=
   let c := raw.atRecord
   {c with
     procedure := s.procedure
+    rosters := c.stageRosters (s.laws.flatMap StatutePackage.rules)
     slot := transfer c.slot source s.target.id
     evidenceFrom := transfer c.evidenceFrom source s.target.id
     disclosed := transfer c.disclosed source s.target.id}
@@ -78,7 +79,8 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   let leaves := all.flatMap StatutoryRule.leaves
   let quantities := all.flatMap StatutoryRule.inputs
   checkSharedObservations all
-  if (quantities.lookup source).isSome || leaves.any (fun
+  checkRosters (all.filter (·.activeAt raw.atRecord)) raw.rosters
+  if (quantities.lookup source).isSome || all.any (fun r => r.roster.any (·.id == source)) || leaves.any (fun
       | .slot x => x.id == source
       | .fact k .. => k == source
       | _ => false) then throw "source must be independent of statutory inputs"
