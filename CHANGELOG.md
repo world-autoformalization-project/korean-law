@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Check identified presidential actors separately from the timing of an impeachment vote.
 - Prove when a legal result preserves observable distinctions under every finite sequence of admitted changes.
 - Document contextual identity, open legal premises and the limits of composition guarantees.
 - Reject conflicting questions under one evidence key across packages and editions.

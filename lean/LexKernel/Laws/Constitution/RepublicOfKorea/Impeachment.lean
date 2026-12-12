@@ -102,11 +102,15 @@ def presidentialExerciseAt (event actLabel sameActor otherAuthority : String) : 
   let beforeVote := ConditionExpr.temporal (.dayLE (.event event) (.event vote) 1)
   let released := .neg (판단 Concepts.officialAuthoritySuspended.template) 그리고
     ordered 그리고 .temporal (.dayLE (.event decision) (.event event) 1) 그리고 .neg granted
+  -- Without actor evidence, retain the office-level assumption for an unaffected act.
+  let assumedOffice := ConditionExpr.cmp (u := .scalar) .eq (.const 0) (.const 0)
+  let presidentAct := ConditionExpr.guarded [sameActor,otherAuthority] (same 그리고 president) assumedOffice
+  let unaffected := beforeVote 또는 (inScope 그리고 .neg (판단 adopted))
   .guarded [vote,decision,"impeachingPresident","otherImpeachableOfficer","impeachmentStillPending",
       "impeachmentGranted",sameActor,otherAuthority]
-    (beforeVote 또는 (inScope 그리고 .neg (판단 adopted)) 또는
+    ((unaffected 그리고 presidentAct) 또는
       (.neg same 그리고 other) 또는 (same 그리고 president 그리고 released))
-    (.cmp (u := .scalar) .eq (.const 0) (.const 0))
+    assumedOffice
 
 private def jurisdiction : Judgment :=
   .position (.power "constitutionalCourt" "officer" {id := "adjudicate_impeachment"})
