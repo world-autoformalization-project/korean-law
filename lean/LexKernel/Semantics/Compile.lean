@@ -124,14 +124,41 @@ theorem Program.originTable_unique (p : Program) (t : p.OriginTable) :
   cases t with
   | mk paths h => subst paths; rfl
 
-/-- A path without any possible rebut has exactly its producer's status. -/
+/-- An alternative producer of the public conclusion cannot supply the
+    named witness. Only a producer excluded by temporal selection is a gap. -/
+def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
+  !p.closedSlice && !p.rules.any (·.id == id) &&
+    p.editions.any (fun r => !r.closedHistory && r.id == id && r.claims.contains k.canonical)
+
+/-- A query can name an unavailable version or even a nonexistent producer.
+    Validate the canonical claim against the active row before looking in
+    either block. A failed lookup must never address the first judgment. -/
 @[nospecialize] def Program.supportTruth (p : Program) [table : p.OriginTable] (result : RefEvalResult) (r : StatutoryRule)
     (k : Judgment) : Truth3 :=
-  let path := (r.id,k.canonical)
-  if !r.claims.contains k.canonical then .tFalse
-  else if table.paths.contains path then
-    result.ruleTruth (p.rules.length + p.keys.length + table.paths.indexOf path)
-  else result.ruleTruth ((p.rules.map (·.id)).indexOf r.id)
+  let key := k.canonical
+  if !r.claims.contains key then .tFalse else
+  match p.rules.findIdx? (fun a => a.id == r.id && a.claims.contains key) with
+  | none => if p.missingOrigin r.id k then .tUnknown else .tFalse
+  | some i =>
+    match table.paths.findIdx? (· == (r.id,key)) with
+    | none => result.ruleTruth i
+    | some j => result.ruleTruth (p.rules.length + p.keys.length + j)
+
+/-- Even a result with all bits set cannot create a producer or give an
+    existing producer a conclusion absent from its declaration. -/
+theorem Program.support_has_producer (p : Program) [p.OriginTable] (result : RefEvalResult)
+    (r : StatutoryRule) (k : Judgment) (supported : p.supportTruth result r k = .tTrue) :
+    ∃ i, ∃ h : i < p.rules.length, p.rules[i].id = r.id ∧
+      k.canonical ∈ p.rules[i].claims := by
+  unfold supportTruth at supported
+  dsimp only at supported
+  split at supported
+  · contradiction
+  split at supported
+  · split at supported <;> contradiction
+  · rename_i i found
+    obtain ⟨h,ok,_⟩ := List.findIdx?_eq_some_iff_getElem.mp found
+    exact ⟨i,h,by simpa using ok⟩
 
 @[nospecialize] def Program.established (p : Program) [p.OriginTable] (result : RefEvalResult) (r : StatutoryRule) :=
   r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
@@ -338,12 +365,6 @@ def coverageAt (allRules rules : List StatutoryRule)
     let missing := allRules.filter fun r => !r.closedHistory && r.claims.contains k
     guard (!missing.isEmpty)
     return (k, (missing.map (·.source.id)).eraseDups)
-
-/-- An alternative producer of the public conclusion cannot supply the
-    named witness. Only a producer excluded by temporal selection is a gap. -/
-def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
-  !p.closedSlice && !p.rules.any (·.id == id) &&
-    p.editions.any (fun r => !r.closedHistory && r.id == id && r.claims.contains k.canonical)
 
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do

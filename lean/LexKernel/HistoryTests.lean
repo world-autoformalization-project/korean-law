@@ -277,4 +277,28 @@ private def observed := {input apr.next with fact := fun _ => some (.flag true)}
 #guard (run ([grant,start] ++ otherStop "A" "B") observed).toOption == some (.tTrue,.tTrue)
 #guard (run ([grant,start] ++ otherStop "A" "C") observed).toOption == none
 
+-- The first public judgment is true. A missing producer used to read
+-- exactly that bit, while an invented claim borrowed an existing rule.
+private def supportQueries (rules : List StatutoryRule) : Except String (List Truth3) := do
+  let c := input mar
+  let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "sample", rules}] c
+  let d := (p.historyDecision c).closure
+  let unknown := {grant with id := "notInThisProgram"}
+  let altered := {grant with primary := .institution "unrelated" []}
+  let all := List.replicate (p.rules.length + p.keys.length + p.origins.length) true
+  return [d.ruleTruth p.rules.length, p.supportTruth d grant grant.primary,
+    p.supportTruth d unknown unknown.primary,p.supportTruth d altered altered.primary,
+    p.supportTruth ⟨all,all⟩ grant grant.primary]
+
+#guard (supportQueries [grant]).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tTrue]
+#guard (supportQueries [grant,start]).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tTrue]
+
+-- A queried but missing grant has a private witness row. An independent
+-- public producer and even a fabricated true witness cannot substitute.
+private def alternateGrant := {grant with id := "anotherGrant"}
+#guard (supportQueries [alternateGrant,expired,start]).toOption ==
+  some [.tTrue,.tUnknown,.tFalse,.tFalse,.tUnknown]
+#guard (supportQueries [alternateGrant,{expired with closedHistory := true},start]).toOption ==
+  some [.tTrue,.tFalse,.tFalse,.tFalse,.tFalse]
+
 end LexKernel.HistoryTests
