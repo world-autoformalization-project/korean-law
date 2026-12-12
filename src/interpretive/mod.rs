@@ -1,0 +1,345 @@
+//! The interpreter can supply evidence only. Lean selects in-force rules,
+//! computes dependency closures and owns every statutory decision.
+mod housing_lease;
+
+use crate::{array, text, V};
+use anyhow::{ensure, Context, Result};
+use serde_json::json;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Mode {
+    Strict,
+    Interpretive,
+    Exploratory,
+}
+
+impl Mode {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Strict => "strict",
+            Self::Interpretive => "interpretive",
+            Self::Exploratory => "exploratory",
+        }
+    }
+
+    fn admits(self, authority: Authority) -> bool {
+        match self {
+            Self::Strict => authority == Authority::StatutoryText,
+            Self::Interpretive => authority >= Authority::JudicialHolding,
+            Self::Exploratory => true,
+        }
+    }
+}
+
+// Weakest first. The aggregation sets an independent upper bound, even
+// when every factor draws on a reference with a higher authority.
+#[derive(Clone, Copy, PartialOrd, Ord, PartialEq, Eq)]
+enum Authority {
+    ExperimentalHeuristic,
+    ModelingAssumption,
+    JudicialHolding,
+    StatutoryText,
+}
+impl Authority {
+    fn name(self) -> &'static str {
+        match self {
+            Self::ExperimentalHeuristic => "experimentalHeuristic",
+            Self::ModelingAssumption => "modelingAssumption",
+            Self::JudicialHolding => "judicialHolding",
+            Self::StatutoryText => "statutoryText",
+        }
+    }
+}
+
+enum SourceTier {
+    PluginInternal,
+    SupremeCourtPanel,
+    CallerAssertion,
+}
+impl SourceTier {
+    fn name(self) -> &'static str {
+        match self {
+            Self::PluginInternal => "pluginInternal",
+            Self::SupremeCourtPanel => "supremeCourtPanel",
+            Self::CallerAssertion => "callerAssertion",
+        }
+    }
+}
+
+struct Proposal {
+    method: housing_lease::Method,
+    factor_authority: Authority,
+    factors: V,
+    evaluated: Vec<V>,
+    reference: &'static str,
+    warning: &'static str,
+    evidence: V,
+}
+
+const AGGREGATION: Authority = Authority::ExperimentalHeuristic;
+
+// Do not forward asserted provenance, injected plugins, or a per-row mode.
+// Evidence values are still independently validated by the Lean decoder.
+pub fn prepare(case: &V, nested: bool) -> Result<()> {
+    let fields = case.as_object().context("expected case")?;
+    if let Some(rows) = fields.get("relations") {
+        ensure!(!nested, "nested relations");
+        for key in fields.keys() {
+            ensure!(
+                matches!(key.as_str(), "relations" | "openWorld"),
+                "unsupported distribution field {key}"
+            );
+        }
+        for row in array(rows)? {
+            prepare(row, true)?;
+        }
+        return Ok(());
+    }
+    for key in fields.keys() {
+        ensure!(
+            matches!(
+                key.as_str(),
+                "id" | "scope"
+                    | "roleBindings"
+                    | "timeline"
+                    | "facts"
+                    | "procedure"
+                    | "sensitivity"
+                    | "slotInputs"
+                    | "stipulatedJudgments"
+            ),
+            "unsupported case field {key}"
+        );
+    }
+    for name in ["facts", "slotInputs"] {
+        if let Some(values) = case.get(name) {
+            for value in values
+                .as_object()
+                .context("expected evidence map")?
+                .values()
+            {
+                if let Some(e) = value.as_object() {
+                    for (key, value) in e {
+                        ensure!(
+                            matches!(key.as_str(), "kind" | "std" | "burdenBearer")
+                                && value.is_string(),
+                            "unsupported evidence field {key}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    if let Some(stips) = case.get("stipulatedJudgments") {
+        for s in array(stips)? {
+            ensure!(
+                s.as_object()
+                    .is_some_and(|o| o.keys().all(|k| matches!(k.as_str(), "key" | "value")))
+                    && s["key"].as_object().is_some_and(|o| o
+                        .keys()
+                        .all(|k| matches!(k.as_str(), "kind" | "predicateId" | "args"))),
+                "unsupported stipulation fields"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+struct Evidence {
+    applied: BTreeSet<&'static str>,
+    caller: BTreeSet<String>,
+}
+
+impl Evidence {
+    fn apply(&mut self, case: &mut V, baseline: &V, mode: Mode) -> Result<V> {
+        let mut available = BTreeSet::new();
+        for r in baseline["rules"]
+            .as_object()
+            .context("missing strict rules")?
+            .values()
+        {
+            for dep in array(&r["slotDependencies"])? {
+                available.insert(text(dep)?);
+            }
+        }
+        let proposals = housing_lease::proposals(&case["facts"], &available)?;
+        if case.get("slotInputs").is_none() {
+            case["slotInputs"] = json!({});
+        }
+        let slots = case["slotInputs"].as_object_mut().context("slotInputs")?;
+        let mut supplied = vec![];
+        for (id, v) in slots.iter() {
+            if v != "undecided" {
+                self.caller.insert(id.clone());
+            }
+            supplied.push(
+                json!({"id":id,"sourceTier":SourceTier::CallerAssertion.name(),"evidence":v}),
+            );
+        }
+        let mut decisions = vec![];
+        let mut downgraded = vec![];
+        for p in proposals {
+            let id = p.method.slot();
+            let authority = p.factor_authority.min(AGGREGATION);
+            let status = if slots.contains_key(id) {
+                "callerSpecified"
+            } else if mode.admits(authority) {
+                self.applied.insert(id);
+                slots.insert(id.into(), p.evidence.clone());
+                "applied"
+            } else {
+                downgraded.push(id);
+                "withheldByMode"
+            };
+            decisions.push(json!({"id":id,"status":status,"method":p.method.name(),"aggregationMethod":p.method.name(),
+                "sourceTier":SourceTier::PluginInternal.name(),"factorAuthority":p.factor_authority.name(),
+                "aggregationAuthority":AGGREGATION.name(),"effectiveAuthority":authority.name(),
+                "reference":p.reference,"factors":p.factors,"evaluatedFactors":p.evaluated,
+                "heuristicWarning":p.warning,"evidence":p.evidence}));
+        }
+        Ok(
+            json!({"mode":mode.name(),"callerAssertions":self.caller,"suppliedSlots":supplied,
+            "proposalAuthority":AGGREGATION.name(),"sourceTier":SourceTier::PluginInternal.name(),
+            "proposals":decisions,"applied":self.applied,"downgradedSlotIds":downgraded}),
+        )
+    }
+
+    fn annotate(&self, output: &mut V, deps: &V) -> Result<()> {
+        let mut affected = vec![];
+        let mut asserted = vec![];
+        for dep in array(deps)? {
+            let key = text(dep)?;
+            if self.applied.contains(key) {
+                affected.push(key);
+            }
+            if self.caller.contains(key) {
+                asserted.push(key);
+            }
+        }
+        output["heuristicDependent"] = json!(!affected.is_empty());
+        output["callerSlotDependent"] = json!(!asserted.is_empty());
+        output["effectiveAuthorityCeiling"] = if !affected.is_empty() {
+            json!(AGGREGATION.name())
+        } else if !asserted.is_empty() {
+            V::Null
+        } else {
+            json!(Authority::StatutoryText.name())
+        };
+        if !affected.is_empty() {
+            output["heuristicSlots"] = json!(affected);
+        }
+        if !asserted.is_empty() {
+            output["callerSlots"] = json!(asserted);
+        }
+        Ok(())
+    }
+}
+
+fn compare(out: &mut V, baseline: &V) {
+    let changed = out != baseline;
+    out["changedByExploration"] = json!(changed);
+    if changed {
+        out["strictBaseline"] = baseline.clone();
+    }
+}
+
+type Kernel<'a> = dyn FnMut(&V) -> Result<V> + 'a;
+
+pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+    prepare(&case, false)?;
+    let strict = query(&case)?;
+    if strict.get("error").is_some() {
+        return Ok(strict);
+    }
+    if case.get("relations").is_some() {
+        return distribution(case, strict, mode, query);
+    }
+    let mut evidence = Evidence::default();
+    let provenance = evidence.apply(&mut case, &strict, mode)?;
+    let mut out = if evidence.applied.is_empty() {
+        strict.clone()
+    } else {
+        query(&case)?
+    };
+    if out.get("error").is_some() {
+        return Ok(out);
+    }
+    for (id, r) in out["rules"].as_object_mut().context("rules")? {
+        if mode == Mode::Exploratory {
+            compare(r, &strict["rules"][id]);
+        }
+        evidence.annotate(r, &r["slotDependencies"].clone())?;
+    }
+    for (i, j) in out["judgments"]
+        .as_array_mut()
+        .context("judgments")?
+        .iter_mut()
+        .enumerate()
+    {
+        let baseline = &strict["judgments"][i];
+        ensure!(j["key"] == baseline["key"], "judgment key drift");
+        if mode == Mode::Exploratory {
+            compare(j, baseline);
+        }
+        evidence.annotate(j, &j["slotDependencies"].clone())?;
+    }
+    if out["sensitivity"] != strict["sensitivity"] {
+        out["strictSensitivity"] = strict["sensitivity"].clone();
+    }
+    out["interpretation"] = provenance;
+    Ok(out)
+}
+
+fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+    let mut relations = vec![];
+    let mut by_id = BTreeMap::new();
+    let mut changed = false;
+    for row in case["relations"].as_array_mut().context("relations")? {
+        let single = query(row)?;
+        let mut evidence = Evidence::default();
+        let provenance = evidence.apply(row, &single, mode)?;
+        changed |= !evidence.applied.is_empty();
+        relations.push(json!({"id":row["id"],"interpretation":provenance}));
+        by_id.insert(text(&row["id"])?.to_owned(), (evidence, single));
+    }
+    let mut out = if changed {
+        query(&case)?
+    } else {
+        strict.clone()
+    };
+    if out.get("error").is_some() {
+        return Ok(out);
+    }
+    for (field, baseline) in [
+        ("allocations", "strictAllocations"),
+        ("boundEffects", "strictBoundEffects"),
+        ("boundValidities", "strictBoundValidities"),
+        ("conflicts", "strictConflicts"),
+        ("mutexViolations", "strictMutexViolations"),
+    ] {
+        if out[field] != strict[field] {
+            out[baseline] = strict[field].clone();
+        }
+    }
+    let mark = |effect: &mut V| -> Result<()> {
+        let (evidence, single) = by_id
+            .get(text(&effect["relation"])?)
+            .context("unknown relation")?;
+        let id = text(&effect["rule"])?;
+        evidence.annotate(effect, &single["rules"][id]["slotDependencies"])
+    };
+    for key in ["boundEffects", "boundValidities"] {
+        for effect in out[key].as_array_mut().context("bound conclusions")? {
+            mark(effect)?;
+        }
+    }
+    for pair in out["conflicts"].as_array_mut().context("conflicts")? {
+        for effect in pair.as_array_mut().context("conflict pair")? {
+            mark(effect)?;
+        }
+    }
+    out["interpretation"] = json!({"mode":mode.name(),"relations":relations});
+    Ok(out)
+}

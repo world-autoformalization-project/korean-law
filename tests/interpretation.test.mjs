@@ -1,0 +1,113 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+
+const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
+const residence = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
+const renewal = "RULE-HL-6_3-1";
+const rent = "HL-SLOT-7-1-INAPPROPRIATE-RENT";
+const evidence = {kind:"proved", std:"highProbability"};
+const scenario = (more = {}) => ({
+  timeline: {asOf:"2026-06-01"},
+  facts: {
+    renewedByDemand:false, monthsBeforeExpiry:3, renewalUsedCount:0,
+    overdueRentMonths:0, tenantDemandedRenewal:true,
+    landlordConcreteResidencePlan:true, workplaceOrSchoolProximity:true,
+    ...more,
+  },
+});
+function batch(args, cases) {
+  const input = cases.map(c => JSON.stringify(c)).join("\n") + "\n";
+  return execFileSync(cli, ["eval", ...args], {input, encoding:"utf8", maxBuffer:16*1024*1024})
+    .trim().split(/\r?\n/).map(s => JSON.parse(s));
+}
+
+test("strict and interpretive both withhold internal aggregations", () => {
+  for (const [args,mode] of [[[], "strict"], [["--mode","strict"], "strict"],
+                             [["--interpretive"], "interpretive"], [["--mode","interpretive"],"interpretive"]]) {
+    const [out] = batch(args, [scenario({cpiOrTaxChangePct:-3})]);
+    const p = out.interpretation;
+    assert.equal(p.mode,mode);
+    assert.deepEqual(p.applied,[]);
+    assert.deepEqual(p.downgradedSlotIds,[residence,rent]);
+    for (const proposal of p.proposals) {
+      assert.equal(proposal.status,"withheldByMode");
+      assert.equal(proposal.sourceTier,"pluginInternal");
+      assert.equal(proposal.effectiveAuthority,"experimentalHeuristic");
+      assert.ok(proposal.heuristicWarning);
+    }
+    assert.equal(out.rules[renewal].adjudicative,"unknown");
+    assert.equal(out.rules[renewal].effectiveAuthorityCeiling,"statutoryText");
+    assert.equal(out.rules[renewal].heuristicDependent,false);
+  }
+  assert.notEqual(spawnSync(cli,["eval","--mode","bogus"],{input:""}).status,0);
+});
+
+test("authority follows the weakest factor and aggregation, with transitive dependencies", () => {
+  const [positive, contradictory, weak, expired] = batch(["--mode","exploratory"], [
+    scenario(), scenario({priorFalseRefusalHistory:true,marketRentDivergencePct:-5}),
+    scenario({workplaceOrSchoolProximity:false}), {...scenario(),timeline:{asOf:"2019-01-01"}},
+  ]);
+  const proposal = contradictory.interpretation.proposals[0];
+  assert.equal(proposal.factorAuthority,"modelingAssumption");
+  assert.equal(proposal.aggregationAuthority,"experimentalHeuristic");
+  assert.equal(proposal.aggregationMethod,"countScorecard");
+  assert.equal(proposal.evaluatedFactors.at(-1).sourceTier,"pluginInternal");
+  assert.equal(contradictory.interpretation.proposals[1].evidence.kind,"proved");
+  for (const [out,kind,active] of [[positive,"proved","false"],[contradictory,"disproved","true"],[weak,"unproven","true"]]) {
+    assert.equal(out.interpretation.proposals[0].evidence.kind,kind);
+    assert.equal(out.rules[renewal].pleadingClosure,active);
+    for (const key of [renewal,"RULE-HL-6-1","RULE-HL-6-2"]) {
+      assert.deepEqual(out.rules[key].heuristicSlots,[residence]);
+      assert.equal(out.rules[key].effectiveAuthorityCeiling,"experimentalHeuristic");
+    }
+    assert.equal(out.rules["RULE-HL-3-1"].heuristicDependent,false);
+  }
+  assert.equal(positive.rules[renewal].strictBaseline.pleadingClosure,"true");
+  assert.equal(positive.rules[renewal].changedByExploration,true);
+  assert.ok(positive.judgments.some(j=>j.heuristicDependent && j.heuristicSlots.includes(residence)));
+  assert.deepEqual(expired.interpretation.proposals,[]);
+});
+
+test("explicit caller evidence and undecided both block proposals",()=>{
+  const [manual,open] = batch(["--explore"],[evidence,"undecided"].map(value=>({
+    ...scenario(), slotInputs:{[residence]:value},
+  })));
+  for (const out of [manual,open]) {
+    assert.equal(out.interpretation.proposals[0].status,"callerSpecified");
+    assert.deepEqual(out.interpretation.applied,[]);
+    assert.equal(out.rules[renewal].changedByExploration,false);
+  }
+  assert.deepEqual(manual.rules["RULE-HL-6-2"].callerSlots,[residence]);
+  assert.equal(manual.rules[renewal].effectiveAuthorityCeiling,null);
+  assert.equal(open.rules[renewal].callerSlotDependent,false);
+});
+
+test("reject authority injection, slot spoofing and ill-typed factors per JSONL request",()=>{
+  const invalid = ["sourceTier","factorAuthority","effectiveAuthority","evaluatedFactors","aggregationAuthority","slotId"]
+    .map(field=>({...scenario(),slotInputs:{[residence]:{...evidence,[field]:"statutoryText"}}}));
+  invalid.push({...scenario(),overlays:[]}, {...scenario(),executionMode:"exploratory"},
+    {...scenario(),slotInputs:{unknown:evidence}}, scenario({priorFalseRefusalHistory:"yes"}),
+    scenario({cpiOrTaxChangePct:"5"}), {relations:[{...scenario(),plugin:{}}]});
+  const outputs=batch(["--explore"],[...invalid,scenario()]);
+  assert.equal(outputs.pop().error,undefined);
+  for(const out of outputs) assert.ok(out.error);
+});
+
+test("relation-bound effects retain isolated provenance and removed strict effects",()=>{
+  const row = (id,extra) => ({
+    id,scope:"home",...scenario({
+      houseValueWon:500000,depositWon:100000,region:"seoul",
+      hasOpposingPowerBeforeAuctionReg:true,subsequentToLeaseholdRegOrder:false,...extra,
+    }),
+    timeline:{asOf:"2026-06-01",events:{earliestMortgageDate:"2024-03-01"}},
+  });
+  const [out]=batch(["--explore"], [{relations:[
+    row("A",{}), row("B",{listedPropertyForSaleOrNewLease:true}),
+    {...row("C",{}),slotInputs:{[residence]:"undecided"}},
+  ]}]);
+  assert.ok(out.strictBoundEffects.some(e=>e.relation==="A" && e.rule===renewal));
+  const affected = out.boundEffects.filter(e=>e.rule===renewal);
+  assert.deepEqual(affected.map(e=>[e.relation,e.heuristicDependent]),[["B",true],["C",false]]);
+  assert.deepEqual(out.interpretation.relations[2].interpretation.applied,[]);
+});

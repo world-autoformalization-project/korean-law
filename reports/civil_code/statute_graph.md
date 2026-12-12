@@ -1,8 +1,5 @@
-# 규범 의존성·위임·우선순위·준용 그래프 — `civil_code`
+# 규범 관계
 
-- **노드(규범) 수:** 1 | **엣지(관계) 수:** 0 | **위임 순환 여부:** ✅ 순환 없음 | **준용 순환 여부:** ✅ 순환 없음
-
-```mermaid
-flowchart LR
-  RULE_CIVIL_618["RULE-CIVIL-618 (제3편 제2장 제7절 제618조 (임대차의 의의))"]
-```
+| 규칙 | 근거 | 효과 |
+|---|---|---|
+| RULE-CIVIL-618 | 제3편 제2장 제7절 제618조 (임대차의 의의) | 지위 청구권 · tenant → landlord · 작위 use_and_profit_leased_property<br>제도적 사실 lease_formed(tenant, landlord) |

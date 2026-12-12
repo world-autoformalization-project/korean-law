@@ -1,0 +1,96 @@
+[
+  {
+    "vectorId": "CIVIL_618_ALL_PROVED",
+    "description": "사용·수익 약정과 차임 지급 약정 모두 충족 시 L1/L2 tTrue, L3 true",
+    "request": {
+      "facts": {
+        "agreedUseAndProfit": true,
+        "agreedRentPayment": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-CIVIL-618"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-CIVIL-618"
+  },
+  {
+    "vectorId": "CIVIL_618_OMITTED_PRESERVES_UNKNOWN",
+    "description": "차임 지급 약정 미입력(undefined) 시 L1/L2 모두 tUnknown, L3 false",
+    "request": {
+      "facts": {
+        "agreedUseAndProfit": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-CIVIL-618"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-CIVIL-618"
+  },
+  {
+    "vectorId": "CIVIL_618_UNPROVEN_TENANT_NON_LIQUET",
+    "description": "임차인(proponent) 부담 요건이 명시적 unproven이면 L1 tUnknown, L2 tFalse, L3 false",
+    "request": {
+      "facts": {
+        "agreedUseAndProfit": true,
+        "agreedRentPayment": {
+          "kind": "unproven",
+          "burdenBearer": "tenant",
+          "std": "highProbability"
+        }
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-CIVIL-618"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-CIVIL-618"
+  },
+  {
+    "vectorId": "CIVIL_618_DISPROVED_FALSE",
+    "description": "차임 약정 반증(disproved) 시 L1/L2 모두 tFalse, L3 false",
+    "request": {
+      "facts": {
+        "agreedUseAndProfit": true,
+        "agreedRentPayment": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-CIVIL-618"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-CIVIL-618"
+  }
+]

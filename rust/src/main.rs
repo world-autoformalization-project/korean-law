@@ -1,0 +1,90 @@
+//! Composition root. Run from the checkout root.
+mod audit;
+#[path = "../../src/interpretive/mod.rs"]
+mod interpretive;
+mod port;
+mod projections;
+mod protocol;
+#[cfg(test)]
+mod tests;
+use anyhow::{bail, ensure, Context, Result};
+use interpretive::Mode;
+use serde_json::{json, Value as V};
+use std::{
+    io::{self, BufRead, Write},
+    process::{Command, Stdio},
+};
+
+fn text(v: &V) -> Result<&str> {
+    v.as_str().context("expected string")
+}
+fn array(v: &V) -> Result<&Vec<V>> {
+    v.as_array().context("expected array")
+}
+fn read(path: &str) -> Result<V> {
+    serde_json::from_slice(&std::fs::read(path).with_context(|| path.to_owned())?)
+        .with_context(|| path.to_owned())
+}
+fn kernel() -> Command {
+    Command::new(format!(
+        "lean/.lake/build/bin/lexkernel{}",
+        std::env::consts::EXE_SUFFIX
+    ))
+}
+
+fn evaluate(mode: Mode) -> Result<()> {
+    let mut child = kernel()
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let mut input = child.stdin.take().context("stdin")?;
+    let mut output = io::BufReader::new(child.stdout.take().context("stdout")?).lines();
+    for line in io::stdin().lock().lines() {
+        let line = line?;
+        let mut execute = || -> Result<V> {
+            let case: V = serde_json::from_str(&line)?;
+            interpretive::evaluate(case, mode, &mut |request| {
+                writeln!(input, "{request}")?;
+                Ok(serde_json::from_str(
+                    &output.next().context("kernel closed")??,
+                )?)
+            })
+        };
+        println!(
+            "{}",
+            execute().unwrap_or_else(|err| json!({"error":err.to_string()}))
+        );
+    }
+    drop(input);
+    ensure!(child.wait()?.success(), "kernel failed");
+    Ok(())
+}
+
+fn main() -> Result<()> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match args
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
+        ["sync"] | ["check"] => {
+            let out = kernel().arg("export").output()?;
+            ensure!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let ir = serde_json::from_slice(&out.stdout)?;
+            audit::validate(&ir)?;
+            projections::run(&ir, args[0] == "sync")
+        }
+        ["port-law", rest @ ..] => port::run(rest),
+        ["eval"] | ["eval", "--mode", "strict"] => evaluate(Mode::Strict),
+        ["eval", "--interpretive"] | ["eval", "--mode", "interpretive"] => evaluate(Mode::Interpretive),
+        ["eval", "--explore"] | ["eval", "--mode", "exploratory"] => evaluate(Mode::Exploratory),
+        _ => bail!(
+            "usage: lexctl check | sync | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
+        ),
+    }
+}

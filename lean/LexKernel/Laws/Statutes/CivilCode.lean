@@ -1,0 +1,32 @@
+import LexKernel.NormativeIR.Rule
+
+namespace LexKernel.Laws.Statutes.CivilCode
+
+def CIVIL_ART_618 : Source :=
+  ⟨"CIVIL-ART-618", "제3편 제2장 제7절 제618조 (임대차의 의의)", ⟨1960, 1, 1⟩, none,
+    "d36c1904fe6683d2a9ce487617cb64da31c674b9a1c4f64c8244d036b38604f8"⟩
+
+def RULE_CIVIL_618 : 규범 where
+  id := "RULE-CIVIL-618"
+  title := "민법 일반 임대차의 의의 및 성립 효력"
+  source := CIVIL_ART_618
+  rank := .statute
+  regime := .civilFlexible
+  category := .conduct
+  mandatory := false
+  proponent := "tenant"
+  pre := (.fact "agreedUseAndProfit" "목적물 사용·수익 약정" none (some "tenant") (some .constitutive)
+    그리고 .fact "agreedRentPayment" "차임 지급 약정" none (some "tenant") (some .constitutive))
+  interpretiveCommitments := [{ phrase := "약정", choice := "성립을 주장하는 임차인을 두 약정의 증명책임자로 둠", rationale := "임차인 청구 모형에서 요건별 증명책임을 고정" }]
+  primary := .position (.claim "tenant" "landlord"
+    { id := "use_and_profit_leased_property" })
+  additional := [.institution "lease_formed" ["tenant","landlord"]]
+
+def statute : StatutePackage where
+  lawPath := "statutes/civil_code"
+  title := "민법 (제3편 채권 제2장 제7절 임대차)"
+  statuteId := "KR-LAW-CIVIL-CODE"
+  rules := [
+    RULE_CIVIL_618]
+
+end LexKernel.Laws.Statutes.CivilCode

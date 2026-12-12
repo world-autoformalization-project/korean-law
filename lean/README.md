@@ -1,24 +1,37 @@
-# `lean/` — Lean 4 Kernel Formalization & Proofs
+# Lean 4 실행 커널
 
-Self-contained **Lean 4 (`v4.14.0`)** project with zero external library dependencies (no Mathlib download overhead; compiles in ~13 seconds in CI).
+`lake build`는 라이브러리, 일반 정리, 사례 증명, `lexkernel` 실행 파일을 빌드합니다. `LexKernel/Laws/Registry.lean`의 모듈이 단일 법령 목록입니다. `Main.lean`만 구체 법령과 응용 코드를 연결하고 표준 입출력을 처리합니다.
 
-## Module Structure
+| 경계 | 책임 |
+|---|---|
+| [Core](LexKernel/Core.lean), [NormativeIR](LexKernel/NormativeIR/Rule.lean) | 호펠드 관계, 단위가 있는 산식, 절차와 수권 |
+| [Laws](LexKernel/Laws/Registry.lean) | 원문 참조, 기초 해석, 법령별 순수 선언 |
+| [Semantics](LexKernel/Semantics/Compile.lean) | 시점 필터, 준용, 동일 판단 정규화, CoreProgram 구성 |
+| [RefEvaluator](LexKernel/Semantics/RefEvaluator.lean) | 긍정·부정 의존을 구분하는 고정점 |
+| [Ports](LexKernel/Ports/CaseInput.lean) | JSON을 값으로 변환하고 버전이 있는 표현식을 내보냄 |
+| [Application](LexKernel/Application/Evaluate.lean) | 결정의 층위, 근거 경로, 금액, 반사실 분석과 배분 |
+| [Theorems](LexKernel/Theorems.lean), [KernelTheorems](LexKernel/Semantics/KernelTheorems.lean) | 실행식 성질과 추상 커널의 조건부 정리 |
 
-| File | Source | Contents |
-| :--- | :---: | :--- |
-| `LexKernel/Core.lean` | Handcrafted | Plane 1 IR types mirrored 1:1 with `src/domain/`, plus 8 meta-theorems (Hohfeld involutions, `legalFiction` irrebuttability, criminal/tax regime guards, Kelsen rank order, `a fortiori` monotonicity). |
-| `LexKernel/Semantics/Approx.lean` | Handcrafted | Common AFT partial-information algebra (`ApproxResult`, `ApproxBool`, `ApproxInt`, `ApproxDate`, `ApproxSet`, `evalProRataInterval`) with γ-soundness, precision monotonicity, and allocation cap proofs. |
-| `LexKernel/Semantics/{JudgmentIR,RefEvaluator,KernelTheorems}.lean` | Handcrafted | Law-agnostic `CoreProgram` IR, hybrid `List Bool` AFT Judgment-WFS reference evaluator (`refEvalProgram`), and universal convergence/monotonicity/reinstatement/conflict-safety theorems. |
-| `LexKernel/HousingLease.lean` | Handcrafted | Housing Lease Protection Act core functions, 2021 & 2023 all-4-region decree brackets, and SHA-256 anchored `StatutorySlot`. |
-| `LexKernel/Theorems.lean` | Handcrafted | 25 machine-checked proofs across handcrafted and auto-projected IR (incl. Art. 7 AFT 5% ceiling refutation even under missing ordinance, Art. 6-3 Rosenberg burden separation, Art. 3-3 separation & exclusion). |
-| `LexKernel/Generated/*.lean` | **Auto-Projected** | Deterministically generated from Plane 1 IR by `lean_projector.ts`, `core_program_projector.ts`, and `conformance_projector.ts` (`Conformance.lean` proves `TS ≡ Lean 4` via `by decide`). **Do not edit manually** — run `npm run sync-projections`. |
+## 개념과 실행 규칙
 
-## Verification
+`primary`와 `additional`은 한 규칙이 지지하는 비어 있지 않은 결론 목록입니다. `.institution`은 제도적 사실, `.position`은 지위, `.validity`는 지정된 행위의 효력입니다. `.normValid`는 조건에서만 조회할 수 있습니다. `.judgment`는 결론의 지지 여부를, `.supportedBy`는 특정 규칙에서 그 결론으로 가는 경로를 조회합니다.
 
-```bash
-npm run lean:build   # runs `lake --dir=lean build`
+`그리고`, `또는`, `.neg`는 [NAND 한 종류](LexKernel/Semantics/JudgmentIR.lean)로 컴파일됩니다. [표현력 정리](LexKernel/Expressiveness.lean)와 [법령 조건식의 보존 증명](LexKernel/LoweringSafety.lean)은 비교용 명세로 동치를 검사합니다.
+
+## JSONL
+
+저장소 루트에서 `node scripts/run.mjs eval`을 실행합니다. 각 줄은 JSON 한 개입니다. 실패하면 그 줄에 `error`가 돌아옵니다. 금액과 비율은 정수입니다. 원화, 개월 수, 백분율, bp는 별도 단위입니다. 큰 정수를 읽을 때 클라이언트의 정밀도에 주의하세요.
+
+```json
+{"timeline":{"asOf":"2026-06-01"},"facts":{"monthsSinceLastIncrease":13,"currentRentWon":1000000,"requestedRentWon":1030000,"localOrdinanceCapBps":300},"slotInputs":{"HL-SLOT-7-1-INAPPROPRIATE-RENT":{"kind":"proved","std":"highProbability"}},"sensitivity":"RULE-HL-7-1"}
 ```
 
-## Typed rule kernel
+- `facts`의 생략은 미상, `null`은 명시적 부재입니다. 불리언은 직접 주어진 사실입니다. 증거 객체의 `kind`는 `proved`, `disproved`, `unproven`입니다. 마지막에는 비어 있지 않은 `burdenBearer`가 필요합니다. 이 세 필드 외의 메타데이터로 권위를 부여할 수 없습니다. `std`는 `primaFacie`, `highProbability`, `beyondReasonableDoubt`입니다.
+- `slotInputs`의 미입력과 `"undecided"`는 증명 부족과 구분합니다. `stipulatedJudgments`는 법령이 허용한 명제에 한합니다. 테스트용 `--fixture`에서만 `ruleIds`로 부분 프로그램을 지정합니다.
+- `procedure` 기본값 `civilPleading`은 미정 예외에 민사 절차의 기본 처리를 적용합니다. `openRecord`는 재판 층의 미정을 유지합니다. `epistemic`, `adjudicative`, `pleadingClosure`는 각각 논리값 문자열입니다. 절차 종결 후에도 미정일 수 있습니다.
+- `normValid`는 무효화 공격의 결과입니다. `conditionsSatisfied`와 `procedurallyEstablished`는 배제 전 요건입니다. `pleadingClosure`는 배제 후 채택 여부입니다. `effectFullyDetermined`는 해당 경로의 결론과 금액이 확정됐는지 표시합니다.
+- `rules[id].conclusions`에는 그 규칙에서 반박을 통과한 결론만 들어갑니다. `effect`와 `validity`는 그중 첫 지위와 첫 행위 효력이며 없으면 `null`입니다. 내보내기에서는 선언된 전체 목록과 그 첫 항목들을 표시합니다. `judgments[].paths[].supportTruth`는 해당 경로의 지지 상태이고 `ruleTruth`는 규칙 채택 여부입니다.
+- `judgments[].paths`에서 같은 결론의 지지 규칙과 반박을 확인합니다. `sensitivity`는 선택한 규칙에 영향을 주는 슬롯을 전수 검사합니다. 열린 슬롯 12개를 넘으면 오류를 반환합니다.
+- `relations`에 각 사건과 `id`, `scope`를 함께 넣으면 동일 주택별 공동 상한을 배분합니다. `openWorld` 기본값은 `true`입니다. `roleBindings`의 역할별 개체 ID로 판정 후 지위를 구체화합니다. 바인딩하지 않은 역할은 관계마다 구분합니다. `boundEffects`와 `boundValidities`에 지위와 행위 효력을 각각 모읍니다. 명단이 완전할 때만 `false`를 사용합니다. 공동 상한 불일치와 중복 ID는 오류입니다.
 
-The pure rule language lives in `LexKernel/NormativeIR`. `Semantics/Compile.lean` constructs signed rule and judgment dependencies. `LoweringSafety.lean` connects the actual condition translation to the expressiveness proof. The existing generated declarations stay isolated under `LexKernel.Generated` until the registry switches over.
+`lexkernel export`는 감사용 `lexkernel/1` 전체 트리를 출력합니다. 커널에 파일 I/O, 해석 플러그인, 법령명에 의존하는 분기를 넣지 마세요.

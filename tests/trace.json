@@ -1,0 +1,224 @@
+{
+  "RULE-CIVIL-618": [
+    {
+      "phrase": "사용, 수익",
+      "path": "/effect/action",
+      "expected": "use_and_profit_leased_property"
+    }
+  ],
+  "RULE-HL-3-1": [
+    {
+      "phrase": "그 다음 날부터",
+      "path": "/pre/args/1/args/1/args/0/nextDay/keys/1",
+      "expected": "residentRegistrationDate"
+    }
+  ],
+  "RULE-HL-3-4": [
+    {
+      "phrase": "임대인의 지위를 승계",
+      "path": "/effect/action",
+      "expected": "assume_landlord_position_and_return_deposit"
+    }
+  ],
+  "RULE-HL-3_2-2": [
+    {
+      "phrase": "확정일자",
+      "path": "/effect/action",
+      "expected": "priority_deposit_repayment_over_junior_creditors"
+    }
+  ],
+  "RULE-HL-3_3-1-APPLY": [
+    {
+      "phrase": "신청",
+      "path": "/effect/action",
+      "expected": "initiate_leasehold_registration_proceeding"
+    }
+  ],
+  "RULE-HL-3_3-1-ORDER": [
+    {
+      "phrase": "소명",
+      "path": "/effect/action",
+      "expected": "issue_leasehold_registration_order"
+    }
+  ],
+  "RULE-HL-3_3-5-ACQUIRE": [
+    {
+      "phrase": "임차권등기를 마치면",
+      "path": "/effect/action",
+      "expected": "acquire_opposing_and_priority_via_registration"
+    }
+  ],
+  "RULE-HL-3_3-5-PRESERVE": [
+    {
+      "phrase": "대항력",
+      "path": "/effect/action",
+      "expected": "preserve_opposing_and_priority_after_move_out"
+    }
+  ],
+  "RULE-HL-3_3-6": [
+    {
+      "phrase": "권리가 없다",
+      "path": "/effect/kind",
+      "expected": "noRight"
+    }
+  ],
+  "RULE-HL-4-1": [
+    {
+      "phrase": "기간을 정하지 아니하거나",
+      "path": "/pre/args/0/op",
+      "expected": "absent"
+    }
+  ],
+  "RULE-HL-4-2": [
+    {
+      "phrase": "보증금을 반환받을 때까지",
+      "path": "/effect/action",
+      "expected": "statutory_lease_continuation_until_deposit_return"
+    }
+  ],
+  "RULE-HL-6-1": [
+    {
+      "phrase": "다시 임대차한 것으로 본다",
+      "path": "/conclusions/0/args/0",
+      "expected": "implied_lease_renewal"
+    },
+    {
+      "phrase": "그 기간이 끝난 때",
+      "path": "/pre/args/1/args/0/args/0/nextDay/keys/0",
+      "expected": "leaseExpiryDate"
+    }
+  ],
+  "RULE-HL-6-2": [
+    {
+      "phrase": "존속기간은 2년",
+      "path": "/temporal/duration/months",
+      "expected": 24
+    }
+  ],
+  "RULE-HL-6_2-1": [
+    {
+      "phrase": "계약이 갱신된 경우",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/0/nextDay/byEvent",
+      "expected": "terminationNoticeReceiptDate"
+    },
+    {
+      "phrase": "3개월",
+      "path": "/pre/args/1/args/1/args/0/elapsed/months",
+      "expected": 3
+    },
+    {
+      "phrase": "그 효력이 발생한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "renewed_lease_terminated"
+    }
+  ],
+  "RULE-HL-6_2-NOTICE": [
+    {
+      "phrase": "언제든지",
+      "path": "/effect/action",
+      "expected": "notify_lease_termination"
+    }
+  ],
+  "RULE-HL-6_3-1": [
+    {
+      "phrase": "1회",
+      "path": "/effect/qualifiers/0/1",
+      "expected": "1"
+    }
+  ],
+  "RULE-HL-6_3-4": [
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-HL-6_2-1"
+    },
+    {
+      "phrase": "임대차의 해지에 관하여는",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "notify_lease_termination"
+    }
+  ],
+  "RULE-HL-6_3-5": [
+    {
+      "phrase": "손해를 배상",
+      "path": "/effect/action",
+      "expected": "pay_renewal_refusal_damages"
+    }
+  ],
+  "RULE-HL-6_3-6": [
+    {
+      "phrase": "합의가 이루어지지 않는 한",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "damagesAgreedAtRefusal"
+    },
+    {
+      "phrase": "큰 금액",
+      "path": "/outputs/statutoryDamagesWon/op",
+      "expected": "max"
+    },
+    {
+      "phrase": "합의가 이루어지지 않는 한",
+      "path": "/pre/args/1/op",
+      "expected": "not"
+    }
+  ],
+  "RULE-HL-7-1": [
+    {
+      "phrase": "20분의 1",
+      "path": "/outputs/maxRentIncreaseWon/args/1/args/1",
+      "expected": 20
+    }
+  ],
+  "RULE-HL-7-1-REDUCE": [
+    {
+      "phrase": "증감",
+      "path": "/effect/action",
+      "expected": "reduce_rent_or_deposit"
+    }
+  ],
+  "RULE-HL-8-1": [
+    {
+      "phrase": "우선하여 변제",
+      "path": "/effect/action",
+      "expected": "super_priority_deposit_repayment"
+    }
+  ],
+  "RULE-HL-10": [
+    {
+      "phrase": "효력이 없다",
+      "path": "/validity",
+      "expected": "LexKernel.LegalValidity.void"
+    }
+  ],
+  "RULE-HL-6_3-4-DERIVED": [
+    {
+      "phrase": "준용한다",
+      "path": "/derivedFrom",
+      "expected": "RULE-HL-6_2-1"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/0/elapsed/months",
+      "expected": 3
+    },
+    {
+      "phrase": "임대차의 해지에 관하여는",
+      "path": "/conclusions/0/args/0",
+      "expected": "renewed_lease_terminated"
+    }
+  ],
+  "RULE-HL-DEC-10-11-2023": [
+    {
+      "phrase": "주택가액의 2분의 1",
+      "path": "/outputs/halfHouseValueCapWon/args/1",
+      "expected": 2
+    }
+  ],
+  "RULE-HL-DEC-10-11-2021": [
+    {
+      "phrase": "주택가액의 2분의 1",
+      "path": "/outputs/halfHouseValueCapWon/args/1",
+      "expected": 2
+    }
+  ]
+}

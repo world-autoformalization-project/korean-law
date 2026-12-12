@@ -3,13 +3,9 @@ import LexKernel.Semantics.Approx
 import LexKernel.Semantics.JudgmentIR
 import LexKernel.Semantics.RefEvaluator
 import LexKernel.Semantics.KernelTheorems
-import LexKernel.HousingLease
 import LexKernel.Theorems
-import LexKernel.Generated.CivilCode
-import LexKernel.Generated.HousingLease
-import LexKernel.Generated.HousingLeaseDecree
-import LexKernel.Generated.Conformance
-import LexKernel.Application.Allocation
-import LexKernel.RevisionTests
 import LexKernel.LicensingTests
+import LexKernel.Application.Evaluate
+import LexKernel.RevisionTests
+import LexKernel.Expressiveness
 import LexKernel.LoweringSafety
