@@ -62,12 +62,13 @@ inductive Target where
   | premise (key : Judgment)
   | conclusion (key : Judgment)
   | inference (name : String)
+  | undercut (name : String)
   deriving Repr, DecidableEq
 
 def Target.hits (a : Argument) : Target → Bool
   | .premise key => a.premises.any (·.canonical == key.canonical)
   | .conclusion key => a.conclusion.canonical == key.canonical
-  | .inference name => a.inference == name
+  | .inference name | .undercut name => a.inference == name
 
 structure Attack where
   attacker : String
@@ -85,6 +86,16 @@ def grounded (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
 /-- Contradictory or absent grounds never manufacture a tie-break. -/
 def prefer (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
   grounded ctx ps a b && !grounded ctx ps b a
+
+/-- A challenge to the applicability of a warrant is independent of
+    preferences between rival readings. Its own support must still survive. -/
+def Attack.blocked (e : Attack) (ctx : Context) (ps : List Preference) (target : String) : Bool :=
+  match e.target with
+  | .undercut _ => false
+  | _ => prefer ctx ps target e.attacker
+
+theorem undercut_independent (a b name : String) (ctx : Context) (ps : List Preference) :
+    (Attack.mk a (.undercut name)).blocked ctx ps b = false := rfl
 
 theorem prefer_asymmetric (ctx : Context) (ps : List Preference) (a b : String)
     (h : prefer ctx ps a b = true) : prefer ctx ps b a = false := by
@@ -121,8 +132,8 @@ def Dispute.compile (d : Dispute) (ctx : Context) : Except String CoreProgram :=
     let pre := a.premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k.canonical)))) (CoreCond.cConst (.ok asserted))
     let defeats := indexed.filterMap fun (b,i) =>
-      if d.attacks.any (fun edge => edge.attacker == a.id && edge.target.hits b) &&
-          !prefer ctx d.preferences b.id a.id then some i else none
+      if d.attacks.any (fun edge => edge.attacker == a.id && edge.target.hits b &&
+          !edge.blocked ctx d.preferences b.id) then some i else none
     return ({
       id := a.id, rankLevel := 0, proponent := a.id, pre, exc := none,
       conclusions := [keys.indexOf a.conclusion.canonical], excludes := defeats,

@@ -89,3 +89,17 @@ test("malformed references and duplicates fail per line without contaminating th
   assert.equal(results.at(-1).conclusions.included, "true");
   assert.ok(lines([network], [])[0].error);
 });
+
+test("a contextual preference cannot authorize an inference whose warrant fails", () => {
+  const challenge = network.attacks[0];
+  const undercut = {...challenge,kind:"undercut"};
+  const [weak, strong, both, malformed] = lines([[challenge], [undercut],
+    [challenge,undercut], [{...challenge,kind:"untyped"}]].map(attacks=>({...network,attacks})));
+  assert.equal(weak.conclusions.included,"true");
+  for (const out of [strong,both]) {
+    assert.equal(out.conclusions.included,"false");
+    assert.equal(out.conclusions.excluded,"true");
+    assert.equal(out.attacks.find(a=>a.kind==="undercut").blockedByPreference,false);
+  }
+  assert.match(malformed.error,/attack kind/);
+});
