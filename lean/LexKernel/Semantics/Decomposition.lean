@@ -6,13 +6,14 @@ import LexKernel.Semantics.JointResolution
 namespace LexKernel.CyclicComposition
 open Semantics
 
-/-- The four ordered declaration streams read by buildProgram, including
+/-- The five ordered declaration streams read by buildProgram, including
     those read during expansion and diagnostics. Labels and file locations
     have no role in this theorem about the Lean evaluator. -/
 structure Repartition (a b : List StatutePackage) : Prop where
   rules : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules
   inputs : a.flatMap StatutePackage.inputs = b.flatMap StatutePackage.inputs
   tables : a.flatMap StatutePackage.tables = b.flatMap StatutePackage.tables
+  premises : a.flatMap StatutePackage.stipulable = b.flatMap StatutePackage.stipulable
   caps : a.flatMap StatutePackage.aggregateCaps = b.flatMap StatutePackage.aggregateCaps
 
 namespace Repartition
@@ -44,7 +45,7 @@ private theorem diagnostics (c : Case) :
     references, available editions, or successful expansion is required. -/
 theorem build (c : Case) (slice : List String := []) :
     buildProgram a c slice = buildProgram b c slice := by
-  simp only [buildProgram,h.checked,h.diagnostics,h.tables]
+  simp only [buildProgram,h.checked,h.diagnostics,h.tables,h.premises]
 
 theorem evaluate (c : Case) :
     (buildProgram a c).map (·.historyDecision c.atRecord) =

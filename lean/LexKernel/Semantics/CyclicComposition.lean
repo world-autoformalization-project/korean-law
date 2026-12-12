@@ -158,7 +158,7 @@ private def checkLinks (p : Program) (staged := false) : Except String Unit := d
     for leaf in r.leaves do
       match leaf with
       | .judgment k =>
-        unless claims.contains k.canonical do throw ("missing judgment producer: " ++ r.id)
+        unless claims.contains k.canonical || p.externalPremises.contains k.canonical do throw ("missing judgment producer: " ++ r.id)
       | _ => pure ()
 
 def link (packages : List StatutePackage) (raw : Case) : Except String (Joint packages raw) := do

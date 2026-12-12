@@ -82,6 +82,9 @@ structure Program where
   /-- All source editions permitted by this request, prior to temporal selection. -/
   editions : List StatutoryRule := []
   closedSlice : Bool := false
+  /-- Declared inputs without a producer in any registered edition. These
+      are open questions, not missing historical versions. -/
+  externalPremises : List Judgment := []
 
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
@@ -299,8 +302,10 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let tables := packages.flatMap (·.tables)
   let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
+  let externalPremises := ((packages.flatMap (·.stipulable)).map Judgment.canonical).eraseDups.filter
+    fun k => !allRules.any (fun r => r.claims.contains k)
   return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
-    !slice.isEmpty⟩
+    !slice.isEmpty,externalPremises⟩
 
 /-- A fallback is provisional. Explicit evidence or stipulation selects the detailed formula. -/
 def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
@@ -349,6 +354,9 @@ def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :
         if r.rebuts.any (·.canonical == k) then some (p.keys.length+n) else none) : CoreRule }
   ⟨rows,p.keys.map Judgment.ir ++ p.origins.map (fun (id,k) => .supportPath id (p.keys.indexOf k))⟩
 
+def Program.openPremise (p : Program) (k : Judgment) : Bool :=
+  p.externalPremises.contains k || p.uncovered.any (·.1 == k)
+
 def Program.environment (p : Program) (c : Case) : CaseEnv :=
   let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot s => some s | _ => none)
   let value := fun k => do
@@ -364,7 +372,7 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
       match c.stipulations.find? (fun s => s.1.canonical == k) with
       | some (_,v) => return .ok v
       | none =>
-        guard (p.uncovered.any (·.1 == k))
+        guard (p.openPremise k)
         return .ok .tUnknown }
 
 structure Decision where

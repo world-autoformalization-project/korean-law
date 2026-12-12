@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Keep an unanswered external judgment unknown when no edition can produce it.
 - Keep guarded and negated dates inside the premises of exported statutes and audits.
 - Model the Article 53 legislative procedure and distinguish impeachment resolution, suspension, jurisdiction, votes and removal under Articles 65, 111 and 113.
 - Use Civil Act 21454 addendum article 2 to select the loss-of-inheritance branch for earlier openings.

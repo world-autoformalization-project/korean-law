@@ -108,3 +108,5 @@ Grounding.Signature.template names the slots in a registered declaration. A conc
 Historical grants exclude future anchors. Transition state is local to the ordered parties, object, jurisdiction and result. A supplied observation shared by distinct scopes is ambiguous and rejected. See [transitions](../docs/semantics/transitions.md).
 
 The exported `temporal` field is the rule’s declared effect. Dates inside `pre` and `exc` retain their logical scope. A test of an elapsed interval under a negation or alternative never supplies an effect.
+
+[External legal premises](../docs/semantics/epistemic-semantics.md) without a producer in any edition remain unknown unless expressly supplied. Their absence is distinct from a missing edition.
