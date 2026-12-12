@@ -1,0 +1,144 @@
+import LexKernel.NormativeIR.Office
+import LexKernel.Laws.Statutes.Administration.Judgments.Effects
+
+namespace LexKernel.Laws.Statutes.Administration.Judgments
+
+private def splitAgency := some "대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함"
+
+def RULE_AL_30_1 : 규범 where
+  id := "RULE-AL-30-1"
+  title := "해당 취소 사건에 관하여 기속되는 행정청"
+  source := art30_1
+  coupledArticleJustification := splitAgency
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := cancellation 그리고
+    (사실 "adminAgencyIsParty" "평가하는 행정청이 이 취소소송의 당사자임" 또는 .slot related)
+  primary := bound.template
+  references := [RULE_AL_29_1_CANCEL.id]
+  interpretiveCommitments := [
+    {phrase := "그 밖의 관계행정청", choice := "이 사건과 행정청의 관계를 별도 심사함"
+     rationale := "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음"
+     status := .openForPlane2}]
+
+def RULE_AL_30_1_CONFLICT : 규범 where
+  id := "RULE-AL-30-1-CONFLICT"
+  title := "후속 처분의 해당 사유와 취소판결의 기속력 저촉"
+  source := art30_1
+  coupledArticleJustification := splitAgency
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_AL_30_1.id bound.template 그리고
+    ordered finalDate "adminLaterActDate" 그리고 known "adminLaterActDate" 그리고
+    사실 "adminLaterAct" "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함" 그리고
+    .slot overlap 그리고 .slot inconsistent
+  primary := conflict.template
+  references := [RULE_AL_30_1.id]
+  interpretiveCommitments := [
+    {phrase := "그 사건에 관하여", choice := "후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함"
+     rationale := "같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음"
+     status := .openForPlane2}]
+
+private def splitDuty := some "재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함"
+
+def RULE_AL_30_2 : 규범 where
+  id := "RULE-AL-30-2"
+  title := "신청에 대한 거부처분 취소의 재처분 근거"
+  source := art30_2
+  coupledArticleJustification := splitDuty
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := cancellation 그리고 사실 "adminPriorApplication" "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임" 그리고
+    .clause "cause" (사실 "adminRefusal" "이전 신청에 대한 거부처분임")
+  primary := reconsider.template
+  references := [RULE_AL_29_1_CANCEL.id]
+
+def RULE_AL_30_3 : 규범 where
+  id := "RULE-AL-30-3"
+  title := "신청에 따른 처분이 절차 위법으로 취소된 경우의 준용"
+  source := art30_3
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := cancellation 그리고 사실 "adminPriorApplication" "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임" 그리고
+    사실 "adminProceduralGround" "이 부분의 취소 이유가 절차의 위법임"
+  primary := procedural.template
+  references := [RULE_AL_30_2.id,RULE_AL_29_1_CANCEL.id]
+  mutatis := some ⟨RULE_AL_30_2.id,"RULE-AL-30-3-APPLIED","cause",none⟩
+  interpretiveCommitments := [
+    {phrase := "신청에 따른 처분", choice := "신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈"
+     rationale := "직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음"}]
+
+private def redecision : Office.Power :=
+  ⟨⟨⟨"agency"⟩,⟨"issuingAgency"⟩⟩,{id := "decide_prior_application"},⟨"priorApplication"⟩⟩
+
+private def duty : ObligationSpec where
+  duty := .duty "agency" "applicant" (redecision.action true)
+  objectId := "priorApplication"
+  jurisdiction := "KR"
+  accrual := some {trigger := {event := finalDate}, onExpiry := .unresolved}
+  performances := [⟨"RULE-AL-30-2-PERFORM",performed.template⟩]
+
+def RULE_AL_30_2_DUTY : 규범 where
+  id := "RULE-AL-30-2-DUTY"
+  title := "처분청의 이전 신청에 대한 재처분의무"
+  source := art30_2
+  coupledArticleJustification := splitDuty
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_AL_30_2.id reconsider.template 또는
+    .supportedBy "RULE-AL-30-3-APPLIED" reconsider.template
+  primary := dutyArises.template
+  additional := [.position duty.duty]
+  obligation := some duty
+  references := [RULE_AL_30_2.id,"RULE-AL-30-3-APPLIED"]
+  interpretiveCommitments := [
+    {phrase := "다시 이전의 신청에 대한 처분", choice := "해당 신청과 처분청에 관해 확정일에 발생하는 단일 의무로 기록함"
+     rationale := "거부와 절차 위법이 겹쳐도 같은 재처분을 두 번 요구하지 않음. 인용 여부와 이행 기한은 확정하지 않음"}]
+
+private def newDecision := redecision.template "applicant"
+
+def RULE_AL_30_2_AUTHORITY : 규범 where
+  id := "RULE-AL-30-2-AUTHORITY"
+  title := "재처분 사안에서 해당 처분청의 권한 확인"
+  source := art30_2
+  coupledArticleJustification := splitDuty
+  regime := .literalOnly
+  category := .competence
+  proponent := "agency"
+  pre := .supportedBy RULE_AL_30_2_DUTY.id dutyArises.template 그리고 .slot competence
+  primary := newDecision
+  references := [RULE_AL_30_2_DUTY.id]
+  interpretiveCommitments := [
+    {phrase := "그 처분을 행한 행정청", choice := "재처분을 할 권한이 현재도 있는지 따로 확인함"
+     rationale := "재처분의무만으로 실체적 권한의 존속을 단정하지 않음",status := .openForPlane2}]
+
+private def renewed := "adminReconsideredDate"
+
+def RULE_AL_30_2_PERFORM : 규범 where
+  id := "RULE-AL-30-2-PERFORM"
+  title := "판결 취지에 따른 이전 신청의 실제 재처분"
+  source := art30_2
+  coupledArticleJustification := splitDuty
+  regime := .literalOnly
+  category := .competence
+  proponent := "agency"
+  exerciseAt := some renewed
+  exc := undatedAbsence renewed (사실 "adminNoReconsideration" "기준일까지 이 신청에 대한 재처분이 없음")
+  pre := .supportedBy RULE_AL_30_2_AUTHORITY.id newDecision 그리고 ordered finalDate renewed 그리고
+    사실 "adminSameApplication" "해당 처분청이 확정 후 동일한 신청에 대해 재처분함" 그리고 .slot compliance
+  primary := performed.template
+  references := [RULE_AL_30_2_AUTHORITY.id]
+  interpretiveCommitments := [
+    {phrase := "판결의 취지에 따라", choice := "동일 신청의 재처분인지와 그 내용이 판결 취지에 맞는지 별도로 심사함"
+     rationale := "다른 신청의 처리나 취소된 처분의 단순 반복으로 이 의무를 이행한 것으로 보지 않음"
+     status := .openForPlane2}]
+
+def agencies := [RULE_AL_30_1,RULE_AL_30_1_CONFLICT,RULE_AL_30_2,RULE_AL_30_3,
+  RULE_AL_30_2_DUTY,RULE_AL_30_2_AUTHORITY,RULE_AL_30_2_PERFORM]
+
+end LexKernel.Laws.Statutes.Administration.Judgments

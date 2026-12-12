@@ -1,0 +1,112 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
+const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation_act.json"));
+const yes = { kind: "proved", std: "highProbability" };
+const no = { ...yes, kind: "disproved" };
+
+function evaluate(name, { facts, events, slots, asOf, grounding } = {}) {
+  const original = samples.find(x => x.vectorId === "AL_" + name).request;
+  const request = { grounding,
+    facts: { ...original.facts, ...facts }, slotInputs: { ...original.slotInputs, ...slots },
+    timeline: { asOf: asOf ?? original.timeline.asOf, events: { ...original.timeline.events, ...events } }
+  };
+  const out = JSON.parse(execFileSync(exe, [], { input: JSON.stringify(request) + "\n", maxBuffer: 8e6 }));
+  assert.equal(out.error, undefined);
+  const rule = id => out.rules["RULE-" + id];
+  const state = id => rule(id).epistemic;
+  const debts = out.obligations.filter(d => d.rule === "RULE-AL-30-2-DUTY");
+  return { rule, state, debts };
+}
+
+test("only an effective cancellation of this part can displace the same operative act", () => {
+  const ab = options => evaluate("29_ORDER", options).state("ADMIN-15");
+  assert.equal(ab(), "false");
+  assert.equal(ab({ events: { adminFinalDate: "2026-09-21" } }), "true");
+  assert.equal(ab({ facts: { adminFinal: false } }), "true");
+  assert.equal(ab({ facts: { adminAnnuls: false } }), "true");
+  assert.equal(ab({ facts: { adminPartCovered: undefined } }), "unknown");
+  assert.equal(ab({ events: { adminFinalDate: "2026-07-01" } }), "true");
+  assert.equal(ab({ facts: { adminPartCovered: false, noAnnulment: undefined } }), "unknown");
+  assert.equal(evaluate("29_ORDER", { facts: { adminThirdParty: false } }).state("AL-29-1"), "false");
+});
+
+test("a stay or its lifting has a separate producer and cannot ground a third-party retrial", () => {
+  const stay = evaluate("29_STAY");
+  assert.equal(stay.state("AL-29-2-STAY-APPLIED"), "true");
+  assert.equal(stay.state("AL-31-1"), "false");
+  assert.equal(stay.state("ADMIN-15"), "true");
+  assert.equal(evaluate("29_LIFT", { events: { adminLiftDate: "2026-06-30" } })
+    .state("AL-29-2-LIFT-APPLIED"), "false");
+  assert.equal(evaluate("29_LIFT", { facts: { adminThirdParty: false } })
+    .state("AL-29-2-LIFT-APPLIED"), "false");
+});
+
+test("both grounds for a new decision create just one debt, owed on the same application", () => {
+  const debt = options => {
+    const { debts } = evaluate("30_PROCEDURE", options);
+    assert.equal(debts.length, 1);
+    return debts[0];
+  };
+  const d = debt({ facts: { adminRefusal: true } });
+  assert.equal(d.triggerDate, "2026-09-01");
+  assert.equal(d.discharged, "true");
+  assert.equal(d.outstanding, "false");
+  assert.equal(debt({ facts: { adminSameApplication: false } }).outstanding, "true");
+  assert.equal(debt({ slots: { "AL-SLOT-30-COMPLIANCE": no } }).outstanding, "true");
+  assert.equal(debt({ slots: { "AL-SLOT-30-COMPETENCE": no } }).outstanding, "true");
+  assert.equal(debt({ events: { adminReconsideredDate: "2026-08-28" } }).outstanding, "true");
+  assert.equal(debt({ facts: { adminPriorApplication: false } }).created, "false");
+});
+
+test("injury, inability without fault, omitted method and materiality are independent", () => {
+  for (const key of ["INJURY","EXCUSE","MATERIAL"]) {
+    const x = evaluate("31_THIRD", { slots: { ["AL-SLOT-31-" + key]: no } });
+    assert.equal(x.state("AL-31-1-POWER"), "false");
+    assert.equal(x.state("AL-31-2"), "true");
+  }
+  for (const key of ["adminCouldNotParticipate","adminMissedSubmission","adminThirdParty"]) {
+    assert.equal(evaluate("31_THIRD", { facts: { [key]: false } }).state("AL-31-1"), "false");
+  }
+});
+
+test("the two limits are inclusive and the original filing survives their expiry", () => {
+  const short = day => evaluate("31_THIRD", { asOf: day, events: { adminFinalKnownDate: "2026-09-02" } });
+  assert.equal(short("2026-10-02").state("AL-31-2"), "true");
+  const later = short("2026-10-03");
+  assert.equal(later.state("AL-31-2"), "false");
+  assert.equal(later.state("AL-31-2-FILED"), "true");
+  assert.equal(later.state("ADMIN-15"), "false");
+  assert.equal(short("2026-09-01").state("AL-31-2"), "false");
+  const premature = evaluate("31_THIRD", { events: { adminRetrialDate: "2026-09-02" } });
+  assert.equal(premature.state("AL-31-2-FILED"), "false");
+  const long = day => evaluate("31_LATE", { asOf: day });
+  assert.equal(long("2027-09-01").state("AL-31-2"), "true");
+  assert.equal(long("2027-09-02").state("AL-31-2"), "false");
+  const events = { adminRetrialShortEnd: "2026-10-06" };
+  const adjusted = status => evaluate("31_THIRD", {
+    asOf: "2026-10-05", events, facts: { adminRetrialShortExtended: status }
+  }).state("AL-31-2");
+  assert.equal(adjusted(true), "true");
+  assert.equal(adjusted(false), "false");
+  assert.equal(adjusted(undefined), "unknown");
+});
+
+test("the conflict identifies the court order, original part, agency and later act", () => {
+  const bindings = [
+    ["disposition","action","old"],["part","scope","January"],["judicialAct","action","judgment"],
+    ["boundAgency","party","B"],["laterDisposition","action","new"],["priorApplication","action","P"],
+    ["agency","party","A"],["applicant","party","C"],["thirdParty","party","D"]
+  ].map(([role,kind,id]) => ({ role,kind,id }));
+  const grounding = { profile: "administrativeJudgment", scope: "case", bindings };
+  const x = evaluate("30_AGENCY", { grounding });
+  assert.equal(x.state("AL-30-1-CONFLICT"), "true");
+  assert.deepEqual(x.rule("AL-30-1-CONFLICT").conclusions[0].args[1], [
+    "administrative_repeat_conflict","caseScope","scope","case",
+    "disposition","action","old","part","scope","January","judicialAct","action","judgment",
+    "boundAgency","party","B","laterDisposition","action","new"
+  ]);
+});

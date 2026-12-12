@@ -31,5 +31,93 @@
     "statuteTitle": "행정소송법",
     "verbatimHash": "778d336c9f3fb4f860a9dd0c06f775d4874ac013b3161b98d737cf10fc6180e4",
     "verbatimText": "③제1항의 규정에 의한 기간은 불변기간으로 한다."
+  },
+  {
+    "articlePath": "제29조 제1항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-29-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+    "verbatimText": "①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다."
+  },
+  {
+    "articlePath": "제29조 제2항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-29-2",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+    "verbatimText": "②제1항의 규정은 제23조의 규정에 의한 집행정지의 결정 또는 제24조의 규정에 의한 그 집행정지결정의 취소결정에 준용한다."
+  },
+  {
+    "articlePath": "제30조 제1항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-30-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
+    "verbatimText": "①처분등을 취소하는 확정판결은 그 사건에 관하여 당사자인 행정청과 그 밖의 관계행정청을 기속한다."
+  },
+  {
+    "articlePath": "제30조 제2항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-30-2",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
+    "verbatimText": "②판결에 의하여 취소되는 처분이 당사자의 신청을 거부하는 것을 내용으로 하는 경우에는 그 처분을 행한 행정청은 판결의 취지에 따라 다시 이전의 신청에 대한 처분을 하여야 한다."
+  },
+  {
+    "articlePath": "제30조 제3항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-30-3",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67",
+    "verbatimText": "③제2항의 규정은 신청에 따른 처분이 절차의 위법을 이유로 취소되는 경우에 준용한다."
+  },
+  {
+    "articlePath": "제31조 제1항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-31-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a",
+    "verbatimText": "①처분등을 취소하는 판결에 의하여 권리 또는 이익의 침해를 받은 제3자는 자기에게 책임없는 사유로 소송에 참가하지 못함으로써 판결의 결과에 영향을 미칠 공격 또는 방어방법을 제출하지 못한 때에는 이를 이유로 확정된 종국판결에 대하여 재심의 청구를 할 수 있다."
+  },
+  {
+    "articlePath": "제31조 제2항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-31-2",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626",
+    "verbatimText": "②제1항의 규정에 의한 청구는 확정판결이 있음을 안 날로부터 30일 이내, 판결이 확정된 날로부터 1년 이내에 제기하여야 한다."
+  },
+  {
+    "articlePath": "제31조 제3항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-31-3",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495",
+    "verbatimText": "③제2항의 규정에 의한 기간은 불변기간으로 한다."
   }
 ]

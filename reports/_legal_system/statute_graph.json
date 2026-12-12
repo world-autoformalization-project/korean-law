@@ -1382,8 +1382,18 @@
     ],
     [
       "RULE-ADMIN-15",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-ADMIN-15",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-20-1",
@@ -1459,6 +1469,251 @@
       "RULE-AL-20-2-FILED",
       "supportedBy",
       "RULE-AL-20-2"
+    ],
+    [
+      "RULE-AL-29-1-CANCEL",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-1-CANCEL",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-1",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-29-1",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-29-2-STAY",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-29-2-STAY",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-2-STAY",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-2-LIFT",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-29-2-LIFT",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-2-LIFT",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-30-1",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-1",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "references",
+      "RULE-AL-30-1"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "supportedBy",
+      "RULE-AL-30-1"
+    ],
+    [
+      "RULE-AL-30-2",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-2",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-3",
+      "references",
+      "RULE-AL-30-2"
+    ],
+    [
+      "RULE-AL-30-3",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-3",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "references",
+      "RULE-AL-30-2"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "references",
+      "RULE-AL-30-3-APPLIED"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "supportedBy",
+      "RULE-AL-30-2"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "supportedBy",
+      "RULE-AL-30-3-APPLIED"
+    ],
+    [
+      "RULE-AL-30-2-AUTHORITY",
+      "references",
+      "RULE-AL-30-2-DUTY"
+    ],
+    [
+      "RULE-AL-30-2-AUTHORITY",
+      "supportedBy",
+      "RULE-AL-30-2-DUTY"
+    ],
+    [
+      "RULE-AL-30-2-PERFORM",
+      "references",
+      "RULE-AL-30-2-AUTHORITY"
+    ],
+    [
+      "RULE-AL-30-2-PERFORM",
+      "supportedBy",
+      "RULE-AL-30-2-AUTHORITY"
+    ],
+    [
+      "RULE-AL-31-1",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-1",
+      "supportedBy",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-2",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-2",
+      "supportedBy",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-3",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-3",
+      "references",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-31-3",
+      "supportedBy",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-1-POWER",
+      "references",
+      "RULE-AL-31-1"
+    ],
+    [
+      "RULE-AL-31-1-POWER",
+      "references",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-31-1-POWER",
+      "supportedBy",
+      "RULE-AL-31-1"
+    ],
+    [
+      "RULE-AL-31-1-POWER",
+      "supportedBy",
+      "RULE-AL-31-2"
+    ],
+    [
+      "RULE-AL-31-2-FILED",
+      "references",
+      "RULE-AL-31-1-POWER"
+    ],
+    [
+      "RULE-AL-31-2-FILED",
+      "supportedBy",
+      "RULE-AL-31-1-POWER"
+    ],
+    [
+      "RULE-AL-29-2-STAY-APPLIED",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-29-2-STAY-APPLIED",
+      "references",
+      "RULE-AL-29-2-STAY"
+    ],
+    [
+      "RULE-AL-29-2-STAY-APPLIED",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-APPLIED",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-APPLIED",
+      "references",
+      "RULE-AL-29-2-LIFT"
+    ],
+    [
+      "RULE-AL-29-2-LIFT-APPLIED",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "references",
+      "RULE-AL-30-2"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "references",
+      "RULE-AL-30-3"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
     ]
   ],
   "rules": [
@@ -35148,9 +35403,15 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함",
+          "phrase": "취소",
+          "rationale": "그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
           "choice": "취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함",
           "phrase": "소멸되기 전까지는",
-          "rationale": "부분 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음",
+          "rationale": "평가 단위 밖의 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음",
           "status": "modelingAssumption"
         },
         {
@@ -35229,53 +35490,53 @@
                   {
                     "args": [
                       [
-                        "annulmentEffectiveDate"
+                        "adminJudgmentDate",
+                        "adminFinalDate",
+                        "adminAnnuls",
+                        "adminFinal",
+                        "adminPartCovered"
                       ],
                       {
                         "args": [
                           {
                             "args": [
-                              {
-                                "dayLE": {
-                                  "days": 1,
-                                  "earlier": "asOf",
-                                  "later": {
-                                    "event": {
-                                      "key": "annulmentEffectiveDate"
-                                    }
-                                  }
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
+                              "RULE-AL-29-1-CANCEL",
                               {
                                 "args": [
-                                  "competentAnnulment",
-                                  "해당 소멸 행위를 한 기관에 권한이 있음",
-                                  null,
-                                  null,
-                                  null
+                                  "administrative_court_cancelled_part",
+                                  [
+                                    "disposition",
+                                    "part",
+                                    "judicialAct"
+                                  ]
                                 ],
-                                "op": "fact"
+                                "op": "institution"
                               }
                             ],
-                            "op": "not"
+                            "op": "supportedBy"
                           }
                         ],
-                        "op": "or"
+                        "op": "not"
                       },
                       {
                         "args": [
-                          "noAnnulment",
-                          "기준일까지 취소 없음",
-                          null,
-                          null,
-                          null
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
                         ],
-                        "op": "fact"
+                        "op": "cmp"
                       }
                     ],
                     "op": "guarded"
@@ -35285,7 +35546,7 @@
                       {
                         "args": [
                           [
-                            "withdrawalEffectiveDate"
+                            "annulmentEffectiveDate"
                           ],
                           {
                             "args": [
@@ -35297,7 +35558,7 @@
                                       "earlier": "asOf",
                                       "later": {
                                         "event": {
-                                          "key": "withdrawalEffectiveDate"
+                                          "key": "annulmentEffectiveDate"
                                         }
                                       }
                                     }
@@ -35309,7 +35570,7 @@
                                 "args": [
                                   {
                                     "args": [
-                                      "competentWithdrawal",
+                                      "competentAnnulment",
                                       "해당 소멸 행위를 한 기관에 권한이 있음",
                                       null,
                                       null,
@@ -35325,8 +35586,8 @@
                           },
                           {
                             "args": [
-                              "noWithdrawal",
-                              "기준일까지 철회 없음",
+                              "noAnnulment",
+                              "기준일까지 별도 심사하는 판결 외에 취소 없음",
                               null,
                               null,
                               null
@@ -35338,37 +35599,96 @@
                       },
                       {
                         "args": [
-                          [
-                            "dispositionExpiryDate"
-                          ],
                           {
                             "args": [
+                              [
+                                "withdrawalEffectiveDate"
+                              ],
                               {
-                                "dayLE": {
-                                  "days": 1,
-                                  "earlier": "asOf",
-                                  "later": {
-                                    "event": {
-                                      "key": "dispositionExpiryDate"
-                                    }
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": "asOf",
+                                          "later": {
+                                            "event": {
+                                              "key": "withdrawalEffectiveDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "competentWithdrawal",
+                                          "해당 소멸 행위를 한 기관에 권한이 있음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
                                   }
-                                }
+                                ],
+                                "op": "or"
+                              },
+                              {
+                                "args": [
+                                  "noWithdrawal",
+                                  "기준일까지 철회 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "guarded"
                           },
                           {
                             "args": [
-                              "noOtherExpiry",
-                              "기준일까지 기간 만료 등 다른 소멸 사유 없음",
-                              null,
-                              null,
-                              null
+                              [
+                                "dispositionExpiryDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 1,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "dispositionExpiryDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "noOtherExpiry",
+                                  "기준일까지 기간 만료 등 다른 소멸 사유 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
                             ],
-                            "op": "fact"
+                            "op": "guarded"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "and"
                       }
                     ],
                     "op": "and"
@@ -35387,7 +35707,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-ADMIN-15-RECORD"
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-29-1-CANCEL"
       ],
       "regime": "literalOnly",
       "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",
@@ -36477,6 +36798,2977 @@
       "source": "AL-ART-20-2",
       "temporal": null,
       "title": "취소소송 제기 당시 두 기간 요건의 충족",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함",
+          "phrase": "취소하는 확정판결",
+          "rationale": "제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음. 이 판본 시행 뒤 확정된 부분만 다룸",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "한 번에 처분 하나의 분리된 부분 하나를 평가함",
+          "phrase": "처분등",
+          "rationale": "취소 범위 밖으로 효력을 전파하지 않으며 취소의 소급 범위는 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_court_cancelled_part",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-1-CANCEL",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ADMIN-15-RECORD",
+              {
+                "args": [
+                  "administrative_disposition_recorded",
+                  [
+                    "agency",
+                    "recipient",
+                    "disposition"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "dispositionDate",
+                      "later": "adminJudgmentDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "adminJudgmentDate",
+                          "later": "adminFinalDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "fixed": {
+                                  "date": "2026-05-12"
+                                }
+                              },
+                              "later": {
+                                "event": {
+                                  "key": "adminFinalDate"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "adminFinalDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminAnnuls",
+                                  "이 처분을 취소하는 종국판결임",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminFinal",
+                                      "그 판결의 확정과 효력 유지를 확인함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      "adminPartCovered",
+                                      "평가하는 처분의 이 부분이 취소 주문에 포함됨",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1",
+      "temporal": null,
+      "title": "취소 확정판결이 미치는 처분 부분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "instrument",
+              {
+                "args": [
+                  "RULE-AL-29-1-CANCEL",
+                  {
+                    "args": [
+                      "administrative_court_cancelled_part",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-CANCEL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1",
+      "temporal": null,
+      "title": "취소 확정판결의 제3자에 대한 효력",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_stay_order",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "집행정지결정과 그 취소결정의 대상을 별도로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-2-STAY",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-29-2-STAY-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-AL-29-1"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "eq",
+              {
+                "args": [
+                  1,
+                  "scalar"
+                ],
+                "op": "const"
+              },
+              {
+                "args": [
+                  1,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "adminStayDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminStayDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "fixed": {
+                                      "date": "2026-05-12"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "adminStayDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "adminStay",
+                              "제23조 집행정지결정이 해당 처분 부분에 관하여 효력을 가짐",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1",
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2",
+      "temporal": null,
+      "title": "제23조 집행정지결정의 제3자 효력 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_stay_lifted",
+            [
+              "disposition",
+              "part",
+              "judicialAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "집행정지결정과 그 취소결정의 대상을 별도로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-2-LIFT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-29-2-LIFT-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "instrument",
+        "targetRuleId": "RULE-AL-29-1"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "adminStayDate"
+              ],
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "adminStayDate",
+                      "later": "adminLiftDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "guarded"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "adminLiftDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminLiftDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "fixed": {
+                                      "date": "2026-05-12"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "adminLiftDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "adminLift",
+                              "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1",
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2",
+      "temporal": null,
+      "title": "제24조 집행정지 취소결정의 제3자 효력 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "이 사건과 행정청의 관계를 별도 심사함",
+          "phrase": "그 밖의 관계행정청",
+          "rationale": "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_binding_on_agency",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "boundAgency"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1-CANCEL",
+              {
+                "args": [
+                  "administrative_court_cancelled_part",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "adminAgencyIsParty",
+                  "평가하는 행정청이 이 취소소송의 당사자임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "AL-SLOT-30-RELATED",
+                  "이 사건에 관하여 기속되는 다른 관계행정청임",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-CANCEL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
+      "source": "AL-ART-30-1",
+      "temporal": null,
+      "title": "해당 취소 사건에 관하여 기속되는 행정청",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함",
+          "phrase": "그 사건에 관하여",
+          "rationale": "같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_repeat_conflict",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "boundAgency",
+              "laterDisposition"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-1-CONFLICT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-30-1",
+              {
+                "args": [
+                  "administrative_binding_on_agency",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "boundAgency"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "adminFinalDate",
+                      "later": "adminLaterActDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "adminLaterActDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "adminLaterAct",
+                          "평가하는 행정청이 확정 후 이 사건에 관한 후속 처분을 함",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "AL-SLOT-30-OVERLAP",
+                              "후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨",
+                              "applicant",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              "AL-SLOT-30-CONFLICT",
+                              "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨",
+                              "applicant",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d",
+      "source": "AL-ART-30-1",
+      "temporal": null,
+      "title": "후속 처분의 해당 사유와 취소판결의 기속력 저촉",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_reconsideration_required",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "agency",
+              "priorApplication",
+              "applicant"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1-CANCEL",
+              {
+                "args": [
+                  "administrative_court_cancelled_part",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "adminPriorApplication",
+                  "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "cause",
+                  {
+                    "args": [
+                      "adminRefusal",
+                      "이전 신청에 대한 거부처분임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "clause"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-CANCEL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
+      "source": "AL-ART-30-2",
+      "temporal": null,
+      "title": "신청에 대한 거부처분 취소의 재처분 근거",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈",
+          "phrase": "신청에 따른 처분",
+          "rationale": "직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_procedural_cancellation",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "agency",
+              "priorApplication",
+              "applicant"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-AL-30-3-APPLIED",
+        "newOverrideTarget": null,
+        "replaceClause": "cause",
+        "targetRuleId": "RULE-AL-30-2"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1-CANCEL",
+              {
+                "args": [
+                  "administrative_court_cancelled_part",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "adminPriorApplication",
+                  "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "adminProceduralGround",
+                  "이 부분의 취소 이유가 절차의 위법임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-2",
+        "RULE-AL-29-1-CANCEL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67",
+      "source": "AL-ART-30-3",
+      "temporal": null,
+      "title": "신청에 따른 처분이 절차 위법으로 취소된 경우의 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "decide_prior_application",
+        "actor": "applicant",
+        "counterparty": "agency",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 신청과 처분청에 관해 확정일에 발생하는 단일 의무로 기록함",
+          "phrase": "다시 이전의 신청에 대한 처분",
+          "rationale": "거부와 절차 위법이 겹쳐도 같은 재처분을 두 번 요구하지 않음. 인용 여부와 이행 기한은 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_reconsideration_duty",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "agency",
+              "priorApplication",
+              "applicant"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            {
+              "action": "decide_prior_application",
+              "actor": "agency",
+              "counterparty": "applicant",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "priorApplication",
+                  "instance": null,
+                  "office": "issuingAgency",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "decide_prior_application",
+        "actor": "agency",
+        "counterparty": "applicant",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-2-DUTY",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "obligation": {
+        "accrual": {
+          "alternative": null,
+          "onExpiry": "unresolved",
+          "trigger": {
+            "days": 0,
+            "event": "adminFinalDate"
+          },
+          "violationAfter": null
+        },
+        "duty": {
+          "action": "decide_prior_application",
+          "actor": "agency",
+          "counterparty": "applicant",
+          "kind": "duty",
+          "polarity": "do",
+          "qualifiers": [],
+          "scopes": [
+            {
+              "context": "priorApplication",
+              "instance": null,
+              "office": "issuingAgency",
+              "parameter": true
+            }
+          ]
+        },
+        "jurisdiction": "KR",
+        "objectId": "priorApplication",
+        "performances": [
+          {
+            "key": {
+              "args": [
+                "administrative_reconsideration_performed",
+                [
+                  "disposition",
+                  "part",
+                  "judicialAct",
+                  "agency",
+                  "priorApplication",
+                  "applicant"
+                ]
+              ],
+              "op": "institution"
+            },
+            "rule": "RULE-AL-30-2-PERFORM"
+          }
+        ],
+        "releases": [],
+        "violation": null
+      },
+      "opposite": {
+        "action": "decide_prior_application",
+        "actor": "agency",
+        "counterparty": "applicant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-30-2",
+              {
+                "args": [
+                  "administrative_reconsideration_required",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "agency",
+                    "priorApplication",
+                    "applicant"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "RULE-AL-30-3-APPLIED",
+              {
+                "args": [
+                  "administrative_reconsideration_required",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "agency",
+                    "priorApplication",
+                    "applicant"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-2",
+        "RULE-AL-30-3-APPLIED"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
+      "source": "AL-ART-30-2",
+      "temporal": null,
+      "title": "처분청의 이전 신청에 대한 재처분의무",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "decide_prior_application",
+        "actor": "agency",
+        "counterparty": "applicant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "재처분을 할 권한이 현재도 있는지 따로 확인함",
+          "phrase": "그 처분을 행한 행정청",
+          "rationale": "재처분의무만으로 실체적 권한의 존속을 단정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "decide_prior_application",
+              "actor": "agency",
+              "counterparty": "applicant",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "priorApplication",
+                  "instance": null,
+                  "office": "issuingAgency",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "decide_prior_application",
+        "actor": "agency",
+        "counterparty": "applicant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-2-AUTHORITY",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "decide_prior_application",
+        "actor": "applicant",
+        "counterparty": "agency",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "priorApplication",
+            "instance": null,
+            "office": "issuingAgency",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-30-2-DUTY",
+              {
+                "args": [
+                  "administrative_reconsideration_duty",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "agency",
+                    "priorApplication",
+                    "applicant"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "AL-SLOT-30-COMPETENCE",
+              "이전 신청을 다시 처리할 권한이 해당 처분청에 있음",
+              "agency",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "agency",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-2-DUTY"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
+      "source": "AL-ART-30-2",
+      "temporal": null,
+      "title": "재처분 사안에서 해당 처분청의 권한 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "동일 신청의 재처분인지와 그 내용이 판결 취지에 맞는지 별도로 심사함",
+          "phrase": "판결의 취지에 따라",
+          "rationale": "다른 신청의 처리나 취소된 처분의 단순 반복으로 이 의무를 이행한 것으로 보지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_reconsideration_performed",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "agency",
+              "priorApplication",
+              "applicant"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          [
+            "adminReconsideredDate"
+          ],
+          {
+            "args": [
+              "eq",
+              {
+                "args": [
+                  0,
+                  "scalar"
+                ],
+                "op": "const"
+              },
+              {
+                "args": [
+                  1,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              "adminNoReconsideration",
+              "기준일까지 이 신청에 대한 재처분이 없음",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "guarded"
+      },
+      "exerciseAt": "adminReconsideredDate",
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-2-PERFORM",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-30-2-AUTHORITY",
+              {
+                "args": [
+                  {
+                    "action": "decide_prior_application",
+                    "actor": "agency",
+                    "counterparty": "applicant",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "priorApplication",
+                        "instance": null,
+                        "office": "issuingAgency",
+                        "parameter": true
+                      }
+                    ]
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "adminFinalDate",
+                      "later": "adminReconsideredDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "adminSameApplication",
+                      "해당 처분청이 확정 후 동일한 신청에 대해 재처분함",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "AL-SLOT-30-COMPLIANCE",
+                      "이 재처분이 판결 취지에 부합함",
+                      "agency",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "agency",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-2-AUTHORITY"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
+      "source": "AL-ART-30-2",
+      "temporal": null,
+      "title": "판결 취지에 따른 이전 신청의 실제 재처분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제31조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "권리·이익 침해, 참가 불능의 귀책, 누락된 방법의 영향 가능성을 각각 확인함",
+          "phrase": "판결의 결과에 영향을 미칠",
+          "rationale": "제3자라는 사정이나 집행정지결정의 효력만으로 재심사유를 인정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_third_party_retrial_ground",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소판결로 침해받은 제3자의 재심사유와 기간 내 청구 가능성을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1",
+              {
+                "args": [
+                  "administrative_order_reaches_third_party",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "AL-SLOT-31-INJURY",
+                  "취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨",
+                  "thirdParty",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "adminCouldNotParticipate",
+                      "이 소송에 참가할 수 없었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "AL-SLOT-31-EXCUSE",
+                          "참가하지 못한 사유가 이 제3자에게 책임 없는 사유임",
+                          "thirdParty",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "adminMissedSubmission",
+                              "참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "AL-SLOT-31-MATERIAL",
+                              "제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음",
+                              "thirdParty",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a",
+      "source": "AL-ART-31-1",
+      "temporal": null,
+      "title": "소송에 참가하지 못한 제3자의 재심사유",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제31조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정판결을 안 날을 제외하여 30일째까지 인정함",
+          "phrase": "안 날로부터 30일 이내",
+          "rationale": "처분 자체를 안 날과 구별하고 말일 연장은 별도 확인함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "확정일의 초일을 제외하고 12개월 경과 전까지로 한정함",
+          "phrase": "확정된 날로부터 1년 이내",
+          "rationale": "30일과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_in_time",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1",
+              {
+                "args": [
+                  "administrative_order_reaches_third_party",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "adminFinalDate",
+                      "later": "adminFinalKnownDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "adminFinalKnownDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 31,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "adminFinalKnownDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminRetrialShortExtended",
+                                  "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "adminRetrialShortEnd"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "elapsed": {
+                                      "event": "adminFinalDate",
+                                      "months": 12
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "adminRetrialLongExtended",
+                                  "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "adminRetrialLongEnd"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626",
+      "source": "AL-ART-31-2",
+      "temporal": null,
+      "title": "제3자 재심의 인지 후 30일과 확정 후 1년",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제31조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "두 기간 모두의 성질을 표시함",
+          "phrase": "불변기간",
+          "rationale": "기간 준수나 소송행위 추후보완의 성립과 구별함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_periods_peremptory",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-29-1",
+          {
+            "args": [
+              "administrative_order_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1",
+        "RULE-AL-31-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495",
+      "source": "AL-ART-31-3",
+      "temporal": null,
+      "title": "제3자 재심 두 기간의 불변기간 성질",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제31조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "seek_administrative_retrial",
+        "actor": "thirdParty",
+        "counterparty": "court",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "judicialAct",
+            "instance": null,
+            "office": "retrialApplicant",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "이 조의 사유와 두 기간을 충족한 때의 청구 가능성을 표시함",
+          "phrase": "재심의 청구를 할 수 있다",
+          "rationale": "다른 소송요건이나 재심의 인용 여부를 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_available",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            {
+              "action": "seek_administrative_retrial",
+              "actor": "thirdParty",
+              "counterparty": "court",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "judicialAct",
+                  "instance": null,
+                  "office": "retrialApplicant",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "취소판결로 침해받은 제3자의 재심사유와 기간 내 청구 가능성을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "seek_administrative_retrial",
+        "actor": "thirdParty",
+        "counterparty": "court",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "judicialAct",
+            "instance": null,
+            "office": "retrialApplicant",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-1-POWER",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "seek_administrative_retrial",
+        "actor": "court",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "judicialAct",
+            "instance": null,
+            "office": "retrialApplicant",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-31-1",
+              {
+                "args": [
+                  "administrative_third_party_retrial_ground",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "RULE-AL-31-2",
+              {
+                "args": [
+                  "administrative_retrial_in_time",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-31-1",
+        "RULE-AL-31-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a",
+      "source": "AL-ART-31-1",
+      "temporal": null,
+      "title": "해당 확정판결에 대한 제3자의 기간 내 재심청구 가능",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제31조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "실제 청구일에 두 기간과 사유를 함께 확인함",
+          "phrase": "제기하여야 한다",
+          "rationale": "청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_filed",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "adminRetrialDate",
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-31-2-FILED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-31-1-POWER",
+              {
+                "args": [
+                  {
+                    "action": "seek_administrative_retrial",
+                    "actor": "thirdParty",
+                    "counterparty": "court",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "judicialAct",
+                        "instance": null,
+                        "office": "retrialApplicant",
+                        "parameter": true
+                      }
+                    ]
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "adminRetrialFiled",
+              "이 제3자가 해당 확정판결에 대한 재심을 청구함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-31-1-POWER"
+      ],
+      "regime": "literalOnly",
+      "sha256": "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626",
+      "source": "AL-ART-31-2",
+      "temporal": null,
+      "title": "제3자의 재심청구 당시 재심사유와 두 기간 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-AL-29-1",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-2-STAY-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-ADMIN-15-RECORD",
+                      {
+                        "args": [
+                          "administrative_disposition_recorded",
+                          [
+                            "agency",
+                            "recipient",
+                            "disposition"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "dispositionDate",
+                              "later": "adminStayDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "adminStayDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "fixed": {
+                                          "date": "2026-05-12"
+                                        }
+                                      },
+                                      "later": {
+                                        "event": {
+                                          "key": "adminStayDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "adminStay",
+                                  "제23조 집행정지결정이 해당 처분 부분에 관하여 효력을 가짐",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1",
+        "RULE-AL-29-2-STAY"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2",
+      "temporal": null,
+      "title": "제23조 집행정지결정의 제3자 효력 준용 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_order_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-AL-29-1",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-2-LIFT-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  [
+                    "adminStayDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "adminStayDate",
+                          "later": "adminLiftDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-ADMIN-15-RECORD",
+                      {
+                        "args": [
+                          "administrative_disposition_recorded",
+                          [
+                            "agency",
+                            "recipient",
+                            "disposition"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "dispositionDate",
+                              "later": "adminLiftDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "adminLiftDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "fixed": {
+                                          "date": "2026-05-12"
+                                        }
+                                      },
+                                      "later": {
+                                        "event": {
+                                          "key": "adminLiftDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "adminLift",
+                                  "제24조 집행정지 취소결정이 해당 처분 부분에 관하여 효력을 가짐",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "adminThirdParty",
+              "소송 당사자가 아닌 제3자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1",
+        "RULE-AL-29-2-LIFT"
+      ],
+      "regime": "literalOnly",
+      "sha256": "5b9df39a4ad750b221bff8fefba380148fdcad4064aaeed1756a5b0f7bb5492c",
+      "source": "AL-ART-29-2",
+      "temporal": null,
+      "title": "제24조 집행정지 취소결정의 제3자 효력 준용 (준용 전개)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제30조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_reconsideration_required",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "agency",
+              "priorApplication",
+              "applicant"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-AL-30-2",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-30-3-APPLIED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1-CANCEL",
+              {
+                "args": [
+                  "administrative_court_cancelled_part",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "adminPriorApplication",
+                  "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-AL-29-1-CANCEL",
+                      {
+                        "args": [
+                          "administrative_court_cancelled_part",
+                          [
+                            "disposition",
+                            "part",
+                            "judicialAct"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "adminPriorApplication",
+                          "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "adminProceduralGround",
+                          "이 부분의 취소 이유가 절차의 위법임",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-30-2",
+        "RULE-AL-30-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67",
+      "source": "AL-ART-30-3",
+      "temporal": null,
+      "title": "신청에 따른 처분이 절차 위법으로 취소된 경우의 준용 (준용 전개)",
       "to": null,
       "validity": null
     }

@@ -52,3 +52,5 @@
 [민사소송법](../../docs/semantics/civil-procedure.md)은 상소에 따른 확정 장애, 주문과 상계의 효력 범위, 효력이 미치는 사람을 구분하고 가집행 선고에 주관적 범위를 준용한다.
 
 [행정처분과 취소소송](../../docs/semantics/administrative-remedies.md)은 처분의 외부적 통용과 무효, 제소기간 및 제소일의 기간 준수를 구분한다.
+
+[취소판결의 효력](../../docs/semantics/administrative-judgments.md)은 취소된 부분, 관계행정청, 재처분, 제3자 재심을 서로 다른 조건으로 추적한다.

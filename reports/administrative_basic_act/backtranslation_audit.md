@@ -40,13 +40,15 @@
 원문 ADMIN-ART-15 · SHA-256 7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e
 
 - 적용 기준 asOf · 2025-09-19부터 미정까지(종료일 제외)
-- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (부정(미결 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · highProbability · 부담 challenger)) 그리고 (["annulmentEffectiveDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(평가일 + 1일 ≤ annulmentEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentAnnulment)))], 그 밖에는 [기준일까지 취소 없음 (noAnnulment)] 그리고 (["withdrawalEffectiveDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(평가일 + 1일 ≤ withdrawalEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentWithdrawal)))], 그 밖에는 [기준일까지 철회 없음 (noWithdrawal)] 그리고 ["dispositionExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [평가일 + 1일 ≤ dispositionExpiryDate], 그 밖에는 [기준일까지 기간 만료 등 다른 소멸 사유 없음 (noOtherExpiry)]))))
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (부정(미결 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · highProbability · 부담 challenger)) 그리고 (["adminJudgmentDate","adminFinalDate","adminAnnuls","adminFinal","adminPartCovered"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (["annulmentEffectiveDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(평가일 + 1일 ≤ annulmentEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentAnnulment)))], 그 밖에는 [기준일까지 별도 심사하는 판결 외에 취소 없음 (noAnnulment)] 그리고 (["withdrawalEffectiveDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(평가일 + 1일 ≤ withdrawalEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentWithdrawal)))], 그 밖에는 [기준일까지 철회 없음 (noWithdrawal)] 그리고 ["dispositionExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [평가일 + 1일 ≤ dispositionExpiryDate], 그 밖에는 [기준일까지 기간 만료 등 다른 소멸 사유 없음 (noOtherExpiry)])))))
 - 예외 없음
 - 도출 제도적 사실 administrative_disposition_operative(agency, recipient, disposition)
 - 공통 원문 사유 처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함
-- 해석 선택 [modelingAssumption] 소멸되기 전까지는 → 취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함 (부분 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음)
+- 해석 선택 [modelingAssumption] 취소 → 취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함 (그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음)
+- 해석 선택 [modelingAssumption] 소멸되기 전까지는 → 취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함 (평가 단위 밖의 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음)
 - 해석 선택 [modelingAssumption] 유효한 것으로 통용된다 → 처분의 적법성과 구별하고 무효 여부 미정은 그대로 보존함 (단서의 입증 부족만으로 처음부터 효력이 있다고 확정하지 않음)
-- 대조 항목 ‘취소’ → `/pre/args/1/args/1/args/0/args/0/0` = `annulmentEffectiveDate` · 검토 대기
-- 대조 항목 ‘철회’ → `/pre/args/1/args/1/args/1/args/0/args/0/0` = `withdrawalEffectiveDate` · 검토 대기
-- 대조 항목 ‘기간의 경과’ → `/pre/args/1/args/1/args/1/args/1/args/0/0` = `dispositionExpiryDate` · 검토 대기
+- 대조 항목 ‘취소’ → `/pre/args/1/args/1/args/1/args/0/args/0/0` = `annulmentEffectiveDate` · 검토 대기
+- 대조 항목 ‘취소’ → `/pre/args/1/args/1/args/0/args/1/args/0/args/0` = `RULE-AL-29-1-CANCEL` · 검토 대기
+- 대조 항목 ‘철회’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0/0` = `withdrawalEffectiveDate` · 검토 대기
+- 대조 항목 ‘기간의 경과’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/0` = `dispositionExpiryDate` · 검토 대기
 - 대조 항목 ‘유효한 것으로 통용된다’ → `/conclusions/0/args/0` = `administrative_disposition_operative` · 검토 대기

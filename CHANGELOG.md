@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Apply Administrative Litigation Act Articles 29–31 to the cancelled portion, bound agencies, new dispositions and third party retrial.
 - Separate the operative status of dispositions from the time limits for cancellation actions under Articles 15 and 20.
 - Model Civil Procedure Act Articles 498, 216 and 218 with distinct finality, objective, monetary and party limits on binding effect.
 - Require an adapted override target exactly when the source provision carries a defeat edge.

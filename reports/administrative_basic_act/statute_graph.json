@@ -27,8 +27,18 @@
     ],
     [
       "RULE-ADMIN-15",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-ADMIN-15",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "supportedBy",
+      "RULE-AL-29-1-CANCEL"
     ]
   ],
   "module": {
@@ -348,9 +358,15 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함",
+          "phrase": "취소",
+          "rationale": "그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
           "choice": "취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함",
           "phrase": "소멸되기 전까지는",
-          "rationale": "부분 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음",
+          "rationale": "평가 단위 밖의 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음",
           "status": "modelingAssumption"
         },
         {
@@ -429,53 +445,53 @@
                   {
                     "args": [
                       [
-                        "annulmentEffectiveDate"
+                        "adminJudgmentDate",
+                        "adminFinalDate",
+                        "adminAnnuls",
+                        "adminFinal",
+                        "adminPartCovered"
                       ],
                       {
                         "args": [
                           {
                             "args": [
-                              {
-                                "dayLE": {
-                                  "days": 1,
-                                  "earlier": "asOf",
-                                  "later": {
-                                    "event": {
-                                      "key": "annulmentEffectiveDate"
-                                    }
-                                  }
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
+                              "RULE-AL-29-1-CANCEL",
                               {
                                 "args": [
-                                  "competentAnnulment",
-                                  "해당 소멸 행위를 한 기관에 권한이 있음",
-                                  null,
-                                  null,
-                                  null
+                                  "administrative_court_cancelled_part",
+                                  [
+                                    "disposition",
+                                    "part",
+                                    "judicialAct"
+                                  ]
                                 ],
-                                "op": "fact"
+                                "op": "institution"
                               }
                             ],
-                            "op": "not"
+                            "op": "supportedBy"
                           }
                         ],
-                        "op": "or"
+                        "op": "not"
                       },
                       {
                         "args": [
-                          "noAnnulment",
-                          "기준일까지 취소 없음",
-                          null,
-                          null,
-                          null
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
                         ],
-                        "op": "fact"
+                        "op": "cmp"
                       }
                     ],
                     "op": "guarded"
@@ -485,7 +501,7 @@
                       {
                         "args": [
                           [
-                            "withdrawalEffectiveDate"
+                            "annulmentEffectiveDate"
                           ],
                           {
                             "args": [
@@ -497,7 +513,7 @@
                                       "earlier": "asOf",
                                       "later": {
                                         "event": {
-                                          "key": "withdrawalEffectiveDate"
+                                          "key": "annulmentEffectiveDate"
                                         }
                                       }
                                     }
@@ -509,7 +525,7 @@
                                 "args": [
                                   {
                                     "args": [
-                                      "competentWithdrawal",
+                                      "competentAnnulment",
                                       "해당 소멸 행위를 한 기관에 권한이 있음",
                                       null,
                                       null,
@@ -525,8 +541,8 @@
                           },
                           {
                             "args": [
-                              "noWithdrawal",
-                              "기준일까지 철회 없음",
+                              "noAnnulment",
+                              "기준일까지 별도 심사하는 판결 외에 취소 없음",
                               null,
                               null,
                               null
@@ -538,37 +554,96 @@
                       },
                       {
                         "args": [
-                          [
-                            "dispositionExpiryDate"
-                          ],
                           {
                             "args": [
+                              [
+                                "withdrawalEffectiveDate"
+                              ],
                               {
-                                "dayLE": {
-                                  "days": 1,
-                                  "earlier": "asOf",
-                                  "later": {
-                                    "event": {
-                                      "key": "dispositionExpiryDate"
-                                    }
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": "asOf",
+                                          "later": {
+                                            "event": {
+                                              "key": "withdrawalEffectiveDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "competentWithdrawal",
+                                          "해당 소멸 행위를 한 기관에 권한이 있음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
                                   }
-                                }
+                                ],
+                                "op": "or"
+                              },
+                              {
+                                "args": [
+                                  "noWithdrawal",
+                                  "기준일까지 철회 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "guarded"
                           },
                           {
                             "args": [
-                              "noOtherExpiry",
-                              "기준일까지 기간 만료 등 다른 소멸 사유 없음",
-                              null,
-                              null,
-                              null
+                              [
+                                "dispositionExpiryDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 1,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "dispositionExpiryDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "noOtherExpiry",
+                                  "기준일까지 기간 만료 등 다른 소멸 사유 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
                             ],
-                            "op": "fact"
+                            "op": "guarded"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "and"
                       }
                     ],
                     "op": "and"
@@ -587,7 +662,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-ADMIN-15-RECORD"
+        "RULE-ADMIN-15-RECORD",
+        "RULE-AL-29-1-CANCEL"
       ],
       "regime": "literalOnly",
       "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",

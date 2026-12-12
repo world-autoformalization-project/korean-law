@@ -1,4 +1,5 @@
-import LexKernel.Laws.Statutes.AdministrativeBasicAct
+import LexKernel.Laws.Statutes.Administration.Judgments.Agencies
+import LexKernel.Laws.Statutes.Administration.Judgments.Retrial
 
 namespace LexKernel.Laws.Statutes.AdministrativeLitigationAct
 open Administration
@@ -134,6 +135,7 @@ def statute : StatutePackage where
   lawPath := "statutes/administrative_litigation_act"
   title := "행정소송법"
   statuteId := "KR-LAW-ADMIN-LITIGATION"
-  rules := [RULE_AL_20_1_APPEAL,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED]
+  rules := [RULE_AL_20_1_APPEAL,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
+    Judgments.effects ++ Judgments.agencies ++ Judgments.retrial
 
 end LexKernel.Laws.Statutes.AdministrativeLitigationAct
