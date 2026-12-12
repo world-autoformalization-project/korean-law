@@ -1,3 +1,4 @@
+import LexKernel.Semantics.SharedSupport
 import LexKernel.Semantics.Joint
 import LexKernel.Semantics.Composition
 
@@ -26,10 +27,7 @@ private def path (p : Program) (d : Decision) (c : Case) (r : Instance)
   let day := c.timeline.event (r.observation event)
   let status := match p.rules.find? (·.id == producer) with
     | none => Truth3.tUnknown
-    | some rule =>
-      let a := p.supportTruth d.epistemic rule rule.primary
-      let b := p.supportTruth d.closure rule rule.primary
-      if a == b then a else .tUnknown
+    | some rule => p.sharedSupport d rule rule.primary
   let effective := match day with
     | some t => if t.le c.timeline.asOf then status else .tFalse
     | none => if status == .tFalse then .tFalse else .tUnknown

@@ -17,7 +17,8 @@ private def support {laws} (a : Assessment laws) (id : String)
     .mkObj [("rule",.str id),("available",.bool true),("judgment",judgment k),
       ("source",.str r.source.id),("sha256",.str r.source.sha256),
       ("epistemic",value a.decision.epistemic),("adjudicative",value a.decision.adjudicative),
-      ("closure",value a.decision.closure)]
+      ("closure",value a.decision.closure),
+      ("sharedSupport",truth (a.program.sharedSupport a.decision r k))]
 
 private def edition (t : StatutePackage) : Json :=
   .mkObj [("statute",.str t.statuteId),("sources",toJson ((t.rules.map fun r =>

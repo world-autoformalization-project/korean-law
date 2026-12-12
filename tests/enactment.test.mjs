@@ -135,3 +135,39 @@ test("plans, row vocabulary and dates are closed even beyond a suspended step", 
   for (const [i,r] of result.slice(0,-1).entries()) assert.ok(r.error,"bad request "+i);
   assert.equal(result.at(-1).status,"assessed");
 });
+
+test("a burden can defeat a claim without disproving the enabling decree", () => {
+  const variants = [
+    change((c,b,d) => d.slotInputs["KR-SLOT-75-SPECIFIC"].std = "primaFacie"),
+    change((c,b,d) => d.slotInputs["KR-SLOT-75-SPECIFIC"].kind = "disproved"),
+    change((c,b,d) => delete d.slotInputs),
+    ...["$proponent","$opponent"].map(burdenBearer =>
+      change((c,b,d) => d.facts.decreeConcernsRoadFacilityKinds =
+        {kind:"unproven",std:"highProbability",burdenBearer})),
+    change((c,b,d) => {
+      d.slotInputs["KR-SLOT-75-SPECIFIC"].std = "primaFacie";
+      d.facts.decreeNoSpecialCommencement = false;
+    })
+  ];
+  const results = run(variants);
+  assert.deepEqual(results,run(variants,true));
+  const [weak,refuted,silent,reportedA,reportedB,independent] = results;
+  const exercise = r => r.steps[1].exercise;
+  assert.equal(exercise(weak).closure,"false");
+  assert.equal(exercise(silent).closure,"unknown");
+  for (const r of [weak,silent,reportedA,reportedB]) {
+    assert.equal(exercise(r).epistemic,"unknown");
+    assert.equal(exercise(r).sharedSupport,"unknown");
+    assert.deepEqual(effects(r),["true","unknown"]);
+    assert.equal(r.downstream,null);
+    assert.equal(r.status,"unresolved");
+  }
+  assert.equal(exercise(refuted).sharedSupport,"false");
+  assert.equal(exercise(independent).sharedSupport,"unknown");
+  assert.equal(independent.steps[1].commencement.sharedSupport,"false");
+  for (const r of [refuted,independent]) {
+    assert.deepEqual(effects(r),["true","false"]);
+    assert.equal(r.status,"assessed");
+    assert.equal(rule(r,"ROAD-DEC-55-1").available,false);
+  }
+});
