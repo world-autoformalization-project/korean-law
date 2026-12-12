@@ -1,0 +1,192 @@
+import LexKernel.Semantics.Composition
+
+namespace LexKernel.CompositionTests
+open Composition
+
+private def producer : StatutoryRule where
+  id := "A"
+  title := "claim"
+  source := ⟨"demo","1",⟨2020,1,1⟩,none,"test"⟩
+  proponent := "applicant"
+  pre := .fact "eligible" "eligible"
+  primary := .institution "allowed" ["A"]
+  outputs := [("claim",.const 100),("cap",.const 100)]
+
+private def rival : StatutoryRule :=
+  {producer with
+    id := "B"
+    pre := .fact "rival" "rival"
+    primary := .institution "allowed" ["B"]}
+
+private def consumer (id : String) (pre : ConditionExpr) : StatutoryRule :=
+  {producer with id, pre, primary := .institution id [], outputs := []}
+
+private def pkg (rs : List StatutoryRule) : List StatutePackage :=
+  [{lawPath := "demo", statuteId := "demo", title := "demo", rules := rs}]
+
+private def sample (other : Option Bool) : Case where
+  timeline := ⟨⟨2026,3,1⟩,fun k => if k == "receipt" then some ⟨2026,1,1⟩ else none⟩
+  fact k := if k == "rival" then other.map Fact.flag
+    else if ["eligible","exercise","authorized"].contains k then some (.flag true) else none
+  slot _ := none
+
+private def a : ClaimPort := ⟨"A","one","pool","claim","cap"⟩
+private def b : ClaimPort := ⟨"B","two","pool","claim","cap"⟩
+private def plan : Plan := {claims := [a,b], openWorld := false}
+
+-- For positive debt, a zero balance means exactly that the award equals the principal.
+private def zeroBalance := consumer "zero"
+  (.both (.cmp .gt a.principal (.const 0)) (.cmp .eq a.award a.principal))
+private def extinct := consumer "extinct" (.judgment zeroBalance.primary)
+private def noVote : StatutoryRule :=
+  { (consumer "vote" (.judgment extinct.primary)) with
+    primary := .position (.noRight "one" "board" {id := "vote"}) }
+
+private def vote (other : Option Bool) (openWorld := false) := do
+  let r ← Composition.run (pkg [producer,rival]) (pkg [zeroBalance,extinct,noVote])
+    (sample other) {plan with openWorld}
+  let some x := r.awards.head? | throw "missing award"
+  return (x.allocation.lo,x.allocation.hi,r.closure.ruleTruth 2)
+
+#guard (vote (some false)).toOption == some (100,some 100,.tTrue)
+#guard (vote none).toOption == some (50,some 100,.tUnknown)
+#guard (vote (some true)).toOption == some (50,some 50,.tFalse)
+#guard (vote (some false) true).toOption == some (0,some 100,.tUnknown)
+
+private def reject (r : StatutoryRule) (c := sample none) (bindings := plan) :=
+  (Composition.run (pkg [producer,rival]) (pkg [r]) c bindings).toOption.isNone
+
+private def shadow : Case :=
+  { (sample none) with fact := fun k =>
+    match a.award with
+    | .input key => if k == key then some (.number 100) else (sample none).fact k
+    | _ => none }
+
+#guard reject zeroBalance shadow
+#guard reject zeroBalance {(sample none) with stipulations := [(noVote.primary,.tTrue)]}
+#guard reject zeroBalance (sample none) {claims := [a,a]}
+#guard reject zeroBalance (sample none) {claims := [{a with claimOutput := "missing"}]}
+#guard reject zeroBalance (sample none) {claims := [b]}
+#guard reject (consumer "unbound" (.judgment producer.primary))
+#guard reject {zeroBalance with primary := producer.primary}
+#guard (Composition.run (pkg [{producer with pre := zeroBalance.pre}])
+  (pkg [zeroBalance]) (sample none) {claims := [a]}).toOption.isNone
+
+private def spec : TransitionSpec :=
+  ⟨"grant","A","B","contract","J","cancel","exercise","receipt",0,"observed",none⟩
+private def grant : StatutoryRule :=
+  {producer with
+    id := "grant"
+    pre := .fact "authorized" "authorized"
+    primary := .position (.power "A" "B" {id := "cancel"})
+    outputs := []}
+private def act : StatutoryRule :=
+  {producer with
+    id := "act"
+    transition := some spec
+    pre := spec.condition spec.authorization "exercise"
+    primary := .institution "ended" ["contract"]
+    outputs := []}
+private def port : StatePort := ⟨"act","A","contract","J"⟩
+private def effect := consumer "return" port.premise
+
+private def stateCase (exercise : Bool) (prior : Option Bool) : Case :=
+  { (sample none) with
+    fact := fun k => if k == "observed" then prior.map Fact.flag
+      else if k == "exercise" then some (.flag exercise) else (sample none).fact k }
+
+private def stateEffect (exercise : Bool) (prior : Option Bool) := do
+  let r ← Composition.run (pkg [grant,act]) (pkg [effect]) (stateCase exercise prior)
+    {states := [port]}
+  return (r.sourceDecision.closure.ruleTruth 1,r.closure.ruleTruth 0)
+
+#guard (stateEffect true none).toOption == some (.tTrue,.tTrue)
+#guard (stateEffect false none).toOption == some (.tFalse,.tUnknown)
+#guard (stateEffect false (some true)).toOption == some (.tFalse,.tTrue)
+#guard (stateEffect false (some false)).toOption == some (.tFalse,.tFalse)
+#guard (stateEffect true (some false)).toOption.isNone
+#guard (Composition.run (pkg [grant,act]) (pkg [effect]) (sample none)
+  {states := [{port with objectId := "different"}]}).toOption.isNone
+
+-- The grant existed at receipt, but expired before the assessment date.
+private def expiredGrant := {grant with source := {grant.source with endDate := some ⟨2026,2,1⟩}}
+#guard ((Composition.run (pkg [expiredGrant,act]) (pkg [effect]) (sample none)
+  {states := [port]}).toOption.map fun r => r.closure.ruleTruth 0) == some .tTrue
+
+-- Today's award must not be read as an authorization at an earlier receipt.
+#guard ((Composition.run (pkg [producer,rival]) (pkg [{grant with pre := zeroBalance.pre},act])
+  (sample (some false)) plan).toOption.map fun r => r.closure.ruleTruth 1) == some .tUnknown
+
+-- One failed act plus an independent effective act for the same scoped state.
+private def alternate : StatutoryRule :=
+  let s := {spec with exercise := "eligible"}
+  {act with id := "independent", transition := some s, pre := s.condition s.authorization "alternate"}
+
+private def independent := do
+  let r ← Composition.run (pkg [grant,act,alternate]) (pkg [effect])
+    (stateCase false none) {states := [port]}
+  let some s := r.states.head? | throw "missing state"
+  return (r.sourceDecision.closure.ruleTruth 1, r.closure.ruleTruth 0, r.prior s, (r.related s).length)
+
+#guard independent.toOption == some (.tFalse,.tTrue,.tUnknown,2)
+
+-- Direct Lean callers may supply an unfiltered record.
+private def afterDate (key : String) (k : String) : Option Date :=
+  if k == key then some ⟨2026,4,1⟩ else none
+
+private def positive := consumer "positive" (.cmp .gt a.award (.const 0))
+private def nominal := consumer "nominal" (.cmp .gt a.principal (.const 0))
+private def atRecord (input : Case) (claim := producer) := do
+  let r ← Composition.run (pkg [claim,rival]) (pkg [positive,nominal]) input plan
+  let some x := r.awards.head? | throw "missing award"
+  return (x.origin.support,x.allocation.lo,x.allocation.hi,r.closure.ruleTruth 0,r.closure.ruleTruth 1)
+
+-- Face value is nominal even on rejection. A supported positive award is a distinct premise.
+#guard (atRecord (sample (some false)) {producer with pre := rival.pre}).toOption ==
+  some (.tFalse,0,some 0,.tFalse,.tTrue)
+#guard (atRecord {(sample (some false)) with evidenceFrom := afterDate "eligible"}).toOption ==
+  some (.tUnknown,0,some 100,.tUnknown,.tTrue)
+#guard (atRecord {(sample (some false)) with disclosed := afterDate "eligible"}).toOption ==
+  some (.tUnknown,0,some 100,.tUnknown,.tTrue)
+
+private def slotted := {producer with pre := .slot ⟨"test","test","applicant",.highProbability⟩}
+private def withSlot : Case :=
+  {(sample (some false)) with
+    slot := fun k => if k == "test" then some (.proved .highProbability) else none}
+#guard (atRecord withSlot slotted).toOption == some (.tTrue,100,some 100,.tTrue,.tTrue)
+#guard (atRecord {withSlot with disclosed := afterDate "test"} slotted).toOption ==
+  some (.tUnknown,0,some 100,.tUnknown,.tTrue)
+
+-- A hidden numerical input cannot become a definite allocation.
+private def withMoney : Case :=
+  {(sample (some false)) with
+    fact := fun k => if k == "amount" then some (.number 100) else (sample (some false)).fact k
+    evidenceFrom := afterDate "amount"}
+#guard (atRecord withMoney {producer with outputs := [("claim",.input "amount"),("cap",.const 100)]}).toOption.isNone
+
+private def lateRecord (c : Case) := do
+  let r ← Composition.run (pkg [grant,act]) (pkg [effect]) c {states := [port]}
+  return (r.sourceCase.timeline.event "receipt", r.closure.ruleTruth 0)
+
+#guard (lateRecord {(sample none) with recorded := afterDate "receipt"}).toOption == some (none,.tUnknown)
+#guard (lateRecord {(stateCase false (some true)) with disclosed := afterDate "observed"}).toOption ==
+  some (some ⟨2026,1,1⟩,.tUnknown)
+
+-- Even metadata hidden by normalization cannot own a generated binding.
+private def datedShadow : Case :=
+  {shadow with disclosed := fun k =>
+    match a.award with
+    | .input key => afterDate key k
+    | _ => none }
+#guard reject zeroBalance datedShadow
+
+-- Both stages use the same visible record. Exact as-of onset is inclusive.
+private def ordinary := consumer "ordinary" (.fact "eligible" "eligibility")
+private def current (date : Date) := do
+  let start := fun (k : String) => if k == "eligible" then some date else none
+  let c := {(sample (some false)) with evidenceFrom := start}
+  let r ← Composition.run (pkg [producer,rival]) (pkg [positive,ordinary]) c plan
+  return (r.closure.ruleTruth 0,r.closure.ruleTruth 1)
+#guard (current ⟨2026,3,1⟩).toOption == some (.tTrue,.tTrue)
+#guard (current ⟨2026,3,2⟩).toOption == some (.tUnknown,.tUnknown)
+end LexKernel.CompositionTests
