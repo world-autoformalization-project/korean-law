@@ -148,3 +148,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 판결에 따른 효력 종료는 `Cessation.Policy`로 등록된 근거에서만 읽는다. `Cessation.close`는 평가 사본의 시간 범위를 줄이며 출처와 판단 내용은 보존한다.
 
 등록된 입법 기록은 `node scripts/run.mjs enact`로 평가한다. [입력 예와 변경 이력](../docs/semantics/enactment.md#등록된-계획의-명령행-실행)을 참조한다.
+
+경로 증거를 사건에 연결할 때는 [경로와 당사자](../docs/semantics/kinship.md)에서 선언한 역할 순서와 관측된 수량을 대조합니다.

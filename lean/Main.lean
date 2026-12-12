@@ -62,8 +62,8 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
       return RelationRow.mk (← string row "id") (← string row "scope")
         bindings (← checkedCase false row) unresolved
     return ← Application.distribution Laws.registry rows (← (optional j "openWorld" (.bool true)).getBool?)
-  let (c,paths) ← withPathQuery j (← checkedCase fixture j)
   let (pairs,binding) ← groundingInput Laws.profiles j
+  let (c,paths) ← withPathQuery j (← checkedCase fixture j) Laws.pathBindings binding
   let (laws,c) ← Grounding.specialize pairs Laws.registry c binding
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
   let target ← match j.getObjVal? "sensitivity" with

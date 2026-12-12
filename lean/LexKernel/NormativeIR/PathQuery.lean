@@ -7,6 +7,15 @@ namespace LexKernel.Reachability
 structure Projection where
   name : String
 
+/-- An ordered link between one observation and the roles of a statutory
+    profile. A numeric question may also identify one scope by its value. -/
+structure PathBinding where
+  profile : String
+  projection : Projection
+  sourceRole : String
+  targetRole : String
+  numericScope : Option (String × String) := none
+
 inductive Direction where
   | forward | reverse | common
   deriving Repr

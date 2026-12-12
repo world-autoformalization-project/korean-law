@@ -140,6 +140,26 @@ structure Query (k : Kind) where
   target : Entity k
   relation : Relation (Entity k × Entity k)
 
+/-- Resolve identities before projecting a result, which no longer carries
+    the query endpoints. A scope labels a question and cannot supply evidence. -/
+def PathBinding.endpoints (b : PathBinding) (args : List Argument) (c : Case) :
+    Except String (Entity .party × Entity .party) := do
+  let read := fun role kind => do
+    let [a] := args.filter (·.role == role) | throw "missing or ambiguous path role"
+    unless a.kind == kind && !isBlankString a.id do throw "invalid path binding"
+    pure a.id
+  let x ← read b.sourceRole .party
+  let y ← read b.targetRole .party
+  if x == y then throw "identical bound path endpoints"
+  if let some (role,key) := b.numericScope then
+    let label ← read role .scope
+    match c.atRecord.fact key with
+    | some (.number n) =>
+      unless label == toString n do throw "path scope disagrees with numeric observation"
+    | some .absent | none => pure ()
+    | _ => throw "invalid path quantity"
+  return (⟨x⟩,⟨y⟩)
+
 structure Result where
   forward : Truth3
   reverse : Truth3

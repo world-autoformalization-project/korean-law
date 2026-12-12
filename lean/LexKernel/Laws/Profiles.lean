@@ -5,6 +5,7 @@ import LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
 import LexKernel.NormativeIR.Profile
 import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
 import LexKernel.Laws.Statutes.CivilCode.Concepts
+import LexKernel.Laws.Statutes.CivilCode.Kinship
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.CriminalAct.Concepts
 import LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts
@@ -16,6 +17,13 @@ namespace LexKernel.Laws
 open Grounding Statutes.Administration
 open Constitution.RepublicOfKorea.Concepts Statutes.CivilCode.Concepts
 open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.CriminalProcedureAct.Concepts
+
+private def kinship : Profile :=
+  ⟨"kinship",[bloodRelative,linealDegreeMatches,collateralDegreeMatches]⟩
+
+def pathBindings : List Reachability.PathBinding := [
+  {profile := kinship.name, projection := Statutes.CivilCode.Kinship.parents
+   sourceRole := "self", targetRole := "relative", numericScope := some ("bloodDegree","bloodDegree")}]
 
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
@@ -48,7 +56,7 @@ def profiles : List Profile := [
     consentTrickBarsRescission,minorConsentGround,mistakeGround,fraudOrDuressGround,
     thirdPartyRestrictionCleared,noticeReceived,representedNotice,cancelled,voidFromInception]⟩,
   ⟨"guardianship",[act10429Commenced,guardianshipEvent,fiveYearsElapsed,formerRulesApply,declarationLapsed]⟩,
-  ⟨"kinship",[bloodRelative,linealDegreeMatches,collateralDegreeMatches]⟩,
+  kinship,
   ⟨"succession",[equalShares,sharesWithSpouse,descendantsTakeRank,spouseSubstitutes,branchLimit,
     soleDescendantShare,branchShares,priorLossApplies,priorLossTakesRank,priorLossWithinShare,
     priorLossSole,priorLossSeveral]⟩,
