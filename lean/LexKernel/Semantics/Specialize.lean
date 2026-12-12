@@ -31,6 +31,24 @@ private def transform (subst : Judgment → Judgment) : ConditionExpr → Condit
   | .clause id a => .clause id (transform subst a)
   | x => x
 
+/-- A scoped effect may refer to the roles in one of this rule's own
+    institutional conclusions. Never infer this link from a matching name
+    elsewhere in the case, nor rewrite an event, jurisdiction or validity ID. -/
+private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argument)
+    (r : StatutoryRule) (s : ScopedEffectSpec) : ScopedEffectSpec :=
+  let selected := r.conclusions.any fun k =>
+    match k with
+    | .institution _ roles =>
+      (pairs.lookup k).isSome && (s.objectId :: s.persons).all roles.contains
+    | _ => false
+  if !selected then s else
+    let person := fun role => (args.find? fun a => a.role == role && a.kind == .party).map (·.id)
+    let object := args.find? fun a => a.role == s.objectId &&
+      [.action,.asset,.contract,.right,.scope].contains a.kind
+    match object,s.persons.mapM person with
+    | some o,some people => {s with persons := people.eraseDups, objectId := o.id}
+    | _,_ => s
+
 /-- Perform one simultaneous substitution before rule expansion, producer
     checking and WFS compilation. Rule IDs and statutory source text stay fixed. -/
 def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage)
@@ -58,10 +76,15 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
   let key := fun k => (pairs.lookup k).getD k
   let obligation := fun (s : ObligationSpec) =>
     {s.mapKeys id id key with duty := s.duty.mapAction bind}
+  let effect := fun (r : StatutoryRule) =>
+    match binding with
+    | some (_,args) => r.scopedEffect.map (bindEffect pairs args r)
+    | none => r.scopedEffect
   let rule := fun (r : StatutoryRule) =>
     {r with
       pre := transform key r.pre, exc := r.exc.map (transform key),
       obligation := r.obligation.map obligation
+      scopedEffect := effect r
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
   return (laws.map fun m => {m with rules := m.rules.map rule, stipulable := m.stipulable.map key},
     {c with stipulations := c.stipulations.map fun (k,v) => (key k,v)})

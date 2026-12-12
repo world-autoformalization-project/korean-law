@@ -62,4 +62,41 @@ for (const [exe, args] of endpoints) {
     }
     assert.ok(run({ relations: [{ ...request, id: "A", scope: "S", effectQuery: query }] }).error);
   });
+
+  test(exe + " a grounded effect applies to the parties and act of its own conclusion", () => {
+    const grounding = { profile: "capacity", scope: "case", bindings: [
+      { role: "canceller", kind: "party", id: "A" },
+      { role: "civilAct", kind: "action", id: "N" },
+      { role: "declarant", kind: "party", id: "A" },
+      { role: "counterparty", kind: "party", id: "B" }
+    ] };
+    const lookup = (person, objectId, overrides = {}) => {
+      const result = run({ ...request, grounding, effectQuery: { ...query, person, objectId }, ...overrides });
+      assert.equal(result.error, undefined);
+      return result.rules[id];
+    };
+    const base = lookup("A", "N");
+    assert.equal(base.scopedEffect.applies, "true");
+    assert.deepEqual(base.scopedEffect.spec, {
+      persons: ["A", "B"], objectId: "N", jurisdiction: "KR",
+      beginsEvent: "civilActDate", occursEvent: "cancellationReceiptDate"
+    });
+    assert.deepEqual(base.conclusions[1].args[1], ["civil_act_void_from_inception", "caseScope", "scope",
+      "case", "declarant", "party", "A", "counterparty", "party", "B", "civilAct", "action", "N"]);
+    assert.equal(lookup("B", "N").scopedEffect.applies, "true");
+    for (const [person, objectId] of [["C", "N"], ["A", "other"], ["declarant", "civilAct"],
+      ["declarant", "N"], ["B", "civilAct"]]) {
+      const effect = lookup(person, objectId).scopedEffect;
+      assert.equal(effect.support, "true");
+      assert.equal(effect.applies, "false");
+    }
+    const early = lookup("A", "N", { timeline: { ...request.timeline, asOf: "2026-06-14" } });
+    assert.equal(early.scopedEffect.applies, "false");
+    const hidden = lookup("A", "N", {
+      timeline: { ...request.timeline, recorded: { cancellationReceiptDate: "2026-06-16" } }
+    });
+    assert.equal(hidden.scopedEffect.applies, "unknown");
+    assert.equal(hidden.scopedEffect.occurred, null);
+    assert.equal(lookup("A", "N", { grounding: undefined }).scopedEffect.applies, "false");
+  });
 }
