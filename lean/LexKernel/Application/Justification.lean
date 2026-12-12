@@ -1,0 +1,106 @@
+import LexKernel.Ports.Export
+import LexKernel.Semantics.Justification
+
+namespace LexKernel.Application
+open Lean Semantics Semantics.Justification Ports
+
+def truth : Truth3 → Json
+  | .tTrue => .str "true"
+  | .tFalse => .str "false"
+  | .tUnknown => .str "unknown"
+
+/-- Keep the input-selected branch and both operands of each Boolean connective.
+    These are dependency references, not a minimal proof of an OR. -/
+private def occurrences (c : Case) (negative : Bool) : ConditionExpr → List (ConditionExpr × Bool)
+  | .both a b | .either a b => occurrences c negative a ++ occurrences c negative b
+  | .guarded keys a b =>
+    let stipulated := a.leaves.any fun
+      | .judgment k => (c.stipulations.lookup k.canonical).isSome
+      | _ => false
+    if stipulated || keys.any c.present then occurrences c negative a else occurrences c negative b
+  | .neg a => occurrences c (!negative) a
+  | .clause _ a => occurrences c negative a
+  | atom => [(atom,negative)]
+
+private def proof (ctx : Justification.Context) (key : EvidenceRef) (v : Option (EpistemicStatus String))
+    (required : Option ProofStandard) (party : Option String) : Json :=
+  let finding := party.map fun who => (Burden.mk ctx key who required).assess v
+  let status := (v.map (·.resolvesTo3Opt required)).getD .tUnknown
+  let (kind,name) := match key with
+    | .slot k => ("slot",k)
+    | .fact k => ("fact",k)
+  .mkObj [("kind",.str kind), ("key",.str name), ("present",toJson v.isSome),
+    ("epistemic",truth status), ("requiredStandard",toJson (required.map label)),
+    ("party",toJson party), ("riskFallsOn",toJson (finding.bind (·.riskFallsOn))),
+    ("issue",.str ctx.issue), ("stage",.str ctx.stage)]
+
+private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
+    ConditionExpr → Option Json
+  | .fact k _ req bearer role =>
+    let v := evidence c k
+    let fallback := match v with | some (.unproven who _) => some who | _ => none
+    let party := match role with
+      | some assignment =>
+        if burdenRoleIRToCore assignment == .proponent then some r.proponent
+        else some (bearer.getD "$opponent")
+      | none => resolveEffectiveBearer bearer fallback
+    some (proof ctx (.fact k) v req party)
+  | .slot s => some (proof ctx (.slot s.id) (c.slot s.id) (some s.standard) (some s.bearer))
+  | e@(.temporal _) | e@(.cmp ..) | e@(.absent ..) => some (condition e)
+  | _ => none
+
+private def objections (p : Program) (d : Decision) (a : Argument) (r : StatutoryRule) : List (Json × Option String) :=
+  (p.rules.zip (List.range p.rules.length)).flatMap fun (attacker,i) =>
+    let objection := fun (kind : String) (reason : Json) =>
+      let t := d.closure.ruleTruth i
+      (Json.mkObj [("attacker",.str attacker.id), ("target",.str kind),
+        ("reason",reason), ("ruleTruth",truth t)],
+        if kind == "conclusion" && t == .tTrue then some attacker.id else none)
+    let defeats := attacker.overrides.filterMap fun e =>
+      if e.target == a.inference then
+        some (objection "inference" (.mkObj [("kind",toJson e.kind), ("ground",label e.reason)]))
+      else none
+    defeats ++ attacker.rebuts.flatMap fun k =>
+      let againstConclusion := (Target.conclusion k).hits a && attacker.rank.level >= r.rank.level
+      (if againstConclusion then [objection "conclusion" (judgment k.canonical)] else []) ++
+      (if (Target.premise k).hits a then [objection "premise" (judgment k.canonical)] else [])
+
+/-- Attach the producer to its public proposition, never to every conclusion
+    of the rule at once. Support status is read from the finished WFS result. -/
+def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CoreProgram)
+    (graph : List (List SignedNode)) (stipulated : Nat → List Judgment)
+    (k : Judgment) (r : StatutoryRule) (i : Nat) : Json :=
+  let path := supportNode p i r k
+  let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
+  let leaves := occurrences c false r.pre ++ (r.exc.map (occurrences c true)).getD []
+  let premises := leaves.filterMap fun (leaf,neg) =>
+    match leaf with
+    | .judgment key => some (key.canonical,neg,none)
+    | .supportedBy id key => some (key.canonical,neg,some id)
+    | _ => none
+  let inherited := r.derivedFrom.toList.filterMap fun id =>
+    (p.rules.find? (·.id == id)).map (·.source.id)
+  let a : Argument := {
+    id := r.id, inference := r.id, conclusion := k,
+    premises := premises.map Prod.fst, sourceReferences := (r.source.id :: inherited).eraseDups,
+    assumptions := r.interpretiveCommitments }
+  let attacks := objections p d a r
+  let rebutted := attacks.filterMap Prod.snd
+  let evidenceRefs := leaves.filterMap fun (leaf,neg) => do
+    let ref ← evidenceRef c ctx r leaf
+    return Json.mkObj [("negative",toJson neg),("reference",ref)]
+  .mkObj [("rule",.str a.id),("rebuttedBy",toJson rebutted),
+    ("supportTruth",truth (p.supportTruth d.closure r k)), ("ruleTruth",truth (d.closure.ruleTruth i)),
+    ("sourceReferences",toJson a.sourceReferences), ("inferenceRule",.str a.inference),
+    ("interpretiveAssumptions",toJson a.assumptions), ("attacks",toJson (attacks.map Prod.fst)),
+    ("evidenceReferences",toJson evidenceRefs),
+    ("applicableContext",.mkObj [("issue",.str ctx.issue),("stage",.str ctx.stage),
+      ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)]),
+    ("premises",toJson (premises.map fun (key,neg,producer) =>
+      Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),
+    ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
+      | .normValid id => some id | _ => none)),
+    ("stipulationDependencies",toJson ((stipulated path).map judgment)),
+    ("slotDependencies",toJson (slotDependencies compiled graph path))]
+
+end LexKernel.Application
