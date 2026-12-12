@@ -1,0 +1,19 @@
+import LexKernel.NormativeIR.Grounding
+
+namespace LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts
+open Grounding
+
+private def onNorm (name : String) : Signature :=
+  ⟨name,[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩],by decide⟩
+
+def binds : Signature :=
+  ⟨"invalidity_binds_body",[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,⟨"body",.party⟩],by decide⟩
+def prospective := onNorm "invalid_from_decision"
+def retroactive := onNorm "penal_invalid_ab_initio"
+def limited := onNorm "penal_invalid_after_prior_decision"
+def retrialAvailable : Signature :=
+  ⟨"statutory_retrial_available",[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,⟨"conviction",.action⟩],by decide⟩
+def adaptedProcedure : Signature :=
+  ⟨"criminal_retrial_procedure_applies",[⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
+
+end LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts

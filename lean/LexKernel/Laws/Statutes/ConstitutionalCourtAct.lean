@@ -1,0 +1,126 @@
+import LexKernel.NormativeIR.Cessation
+import LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts
+import LexKernel.Laws.Statutes.ConstitutionalCourtAct.Slots
+
+namespace LexKernel.Laws.Statutes.ConstitutionalCourtAct
+
+private def decision := "unconstitutionalityDate"
+private def prior := "priorConstitutionalityDate"
+private def issued : ConditionExpr :=
+  사실 "normDeclaredUnconstitutional" "대상 법률 또는 조항에 대한 위헌결정이 있음" 그리고
+  .temporal (.dayLE (.fixed ⟨2026,3,12⟩) (.event decision)) 그리고
+  .temporal (.dayLE (.event decision) .asOf)
+private def hadPrior := 사실 "priorConstitutionality" "같은 대상에 대한 선행 합헌결정이 있음"
+private def split3 := some "전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름"
+
+def RULE_CCA_47_1 : 규범 where
+  id := "RULE-CCA-47-1"
+  title := "위헌결정의 기관 기속"
+  source := ⟨"CCA-ART-47-1","제47조 제1항",⟨2026,3,12⟩,none,
+    "5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f"⟩
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := issued 그리고 (사실 "reviewBodyIsCourt" "이 기관은 법원임" 또는
+    사실 "reviewBodyIsStateOrgan" "이 기관은 그 밖의 국가기관임" 또는
+    사실 "reviewBodyIsLocalGovernment" "이 기관은 지방자치단체임")
+  primary := Concepts.binds.template
+  interpretiveCommitments := [
+    {phrase := "기속", choice := "위헌결정의 존재와 대상 및 수범기관을 연결함"
+     rationale := "판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음"}]
+
+def RULE_CCA_47_2 : 규범 where
+  id := "RULE-CCA-47-2"
+  title := "위헌결정일로부터의 효력 상실"
+  source := ⟨"CCA-ART-47-2","제47조 제2항",⟨2026,3,12⟩,none,
+    "26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef"⟩
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := issued 그리고 .neg (.slot penal)
+  primary := Concepts.prospective.template
+  interpretiveCommitments := [
+    {phrase := "결정이 있는 날부터", choice := "제3항이 적용되지 않는 대상은 결정일을 포함함"
+     rationale := "형벌 관련성 미확정은 비형벌 규정으로 간주하지 않음"}]
+
+def RULE_CCA_47_3 : 규범 where
+  id := "RULE-CCA-47-3"
+  title := "형벌 조항의 효력 상실과 전부 소급"
+  source := ⟨"CCA-ART-47-3","제47조 제3항",⟨2026,3,12⟩,none,
+    "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466"⟩
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  coupledArticleJustification := split3
+  pre := issued 그리고 .slot penal 그리고 .neg hadPrior 그리고
+    .guarded [prior] (.cmp (u := .scalar) .eq (.const 0) (.const 1))
+      (.cmp (u := .scalar) .eq (.const 0) (.const 0))
+  primary := Concepts.retroactive.template
+  interpretiveCommitments := [
+    {phrase := "소급하여", choice := "종전 합헌결정의 부재가 확인되어야 전부 소급함"
+     rationale := "자료 공백으로 소급 범위를 넓히지 않음"}]
+
+def RULE_CCA_47_3_LIMIT : 규범 where
+  id := "RULE-CCA-47-3-LIMIT"
+  title := "종전 합헌결정 다음 날부터의 효력 상실"
+  source := ⟨"CCA-ART-47-3","제47조 제3항",⟨2026,3,12⟩,none,
+    "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466"⟩
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  coupledArticleJustification := split3
+  pre := issued 그리고 .slot penal 그리고 hadPrior 그리고
+    .temporal (.dayLE (.event prior) (.event decision) 1)
+  primary := Concepts.limited.template
+  interpretiveCommitments := [
+    {phrase := "그 결정이 있는 날의 다음 날", choice := "해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함"
+     rationale := "같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘"}]
+
+def RULE_CCA_47_4 : 규범 where
+  id := "RULE-CCA-47-4"
+  title := "유죄 확정판결에 대한 재심 청구 가능성"
+  source := ⟨"CCA-ART-47-4","제47조 제4항",⟨2026,3,12⟩,none,
+    "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc"⟩
+  regime := .criminalStrict
+  category := .constitutive
+  proponent := "applicant"
+  pre := issued 그리고 .slot penal 그리고
+    사실 "finalConvictionBasedOnReviewedNorm" "이 조항에 근거한 해당 유죄판결이 확정됨" 그리고
+    .temporal (.dayLE (.event "convictionFinalDate") .asOf)
+  primary := Concepts.retrialAvailable.template
+  interpretiveCommitments := [
+    {phrase := "제3항의 경우", choice := "형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함"
+     rationale := "청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임"}]
+
+def RULE_CCA_47_5 : 규범 where
+  id := "RULE-CCA-47-5"
+  title := "위헌결정으로 인한 재심 청구의 형사절차 준용"
+  source := ⟨"CCA-ART-47-5","제47조 제5항",⟨2026,3,12⟩,none,
+    "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0"⟩
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_CCA_47_4.id Concepts.retrialAvailable.template 그리고
+    사실 "constitutionalRetrialRequested" "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함" 그리고
+    .temporal (.onOrBefore decision "retrialRequestDate") 그리고
+    .temporal (.onOrBefore "convictionFinalDate" "retrialRequestDate") 그리고
+    .temporal (.dayLE (.event "retrialRequestDate") .asOf)
+  primary := Concepts.adaptedProcedure.template
+  references := [RULE_CCA_47_4.id,"RULE-CPA-423"]
+  mutatis := some ⟨"RULE-CPA-423","RULE-CCA-47-5-FORUM","retrialBasis",none⟩
+  interpretiveCommitments := [
+    {phrase := "준용한다", choice := "형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함"
+     rationale := "다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음"}]
+
+def cessation : List Cessation.Path := [
+  ⟨RULE_CCA_47_2.id,.event decision⟩,
+  ⟨RULE_CCA_47_3.id,.inception⟩,
+  ⟨RULE_CCA_47_3_LIMIT.id,.dayAfter prior⟩]
+
+def statute : StatutePackage where
+  lawPath := "statutes/constitutional_court_act"
+  title := "헌법재판소법"
+  statuteId := "KR-LAW-CONSTITUTIONAL-COURT-ACT"
+  rules := [RULE_CCA_47_1,RULE_CCA_47_2,RULE_CCA_47_3,RULE_CCA_47_3_LIMIT,RULE_CCA_47_4,RULE_CCA_47_5]
+
+end LexKernel.Laws.Statutes.ConstitutionalCourtAct

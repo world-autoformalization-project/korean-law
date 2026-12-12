@@ -1,3 +1,5 @@
+import LexKernel.Application.NormReview
+import LexKernel.Ports.NormReview
 import LexKernel.Ports.Joint
 import LexKernel.Application.Occupancy
 import LexKernel.Ports.Grounding
@@ -25,6 +27,9 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
   return c
 
 def request (fixture : Bool) (j : Json) : Except String Json := do
+  if (j.getObjVal? "normReview").isOk && (fixture ||
+      ["joint","relations","sensitivity","pathQuery","rosterAnalysis"].any (fun k => (j.getObjVal? k).isOk)) then
+    throw "normReview requires one complete statutory assessment"
   if (j.getObjVal? "joint").isOk then
     let (laws,c,bindings,rows,slots) ← Ports.Joint.parse Laws.registry Laws.profiles Laws.jointFamilies Laws.jointContexts j
     let (active,cohorts) ← Grounding.Joint.Occupancy.derive Laws.courtInventory laws bindings c
@@ -39,6 +44,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (row.getObjVal? "normReview").isOk then throw "normReview requires a single case"
       if (row.getObjVal? "grounding").isOk then throw "grounding requires a single case"
       if (row.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
       if (← parseEffectQuery row).isSome then throw "effectQuery requires a single case"
@@ -62,7 +68,13 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
+  let (laws,review) ← if (j.getObjVal? "normReview").isOk then do
+      let focus ← reviewTarget j Laws.reviewPolicy binding
+      let (revised,record) ← Application.normReview laws c Laws.reviewPolicy.paths focus
+      pure (revised,some record)
+    else pure (laws,none)
   let result ← Application.evaluate laws c slice target view
+  let result := (review.map (result.setObjVal! "normReview")).getD result
   let result ← withRecordVisibility j c result
   let result := paths.map (result.setObjVal! "pathQuery") |>.getD result
   let .ok query := j.getObjVal? "rosterAnalysis" | return result

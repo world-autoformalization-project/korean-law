@@ -1285,6 +1285,118 @@
 - 대조 항목 ‘판결로써 무죄를 선고하여야’ → `/effect/action` = `pronounce_acquittal_by_judgment` · 검토 대기
 - 대조 항목 ‘피고사건이 범죄로 되지 아니하거나’ → `/pre/args/1/args/1/args/0/args/0/args/0` = `cpa_325_case_not_criminal` · 검토 대기
 
+## RULE-CPA-423 · 제423조 — 재심 청구의 관할
+
+> 재심의 청구는 원판결의 법원이 관할한다.
+
+원문 CPA-ART-423 · SHA-256 8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc
+
+- 적용 기준 asOf · 2026-07-01부터 미정까지(종료일 제외)
+- 요건 (형사소송법에 따른 재심 청구임 (ordinaryCriminalRetrial) [retrialBasis] 그리고 해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt))
+- 예외 없음
+- 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
+- 해석 선택 [modelingAssumption] 원판결의 법원 → 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 대조 항목 ‘원판결의 법원’ → `/pre/args/1/args/0` = `isOriginalJudgmentCourt` · 검토 대기
+
+# 헌법재판소법 원문 대조
+
+기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
+
+## RULE-CCA-47-1 · 제47조 제1항 — 위헌결정의 기관 기속
+
+> 법률의 위헌결정은 법원과 그 밖의 국가기관 및 지방자치단체를 기속(羈束)한다.
+
+원문 CCA-ART-47-1 · SHA-256 5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (이 기관은 법원임 (reviewBodyIsCourt) 또는 (이 기관은 그 밖의 국가기관임 (reviewBodyIsStateOrgan) 또는 이 기관은 지방자치단체임 (reviewBodyIsLocalGovernment))))
+- 예외 없음
+- 도출 제도적 사실 invalidity_binds_body(decision, reviewedNorm, body)
+- 해석 선택 [modelingAssumption] 기속 → 위헌결정의 존재와 대상 및 수범기관을 연결함 (판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음)
+- 대조 항목 ‘기속’ → `/conclusions/0/args/0` = `invalidity_binds_body` · 검토 대기
+
+## RULE-CCA-47-2 · 제47조 제2항 — 위헌결정일로부터의 효력 상실
+
+> 위헌으로 결정된 법률 또는 법률의 조항은 그 결정이 있는 날부터 효력을 상실한다.
+
+원문 CCA-ART-47-2 · SHA-256 26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 부정(미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant)))
+- 예외 없음
+- 도출 제도적 사실 invalid_from_decision(decision, reviewedNorm)
+- 해석 선택 [modelingAssumption] 결정이 있는 날부터 → 제3항이 적용되지 않는 대상은 결정일을 포함함 (형벌 관련성 미확정은 비형벌 규정으로 간주하지 않음)
+- 대조 항목 ‘결정이 있는 날부터’ → `/conclusions/0/args/0` = `invalid_from_decision` · 검토 대기
+
+## RULE-CCA-47-3 · 제47조 제3항 — 형벌 조항의 효력 상실과 전부 소급
+
+> 제2항에도 불구하고 형벌에 관한 법률 또는 법률의 조항은 소급하여 그 효력을 상실한다. 다만, 해당 법률 또는 법률의 조항에 대하여 종전에 합헌으로 결정한 사건이 있는 경우에는 그 결정이 있는 날의 다음 날로 소급하여 효력을 상실한다.
+
+원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 ["priorConstitutionalityDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
+- 예외 없음
+- 도출 제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)
+- 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
+- 해석 선택 [modelingAssumption] 소급하여 → 종전 합헌결정의 부재가 확인되어야 전부 소급함 (자료 공백으로 소급 범위를 넓히지 않음)
+- 대조 항목 ‘소급하여’ → `/conclusions/0/args/0` = `penal_invalid_ab_initio` · 검토 대기
+
+## RULE-CCA-47-3-LIMIT · 제47조 제3항 — 종전 합헌결정 다음 날부터의 효력 상실
+
+> 제2항에도 불구하고 형벌에 관한 법률 또는 법률의 조항은 소급하여 그 효력을 상실한다. 다만, 해당 법률 또는 법률의 조항에 대하여 종전에 합헌으로 결정한 사건이 있는 경우에는 그 결정이 있는 날의 다음 날로 소급하여 효력을 상실한다.
+
+원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality) 그리고 priorConstitutionalityDate + 1일 ≤ unconstitutionalityDate)))
+- 예외 없음
+- 도출 제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)
+- 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
+- 해석 선택 [modelingAssumption] 그 결정이 있는 날의 다음 날 → 해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함 (같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘)
+- 대조 항목 ‘다음 날’ → `/conclusions/0/args/0` = `penal_invalid_after_prior_decision` · 검토 대기
+
+## RULE-CCA-47-4 · 제47조 제4항 — 유죄 확정판결에 대한 재심 청구 가능성
+
+> 제3항의 경우에 위헌으로 결정된 법률 또는 법률의 조항에 근거한 유죄의 확정판결에 대하여는 재심을 청구할 수 있다.
+
+원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 convictionFinalDate ≤ 평가일)))
+- 예외 없음
+- 도출 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)
+- 해석 선택 [modelingAssumption] 제3항의 경우 → 형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함 (청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임)
+- 대조 항목 ‘재심을 청구’ → `/conclusions/0/args/0` = `statutory_retrial_available` · 검토 대기
+
+## RULE-CCA-47-5 · 제47조 제5항 — 위헌결정으로 인한 재심 청구의 형사절차 준용
+
+> 제4항의 재심에 대하여는 「형사소송법」을 준용한다.
+
+원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 그리고 (해당 유죄판결에 대하여 제4항에 따른 재심을 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일))))
+- 예외 없음
+- 도출 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)
+- 해석 선택 [modelingAssumption] 준용한다 → 형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함 (다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음)
+- 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `criminal_retrial_procedure_applies` · 검토 대기
+
+## RULE-CCA-47-5-FORUM · 제47조 제5항 — 위헌결정으로 인한 재심 청구의 형사절차 준용 (준용 전개)
+
+> 제4항의 재심에 대하여는 「형사소송법」을 준용한다.
+
+원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 그리고 (해당 유죄판결에 대하여 제4항에 따른 재심을 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일)))) 그리고 해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt))
+- 예외 없음
+- 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
+- 원규칙 RULE-CPA-423
+- 해석 선택 [modelingAssumption] 원판결의 법원 → 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기
+
 # 대한민국헌법 원문 대조
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.

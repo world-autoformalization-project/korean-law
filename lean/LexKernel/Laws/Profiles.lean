@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts
 import LexKernel.Laws.Statutes.Administration.Judgments.Concepts
 import LexKernel.Laws.Statutes.Administration.Concepts
 import LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
@@ -19,6 +20,11 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
+  ⟨"constitutionalReview",[
+    Statutes.ConstitutionalCourtAct.Concepts.binds,Statutes.ConstitutionalCourtAct.Concepts.prospective,
+    Statutes.ConstitutionalCourtAct.Concepts.retroactive,Statutes.ConstitutionalCourtAct.Concepts.limited,
+    Statutes.ConstitutionalCourtAct.Concepts.retrialAvailable,Statutes.ConstitutionalCourtAct.Concepts.adaptedProcedure,
+    Statutes.CriminalProcedureAct.Concepts.retrialForum]⟩,
   Statutes.CivilProcedureAct.Concepts.profile,
   Statutes.Administration.Judgments.profile,
   ⟨"administrativeAction",[recorded, operative, voidInitially, appealRoute, shortPeriod,

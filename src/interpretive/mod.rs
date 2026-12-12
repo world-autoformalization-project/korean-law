@@ -99,6 +99,10 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
         }
         return Ok(());
     }
+    ensure!(
+        !nested || !fields.contains_key("normReview"),
+        "nested normReview"
+    );
     if let Some(rows) = fields.get("relations") {
         ensure!(!nested, "nested relations");
         for key in fields.keys() {
@@ -119,6 +123,7 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                 "id" | "scope"
                     | "roleBindings"
                     | "grounding"
+                    | "normReview"
                     | "timeline"
                     | "rosters"
                     | "pathQuery"

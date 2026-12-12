@@ -1,0 +1,57 @@
+[
+  {
+    "id": "CCA-ART-47-1",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "statuteTitle": "헌법재판소법",
+    "articlePath": "제47조 제1항",
+    "rank": "statute",
+    "effectiveFrom": "2026-03-12",
+    "effectiveTo": null,
+    "verbatimText": "법률의 위헌결정은 법원과 그 밖의 국가기관 및 지방자치단체를 기속(羈束)한다.",
+    "verbatimHash": "5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f"
+  },
+  {
+    "id": "CCA-ART-47-2",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "statuteTitle": "헌법재판소법",
+    "articlePath": "제47조 제2항",
+    "rank": "statute",
+    "effectiveFrom": "2026-03-12",
+    "effectiveTo": null,
+    "verbatimText": "위헌으로 결정된 법률 또는 법률의 조항은 그 결정이 있는 날부터 효력을 상실한다.",
+    "verbatimHash": "26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef"
+  },
+  {
+    "id": "CCA-ART-47-3",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "statuteTitle": "헌법재판소법",
+    "articlePath": "제47조 제3항",
+    "rank": "statute",
+    "effectiveFrom": "2026-03-12",
+    "effectiveTo": null,
+    "verbatimText": "제2항에도 불구하고 형벌에 관한 법률 또는 법률의 조항은 소급하여 그 효력을 상실한다. 다만, 해당 법률 또는 법률의 조항에 대하여 종전에 합헌으로 결정한 사건이 있는 경우에는 그 결정이 있는 날의 다음 날로 소급하여 효력을 상실한다.",
+    "verbatimHash": "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466"
+  },
+  {
+    "id": "CCA-ART-47-4",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "statuteTitle": "헌법재판소법",
+    "articlePath": "제47조 제4항",
+    "rank": "statute",
+    "effectiveFrom": "2026-03-12",
+    "effectiveTo": null,
+    "verbatimText": "제3항의 경우에 위헌으로 결정된 법률 또는 법률의 조항에 근거한 유죄의 확정판결에 대하여는 재심을 청구할 수 있다.",
+    "verbatimHash": "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc"
+  },
+  {
+    "id": "CCA-ART-47-5",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "statuteTitle": "헌법재판소법",
+    "articlePath": "제47조 제5항",
+    "rank": "statute",
+    "effectiveFrom": "2026-03-12",
+    "effectiveTo": null,
+    "verbatimText": "제4항의 재심에 대하여는 「형사소송법」을 준용한다.",
+    "verbatimHash": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0"
+  }
+]

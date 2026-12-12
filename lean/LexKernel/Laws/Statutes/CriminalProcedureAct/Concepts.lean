@@ -15,4 +15,7 @@ def chargedFactsEstablished : Signature :=
 def legallyNotCrime : Signature :=
   ⟨"cpa_325_case_not_criminal",chargedFactsEstablished.fields,chargedFactsEstablished.rolesUnique⟩
 
+def retrialForum : Signature :=
+  ⟨"retrial_original_court",[⟨"conviction",.action⟩,⟨"originalCourt",.party⟩,⟨"retrial",.action⟩],by decide⟩
+
 end LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts

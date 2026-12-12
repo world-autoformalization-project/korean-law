@@ -79,6 +79,14 @@
 | RULE-CPA-307-1 | 제307조 제1항 | 제도적 사실 evidence_basis(chargedFacts) |
 | RULE-CPA-307-2 | 제307조 제2항 | 제도적 사실 charged_facts_established(defendant, chargedFacts) |
 | RULE-CPA-325 | 제325조(무죄의 판결) | 지위 의무 · court → defendant · 작위 pronounce_acquittal_by_judgment |
+| RULE-CPA-423 | 제423조 | 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) |
+| RULE-CCA-47-1 | 제47조 제1항 | 제도적 사실 invalidity_binds_body(decision, reviewedNorm, body) |
+| RULE-CCA-47-2 | 제47조 제2항 | 제도적 사실 invalid_from_decision(decision, reviewedNorm) |
+| RULE-CCA-47-3 | 제47조 제3항 | 제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm) |
+| RULE-CCA-47-3-LIMIT | 제47조 제3항 | 제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm) |
+| RULE-CCA-47-4 | 제47조 제4항 | 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction) |
+| RULE-CCA-47-5 | 제47조 제5항 | 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) |
+| RULE-CCA-47-5-FORUM | 제47조 제5항 | 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) |
 | RULE-KR-49-QUORUM | 제3장 국회 제49조 | 제도적 사실 assembly_ordinary_quorum(assembly, motion) |
 | RULE-KR-49-PASS | 제3장 국회 제49조 | 제도적 사실 assembly_motion_passed(assembly, motion) |
 | RULE-KR-49-TIE | 제3장 국회 제49조 | 제도적 사실 assembly_motion_rejected_on_tie(assembly, motion) |
@@ -305,6 +313,12 @@
 - "RULE-CA-14" → "RULE-CA-13" ("references")
 - "RULE-CPA-307-2" → "RULE-CPA-307-1" ("references")
 - "RULE-CPA-325" → "RULE-CPA-307-2" ("references")
+- "RULE-CCA-47-5" → "RULE-CCA-47-4" ("references")
+- "RULE-CCA-47-5" → "RULE-CPA-423" ("references")
+- "RULE-CCA-47-5" → "RULE-CCA-47-4" ("supportedBy")
+- "RULE-CCA-47-5-FORUM" → "RULE-CPA-423" ("references")
+- "RULE-CCA-47-5-FORUM" → "RULE-CCA-47-5" ("references")
+- "RULE-CCA-47-5-FORUM" → "RULE-CCA-47-4" ("supportedBy")
 - "RULE-KR-49-PASS" → "RULE-KR-49-QUORUM" ("references")
 - "RULE-KR-49-TIE" → "RULE-KR-49-QUORUM" ("references")
 - "RULE-KR-53-1" → "RULE-KR-49-PASS" ("references")

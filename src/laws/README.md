@@ -54,3 +54,5 @@
 [행정처분과 취소소송](../../docs/semantics/administrative-remedies.md)은 처분의 외부적 통용과 무효, 제소기간 및 제소일의 기간 준수를 구분한다.
 
 [취소판결의 효력](../../docs/semantics/administrative-judgments.md)은 취소된 부분, 관계행정청, 재처분, 제3자 재심을 서로 다른 조건으로 추적한다.
+
+[위헌결정과 재심](../../docs/semantics/constitutional-review.md)은 기관 기속, 규범 효력, 확정판결, 재심 관할을 구별한다.

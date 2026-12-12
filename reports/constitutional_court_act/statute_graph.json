@@ -1,0 +1,1165 @@
+{
+  "edges": [
+    [
+      "RULE-CCA-47-5",
+      "references",
+      "RULE-CCA-47-4"
+    ],
+    [
+      "RULE-CCA-47-5",
+      "references",
+      "RULE-CPA-423"
+    ],
+    [
+      "RULE-CCA-47-5",
+      "supportedBy",
+      "RULE-CCA-47-4"
+    ],
+    [
+      "RULE-CCA-47-5-FORUM",
+      "references",
+      "RULE-CPA-423"
+    ],
+    [
+      "RULE-CCA-47-5-FORUM",
+      "references",
+      "RULE-CCA-47-5"
+    ],
+    [
+      "RULE-CCA-47-5-FORUM",
+      "supportedBy",
+      "RULE-CCA-47-4"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/constitutional_court_act",
+    "statuteId": "KR-LAW-CONSTITUTIONAL-COURT-ACT",
+    "stipulable": [],
+    "tables": [],
+    "title": "헌법재판소법"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제47조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "위헌결정의 존재와 대상 및 수범기관을 연결함",
+          "phrase": "기속",
+          "rationale": "판단 이유의 타당성이나 개별인의 유무죄를 도출하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "invalidity_binds_body",
+            [
+              "decision",
+              "reviewedNorm",
+              "body"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "reviewBodyIsCourt",
+                  "이 기관은 법원임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "reviewBodyIsStateOrgan",
+                      "이 기관은 그 밖의 국가기관임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "reviewBodyIsLocalGovernment",
+                      "이 기관은 지방자치단체임",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "5c57550cd6511aa41fc28ea00badd2f97793f0d4a53d93ccbc2437e536885a9f",
+      "source": "CCA-ART-47-1",
+      "temporal": null,
+      "title": "위헌결정의 기관 기속",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제3항이 적용되지 않는 대상은 결정일을 포함함",
+          "phrase": "결정이 있는 날부터",
+          "rationale": "형벌 관련성 미확정은 비형벌 규정으로 간주하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "invalid_from_decision",
+            [
+              "decision",
+              "reviewedNorm"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "CCA-SLOT-47-PENAL",
+                  "위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef",
+      "source": "CCA-ART-47-2",
+      "temporal": null,
+      "title": "위헌결정일로부터의 효력 상실",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "종전 합헌결정의 부재가 확인되어야 전부 소급함",
+          "phrase": "소급하여",
+          "rationale": "자료 공백으로 소급 범위를 넓히지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "penal_invalid_ab_initio",
+            [
+              "decision",
+              "reviewedNorm"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "CCA-SLOT-47-PENAL",
+                  "위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "priorConstitutionality",
+                          "같은 대상에 대한 선행 합헌결정이 있음",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      [
+                        "priorConstitutionalityDate"
+                      ],
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              0,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              0,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              0,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466",
+      "source": "CCA-ART-47-3",
+      "temporal": null,
+      "title": "형벌 조항의 효력 상실과 전부 소급",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함",
+          "phrase": "그 결정이 있는 날의 다음 날",
+          "rationale": "같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "penal_invalid_after_prior_decision",
+            [
+              "decision",
+              "reviewedNorm"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-3-LIMIT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "CCA-SLOT-47-PENAL",
+                  "위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "priorConstitutionality",
+                      "같은 대상에 대한 선행 합헌결정이 있음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 1,
+                          "earlier": {
+                            "event": {
+                              "key": "priorConstitutionalityDate"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466",
+      "source": "CCA-ART-47-3",
+      "temporal": null,
+      "title": "종전 합헌결정 다음 날부터의 효력 상실",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함",
+          "phrase": "제3항의 경우",
+          "rationale": "청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "statutory_retrial_available",
+            [
+              "decision",
+              "reviewedNorm",
+              "conviction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-4",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "CCA-SLOT-47-PENAL",
+                  "위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "finalConvictionBasedOnReviewedNorm",
+                      "이 조항에 근거한 해당 유죄판결이 확정됨",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "convictionFinalDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "criminalStrict",
+      "sha256": "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc",
+      "source": "CCA-ART-47-4",
+      "temporal": null,
+      "title": "유죄 확정판결에 대한 재심 청구 가능성",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제5항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함",
+          "phrase": "준용한다",
+          "rationale": "다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "criminal_retrial_procedure_applies",
+            [
+              "conviction",
+              "retrial"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-5",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-CCA-47-5-FORUM",
+        "newOverrideTarget": null,
+        "replaceClause": "retrialBasis",
+        "targetRuleId": "RULE-CPA-423"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CCA-47-4",
+              {
+                "args": [
+                  "statutory_retrial_available",
+                  [
+                    "decision",
+                    "reviewedNorm",
+                    "conviction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "constitutionalRetrialRequested",
+                  "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "unconstitutionalityDate",
+                          "later": "retrialRequestDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "convictionFinalDate",
+                              "later": "retrialRequestDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "retrialRequestDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CCA-47-4",
+        "RULE-CPA-423"
+      ],
+      "regime": "literalOnly",
+      "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
+      "source": "CCA-ART-47-5",
+      "temporal": null,
+      "title": "위헌결정으로 인한 재심 청구의 형사절차 준용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제5항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "대상 판결과 심사할 법원의 일치 여부를 확인함",
+          "phrase": "원판결의 법원",
+          "rationale": "청구의 당부 및 재심개시와 관할을 분리함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "retrial_original_court",
+            [
+              "conviction",
+              "originalCourt",
+              "retrial"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-CPA-423",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-5-FORUM",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CCA-47-4",
+                  {
+                    "args": [
+                      "statutory_retrial_available",
+                      [
+                        "decision",
+                        "reviewedNorm",
+                        "conviction"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "constitutionalRetrialRequested",
+                      "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "unconstitutionalityDate",
+                              "later": "retrialRequestDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "convictionFinalDate",
+                                  "later": "retrialRequestDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "retrialRequestDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              "isOriginalJudgmentCourt",
+              "해당 재심 대상 원판결을 한 법원임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CPA-423",
+        "RULE-CCA-47-5"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
+      "source": "CCA-ART-47-5",
+      "temporal": null,
+      "title": "위헌결정으로 인한 재심 청구의 형사절차 준용 (준용 전개)",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

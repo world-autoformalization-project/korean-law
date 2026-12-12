@@ -2633,5 +2633,66 @@
       "path": "/conclusions/0/args/0",
       "expected": "administrative_retrial_periods_peremptory"
     }
+  ],
+  "RULE-CCA-47-1": [
+    {
+      "phrase": "기속",
+      "path": "/conclusions/0/args/0",
+      "expected": "invalidity_binds_body"
+    }
+  ],
+  "RULE-CCA-47-2": [
+    {
+      "phrase": "결정이 있는 날부터",
+      "path": "/conclusions/0/args/0",
+      "expected": "invalid_from_decision"
+    }
+  ],
+  "RULE-CCA-47-3": [
+    {
+      "phrase": "소급하여",
+      "path": "/conclusions/0/args/0",
+      "expected": "penal_invalid_ab_initio"
+    }
+  ],
+  "RULE-CCA-47-3-LIMIT": [
+    {
+      "phrase": "다음 날",
+      "path": "/conclusions/0/args/0",
+      "expected": "penal_invalid_after_prior_decision"
+    }
+  ],
+  "RULE-CCA-47-4": [
+    {
+      "phrase": "재심을 청구",
+      "path": "/conclusions/0/args/0",
+      "expected": "statutory_retrial_available"
+    }
+  ],
+  "RULE-CCA-47-5": [
+    {
+      "phrase": "준용한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "criminal_retrial_procedure_applies"
+    }
+  ],
+  "RULE-CCA-47-5-FORUM": [
+    {
+      "phrase": "준용한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "retrial_original_court"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/derivedFrom",
+      "expected": "RULE-CPA-423"
+    }
+  ],
+  "RULE-CPA-423": [
+    {
+      "phrase": "원판결의 법원",
+      "path": "/pre/args/1/args/0",
+      "expected": "isOriginalJudgmentCourt"
+    }
   ]
 }
