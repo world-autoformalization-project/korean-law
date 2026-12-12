@@ -68,7 +68,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - run: curl -fsSL https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar -o tla2tools.jar
-      - run: npm run tla:check
+      - run: node scripts/run.mjs tlc
 
   docs-and-pr-hygiene:
     name: Docs, Changelog & PR Hygiene
