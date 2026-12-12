@@ -57,7 +57,7 @@ theorem open_record_has_no_pleading_default (p : Program) (c : Case)
 
 
 private def sampleCase : Case :=
-  ⟨⟨⟨2026,6,1⟩, fun _ => none⟩,fun _ => none,fun _ => none,[],.civilPleading⟩
+  ⟨⟨⟨2026,6,1⟩, fun _ => none⟩,fun _ => none,fun _ => none,[],.civilPleading,[]⟩
 
 private def manySlots : Program :=
   let slots := (List.range 31).map fun i =>

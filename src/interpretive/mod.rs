@@ -103,6 +103,7 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                 "id" | "scope"
                     | "roleBindings"
                     | "timeline"
+                    | "rosters"
                     | "facts"
                     | "procedure"
                     | "sensitivity"

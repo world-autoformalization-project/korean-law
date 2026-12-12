@@ -24,3 +24,5 @@
 탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundValidities`, `strictConflicts`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
 
 공동 배분의 `groups[].sharedSupport`는 구성원별 공동 판단의 의존성을 담습니다. 해석 어댑터는 슬롯 제안과 사용자 주장을 각 구성원의 근거에 먼저 대응시킨 뒤 공동 효과의 권위 상한을 계산합니다.
+
+명단은 원자료로 Lean에 전달합니다. 해석 제안으로 명단의 소속이나 가중치를 덮어쓰지 않습니다.

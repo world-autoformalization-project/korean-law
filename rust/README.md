@@ -12,3 +12,5 @@ Build with `npm run build` first. Rust mutation tests use the compiled Lean expo
 Transition audits display the producer, participants, object, jurisdiction, act, event, delay and observed state. Lean verifies the authorization and executes the change of state.
 
 The audit lists each grouped allocation rule’s identity, shared membership, input sum and consistency keys. Group formation and all amount decisions remain in Lean.
+
+Roster rows pass through to Lean. The audit renders class filters, uniqueness constraints and fractional weights.

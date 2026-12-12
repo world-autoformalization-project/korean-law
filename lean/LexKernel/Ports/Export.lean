@@ -8,6 +8,7 @@ def node (op : String) (args : List Json) : Json :=
 
 def quantity : {u : Dimension} → ValueExpr u → Json
   | u, .const v => node "const" [toJson v,toJson u]
+  | _, .count id ks => node "count" [.str id,toJson ks]
   | u, .input k => node "input" [.str k,toJson u]
   | _, .add a b => node "add" [quantity a,quantity b]
   | _, .least a b => node "min" [quantity a,quantity b]
@@ -73,6 +74,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)] ++
+    (r.roster.toList.map fun spec => ("roster",toJson spec)) ++
     (r.grouping.toList.map fun g => ("grouping",toJson g)) ++
     (r.transition.toList.map fun s => ("transition",toJson s)) ++
     (r.adaptedGrantEvent.toList.map fun k => ("adaptedGrantEvent",.str k))

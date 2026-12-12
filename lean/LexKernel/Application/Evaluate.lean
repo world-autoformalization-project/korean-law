@@ -85,11 +85,19 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
       else if ruleInvalidated compiled i d.closure.upper then Truth3.tUnknown else Truth3.tTrue
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
     let some pr := compiled.rules[i]? | throw "invalid procedural index"
-    let incomplete := values.any (fun (_,v) => optional v "status" != .str "known") ||
+    let ratios := do
+      let spec ← r.roster
+      guard (!spec.weights.isEmpty && accepted.contains r.primary)
+      let roster ← c.rosters.lookup spec.id
+      return spec.shares roster
+    let uncertainShare := ratios.any (fun xs => xs.any (fun x =>
+      x.lower.numerator * x.upper.denominator != x.upper.numerator * x.lower.denominator))
+    let incomplete := uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known") ||
       r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
     let effectStatus := if active && incomplete then Truth3.tUnknown
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
-    let outcome := Json.mkObj (layerValues d i ++ [
+    let outcome := Json.mkObj (layerValues d i ++
+      (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
       ("slotDependencies",toJson (slotDependencies compiled graph i)),
       ("stipulationDependencies",toJson ((stipulated i).map judgment)),
       ("normValid",truth normValid),
