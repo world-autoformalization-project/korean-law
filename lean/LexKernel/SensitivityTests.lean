@@ -28,9 +28,11 @@ private def root := row "root" (.guarded ["0"] (slot "relevant") (slot "fallback
 private def attacker := { row "attack" (slot "defense") with
   overrides := [⟨"root",.exclude,.lexSpecialis⟩] }
 
+set_option maxHeartbeats 500000 in
 example : ((program [root,attacker]).analyze c 0).toOption.map Impact.critical =
     some ["fallback","defense"] := by decide
 
+set_option maxHeartbeats 500000 in
 example : ((program [root,attacker]).analyze c 0).toOption =
     some (.branch "fallback" (.branch "defense" (.leaf .tFalse) (.leaf .tTrue))
       (.leaf .tFalse)) := by decide

@@ -12,17 +12,18 @@ private theorem constantAnd {v : Truth3} {body : CoreCond} (h : body.wf) :
     The delay is lowered by the ordinary compiler and the exception survives. -/
 theorem Program.historyLayer_wf (p : Program) (c : Case) (l : EvalLayer) :
     (p.historyLayer c l).wf := by
+  let q := p.historyPremises c l
   intro row member
-  change row ∈ (if _ then p.compile c.atRecord l else _ : CoreProgram).rules at member
+  change row ∈ (if _ then q.compile c.atRecord l else _ : CoreProgram).rules at member
   split at member
-  · exact p.compile_wf _ _ row member
+  · exact q.compile_wf _ _ row member
   simp only [List.mem_map] at member
   obtain ⟨⟨base,r⟩,inZip,rfl⟩ := member
-  have hw := p.compile_wf c.atRecord l base (List.of_mem_zip inZip).1
+  have hw := q.compile_wf c.atRecord l base (List.of_mem_zip inZip).1
   simp only
   split
   · exact ⟨.inl rfl, hw.2⟩
-  · exact ⟨constantAnd (constantAnd (p.lower_wf c.atRecord l r.proponent false _)),hw.2⟩
+  · exact ⟨constantAnd (constantAnd (q.lower_wf c.atRecord l r.proponent false _)),hw.2⟩
   · exact hw
 
 end LexKernel

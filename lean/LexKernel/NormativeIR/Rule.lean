@@ -220,6 +220,39 @@ structure DutyEvent where
 def undatedAbsence (event : String) (absent : ConditionExpr) : Option ConditionExpr :=
   some (.guarded [event] (.cmp (u := .scalar) .eq (.const 0) (.const 1)) absent)
 
+/-- A trigger is an occurrence or a statutory number of days after it. -/
+structure DutyTrigger where
+  event : String
+  days : Nat := 0
+  deriving DecidableEq, ToJson
+
+inductive DutyExpiry where
+  | survives | terminates | unresolved
+  deriving DecidableEq, ToJson
+
+/-- A timely response selects a different trigger. Its legal effect still
+    needs the ordinary named WFS judgment at that trigger. -/
+structure TimelyAlternative where
+  event : String
+  withinDays : Nat
+  trigger : DutyTrigger
+  deriving ToJson
+
+/-- Exclusive end of the creating edition and an independently reviewed
+    breach date. A delayed trigger uses the existing calendar. -/
+structure Accrual where
+  trigger : DutyTrigger
+  onExpiry : DutyExpiry
+  violationAfter : Option Nat := none
+  alternative : Option TimelyAlternative := none
+  deriving ToJson
+
+/-- An authorized replacement of an ordered pair, leaving the debt intact. -/
+structure DutyTransfer where
+  path : DutyEvent
+  debtor : String
+  creditor : String
+
 /-- Track one of this rule's duties. An alternative release (e.g. a valid
     election) ends the duty without representing performance by the debtor. -/
 structure ObligationSpec where
@@ -229,6 +262,23 @@ structure ObligationSpec where
   performances : List DutyEvent
   releases : List DutyEvent := []
   violation : Option (String × Judgment) := none
+  accrual : Option Accrual := none
+  /-- The origin and each payment declare a won output with this name. -/
+  amountKey : Option String := none
+  transfers : List DutyTransfer := []
+
+def ObligationSpec.mapKeys (s : ObligationSpec) (event producer : String → String)
+    (key : Judgment → Judgment) : ObligationSpec :=
+  let path := fun (p : DutyEvent) => DutyEvent.mk (producer p.producer) (key p.result)
+  {s with
+    performances := s.performances.map path, releases := s.releases.map path
+    transfers := s.transfers.map fun t => {t with path := path t.path}
+    violation := s.violation.map fun (id,k) => (producer id,key k)
+    accrual := s.accrual.map fun a =>
+      {a with
+        trigger := {a.trigger with event := event a.trigger.event}
+        alternative := a.alternative.map fun b =>
+          {b with event := event b.event, trigger := {b.trigger with event := event b.trigger.event}}}}
 
 def ObligationSpec.created (s : ObligationSpec) (producer : String) : ConditionExpr :=
   .supportedBy producer (.position s.duty)

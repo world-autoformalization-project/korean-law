@@ -70,8 +70,16 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
 private def obligationJson (r : ObligationRecord) : Json :=
   let contribution := fun (e : DutyContribution) => Json.mkObj [
     ("path",dutyEvent e.path),("event",toJson e.event),("occurred",toJson e.change.effectiveFrom),
-    ("effective",truth e.change.effective)]
-  .mkObj [("rule",.str r.rule),("duty",position r.spec.duty),("created",truth r.created),
+    ("effective",truth e.change.effective),("won",toJson e.won)]
+  let transfer := fun x : DutyTransfer × DutyContribution => Json.mkObj [
+    ("debtor",.str x.1.debtor),("creditor",.str x.1.creditor),("act",contribution x.2)]
+  .mkObj [("rule",.str r.rule),("source",.str r.source),("duty",position r.spec.duty),
+    ("objectId",.str r.spec.objectId),("jurisdiction",.str r.spec.jurisdiction),
+    ("accrual",toJson r.spec.accrual),("triggerDate",toJson r.trigger),("created",truth r.created),
+    ("currentDuty",toJson (r.currentDuty.map position)),("violationCheckpoint",toJson r.checkpoint),
+    ("expiredAt",toJson r.expiredAt),("terminated",truth r.terminated),
+    ("transfers",toJson (r.transfers.map transfer)),
+    ("principalWon",toJson r.principal),("balanceWon",toJson r.balance),
     ("outstanding",truth r.outstanding),("discharged",truth r.discharged),("released",truth r.released),
     ("violated",toJson (r.violated.map truth)),
     ("violation",toJson (r.spec.violation.map fun (id,k) =>

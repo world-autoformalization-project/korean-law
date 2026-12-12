@@ -77,7 +77,7 @@
 
 [사건 이력](../docs/semantics/transitions.md)은 행사 당시 권능과 자료의 적용일·기록일을 구별한다.
 
-규칙에 `obligation`을 선언하면 단일 사건의 `obligations`에 의무 발생, 존속, 이행, 별도 해소, 기한 위반을 구분해 표시한다. [의무 이력](../docs/semantics/transitions.md#의무의-이력)은 각 종료 경로의 행사일과 판단별 지지를 추적한다.
+규칙에 `obligation`을 선언하면 단일 사건의 `obligations`에 의무 발생, 존속, 이행, 별도 해소, 기한 위반을 구분해 표시한다. [의무 이력](../docs/semantics/transitions.md#의무의-이력)에서 `accrual`은 발생일의 판단을 보존하고 판본 종료 시의 처리 방침을 지정한다. [잔액과 이전](LexKernel/Semantics/Obligations.lean)은 날짜별 이행액과 당사자 변경을 추적한다.
 
 [규칙 간 결과 전달](../docs/semantics/composition.md)은 선행 법령의 배분액과 상태를 후속 법령에서 사용하는 Lean API다.
 

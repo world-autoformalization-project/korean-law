@@ -741,6 +741,30 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 nonblank(&spec["objectId"])?,
                 nonblank(&spec["jurisdiction"])?,
             );
+            if let Some(accrual) = spec.get("accrual") {
+                out += &format!(
+                    "- 발생 기준 {} + {}일 · 판본 종료 후 {} · 위반 확인 경과일 {}\n",
+                    nonblank(&accrual["trigger"]["event"])?,
+                    accrual["trigger"]["days"]
+                        .as_u64()
+                        .context("invalid trigger delay")?,
+                    nonblank(&accrual["onExpiry"])?,
+                    accrual["violationAfter"]
+                );
+                if !accrual["alternative"].is_null() {
+                    let alt = &accrual["alternative"];
+                    out += &format!(
+                        "- {}일 내 {} 기록 시 발생 기준 {} + {}일\n",
+                        alt["withinDays"],
+                        nonblank(&alt["event"])?,
+                        nonblank(&alt["trigger"]["event"])?,
+                        alt["trigger"]["days"]
+                    );
+                }
+            }
+            if let Some(key) = spec.get("amountKey") {
+                out += &format!("- 원금과 이행액 출력 {}\n", nonblank(key)?);
+            }
             let describe = |path: &V, label: &str| -> Result<String> {
                 Ok(format!(
                     "- {} 경로 {} · {}\n",
@@ -752,6 +776,16 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
             for (field, label) in [("performances", "이행"), ("releases", "별도 소멸")] {
                 for path in array(&spec[field])? {
                     out += &describe(path, label)?;
+                }
+            }
+            if let Some(transfers) = spec.get("transfers") {
+                for t in array(transfers)? {
+                    out += &describe(&t["path"], "이전")?;
+                    out += &format!(
+                        "- 이전 후 의무자 {} · 상대방 {}\n",
+                        nonblank(&t["debtor"])?,
+                        nonblank(&t["creditor"])?,
+                    );
                 }
             }
             if !spec["violation"].is_null() {

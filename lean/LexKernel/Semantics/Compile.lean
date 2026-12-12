@@ -91,6 +91,8 @@ structure Program where
   /-- Declared inputs without a producer in any registered edition. These
       are open questions, not missing historical versions. -/
   externalPremises : List Judgment := []
+  /-- Set only in dated compilation. Legal inputs cannot stipulate a private path. -/
+  accrued : List ((String × Judgment) × Truth3) := []
 
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
@@ -187,6 +189,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
             scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
           throw "invalid action scope"
   checkObservationSchema leaves (rules.flatMap StatutoryRule.inputs)
+  let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
@@ -195,7 +198,25 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
       unless r.conclusions.contains (.position s.duty) && !s.performances.isEmpty &&
           ![s.objectId,s.jurisdiction].any isBlankString do
         throw ("unbound obligation: " ++ r.id)
-      let acts := s.performances ++ s.releases
+      if let some a := s.accrual then
+        let dates := a.trigger.event :: a.alternative.toList.flatMap fun b => [b.event,b.trigger.event]
+        if dates.any (fun k => isBlankString k || k == "asOf") ||
+            s.violation.isSome != a.violationAfter.isSome then
+          throw ("invalid accrual: " ++ r.id)
+      else if s.amountKey.isSome || !s.transfers.isEmpty then
+        throw ("dated obligation required: " ++ r.id)
+      for t in s.transfers do
+        if [t.debtor,t.creditor].any isBlankString then throw ("empty transferee: " ++ r.id)
+      if let some key := s.amountKey then
+        let hasAmount := fun (x : StatutoryRule) => (x.outputs.filter (·.1 == key)).length == 1
+        if isBlankString key || !hasAmount r then throw ("missing duty amount: " ++ r.id)
+        for e in s.performances do
+          let some act := rules.find? (·.id == e.producer) | throw ("missing payment: " ++ e.producer)
+          let some k := act.exerciseAt | throw ("undated payment: " ++ e.producer)
+          if !hasAmount act || paymentEvents.contains k then
+            throw ("missing or reused payment amount: " ++ e.producer)
+          paymentEvents := k :: paymentEvents
+      let acts := s.performances ++ s.releases ++ s.transfers.map (·.path)
       let paths := acts.map fun e => (e.producer,e.result.canonical)
       unless paths.eraseDups == paths do throw ("duplicate duty event: " ++ r.id)
       for (id,k) in paths do
@@ -340,7 +361,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   let externalPremises := ((packages.flatMap (·.stipulable)).map Judgment.canonical).eraseDups.filter
     fun k => !allRules.any (fun r => r.claims.contains k)
   return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
-    !slice.isEmpty,externalPremises⟩
+    !slice.isEmpty,externalPremises,[]⟩
 
 /-- At a past exercise, a current record may identify the relevant details
     without establishing their values on that earlier date. -/
@@ -354,6 +375,12 @@ def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bo
     | .judgment k => (c.stipulations.lookup k.canonical).isSome
     | _ => false) || (ks.any c.present || ks.any c.deferred)
 
+/-- A historical duty reference reads the creation path, even if its
+    producer has since expired. Other conclusions still need current support. -/
+def Program.resolvedOrigin (p : Program) (id : String) (k : Judgment) : Option Truth3 :=
+  (p.accrued.lookup (id,k.canonical)).orElse fun _ =>
+    if p.missingOrigin id k then some .tUnknown else none
+
 def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
   | .fact k _ std bearer role =>
@@ -364,7 +391,7 @@ def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : Stri
     .cConst (.ok v)
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
   | .supportedBy id k =>
-    if p.missingOrigin id k then .cConst (.ok .tUnknown)
+    if let some v := p.resolvedOrigin id k then .cConst (.ok v)
     else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))

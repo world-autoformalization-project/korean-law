@@ -36,10 +36,14 @@ def dutyEvent (e : DutyEvent) : Json :=
   .mkObj [("rule",.str e.producer),("key",judgment e.result)]
 
 def obligation (s : ObligationSpec) : Json :=
-  .mkObj [("duty",position s.duty),("objectId",.str s.objectId),("jurisdiction",.str s.jurisdiction),
+  .mkObj ([("duty",position s.duty),("objectId",.str s.objectId),("jurisdiction",.str s.jurisdiction),
     ("performances",toJson (s.performances.map dutyEvent)),("releases",toJson (s.releases.map dutyEvent)),
     ("violation",toJson (s.violation.map fun (id,k) =>
-      Json.mkObj [("rule",.str id),("key",judgment k)]))]
+      Json.mkObj [("rule",.str id),("key",judgment k)]))] ++
+    (s.accrual.toList.map fun a => ("accrual",toJson a)) ++
+    (s.amountKey.toList.map fun k => ("amountKey",.str k)) ++
+    (if s.transfers.isEmpty then [] else [("transfers",toJson (s.transfers.map fun t =>
+      Json.mkObj [("path",dutyEvent t.path),("debtor",.str t.debtor),("creditor",.str t.creditor)]))]))
 
 def label {α : Type} [Repr α] (v : α) : Json :=
   .str (((reprStr v).splitOn ".").getLast?.getD "")
