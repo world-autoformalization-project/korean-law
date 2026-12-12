@@ -90,7 +90,6 @@
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (해당 상대방에 대한 취소 의사표시 (cancellationDirectedToCounterparty · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 cancellationReceiptDate 기준 0~0개월 전 구간에 cancellationReceiptDate 발생(평가일까지))
 - 예외 없음
-- 시간 효과 cancellationReceiptDate 기준 0~0개월 전 구간에 cancellationReceiptDate 발생(평가일까지)
 - 도출 제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct)
 - 해석 선택 [modelingAssumption] 도달한 때 → 상대방에게 실제 도달한 날짜를 양 끝으로 삼은 0개월 구간을 검사 (발송만으로는 부족하며 도달 당일을 포함하고 미래 도달은 제외)
 - 대조 항목 ‘도달한 때’ → `/pre/args/1/args/0/window/event` = `cancellationReceiptDate` · 검토 대기
@@ -120,7 +119,6 @@
 - 적용 기준 civilActDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 ((RULE-CIVIL-109-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1)) 또는 (RULE-CIVIL-110-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1)) 또는 RULE-CIVIL-5-2의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2)))) 그리고 (((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 또는 (이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 (부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 미결 판단 해당 취소가 대리권 범위에 속함 (CIVIL-SLOT-CANCELLATION-AUTHORITY · highProbability · 부담 canceller))))) 그리고 (추인·기간 경과 등으로 인한 취소권 소멸 없음 (cancellationPowerPreserved · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지))))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 지위 권능 · canceller → counterparty · 작위 cancel_civil_act
 - 해석 선택 [modelingAssumption] 취소할 수 있는 법률행위 → 한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사 (미성년자의 동의 흠결도 포함하며 포괄적 취소에 관해 추인과 취소권 기간은 별도 확인을 요구)
 - 대조 항목 ‘대리인’ → `/pre/args/1/args/0/args/1/args/0/args/0` = `cancellerIsAgent` · 검토 대기
@@ -192,7 +190,6 @@
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (RULE-CIVIL-140의 지지 경로로 성립한 판단 (지위 권능 · canceller → counterparty · 작위 cancel_civil_act) 그리고 (RULE-CIVIL-5-2의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2)) 그리고 (법률행위의 상대방이 확정됨 (civilCounterpartyDetermined · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 ((((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 그리고 RULE-CIVIL-111-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct))) 또는 RULE-CIVIL-114-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_attributed_to_principal(declarant, counterparty, civilAct))) 그리고 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전))))
 - 예외 없음
-- 시간 효과 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전
 - 행사 당시 권능과 요건 cancellationReceiptDate
 - 도출 제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)
 - 공통 원문 사유 제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단
@@ -212,7 +209,6 @@
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (RULE-CIVIL-140의 지지 경로로 성립한 판단 (지위 권능 · canceller → counterparty · 작위 cancel_civil_act) 그리고 (RULE-CIVIL-109-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1)) 그리고 (법률행위의 상대방이 확정됨 (civilCounterpartyDetermined · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 ((((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 그리고 RULE-CIVIL-111-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct))) 또는 RULE-CIVIL-114-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_attributed_to_principal(declarant, counterparty, civilAct))) 그리고 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전))))
 - 예외 없음
-- 시간 효과 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전
 - 행사 당시 권능과 요건 cancellationReceiptDate
 - 도출 제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)
 - 공통 원문 사유 제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단
@@ -232,7 +228,6 @@
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (RULE-CIVIL-140의 지지 경로로 성립한 판단 (지위 권능 · canceller → counterparty · 작위 cancel_civil_act) 그리고 (RULE-CIVIL-110-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1)) 그리고 (법률행위의 상대방이 확정됨 (civilCounterpartyDetermined · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 ((((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 그리고 RULE-CIVIL-111-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct))) 또는 RULE-CIVIL-114-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_attributed_to_principal(declarant, counterparty, civilAct))) 그리고 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전))))
 - 예외 없음
-- 시간 효과 civilActDate이(가) cancellationReceiptDate 당일 또는 그 이전
 - 행사 당시 권능과 요건 cancellationReceiptDate
 - 도출 제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)
 - 공통 원문 사유 제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단
@@ -266,7 +261,6 @@
 - 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 (((기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 또는 (제1004조에 따른 상속결격 (predecessorDisqualified1004 · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 제1004조의2에 따라 상속인이 되지 못함 (predecessorLostRight1004_2 · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 1(scalar)))
 - 예외 없음
-- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
 - 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
 - 도출 제도적 사실 descendants_take_predecessor_rank(civilSubstitutes, predecessor)
 - 해석 선택 [modelingAssumption] 상속개시전에 → 사망일이 앞서거나 같은 날 선사망이 확인된 경우에 인정 (같은 날 발생한 두 사건의 선후가 미정이면 일자만으로 판단하지 않음)
@@ -286,7 +280,6 @@
 - 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 ((기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 그리고 명단 civilSubstitutes의 ["spouse"] 소속 인원 ≥ 1(scalar)))
 - 예외 없음
-- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
 - 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
 - 도출 제도적 사실 predeceased_spouse_substitutes(civilSubstitutes, predecessor)
 - 해석 선택 [modelingAssumption] 상속개시전에 사망한 사람의 배우자 → 선사망을 확인한 경우에만 해당 배우자의 대습 자격을 인정 (직계비속 유무와 관계없이 공통되는 자격만 도출하며 결격이나 상속권 상실만으로 인정하지 않음)
@@ -302,7 +295,6 @@
 - 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 (명단의 공동상속인이 동순위임 (coheirsSameRank · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 (명단 civilCoheirs의 ["peer"] 소속 인원 ≥ 2(scalar) 그리고 명단 civilCoheirs의 ["spouse"] 소속 인원 = 0(scalar))))
 - 예외 없음
-- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
 - 명단 civilCoheirs · 분류 ["peer","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["peer",1],["spouse",1]]
 - 도출 제도적 사실 equal_statutory_shares(estate)
 - 해석 선택 [modelingAssumption] 균분 → 배우자 없는 명단에서 비배우자 각자의 가중치를 1로 둠 (배우자가 함께 상속하는 경우 제2항에서 비배우자의 균분과 배우자 가산을 함께 산출)
@@ -319,7 +311,6 @@
 - 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 (명단의 공동상속인이 동순위임 (coheirsSameRank · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 (((비배우자 전원이 피상속인의 직계비속 (peersAreDescendants · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 비배우자 전원이 피상속인의 직계존속 (peersAreAscendants · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 부정((비배우자 전원이 피상속인의 직계비속 (peersAreDescendants · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 비배우자 전원이 피상속인의 직계존속 (peersAreAscendants · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 그리고 (명단 civilCoheirs의 ["peer"] 소속 인원 ≥ 1(scalar) 그리고 명단 civilCoheirs의 ["spouse"] 소속 인원 ≥ 1(scalar)))))
 - 예외 없음
-- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
 - 명단 civilCoheirs · 분류 ["peer","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["peer",2],["spouse",3]]
 - 도출 제도적 사실 statutory_shares_with_spouse(estate)
 - 해석 선택 [modelingAssumption] 공동으로 상속 → 비배우자의 직계비속·직계존속 두 분류 중 정확히 하나만 성립해야 함 (같은 명단을 직계비속과 직계존속 양쪽으로 입력한 경우 지분 산출을 막음)
@@ -369,7 +360,6 @@
 - 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 ((제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor) 그리고 (명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 2(scalar) 그리고 (명단 civilSubstitutes의 ["spouse"] 소속 인원 = 0(scalar) 또는 (기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive))))))) 또는 제도적 사실 predeceased_spouse_substitutes(civilSubstitutes, predecessor))
 - 예외 없음
-- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
 - 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["descendant",2],["spouse",3]]
 - 도출 제도적 사실 relative_shares_within_predecessor_share(civilSubstitutes, predecessor)
 - 해석 선택 [modelingAssumption] 제1009조에 의하여 → 직계비속에게 균분하고 공동상속하는 배우자에게 5할 가산 (제1009조와 같은 비율을 피대습자 한 사람의 몫에만 적용하고 전체 재산 지분으로 환산하지 않음)
@@ -388,7 +378,6 @@
 - 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (2024-04-25 ≤ successionOpeningDate 그리고 (부정(2026-03-17 ≤ successionOpeningDate) 그리고 (부정(2026-03-17 ≤ civilLossConductDate) 그리고 미결 판단 제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함 (CIVIL-SLOT-LOSS-CONDUCT · highProbability · 부담 heir))))
 - 예외 없음
-- 시간 효과 2026-03-17 ≤ civilLossConductDate
 - 도출 제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct)
 - 해석 선택 [modelingAssumption] 제1001조 및 제1010조 → 시행 전에 개시된 상속 중 제1004조의2 관련 부분에 한정 (시행 후 개시 사건은 본문 경로가 처리하며 제1008조 단서와 다른 대습 사유를 포함하지 않음)
 - 해석 선택 [modelingAssumption] 해당하는 행위 → 해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인 (행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음)
@@ -405,7 +394,6 @@
 - 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 (RULE-CIVIL-ADD-21454-2의 지지 경로로 성립한 판단 (제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct)) 그리고 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 (제1004조의2에 따라 상속인이 되지 못함 (predecessorLostRight1004_2 · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 1(scalar))))
 - 예외 없음
-- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
 - 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
 - 도출 제도적 사실 earlier_loss_substitution(civilSubstitutes, predecessor)
 - 공통 원문 사유 본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함
@@ -469,7 +457,6 @@
 - 적용 기준 civilActDate · 1960-01-01부터 2013-07-01까지(종료일 제외)
 - 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 completedCivilAgeAtAct(scalar) ≥ 20(scalar))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 civil_age_majority(declarant, civilAct)
 - 해석 선택 [modelingAssumption] 만20세 → 행위일에 이미 완성한 연수를 입력 (조회일의 연령과 구별하고 생년월일 계산은 별도 확인)
 - 대조 항목 ‘20세’ → `/pre/args/1/args/2/args/0` = `20` · 검토 대기
@@ -484,7 +471,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 completedCivilAgeAtAct(scalar) ≥ 19(scalar))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 civil_age_majority(declarant, civilAct)
 - 해석 선택 [modelingAssumption] 19세 → 행위일에 이미 완성한 연수를 입력 (개정 시행일 당일부터 새 연령을 적용)
 - 대조 항목 ‘19세’ → `/pre/args/1/args/2/args/0` = `19` · 검토 대기
@@ -499,7 +485,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 행위 당시까지 미성년자로서 유효한 혼인을 함 (validMarriageAsMinorByAct · 부담 counterparty))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 civil_deemed_majority(declarant, civilAct)
 - 간주 미성년자의 혼인에 의한 민사상 성년의제
 - 해석 선택 [modelingAssumption] 혼인을 한 때 → 혼인의 성립과 시점은 별도 확인 (혼인의 유효성이나 같은 날의 선후를 날짜만으로 추론하지 않음)
@@ -515,7 +500,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당 (dispositionWithinPermission · 부담 counterparty))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 independent_disposition(declarant, civilAct)
 - 해석 선택 [modelingAssumption] 범위를 정하여 → 해당 행위 시점에 유효한 처분 허락을 전제 (허락의 취소나 재산의 동일성은 외부 확인)
 - 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/0` = `dispositionWithinPermission` · 검토 대기
@@ -530,7 +514,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct)))))
 - 예외 (권리만을 얻는 행위 (onlyAcquiresRights · 부담 counterparty) 또는 (의무만을 면하는 행위 (onlyReleasedFromDuty · 부담 counterparty) 또는 제도적 사실 independent_disposition(declarant, civilAct)))
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 representative_consent_required(declarant, civilAct)
 - 해석 선택 [modelingAssumption] 동의를 얻어야 → 제6조의 허락 범위에서는 개별 동의 요구를 제외 (별도 영업 허락 등 다른 특칙이 없는 본인의 행위만 심사)
 - 대조 항목 ‘권리만을 얻거나’ → `/exc/args/0/args/0` = `onlyAcquiresRights` · 검토 대기
@@ -564,7 +547,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 행위능력이 있다고 믿게 함 (CIVIL-SLOT-CAPACITY-TRICK · highProbability · 부담 counterparty))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 capacity_trick_precludes_rescission(declarant, civilAct)
 - 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
 - 해석 선택 [modelingAssumption] 그 행위를 취소할 수 없다 → 미성년을 이유로 한 취소만 제한 (착오 또는 사기에 의한 별도 취소 경로에 전파하지 않음)
@@ -580,7 +562,6 @@
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 법정대리인의 동의가 있다고 믿게 함 (CIVIL-SLOT-CONSENT-TRICK · highProbability · 부담 counterparty))
 - 예외 없음
-- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
 - 도출 제도적 사실 consent_trick_precludes_rescission(declarant, civilAct)
 - 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
 - 해석 선택 [modelingAssumption] 제1항과 같다 → 동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제 (미성년자 부분만 이식하고 피한정후견인은 제외)
@@ -626,7 +607,6 @@
 - 적용 기준 civil10429FirstEventDate · 2013-07-01부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 civil_10429_commenced() 그리고 ((성년후견 개시 (civil10429AdultGuardianship) 또는 (한정후견 개시 (civil10429LimitedGuardianship) 또는 (특정후견 개시 (civil10429SpecificGuardianship) 또는 임의후견감독인 선임 (civil10429SupervisorAppointed)))) 그리고 civil10429FirstEventDate 기준 0~0개월 전 구간에 civil10429FirstEventDate 발생(평가일까지)))
 - 예외 없음
-- 시간 효과 civil10429FirstEventDate 기준 0~0개월 전 구간에 civil10429FirstEventDate 발생(평가일까지)
 - 도출 제도적 사실 civil_10429_guardianship_event(person)
 - 공통 원문 사유 제2항에서 후견 개시·감독인 선임과 시행 후 5년 경과를 각각의 기준일에 검사하고 장래 실효 판단에서 결합함
 - 해석 선택 [modelingAssumption] 이 법에 따라 → 시행일 이후 같은 사람에게 처음 발생한 해당 사건의 종류와 일자를 확인함 (시행 전 사건은 이 법에 따른 사유가 될 수 없으며 개시·선임일 당일부터 반영함)

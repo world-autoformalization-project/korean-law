@@ -769,21 +769,7 @@
       "regime": "literalOnly",
       "sha256": "b78abca48f25762849c4eb7a9cea0c966bf36128d6c657c49c7bf477028d4690",
       "source": "KR-ART-53-1",
-      "temporal": {
-        "dayLE": {
-          "days": 0,
-          "earlier": {
-            "fixed": {
-              "date": "1988-02-25"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billVoteDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "국회의 일반 의결을 거쳐 정부에 이송된 법률안의 공포 원칙",
       "to": null,
       "validity": null
@@ -920,17 +906,7 @@
       "regime": "literalOnly",
       "sha256": "1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06",
       "source": "KR-ART-53-2",
-      "temporal": {
-        "dayLE": {
-          "days": 16,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": "asOf"
-        }
-      },
+      "temporal": null,
       "title": "이의 있는 법률안 전부의 재의 요구 권능",
       "to": null,
       "validity": null
@@ -1432,21 +1408,7 @@
       "regime": "literalOnly",
       "sha256": "1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06",
       "source": "KR-ART-53-2",
-      "temporal": {
-        "dayLE": {
-          "days": 1,
-          "earlier": {
-            "event": {
-              "key": "impeachmentDecisionDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billReturnDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "이의서를 붙인 환부와 재의 요구",
       "to": null,
       "validity": null
@@ -1859,14 +1821,7 @@
       },
       "sha256": "8a02486430a244ce59d7d2264a0662832a0579503bd7cb50da3da7818895d48c",
       "source": "KR-ART-53-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "billRevoteDate",
-          "expiry": "billRevoteDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "재의에서 원안 재의결로 법률 확정",
       "to": null,
       "validity": null
@@ -2044,21 +1999,7 @@
       "regime": "literalOnly",
       "sha256": "2a68d302dc660ade39d9ade7bb5116c77f201eab1db750e79597a96e318c7770",
       "source": "KR-ART-53-5",
-      "temporal": {
-        "dayLE": {
-          "days": 16,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "대통령의 공포와 재의 요구 없이 기간이 지난 법률안의 확정",
       "to": null,
       "validity": null
@@ -2520,21 +2461,7 @@
       "regime": "literalOnly",
       "sha256": "9b7c420bd0f78cfd271ee0e9c470a58e3211fb25f0018766906be7fe7c982659",
       "source": "KR-ART-53-6",
-      "temporal": {
-        "dayLE": {
-          "days": 22,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "5일의 공포 기한이 지난 뒤 국회의장의 공포",
       "to": null,
       "validity": null
@@ -3202,17 +3129,7 @@
       "regime": "literalOnly",
       "sha256": "f6b17dfc43adf583de7f9e77d4a587645eada5f12d04af251e22b0e9bea64f3f",
       "source": "KR-ART-53-7",
-      "temporal": {
-        "dayLE": {
-          "days": 21,
-          "earlier": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          },
-          "later": "asOf"
-        }
-      },
+      "temporal": null,
       "title": "특별규정이 없는 공포 법률의 효력 발생",
       "to": null,
       "validity": null
@@ -3678,14 +3595,7 @@
       },
       "sha256": "e0677caaf18c7a2029d710d92487374c9be1b74def7f6fa80ab5df22feaa89aa",
       "source": "KR-ART-65-2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentVoteDate",
-          "expiry": "impeachmentVoteDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵소추안의 발의와 의결 정족수 충족",
       "to": null,
       "validity": null
@@ -3937,14 +3847,7 @@
       "regime": "literalOnly",
       "sha256": "53a90e378359847c5263ad989d733dd7a7dd0e08d2a0772198e803c594b61c52",
       "source": "KR-ART-65-3",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentDecisionDate",
-          "expiry": "impeachmentDecisionDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵소추 의결 후 심판 전 권한행사의 정지",
       "to": null,
       "validity": null
@@ -4106,14 +4009,7 @@
       "regime": "literalOnly",
       "sha256": "f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e",
       "source": "KR-ART-65-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentDecisionDate",
-          "expiry": "impeachmentDecisionDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵결정에 따른 파면과 민사·형사책임 불면제",
       "to": null,
       "validity": null
@@ -4648,14 +4544,7 @@
       "regime": "literalOnly",
       "sha256": "bbe6a345aa6d31b86c51f9e92125170e23546d7588fde924e6e3ed1e87514c40",
       "source": "KR-ART-111-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "courtPresidentConsentDate",
-          "expiry": "courtPresidentConsentDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "국회 동의를 받은 재판관의 헌법재판소장 임명 권능",
       "to": null,
       "validity": null

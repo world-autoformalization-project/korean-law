@@ -51,8 +51,6 @@ def condition : ConditionExpr → Json
 
 def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
   let conflicts := allRules.filter (r.conflicts ·)
-  let temporal := r.temporal.orElse fun _ =>
-    r.pre.leaves.reverse.findSome? (fun | .temporal t => some t | _ => none)
   .mkObj $ [
     ("conflicts",toJson (conflicts.map (·.id))), ("id",.str r.id), ("title",.str r.title), ("source",.str r.source.id),
     ("article",.str r.source.article), ("sha256",.str r.source.sha256),
@@ -65,7 +63,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("pre",condition r.pre), ("exc",toJson (r.exc.map condition)),
     ("effect",toJson (r.effect.map position)), ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
     ("canonical",toJson (r.effect.map fun e => position (canonicalPosition e))),
-    ("validity",toJson (r.validity.map reprStr)), ("temporal",toJson temporal),
+    ("validity",toJson (r.validity.map reprStr)), ("temporal",toJson r.temporal),
     ("references",toJson r.references), ("delegation",toJson r.delegatedFrom),
     ("authorizes",toJson r.authorizes), ("mutatis",toJson r.mutatis),
     ("derivedFrom",toJson r.derivedFrom),
