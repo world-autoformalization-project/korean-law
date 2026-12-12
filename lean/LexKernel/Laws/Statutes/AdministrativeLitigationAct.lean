@@ -28,28 +28,24 @@ def RULE_AL_20_1_APPEAL : 규범 where
   category := .constitutive
   regime := .literalOnly
   proponent := "plaintiff"
-  pre := appealed 그리고
-    .temporal (.dayLE (.event "administrativeAppealDate") .asOf) 그리고
+  pre := annulmentTarget 그리고 appealRequested 그리고
     (reviewAvailable 또는
       사실 "incorrectAppealNotice" "행정청이 행정심판청구가 가능하다고 잘못 알림") 그리고
     .slot applicableReview
   primary := appealRoute.template
+  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id]
   interpretiveCommitments := [
     {phrase := "제18조제1항 단서에 규정한 경우"
      choice := "같은 사건에 전치 규정이 적용되면 심판청구 가능 사유 중 하나로 인정함"
      rationale := "별도 전치 판단이 없으면 단서까지 포함한 청구 가능 자료를 사용함. 임의 전치만으로 청구 가능성을 부정하지 않음"},
     {phrase := "행정심판청구가 있은 때"
-     choice := "청구 가능성 또는 오고지와 실제 청구를 요구하고 청구기간 등 적용 전제는 원고 부담의 고도 개연성 슬롯으로 둠"
-     rationale := "청구를 접수했다는 사실만으로 기산점을 옮기지 않음"}]
+     choice := "대상 처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 요구함. 청구기간 등은 원고 부담의 고도 개연성 슬롯으로 둠"
+     rationale := "특례의 전제와 뒤따르는 재결·송달의 기산일을 분리함. 실제 제소 여부는 제소일 판단에서 확인함"}]
 
 private def target := annulmentTarget
 private def appeal := ConditionExpr.supportedBy RULE_AL_20_1_APPEAL.id appealRoute.template
 
-private def available (date : String) := ConditionExpr.temporal (.dayLE (.event date) .asOf)
-private def reviewSequence := orderedAppeal 그리고
-  .temporal (.onOrBefore "administrativeAppealDate" "reviewDecisionDate")
-private def serviceSequence := reviewSequence 그리고
-  .temporal (.onOrBefore "reviewDecisionDate" "reviewServiceDate")
+private def serviceSequence := decisionOrder 그리고 serviceOrder
 private def knowledgeSequence := ConditionExpr.temporal (.onOrBefore "dispositionDate" "dispositionKnownDate")
 
 private def clock (id title : String) (source : Source) (condition : ConditionExpr)
@@ -65,13 +61,11 @@ private def clock (id title : String) (source : Source) (condition : ConditionEx
   primary := result
   references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
 
-private def waitingDecision := appeal 그리고 orderedAppeal 그리고 reviewPending
+private def waitingDecision := appeal 그리고 reviewPending
 private def waitingKnowledge := ConditionExpr.guarded ["dispositionKnownDate"]
-  (knowledgeSequence 그리고 .neg (available "dispositionKnownDate"))
+  (knowledgeSequence 그리고 .neg (since "dispositionKnownDate"))
   (사실 "dispositionNotKnown" "기준일까지 해당 원고가 처분등이 있음을 알지 못함")
-private def waitingService := appeal 그리고 orderedAppeal 그리고
-  .guarded ["reviewServiceDate"] (serviceSequence 그리고 .neg (available "reviewServiceDate"))
-    (waitingDecision 또는 사실 "reviewNotServed" "기준일까지 이 심판의 재결서 정본이 송달되지 않음")
+private def waitingService := appeal 그리고 awaitingService
 
 def RULE_AL_20_1_UNAWARE : 규범 := clock "RULE-AL-20-1-UNAWARE"
   "일반 기산점인 처분 인지일 전" para1
@@ -105,10 +99,10 @@ private def extension (event confirmation label : String) : ConditionExpr :=
   사실 confirmation label 그리고 .temporal (.dayLE .asOf (.event event))
 
 private def ninety (event : String) :=
-  available event 그리고 (.neg (pastDue event 90) 또는
+  since event 그리고 (.neg (pastDue event 90) 또는
     extension "annulmentShortAdjustedEnd" "shortPeriodExtended" "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인")
 
-private def shortExpired (event : String) := available event 그리고 .neg (ninety event)
+private def shortExpired (event : String) := since event 그리고 .neg (ninety event)
 
 def RULE_AL_20_1_ELAPSED : 규범 := clock "RULE-AL-20-1-ELAPSED"
   "조정 말일을 반영한 90일 도과" para1
@@ -156,15 +150,15 @@ def RULE_AL_20_1 : 규범 where
 private def annualWindow (event : String) := ConditionExpr.neg (.temporal (.elapsed event 12)) 또는
   extension "annulmentLongAdjustedEnd" "longPeriodExtended" "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인"
 
-private def longExpired (event : String) := available event 그리고 .neg (annualWindow event)
+private def longExpired (event : String) := since event 그리고 .neg (annualWindow event)
 
 def RULE_AL_20_2_ELAPSED : 규범 := clock "RULE-AL-20-2-ELAPSED"
   "정당한 사유와 독립된 1년 도과" para2
   ((.neg appeal 그리고 longExpired "dispositionDate") 또는
-   (appeal 그리고 .neg waitingDecision 그리고 reviewSequence 그리고 longExpired "reviewDecisionDate")) longElapsed.template
+   (appeal 그리고 .neg waitingDecision 그리고 decisionOrder 그리고 longExpired "reviewDecisionDate")) longElapsed.template
 
 private def year (event : String) :=
-  available event 그리고 (annualWindow event 또는 .slot justification)
+  since event 그리고 (annualWindow event 또는 .slot justification)
 
 def RULE_AL_20_2 : 규범 where
   id := "RULE-AL-20-2"
@@ -176,7 +170,7 @@ def RULE_AL_20_2 : 규범 where
   proponent := "plaintiff"
   pre := target 그리고
     ((.neg appeal 그리고 year "dispositionDate") 또는
-      (appeal 그리고 .neg waitingDecision 그리고 reviewSequence 그리고 year "reviewDecisionDate") 또는
+      (appeal 그리고 .neg waitingDecision 그리고 decisionOrder 그리고 year "reviewDecisionDate") 또는
       (.supportedBy RULE_AL_20_2_PENDING.id longPending.template 그리고 .slot earlyDecision))
   primary := longPeriod.template
   references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id,RULE_AL_20_2_PENDING.id]

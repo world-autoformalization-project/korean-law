@@ -75,6 +75,8 @@
 - "RULE-AL-18-2-FILED" → "RULE-AL-18-2" ("supportedBy")
 - "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("references")
 - "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("supportedBy")
+- "RULE-AL-20-1-APPEAL" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-1-APPEAL" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-20-1-UNAWARE" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1-UNAWARE" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-1-UNAWARE" → "RULE-ADMIN-15-RECORD" ("supportedBy")
