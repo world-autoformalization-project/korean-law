@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Document contextual identity, open legal premises and the limits of composition guarantees.
 - Reject conflicting questions under one evidence key across packages and editions.
 - Distinguish tenant identity, present and historical rent arrears, and the direction of a rent assessment.
 - Separate statutory exceptions, negligence penalties, proof of facts and legal non-criminality.
