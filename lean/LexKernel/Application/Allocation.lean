@@ -16,7 +16,8 @@ private structure Assessment where
 /-- Run the same statutory program as a single case, substituting the group
     total before threshold comparison. Never substitute a partial sum. -/
 private def assess (laws : List StatutePackage) (cap : AggregateCap)
-    (plan : Option Grouping) (group : ClaimGroup) (row : RelationRow) : Except String Assessment := do
+    (includeOrdinary : Bool) (plan : Option Grouping) (group : ClaimGroup)
+    (row : RelationRow) : Except String Assessment := do
   let c ← match plan with
     | none => pure row.input
     | some g => do
@@ -72,13 +73,21 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
     | _,_ => common
   -- Grouping may only change the producer and its underlying entitlement.
   -- Preserve the original case for every other legal relationship.
-  let individual ← if group.uncertain || group.members.length > 1 then do
+  -- Another scheme may reject or regroup this rule. Never project its
+  -- ungrouped version as an ordinary entitlement in this pass.
+  let amounts := (laws.flatMap (·.aggregateCaps)).map (·.amountKey)
+  let reserved := p.rules.flatMap fun producer =>
+    if amounts.any (fun key => (producer.outputs.lookup key).isSome) then
+      producer.id :: producer.delegatedFrom.toList.map (·.parentId)
+    else []
+  let individual ← if includeOrdinary && (group.uncertain || group.members.length > 1) then do
       let original ← buildProgram laws row.input
       pure (original, ← checkedDecision original row.input)
     else pure (p,d)
   let active := (p.rules.zip (List.range p.rules.length)).filterMap fun (rule,i) =>
     let (program,decision) := if shared rule.id then (p,d) else individual
-    if decision.closure.ruleTruth i == .tTrue then
+    if (shared rule.id || (includeOrdinary && !reserved.contains rule.id)) &&
+        decision.closure.ruleTruth i == .tTrue then
       let bind := if shared rule.id then groupActor else actor
       some (BoundRule.mk row.id row.scope rule.id (bindEffects bind (program.established decision.closure rule)))
     else none
@@ -94,10 +103,10 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   return ⟨status,claim,limit,active.filter (fun a => !(shared a.rule)),active.filter (shared ·.rule),r.id,dependencies⟩
 
 private def participant (laws : List StatutePackage) (cap : AggregateCap)
-    (plan : Option Grouping) (groups : List ClaimGroup) (group : ClaimGroup) :
+    (includeOrdinary : Bool) (plan : Option Grouping) (groups : List ClaimGroup) (group : ClaimGroup) :
     Except String (Participant × List BoundRule × Json) := do
   let some first := group.members.head? | throw "empty group"
-  let rows ← group.members.mapM (assess laws cap plan group)
+  let rows ← group.members.mapM (assess laws cap includeOrdinary plan group)
   let some base := rows.head? | throw "empty assessment"
   if rows.any (·.limit != base.limit) then throw "inconsistent group caps"
   let certain := !group.uncertain && rows.all (·.status == .tTrue)
@@ -109,7 +118,7 @@ private def participant (laws : List StatutePackage) (cap : AggregateCap)
       if other.subject != group.subject && other.members.any (·.scope == first.scope) then
         let merged := {other with possible := {group.possible with
           lo := group.possible.lo + other.possible.lo}}
-        candidates := candidates ++ (← other.members.mapM (assess laws cap plan merged))
+        candidates := candidates ++ (← other.members.mapM (assess laws cap false plan merged))
   let excluded := candidates.all (·.status == .tFalse)
   -- Mixed qualifications are not a license to pick a favorable representative.
   let claim := (candidates.foldl (fun acc a => joinApproxInt acc (some a.claim)) none).getD .top
@@ -125,15 +134,61 @@ private def participant (laws : List StatutePackage) (cap : AggregateCap)
     ("eligible",.str (if certain then "true" else if excluded then "false" else "unknown"))]
   return (⟨first.id,first.scope,certain,claim,base.limit⟩,active,info)
 
+private structure Scheme where
+  cap : AggregateCap
+  plan : Option Grouping
+  sharedIds : List String
+
+/-- Each relation supplies a single scope. Two independently named amounts
+    may share a producer or grant only if it has one binding context. -/
+private def schemes (laws : List StatutePackage) (scope : String) (caps : List AggregateCap) :
+    Except String (List Scheme) := do
+  let rules ← checkedRules laws
+  let mut result : List Scheme := []
+  for cap in caps do
+    if [cap.scopeRole,cap.amountKey,cap.capKey].any isBlankString then throw "invalid aggregate scheme"
+    if cap.scopeRole != scope then throw "incompatible aggregate scopes"
+    if result.any (·.cap.amountKey == cap.amountKey) then throw "duplicate aggregate amount"
+    let producers := rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
+    let [plan] := (producers.map (·.grouping)).eraseDups | throw "missing or inconsistent grouping scheme"
+    for r in producers do
+      let keys := r.outputs.map Prod.fst
+      unless keys.count cap.amountKey == 1 && keys.count cap.capKey == 1 do
+        throw ("missing or ambiguous aggregate outputs: " ++ r.id)
+    let sharedIds := producers.flatMap fun r => r.id :: r.delegatedFrom.toList.map (·.parentId)
+    if result.any (fun s => s.plan != plan && s.sharedIds.any sharedIds.contains) then
+      throw "incompatible grouping for shared entitlement"
+    result := result ++ [⟨cap,plan,sharedIds⟩]
+  return result
+
 def distribution (laws : List StatutePackage) (rows : List RelationRow)
     (openWorld : Bool) : Except String Json := do
-  let [cap] := laws.flatMap (·.aggregateCaps) | throw "specify a unique aggregate scheme"
-  let producers := (laws.flatMap (·.rules)).filter fun r => (r.outputs.lookup cap.amountKey).isSome
-  let [plan] := (producers.map (·.grouping)).eraseDups | throw "missing or inconsistent grouping scheme"
-  let groups ← claimGroups plan rows openWorld
-  let parts ← groups.mapM (participant laws cap plan groups)
-  let shares ← allocate (parts.map Prod.fst) openWorld
-  let active := parts.flatMap (·.2.1)
+  let caps := laws.flatMap (·.aggregateCaps)
+  let some first := caps.head? | throw "missing aggregate scheme"
+  let plans ← schemes laws first.scopeRole caps
+  let multiple := caps.length > 1
+  let roles := plans.filterMap fun s => s.plan.map (·.groupRole)
+  for row in rows do
+    if row.unresolved.any (fun role => !roles.contains role ||
+        plans.any (fun s => s.plan.any (·.identityRole == role))) then
+      throw "unknown entity ID outside grouping role"
+  let mut active : List BoundRule := []
+  let mut groups : List Json := []
+  let mut results : List Json := []
+  for s in plans do
+    let schemeRows := rows.map fun row => { row with
+      unresolved := row.unresolved.filter fun k => s.plan.any (·.groupRole == k) }
+    let units ← claimGroups s.plan schemeRows openWorld
+    let parts ← units.mapM (participant laws s.cap (s.cap.amountKey == first.amountKey) s.plan units)
+    let shares ← allocate (parts.map Prod.fst) openWorld
+    let tag := fun (j : Json) => if multiple then j.setObjVal! "amount" (.str s.cap.amountKey) else j
+    groups := groups ++ parts.map (fun p => tag p.2.2)
+    results := results ++ shares.map fun a =>
+      tag (Json.mkObj [("id",.str a.id),("lo",toJson a.lo),("hi",toJson a.hi)])
+    -- A common grant can support multiple amounts without creating new rights.
+    let fresh := (parts.flatMap (·.2.1)).filter fun a =>
+      !active.any (fun b => a.relation == b.relation && a.rule == b.rule)
+    active := active ++ fresh
   let effects := active.flatMap BoundRule.expand
   let describe := fun (a : BoundEffect) =>
     let detail := match a.conclusion with
@@ -144,11 +199,11 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
   let validities := effects.filter fun a => match a.conclusion with | .validity .. => true | _ => false
   let conflicts := (conflictingPairs effects).map fun (a,b) => [describe a,describe b]
   let excess := (laws.flatMap (·.mutexes)).flatMap (·.excess active)
-  let results := shares.map fun a => Json.mkObj [("id",.str a.id),("lo",toJson a.lo),("hi",toJson a.hi)]
-  return .mkObj [("scopeRole",.str cap.scopeRole),("openWorld",toJson openWorld),
-    ("groups",toJson (parts.map (·.2.2))),
-    ("boundEffects",toJson (positions.map describe)), ("boundValidities",toJson (validities.map describe)),
-    ("conflicts",toJson conflicts),
-    ("mutexViolations",toJson excess), ("amount",.str cap.amountKey),("allocations",toJson results)]
+  let amounts := if multiple then ("amounts",toJson (caps.map (·.amountKey)))
+    else ("amount",.str first.amountKey)
+  return .mkObj [("scopeRole",.str first.scopeRole),("openWorld",toJson openWorld),
+    ("groups",toJson groups), ("boundEffects",toJson (positions.map describe)),
+    ("boundValidities",toJson (validities.map describe)), ("conflicts",toJson conflicts),
+    ("mutexViolations",toJson excess), amounts, ("allocations",toJson results)]
 
 end LexKernel.Application

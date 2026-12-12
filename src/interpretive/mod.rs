@@ -372,8 +372,8 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
         let rule_id = text(&effect["rule"])?;
         if let Some(rows) = array(&groups)?
             .iter()
-            .find(|g| g["id"] == id)
-            .and_then(|g| g["sharedSupport"][rule_id].as_array())
+            .filter(|g| g["id"] == id)
+            .find_map(|g| g["sharedSupport"][rule_id].as_array())
         {
             let mut combined = Evidence::default();
             let mut slots = BTreeSet::new();
@@ -422,4 +422,36 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
     }
     out["interpretation"] = json!({"mode":mode.name(),"relations":relations});
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn support_is_resolved_by_relation_and_rule_across_amounts() -> Result<()> {
+        let case = json!({"relations":[
+            {"id":"A","facts":{}},
+            {"id":"B","facts":{},"slotInputs":{"s":{"kind":"proved","std":"highProbability"}}}
+        ]});
+        let strict = json!({
+            "groups":[
+                {"id":"A","amount":"x","sharedSupport":{"first":[]}},
+                {"id":"A","amount":"y","sharedSupport":{"second":[
+                    {"relation":"B","slotDependencies":["s"],"stipulationDependencies":[]}
+                ]}}
+            ],
+            "boundEffects":[{"relation":"A","rule":"second"}],
+            "boundValidities":[], "conflicts":[]
+        });
+        let mut query = |_: &V| {
+            Ok(json!({"rules":{
+                "second":{"slotDependencies":[],"stipulationDependencies":[]}
+            }}))
+        };
+        let out = distribution(case, strict, Mode::Strict, &mut query)?;
+        assert_eq!(out["boundEffects"][0]["callerSlotDependent"], true);
+        assert_eq!(out["boundEffects"][0]["slotDependencies"], json!(["s"]));
+        Ok(())
+    }
 }
