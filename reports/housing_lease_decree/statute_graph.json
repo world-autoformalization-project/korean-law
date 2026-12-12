@@ -1,6 +1,26 @@
 {
   "edges": [
     [
+      "RULE-HL-DEC-11-2023",
+      "references",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-8-1",
+      "delegates",
+      "RULE-HL-DEC-11-2023"
+    ],
+    [
+      "RULE-HL-DEC-11-2021",
+      "references",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-8-1",
+      "delegates",
+      "RULE-HL-DEC-11-2021"
+    ],
+    [
       "RULE-HL-DEC-10-11-2023",
       "references",
       "RULE-HL-8-1"
@@ -189,6 +209,172 @@
       "anchor": "earliestMortgageDate",
       "article": "제10조·제11조 (2023.2.21. 시행)",
       "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "최선순위 담보물권 설정일 기준",
+          "phrase": "시행",
+          "rationale": "하나의 담보 기준일에 대한 배분 모형",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "decree_threshold_met",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제10조와 제11조가 함께 수록된 버전별 원문에서 제11조의 보증금 기준만 판단함",
+      "delegation": {
+        "parentId": "RULE-HL-8-1",
+        "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
+        "subject": "smallTenantDeposit"
+      },
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2023-02-21",
+      "id": "RULE-HL-DEC-11-2023",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "le",
+          {
+            "args": [
+              "depositWon",
+              "won"
+            ],
+            "op": "input"
+          },
+          {
+            "args": [
+              "HL-DEC-SUPER-PRIORITY",
+              "maxDepositWon",
+              "region",
+              "earliestMortgageDate"
+            ],
+            "op": "lookup"
+          }
+        ],
+        "op": "cmp"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-8-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "6189b6b24858a76d8942d052f8fdd9329cec06235a0ff6f222bf7fedd98d10b9",
+      "source": "HL-DEC-10-11-2023",
+      "temporal": null,
+      "title": "시행령 제11조 지역별 보증금 기준 충족",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "earliestMortgageDate",
+      "article": "제10조·제11조 (2021.5.11. 시행)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "최선순위 담보물권 설정일 기준",
+          "phrase": "시행",
+          "rationale": "하나의 담보 기준일에 대한 배분 모형",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "decree_threshold_met",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제10조와 제11조가 함께 수록된 버전별 원문에서 제11조의 보증금 기준만 판단함",
+      "delegation": {
+        "parentId": "RULE-HL-8-1",
+        "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
+        "subject": "smallTenantDeposit"
+      },
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2021-05-11",
+      "id": "RULE-HL-DEC-11-2021",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "le",
+          {
+            "args": [
+              "depositWon",
+              "won"
+            ],
+            "op": "input"
+          },
+          {
+            "args": [
+              "HL-DEC-SUPER-PRIORITY",
+              "maxDepositWon",
+              "region",
+              "earliestMortgageDate"
+            ],
+            "op": "lookup"
+          }
+        ],
+        "op": "cmp"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-8-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "07d6d79656730ff5b1f7b017349ea0d255983ae7c7325ba7a50698983f486a32",
+      "source": "HL-DEC-10-11-2021",
+      "temporal": null,
+      "title": "시행령 제11조 지역별 보증금 기준 충족",
+      "to": "2023-02-21",
+      "validity": null
+    },
+    {
+      "anchor": "earliestMortgageDate",
+      "article": "제10조·제11조 (2023.2.21. 시행)",
+      "authorizes": [],
       "canonical": {
         "action": "super_priority_decree_protected_amount",
         "actor": "tenant",
@@ -245,20 +431,10 @@
             ]
           ],
           "op": "institution"
-        },
-        {
-          "args": [
-            "decree_threshold_met",
-            [
-              "tenant",
-              "house"
-            ]
-          ],
-          "op": "institution"
         }
       ],
       "conflicts": [],
-      "coupled": "시행령 제10조(보증금 중 일정액·주택가액 1/2 상한)와 제11조(소액임차인 보증금 범위)는 단일 최우선변제 정량 기준표의 불가분 결합 규범",
+      "coupled": "제10조 제1항의 일정액과 제2항의 주택가액 상한을 한 금액에 적용하고 제11조의 독립 판단을 참조함",
       "delegation": {
         "parentId": "RULE-HL-8-1",
         "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
@@ -401,25 +577,18 @@
           },
           {
             "args": [
-              "le",
               {
                 "args": [
-                  "depositWon",
-                  "won"
+                  "decree_threshold_met",
+                  [
+                    "tenant",
+                    "house"
+                  ]
                 ],
-                "op": "input"
-              },
-              {
-                "args": [
-                  "HL-DEC-SUPER-PRIORITY",
-                  "maxDepositWon",
-                  "region",
-                  "earliestMortgageDate"
-                ],
-                "op": "lookup"
+                "op": "institution"
               }
             ],
-            "op": "cmp"
+            "op": "judgment"
           }
         ],
         "op": "and"
@@ -499,20 +668,10 @@
             ]
           ],
           "op": "institution"
-        },
-        {
-          "args": [
-            "decree_threshold_met",
-            [
-              "tenant",
-              "house"
-            ]
-          ],
-          "op": "institution"
         }
       ],
       "conflicts": [],
-      "coupled": "시행령 제10조(보증금 중 일정액·주택가액 1/2 상한)와 제11조(소액임차인 보증금 범위)는 단일 최우선변제 정량 기준표의 불가분 결합 규범",
+      "coupled": "제10조 제1항의 일정액과 제2항의 주택가액 상한을 한 금액에 적용하고 제11조의 독립 판단을 참조함",
       "delegation": {
         "parentId": "RULE-HL-8-1",
         "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
@@ -649,25 +808,18 @@
           },
           {
             "args": [
-              "le",
               {
                 "args": [
-                  "depositWon",
-                  "won"
+                  "decree_threshold_met",
+                  [
+                    "tenant",
+                    "house"
+                  ]
                 ],
-                "op": "input"
-              },
-              {
-                "args": [
-                  "HL-DEC-SUPER-PRIORITY",
-                  "maxDepositWon",
-                  "region",
-                  "earliestMortgageDate"
-                ],
-                "op": "lookup"
+                "op": "institution"
               }
             ],
-            "op": "cmp"
+            "op": "judgment"
           }
         ],
         "op": "and"

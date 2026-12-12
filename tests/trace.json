@@ -220,5 +220,19 @@
       "path": "/outputs/halfHouseValueCapWon/args/1",
       "expected": 2
     }
+  ],
+  "RULE-HL-DEC-11-2021": [
+    {
+      "phrase": "보증금이 다음 각 호의 구분에 의한 금액 이하",
+      "path": "/pre/args/2/args/1",
+      "expected": "maxDepositWon"
+    }
+  ],
+  "RULE-HL-DEC-11-2023": [
+    {
+      "phrase": "보증금이 다음 각 호의 구분에 의한 금액 이하",
+      "path": "/pre/args/2/args/1",
+      "expected": "maxDepositWon"
+    }
   ]
 }

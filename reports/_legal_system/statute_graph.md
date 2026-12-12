@@ -26,8 +26,10 @@
 | RULE-HL-8-1 | 제8조 제1항·제3항 | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_deposit_repayment<br>제도적 사실 super_priority_eligible(tenant, house) |
 | RULE-HL-10 | 제10조 | 지위 무권능 · landlord → tenant · 작위 enforce_tenant_unfavorable_waiver<br>법률행위 효력 tenant_unfavorable_waiver · void |
 | RULE-HL-6_3-4-DERIVED | 제6조의3 제4항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
-| RULE-HL-DEC-10-11-2023 | 제10조·제11조 (2023.2.21. 시행) | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)<br>제도적 사실 super_priority_eligible(tenant, house)<br>제도적 사실 decree_threshold_met(tenant, house) |
-| RULE-HL-DEC-10-11-2021 | 제10조·제11조 (2021.5.11. 시행) | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)<br>제도적 사실 super_priority_eligible(tenant, house)<br>제도적 사실 decree_threshold_met(tenant, house) |
+| RULE-HL-DEC-11-2023 | 제10조·제11조 (2023.2.21. 시행) | 제도적 사실 decree_threshold_met(tenant, house) |
+| RULE-HL-DEC-11-2021 | 제10조·제11조 (2021.5.11. 시행) | 제도적 사실 decree_threshold_met(tenant, house) |
+| RULE-HL-DEC-10-11-2023 | 제10조·제11조 (2023.2.21. 시행) | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)<br>제도적 사실 super_priority_eligible(tenant, house) |
+| RULE-HL-DEC-10-11-2021 | 제10조·제11조 (2021.5.11. 시행) | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)<br>제도적 사실 super_priority_eligible(tenant, house) |
 
 - "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")
 - "RULE-HL-3-4" → "RULE-HL-3-1" ("references")
@@ -65,6 +67,10 @@
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_2-1" ("references")
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-4" ("references")
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-1" ("exclude")
+- "RULE-HL-DEC-11-2023" → "RULE-HL-8-1" ("references")
+- "RULE-HL-8-1" → "RULE-HL-DEC-11-2023" ("delegates")
+- "RULE-HL-DEC-11-2021" → "RULE-HL-8-1" ("references")
+- "RULE-HL-8-1" → "RULE-HL-DEC-11-2021" ("delegates")
 - "RULE-HL-DEC-10-11-2023" → "RULE-HL-8-1" ("references")
 - "RULE-HL-DEC-10-11-2023" → "RULE-HL-DEC-10-11-2021" ("exclude")
 - "RULE-HL-8-1" → "RULE-HL-DEC-10-11-2023" ("delegates")

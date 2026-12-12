@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 
 const exe = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
-function evaluate(date, depositWon, opposition = true) {
+function evaluate(date, depositWon, opposition = true, later = false) {
   const request = {
     timeline: { asOf: "2026-10-01", events: { earliestMortgageDate: date } },
     facts: { region: "seoul", depositWon, houseValueWon: 210000000,
-      subsequentToLeaseholdRegOrder: false, leaseholdRegistrationCompleted: false,
+      subsequentToLeaseholdRegOrder: later,
       hasOpposingPowerBeforeAuctionReg: opposition, withinDecreeSmallTenantThreshold: false }
   };
   return JSON.parse(execFileSync(exe, ["eval"], {input: JSON.stringify(request)+"\n", encoding:"utf8"}));
@@ -41,4 +41,24 @@ test("an independently false prerequisite still defeats an uncovered claim", () 
   const out = evaluate("2020-01-02",50000000,false);
   assert.equal(out.rules["RULE-HL-8-1"].epistemic,"false");
   assert.equal(out.coverageGaps.length,1);
+});
+
+test("threshold is an independent judgment even when the right is excluded", () => {
+  for (const [year,date] of [[2021,"2021-05-11"],[2023,"2023-02-21"]]) {
+    const out = evaluate(date,50000000,false);
+    const threshold = out.judgments.find(j => j.key.args[0] === "decree_threshold_met");
+    assert.deepEqual(threshold.paths.map(p => p.rule),["RULE-HL-DEC-11-"+year]);
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      assert.equal(threshold[layer],"true");
+      assert.equal(out.rules["RULE-HL-8-1"][layer],"false");
+      assert.equal(out.rules["RULE-HL-DEC-10-11-"+year][layer],"false");
+    }
+  }
+});
+
+test("a later tenancy blocks the right while the numerical criterion still holds", () => {
+  const out = evaluate("2023-02-21",50000000,true,true);
+  assert.equal(out.judgments.find(j => j.key.args[0] === "decree_threshold_met").epistemic,"true");
+  assert.equal(out.rules["RULE-HL-8-1"].pleadingClosure,"false");
+  assert.equal(out.rules["RULE-HL-DEC-10-11-2023"].pleadingClosure,"false");
 });

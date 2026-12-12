@@ -3774,7 +3774,16 @@
         "qualifiers": []
       },
       "enumeration": null,
-      "exc": null,
+      "exc": {
+        "args": [
+          "subsequentToLeaseholdRegOrder",
+          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
       "fiction": null,
       "from": "2015-01-06",
       "id": "RULE-HL-8-1",

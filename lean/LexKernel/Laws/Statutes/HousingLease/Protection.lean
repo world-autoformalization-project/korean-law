@@ -56,6 +56,7 @@ def RULE_HL_8_1 : 규범 where
     .guarded ["depositWon", "region", "earliestMortgageDate"]
       (판단 (.institution "decree_threshold_met" ["tenant","house"]))
       (사실 "withinDecreeSmallTenantThreshold" "정량 입력 부재 시에만 제공된 기준 판단 사용")
+  exc := some (사실 "subsequentToLeaseholdRegOrder" "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제")
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "super_priority_deposit_repayment" })
   references := ["RULE-HL-3-1"]

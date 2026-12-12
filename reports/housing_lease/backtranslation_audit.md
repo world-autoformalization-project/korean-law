@@ -302,7 +302,7 @@
 
 - 적용 기준 asOf · 2015-01-06부터 미정까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 ["depositWon","region","earliestMortgageDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 decree_threshold_met(tenant, house)], 그 밖에는 [정량 입력 부재 시에만 제공된 기준 판단 사용 (withinDecreeSmallTenantThreshold)])
-- 예외 없음
+- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_deposit_repayment
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
 - 공통 원문 사유 제8조 제1항(소액임차인 최우선변제권)과 제3항(범위·기준 대통령령 위임 근거)은 단일 모법 수권 규범

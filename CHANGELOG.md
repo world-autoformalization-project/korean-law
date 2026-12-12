@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Separate the Article 11 deposit threshold judgment from opposition, exclusion and amount rules.
 - Prove numeric expression enclosure and fixed-point consistency for compiled programs.
 - Report uncovered table-backed judgments and preserve uncertainty across all decision layers.
 - Documented the Lean authoring workflow, semantic guarantees, independent adversarial review and migration limits.
