@@ -701,6 +701,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 nonblank(&spec["observed"])?, spec["lawful"].as_str().unwrap_or("미지정")
             );
         }
+        if let Some(event) = r.get("exerciseAt") {
+            out += &format!("- 행사 당시 권능과 요건 {}\n", nonblank(event)?);
+        }
         if let Some(end) = r.get("effectiveUntil") {
             out += &format!("- 효력 종료 사건 {} (종료일 제외)\n", nonblank(end)?);
         }
@@ -769,6 +772,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         Some(
                             "pre"
                                 | "transition"
+                                | "exerciseAt"
+                                | "effectiveUntil"
+                                | "supersedes"
                                 | "scopedEffect"
                                 | "roster"
                                 | "grouping"

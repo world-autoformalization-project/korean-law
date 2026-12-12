@@ -111,7 +111,7 @@ end Frame
 structure Joint (packages : List StatutePackage) (raw : Case) where
   program : Program
   built : buildProgram packages raw = .ok program
-  ordinary : program.editions.all (·.transition.isNone) = true
+  ordinary : program.editions.all (fun r => r.transition.isNone && r.exerciseAt.isNone) = true
   unstipulated : raw.stipulations.isEmpty = true
 
 private def checked {α : Type} (x : Except String α) : Except String {y // x = .ok y} :=
@@ -165,7 +165,7 @@ def link (packages : List StatutePackage) (raw : Case) : Except String (Joint pa
   if h : raw.stipulations.isEmpty then
     let p ← checked (buildProgram packages raw)
     checkLinks p.val
-    if hh : p.val.editions.all (·.transition.isNone) then
+    if hh : p.val.editions.all (fun r => r.transition.isNone && r.exerciseAt.isNone) then
       return ⟨p.val,p.property,hh,h⟩
     else throw "historical acts require the history evaluator"
   else throw "external judgment input in recursive link"

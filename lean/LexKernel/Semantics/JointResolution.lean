@@ -21,6 +21,7 @@ theorem Program.historyLayer_wf (p : Program) (c : Case) (l : EvalLayer) :
   have hw := p.compile_wf c.atRecord l base (List.of_mem_zip inZip).1
   simp only
   split
+  · exact ⟨.inl rfl, hw.2⟩
   · exact ⟨constantAnd (constantAnd (p.lower_wf c.atRecord l r.proponent false _)),hw.2⟩
   · exact hw
 
