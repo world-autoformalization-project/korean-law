@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prove stable bounds and conditional projection preservation for cyclic programs including integrated statutory arguments.
 - Represent continuation and prospective expiry under Act 10429 using dated sources and ordinary conditions.
 - Apply Civil Act articles 768 and 770 to directed parent links with uncertain membership.
 - Prove finite reachability for paths of arbitrary length and project uncertain party relations into Lean cases.
