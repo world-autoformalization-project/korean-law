@@ -53,6 +53,11 @@
     [
       "RULE-CCA-47-5",
       "references",
+      "RULE-CCA-47-5-REQUEST"
+    ],
+    [
+      "RULE-CCA-47-5",
+      "references",
       "RULE-CCA-47-4"
     ],
     [
@@ -64,6 +69,11 @@
       "RULE-CCA-47-5",
       "supportedBy",
       "RULE-CCA-47-4"
+    ],
+    [
+      "RULE-CCA-47-5",
+      "supportedBy",
+      "RULE-CCA-47-5-REQUEST"
     ],
     [
       "RULE-CCA-47-5-FORUM",
@@ -79,6 +89,11 @@
       "RULE-CCA-47-5-FORUM",
       "supportedBy",
       "RULE-CCA-47-4"
+    ],
+    [
+      "RULE-CCA-47-5-FORUM",
+      "supportedBy",
+      "RULE-CCA-47-5-REQUEST"
     ]
   ],
   "module": {
@@ -1085,24 +1100,26 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "retrialRequestDate",
       "article": "제47조 제5항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함",
-          "phrase": "준용한다",
-          "rationale": "다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음",
+          "choice": "위헌결정과 확정 후 제4항을 원용한 특정 청구의 기록을 확인함",
+          "phrase": "제4항의 재심",
+          "rationale": "청구 사실은 위헌결정이 이 유죄판결에 실제로 미치는지에 대한 판단과 구별함",
           "status": "modelingAssumption"
         }
       ],
       "conclusions": [
         {
           "args": [
-            "criminal_retrial_procedure_applies",
+            "constitutional_retrial_requested",
             [
+              "decision",
+              "reviewedNorm",
               "conviction",
               "retrial"
             ]
@@ -1111,7 +1128,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -1119,15 +1136,10 @@
       "exc": null,
       "fiction": null,
       "from": "2026-03-12",
-      "id": "RULE-CCA-47-5",
+      "id": "RULE-CCA-47-5-REQUEST",
       "level": 5,
       "mandatory": true,
-      "mutatis": {
-        "derivedRuleId": "RULE-CCA-47-5-FORUM",
-        "newOverrideTarget": null,
-        "replaceClause": "retrialBasis",
-        "targetRuleId": "RULE-CPA-423"
-      },
+      "mutatis": null,
       "opposite": null,
       "outputs": {},
       "overrides": [],
@@ -1135,27 +1147,66 @@
         "args": [
           {
             "args": [
-              "RULE-CCA-47-4",
               {
                 "args": [
-                  "statutory_retrial_available",
-                  [
-                    "decision",
-                    "reviewedNorm",
-                    "conviction"
-                  ]
+                  "normDeclaredUnconstitutional",
+                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
+                  null,
+                  null,
+                  null
                 ],
-                "op": "institution"
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-12"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "unconstitutionalityDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
               }
             ],
-            "op": "supportedBy"
+            "op": "and"
           },
           {
             "args": [
               {
                 "args": [
                   "constitutionalRetrialRequested",
-                  "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함",
+                  "해당 유죄판결에 대하여 이 위헌결정을 들어 제4항의 재심을 실제 청구함",
                   null,
                   null,
                   null
@@ -1220,7 +1271,122 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
+      "source": "CCA-ART-47-5",
+      "temporal": null,
+      "title": "위헌결정과 해당 유죄판결을 특정한 실제 재심청구",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "retrialRequestDate",
+      "article": "제47조 제5항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함",
+          "phrase": "준용한다",
+          "rationale": "청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "criminal_retrial_procedure_applies",
+            [
+              "conviction",
+              "retrial"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-5",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-CCA-47-5-FORUM",
+        "newOverrideTarget": null,
+        "replaceClause": "retrialBasis",
+        "targetRuleId": "RULE-CPA-423"
+      },
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CCA-47-5-REQUEST",
+              {
+                "args": [
+                  "constitutional_retrial_requested",
+                  [
+                    "decision",
+                    "reviewedNorm",
+                    "conviction",
+                    "retrial"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CCA-47-4",
+                  {
+                    "args": [
+                      "statutory_retrial_available",
+                      [
+                        "decision",
+                        "reviewedNorm",
+                        "conviction"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "CCA-SLOT-47-5-PROCEDURE",
+                  "제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
       "references": [
+        "RULE-CCA-47-5-REQUEST",
         "RULE-CCA-47-4",
         "RULE-CPA-423"
       ],
@@ -1233,14 +1399,14 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "retrialRequestDate",
       "article": "제47조 제5항",
       "authorizes": [],
       "canonical": null,
       "category": "competence",
       "commitments": [
         {
-          "choice": "대상 판결과 심사할 법원의 일치 여부를 확인함",
+          "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
           "phrase": "원판결의 법원",
           "rationale": "청구의 당부 및 재심개시와 관할을 분리함",
           "status": "modelingAssumption"
@@ -1281,14 +1447,15 @@
             "args": [
               {
                 "args": [
-                  "RULE-CCA-47-4",
+                  "RULE-CCA-47-5-REQUEST",
                   {
                     "args": [
-                      "statutory_retrial_available",
+                      "constitutional_retrial_requested",
                       [
                         "decision",
                         "reviewedNorm",
-                        "conviction"
+                        "conviction",
+                        "retrial"
                       ]
                     ],
                     "op": "institution"
@@ -1300,77 +1467,66 @@
                 "args": [
                   {
                     "args": [
-                      "constitutionalRetrialRequested",
-                      "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함",
-                      null,
-                      null,
-                      null
+                      "RULE-CCA-47-4",
+                      {
+                        "args": [
+                          "statutory_retrial_available",
+                          [
+                            "decision",
+                            "reviewedNorm",
+                            "conviction"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
                     ],
-                    "op": "fact"
+                    "op": "supportedBy"
                   },
                   {
                     "args": [
-                      {
-                        "args": [
-                          {
-                            "onOrBefore": {
-                              "earlier": "unconstitutionalityDate",
-                              "later": "retrialRequestDate"
-                            }
-                          }
-                        ],
-                        "op": "temporal"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "onOrBefore": {
-                                  "earlier": "convictionFinalDate",
-                                  "later": "retrialRequestDate"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          },
-                          {
-                            "args": [
-                              {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "retrialRequestDate"
-                                    }
-                                  },
-                                  "later": "asOf"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          }
-                        ],
-                        "op": "and"
-                      }
+                      "CCA-SLOT-47-5-PROCEDURE",
+                      "제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임",
+                      "applicant",
+                      "highProbability"
                     ],
-                    "op": "and"
+                    "op": "slot"
                   }
                 ],
-                "op": "and"
+                "op": "or"
               }
             ],
             "op": "and"
           },
           {
             "args": [
-              "isOriginalJudgmentCourt",
-              "해당 재심 대상 원판결을 한 법원임",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  "isOriginalJudgmentCourt",
+                  "해당 재심 대상 원판결을 한 법원임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "retrialRequestDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           }
         ],
         "op": "and"

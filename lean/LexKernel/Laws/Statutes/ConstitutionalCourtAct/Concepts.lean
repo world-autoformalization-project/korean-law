@@ -15,6 +15,9 @@ private def onConviction (name : String) : Signature :=
   ⟨name,[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,⟨"conviction",.action⟩],by decide⟩
 def temporalOverlap := onConviction "penal_loss_overlap_possible"
 def retrialAvailable := onConviction "statutory_retrial_available"
+def retrialInvoked : Signature :=
+  ⟨"constitutional_retrial_requested",[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,
+    ⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
 def adaptedProcedure : Signature :=
   ⟨"criminal_retrial_procedure_applies",[⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
 

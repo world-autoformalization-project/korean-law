@@ -239,7 +239,9 @@
     "request": {
       "timeline": {
         "asOf": "2026-10-01",
-        "events": {}
+        "events": {
+          "retrialRequestDate": "2026-09-22"
+        }
       },
       "facts": {
         "ordinaryCriminalRetrial": true,

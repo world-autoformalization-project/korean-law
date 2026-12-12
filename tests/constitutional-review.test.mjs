@@ -25,7 +25,7 @@ test("binding depends on the addressee, cessation follows the norm and never pro
   assert.notEqual(row.rules["RULE-CPA-325"].epistemic,"true");
   check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsLocalGovernment:true}),{1:true});
   check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsStateOrgan:true}),{1:true});
-  check(ordinary,{1:true,2:true,3:false,"3-LIMIT":false,4:false,5:false});
+  check(ordinary,{1:true,2:true,3:false,"3-LIMIT":false,4:false,5:"unknown"});
   check(facts(base,{normDeclaredUnconstitutional:false}),{1:false,2:false,3:false,4:false,5:false});
   check({...ordinary,timeline:{...ordinary.timeline,asOf:"2026-09-29"}},{1:false,2:false});
   check({...ordinary,timeline:{...ordinary.timeline,asOf:"2026-09-30"}},{1:true,2:true});
@@ -43,7 +43,7 @@ test("final conviction, motion, forum and the original criminal procedure path r
   const path=check(base,{4:true,5:true,"5-FORUM":true});
   assert.notEqual(path.rules["RULE-CPA-423"].epistemic,"true");
   check(facts(base,{isOriginalJudgmentCourt:false}),{4:true,5:true,"5-FORUM":false});
-  check(facts(base,{finalConvictionBasedOnReviewedNorm:false}),{4:false,5:false,"5-FORUM":false});
+  check(facts(base,{finalConvictionBasedOnReviewedNorm:false}),{4:false,5:"unknown","5-FORUM":"unknown"});
   check(dates(base,{convictionFinalDate:"2026-10-04"}),{4:false,5:false});
   check(dates(base,{retrialRequestDate:"2026-09-29"}),{4:true,5:false});
   check(facts(base,{constitutionalRetrialRequested:false}),{4:true,5:false,"5-FORUM":false});
@@ -52,7 +52,10 @@ test("final conviction, motion, forum and the original criminal procedure path r
 test("a limited cutoff needs both possible overlap and an assessment of the conviction",()=>{
   const scoped = (req,kind) => ({...req,slotInputs:{...req.slotInputs,
     "CCA-SLOT-47-4-SCOPE":{kind,std:"highProbability"}}});
-  const downstream = (possible,value) => ({"4-SCOPE":possible,4:value,5:value,"5-FORUM":value});
+  const downstream = (possible,value) => {
+    const procedure = value === true ? true : "unknown";
+    return {"4-SCOPE":possible,4:value,5:procedure,"5-FORUM":procedure};
+  };
   for (const date of ["2024-12-02","2025-02-28"]) {
     const before = dates(limited,{convictionFinalDate:date});
     check(before,{"3-LIMIT":true,...downstream(false,false)});
@@ -69,6 +72,41 @@ test("a limited cutoff needs both possible overlap and an assessment of the conv
   check(facts(base,{priorConstitutionality:undefined}),downstream("unknown","unknown"));
   check(scoped(base,"disproved"),downstream(true,true));
   check(facts(next,{finalConvictionBasedOnReviewedNorm:false}),downstream(false,false));
+});
+
+test("direct criminal retrial jurisdiction requires a dated application and the original court",()=>{
+  const row = (date,extra) => {
+    const request = {timeline:{asOf:"2026-10-03",events:{retrialRequestDate:date}},
+      facts:{ordinaryCriminalRetrial:true,isOriginalJudgmentCourt:true,...extra}};
+    return evaluate(request).rules["RULE-CPA-423"];
+  };
+  assert.equal(row(undefined).epistemic,"unknown");
+  assert.equal(row("2026-10-04").epistemic,"false");
+  assert.equal(row("2026-10-02",{isOriginalJudgmentCourt:false}).epistemic,"false");
+  assert.equal(row("2026-10-02",{ordinaryCriminalRetrial:false}).epistemic,"false");
+  assert.equal(row("2024-02-12"),undefined);
+  assert.equal(row("2024-02-13").epistemic,"true");
+});
+
+test("a particular motion can be heard when the claimed ground fails or remains disputed",()=>{
+  const denied = facts(limited,{finalConvictionBasedOnReviewedNorm:false,ordinaryCriminalRetrial:false});
+  const withProcedure = (req,kind) => ({...req,slotInputs:{...req.slotInputs,
+    "CCA-SLOT-47-5-PROCEDURE":{kind,std:"highProbability"}}});
+  check(denied,{4:false,"5-REQUEST":true,5:"unknown","5-FORUM":"unknown"});
+  check(withProcedure(denied,"disproved"),{4:false,5:false,"5-FORUM":false});
+  const inScope = withProcedure(denied,"proved");
+  check(inScope,{4:false,"5-REQUEST":true,5:true,"5-FORUM":true});
+  check(withProcedure(limited,"proved"),{4:"unknown",5:true,"5-FORUM":true});
+  check(facts(inScope,{isOriginalJudgmentCourt:false}),{5:true,"5-FORUM":false});
+  check(facts(inScope,{constitutionalRetrialRequested:false}),{"5-REQUEST":false,5:false,"5-FORUM":false});
+  check(dates(inScope,{retrialRequestDate:undefined}),{"5-REQUEST":"unknown","5-FORUM":"unknown"});
+  check(dates(inScope,{retrialRequestDate:"2026-10-04"}),{"5-REQUEST":false,"5-FORUM":false});
+  const joint = check(facts(withProcedure(denied,"disproved"),{ordinaryCriminalRetrial:true}),
+    {4:false,5:false,"5-FORUM":false});
+  assert.equal(joint.rules["RULE-CPA-423"].epistemic,"true");
+  for(const date of ["2026-06-30","2026-07-01","2026-10-02"]) {
+    check(dates(inScope,{unconstitutionalityDate:"2026-04-01",retrialRequestDate:date}),{"5-FORUM":true});
+  }
 });
 
 function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source??statute) {

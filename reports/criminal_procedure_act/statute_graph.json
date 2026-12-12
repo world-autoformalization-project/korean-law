@@ -403,14 +403,14 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "retrialRequestDate",
       "article": "제423조",
       "authorizes": [],
       "canonical": null,
       "category": "competence",
       "commitments": [
         {
-          "choice": "대상 판결과 심사할 법원의 일치 여부를 확인함",
+          "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
           "phrase": "원판결의 법원",
           "rationale": "청구의 당부 및 재심개시와 관할을 분리함",
           "status": "modelingAssumption"
@@ -437,7 +437,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-07-01",
+      "from": "2024-02-13",
       "id": "RULE-CPA-423",
       "level": 5,
       "mandatory": true,
@@ -453,7 +453,7 @@
               {
                 "args": [
                   "ordinaryCriminalRetrial",
-                  "형사소송법에 따른 재심 청구임",
+                  "해당 판결에 관해 형사소송법에 따른 재심을 실제 청구함",
                   null,
                   null,
                   null
@@ -465,13 +465,34 @@
           },
           {
             "args": [
-              "isOriginalJudgmentCourt",
-              "해당 재심 대상 원판결을 한 법원임",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  "isOriginalJudgmentCourt",
+                  "해당 재심 대상 원판결을 한 법원임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "retrialRequestDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           }
         ],
         "op": "and"
