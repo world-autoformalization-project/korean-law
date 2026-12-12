@@ -273,9 +273,26 @@
 - 요건 제도적 사실 descendants_take_predecessor_rank(civilSubstitutes, predecessor)
 - 예외 없음
 - 도출 제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor)
+- 공통 원문 사유 제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함
 - 해석 선택 [modelingAssumption] 사람의 상속분에 의한다 → 해당 피대습자의 상속분을 배분 기준으로 지정 (다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음)
 - 대조 항목 ‘제1001조’ → `/pre/args/0/args/0` = `descendants_take_predecessor_rank` · 검토 대기
 - 대조 항목 ‘사람의 상속분에 의한다’ → `/conclusions/0/args/0` = `limited_to_predecessor_share` · 검토 대기
+
+## RULE-CIVIL-1010-1-SOLE · 제5편 제1장 제1010조 제1항 (대습상속분) — 배우자 없이 단독으로 대습하는 직계비속의 몫
+
+> ① 제1001조에 의하여 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람에 갈음하여 상속인이 된 사람의 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분에 의한다.
+
+원문 CIVIL-ART-1010-1 · SHA-256 86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (RULE-CIVIL-1010-1의 지지 경로로 성립한 판단 (제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor)) 그리고 (명단 civilSubstitutes의 ["descendant"] 소속 인원 = 1(scalar) 그리고 명단 civilSubstitutes의 ["spouse"] 소속 인원 = 0(scalar)))
+- 예외 없음
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["descendant",1],["spouse",1]]
+- 도출 제도적 사실 sole_descendant_takes_predecessor_share(civilSubstitutes, predecessor)
+- 공통 원문 사유 제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함
+- 해석 선택 [modelingAssumption] 사람의 상속분에 의한다 → 적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시 (단독 대습의 분모는 해당 가지이며 상속재산 전체의 지분은 별도 계산)
+- 대조 항목 ‘제1001조’ → `/pre/args/0/args/0` = `RULE-CIVIL-1010-1` · 검토 대기
+- 대조 항목 ‘사람의 상속분에 의한다’ → `/conclusions/0/args/0` = `sole_descendant_takes_predecessor_share` · 검토 대기
 
 ## RULE-CIVIL-1010-2 · 제5편 제1장 제1010조 제2항 (대습상속분) — 피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분
 

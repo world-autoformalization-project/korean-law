@@ -19,6 +19,7 @@
 | RULE-CIVIL-1009-1 | 제5편 제1장 제1009조 제1항 (법정상속분) | 제도적 사실 equal_statutory_shares(estate) |
 | RULE-CIVIL-1009-2 | 제5편 제1장 제1009조 제2항 (법정상속분) | 제도적 사실 statutory_shares_with_spouse(estate) |
 | RULE-CIVIL-1010-1 | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor) |
+| RULE-CIVIL-1010-1-SOLE | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 sole_descendant_takes_predecessor_share(civilSubstitutes, predecessor) |
 | RULE-CIVIL-1010-2 | 제5편 제1장 제1010조 제2항 (대습상속분) | 제도적 사실 relative_shares_within_predecessor_share(civilSubstitutes, predecessor) |
 | RULE-CIVIL-4-1960 | 제1편 제2장 제1절 제4조(성년기) | 제도적 사실 civil_age_majority(declarant, civilAct) |
 | RULE-CIVIL-4-2013 | 제1편 제2장 제1절 제4조(성년) | 제도적 사실 civil_age_majority(declarant, civilAct) |
@@ -41,6 +42,8 @@
 - "RULE-CIVIL-1003-2" → "RULE-CIVIL-1001" ("references")
 - "RULE-CIVIL-1009-2" → "RULE-CIVIL-1009-1" ("references")
 - "RULE-CIVIL-1010-1" → "RULE-CIVIL-1001" ("references")
+- "RULE-CIVIL-1010-1-SOLE" → "RULE-CIVIL-1010-1" ("references")
+- "RULE-CIVIL-1010-1-SOLE" → "RULE-CIVIL-1010-1" ("supportedBy")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1010-1" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1003-2" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1009-1" ("references")

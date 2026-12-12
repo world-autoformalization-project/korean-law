@@ -21,6 +21,16 @@
       "RULE-CIVIL-1001"
     ],
     [
+      "RULE-CIVIL-1010-1-SOLE",
+      "references",
+      "RULE-CIVIL-1010-1"
+    ],
+    [
+      "RULE-CIVIL-1010-1-SOLE",
+      "supportedBy",
+      "RULE-CIVIL-1010-1"
+    ],
+    [
       "RULE-CIVIL-1010-2",
       "references",
       "RULE-CIVIL-1010-1"
@@ -2549,7 +2559,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -2591,6 +2601,153 @@
       "source": "CIVIL-ART-1010-1",
       "temporal": null,
       "title": "피대습자 몫을 기준으로 하는 대습상속분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1010조 제1항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시",
+          "phrase": "사람의 상속분에 의한다",
+          "rationale": "단독 대습의 분모는 해당 가지이며 상속재산 전체의 지분은 별도 계산",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "sole_descendant_takes_predecessor_share",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-1-SOLE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-1010-1",
+              {
+                "args": [
+                  "limited_to_predecessor_share",
+                  [
+                    "civilSubstitutes",
+                    "predecessor"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "descendant"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "spouse"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      0,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1010-1"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "descendant",
+            1
+          ],
+          [
+            "spouse",
+            1
+          ]
+        ]
+      },
+      "sha256": "86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b",
+      "source": "CIVIL-ART-1010-1",
+      "temporal": null,
+      "title": "배우자 없이 단독으로 대습하는 직계비속의 몫",
       "to": null,
       "validity": null
     },

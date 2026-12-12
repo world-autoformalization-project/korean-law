@@ -1029,5 +1029,17 @@
       "path": "/conclusions/0/args/0",
       "expected": "civil_10429_declaration_lapsed"
     }
+  ],
+  "RULE-CIVIL-1010-1-SOLE": [
+    {
+      "phrase": "제1001조",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-1010-1"
+    },
+    {
+      "phrase": "사람의 상속분에 의한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "sole_descendant_takes_predecessor_share"
+    }
   ]
 }

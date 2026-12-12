@@ -541,5 +541,43 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CIVIL_SOLE_SUBSTITUTE",
+    "description": "배우자 없이 한 명만 대습하면 피대습자 몫 전부를 승계",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "successionOpeningDate": "2026-04-10",
+          "predecessorDeathDate": "2026-04-09"
+        }
+      },
+      "facts": {
+        "wouldInheritAsDescendant": false,
+        "wouldInheritAsSibling": true,
+        "substitutesSameBranch": true,
+        "predecessorDisqualified1004": false,
+        "predecessorLostRight1004_2": false
+      },
+      "rosters": {
+        "civilSubstitutes": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "A",
+              "class": "descendant",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-CIVIL-1010-1-SOLE"
   }
 ]

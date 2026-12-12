@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Use the existing share operator for a sole Civil Act article 1010(1) descendant without a spouse.
 - Map the civil ports, transitive argument counterexample and composition theorems to explicit limits and verification paths.
 - Prove shortest finite paths, optimal common endpoint distances and preservation of known distances under admissible relation refinements.
 - Compare statutory paths and judgments against a separate baseline and trace potential transitive argument dependencies.

@@ -126,10 +126,14 @@ def RULE_CIVIL_1003_2 : 규범 where
     { phrase := "상속개시전에 사망한 사람의 배우자", choice := "선사망을 확인한 경우에만 해당 배우자의 대습 자격을 인정"
       rationale := "직계비속 유무와 관계없이 공통되는 자격만 도출하며 결격이나 상속권 상실만으로 인정하지 않음" }]
 
+private def firstParagraphPaths := some
+  "제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함"
+
 def RULE_CIVIL_1010_1 : 규범 where
   id := "RULE-CIVIL-1010-1"
   title := "피대습자 몫을 기준으로 하는 대습상속분"
   source := CIVIL_ART_1010_1
+  coupledArticleJustification := firstParagraphPaths
   anchor := "successionOpeningDate"
   regime := .civilFlexible
   category := .constitutive
@@ -140,6 +144,25 @@ def RULE_CIVIL_1010_1 : 규범 where
   interpretiveCommitments := [
     { phrase := "사람의 상속분에 의한다", choice := "해당 피대습자의 상속분을 배분 기준으로 지정"
       rationale := "다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음" }]
+
+def RULE_CIVIL_1010_1_SOLE : 규범 where
+  id := "RULE-CIVIL-1010-1-SOLE"
+  title := "배우자 없이 단독으로 대습하는 직계비속의 몫"
+  source := CIVIL_ART_1010_1
+  coupledArticleJustification := firstParagraphPaths
+  anchor := "successionOpeningDate"
+  regime := .civilFlexible
+  category := .constitutive
+  proponent := "heir"
+  roster := some {substitutes with weights := [("descendant",1),("spouse",1)]}
+  pre := .supportedBy RULE_CIVIL_1010_1.id branchLimit 그리고
+    .cmp .eq (.count substitutes.id ["descendant"]) (.const 1) 그리고
+    .cmp .eq (.count substitutes.id ["spouse"]) (.const 0)
+  primary := .institution "sole_descendant_takes_predecessor_share" ["civilSubstitutes","predecessor"]
+  references := [RULE_CIVIL_1010_1.id]
+  interpretiveCommitments := [
+    { phrase := "사람의 상속분에 의한다", choice := "적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시"
+      rationale := "단독 대습의 분모는 해당 가지이며 상속재산 전체의 지분은 별도 계산" }]
 
 def RULE_CIVIL_1010_2 : 규범 where
   id := "RULE-CIVIL-1010-2"
@@ -164,6 +187,6 @@ def RULE_CIVIL_1010_2 : 규범 where
 
 def successionRules := [
   RULE_CIVIL_1001, RULE_CIVIL_1003_2, RULE_CIVIL_1009_1, RULE_CIVIL_1009_2,
-  RULE_CIVIL_1010_1, RULE_CIVIL_1010_2]
+  RULE_CIVIL_1010_1, RULE_CIVIL_1010_1_SOLE, RULE_CIVIL_1010_2]
 
 end LexKernel.Laws.Statutes.CivilCode
