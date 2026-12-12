@@ -8,11 +8,11 @@ const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation
 const yes = { kind: "proved", std: "highProbability" };
 const no = { ...yes, kind: "disproved" };
 
-function evaluate(name, { facts, events, slots, asOf, grounding } = {}) {
+function evaluate(name, { facts, events, slots, asOf, grounding, evidenceFrom } = {}) {
   const original = samples.find(x => x.vectorId === "AL_" + name).request;
   const request = { grounding,
     facts: { ...original.facts, ...facts }, slotInputs: { ...original.slotInputs, ...slots },
-    timeline: { asOf: asOf ?? original.timeline.asOf, events: { ...original.timeline.events, ...events } }
+    timeline: { asOf: asOf ?? original.timeline.asOf, events: { ...original.timeline.events, ...events },evidenceFrom }
   };
   const out = JSON.parse(execFileSync(exe, [], { input: JSON.stringify(request) + "\n", maxBuffer: 8e6 }));
   assert.equal(out.error, undefined);
@@ -129,6 +129,44 @@ test("both grounds for a new decision create just one debt, owed on the same app
   assert.equal(debt({ slots: { "AL-SLOT-30-COMPETENCE": no } }).outstanding, "true");
   assert.equal(debt({ events: { adminReconsideredDate: "2026-08-28" } }).outstanding, "true");
   assert.equal(debt({ facts: { adminPriorApplication: false } }).created, "false");
+});
+
+test("the exact accrued duty grounds performance across the article 43 amendment", () => {
+  const evaluatePrior = opts => evaluate("30_PRIOR",opts);
+  for (const date of ["2026-05-11","2026-05-12"]) {
+    for (const [adminRefusal,adminProceduralGround] of [[false,true],[true,false],[true,true]]) {
+      const x = evaluatePrior({events:{adminFinalDate:date},facts:{adminRefusal,adminProceduralGround}});
+      assert.equal(x.debts.length,1);
+      const [debt] = x.debts;
+      assert.equal(debt.created,"true");
+      assert.equal(debt.triggerDate,date);
+      assert.equal(debt.discharged,"true");
+      assert.equal(debt.outstanding,"false");
+      for (const id of ["DUTY","AUTHORITY","PERFORM"]) assert.equal(x.state("AL-30-2-"+id),"true");
+    }
+  }
+  const before = evaluatePrior({asOf:"2026-05-11"});
+  assert.equal(before.debts[0].created,"true");
+  assert.equal(before.debts[0].discharged,"false");
+  assert.equal(before.state("AL-30-2-PERFORM"),"false");
+  for (const key of ["adminPartCovered","adminPriorApplication","adminProceduralGround"]) {
+    const x = evaluatePrior({evidenceFrom:{[key]:"2026-05-12"}});
+    assert.equal(x.debts[0].created,"unknown",key);
+    for (const id of ["DUTY","AUTHORITY","PERFORM"]) {
+      assert.equal(x.state("AL-30-2-"+id),"unknown",key+id);
+    }
+  }
+  const delayed = evaluatePrior({evidenceFrom:{"AL-SLOT-30-COMPETENCE":"2026-05-21"}});
+  assert.equal(delayed.state("AL-30-2-AUTHORITY"),"true");
+  assert.equal(delayed.state("AL-30-2-PERFORM"),"unknown");
+  assert.equal(delayed.debts[0].discharged,"unknown");
+  const narrower = evaluatePrior({facts:{adminPartCovered:false}});
+  assert.equal(narrower.debts[0].created,"false");
+  assert.equal(narrower.state("AL-30-2-PERFORM"),"false");
+  const gap = evaluatePrior({events:{dispositionDate:"2017-06-01",adminJudgmentDate:"2017-07-08",
+    adminFinalDate:"2017-07-25"}});
+  assert.equal(gap.debts[0].created,"unknown");
+  assert.equal(gap.state("AL-30-2-PERFORM"),"unknown");
 });
 
 test("injury, inability without fault, omitted method and materiality are independent", () => {

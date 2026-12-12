@@ -2882,6 +2882,11 @@
   ],
   "RULE-AL-30-2": [
     {
+      "phrase": "판결에 의하여 취소되는 처분",
+      "path": "/establishedAt",
+      "expected": "adminFinalDate"
+    },
+    {
       "phrase": "신청을 거부",
       "path": "/pre/args/1/args/1/args/1/args/0",
       "expected": "adminRefusal"
@@ -2895,7 +2900,7 @@
   "RULE-AL-30-2-DUTY": [
     {
       "phrase": "거부",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "RULE-AL-30-2"
     },
     {
@@ -2906,8 +2911,13 @@
   ],
   "RULE-AL-30-2-AUTHORITY": [
     {
+      "phrase": "처분을 하여야 한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-30-2-DUTY"
+    },
+    {
       "phrase": "그 처분을 행한 행정청",
-      "path": "/pre/args/1/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "AL-SLOT-30-COMPETENCE"
     },
     {
@@ -2941,6 +2951,11 @@
     }
   ],
   "RULE-AL-30-3-APPLIED": [
+    {
+      "phrase": "취소되는 경우",
+      "path": "/establishedAt",
+      "expected": "adminFinalDate"
+    },
     {
       "phrase": "절차의 위법",
       "path": "/pre/args/1/args/1/args/1/args/1/args/0",

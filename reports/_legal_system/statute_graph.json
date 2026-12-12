@@ -1927,6 +1927,16 @@
     ],
     [
       "RULE-AL-30-2-DUTY",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
       "supportedBy",
       "RULE-AL-30-2"
     ],
@@ -1939,6 +1949,16 @@
       "RULE-AL-30-2-AUTHORITY",
       "references",
       "RULE-AL-30-2-DUTY"
+    ],
+    [
+      "RULE-AL-30-2-AUTHORITY",
+      "references",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
+      "RULE-AL-30-2-AUTHORITY",
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-AL-30-2-AUTHORITY",
@@ -45534,7 +45554,14 @@
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
+          "phrase": "판결에 의하여 취소되는 처분",
+          "rationale": "확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -45557,9 +45584,10 @@
       "derivedFrom": null,
       "effect": null,
       "enumeration": null,
+      "establishedAt": "adminFinalDate",
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-2",
       "level": 5,
       "mandatory": true,
@@ -45671,9 +45699,10 @@
       "derivedFrom": null,
       "effect": null,
       "enumeration": null,
+      "establishedAt": "adminFinalDate",
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-3",
       "level": 5,
       "mandatory": true,
@@ -45838,7 +45867,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-2-DUTY",
       "level": 5,
       "mandatory": true,
@@ -45915,46 +45944,67 @@
         "args": [
           {
             "args": [
-              "RULE-AL-30-2",
               {
                 "args": [
-                  "administrative_reconsideration_required",
+                  "administrative_court_cancelled_part",
                   [
                     "disposition",
                     "part",
-                    "judicialAct",
-                    "agency",
-                    "priorApplication",
-                    "applicant"
+                    "judicialAct"
                   ]
                 ],
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
-              "RULE-AL-30-3-APPLIED",
               {
                 "args": [
-                  "administrative_reconsideration_required",
-                  [
-                    "disposition",
-                    "part",
-                    "judicialAct",
-                    "agency",
-                    "priorApplication",
-                    "applicant"
-                  ]
+                  "RULE-AL-30-2",
+                  {
+                    "args": [
+                      "administrative_reconsideration_required",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct",
+                        "agency",
+                        "priorApplication",
+                        "applicant"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
                 ],
-                "op": "institution"
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "RULE-AL-30-3-APPLIED",
+                  {
+                    "args": [
+                      "administrative_reconsideration_required",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct",
+                        "agency",
+                        "priorApplication",
+                        "applicant"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
               }
             ],
-            "op": "supportedBy"
+            "op": "or"
           }
         ],
-        "op": "or"
+        "op": "and"
       },
       "proponent": "applicant",
       "protectedParty": null,
@@ -45962,7 +46012,9 @@
       "rebuts": [],
       "references": [
         "RULE-AL-30-2",
-        "RULE-AL-30-3-APPLIED"
+        "RULE-AL-30-3-APPLIED",
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
@@ -45995,9 +46047,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "재처분을 할 권한이 현재도 있는지 따로 확인함",
+          "choice": "확정일에 발생한 해당 의무와 심사 시점의 권한을 각각 확인함",
           "phrase": "그 처분을 행한 행정청",
-          "rationale": "재처분의무만으로 실체적 권한의 존속을 단정하지 않음",
+          "rationale": "당시 발생하지 않은 의무는 이행 근거가 될 수 없음. 재처분 시점의 권한은 별도임",
           "status": "openForPlane2"
         }
       ],
@@ -46047,7 +46099,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-2-AUTHORITY",
       "level": 5,
       "mandatory": true,
@@ -46077,29 +46129,57 @@
               "RULE-AL-30-2-DUTY",
               {
                 "args": [
-                  "administrative_reconsideration_duty",
-                  [
-                    "disposition",
-                    "part",
-                    "judicialAct",
-                    "agency",
-                    "priorApplication",
-                    "applicant"
-                  ]
+                  {
+                    "action": "decide_prior_application",
+                    "actor": "agency",
+                    "counterparty": "applicant",
+                    "kind": "duty",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "priorApplication",
+                        "instance": null,
+                        "office": "issuingAgency",
+                        "parameter": true
+                      }
+                    ]
+                  }
                 ],
-                "op": "institution"
+                "op": "position"
               }
             ],
             "op": "supportedBy"
           },
           {
             "args": [
-              "AL-SLOT-30-COMPETENCE",
-              "이전 신청을 다시 처리할 권한이 해당 처분청에 있음",
-              "agency",
-              "highProbability"
+              {
+                "args": [
+                  "AL-SLOT-30-COMPETENCE",
+                  "이전 신청을 다시 처리할 권한이 해당 처분청에 있음",
+                  "agency",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "administrative_court_cancelled_part",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -46109,7 +46189,9 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-30-2-DUTY"
+        "RULE-AL-30-2-DUTY",
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b",
@@ -46196,7 +46278,7 @@
       },
       "exerciseAt": "adminReconsideredDate",
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-2-PERFORM",
       "level": 5,
       "mandatory": true,
@@ -50119,7 +50201,14 @@
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
+          "phrase": "판결에 의하여 취소되는 처분",
+          "rationale": "확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -50142,9 +50231,10 @@
       "derivedFrom": "RULE-AL-30-2",
       "effect": null,
       "enumeration": null,
+      "establishedAt": "adminFinalDate",
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-30-3-APPLIED",
       "level": 5,
       "mandatory": true,

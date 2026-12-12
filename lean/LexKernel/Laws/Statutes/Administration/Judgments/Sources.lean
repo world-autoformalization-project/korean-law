@@ -31,11 +31,11 @@ def art30_1 : Source :=
     "e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d"⟩
 
 def art30_2 : Source :=
-  ⟨"AL-ART-30-2", "제30조 제2항", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-30-2", "제30조 제2항", ⟨2017,7,26⟩, none,
     "47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b"⟩
 
 def art30_3 : Source :=
-  ⟨"AL-ART-30-3", "제30조 제3항", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-30-3", "제30조 제3항", ⟨2017,7,26⟩, none,
     "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67"⟩
 
 def art31_1 : Source :=
