@@ -20,7 +20,7 @@ private def record : Case where
   fact k :=
     if k == "completedCivilAgeAtAct" then some (.number 18)
     else if ["validMarriageAsMinorByAct","representativeConsentAtAct","onlyAcquiresRights",
-        "onlyReleasedFromDuty","dispositionWithinPermission"].contains k then some (.flag false)
+        "onlyReleasedFromDuty","dispositionPermissionAtAct"].contains k then some (.flag false)
     else none
   slot k := if [capacityTrick.id,consentTrick.id].contains k then
     some (.disproved .highProbability) else none
@@ -52,12 +52,30 @@ private def preferred := {loop with preferences := [⟨ctx,consent.id,reason.id,
   some [.tUnknown,.tUnknown,.tUnknown]
 #guard (inspect (change "representativeConsentAtAct" (.flag true))).toOption ==
   some [.tTrue,.tFalse,.tFalse]
-#guard (inspect (change "dispositionWithinPermission" (.flag true))).toOption ==
+private def permissionAtAct := change "dispositionPermissionAtAct" (.flag true)
+private def permissionCase := {permissionAtAct with
+  slot := fun k => if k == dispositionScope.id then some (.proved .highProbability) else record.slot k}
+#guard (inspect permissionCase).toOption ==
   some [.tFalse,.tFalse,.tFalse]
 #guard (inspect (change "validMarriageAsMinorByAct" (.flag true))).toOption ==
   some [.tFalse,.tFalse,.tFalse]
 #guard (inspect (trick capacityTrick)).toOption == some [.tTrue,.tFalse,.tFalse]
 #guard (inspect (trick consentTrick)).toOption == some [.tTrue,.tFalse,.tFalse]
+
+-- §6 needs both the permission and a separate scope assessment. In the open
+-- record a missing assessment remains unknown for the consent exception.
+private def permissionCheck (c : Case) := do
+  let r ← resolveCase laws c ctx {arguments := [], attacks := []}
+  return [← r.status .epistemic RULE_CIVIL_6.id, ← r.status .adjudicative RULE_CIVIL_6.id,
+    ← r.status .epistemic consent.id, ← r.status .pleadingClosure consent.id]
+#guard (permissionCheck permissionCase).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse]
+#guard (permissionCheck (trick dispositionScope)).toOption == some [.tFalse,.tFalse,.tTrue,.tTrue]
+#guard (permissionCheck permissionAtAct).toOption == some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
+#guard (permissionCheck {permissionAtAct with procedure := .openRecord}).toOption ==
+  some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
+#guard (permissionCheck {permissionAtAct with slot :=
+  (trick dispositionScope (some (.proved .primaFacie))).slot}).toOption ==
+  some [.tUnknown,.tFalse,.tUnknown,.tTrue]
 
 -- The same public §4 judgment has distinct edition-specific witnesses.
 private def dated (date : Option Date) : Case :=
@@ -163,7 +181,6 @@ private def typedAlternative := do
 private def upstream : Argument := {alternate with conclusion := consent.primary}
 private def upstreamWarrant : Warrant :=
   ⟨upstream.id,RULE_CIVIL_6.id,RULE_CIVIL_6.primary,.supply consent.primary⟩
-private def permissionCase := change "dispositionWithinPermission" (.flag true)
 
 private def checkUpstream : Option Bool := do
   let report ← (ArgumentAudit.auditCase laws permissionCase ctx

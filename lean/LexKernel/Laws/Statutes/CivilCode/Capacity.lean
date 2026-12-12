@@ -60,11 +60,12 @@ def RULE_CIVIL_6 : 규범 where
   regime := .civilFlexible
   category := .competence
   proponent := "counterparty"
-  pre := minor 그리고 .fact "dispositionWithinPermission" "행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당" none (some "counterparty")
+  pre := minor 그리고 .fact "dispositionPermissionAtAct" "행위 당시 법정대리인이 해당 재산의 처분을 허락한 사실" (some .highProbability) (some "counterparty") 그리고
+    .slot dispositionScope
   primary := Concepts.independentDisposition.template
   interpretiveCommitments := [
-    { phrase := "범위를 정하여", choice := "해당 행위 시점에 유효한 처분 허락을 전제"
-      rationale := "허락의 취소나 재산의 동일성은 외부 확인" }]
+    { phrase := "범위를 정하여", choice := "행위 당시 처분 허락의 존재와 해당 행위가 그 허락의 범위에 드는지를 분리함"
+      rationale := "재산의 동일성과 허락의 존속은 외부 확인하고 범위 판단은 상대방 부담의 고도 개연성 슬롯에 둠" }]
 
 def RULE_CIVIL_5_1 : 규범 where
   id := "RULE-CIVIL-5-1"

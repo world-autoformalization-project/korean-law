@@ -278,8 +278,8 @@
         "validMarriageAsMinorByAct": false,
         "onlyAcquiresRights": false,
         "onlyReleasedFromDuty": false,
-        "dispositionWithinPermission": false,
-        "representativeConsentAtAct": false
+        "representativeConsentAtAct": false,
+        "dispositionPermissionAtAct": false
       },
       "slotInputs": {
         "CIVIL-SLOT-CAPACITY-TRICK": {
@@ -314,8 +314,8 @@
         "validMarriageAsMinorByAct": false,
         "onlyAcquiresRights": false,
         "onlyReleasedFromDuty": false,
-        "dispositionWithinPermission": false,
-        "representativeConsentAtAct": false
+        "representativeConsentAtAct": false,
+        "dispositionPermissionAtAct": false
       },
       "slotInputs": {
         "CIVIL-SLOT-CAPACITY-TRICK": {
@@ -350,8 +350,8 @@
         "validMarriageAsMinorByAct": false,
         "onlyAcquiresRights": false,
         "onlyReleasedFromDuty": false,
-        "dispositionWithinPermission": false,
-        "representativeConsentAtAct": false
+        "representativeConsentAtAct": false,
+        "dispositionPermissionAtAct": false
       },
       "slotInputs": {
         "CIVIL-SLOT-CAPACITY-TRICK": {
@@ -606,8 +606,8 @@
         "validMarriageAsMinorByAct": false,
         "onlyAcquiresRights": false,
         "onlyReleasedFromDuty": false,
-        "dispositionWithinPermission": false,
-        "representativeConsentAtAct": false
+        "representativeConsentAtAct": false,
+        "dispositionPermissionAtAct": false
       },
       "slotInputs": {
         "CIVIL-SLOT-MATERIAL-MISTAKE": {
@@ -708,5 +708,51 @@
       "burdenResolvedActive": true
     },
     "ruleId": "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR"
+  },
+  {
+    "vectorId": "CIVIL_CAPACITY_IN_SCOPE",
+    "description": "법정대리인의 재산 처분 허락이 있고 해당 처분이 그 범위에 든다는 판단이 증명된 경우",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "civilActDate": "2026-04-01"
+        }
+      },
+      "facts": {
+        "completedCivilAgeAtAct": 18,
+        "validMarriageAsMinorByAct": false,
+        "onlyAcquiresRights": false,
+        "onlyReleasedFromDuty": false,
+        "representativeConsentAtAct": false,
+        "dispositionPermissionAtAct": true
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-CAPACITY-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-DISPOSITION-SCOPE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-6": "true",
+          "RULE-CIVIL-5-1": "false",
+          "RULE-CIVIL-5-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:independent_disposition(declarant,civilAct)": "true"
+        }
+      }
+    }
   }
 ]

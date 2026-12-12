@@ -29,6 +29,7 @@ def RULE_CIVIL_618 : 규범 where
   additional := [Concepts.leaseFormed.template]
 
 def statute : StatutePackage where
+  inputs := [.retired "dispositionWithinPermission" ["dispositionPermissionAtAct","CIVIL-SLOT-DISPOSITION-SCOPE"]]
   lawPath := "statutes/civil_code"
   title := "민법 (미성년자의 능력, 후견 경과조치, 법률행위의 취소, 임대차, 혈족, 상속)"
   statuteId := "KR-LAW-CIVIL-CODE"

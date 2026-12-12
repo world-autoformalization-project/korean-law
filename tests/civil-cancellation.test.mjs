@@ -128,9 +128,9 @@ test("Art. 141 preserves the original actor's limited restitution independently 
 
 const minor = JSON.parse(readFileSync("tests/vectors/civil_code.json"))
   .find(v => v.vectorId === "CIVIL_MINOR_CANCELLATION").request;
-function cancellation({facts, slots, timeline} = {}) {
+function cancellation({facts, slots, timeline, procedure} = {}) {
   const input = JSON.stringify({
-    timeline:{...minor.timeline,...timeline}, facts:{...minor.facts,...facts},
+    procedure, timeline:{...minor.timeline,...timeline}, facts:{...minor.facts,...facts},
     slotInputs:{...minor.slotInputs,...slots},
     effectQuery:{legalDate:"2026-04-01",person:"declarant",objectId:"civilAct",jurisdiction:"KR"}
   })+"\n";
@@ -159,7 +159,7 @@ test("a minor's ground reaches the common power, receipt, and inter partes retro
 });
 
 test("Arts. 6 and 17 remove only the capacity route and cannot manufacture third party protection", () => {
-  for (const override of [{facts:{dispositionWithinPermission:true}},
+  for (const override of [{facts:{dispositionPermissionAtAct:true},slots:{"CIVIL-SLOT-DISPOSITION-SCOPE":yes}},
     {slots:{"CIVIL-SLOT-CAPACITY-TRICK":yes}},{slots:{"CIVIL-SLOT-CONSENT-TRICK":yes}}]) {
     const blocked = cancellation(override);
     for (const id of ["5-2","140","142-MINOR","142","141"]) assert.equal(blocked.status(id),"false",id);
@@ -216,6 +216,47 @@ test("a proved minor path supplies limited capacity but not benefit or retention
   assert.equal(cancellation().status(id),"unknown");
   assert.equal(cancellation({facts:{declarantReceivedBenefit:false}}).status(id),"false");
   assert.equal(cancellation({slots:{"CIVIL-SLOT-RETAINED-BENEFIT":no}}).status(id),"false");
+});
+
+test("Art. 6 separates permission, scope of that permission and individual consent", () => {
+  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE";
+  for (const [permission, fit, art6, art5] of [
+    [true, yes, "true", "false"], [true, no, "false", "true"],
+    [false, yes, "false", "true"], [undefined, yes, "unknown", "unknown"],
+    [true, undefined, "unknown", "unknown"]
+  ]) {
+    const r = cancellation({facts:{dispositionPermissionAtAct:permission},
+      slots:{[scope]:fit},procedure:"openRecord"});
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      assert.equal(r.rule("6")[layer],art6);
+      for (const id of ["5-1","5-2","142-MINOR","141"]) assert.equal(r.rule(id)[layer],art5,id);
+    }
+  }
+  // Individual consent can defeat §5(2) without establishing §6 or displacing §5(1).
+  const individual = cancellation({facts:{representativeConsentAtAct:true},
+    slots:{[scope]:yes}});
+  assert.equal(individual.status("6"),"false");
+  assert.equal(individual.status("5-1"),"true");
+  assert.equal(individual.status("5-2"),"false");
+  const unrelated = cancellation({facts:{dispositionPermissionAtAct:true},
+    slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":yes}});
+  assert.equal(unrelated.status("6"),"unknown");
+  assert.equal(unrelated.rule("5-1").epistemic,"unknown");
+  assert.equal(unrelated.status("5-1"),"unknown");
+
+});
+
+test("Art. 6 checks the two observations at the modeled proof threshold", () => {
+  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE";
+  const weak = {kind:"proved",std:"primaFacie"};
+  const unproven = {kind:"unproven",std:"highProbability",burdenBearer:"declarant"};
+  for (const [permission, fit] of [[true,weak],[weak,yes],[true,unproven]]) {
+    const r=cancellation({facts:{dispositionPermissionAtAct:permission},slots:{[scope]:fit}});
+    assert.equal(r.rule("6").epistemic,"unknown");
+    assert.equal(r.rule("6").adjudicative,"false");
+    assert.equal(r.rule("5-1").adjudicative,"true");
+    assert.equal(r.rule("5-2").adjudicative,"true");
+  }
 });
 
 test("one notice cannot borrow an alternative capacity to bypass authority", () => {

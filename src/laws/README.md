@@ -37,3 +37,5 @@
 [민법 부칙 제21454호 제2조](../../docs/semantics/succession.md)는 시행 전 상속의 상속권 상실 부분을 별도 경로로 선택한다.
 
 [헌법상 입법·탄핵](../../docs/semantics/constitutional-institutions.md)은 기관의 권한과 개별 행사, 정족수와 실제 결정을 구별한다.
+
+[미성년자의 처분](../../docs/semantics/civil-capacity.md)에서 처분 허락 사실과 허락 범위 판단은 별도 입력이다.

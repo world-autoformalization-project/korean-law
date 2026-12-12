@@ -836,9 +836,14 @@
   ],
   "RULE-CIVIL-6": [
     {
+      "phrase": "처분을 허락한 재산",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "dispositionPermissionAtAct"
+    },
+    {
       "phrase": "범위를 정하여",
-      "path": "/pre/args/1/args/0",
-      "expected": "dispositionWithinPermission"
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-DISPOSITION-SCOPE"
     },
     {
       "phrase": "임의로 처분",
