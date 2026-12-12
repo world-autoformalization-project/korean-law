@@ -8,3 +8,7 @@ name = "LexKernel"
 [[lean_exe]]
 name = "lexkernel"
 root = "Main"
+
+[[lean_exe]]
+name = "lexrefine"
+root = "RefinementMain"

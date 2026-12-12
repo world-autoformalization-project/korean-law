@@ -1,3 +1,4 @@
+import { replay } from "./authority-replay.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
 import { join, resolve, delimiter } from "node:path";
@@ -53,10 +54,12 @@ function tlc() {
   const name = "InstitutionalAuthority";
   const config = readFileSync(join(research,name+".cfg"),"utf8");
   check(research, name, false, config);
-  for (const [,property] of config.matchAll(/^INVARIANT (\w+)\r?$/gm)) {
-    if (property === "TypeOK") continue;
+  const faults = [...config.matchAll(/^INVARIANT (\w+)\r?$/gm)].map(m => m[1]).filter(p => p !== "TypeOK");
+  if (new Set(faults).size !== 8) throw Error("incomplete institutional mutation suite");
+  for (const property of faults) {
     check(research, name, property, config.replace('Fault = "None"', `Fault = "${property}"`));
   }
+  replay(env, jar, faults);
 }
 
 const [mode,...args] = process.argv.slice(2);

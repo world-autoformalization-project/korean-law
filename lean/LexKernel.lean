@@ -3,6 +3,7 @@ import LexKernel.Semantics.Approx
 import LexKernel.Semantics.JudgmentIR
 import LexKernel.Semantics.RefEvaluator
 import LexKernel.Semantics.KernelTheorems
+import LexKernel.AuthorityRefinement
 import LexKernel.Theorems
 import LexKernel.LicensingTests
 import LexKernel.Application.Evaluate

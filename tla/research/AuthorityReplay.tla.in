@@ -1,0 +1,62 @@
+---- MODULE AuthorityReplay ----
+EXTENDS InstitutionalAuthority, Naturals, Sequences
+
+\* Each edge is projected from two independent kernel assessments.
+Traces == @TRACES@
+
+VARIABLE trial, cursor
+full == <<trial, cursor, vars>>
+trace == Traces[trial]
+edge == trace[cursor]
+
+Attempt(e) ==
+    CASE e = "passBill" -> PassBill
+      [] e = "impeach" -> Impeach
+      [] e = "serve" -> Serve
+      [] e = "authorizeSubstitute" -> AuthorizeSubstitute
+      [] e = "publishIncumbent" -> Publish("incumbent")
+      [] e = "publishSubstitute" -> Publish("substitute")
+      [] e = "commencementReached" -> CommencementReached
+      [] e = "activateReviewed" -> Activate("reviewed")
+      [] e = "activateOther" -> Activate("other")
+
+Load(s) ==
+    /\ quorum = s[1]
+    /\ passed = s[2]
+    /\ stage = s[3]
+    /\ acting = s[4]
+    /\ publication = s[5]
+    /\ elapsed = s[6]
+    /\ active = s[7]
+ReplayInit ==
+    /\ trial \in DOMAIN Traces
+    /\ cursor = 1
+    /\ Load(edge.before)
+
+ReplayNext ==
+    \/ /\ cursor <= Len(trace)
+       /\ trial' = trial
+       /\ cursor' = cursor + 1
+       /\ quorum' = edge.after[1]
+       /\ passed' = edge.after[2]
+       /\ stage' = edge.after[3]
+       /\ acting' = edge.after[4]
+       /\ publication' = edge.after[5]
+       /\ elapsed' = edge.after[6]
+       /\ active' = edge.after[7]
+    \/ UNCHANGED full
+
+Replay == ReplayInit /\ [][ReplayNext]_full
+Aligned == /\ TypeOK
+           /\ (cursor = 1 => Init)
+           /\ (cursor <= Len(trace) => vars = edge.before)
+
+\* Force the actual next state from the trace. A dropped step, a wrong
+\* successor or an extra transition in place of a refusal all fail.
+Simulates ==
+    IF cursor > Len(trace) THEN UNCHANGED full
+    ELSE IF edge.before = edge.after
+    THEN ~ENABLED Attempt(edge.event) /\ UNCHANGED vars
+    ELSE Attempt(edge.event) /\ Next
+Refinement == [][Simulates]_full
+====
