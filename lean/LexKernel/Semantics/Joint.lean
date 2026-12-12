@@ -104,10 +104,10 @@ private def Context.observation (ctx : Context) (row : Instance) (k : String) : 
 private def truth (b : Bool) := ConditionExpr.cmp (u := .scalar) .eq (.const 0) (.const (if b then 0 else 1))
 
 private def condition (row : Instance) (ctx : Context) : ConditionExpr → ConditionExpr
-  | .fact k label std who role =>
+  | .fact k label std who role fallback =>
     match ctx.fixed.lookup k with
     | some b => truth b
-    | none => .fact (ctx.observation row k) label std who role
+    | none => .fact (ctx.observation row k) label std who role fallback
   | .slot s => .slot {s with id := ctx.observation row s.id}
   | .absent k => .absent (ctx.observation row k)
   | .cmp op a b => .cmp op (value (ctx.observation row) a) (value (ctx.observation row) b)

@@ -137,8 +137,8 @@ private def unsafeRead (allowed : List String) : ConditionExpr → Bool
   | .absent k => reserved k
   | .cmp _ a b => indirect reserved a || indirect reserved b
   | .slot s => reserved s.id
-  | .fact k _ std bearer role =>
-    reserved k && (!allowed.contains k || std.isSome || bearer.isSome || role.isSome)
+  | .fact k _ std bearer role fallback =>
+    reserved k && (!allowed.contains k || std.isSome || bearer.isSome || role.isSome || fallback != .leaveOpen)
   | .judgment _ | .supportedBy .. | .normValid _ | .temporal _ => false
 
 private def invalidChannel (allowed : List String) (r : StatutoryRule) : Bool :=

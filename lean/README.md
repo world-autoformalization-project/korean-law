@@ -29,6 +29,7 @@
 ```
 
 - `facts`의 생략은 미상, `null`은 명시적 부재입니다. 불리언은 직접 주어진 사실입니다. 증거 객체의 `kind`는 `proved`, `disproved`, `unproven`입니다. 마지막에는 비어 있지 않은 `burdenBearer`가 필요합니다. 이 세 필드 외의 메타데이터로 권위를 부여할 수 없습니다. `std`는 `primaFacie`, `highProbability`, `beyondReasonableDoubt`입니다.
+- `unproven.burdenBearer`는 규칙이 명시적으로 `.fromRecord`를 허용한 사실에만 위험을 배정합니다. 부담을 배정하지 않은 사실은 미정으로 남습니다. [증명책임](../docs/semantics/burden-of-proof.md)을 참조하세요.
 - `slotInputs`의 미입력과 `"undecided"`는 증명 부족과 구분합니다. `stipulatedJudgments`는 법령이 허용한 명제에 한합니다. 테스트용 `--fixture`에서만 `ruleIds`로 부분 프로그램을 지정합니다.
 - `procedure` 기본값 `civilPleading`은 미정 예외에 민사 절차의 기본 처리를 적용합니다. `openRecord`는 재판 층의 미정을 유지합니다. `epistemic`, `adjudicative`, `pleadingClosure`는 각각 논리값 문자열입니다. 절차 종결 후에도 미정일 수 있습니다.
 - `coverageGaps`는 선택된 규칙 중 해당 판단을 지지할 생산자가 없고, 시기별 표에 연결된 생산자가 적용 기간 밖인 경우를 표시합니다. 적용 자료가 없는 것만으로 거짓을 확정하지 않습니다. 다른 명백한 요건 실패는 그대로 반영합니다.

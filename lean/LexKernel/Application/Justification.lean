@@ -49,14 +49,13 @@ private def proof (ctx : Justification.Context) (key : EvidenceRef) (v : Option 
 
 private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
     ConditionExpr → Option Json
-  | .fact k _ req bearer role =>
+  | .fact k _ req bearer role fallback =>
     let v := evidence c k
-    let fallback := match v with | some (.unproven who _) => some who | _ => none
     let party := match role with
       | some assignment =>
         if burdenRoleIRToCore assignment == .proponent then some r.proponent
         else some (bearer.getD "$opponent")
-      | none => resolveEffectiveBearer bearer fallback
+      | none => fallback.party bearer v
     some (proof ctx (.fact k) v req party)
   | .slot s => some (proof ctx (.slot s.id) (c.slot s.id) (some s.standard) (some s.bearer))
   | e@(.temporal _) | e@(.cmp ..) | e@(.absent ..) => some (condition e)

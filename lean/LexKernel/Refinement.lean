@@ -17,7 +17,7 @@ def factReading (c : Case) (k : String) (std : Option ProofStandard) : Truth3 :=
 /-- Only active occurrences impose obligations. A change in the winning guard
     is a change of evidence policy, not an information refinement. -/
 def Observations (p : Program) (c d : Case) : ConditionExpr → Prop
-  | .fact k _ std _ _ => (factReading c k std).infoLe (factReading d k std) = true
+  | .fact k _ std _ _ _ => (factReading c k std).infoLe (factReading d k std) = true
   | .temporal t => (optBoolToTruth3 (t.holds c.timeline)).infoLe
       (optBoolToTruth3 (t.holds d.timeline)) = true
   | .absent k => (c.absent k).infoLe (d.absent k) = true

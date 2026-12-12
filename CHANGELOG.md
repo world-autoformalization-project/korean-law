@@ -159,6 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Keep unallocated proof failures open unless the rule expressly permits a case assignment, preserving one reading across proponents and polarities.
 - Fixed correlative identities, decree threshold bypass, missing versus unspecified terms, delayed termination, agreed damages and sensitivity search overflow.
 - Fixed premature pro-rata fixation on `UNDECIDED` / open-world participants in `global_constraints.ts` via `(must, may, openWorld)` AFT interval bounds (`INTERVAL_BOUNDED`).
 - Restored official verbatim Housing Lease Decree Art. 10(3)–(4) texts in `source_texts.json` and corrected the multi-tenant pro-rata cap citation to `HL-DEC-10-3-HALF-HOUSE-CAP`.

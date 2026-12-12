@@ -48,4 +48,34 @@ private def record (key : String) (f : Fact) : Case where
 #guard (inputDiagnostics [migration] (record "previous" .absent)).toOption.isNone
 #guard (inputDiagnostics [migration] (record "first" (.flag true))).toOption == some []
 
+private def unproved : EpistemicStatus String := .unproven "$opponent" .highProbability
+private def weak : EpistemicStatus String := .disproved .primaFacie
+private def read (policy : FactFallback) (e : EpistemicStatus String)
+    (n := false) : Truth3 := policy.assess e (some .highProbability) none none "A" n
+
+#guard read .leaveOpen unproved == .tUnknown
+#guard read .leaveOpen unproved true == .tUnknown
+#guard read .fromRecord unproved == .tTrue
+#guard read .fromRecord unproved true == .tFalse
+#guard read .fromRecord (.unproven "$proponent" .highProbability) == .tFalse
+#guard read .leaveOpen weak == .tUnknown
+#guard read .fromRecord weak == .tUnknown
+#guard read .leaveOpen (.disproved .highProbability) == .tFalse
+#guard read .leaveOpen (.proved .highProbability) == .tTrue
+
+private def allocationRule (pre : ConditionExpr) : StatutoryRule where
+  id := "allocation"
+  title := "Evidence"
+  source := ⟨"A","1",⟨2026,1,1⟩,none,"hash"⟩
+  proponent := "A"
+  pre := pre
+  primary := .institution "result" []
+
+private def allowed (f : ConditionExpr) := (checkedRules
+    [{migration with rules := [allocationRule f]}]).toOption.isSome
+
+#guard allowed (.fact "x" "x" none none none .fromRecord)
+#guard !allowed (.fact "x" "x" none (some "A") none .fromRecord)
+#guard !allowed (.fact "x" "x" none none (some .constitutive) .fromRecord)
+
 end LexKernel.InputSchemaTests

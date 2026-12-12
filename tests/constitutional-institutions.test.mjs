@@ -485,3 +485,46 @@ test("power and duty remain attached to their matter from grant through evaluati
     }
   }
 });
+
+test("one motion cannot be put to both uses by choosing the party who failed to prove it",()=>{
+  const unproven = burdenBearer => ({kind:"unproven",std:"highProbability",burdenBearer});
+  const choices = [true,false,unproven("$proponent"),unproven("$opponent")];
+  for (const assemblyMotionIsBill of choices) for (const courtPresidentConsentMotion of choices) {
+    const probe = {
+      timeline:{asOf:"2026-03-17",events:{billVoteDate:"2026-03-01",
+        billGovernmentReceiptDate:"2026-03-01",courtPresidentConsentDate:"2026-03-01"}},
+      facts:{assemblyOrdinaryVote:true,courtPresidentIsJustice:true,assemblyMotionIsBill,
+        courtPresidentConsentMotion,noBillReturnWithin15Days:true,noBillPublicationWithin15Days:true},
+      rosters:{assemblyMembers:roll(["yes"])}
+    };
+    const granted = (a,b) => a===false || b===true ? false : a===true && b===false ? true : "unknown";
+    const received = granted(assemblyMotionIsBill,courtPresidentConsentMotion);
+    const consent = granted(courtPresidentConsentMotion,assemblyMotionIsBill);
+    const result = check(probe,{"53-1":received,"53-5":received,"111-4":consent});
+    if (typeof assemblyMotionIsBill==="object" && typeof courtPresidentConsentMotion==="object") {
+      check({...probe,procedure:"openRecord"},{"53-1":"unknown","53-5":"unknown","111-4":"unknown"});
+      const refs = result.judgments.flatMap(j=>j.paths).filter(p=>p.rule==="RULE-KR-111-4")
+        .flatMap(p=>p.evidenceReferences).map(e=>e.reference)
+        .filter(e=>["assemblyMotionIsBill","courtPresidentConsentMotion"].includes(e.key));
+      assert.equal(refs.length,2);
+      for (const ref of refs) {
+        assert.equal(ref.present,true);
+        assert.equal(ref.epistemic,"unknown");
+        assert.equal(ref.party,null);
+        assert.equal(ref.riskFallsOn,null);
+      }
+    }
+  }
+});
+
+test("failure to identify the publisher cannot simultaneously discharge both roles",()=>{
+  const req = {
+    timeline:{asOf:"2026-03-20",events:{billVoteDate:"2026-02-01",
+      billGovernmentReceiptDate:"2026-02-02",billPromulgationDate:"2026-02-24"}},
+    facts:{assemblyOrdinaryVote:true,assemblyMotionIsBill:true,noBillReturnWithin15Days:true,
+      noPresidentialPublicationWithin5Days:true,noSpecialCommencement:true,
+      billPromulgatedBySpeaker:{kind:"unproven",std:"highProbability",burdenBearer:"$opponent"}},
+    rosters:{assemblyMembers:roll(["yes"])}
+  };
+  check(req,{"53-6-PUBLISH":"unknown","53-6-SPEAKER-PUBLISH":"unknown","53-7":"unknown"});
+});
