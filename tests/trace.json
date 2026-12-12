@@ -227,6 +227,16 @@
       "phrase": "주택가액의 2분의 1",
       "path": "/outputs/halfHouseValueCapWon/args/1",
       "expected": 2
+    },
+    {
+      "phrase": "가정공동생활을 하는 경우",
+      "path": "/grouping/groupRole",
+      "expected": "household"
+    },
+    {
+      "phrase": "각 보증금을 합산한다",
+      "path": "/grouping/sumKey",
+      "expected": "depositWon"
     }
   ],
   "RULE-HL-DEC-10-11-2021": [
@@ -234,6 +244,16 @@
       "phrase": "주택가액의 2분의 1",
       "path": "/outputs/halfHouseValueCapWon/args/1",
       "expected": 2
+    },
+    {
+      "phrase": "가정공동생활을 하는 경우",
+      "path": "/grouping/groupRole",
+      "expected": "household"
+    },
+    {
+      "phrase": "각 보증금을 합산한다",
+      "path": "/grouping/sumKey",
+      "expected": "depositWon"
     }
   ],
   "RULE-HL-DEC-11-2021": [
