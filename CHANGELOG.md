@@ -162,6 +162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Carry mandatory-review support into Article 20 and distinguish a filing recorded before knowledge from a missing date.
 - Render the actual observation and judgment keys of guarded conditions in the Korean audit, including cases with no observation trigger.
 - Track mandatory prior review and separate the filing and commencement dates for challenges under Administrative Litigation Act Articles 18 and 20.
 - Separate the retroactivity window in Constitutional Court Act Article 47(3) from its application to the conviction in Article 47(4).

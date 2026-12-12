@@ -9,6 +9,8 @@
 | RULE-AL-18-2-FILED | 제18조 제2항 | 제도적 사실 annulment_filed_without_review_decision(plaintiff, disposition, annulmentAction) |
 | RULE-AL-18-3-FILED | 제18조 제3항 | 제도적 사실 annulment_filed_without_review_request(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-APPEAL | 제20조 제1항 | 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1-UNAWARE | 제20조 제1항 | 제도적 사실 annulment_disposition_knowledge_pending(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE | 제20조 제1항 | 제도적 사실 annulment_filed_before_recorded_knowledge(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-PENDING | 제20조 제1항 | 제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-PENDING | 제20조 제2항 | 제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-ELAPSED | 제20조 제1항 | 제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction) |
@@ -54,6 +56,12 @@
 - "RULE-AL-18-2-FILED" → "RULE-AL-18-2" ("supportedBy")
 - "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("references")
 - "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("supportedBy")
+- "RULE-AL-20-1-UNAWARE" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-1-UNAWARE" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-1-UNAWARE" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1-UNAWARE" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE" → "RULE-AL-20-1-UNAWARE" ("references")
+- "RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE" → "RULE-AL-20-1-UNAWARE" ("supportedBy")
 - "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1-PENDING" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("supportedBy")

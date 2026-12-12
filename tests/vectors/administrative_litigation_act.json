@@ -17,7 +17,6 @@
         "annulmentSuit": true,
         "annulmentFiled": true,
         "administrativeAppealFiled": true,
-        "administrativeAppealAvailable": true,
         "incorrectAppealNotice": false,
         "reviewNotDecided": true,
         "reviewDelayShown": {
@@ -54,7 +53,9 @@
           "RULE-AL-18-3": "false",
           "RULE-AL-18-4": "true",
           "RULE-AL-18-2-FILED": "true",
-          "RULE-AL-18-3-FILED": "false"
+          "RULE-AL-18-3-FILED": "false",
+          "RULE-AL-20-1-APPEAL": "true",
+          "RULE-AL-20-1-UNAWARE": "false"
         },
         "judgments": {
           "institutionalFact:annulment_review_exception_showing_required(plaintiff,disposition,annulmentAction)": "true"
@@ -112,6 +113,39 @@
         },
         "judgments": {
           "institutionalFact:annulment_review_exception_showing_required(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_20_KNOWLEDGE",
+    "description": "처분 인지일보다 앞선 제소 기록을 확인하되 90일 도과로 보지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-02",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-06-02"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1-UNAWARE": "true",
+          "RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE": "true",
+          "RULE-AL-20-1-ELAPSED": "false",
+          "RULE-AL-20-1-PENDING": "false"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_before_recorded_knowledge(plaintiff,disposition,annulmentAction)": "true"
         }
       }
     }

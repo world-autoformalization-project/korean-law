@@ -168,3 +168,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [취소소송 당사자의 식별](../docs/semantics/party-assertions.md)에서 당사자라는 주장과 비당사자라는 주장이 같은 사건의 같은 주체를 가리키는지 확인합니다.
 
 조건 분기의 관찰 이름과 합의 가능한 공개 판단 후보는 Lean에서 계산합니다. 실제로 입력을 허용할지는 사건별 입력 규약에서 따로 검사합니다.
+
+[행정심판과 제소일](../docs/semantics/administrative-remedies.md)은 전치에 관한 별도 판단이 있을 때 그 결과를 제소기간의 한 근거로 사용하고 인지 전 제소를 따로 기록합니다.
