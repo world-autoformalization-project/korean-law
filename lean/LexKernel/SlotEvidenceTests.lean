@@ -94,4 +94,14 @@ private def conflict := {review with
   laws := review.laws.map fun (p : StatutePackage) => {p with rules := dormant :: p.rules}}
 #guard (results proof [initial,conflict]).toOption.isNone
 
+private def panel : RosterSpec := ⟨"panel",["juror"],[],[]⟩
+private def withPanel := {review with laws := review.laws.map fun (p : StatutePackage) =>
+  {p with rules := p.rules.map (fun (r : StatutoryRule) => {r with roster := some panel})}}
+private def roll := {proof with rosters := [("panel",rosterOf [⟨"A","juror",.tTrue⟩] false)]}
+#guard (results roll [initial,withPanel]).toOption == (results proof [initial,withPanel]).toOption
+#guard (results roll [initial,withPanel]).toOption.isSome
+#guard (results roll).toOption.isNone
+#guard (results {proof with rosters := [("panel",rosterOf [⟨"A","outsider",.tTrue⟩] false)]}
+  [initial,withPanel]).toOption.isNone
+
 end LexKernel.SlotEvidenceTests

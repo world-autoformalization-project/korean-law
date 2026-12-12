@@ -47,17 +47,29 @@ def checkRosterDecl (r : StatutoryRule) : Except String Unit := do
     return
   let keys := spec.classes
   unless !keys.isEmpty && !(spec.id :: keys).any isBlankString &&
-      keys.eraseDups == keys && spec.unique.all keys.contains &&
+      keys.eraseDups == keys && spec.unique.eraseDups == spec.unique && spec.unique.all keys.contains &&
       reads.all (fun (id,ks) => id == spec.id && !ks.isEmpty && ks.all keys.contains) &&
       (spec.weights.isEmpty || (spec.weights.map Prod.fst == keys && spec.weights.all (·.2 > 0))) do
     throw ("invalid roster specification in " ++ r.id)
 
+private def sameClasses (xs ys : List String) :=
+  xs.all ys.contains && ys.all xs.contains
+
+/-- Classes describe observations. Weights belong to an individual rule.
+    The order of an enumeration is immaterial to class membership. -/
+def checkRosterSchema (rules : List StatutoryRule) : Except String Unit := do
+  let specs := rules.filterMap (·.roster)
+  for s in specs do
+    unless specs.all (fun t => t.id != s.id ||
+        (sameClasses s.classes t.classes && sameClasses s.unique t.unique)) do
+      throw ("inconsistent roster declarations for " ++ s.id)
+
 def checkRosters (rules : List StatutoryRule) (rs : List (String × Roster)) : Except String Unit := do
+  checkRosterSchema rules
+  unless (rs.map Prod.fst).eraseDups.length == rs.length do throw "duplicate roster"
   for (id,r) in rs do
-    let specs := (rules.filterMap (·.roster)).filter (·.id == id)
-    let some spec := specs.head? | throw ("unknown or inactive roster " ++ id)
-    unless specs.all (fun s => s.classes == spec.classes && s.unique == spec.unique) do
-      throw ("inconsistent roster declarations for " ++ id)
+    let some spec := (rules.filterMap (·.roster)).find? (·.id == id)
+      | throw ("unknown or inactive roster " ++ id)
     let ids := r.rows.map (·.id)
     unless ids.eraseDups == ids && !ids.any isBlankString do throw "duplicate or empty member"
     unless r.rows.all (fun m => spec.classes.contains m.kind) do throw "invalid member class"

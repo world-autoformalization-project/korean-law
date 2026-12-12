@@ -105,7 +105,8 @@ def StatutoryRule.leaves (r : StatutoryRule) :=
 
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
-def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
+def checkSharedObservations (rules : List StatutoryRule) : Except String Unit := do
+  checkRosterSchema rules
   checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
 
 def StatutoryRule.claims (r : StatutoryRule) :=
@@ -383,14 +384,34 @@ def coverageAt (allRules rules : List StatutoryRule)
     guard (!missing.isEmpty)
     return (k, (missing.map (·.source.id)).eraseDups)
 
+def StatutoryRule.activeAt (r : StatutoryRule) (c : Case) : Bool :=
+  let d := c.anchor r.anchor
+  r.source.startDate.le d && (r.source.endDate.map (d.lt ·)).getD true
+
+/-- Restrict an already visible case to the rosters read by one stage.
+    No unused roster is silently discarded: callers separately validate
+    the whole record against the union of active declarations. An expansion
+    error remains an error at buildProgram, which checks the complete stage. -/
+def Case.stageRosters (c : Case) (declarations : List StatutoryRule) :
+    List (String × Roster) :=
+  if c.rosters.isEmpty then [] else
+  match expandMutatis declarations with
+  | .error _ => c.rosters
+  | .ok rules =>
+    let active := (rules.filter (·.activeAt c)).filterMap (·.roster)
+    c.rosters.filter (fun (k,_) => active.any (·.id == k))
+
+theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRule)
+    (expanded : expandMutatis declarations = .ok rules) (row : String × Roster) :
+    row ∈ c.stageRosters declarations ↔ row ∈ c.rosters ∧
+      ((rules.filter (·.activeAt c)).filterMap (·.roster)).any (·.id == row.1) = true := by
+  cases h : c.rosters <;> simp [stageRosters, h, expanded, List.mem_filter]
+
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
   let c := c.atRecord
   let allRules ← checkedRules packages
-  let rules := allRules.filter fun r =>
-    let d := c.anchor r.anchor
-    (slice.isEmpty || slice.contains r.id) && r.source.startDate.le d &&
-      (r.source.endDate.map (d.lt ·)).getD true
+  let rules := allRules.filter (fun r => (slice.isEmpty || slice.contains r.id) && r.activeAt c)
   checkRosters rules c.rosters
   checkNumericFacts rules c
   let _ ← inputDiagnostics packages c
