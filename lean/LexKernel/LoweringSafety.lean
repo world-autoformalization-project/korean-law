@@ -39,7 +39,7 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
     let stipulated := a.leaves.any fun
       | .judgment k => (c.stipulations.lookup k.canonical).isSome
       | _ => false
-    if keys.any c.present || stipulated then p.sourceFormula c l who negative a
+    if (keys.any c.present || keys.any c.deferred) || stipulated then p.sourceFormula c l who negative a
     else p.sourceFormula c l who negative b
   | .clause _ a => p.sourceFormula c l who negative a
 

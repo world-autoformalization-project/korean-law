@@ -31,6 +31,7 @@ private def switches (c : Case) : ConditionExpr → List Json
       | _ => none
     Json.mkObj [("branch",.str (if selected then "detailed" else "fallback")),
       ("keys",toJson keys), ("present",toJson (keys.filter c.present)),
+      ("deferred",toJson (keys.filter c.deferred)),
       ("stipulations",toJson stipulated)] :: (if selected then switches c a else switches c b)
   | _ => []
 

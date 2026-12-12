@@ -321,11 +321,17 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
     !slice.isEmpty,externalPremises⟩
 
-/-- A fallback is provisional. Explicit evidence or stipulation selects the detailed formula. -/
+/-- At a past exercise, a current record may identify the relevant details
+    without establishing their values on that earlier date. -/
+def Case.deferred (c : Case) (k : String) : Bool :=
+  (c.evidenceFrom k).any (c.timeline.asOf.lt ·)
+
+/-- A fallback is provisional. A dated but not yet applicable detail
+    remains unknown instead of silently selecting a different actor. -/
 def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
   (a.leaves.any fun
     | .judgment k => (c.stipulations.lookup k.canonical).isSome
-    | _ => false) || ks.any c.present
+    | _ => false) || (ks.any c.present || ks.any c.deferred)
 
 def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
