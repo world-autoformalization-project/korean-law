@@ -1,6 +1,7 @@
 import LexKernel.Laws.Registry
 import LexKernel.Application.Allocation
 import LexKernel.Application.Arguments
+import LexKernel.Application.RosterAnalysis
 
 open Lean LexKernel LexKernel.Ports
 
@@ -18,7 +19,11 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
 
 def request (fixture : Bool) (j : Json) : Except String Json := do
   if let .ok relations := j.getObjVal? "relations" then
+    if (j.getObjVal? "rosterAnalysis").isOk then
+      throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (row.getObjVal? "rosterAnalysis").isOk then
+        throw "rosterAnalysis requires a single case"
       let roles ← fields (optional row "roleBindings" (.mkObj []))
       let bindings ← roles.filterMapM fun (role,v) => do
         if v == .null then return none
@@ -35,7 +40,15 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
-  Application.evaluate Laws.registry c slice target
+  let result ← Application.evaluate Laws.registry c slice target
+  let .ok query := j.getObjVal? "rosterAnalysis" | return result
+  for (k,_) in ← fields query do
+    unless ["roster","rule"].contains k do throw ("unknown rosterAnalysis field: " ++ k)
+  let roster ← string query "roster"
+  let rule ← string query "rule"
+  if isBlankString roster || isBlankString rule then throw "empty rosterAnalysis identifier"
+  let report ← Application.RosterAnalysis.analyze Laws.registry c slice roster rule
+  return result.setObjVal! "rosterAnalysis" report
 
 def main (args : List String) : IO UInt32 := do
   if args == ["export"] then

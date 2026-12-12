@@ -64,3 +64,5 @@
 별도 --arguments 진입점은 Ports/Arguments에서 입력을 확인하고 Application/Arguments가 [맥락별 논증](../docs/semantics/justification.md)을 비교한다.
 
 [고정점 평가기](LexKernel/Semantics/RefEvaluator.lean)의 실행 시 최적화는 Lean의 csimp 동등성 정리로 연결한다. 한 단계에서 활성 규칙과 패배·지지 대상을 먼저 모으고 그 단계의 판단들이 공유한다. 입력과 평가 층을 바꾸면 다시 계산한다. 참조 정의와 정리의 대상을 유지한다.
+
+[닫힌 명단의 소속 분석](LexKernel/Application/RosterAnalysis.lean)은 지정한 명단의 미정 인원이 8명 이하인 경우 두 소속값의 모든 조합을 확인한다. 기본 판정과 별도로 규칙별 층별 결과의 건수와 증인 하나씩을 보인다. 열려 있는 명단, 모순되는 완성, 관계 배분과의 혼용은 거부한다. [의결 사례](../docs/semantics/assembly-vote.md) 참조.
