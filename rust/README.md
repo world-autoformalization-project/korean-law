@@ -16,3 +16,5 @@ The audit lists each grouped allocation rule’s identity, shared membership, in
 Roster rows pass through to Lean. The audit renders class filters, uniqueness constraints and fractional weights.
 
 The CLI forwards optional quantity units to Lean. The statute scaffolder accepts `literalOnly` for explicitly restricted interpretation.
+
+`node scripts/run.mjs compare`는 별도 JSONL 스트림을 Lean의 논증 비교기에 전달한다. 등록 법령이나 해석 제안을 불러오지 않는다. [요청 형식](../docs/semantics/justification.md)을 참조한다.

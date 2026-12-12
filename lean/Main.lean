@@ -1,5 +1,6 @@
 import LexKernel.Laws.Registry
 import LexKernel.Application.Allocation
+import LexKernel.Application.Arguments
 
 open Lean LexKernel LexKernel.Ports
 
@@ -41,16 +42,19 @@ def main (args : List String) : IO UInt32 := do
     match exportRegistry Laws.registry with
     | .ok v => IO.println v.compress
     | .error e => IO.eprintln e; return 1
-  else if args == [] || args == ["--fixture"] then
+  else if args == [] || args == ["--fixture"] || args == ["--arguments"] then
     let input ← IO.getStdin
     repeat
       let line ← input.getLine
       if line.isEmpty then break
-      match Json.parse line >>= request (args == ["--fixture"]) with
+      let response := if args == ["--arguments"] then
+          Arguments.parseLine line >>= Application.compareArguments
+        else Json.parse line >>= request (args == ["--fixture"])
+      match response with
       | .ok v => IO.println v.compress
       | .error e => IO.println (Json.mkObj [("error",.str e)]).compress
       (← IO.getStdout).flush
   else
-    IO.eprintln "usage: lexkernel [export]"
+    IO.eprintln "usage: lexkernel [export | --fixture | --arguments]"
     return 2
   return 0
