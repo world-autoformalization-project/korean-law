@@ -14,3 +14,4 @@ import LexKernel.LoweringSafety
 import LexKernel.CompiledSafety
 import LexKernel.TransitionTests
 import LexKernel.JustificationTests
+import LexKernel.RelationTests

@@ -165,6 +165,15 @@ def TransitionSpec.condition (s : TransitionSpec) (authority : ConditionExpr)
     (exerciseLabel : String) : ConditionExpr :=
   .both authority (.both (.fact s.exercise exerciseLabel) (.temporal (.elapsed s.event s.afterMonths)))
 
+/-- Combine contracts before the statutory conditions and amount are evaluated. -/
+structure Grouping where
+  identityRole : String
+  groupRole : String
+  sumKey : String
+  uniformFacts : List String := []
+  uniformEvents : List String := []
+  deriving DecidableEq, ToJson
+
 structure StatutoryRule where
   id : String
   title : String
@@ -178,6 +187,7 @@ structure StatutoryRule where
   exc : Option ConditionExpr := none
   primary : Judgment
   transition : Option TransitionSpec := none
+  grouping : Option Grouping := none
   temporal : Option TemporalEffect := none
   anchor : String := "asOf"
   additional : List Judgment := []

@@ -17,11 +17,16 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
 def request (fixture : Bool) (j : Json) : Except String Json := do
   if let .ok relations := j.getObjVal? "relations" then
     let rows ← (← relations.getArr?).toList.mapM fun row => do
-      let bindings ← (← fields (optional row "roleBindings" (.mkObj []))).mapM fun (role,v) => do
+      let roles ← fields (optional row "roleBindings" (.mkObj []))
+      let bindings ← roles.filterMapM fun (role,v) => do
+        if v == .null then return none
         let actor ← v.getStr?
-        if actor.isEmpty then throw "empty entity ID"
-        return (role,actor)
-      return (← string row "id", ← string row "scope", bindings, ← checkedCase false row)
+        if actor.trim.isEmpty then throw "empty entity ID"
+        if actor.startsWith "[" then throw "reserved entity ID prefix"
+        return some (role,actor)
+      let unresolved := roles.filterMap fun (k,v) => if v == .null then some k else none
+      return RelationRow.mk (← string row "id") (← string row "scope")
+        bindings (← checkedCase false row) unresolved
     return ← Application.distribution Laws.registry rows (← (optional j "openWorld" (.bool true)).getBool?)
   let c ← checkedCase fixture j
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?

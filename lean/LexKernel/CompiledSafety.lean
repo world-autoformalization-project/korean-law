@@ -32,11 +32,26 @@ private theorem resolve_mem (b : Bool) (t : Truth3) :
     (ApproxResult.ok t).inGamma ApproxBool.mem (resolve b t) := by
   cases t <;> simp [resolve, ApproxResult.inGamma, ApproxResult.ok, ApproxBool.mem]
 
+private def sample (x : Int) (i : ApproxInt) : Int :=
+  let lower := i.lo.elim x (max x)
+  i.hi.elim lower (min lower)
+
+theorem sample_mem (x : Int) (i : ApproxInt) (h : i.wf) :
+    ApproxInt.mem (sample x i) i := by
+  rcases i with ⟨_|l, _|u⟩ <;>
+    simp [sample, ApproxInt.wf, ApproxInt.mem, leLo, leHi, Option.elim] at * <;> omega
+
 /-- Point semantics for the quantitative DSL, used only in proofs. -/
 def evaluate (w : NumericWorld) (c : Case) (ts : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Option Int
   | _, .const v => some v
-  | _, e@(.input k) => choose (w.value k) (e.eval c ts)
+  | u, .input k =>
+    match c.fact k with
+    | some (.wonInterval i) =>
+      if u == .won then some (sample (w.value k) i.val) else none
+    | some (.number n) => some n
+    | none | some .absent => some (w.value k)
+    | _ => none
   | _, .add a b => cIntAdd (evaluate w c ts a) (evaluate w c ts b)
   | _, .least a b => cIntMin (evaluate w c ts a) (evaluate w c ts b)
   | _, .greatest a b => cIntMax (evaluate w c ts a) (evaluate w c ts b)
@@ -54,8 +69,15 @@ theorem evaluation_sound (w : NumericWorld) (c : Case) (ts : List BiTemporalTabl
   induction e with
   | const v => exact amount_mem v
   | input k =>
-    simp only [evaluate, ValueExpr.eval]
-    split <;> first | exact amount_mem _ | exact choose_top _ | rfl
+    cases h : c.fact k with
+    | none => simp only [evaluate, ValueExpr.eval, h]; exact choose_top _
+    | some f =>
+      cases f <;> simp only [evaluate, ValueExpr.eval, h] <;>
+        first | exact amount_mem _ | exact choose_top _ | rfl | skip
+      rename_i i
+      split
+      · exact ⟨_, rfl, sample_mem _ _ i.property⟩
+      · rfl
   | add _ _ a b => exact aiAdd_gamma_sound _ _ _ _ a b
   | least _ _ a b => exact aiMin_gamma_sound _ _ _ _ a b
   | greatest _ _ a b => exact aiMax_gamma_sound _ _ _ _ a b

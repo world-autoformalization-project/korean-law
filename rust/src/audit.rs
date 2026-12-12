@@ -661,6 +661,16 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
         if let Some(k) = r.get("adaptedGrantEvent") {
             out += &format!("- 준용 권능 취득 사건 {}\n", nonblank(k)?);
         }
+        if let Some(g) = r.get("grouping") {
+            out += &format!(
+                "- 배분 단위 동일 {} 또는 동일 {} · 합산 {} · 공통 사실 {} · 공통 사건 {}\n",
+                nonblank(&g["identityRole"])?,
+                nonblank(&g["groupRole"])?,
+                nonblank(&g["sumKey"])?,
+                g["uniformFacts"],
+                g["uniformEvents"]
+            );
+        }
         if let Some(spec) = r.get("transition") {
             out += &format!(
                 "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
@@ -726,6 +736,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         Some(
                             "pre"
                                 | "transition"
+                                | "grouping"
                                 | "adaptedGrantEvent"
                                 | "exc"
                                 | "effect"

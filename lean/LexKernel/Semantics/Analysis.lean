@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Compile
+import LexKernel.Semantics.FiniteRelation
 
 namespace LexKernel
 open Semantics
@@ -54,12 +55,14 @@ def allocate (entries : List Participant) (openWorld : Bool) : Except String (Li
   entries.mapM fun e => do
     if e.scope.isEmpty then throw "missing shared scope"
     let group := entries.filter (·.scope == e.scope)
-    let others := group.filter (·.id != e.id)
+    let others : Relation Participant := {
+      rows := group.filter (·.id != e.id)
+      membership := fun a => if a.must then .tTrue else .tUnknown
+      openWorld := openWorld }
     if group.any (·.cap != e.cap) then throw "inconsistent aggregate caps"
-    let lo := ((others.filter (·.must)).map fun o => (o.claim.lo.getD 0).toNat).sum
-    let hi := if openWorld then none else (others.mapM (fun (o : Participant) => o.claim.hi.map Int.toNat)).map List.sum
-    let bounds := evalParticipantProRataBound e.must (e.claim.lo.getD 0).toNat
-      (e.claim.hi.map Int.toNat) lo hi (e.cap.lo.getD 0).toNat (e.cap.hi.map Int.toNat)
-    return ⟨e.id,bounds.1,bounds.2⟩
+    let weight := fun (o : Participant) => Relation.Bounds.ofInterval o.claim
+    let bounds := others.share weight (if e.must then .tTrue else .tUnknown)
+      (weight e) (.ofInterval e.cap)
+    return ⟨e.id,bounds.lo,bounds.hi⟩
 
 end LexKernel

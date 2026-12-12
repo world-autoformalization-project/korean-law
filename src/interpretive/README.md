@@ -22,3 +22,5 @@
 `heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. 판단의 `conservativeAuthorityCeiling`은 전체 의존 경로를, `effectiveAuthorityCeiling`은 [실제로 성립한 지지 경로](../../docs/semantics/justification.md)를 기준으로 합니다. `justifiedBy`에는 살아남은 근거 규칙이 들어갑니다. 이 표시는 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
 
 탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundValidities`, `strictConflicts`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
+
+공동 배분의 `groups[].sharedSupport`는 구성원별 공동 판단의 의존성을 담습니다. 해석 어댑터는 슬롯 제안과 사용자 주장을 각 구성원의 근거에 먼저 대응시킨 뒤 공동 효과의 권위 상한을 계산합니다.

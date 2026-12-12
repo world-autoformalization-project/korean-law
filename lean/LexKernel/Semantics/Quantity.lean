@@ -3,12 +3,19 @@ import LexKernel.Semantics.Calendar
 namespace LexKernel
 open Semantics
 
+instance (i : ApproxInt) : Decidable i.wf := by
+  unfold ApproxInt.wf
+  split <;> infer_instance
+
 inductive Fact where
   | absent
   | number (n : Int)
+  /-- Internal result of aggregation over a partially known relation. -/
+  | wonInterval (bounds : { i : ApproxInt // i.wf })
   | text (s : String)
   | flag (b : Bool)
   | evidence (e : EpistemicStatus String)
+  deriving DecidableEq
 
 inductive Procedure where
   | civilPleading
@@ -40,9 +47,10 @@ def amount (v : Int) : Amount := .ok (.exact v)
 def ValueExpr.eval (c : Case) (tables : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Amount
   | _, .const v => amount v
-  | _, .input k =>
+  | u, .input k =>
     match c.fact k with
     | some (.number n) => amount n
+    | some (.wonInterval i) => if u == .won then .ok i.val else .definitelyErr
     | none | some .absent => .ok .top
     | _ => .definitelyErr
   | _, .add a b => aiAdd (eval c tables a) (eval c tables b)

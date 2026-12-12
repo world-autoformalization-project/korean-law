@@ -363,7 +363,42 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
             out[baseline] = strict[field].clone();
         }
     }
+    let groups = out["groups"].clone();
     let mark = |effect: &mut V| -> Result<()> {
+        let id = text(&effect["relation"])?;
+        let rule_id = text(&effect["rule"])?;
+        if let Some(rows) = array(&groups)?
+            .iter()
+            .find(|g| g["id"] == id)
+            .and_then(|g| g["sharedSupport"][rule_id].as_array())
+        {
+            let mut combined = Evidence::default();
+            let mut slots = BTreeSet::new();
+            let mut stipulations = vec![];
+            for row in rows {
+                let (source, _) = by_id
+                    .get(text(&row["relation"])?)
+                    .context("unknown member")?;
+                for dep in array(&row["slotDependencies"])? {
+                    let key = text(dep)?;
+                    slots.insert(key.to_owned());
+                    if let Some(applied) = source.applied.get(key) {
+                        combined.applied.insert(*applied);
+                    }
+                    if source.caller.contains(key) {
+                        combined.caller.insert(key.to_owned());
+                    }
+                }
+                for premise in array(&row["stipulationDependencies"])? {
+                    if !stipulations.contains(premise) {
+                        stipulations.push(premise.clone());
+                    }
+                }
+            }
+            effect["slotDependencies"] = json!(slots);
+            effect["stipulationDependencies"] = json!(stipulations);
+            return combined.annotate(effect);
+        }
         let (evidence, single) = by_id
             .get(text(&effect["relation"])?)
             .context("unknown relation")?;

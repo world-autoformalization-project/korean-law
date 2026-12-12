@@ -125,6 +125,13 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   unless ids.eraseDups == ids do throw "duplicate rule"
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
+    if let some plan := r.grouping then
+      let caps := packages.flatMap (·.aggregateCaps)
+      unless caps.any (fun cap => (r.outputs.lookup cap.amountKey).isSome &&
+            (r.outputs.lookup cap.capKey).isSome) &&
+          ![plan.sumKey,plan.identityRole,plan.groupRole].any isBlankString &&
+          plan.groupRole != plan.identityRole && !plan.uniformFacts.contains plan.sumKey do
+        throw (r.id ++ ": invalid grouping declaration")
     if let some s := r.transition then
       let .both authority (.both (.fact k ..) (.temporal (.elapsed event delay))) := r.pre
         | throw ("invalid transition body: " ++ r.id)
@@ -171,6 +178,9 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
       for k in keys do
         match c.fact k with
         | some (.number n) => if n < 0 then throw (id ++ ": negative " ++ k)
+        | some (.wonInterval i) =>
+          unless i.val.lo.any (· ≥ 0) do
+            throw (id ++ ": invalid interval " ++ k)
         | none | some .absent => pure ()
         | _ => throw (id ++ ": invalid number " ++ k)
     | .redundant id primary fallback =>
