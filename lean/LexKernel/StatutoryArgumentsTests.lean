@@ -1,0 +1,148 @@
+import LexKernel.Semantics.StatutoryArguments
+import LexKernel.Laws.Registry
+
+/-! Hypothetical challenges to actual compiled rules. None is registered law. -/
+namespace LexKernel.StatutoryArgumentsTests
+open Semantics Semantics.Justification Semantics.StatutoryArguments
+open Laws.Statutes.HousingLease Laws.Decrees.HousingLeaseDecree
+
+private def ctx : Context := ⟨"opposability","hearing"⟩
+private def record : Case where
+  timeline := ⟨⟨2026,4,2⟩, fun k =>
+    if ["housingDeliveryDate","residentRegistrationDate"].contains k then some ⟨2026,4,1⟩ else none⟩
+  fact k :=
+    if ["housingDelivered","residentRegistrationFiled","ownershipTransferred",
+        "leaseholdRegistrationCompleted","isPriorRegisteredTenant"].contains k then some (.flag true)
+    else if k == "claim" then some (.evidence (.proved .primaFacie)) else none
+  slot _ := none
+
+private def original := RULE_HL_3_1
+private def alternative := RULE_HL_3_3_5_PRESERVE
+private def downstream := RULE_HL_3_4
+private def shared := Judgment.institution "opposing_power" ["tenant","house"]
+private def objection : Argument :=
+  {id := "objection", inference := "objection grounds", conclusion := .institution "review" []}
+private def attack : Dispute :=
+  {arguments := [objection], attacks := [⟨objection.id,.inference original.id⟩]}
+private def warrant : Warrant :=
+  ⟨objection.id,alternative.id,shared,.challenge original.id⟩
+private def run (d : Dispute) (ws : List Warrant := [warrant]) (c := record) (context := ctx) := do
+  let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id]
+  resolve p c context d ws
+
+private def inspectPaths (d : Dispute) (context := ctx) := do
+  let r ← run d [warrant] record context
+  return [← r.status .epistemic original.id, ← r.support .epistemic alternative.id shared,
+    ← r.lookup .epistemic shared, ← r.status .epistemic downstream.id,
+    ← r.status .epistemic objection.id]
+
+#guard (inspectPaths attack).toOption == some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
+private def preferred := {attack with preferences := [⟨ctx,original.id,objection.id,"scope"⟩]}
+#guard (inspectPaths preferred).toOption == some [.tTrue,.tTrue,.tTrue,.tTrue,.tTrue]
+#guard (inspectPaths preferred ⟨"other","hearing"⟩).toOption ==
+  some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
+#guard (inspectPaths {preferred with attacks := [⟨objection.id,.undercut original.id⟩]}).toOption ==
+  some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
+
+-- Negative cycle across both sorts. Alternative support cannot satisfy
+-- the required path. A two-pass algorithm would give a definite answer.
+private def cycle := do
+  let r ← run attack [{warrant with producer := original.id}]
+  return [← r.support .epistemic original.id shared, ← r.lookup .epistemic shared,
+    ← r.status .epistemic objection.id]
+#guard cycle.toOption == some [.tUnknown,.tTrue,.tUnknown]
+
+private def allegation := EvidenceRef.fact "claim"
+private def disputed : Dispute := {attack with
+  arguments := [{objection with evidenceReferences := [allegation]}]
+  burdens := [⟨ctx,allegation,"applicant",some .highProbability⟩]}
+private def risks (c : Case) := do
+  let r ← run disputed [warrant] c
+  return [← r.status .epistemic original.id, ← r.status .adjudicative original.id,
+    ← r.status .pleadingClosure original.id]
+#guard (risks record).toOption == some [.tUnknown,.tTrue,.tTrue]
+#guard (risks {record with disclosed := fun k =>
+  if k == "claim" then some ⟨2026,4,3⟩ else none}).toOption == some [.tUnknown,.tUnknown,.tUnknown]
+
+-- A supplemental producer can feed the actual art. 3(4) condition, but cannot
+-- lend either of the two statutory producers its success.
+private def supply : Dispute :=
+  {arguments := [{objection with conclusion := shared}], attacks := []}
+private def supplyResult := do
+  let c := {record with fact := (fun k =>
+    if ["housingDelivered","leaseholdRegistrationCompleted"].contains k then some (.flag false)
+    else if ["clauseUnfavorableToTenant","clauseViolatesHousingLeaseAct"].contains k then some (.flag true)
+    else record.fact k)}
+  let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
+  let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared⟩]
+  return [← r.status .epistemic downstream.id, ← r.support .epistemic original.id shared,
+    ← r.support .epistemic alternative.id shared, ← r.support .epistemic objection.id shared]
+#guard supplyResult.toOption == some [.tTrue,.tFalse,.tFalse,.tTrue]
+
+-- Native statutory rebuttal reaches the added witness, without defeating
+-- the argument's inference. The decree cannot challenge its parent act.
+private def eligible := Judgment.institution "super_priority_eligible" ["tenant","house"]
+private def rebuttal := do
+  let c := {record with fact := fun k =>
+    if k == "subsequentToLeaseholdRegOrder" then some (.flag true) else record.fact k}
+  let p ← buildProgram Laws.registry c [RULE_HL_3_3_6.id,RULE_HL_8_1.id]
+  let d : Dispute := {arguments := [{objection with conclusion := eligible}],attacks := []}
+  let r ← resolve p c ctx d [⟨objection.id,RULE_HL_3_3_6.id,RULE_HL_3_3_6.primary,.supply eligible⟩]
+  return [← r.status .epistemic objection.id, ← r.support .epistemic objection.id eligible,
+    ← r.lookup .epistemic eligible, ← r.status .epistemic RULE_HL_8_1.id]
+#guard rebuttal.toOption == some [.tTrue,.tFalse,.tFalse,.tFalse]
+private def escalation := do
+  let decree := RULE_HL_DEC_11_2023
+  let p ← buildProgram Laws.registry record [original.id,decree.id]
+  resolve p record ctx attack [⟨objection.id,decree.id,decree.primary,.challenge original.id⟩]
+#guard escalation.toOption.isNone
+#guard (run attack []).toOption.isNone
+#guard (run supply []).toOption.isNone
+#guard (run supply [{warrant with permission := .supply downstream.primary}]).toOption.isNone
+#guard (resolveCase Laws.registry {record with stipulations := [(shared,.tTrue)]}
+  ctx attack [warrant]).toOption.isNone
+
+private def expired := do
+  let c := {record with timeline := ⟨⟨1800,1,1⟩,fun _ => none⟩}
+  resolveCase Laws.registry c ctx supply
+#guard expired.toOption.isNone
+#guard (run attack [{warrant with key := downstream.primary}]).toOption.isNone
+#guard (run {attack with arguments := [{objection with inference := original.id}]}).toOption.isNone
+#guard (run {disputed with evidence := [(allegation,.proved .highProbability)]}).toOption.isNone
+#guard (run {disputed with burdens := disputed.burdens ++ disputed.burdens}).toOption.isNone
+#guard (run {attack with arguments := [{objection with premises := [.institution "missing" []]}]}).toOption.isNone
+
+-- A stale or malformed selection must not gain a valid norm by appending
+-- a new argument at the old indexOf sentinel.
+private def standalone : Dispute := {arguments := [objection],attacks := []}
+private def invalidReference := {original with pre := ConditionExpr.normValid "expired"}
+private def old := {alternative with
+  id := "expired"
+  source := {alternative.source with endDate := some ⟨2026,4,2⟩}}
+private def invalidPackage : StatutePackage :=
+  { Laws.Statutes.HousingLease.statute with rules := [invalidReference,old] }
+#guard (resolveCase [invalidPackage] record ctx standalone).toOption.isNone
+private def malformed : Program :=
+  {rules := [invalidReference], keys := invalidReference.claims, tables := []}
+#guard (resolve malformed record ctx standalone).toOption.isNone
+#guard (resolve {malformed with rules := [original], keys := []} record ctx standalone).toOption.isNone
+private def stale := do
+  let p ← buildProgram Laws.registry record [original.id]
+  resolve p {record with timeline := ⟨⟨1999,1,1⟩,fun _ => none⟩} ctx standalone
+#guard stale.toOption.isNone
+
+-- An omitted exception is not a failed positive allegation. Check the
+-- actual selector and the correlative key in the same model.
+private def procedure (mode : Procedure) := do
+  let acq := RULE_HL_3_3_5_ACQUIRE
+  let c := {record with procedure := mode, fact := fun k =>
+    if k == "isPriorRegisteredTenant" then some (.flag false) else record.fact k}
+  let p ← buildProgram Laws.registry c [acq.id]
+  let .position pos := acq.primary | throw "expected position"
+  let a := {objection with premises := [.position pos.correlative]}
+  let r ← resolve p c ctx {arguments := [a],attacks := []}
+  return [← r.status .adjudicative a.id, ← r.status .pleadingClosure a.id]
+#guard (procedure .civilPleading).toOption == some [.tUnknown,.tTrue]
+#guard (procedure .openRecord).toOption == some [.tUnknown,.tUnknown]
+
+end LexKernel.StatutoryArgumentsTests

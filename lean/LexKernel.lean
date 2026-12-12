@@ -28,3 +28,4 @@ import LexKernel.ScopedEffectTests
 import LexKernel.GroundingTests
 import LexKernel.HistoryTests
 import LexKernel.CompositionTests
+import LexKernel.StatutoryArgumentsTests
