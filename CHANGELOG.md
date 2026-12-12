@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prove shortest finite paths, optimal common endpoint distances and preservation of known distances under admissible relation refinements.
 - Compare statutory paths and judgments against a separate baseline and trace potential transitive argument dependencies.
 - Export per-rule review worksheets and validate external annotations against the source, rule, trace and test corpus.
 - Prove stable bounds and conditional projection preservation for cyclic programs including integrated statutory arguments.
