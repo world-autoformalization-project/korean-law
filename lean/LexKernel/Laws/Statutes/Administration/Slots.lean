@@ -2,6 +2,13 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.Administration
 
+def foreignCure : Slot :=
+  ⟨"AL-SLOT-5-CURE","이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함","cureApplicant",.highProbability⟩
+def civilCureApplies : Slot :=
+  ⟨"AL-SLOT-8-CURE","이 불변기간의 추후보완에 특별한 규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있음","cureApplicant",.highProbability⟩
+def foreignRemovalApplies : Slot :=
+  ⟨"AL-SLOT-8-FOREIGN","이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨","cureApplicant",.highProbability⟩
+
 def initialNullity : Slot :=
   ⟨"ADMIN-SLOT-15-NULLITY","처분이 처음부터 무효임", "challenger",.highProbability⟩
 

@@ -27,7 +27,7 @@ private def learned := "adminFinalKnownDate"
 private def extension (event fact label : String) : ConditionExpr :=
   사실 fact label 그리고 .temporal (.dayLE .asOf (.event event))
 
-def splitAbroad := some "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함"
+def splitAbroad := some "국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함"
 
 def RULE_AL_5_RETRIAL : 규범 where
   id := "RULE-AL-5-RETRIAL"
@@ -46,6 +46,10 @@ def RULE_AL_5_RETRIAL : 규범 where
 
 private def foreignClaim := ConditionExpr.supportedBy RULE_AL_5_RETRIAL.id foreignRetrial.template
 
+private def foreignLimit : ConditionExpr :=
+    (.neg (pastDue learned 60) 또는
+      extension "adminRetrialForeignEnd" "adminRetrialForeignExtended" "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨")
+
 def RULE_AL_5_PERIOD : 규범 where
   id := "RULE-AL-5-PERIOD"
   title := "국외 제3자 재심청구의 인지 후 60일"
@@ -55,19 +59,23 @@ def RULE_AL_5_PERIOD : 규범 where
   category := .constitutive
   proponent := "thirdParty"
   pre := foreignClaim 그리고 ordered finalDate learned 그리고 known learned 그리고
-    (.neg (pastDue learned 60) 또는
-      extension "adminRetrialForeignEnd" "adminRetrialForeignExtended" "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨")
+    foreignLimit
   primary := foreignWindow.template
   references := [RULE_AL_5_RETRIAL.id]
   interpretiveCommitments := [
     {phrase := "30일에서 60일로", choice := "제31조의 확정판결 인지일을 제외하고 60일째까지로 변경함"
      rationale := "확정 후 1년은 유지함. 제20조의 90일과 제18조의 재결 대기 기간은 60일의 제소기간에 해당하지 않음"}]
 
-private def shortWindow :=
+private def shortWindow (foreign special : ConditionExpr) : ConditionExpr :=
   ConditionExpr.neg (pastDue learned 30) 또는
-    ((.neg foreignClaim 또는 .neg (pastDue learned 60)) 그리고
+    ((.neg foreign 또는 .neg (pastDue learned 60)) 그리고
       extension "adminRetrialShortEnd" "adminRetrialShortExtended" "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨") 또는
-    .supportedBy RULE_AL_5_PERIOD.id foreignWindow.template
+    special
+
+private def withinPeriods (foreign special : ConditionExpr) :=
+  shortWindow foreign special 그리고
+    (.neg (.temporal (.elapsed finalDate 12)) 또는
+      extension "adminRetrialLongEnd" "adminRetrialLongExtended" "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨")
 
 def RULE_AL_31_2 : 규범 where
   id := "RULE-AL-31-2"
@@ -78,9 +86,7 @@ def RULE_AL_31_2 : 규범 where
   category := .constitutive
   proponent := "thirdParty"
   pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 ordered finalDate learned 그리고 known learned 그리고
-    shortWindow 그리고
-    (.neg (.temporal (.elapsed finalDate 12)) 또는
-      extension "adminRetrialLongEnd" "adminRetrialLongExtended" "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨")
+    withinPeriods foreignClaim (.supportedBy RULE_AL_5_PERIOD.id foreignWindow.template)
   primary := timely.template
   references := [RULE_AL_29_1.id,RULE_AL_5_RETRIAL.id,RULE_AL_5_PERIOD.id]
   interpretiveCommitments := [
@@ -102,6 +108,30 @@ def RULE_AL_31_3 : 규범 where
   interpretiveCommitments := [
     {phrase := "불변기간", choice := "두 기간 모두의 성질을 표시함"
      rationale := "기간 준수나 소송행위 추후보완의 성립과 구별함"}]
+
+def missedRetrial :=
+  ConditionExpr.supportedBy RULE_AL_31_3.id fixed.template 그리고
+  ordered finalDate learned 그리고 known learned 그리고
+  .neg (.supportedBy RULE_AL_31_2.id timely.template) 그리고
+  -- Failure to establish a timely filing is not by itself proof of lateness.
+  -- Read the same dates and extensions under the polarity of the new claim.
+  .neg (withinPeriods (.slot abroad) (.both (.slot abroad) foreignLimit))
+
+def RULE_AL_31_2_FILED_LATE : 규범 where
+  id := "RULE-AL-31-2-FILED-LATE"
+  title := "제3자 재심의 실제 청구일에 이미 지난 불변기간"
+  source := art31_2
+  coupledArticleJustification := splitPeriod
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "thirdParty"
+  establishedAt := some "adminRetrialDate"
+  pre := 사실 "adminRetrialFiled" "이 제3자가 해당 확정판결에 대한 재심을 청구함" 그리고 missedRetrial
+  primary := filedLate.template
+  references := [RULE_AL_31_3.id,RULE_AL_31_2.id]
+  interpretiveCommitments := [
+    {phrase := "제기하여야 한다", choice := "확정과 인지의 순서를 확인한 뒤 실제 재심청구일에 제2항 중 한 기간이라도 지났는지 확인함"
+     rationale := "기간 준수의 증명 실패만으로 도과를 인정하지 않으며 날짜와 연장 사유를 도과의 관점에서 다시 확인함"}]
 
 private def retrialPower := Office.Power.template
   ⟨⟨⟨"thirdParty"⟩,⟨"retrialApplicant"⟩⟩,{id := "seek_administrative_retrial"},⟨"judicialAct"⟩⟩ "court"
@@ -140,6 +170,6 @@ def RULE_AL_31_2_FILED : 규범 where
      rationale := "청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음"}]
 
 def retrial := [RULE_AL_5_RETRIAL,RULE_AL_5_PERIOD,RULE_AL_31_1,RULE_AL_31_2,RULE_AL_31_3,
-  RULE_AL_31_1_POWER,RULE_AL_31_2_FILED]
+  RULE_AL_31_1_POWER,RULE_AL_31_2_FILED,RULE_AL_31_2_FILED_LATE]
 
 end LexKernel.Laws.Statutes.Administration.Judgments

@@ -25,10 +25,19 @@ def filedBeforeKnowledge := litigation "annulment_filed_before_recorded_knowledg
 def shortPending := litigation "annulment_service_pending"
 def longPending := litigation "annulment_review_decision_pending"
 def shortElapsed := litigation "annulment_ninety_days_elapsed"
+def shortElapsedAtFiling := litigation "annulment_filed_after_ninety_days"
 def longElapsed := litigation "annulment_year_elapsed"
 def shortPeriod := litigation "annulment_in_ninety_days"
 def longPeriod := litigation "annulment_annual_limit_satisfied"
 def fixedPeriod := litigation "annulment_ninety_days_peremptory"
 def timelyFiling := litigation "annulment_filed_in_time"
+
+private def cure (name : String) : Signature :=
+  ⟨name,[⟨"cureApplicant",.party⟩,⟨"missedAct",.action⟩],by decide⟩
+
+def cureAbroad := cure "administrative_cure_abroad"
+def cureBasis := cure "administrative_cure_basis"
+def cureAdapted := cure "administrative_cure_period_condition"
+def cureExclusion := cure "administrative_cure_adjustment_referral"
 
 end LexKernel.Laws.Statutes.Administration

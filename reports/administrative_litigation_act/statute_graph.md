@@ -14,6 +14,7 @@
 | RULE-AL-20-1-PENDING | 제20조 제1항 | 제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-PENDING | 제20조 제2항 | 제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-ELAPSED | 제20조 제1항 | 제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1-FILED-LATE | 제20조 제1항 | 제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-ELAPSED | 제20조 제2항 | 제도적 사실 annulment_year_elapsed(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1 | 제20조 제1항 | 제도적 사실 annulment_in_ninety_days(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2 | 제20조 제2항 | 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction) |
@@ -41,10 +42,17 @@
 | RULE-AL-31-3 | 제31조 제3항 | 제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-31-1-POWER | 제31조 제1항 | 제도적 사실 administrative_retrial_available(disposition, part, judicialAct, thirdParty)<br>지위 권능 · thirdParty → court · 작위 seek_administrative_retrial [직위 retrialApplicant · 대상 변수 judicialAct] |
 | RULE-AL-31-2-FILED | 제31조 제2항 | 제도적 사실 administrative_retrial_filed(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-31-2-FILED-LATE | 제31조 제2항 | 제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-5-CURE | 제5조 | 제도적 사실 administrative_cure_abroad(cureApplicant, missedAct) |
+| RULE-AL-8-2-BASIS | 제8조 제2항 | 제도적 사실 administrative_cure_basis(cureApplicant, missedAct) |
+| RULE-AL-8-2-CURE | 제8조 제2항 | 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct) |
+| RULE-AL-8-2-EXCLUSION | 제8조 제2항 | 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct) |
 | RULE-AL-29-2-STAY-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-2-LIFT-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-23-6-APPLIED | 제23조 제6항 | 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency) |
 | RULE-AL-30-3-APPLIED | 제30조 제3항 | 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant) |
+| RULE-AL-8-2-CURE-APPLIED | 제8조 제2항 | 제도적 사실 procedural_cure_available(cureApplicant, missedAct) |
+| RULE-AL-8-2-EXCLUSION-APPLIED | 제8조 제2항 | 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct) |
 
 - "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
@@ -76,6 +84,8 @@
 - "RULE-AL-20-1-ELAPSED" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-1-ELAPSED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-20-1-ELAPSED" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-1-FILED-LATE" → "RULE-AL-20-1-ELAPSED" ("references")
+- "RULE-AL-20-1-FILED-LATE" → "RULE-AL-20-1-ELAPSED" ("supportedBy")
 - "RULE-AL-20-2-ELAPSED" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-2-ELAPSED" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-2-ELAPSED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
@@ -156,6 +166,32 @@
 - "RULE-AL-31-1-POWER" → "RULE-AL-31-2" ("supportedBy")
 - "RULE-AL-31-2-FILED" → "RULE-AL-31-1-POWER" ("references")
 - "RULE-AL-31-2-FILED" → "RULE-AL-31-1-POWER" ("supportedBy")
+- "RULE-AL-31-2-FILED-LATE" → "RULE-AL-31-3" ("references")
+- "RULE-AL-31-2-FILED-LATE" → "RULE-AL-31-2" ("references")
+- "RULE-AL-31-2-FILED-LATE" → "RULE-AL-31-2" ("supportedBy")
+- "RULE-AL-31-2-FILED-LATE" → "RULE-AL-31-3" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-3" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-1-ELAPSED" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-1-FILED-LATE" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-3" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-2" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-2-FILED-LATE" ("references")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-1-ELAPSED" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-1-FILED-LATE" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-20-3" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-2" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-2-FILED-LATE" ("supportedBy")
+- "RULE-AL-8-2-BASIS" → "RULE-AL-31-3" ("supportedBy")
+- "RULE-AL-8-2-CURE" → "RULE-AL-8-2-BASIS" ("references")
+- "RULE-AL-8-2-CURE" → "RULE-AL-5-CURE" ("references")
+- "RULE-AL-8-2-CURE" → "RULE-CIVPROC-173-1-START" ("references")
+- "RULE-AL-8-2-CURE" → "RULE-CIVPROC-173-1" ("references")
+- "RULE-AL-8-2-CURE" → "RULE-AL-5-CURE" ("supportedBy")
+- "RULE-AL-8-2-CURE" → "RULE-AL-8-2-BASIS" ("supportedBy")
+- "RULE-AL-8-2-CURE" → "RULE-CIVPROC-173-1-START" ("supportedBy")
+- "RULE-AL-8-2-EXCLUSION" → "RULE-AL-8-2-BASIS" ("references")
+- "RULE-AL-8-2-EXCLUSION" → "RULE-CIVPROC-173-2" ("references")
+- "RULE-AL-8-2-EXCLUSION" → "RULE-AL-8-2-BASIS" ("supportedBy")
 - "RULE-AL-29-2-STAY-APPLIED" → "RULE-AL-29-1" ("references")
 - "RULE-AL-29-2-STAY-APPLIED" → "RULE-AL-29-2-STAY" ("references")
 - "RULE-AL-29-2-STAY-APPLIED" → "RULE-AL-23-2" ("supportedBy")
@@ -167,3 +203,12 @@
 - "RULE-AL-23-6-APPLIED" → "RULE-AL-23-2" ("supportedBy")
 - "RULE-AL-30-3-APPLIED" → "RULE-AL-30-2" ("references")
 - "RULE-AL-30-3-APPLIED" → "RULE-AL-30-3" ("references")
+- "RULE-AL-8-2-CURE-APPLIED" → "RULE-CIVPROC-173-1" ("references")
+- "RULE-AL-8-2-CURE-APPLIED" → "RULE-AL-8-2-CURE" ("references")
+- "RULE-AL-8-2-CURE-APPLIED" → "RULE-AL-5-CURE" ("supportedBy")
+- "RULE-AL-8-2-CURE-APPLIED" → "RULE-AL-8-2-BASIS" ("supportedBy")
+- "RULE-AL-8-2-CURE-APPLIED" → "RULE-CIVPROC-173-1-START" ("supportedBy")
+- "RULE-AL-8-2-EXCLUSION-APPLIED" → "RULE-CIVPROC-173-2" ("references")
+- "RULE-AL-8-2-EXCLUSION-APPLIED" → "RULE-AL-8-2-EXCLUSION" ("references")
+- "RULE-AL-8-2-EXCLUSION-APPLIED" → "RULE-AL-8-2-BASIS" ("supportedBy")
+- "RULE-AL-8-2-EXCLUSION-APPLIED" → "RULE-CIVPROC-173-1-START" ("supportedBy")

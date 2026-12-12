@@ -18,7 +18,9 @@
 
 ## 불변기간을 놓친 소송행위의 추후보완
 
-[민사소송법 제173조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0173&lsiSeq=290113&urlMode=lsScJoRltInfoR)의 [규칙](../../lean/LexKernel/Laws/Statutes/CivilProcedureAct/Cure.lean)은 2026년 10월 2일 이후 장애 사유가 없어진 사건을 다룬다. `proceduralCure` 프로필로 당사자 `cureApplicant`와 놓친 소송행위 `missedAct`를 고른다. 민사소송의 해당 불변기간을 지키지 못한 기록은 `civilPeremptoryMissed`와 검토한 원래 말일 `civilPeremptoryLastDay`로 확인한다.
+[민사소송법 제173조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0173&lsiSeq=290113&urlMode=lsScJoRltInfoR)는 [2025년 3월 1일 시행본](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=&chrClsCd=010202&efYd=20250301&lsiSeq=258669&urlMode=lsInfoP)부터 같은 문언이 이어진다. [개정 연혁](https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010102&lsId=001700) 중 2025년 7월 12일의 개인정보 보호와 2026년 10월 2일의 형사사법체계 정비는 이 조를 변경하지 않았다. 이식 범위의 시작은 제173조에 한해 2025년 3월 1일로 두었다.
+
+[규칙](../../lean/LexKernel/Laws/Statutes/CivilProcedureAct/Cure.lean)은 `proceduralCure` 프로필로 당사자 `cureApplicant`와 놓친 소송행위 `missedAct`를 고른다. 민사소송의 해당 불변기간을 지키지 못한 기록은 `civilPeremptoryMissed`와 검토한 원래 말일 `civilPeremptoryLastDay`로 확인한다.
 
 기간을 지킬 수 없었던 사유가 그 당사자에게 책임 없는지는 `CIVPROC-173-UNAVOIDABLE`에서 판단한다. 장애가 없어진 `cureObstacleEndedDate`를 제외하여 14일째까지, 그때 당사자가 외국에 있었다면 30일째까지를 검토한다. `curePartyAbroadAtRemoval`은 그 시점의 소재를 나타낸다. 말일의 휴일 연장은 `cureTwoWeeksExtended`와 `cureTwoWeeksAdjustedEnd`, 또는 `cureThirtyExtended`와 `cureThirtyAdjustedEnd`로 확인한다. 법원이 기간을 늘이거나 부가기간을 정하는 제172조의 적용은 제173조 제2항에서 배제한다.
 

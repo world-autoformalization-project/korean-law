@@ -55,3 +55,21 @@
 `RULE-AL-20-1`과 `RULE-AL-20-2`는 `annulmentSuit`로 확인한 취소소송의 기준일 기간 충족 여부를 보여 준다. `RULE-AL-20-2-FILED`는 실제 취소소송 제기일을 `establishedAt`에 지정해 그날의 두 기간을 확인한다. 과거 제소의 기간 준수와 현재 새로 소를 제기할 때의 기간 준수는 구별된다. 이 판단은 소송 적법성 전체나 모든 불복수단의 소멸을 뜻하지 않는다.
 
 [결합 사례](../../lean/LexKernel/AdministrativeReviewTests.lean)는 헌법에서 출발해 법률·시행령이 생성된 후 도로점용허가와 취소소송을 같은 사건에서 평가한다. [반례](../../tests/administrative-remedies.test.mjs)는 무권한 취소, 일정 경계, 오고지와 기간의 기산일 혼동을 검사한다.
+
+## 불변기간을 지키지 못한 경우
+
+[행정소송법 제8조 제2항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033391371)은 특별한 규정이 없는 사항에 [민사소송법 제173조](civil-procedure.md)를 준용할 근거가 된다. [추후보완 규칙](../../lean/LexKernel/Laws/Statutes/Administration/Cure.lean)은 `proceduralCure` 프로필에서 신청인 한 명과 행위 하나만 평가한다. 아래 두 경로 중 하나를 확인해야 한다.
+
+* `adminCureForAnnulment`는 같은 원고의 취소소송 제기다. 제20조의 90일이 지나야 한다. 1년만 지났으면 이 경로는 닫힌다.
+* `adminCureForRetrial`은 같은 제3자의 [재심청구](administrative-judgments.md)다. 확정판결을 안 날이 도래했고 제31조의 불변기간 중 적어도 하나가 지나야 한다.
+
+두 연결을 동시에 지정하면 어느 경로도 쓰지 않는다. `adminCureActMissed`로 해당 기간을 실제로 놓친 사실을 확인한다. 이미 제소하거나 청구했다면 그날의 기록에서 해당 불변기간이 지났는지 추가로 확인한다. 날짜를 모르면 도과를 추정하지 않는다. `AL-SLOT-8-CURE`는 해당 사건의 특별규정과 민사소송법 준용 범위에 관한 별도 판단이다.
+
+* `RULE-AL-20-1-FILED-LATE`는 실제 제소일에 90일이 지났는지만 확인한다. 1년이 지나 제2항에서 문제가 생겨도 90일을 지킨 사실은 유지된다.
+* `RULE-AL-31-2-FILED-LATE`는 실제 재심청구일에 단기 또는 장기 불변기간이 지났는지를 확인한다. 제1항의 재심사유가 성립하지 않는다는 이유로 제때 한 청구를 뒤늦은 청구로 보지 않는다. 추완 기간에 들어도 사유 자체의 흠결은 해소되지 않는다.
+
+[제5조](https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0005&lsiSeq=285913&urlMode=lsScJoRltInfoR)의 국외 소송행위추완에 해당하면 `AL-SLOT-5-CURE`를 통해 30일을 적용한다. 별도로 사유 소멸 당시 외국에 있던 당사자에게 민사소송법 제173조 제1항 단서가 준용되는지는 `AL-SLOT-8-FOREIGN`에서 판단한다. 두 경로 모두 배제되면 2주가 적용된다. 국외 재심청구의 60일은 추후보완 기간에 전이되지 않는다.
+
+`RULE-AL-8-2-CURE-APPLIED`는 기간 조건 외에 사유 소멸일의 도래와 해당 당사자의 무귀책을 요구한다. `RULE-AL-8-2-EXCLUSION-APPLIED`는 제172조 적용 배제만 다룬다. 실제 추완의 효력이나 본안 재판의 결과는 판단하지 않는다.
+
+같은 `missedAct`에 대해 [경로 선택](../../lean/LexKernel/Laws/CureTarget.lean)을 공유한다. 민사소송행위의 불변기간 도과, 취소소송 제기, 제3자 재심청구 중 둘 이상을 같은 행위로 긍정한 기록은 어느 경로에서도 수용하지 않는다. 다른 경로를 다투는 자료가 있으면 그 부정을 확인한다. 제소하지 않았다는 진술이 이미 도래한 제소일과 함께 들어오면 추완 근거로 삼지 않는다. 미래의 예정일은 분리한다. 재심기간 도과는 준수의 증명 실패만으로 인정하지 않고 동일한 기간 조건을 도과 주장의 극성으로도 검토한다. [교차 검사](../../tests/procedural-cure.test.mjs)는 개별 경로와 공통 결론을 함께 확인한다.

@@ -234,6 +234,7 @@
           "RULE-AL-20-1": "true",
           "RULE-AL-20-2": "false",
           "RULE-AL-20-3": "true",
+          "RULE-AL-20-1-FILED-LATE": "false",
           "RULE-AL-20-2-FILED": "false"
         },
         "judgments": {
@@ -921,6 +922,65 @@
     }
   },
   {
+    "vectorId": "AL_8_CURE",
+    "description": "원고가 놓친 취소소송의 불변기간과 국외 추완의 30일을 구분함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-31",
+        "events": {
+          "dispositionDate": "2026-08-20",
+          "dispositionKnownDate": "2026-09-01",
+          "cureObstacleEndedDate": "2026-12-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": false,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "civilPeremptoryMissed": false,
+        "adminCureForAnnulment": true,
+        "adminCureActMissed": true,
+        "curePartyAbroadAtRemoval": false,
+        "cureTwoWeeksExtended": false,
+        "cureThirtyExtended": false
+      },
+      "slotInputs": {
+        "CIVPROC-173-UNAVOIDABLE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-5-CURE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-8-CURE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1-ELAPSED": "true",
+          "RULE-AL-5-CURE": "true",
+          "RULE-AL-8-2-BASIS": "true",
+          "RULE-AL-8-2-CURE": "true",
+          "RULE-AL-8-2-CURE-APPLIED": "true",
+          "RULE-AL-8-2-EXCLUSION": "true",
+          "RULE-AL-8-2-EXCLUSION-APPLIED": "true",
+          "RULE-CIVPROC-173-1-START": "true",
+          "RULE-CIVPROC-173-1": "false"
+        },
+        "judgments": {
+          "institutionalFact:procedural_cure_available(cureApplicant,missedAct)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_5_FOREIGN",
     "description": "국외 제3자 재심청구의 60일째에 실제 청구함.",
     "request": {
@@ -1130,6 +1190,7 @@
           "RULE-AL-31-2": "false",
           "RULE-AL-31-3": "true",
           "RULE-AL-31-1-POWER": "false",
+          "RULE-AL-31-2-FILED-LATE": "true",
           "RULE-AL-31-2-FILED": "false"
         },
         "judgments": {

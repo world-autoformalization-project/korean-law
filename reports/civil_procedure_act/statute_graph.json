@@ -1,9 +1,29 @@
 {
   "edges": [
     [
+      "RULE-CIVPROC-173-1",
+      "references",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-CIVPROC-173-1",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
       "RULE-CIVPROC-173-2",
       "references",
       "RULE-CIVPROC-173-1"
+    ],
+    [
+      "RULE-CIVPROC-173-2",
+      "references",
+      "RULE-CIVPROC-173-1-START"
+    ],
+    [
+      "RULE-CIVPROC-173-2",
+      "supportedBy",
+      "RULE-CIVPROC-173-1-START"
     ],
     [
       "RULE-CIVPROC-498",
@@ -225,6 +245,77 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "사유 소멸일에 적용되는 조항에서 해당 사건의 기산 원인을 확인함",
+          "phrase": "그 사유가 없어진 날",
+          "rationale": "준용을 정하는 법률이 먼저 시행된 경우에도 이 조의 판본 공백을 유지함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_obstacle_ended",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-03-01",
+      "id": "RULE-CIVPROC-173-1-START",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "dayLE": {
+              "days": 0,
+              "earlier": {
+                "event": {
+                  "key": "cureObstacleEndedDate"
+                }
+              },
+              "later": "asOf"
+            }
+          }
+        ],
+        "op": "temporal"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786",
+      "source": "CIVPROC-ART-173-1",
+      "temporal": null,
+      "title": "추후보완의 장애 사유가 없어진 날의 도래",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제173조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
           "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
           "phrase": "책임질 수 없는 사유",
           "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
@@ -256,14 +347,14 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-10-02",
+      "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-1",
       "level": 5,
       "mandatory": true,
@@ -286,19 +377,19 @@
             "args": [
               {
                 "args": [
+                  "RULE-CIVPROC-173-1-START",
                   {
-                    "dayLE": {
-                      "days": 0,
-                      "earlier": {
-                        "event": {
-                          "key": "cureObstacleEndedDate"
-                        }
-                      },
-                      "later": "asOf"
-                    }
+                    "args": [
+                      "procedural_cure_obstacle_ended",
+                      [
+                        "cureApplicant",
+                        "missedAct"
+                      ]
+                    ],
+                    "op": "institution"
                   }
                 ],
-                "op": "temporal"
+                "op": "supportedBy"
               },
               {
                 "args": [
@@ -309,13 +400,111 @@
                         "args": [
                           {
                             "args": [
-                              "civilPeremptoryMissed",
-                              "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                              null,
-                              null,
-                              null
+                              {
+                                "args": [
+                                  "civilPeremptoryMissed",
+                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      [
+                                        "adminCureForAnnulment"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminCureForAnnulment",
+                                              "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "adminCureForRetrial"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "adminCureForRetrial",
+                                              "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  }
+                                ],
+                                "op": "and"
+                              }
                             ],
-                            "op": "fact"
+                            "op": "and"
                           },
                           {
                             "args": [
@@ -568,7 +757,9 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVPROC-173-1-START"
+      ],
       "regime": "literalOnly",
       "sha256": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786",
       "source": "CIVPROC-ART-173-1",
@@ -611,7 +802,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-10-02",
+      "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-2",
       "level": 5,
       "mandatory": true,
@@ -623,19 +814,19 @@
         "args": [
           {
             "args": [
+              "RULE-CIVPROC-173-1-START",
               {
-                "dayLE": {
-                  "days": 0,
-                  "earlier": {
-                    "event": {
-                      "key": "cureObstacleEndedDate"
-                    }
-                  },
-                  "later": "asOf"
-                }
+                "args": [
+                  "procedural_cure_obstacle_ended",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
+                ],
+                "op": "institution"
               }
             ],
-            "op": "temporal"
+            "op": "supportedBy"
           },
           {
             "args": [
@@ -644,13 +835,111 @@
                 "args": [
                   {
                     "args": [
-                      "civilPeremptoryMissed",
-                      "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                      null,
-                      null,
-                      null
+                      {
+                        "args": [
+                          "civilPeremptoryMissed",
+                          "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "adminCureForAnnulment"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminCureForAnnulment",
+                                      "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              [
+                                "adminCureForRetrial"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminCureForRetrial",
+                                      "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      0,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          }
+                        ],
+                        "op": "and"
+                      }
                     ],
-                    "op": "fact"
+                    "op": "and"
                   },
                   {
                     "args": [
@@ -682,7 +971,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-CIVPROC-173-1"
+        "RULE-CIVPROC-173-1",
+        "RULE-CIVPROC-173-1-START"
       ],
       "regime": "literalOnly",
       "sha256": "0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe",

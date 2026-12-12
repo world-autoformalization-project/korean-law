@@ -52,6 +52,9 @@ test("the procedural cure period runs from removal of the obstacle for the same 
   assert.equal(row(day(16),true,{},{},{cureObstacleEndedDate:day(17)}).state("173-1"),"false");
   assert.equal(row(day(16),true,{},{},{civilPeremptoryLastDay:day(16)}).state("173-1"),"false");
   assert.equal(row(day(22),true).bound,"true");
+  const boundary = date => row(day(22),false,{},{},{civilPeremptoryLastDay:"2025-02-25",cureObstacleEndedDate:date});
+  assert.equal(boundary("2025-03-01").state("173-1-START"),"true");
+  assert.equal(boundary("2025-02-28").row("173-1"),undefined);
 });
 
 test("timely proper appeal blocks finality even against a contrary summary", () => {

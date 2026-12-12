@@ -2062,6 +2062,13 @@
       "expected": "civil_finality_bar"
     }
   ],
+  "RULE-CIVPROC-173-1-START": [
+    {
+      "phrase": "그 사유가 없어진 날",
+      "path": "/pre/args/0/dayLE/earlier/event/key",
+      "expected": "cureObstacleEndedDate"
+    }
+  ],
   "RULE-CIVPROC-173-1": [
     {
       "phrase": "책임질 수 없는 사유",
@@ -2330,6 +2337,13 @@
       "expected": "administrative_disposition_operative"
     }
   ],
+  "RULE-AL-5-CURE": [
+    {
+      "phrase": "국외에서의 소송행위추완",
+      "path": "/pre/args/1/args/0",
+      "expected": "AL-SLOT-5-CURE"
+    }
+  ],
   "RULE-AL-5-RETRIAL": [
     {
       "phrase": "국외에서의",
@@ -2352,6 +2366,56 @@
       "phrase": "30일에서 60일로",
       "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
       "expected": 61
+    }
+  ],
+  "RULE-AL-8-2-BASIS": [
+    {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/pre/args/0/args/0",
+      "expected": "AL-SLOT-8-CURE"
+    },
+    {
+      "phrase": "행정소송",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "adminCureActMissed"
+    }
+  ],
+  "RULE-AL-8-2-CURE": [
+    {
+      "phrase": "민사소송법",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVPROC-173-1-START"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "RULE-AL-5-CURE"
+    }
+  ],
+  "RULE-AL-8-2-CURE-APPLIED": [
+    {
+      "phrase": "준용한다",
+      "path": "/derivedFrom",
+      "expected": "RULE-CIVPROC-173-1"
+    },
+    {
+      "phrase": "민사소송법",
+      "path": "/pre/args/0/args/0",
+      "expected": "CIVPROC-173-UNAVOIDABLE"
+    }
+  ],
+  "RULE-AL-8-2-EXCLUSION": [
+    {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-8-2-BASIS"
+    }
+  ],
+  "RULE-AL-8-2-EXCLUSION-APPLIED": [
+    {
+      "phrase": "준용한다",
+      "path": "/derivedFrom",
+      "expected": "RULE-CIVPROC-173-2"
     }
   ],
   "RULE-AL-18-1": [
@@ -2539,6 +2603,18 @@
       "phrase": "裁決이 있은 날",
       "path": "/conclusions/0/args/0",
       "expected": "annulment_review_decision_pending"
+    }
+  ],
+  "RULE-AL-20-1-FILED-LATE": [
+    {
+      "phrase": "제기하여야 한다",
+      "path": "/establishedAt",
+      "expected": "annulmentFilingDate"
+    },
+    {
+      "phrase": "90일 이내",
+      "path": "/pre/args/1/args/0",
+      "expected": "RULE-AL-20-1-ELAPSED"
     }
   ],
   "RULE-AL-20-1-ELAPSED": [
@@ -2940,6 +3016,18 @@
       "phrase": "1년",
       "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/elapsed/months",
       "expected": 12
+    }
+  ],
+  "RULE-AL-31-2-FILED-LATE": [
+    {
+      "phrase": "제기하여야 한다",
+      "path": "/establishedAt",
+      "expected": "adminRetrialDate"
+    },
+    {
+      "phrase": "제1항의 규정에 의한 청구",
+      "path": "/pre/args/0/args/0",
+      "expected": "adminRetrialFiled"
     }
   ],
   "RULE-AL-31-2-FILED": [
