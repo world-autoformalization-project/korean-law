@@ -91,6 +91,13 @@ def checkRequestedUnits (laws : List StatutePackage) (j : Json) : Except String 
     unless (optional j "facts").getObjVal? k |>.isOk do throw ("unit without value: " ++ k)
     unless v == toJson u do throw ("unit mismatch: " ++ k)
 
+/-- A single timeline entry must never date both an assessment and a fact. -/
+def checkEvidenceKeys (laws : List StatutePackage) (j : Json) : Except String Unit := do
+  let leaves := (laws.flatMap (·.rules)).flatMap StatutoryRule.leaves
+  let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
+  for (id,_) in ← fields (optional j "facts" (.mkObj [])) do
+    if slots.contains id then throw ("slot supplied as fact: " ++ id)
+
 def parseCase (j : Json) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)

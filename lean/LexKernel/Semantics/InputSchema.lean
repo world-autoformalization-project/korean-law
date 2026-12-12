@@ -29,10 +29,27 @@ def checkDimensions (inputs : List (String × Dimension)) : Except String Unit :
 
 def checkSlotSchema (slots : List Slot) : Except String Unit := do
   for s in slots do
-    unless !isBlankString s.id && !isBlankString s.bearer &&
+    unless !isBlankString s.id && !isBlankString s.label && !isBlankString s.bearer &&
         slots.all (fun other => other.id != s.id ||
-          (other.standard == s.standard && other.bearer == s.bearer)) do
+          (other.label == s.label && other.standard == s.standard && other.bearer == s.bearer)) do
       throw ("inconsistent slot declaration: " ++ s.id)
+
+/-- One evidence key denotes one question across the selected packages.
+    Different questions may use identical display text. Burdens and proof
+    standards on a factual premise are local to the consuming rule. -/
+def checkObservationSchema (leaves : List ConditionExpr)
+    (inputs : List (String × Dimension)) : Except String Unit := do
+  let slots := leaves.filterMap fun | .slot s => some s | _ => none
+  checkSlotSchema slots
+  checkDimensions inputs
+  let facts := leaves.filterMap fun | .fact k label .. => some (k,label) | _ => none
+  for (k,label) in facts do
+    unless !isBlankString k && facts.lookup k == some label do
+      throw ("inconsistent fact declaration: " ++ k)
+    if (inputs.lookup k).isSome then throw ("quantity used as boolean: " ++ k)
+  for s in slots do
+    if (facts.lookup s.id).isSome || (inputs.lookup s.id).isSome then
+      throw ("slot also used as fact: " ++ s.id)
 
 def checkNumericFacts (rules : List StatutoryRule) (c : Case) : Except String Unit := do
   for (k,u) in (rules.flatMap StatutoryRule.inputs).eraseDups do

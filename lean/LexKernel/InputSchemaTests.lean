@@ -11,6 +11,18 @@ private def low := standard .primaFacie
 #guard (checkSlotSchema [low,low]).toOption.isSome
 #guard (checkSlotSchema [high,{high with bearer := "B"}]).toOption.isNone
 
+#guard (checkSlotSchema [high,{high with label := "other question"}]).toOption.isNone
+#guard (checkSlotSchema [high,{high with id := "another scope"}]).toOption.isSome
+
+private def overdue := ConditionExpr.fact "arrears" "unpaid at expiry"
+private def past := ConditionExpr.fact "arrears" "ever overdue"
+#guard (checkObservationSchema [overdue,past] []).toOption.isNone
+#guard (checkObservationSchema [past,overdue] []).toOption.isNone
+#guard (checkObservationSchema [overdue,.fact "other" "unpaid at expiry"] []).toOption.isSome
+#guard (checkObservationSchema [overdue,.fact "arrears" "unpaid at expiry" (some .primaFacie)] []).toOption.isSome
+#guard (checkObservationSchema [.fact "s" "label",.slot high] []).toOption.isNone
+#guard (checkObservationSchema [.slot high] [("s",.won)]).toOption.isNone
+
 private def guarded : ConditionExpr := .guarded ["detail"]
   (.cmp (u := .won) .le (.input "key") (.const 20))
   (.cmp (u := .months) .le (.input "key") (.const 2))

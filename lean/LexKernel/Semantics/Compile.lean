@@ -167,12 +167,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   unless ids.eraseDups == ids do throw "duplicate rule"
   checkEffects rules
   let leaves := rules.flatMap StatutoryRule.leaves
-  checkSlotSchema (leaves.filterMap fun | .slot s => some s | _ => none)
-  let inputs := rules.flatMap StatutoryRule.inputs
-  checkDimensions inputs
-  for leaf in leaves do
-    if let .fact k .. := leaf then
-      if (inputs.lookup k).isSome then throw ("quantity used as boolean: " ++ k)
+  checkObservationSchema leaves (rules.flatMap StatutoryRule.inputs)
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
