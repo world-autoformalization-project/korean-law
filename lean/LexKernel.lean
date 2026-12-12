@@ -13,6 +13,7 @@ import LexKernel.Expressiveness
 import LexKernel.LoweringSafety
 import LexKernel.CompiledSafety
 import LexKernel.TransitionTests
+import LexKernel.ScopedEffectTests
 import LexKernel.JustificationTests
 import LexKernel.RelationTests
 import LexKernel.CrossDomainTests
@@ -23,3 +24,4 @@ import LexKernel.ExpressiveBoundary
 import LexKernel.Refinement
 import LexKernel.RosterAnalysisTests
 import LexKernel.AllocationTests
+import LexKernel.ScopedEffectTests

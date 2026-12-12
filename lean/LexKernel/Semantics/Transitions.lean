@@ -23,6 +23,27 @@ def EffectScope.matches (s : EffectScope) (q : StateQuery) : Bool :=
   s.persons.contains q.person && s.objectId == q.objectId &&
     s.jurisdiction == q.jurisdiction && (s.ends.map (q.asOf.lt ·)).getD true
 
+/-- A query selects the legal date, never the record cutoff. -/
+structure EffectQuery where
+  legalDate : Date
+  person : String
+  objectId : String
+  jurisdiction : String
+
+def EffectQuery.atRecord (q : EffectQuery) (t : EventTimeline) : StateQuery :=
+  ⟨q.legalDate,t.asOf,q.person,q.objectId,q.jurisdiction⟩
+
+/-- Only the given support path is projected. No prior state, alternate
+    grounds, observations, or past evaluations are rewritten. -/
+def ScopedEffectSpec.applies (s : ScopedEffectSpec) (t : EventTimeline) (support : Truth3)
+    (query : EffectQuery) : Truth3 :=
+  let q := query.atRecord t
+  let scope : EffectScope := ⟨s.persons,s.objectId,s.jurisdiction,t.event s.beginsEvent,none⟩
+  if scope.matches q then
+    k3And [support, optBoolToTruth3 ((t.event s.occursEvent).map (·.le q.knownAt)),
+      optBoolToTruth3 (scope.begins.map (·.le q.asOf))]
+  else .tFalse
+
 /-- Lawfulness is an independent observation. A law requiring compliance for
     validity must put that requirement in `formalities` explicitly. -/
 structure InstitutionalAct where

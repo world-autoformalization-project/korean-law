@@ -61,8 +61,21 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
     ("valid",truth (a.valid q.knownAt)), ("effective",truth (a.effective q)),
     ("state",truth (r.state c records))]
 
+private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : StatutoryRule)
+    (spec : ScopedEffectSpec) (query : EffectQuery) : Json :=
+  let t := c.timeline
+  let support := p.supportTruth d.closure r r.primary
+  let date := fun k => toJson ((t.event k).map Date.iso)
+  .mkObj [("spec",toJson spec), ("conclusion",judgment r.primary),
+    ("begins",date spec.beginsEvent), ("occurred",date spec.occursEvent),
+    ("knownAt",.str t.asOf.iso), ("legalDate",.str query.legalDate.iso),
+    ("person",.str query.person), ("objectId",.str query.objectId),
+    ("jurisdiction",.str query.jurisdiction), ("support",truth support),
+    ("applies",truth (spec.applies t support query))]
+
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
-    (sensitivity : Option String := none) : Except String Json := do
+    (sensitivity : Option String := none) (query : Option EffectQuery := none) : Except String Json := do
+  if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
   let p ← buildProgram laws c slice
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
   let (d,transitions) ← decisionWithTransitions p c
@@ -99,7 +112,9 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
       r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
     let effectStatus := if active && incomplete then Truth3.tUnknown
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
+    let view := query.bind fun q => r.scopedEffect.map fun s => scopedEffectJson p c d r s q
     let outcome := Json.mkObj (layerValues d i ++
+      (view.toList.map fun v => ("scopedEffect",v)) ++
       (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
       ("slotDependencies",toJson (slotDependencies compiled graph i)),
       ("stipulationDependencies",toJson ((stipulated i).map judgment)),

@@ -18,10 +18,13 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
   return c
 
 def request (fixture : Bool) (j : Json) : Except String Json := do
+  let view ← parseEffectQuery j
   if let .ok relations := j.getObjVal? "relations" then
+    if view.isSome then throw "effectQuery requires a single case"
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (← parseEffectQuery row).isSome then throw "effectQuery requires a single case"
       if (row.getObjVal? "rosterAnalysis").isOk then
         throw "rosterAnalysis requires a single case"
       let roles ← fields (optional row "roleBindings" (.mkObj []))
@@ -40,7 +43,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
-  let result ← Application.evaluate Laws.registry c slice target
+  let result ← Application.evaluate Laws.registry c slice target view
   let .ok query := j.getObjVal? "rosterAnalysis" | return result
   for (k,_) in ← fields query do
     unless ["roster","rule"].contains k do throw ("unknown rosterAnalysis field: " ++ k)

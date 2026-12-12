@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Transitions
 
 namespace LexKernel.Ports
 open Lean
@@ -18,6 +18,18 @@ def parseDate (s : String) : Except String Date :=
   match Date.parse s with
   | some d => .ok d
   | none => .error ("invalid date " ++ s)
+
+def parseEffectQuery (j : Json) : Except String (Option EffectQuery) := do
+  let .ok q := j.getObjVal? "effectQuery" | return none
+  for (key,_) in ← fields q do
+    unless ["legalDate","person","objectId","jurisdiction"].contains key do
+      throw ("unsupported effect query field: " ++ key)
+  let name := fun k => do
+    let v ← string q k
+    if isBlankString v then throw ("blank effect query field: " ++ k)
+    pure v
+  return some ⟨← parseDate (← string q "legalDate"), ← name "person", ← name "objectId",
+    ← name "jurisdiction"⟩
 
 def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
   for (key,_) in ← fields j do
