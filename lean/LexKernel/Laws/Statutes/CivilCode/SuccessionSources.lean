@@ -26,4 +26,8 @@ def CIVIL_ART_1010_2 : Source :=
   ⟨"CIVIL-ART-1010-2", "제5편 제1장 제1010조 제2항 (대습상속분)", ⟨2026, 3, 17⟩, none,
     "d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee"⟩
 
+def CIVIL_ADD_21454_2 : Source :=
+  ⟨"CIVIL-ADD-21454-2", "부칙 <법률 제21454호, 2026. 3. 17.> 제2조 (상속권 상실 선고 등에 관한 적용례)", ⟨2026, 3, 17⟩, none,
+    "7d0fd026a8446073a092aec7cd76341275b65723ab337a01c7f3deab06a4d321"⟩
+
 end LexKernel.Laws.Statutes.CivilCode

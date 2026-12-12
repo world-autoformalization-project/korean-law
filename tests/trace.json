@@ -1142,5 +1142,70 @@
       "path": "/conclusions/0/args/1/6",
       "expected": "MINOR"
     }
+  ],
+  "RULE-CIVIL-ADD-21454-2": [
+    {
+      "phrase": "2024년 4월 25일 이후",
+      "path": "/pre/args/0/args/0/dayLE/earlier/fixed/date",
+      "expected": "2024-04-25"
+    },
+    {
+      "phrase": "이 법 시행 전에",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0/dayLE/earlier/fixed/date",
+      "expected": "2026-03-17"
+    },
+    {
+      "phrase": "해당하는 행위",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-LOSS-CONDUCT"
+    }
+  ],
+  "RULE-CIVIL-1001-LOSS-PRIOR": [
+    {
+      "phrase": "제1004조의2",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-ADD-21454-2"
+    },
+    {
+      "phrase": "상속인이 되지 못한 때",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "predecessorLostRight1004_2"
+    }
+  ],
+  "RULE-CIVIL-1010-1-LOSS-PRIOR": [
+    {
+      "phrase": "제1001조",
+      "path": "/pre/args/0",
+      "expected": "RULE-CIVIL-1001-LOSS-PRIOR"
+    },
+    {
+      "phrase": "사람의 상속분에 의한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "earlier_loss_predecessor_limit"
+    }
+  ],
+  "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR": [
+    {
+      "phrase": "상속분에 의한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    },
+    {
+      "phrase": "상속인이 된 사람",
+      "path": "/conclusions/0/args/0",
+      "expected": "earlier_loss_sole_share"
+    }
+  ],
+  "RULE-CIVIL-1010-2-LOSS-PRIOR": [
+    {
+      "phrase": "직계비속이 수인",
+      "path": "/pre/args/1/args/0/args/2/args/0",
+      "expected": 2
+    },
+    {
+      "phrase": "상속분의 한도",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    }
   ]
 }

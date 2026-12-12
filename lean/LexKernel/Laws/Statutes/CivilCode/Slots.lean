@@ -38,4 +38,7 @@ def capacityTrick : Slot :=
 def consentTrick : Slot :=
   ⟨"CIVIL-SLOT-CONSENT-TRICK", "속임수로 법정대리인의 동의가 있다고 믿게 함", "counterparty", .highProbability⟩
 
+def lossConduct : Slot :=
+  ⟨"CIVIL-SLOT-LOSS-CONDUCT", "제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함", "heir", .highProbability⟩
+
 end LexKernel.Laws.Statutes.CivilCode

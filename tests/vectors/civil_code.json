@@ -664,5 +664,49 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CIVIL_PRIOR_LOSS",
+    "description": "시행 전 개시된 상속의 상속권 상실 적용례와 단독 대습",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "successionOpeningDate": "2024-04-25",
+          "civilLossConductDate": "2024-03-01"
+        }
+      },
+      "facts": {
+        "wouldInheritAsDescendant": false,
+        "wouldInheritAsSibling": true,
+        "substitutesSameBranch": true,
+        "predecessorDisqualified1004": false,
+        "predecessorLostRight1004_2": true
+      },
+      "rosters": {
+        "civilSubstitutes": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "A",
+              "class": "descendant",
+              "included": true
+            }
+          ]
+        }
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-LOSS-CONDUCT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR"
   }
 ]

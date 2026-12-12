@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Use Civil Act 21454 addendum article 2 to select the loss-of-inheritance branch for earlier openings.
 - Connect minority, mistake and inducement to a common cancellation power with ground-specific exercise and third-party effects.
 - Reject ambiguous cross-party state observations and future grants at exercise time.
 - Consolidate the existing institutional judgments of six modules into five scoped vocabularies, with shared housing statute and decree signatures.
