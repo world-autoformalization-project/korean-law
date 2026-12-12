@@ -231,10 +231,10 @@ private def indirect : ConditionExpr → Bool
   | .slot s => reserved s.id
   | .fact .. | .judgment _ | .supportedBy .. | .normValid _ | .temporal _ => false
 
-private def validate (p other : Program) (amounts states : List String) : Except String Unit := do
-  let foreignIds := other.editions.map (·.id)
-  let foreignKeys := other.editions.flatMap StatutoryRule.claims
-  for r in p.editions do
+private def validate (here other : List StatutoryRule) (amounts states : List String) : Except String Unit := do
+  let foreignIds := other.map (·.id)
+  let foreignKeys := other.flatMap StatutoryRule.claims
+  for r in here do
     if foreignIds.contains r.id || r.claims.any foreignKeys.contains ||
         r.overrides.any (fun e => foreignIds.contains e.target) ||
         r.rebuts.any (fun k => foreignKeys.contains k.canonical) then
@@ -256,6 +256,12 @@ private def validate (p other : Program) (amounts states : List String) : Except
         if foreignKeys.contains k.canonical then throw "cross-stage judgment dependency"
       | _ => pure ()
 
+/-- Check a boundary with no value transfer, including all inactive editions.
+    Both sides must have passed checkedRules separately. -/
+def isolated (a b : List StatutoryRule) : Except String Unit := do
+  validate a b [] []
+  validate b a [] []
+
 /-- A single pass. Both rule programs use the case's timeline and procedure.
     The intermediate case is derived internally from checked producer results.
     The published consumer answer is conditional on source procedural closure. -/
@@ -273,8 +279,8 @@ def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
   let states ← certify (plan.states.mapM (observe p c records.val))
   let input ← transfer raw c records.val awards.val states.val
   let q ← buildProgram consumers input.val
-  validate p q [] []
-  validate q p (awards.val.flatMap fun a =>
+  validate p.editions q.editions [] []
+  validate q.editions p.editions (awards.val.flatMap fun a =>
     [a.origin.port.address "award",a.origin.port.address "principal"]) (states.val.map (·.port.address))
   let result := q.historyDecision input.val
   let _ ← q.transitions input.val result.closure
