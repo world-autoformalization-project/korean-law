@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Compare statutory paths and judgments against a separate baseline and trace potential transitive argument dependencies.
 - Export per-rule review worksheets and validate external annotations against the source, rule, trace and test corpus.
 - Prove stable bounds and conditional projection preservation for cyclic programs including integrated statutory arguments.
 - Represent continuation and prospective expiry under Act 10429 using dated sources and ordinary conditions.

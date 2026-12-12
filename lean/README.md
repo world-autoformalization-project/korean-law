@@ -86,3 +86,5 @@
 [Reachability](../docs/semantics/reachability.md) computes recursive paths over finite relations. Only the current record may use a derived observation. The CLI accepts a single acyclic relation and returns definite distances when available.
 
 [Cyclic composition](../docs/semantics/cyclic-composition.md) checks recursive links, proves bounds for joint resolutions and certifies finite feedback over named support values.
+
+[CapacityArgumentTests](LexKernel/CapacityArgumentTests.lean) distinguishes public conclusions from named statutory paths under hypothetical attacks and alternative arguments.
