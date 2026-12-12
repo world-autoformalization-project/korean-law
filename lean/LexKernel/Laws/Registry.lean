@@ -1,3 +1,4 @@
+import LexKernel.Laws.Joint
 import LexKernel.Laws.Profiles
 import LexKernel.Laws.Constitution.RepublicOfKorea
 import LexKernel.Laws.Statutes.CriminalAct

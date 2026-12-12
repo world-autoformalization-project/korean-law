@@ -83,6 +83,22 @@ const AGGREGATION: Authority = Authority::ExperimentalHeuristic;
 // Evidence values are still independently validated by the Lean decoder.
 pub fn prepare(case: &V, nested: bool) -> Result<()> {
     let fields = case.as_object().context("expected case")?;
+    if let Some(rows) = fields.get("joint") {
+        ensure!(!nested, "nested joint evaluation");
+        for key in fields.keys() {
+            ensure!(
+                matches!(
+                    key.as_str(),
+                    "joint" | "openWorld" | "timeline" | "procedure"
+                ),
+                "unsupported joint field {key}"
+            );
+        }
+        for row in array(rows)? {
+            prepare(row, true)?;
+        }
+        return Ok(());
+    }
     if let Some(rows) = fields.get("relations") {
         ensure!(!nested, "nested relations");
         for key in fields.keys() {
@@ -351,6 +367,11 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
         return distribution(case, strict, mode, query);
     }
     let mut evidence = Evidence::default();
+    // Grounded slots use Lean's qualified names and record-time visibility.
+    // No proposal may operate on unqualified evidence pooled across rows.
+    if case.get("joint").is_some() {
+        case = json!({"slotInputs":strict["jointSlots"],"facts":{}});
+    }
     let provenance = evidence.apply(&mut case, &strict, mode)?;
     let mut out = if evidence.applied.is_empty() {
         strict.clone()
@@ -385,6 +406,9 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     out.as_object_mut()
         .context("kernel response")?
         .remove("admittedObservations");
+    out.as_object_mut()
+        .context("kernel response")?
+        .remove("jointSlots");
     out["interpretation"] = provenance;
     Ok(out)
 }

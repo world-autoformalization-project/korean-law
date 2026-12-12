@@ -10,8 +10,9 @@ private def seats : RosterSpec where
   classes := ["assembly","chiefJustice","residual","assemblyCandidate","chiefJusticeCandidate","residualCandidate"]
 
 private def n (classes : List String) : ValueExpr .scalar := .count seats.id classes
+def seatsPerRoute : Nat := 3
 private def withinQuota (route candidate : String) : ConditionExpr :=
-  .cmp .ge (.const 3) (n [route,candidate])
+  .cmp .ge (.const seatsPerRoute) (n [route,candidate])
 private def proposed (candidate : String) : ConditionExpr :=
   .cmp .eq (n [candidate]) (.const 1)
 
