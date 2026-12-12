@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Derive delegated enactments from earlier effective authority and prove that no enactment can authorize itself through a chain.
 - Reconstruct duty accrual on its own record and preserve, discharge or suspend judgment at an edition boundary under explicit transitional terms.
 - Bind legislative, impeachment and appointment powers to their offices and proceedings, including the corresponding statutory duties.
 - Preserve office, action context and grounded case identity through compilation, correlative positions and audit output.
