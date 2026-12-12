@@ -831,7 +831,8 @@
                                 "op": "fact"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           },
                           {
                             "args": [
@@ -1054,7 +1055,8 @@
                     "op": "not"
                   }
                 ],
-                "op": "guarded"
+                "op": "guarded",
+                "stipulationKeys": []
               },
               {
                 "args": [
@@ -1929,7 +1931,8 @@
                                         "op": "fact"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   }
                                 ],
                                 "op": "and"
@@ -1951,7 +1954,8 @@
                         "op": "or"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -2117,7 +2121,8 @@
                         "op": "fact"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -2563,7 +2568,8 @@
                                                         "op": "fact"
                                                       }
                                                     ],
-                                                    "op": "guarded"
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
                                                   }
                                                 ],
                                                 "op": "and"
@@ -2585,7 +2591,8 @@
                                         "op": "or"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   }
                                 ],
                                 "op": "and"
@@ -3045,7 +3052,8 @@
                                         "op": "fact"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   }
                                 ],
                                 "op": "and"
@@ -3602,7 +3610,8 @@
                                                             "op": "fact"
                                                           }
                                                         ],
-                                                        "op": "guarded"
+                                                        "op": "guarded",
+                                                        "stipulationKeys": []
                                                       }
                                                     ],
                                                     "op": "and"
@@ -3624,7 +3633,8 @@
                                             "op": "or"
                                           }
                                         ],
-                                        "op": "guarded"
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       }
                                     ],
                                     "op": "and"
@@ -4123,7 +4133,8 @@
                                             "op": "fact"
                                           }
                                         ],
-                                        "op": "guarded"
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       }
                                     ],
                                     "op": "and"
@@ -5288,7 +5299,8 @@
                                         "op": "cmp"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   },
                                   {
                                     "args": [
@@ -5386,7 +5398,8 @@
                             "op": "cmp"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "and"
@@ -5641,7 +5654,8 @@
                     "op": "cmp"
                   }
                 ],
-                "op": "guarded"
+                "op": "guarded",
+                "stipulationKeys": []
               },
               {
                 "args": [
@@ -6767,7 +6781,8 @@
             "op": "fact"
           }
         ],
-        "op": "guarded"
+        "op": "guarded",
+        "stipulationKeys": []
       },
       "exerciseAt": "adminReconsideredDate",
       "fiction": null,
@@ -7822,7 +7837,8 @@
                         "op": "cmp"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   },
                   {
                     "args": [

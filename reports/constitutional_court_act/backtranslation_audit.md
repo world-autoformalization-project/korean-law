@@ -35,7 +35,7 @@
 원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
 
 - 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 ["priorConstitutionalityDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 주 분기 선택 조건 [관찰(priorConstitutionalityDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
 - 예외 없음
 - 도출 제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)
 - 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
@@ -63,7 +63,7 @@
 원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
 
 - 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 (convictionFinalDate ≤ 평가일 그리고 (["convictionJudgmentDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [convictionJudgmentDate이(가) convictionFinalDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 priorConstitutionalityDate + 1일 ≤ convictionFinalDate)))))
+- 요건 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 (convictionFinalDate ≤ 평가일 그리고 (주 분기 선택 조건 [관찰(convictionJudgmentDate) 중 하나라도 기록에 있음]에 해당하면 [convictionJudgmentDate이(가) convictionFinalDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 priorConstitutionalityDate + 1일 ≤ convictionFinalDate)))))
 - 예외 없음
 - 도출 제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)
 - 공통 원문 사유 소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함

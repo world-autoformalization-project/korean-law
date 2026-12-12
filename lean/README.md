@@ -166,3 +166,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [공유 명부](../docs/semantics/composition.md)는 사건 전체에서 검사한 뒤 각 단계에서 사용하는 명부만 넘깁니다. 분류와 유일성은 공유하며 배분 가중치는 규칙별로 정합니다.
 
 [취소소송 당사자의 식별](../docs/semantics/party-assertions.md)에서 당사자라는 주장과 비당사자라는 주장이 같은 사건의 같은 주체를 가리키는지 확인합니다.
+
+조건 분기의 관찰 이름과 합의 가능한 공개 판단 후보는 Lean에서 계산합니다. 실제로 입력을 허용할지는 사건별 입력 규약에서 따로 검사합니다.

@@ -62,7 +62,9 @@ def condition : ConditionExpr → Json
   | .neg a => node "not" [condition a]
   | .both a b => node "and" [condition a,condition b]
   | .either a b => node "or" [condition a,condition b]
-  | .guarded ks a b => node "guarded" [toJson ks,condition a,condition b]
+  | .guarded ks a b =>
+    (node "guarded" [toJson ks,condition a,condition b]).setObjVal! "stipulationKeys"
+      (toJson (a.stipulationKeys.eraseDups.map judgment))
   | .clause k a => node "clause" [.str k,condition a]
 
 private def optionalFields (r : StatutoryRule) : List (String × Json) :=

@@ -132,6 +132,35 @@ pub(crate) fn conclusions(rule: &V) -> Result<Vec<String>> {
     Ok(labels)
 }
 
+fn guard_basis(node: &V) -> Result<String> {
+    let observations = array(&node["args"][0])?
+        .iter()
+        .map(nonblank)
+        .collect::<Result<Vec<_>>>()?;
+    let judgments = array(&node["stipulationKeys"])?
+        .iter()
+        .map(judgment)
+        .collect::<Result<Vec<_>>>()?;
+    let mut clauses = Vec::new();
+    if !observations.is_empty() {
+        clauses.push(format!(
+            "관찰({}) 중 하나라도 기록에 있음",
+            observations.join(", ")
+        ));
+    }
+    if !judgments.is_empty() {
+        clauses.push(format!(
+            "판단({}) 중 하나라도 값에 합의함",
+            judgments.join(", ")
+        ));
+    }
+    Ok(if clauses.is_empty() {
+        "선택 근거 없음".into()
+    } else {
+        clauses.join(" 또는 ")
+    })
+}
+
 fn render(v: &V) -> Result<String> {
     if v.is_null() {
         return Ok("없음".into());
@@ -164,8 +193,8 @@ fn render(v: &V) -> Result<String> {
         "and" => format!("({} 그리고 {})", e(0)?, e(1)?),
         "or" => format!("({} 또는 {})", e(0)?, e(1)?),
         "guarded" => format!(
-            "{} 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [{}], 그 밖에는 [{}]",
-            s(0),
+            "주 분기 선택 조건 [{}]에 해당하면 [{}], 그 밖에는 [{}]",
+            guard_basis(v)?,
             e(1)?,
             e(2)?
         ),
@@ -967,6 +996,23 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
 mod conclusion_tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn guard_reports_only_declared_selection_keys() {
+        let q = json!({"op":"institution","args":["needed",["P"]]});
+        let mut node = json!({"op":"guarded","args":[[],null,null],"stipulationKeys":[q]});
+        let text = render(&node).unwrap();
+        assert!(text.contains("needed") && text.contains("합의"));
+        assert!(!text.contains("관찰(") && !text.contains("[]"));
+        node["args"][0] = json!(["receipt"]);
+        assert!(guard_basis(&node).unwrap().contains(" 또는 "));
+        node["stipulationKeys"] = json!([]);
+        assert!(!guard_basis(&node).unwrap().contains("합의"));
+        node["args"][0] = json!([]);
+        assert_eq!(guard_basis(&node).unwrap(), "선택 근거 없음");
+        node["stipulationKeys"] = V::Null;
+        assert!(render(&node).is_err());
+    }
 
     #[test]
     fn scoped_power_retains_office_and_instance() {

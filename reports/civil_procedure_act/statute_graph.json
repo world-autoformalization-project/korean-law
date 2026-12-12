@@ -471,7 +471,8 @@
                     "op": "not"
                   }
                 ],
-                "op": "guarded"
+                "op": "guarded",
+                "stipulationKeys": []
               }
             ],
             "op": "or"
@@ -744,7 +745,8 @@
                             "op": "not"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "not"
@@ -820,7 +822,8 @@
                                 "op": "cmp"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
                         "op": "and"
@@ -1534,7 +1537,8 @@
                             "op": "supportedBy"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "or"
@@ -1614,7 +1618,8 @@
                         "op": "fact"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -1716,7 +1721,8 @@
             "op": "fact"
           }
         ],
-        "op": "guarded"
+        "op": "guarded",
+        "stipulationKeys": []
       },
       "fiction": null,
       "from": "2026-10-02",
@@ -1796,7 +1802,8 @@
                         "op": "fact"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -1921,7 +1928,8 @@
                                 "op": "fact"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
                         "op": "and"
@@ -2060,7 +2068,8 @@
                                     "op": "fact"
                                   }
                                 ],
-                                "op": "guarded"
+                                "op": "guarded",
+                                "stipulationKeys": []
                               }
                             ],
                             "op": "and"
@@ -2287,7 +2296,8 @@
                         "op": "cmp"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -2752,7 +2762,8 @@
                     "op": "supportedBy"
                   }
                 ],
-                "op": "guarded"
+                "op": "guarded",
+                "stipulationKeys": []
               }
             ],
             "op": "or"
@@ -3606,7 +3617,8 @@
                         "op": "supportedBy"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "or"
@@ -3683,7 +3695,8 @@
                         "op": "fact"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -3785,7 +3798,8 @@
             "op": "fact"
           }
         ],
-        "op": "guarded"
+        "op": "guarded",
+        "stipulationKeys": []
       },
       "fiction": null,
       "from": "2026-10-02",
@@ -3899,7 +3913,8 @@
                         "op": "fact"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"
@@ -4024,7 +4039,8 @@
                                 "op": "fact"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
                         "op": "and"
@@ -4163,7 +4179,8 @@
                                     "op": "fact"
                                   }
                                 ],
-                                "op": "guarded"
+                                "op": "guarded",
+                                "stipulationKeys": []
                               }
                             ],
                             "op": "and"
@@ -4390,7 +4407,8 @@
                         "op": "cmp"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
                 "op": "and"

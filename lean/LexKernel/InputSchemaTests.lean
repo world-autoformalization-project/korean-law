@@ -78,4 +78,14 @@ private def allowed (f : ConditionExpr) := (checkedRules
 #guard !allowed (.fact "x" "x" none (some "A") none .fromRecord)
 #guard !allowed (.fact "x" "x" none none (some .constitutive) .fromRecord)
 
+private def agreedKey := Judgment.institution "agreed" ["P"]
+private def reference := ConditionExpr.judgment agreedKey
+private def privatePath := ConditionExpr.supportedBy "source" agreedKey
+private def agreement := {record "other" (.flag false) with stipulations := [(agreedKey,.tFalse)]}
+#guard (ConditionExpr.both reference (.neg reference)).stipulationKeys.eraseDups == [agreedKey]
+#guard privatePath.stipulationKeys.isEmpty
+#guard Program.guardSelected agreement [] reference
+#guard !(Program.guardSelected agreement [] privatePath)
+#guard !(Program.guardSelected (record "other" (.flag true)) [] reference)
+
 end LexKernel.InputSchemaTests
