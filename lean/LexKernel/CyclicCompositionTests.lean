@@ -1,4 +1,4 @@
-import LexKernel.Semantics.JointResolution
+import LexKernel.Semantics.Decomposition
 
 namespace LexKernel.CyclicCompositionTests
 open CyclicComposition Semantics
@@ -229,5 +229,85 @@ private def chain := {mixed with
     pre := Feedback.premise "paid"}]}
 #guard values chain == some [.tTrue,.tTrue,.tTrue]
 #guard (values {(feedback) with sources := List.replicate 10000 "paid"}).isNone
+
+-- Exactly the same dependency equations a = b, b = a. Each stage port
+-- is a one-won, closed, singleton claim with no competition, so checking
+-- that the award is positive transmits the input truth value unchanged.
+private def samePair (withSeed : Bool) : Feedback :=
+  let right := {otherPort with scope := "right"}
+  let unitClaim := {eligible with outputs := [("principal",.const 1),("limit",.const 1)]}
+  let copyA := {unitClaim with pre := Feedback.premise "a"}
+  let copyB := {unitClaim with
+    id := right.producer, primary := node right.producer
+    pre := Feedback.premise "b"}
+  let readB := ConditionExpr.cmp .gt right.award (.const 0)
+  let readA := ConditionExpr.cmp .gt port.award (.const 0)
+  ⟨[pkg copyA,pkg copyB],
+    [pkg (rule "a" readB),pkg (rule "b" (if withSeed then .either seed.pre readA else readA))],
+    {claims := [port,right],openWorld := false},["a","b"]⟩
+
+private def answers := [Truth3.tUnknown,.tTrue,.tFalse]
+#guard answers.all fun x => answers.all fun y =>
+  let f := samePair false
+  ((f.trial input (fun i => if i.val == 0 then x else y)).toOption.map
+    fun v => (Array.ofFn v).toList) == some [y,x]
+
+private def directPair (withSeed split : Bool) := do
+  let rhs := ConditionExpr.judgment (node "a")
+  let copy := rule "b" (if withSeed then .either seed.pre rhs else rhs)
+  let whole := {(pkg a) with rules := [a,copy]}
+  let j ← link (if split then Repartition.splitAt whole 1 else [whole]) input
+  return [j.program.supportTruth j.decision.closure a a.primary,
+    j.program.supportTruth j.decision.closure copy copy.primary]
+
+#guard (directPair false false).toOption == some [.tFalse,.tFalse]
+#guard (directPair false true).toOption == (directPair false false).toOption
+#guard values (samePair false) == some [.tUnknown,.tUnknown]
+#guard (directPair true false).toOption == some [.tTrue,.tTrue]
+#guard (directPair true true).toOption == (directPair true false).toOption
+#guard values (samePair true) == (directPair true true).toOption
+
+-- Splitting changes package boundaries, including at 0 and past the end.
+-- No cyclicity or success premise is required for this equality.
+example (c : Case) (n : Nat) :
+    let whole := {(pkg a) with rules := [a,b,seed,attack]}
+    (buildProgram [whole] c).map (·.historyDecision c.atRecord) =
+      (buildProgram (Repartition.splitAt whole n) c).map (·.historyDecision c.atRecord) := by
+  intro whole
+  simpa using (Repartition.split [] [] whole n).evaluate c
+
+-- One unary solution whose bottom input is already fixed. Its invariant
+-- checks the only nontrivial refinements (unknown to true or false).
+-- Reuse that proof to run the table-free solver on the exact same record.
+private theorem unary (f : Feedback) (c : Case) (one : f.sources.length = 1)
+    (s : f.Solution c) (bottom : ∀ i, s.value i = .tUnknown) : f.Monotone c := by
+  intro x y h z sub
+  let i : Fin f.sources.length := ⟨0, by omega⟩
+  have same (j : Fin f.sources.length) : j = i := Fin.ext (by omega)
+  by_cases eq : x i = .tUnknown
+  · have hx : x = s.value := by funext j; rw [same j,eq,bottom]
+    subst x
+    rw [s.fixed] at h
+    cases h
+    exact s.invariant z sub
+  · have e : z = x := by
+      funext j
+      rw [same j]
+      have hv := sub i
+      cases a : x i <;> cases b : z i <;> simp [a,b,Truth3.infoLe] at hv eq ⊢
+    subst z
+    exact ⟨y,h,fun j => by cases y j <;> rfl⟩
+
+private def reuse (f : Feedback) : Option (List Truth3) := do
+  let ref ← (f.solve input).toOption
+  if one : f.sources.length = 1 then
+    if bottom : ∀ i, ref.value i = .tUnknown then
+      let fast ← (f.solveMonotone input (unary f input one ref bottom)).toOption
+      return (Array.ofFn fast.value).toList
+  none
+
+#guard reuse (feedback) == some [.tUnknown]
+#guard reuse (feedback {eligible with pre := .neg (Feedback.premise "paid")}) == some [.tUnknown]
+#guard (reuse (feedback exception)).isNone
 
 end LexKernel.CyclicCompositionTests
