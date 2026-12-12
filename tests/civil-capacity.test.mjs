@@ -28,6 +28,9 @@ test("consent, exceptions, permission and deemed majority each defeat the minori
   assert.equal(evaluate(minor())[ground].epistemic,"true");
   for(const key of Object.keys(minor().facts).filter(k=>k!=="completedCivilAgeAtAct")){
     const req = minor();
+    if (key === "dispositionPermissionAtAct") {
+      req.slotInputs["CIVIL-SLOT-DISPOSITION-SCOPE"] = {kind:"proved",std:"highProbability"};
+    }
     req.facts[key] = true;
     assert.equal(evaluate(req)[ground].epistemic,"false",key);
     delete req.facts[key];
@@ -51,4 +54,10 @@ test("neither deception exclusion defeats an independently established fraud gro
     assert.equal(rules[ground].epistemic,"false");
     for(const n of ["110-1","140","141"]) assert.equal(rules["RULE-CIVIL-"+n].epistemic,"true",n);
   }
+});
+
+test("the former combined assertion does not decide either question", () => {
+  const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
+  const input = JSON.stringify({timeline:{asOf:"2026-06-01"},facts:{dispositionWithinPermission:true}}) + "\n";
+  assert.match(JSON.parse(execFileSync(exe, [], {input})).error, /retired fact: dispositionWithinPermission/);
 });

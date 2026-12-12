@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Separate the grant of permission in Civil Act Article 6 from assessment of its scope.
 - Let law modules reject superseded evidence fields and point to their replacements.
 - Keep an unanswered external judgment unknown when no edition can produce it.
 - Keep guarded and negated dates inside the premises of exported statutes and audits.

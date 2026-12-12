@@ -498,11 +498,12 @@
 원문 CIVIL-ART-6 · SHA-256 07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc
 
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
-- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당 (dispositionWithinPermission · 부담 counterparty))
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 (행위 당시 법정대리인이 해당 재산의 처분을 허락한 사실 (dispositionPermissionAtAct · 증명도 highProbability · 부담 counterparty) 그리고 미결 판단 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함 (CIVIL-SLOT-DISPOSITION-SCOPE · highProbability · 부담 counterparty)))
 - 예외 없음
 - 도출 제도적 사실 independent_disposition(declarant, civilAct)
-- 해석 선택 [modelingAssumption] 범위를 정하여 → 해당 행위 시점에 유효한 처분 허락을 전제 (허락의 취소나 재산의 동일성은 외부 확인)
-- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/0` = `dispositionWithinPermission` · 검토 대기
+- 해석 선택 [modelingAssumption] 범위를 정하여 → 행위 당시 처분 허락의 존재와 해당 행위가 그 허락의 범위에 드는지를 분리함 (재산의 동일성과 허락의 존속은 외부 확인하고 범위 판단은 상대방 부담의 고도 개연성 슬롯에 둠)
+- 대조 항목 ‘처분을 허락한 재산’ → `/pre/args/1/args/0/args/0` = `dispositionPermissionAtAct` · 검토 대기
+- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/1/args/0` = `CIVIL-SLOT-DISPOSITION-SCOPE` · 검토 대기
 - 대조 항목 ‘임의로 처분’ → `/conclusions/0/args/0` = `independent_disposition` · 검토 대기
 
 ## RULE-CIVIL-5-1 · 제1편 제2장 제1절 제5조 제1항 (미성년자의 능력) — 미성년자 법률행위의 동의 요건
