@@ -226,6 +226,7 @@ impl Evidence {
         output["callerStipulationDependent"] = json!(stipulated);
         output["heuristicDependent"] = json!(!affected.is_empty());
         output["callerSlotDependent"] = json!(!asserted.is_empty());
+        output["authorityScope"] = json!("sourceOnly");
         output["effectiveAuthorityCeiling"] = if stipulated || !asserted.is_empty() {
             V::Null
         } else if !affected.is_empty() {
@@ -253,6 +254,12 @@ impl Evidence {
         let mut caller = false;
         for path in judgment["paths"].as_array_mut().context("judgment paths")? {
             self.annotate(path)?;
+            let statuses = array(&path["interpretiveAssumptions"])?
+                .iter()
+                .map(|a| text(&a["status"]))
+                .collect::<Result<BTreeSet<_>>>()?;
+            let review = json!({"directCommitments":statuses,"legalEquivalence":"pending"});
+            path["interpretationReview"] = review;
             if established && path["supportTruth"] == "true" {
                 justified.push(path["rule"].clone());
                 statutory |= path["effectiveAuthorityCeiling"] == Authority::StatutoryText.name();
@@ -399,6 +406,8 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
                     }
                 }
             }
+            let members: Vec<_> = rows.iter().map(|r| &r["relation"]).collect();
+            effect["supportContext"] = json!({"kind":"group","relations":members});
             effect["slotDependencies"] = json!(slots);
             effect["stipulationDependencies"] = json!(stipulations);
             return combined.annotate(effect);
@@ -407,6 +416,7 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
             .get(text(&effect["relation"])?)
             .context("unknown relation")?;
         let rule = &single["rules"][text(&effect["rule"])?];
+        effect["supportContext"] = json!({"kind":"individual","relations":[id]});
         effect["slotDependencies"] = rule["slotDependencies"].clone();
         effect["stipulationDependencies"] = rule["stipulationDependencies"].clone();
         evidence.annotate(effect)
