@@ -31,7 +31,7 @@ test("scaffold is isolated and cannot overwrite sources or auto-approve Lean cha
 });
 
 test("JSONL resumes after malformed input and preserves large integers",()=>{
-  const line='{"timeline":{"asOf":"2026-06-01"},"facts":{"currentRentWon":90071992547409930,"requestedRentWon":90071992547409930,"localOrdinanceCapBps":null,"monthsSinceLastIncrease":13},"slotInputs":{"HL-SLOT-7-1-INAPPROPRIATE-RENT":{"kind":"proved","std":"highProbability"}}}';
+  const line='{"timeline":{"asOf":"2026-06-01"},"facts":{"currentRentWon":90071992547409930,"requestedRentWon":90071992547409930,"localOrdinanceCapBps":null,"monthsSinceLastIncrease":13},"slotInputs":{"HL-SLOT-7-1-INCREASE":{"kind":"proved","std":"highProbability"}}}';
   const res=spawnSync(exe,["eval"],{input:"{bad\n"+line+"\n",encoding:"utf8"});
   assert.equal(res.status,0);
   const [error,valid]=res.stdout.trim().split(/\r?\n/);

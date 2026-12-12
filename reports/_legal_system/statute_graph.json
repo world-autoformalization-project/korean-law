@@ -7861,7 +7861,8 @@
                 "residentRegistrationFiled",
                 "housingDeliveryDate",
                 "residentRegistrationDate",
-                "leaseholdRegistrationCompleted"
+                "leaseholdRegistrationCompleted",
+                "registrationNamesTenant"
               ],
               {
                 "args": [
@@ -7898,7 +7899,7 @@
                   {
                     "args": [
                       "hasOpposingPower",
-                      "대항력 구비",
+                      "심사 대상 임차인의 해당 주택에 대한 대항력 구비",
                       null,
                       null,
                       null
@@ -8007,7 +8008,8 @@
                 "residentRegistrationFiled",
                 "housingDeliveryDate",
                 "residentRegistrationDate",
-                "leaseholdRegistrationCompleted"
+                "leaseholdRegistrationCompleted",
+                "registrationNamesTenant"
               ],
               {
                 "args": [
@@ -8044,7 +8046,7 @@
                   {
                     "args": [
                       "hasOpposingPower",
-                      "제3조 제1항 대항요건 구비",
+                      "심사 대상 임차인의 해당 주택에 대한 대항력 구비",
                       null,
                       null,
                       null
@@ -8225,7 +8227,7 @@
               {
                 "args": [
                   "causePrimaFacieShown",
-                  "신청 이유 및 원인 사실 소명 (PrimaFacie)",
+                  "임차권등기명령 신청 이유 및 원인 사실 소명",
                   "primaFacie",
                   "tenant",
                   "constitutive"
@@ -8424,7 +8426,7 @@
           {
             "args": [
               "causePrimaFacieShown",
-              "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)",
+              "임차권등기명령 신청 이유 및 원인 사실 소명",
               "primaFacie",
               "tenant",
               "constitutive"
@@ -8462,7 +8464,20 @@
         "qualifiers": []
       },
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외",
+          "phrase": "임차권등기를 마치면",
+          "rationale": "전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사",
+          "phrase": "이미 대항력이나 우선변제권을 취득한 경우",
+          "rationale": "하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -8521,7 +8536,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "임차권등기 완료 이후 해당 주택을 임차한 후속 임차인",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null
@@ -8549,7 +8564,7 @@
           {
             "args": [
               "leaseholdRegistrationCompleted",
-              "임차권등기명령 집행에 따른 임차권등기 완료",
+              "심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료",
               null,
               null,
               null
@@ -8560,16 +8575,31 @@
             "args": [
               {
                 "args": [
-                  "isPriorRegisteredTenant",
-                  "임차권등기 이전 대항력·우선변제권 기취득 여부",
+                  "registrationNamesTenant",
+                  "그 등기가 심사 대상 임차인과 해당 임대차에 관한 것임",
                   null,
                   null,
                   null
                 ],
                 "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "isPriorRegisteredTenant",
+                      "등기 이전 해당 임차인의 대항력·우선변제권 기취득 여부",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "not"
               }
             ],
-            "op": "not"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -8604,7 +8634,20 @@
         "qualifiers": []
       },
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외",
+          "phrase": "임차권등기를 마치면",
+          "rationale": "전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사",
+          "phrase": "이미 대항력이나 우선변제권을 취득한 경우",
+          "rationale": "하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -8653,7 +8696,16 @@
         "qualifiers": []
       },
       "enumeration": null,
-      "exc": null,
+      "exc": {
+        "args": [
+          "subsequentToLeaseholdRegOrder",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
       "fiction": null,
       "from": "2013-08-13",
       "id": "RULE-HL-3_3-5-PRESERVE",
@@ -8675,7 +8727,7 @@
           {
             "args": [
               "leaseholdRegistrationCompleted",
-              "임차권등기명령 집행 완료",
+              "심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료",
               null,
               null,
               null
@@ -8684,13 +8736,28 @@
           },
           {
             "args": [
-              "isPriorRegisteredTenant",
-              "임차권등기 이전 이미 대항력·우선변제권을 취득한 임차인",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  "registrationNamesTenant",
+                  "그 등기가 심사 대상 임차인과 해당 임대차에 관한 것임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "isPriorRegisteredTenant",
+                  "등기 이전 해당 임차인의 대항력·우선변제권 기취득 여부",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -8784,7 +8851,7 @@
           {
             "args": [
               "leaseholdRegistrationCompleted",
-              "임차권등기명령 집행 완료 주택",
+              "심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료",
               null,
               null,
               null
@@ -8794,7 +8861,7 @@
           {
             "args": [
               "subsequentToLeaseholdRegOrder",
-              "임차권등기 완료 이후 임차한 후속 임차인",
+              "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
               null,
               null,
               null
@@ -9119,6 +9186,12 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교",
+          "phrase": "2기의 차임액에 달하도록 연체",
+          "rationale": "달력상의 연체 기간 및 이미 해소된 연체 이력과 구별",
+          "status": "modelingAssumption"
+        },
+        {
           "choice": "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용",
           "phrase": "그 기간이 끝난 때",
           "rationale": "날짜 단위에서 만료 전 의제 방지",
@@ -9151,15 +9224,15 @@
               "ge",
               {
                 "args": [
-                  "overdueRentMonths",
-                  "months"
+                  "rentPeriodsInArrearsAtExpiry",
+                  "scalar"
                 ],
                 "op": "input"
               },
               {
                 "args": [
                   2,
-                  "months"
+                  "scalar"
                 ],
                 "op": "const"
               }
@@ -9407,7 +9480,7 @@
             "landlordNoticeDate",
             "landlordNotifiedIn6To2Months",
             "tenantNotifiedBefore2Months",
-            "overdueRentMonths"
+            "rentPeriodsInArrearsAtExpiry"
           ],
           {
             "args": [
@@ -9743,7 +9816,7 @@
             "landlordNoticeDate",
             "landlordNotifiedIn6To2Months",
             "tenantNotifiedBefore2Months",
-            "overdueRentMonths"
+            "rentPeriodsInArrearsAtExpiry"
           ],
           {
             "args": [
@@ -9830,7 +9903,20 @@
         ]
       },
       "category": "competence",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교",
+          "phrase": "차임을 연체한 사실이 있는 경우",
+          "rationale": "각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분",
+          "phrase": "다음 각 호의 어느 하나",
+          "rationale": "단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음",
+          "status": "openForPlane2"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -9884,15 +9970,15 @@
               "ge",
               {
                 "args": [
-                  "overdueRentMonths",
-                  "months"
+                  "maxRentPeriodsInArrearsByDemand",
+                  "scalar"
                 ],
                 "op": "input"
               },
               {
                 "args": [
                   2,
-                  "months"
+                  "scalar"
                 ],
                 "op": "const"
               }
@@ -9903,73 +9989,67 @@
             "args": [
               {
                 "args": [
-                  "fraudulentLease",
-                  "2호: 거짓·부정 임차",
-                  null,
-                  null,
-                  null
+                  "HL-SLOT-6_3-1-2-DISHONEST-LEASE",
+                  "거짓이나 그 밖의 부정한 방법으로 임차함",
+                  "landlord",
+                  "highProbability"
                 ],
-                "op": "fact"
+                "op": "slot"
               },
               {
                 "args": [
                   {
                     "args": [
-                      "agreedCompensation",
-                      "3호: 합의 상당 보상 제공",
-                      null,
-                      null,
-                      null
+                      "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION",
+                      "서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함",
+                      "landlord",
+                      "highProbability"
                     ],
-                    "op": "fact"
+                    "op": "slot"
                   },
                   {
                     "args": [
                       {
                         "args": [
-                          "unauthorizedSublease",
-                          "4호: 무단 전대",
-                          null,
-                          null,
-                          null
+                          "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT",
+                          "임대인의 동의 없이 주택의 전부 또는 일부를 전대함",
+                          "landlord",
+                          "highProbability"
                         ],
-                        "op": "fact"
+                        "op": "slot"
                       },
                       {
                         "args": [
                           {
                             "args": [
-                              "grossNegligenceDamage",
-                              "5호: 고의·중과실 파손",
-                              null,
-                              null,
-                              null
+                              "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE",
+                              "임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함",
+                              "landlord",
+                              "highProbability"
                             ],
-                            "op": "fact"
+                            "op": "slot"
                           },
                           {
                             "args": [
                               {
                                 "args": [
-                                  "housingDestroyed",
-                                  "6호: 목적물 멸실",
-                                  null,
-                                  null,
-                                  null
+                                  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS",
+                                  "주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함",
+                                  "landlord",
+                                  "highProbability"
                                 ],
-                                "op": "fact"
+                                "op": "slot"
                               },
                               {
                                 "args": [
                                   {
                                     "args": [
-                                      "demolitionOrReconstruction",
-                                      "7호: 적법 철거·재건축",
-                                      null,
-                                      null,
-                                      null
+                                      "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING",
+                                      "제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함",
+                                      "landlord",
+                                      "highProbability"
                                     ],
-                                    "op": "fact"
+                                    "op": "slot"
                                   },
                                   {
                                     "args": [
@@ -10592,6 +10672,12 @@
       "category": "competence",
       "commitments": [
         {
+          "choice": "증액 방향의 부적정성은 임대인의 별도 평가 슬롯으로 심사",
+          "phrase": "적절하지 아니하게 된 때",
+          "rationale": "감액 근거의 확정을 증액의 근거로 사용하지 않음",
+          "status": "openForPlane2"
+        },
+        {
           "choice": "원 단위 미만 버림(divFloor)을 상한으로 채택하고, 시·도 조례 상한(bps)이 있으면 법정 5% 범위 내에서 하향 캡 적용",
           "phrase": "약정한 차임이나 보증금의 20분의 1의 금액을 초과하지 못한다",
           "rationale": "상한 '초과 금지' 문언과 제2항 단서('본문의 범위에서 조례로 달리 정할 수 있다')를 정수 연산으로 정확히 반영",
@@ -10801,9 +10887,9 @@
             "args": [
               {
                 "args": [
-                  "HL-SLOT-7-1-INAPPROPRIATE-RENT",
-                  "조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때",
-                  "$proponent",
+                  "HL-SLOT-7-1-INCREASE",
+                  "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함",
+                  "landlord",
                   "highProbability"
                 ],
                 "op": "slot"
@@ -11069,7 +11155,14 @@
         "qualifiers": []
       },
       "category": "competence",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "감액 방향의 부적정성은 임차인의 별도 평가 슬롯으로 심사",
+          "phrase": "적절하지 아니하게 된 때",
+          "rationale": "증액의 근거나 청구 의사만으로 감액 필요성을 확정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -11119,9 +11212,9 @@
         "args": [
           {
             "args": [
-              "HL-SLOT-7-1-INAPPROPRIATE-RENT",
-              "조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때",
-              "$proponent",
+              "HL-SLOT-7-1-REDUCTION",
+              "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함",
+              "tenant",
               "highProbability"
             ],
             "op": "slot"
@@ -11213,7 +11306,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null
@@ -11314,7 +11407,14 @@
         "qualifiers": []
       },
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "법 위반과 불리함을 임차인 측 별도 평가 슬롯으로 심사",
+          "phrase": "임차인에게 불리한 것",
+          "rationale": "한 판단으로 다른 판단을 대신하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -11371,23 +11471,21 @@
         "args": [
           {
             "args": [
-              "clauseViolatesHousingLeaseAct",
-              "주택임대차보호법 위반 약정",
-              null,
-              null,
-              null
+              "HL-SLOT-10-CONTRARY",
+              "해당 약정이 주택임대차보호법을 위반함",
+              "tenant",
+              "highProbability"
             ],
-            "op": "fact"
+            "op": "slot"
           },
           {
             "args": [
-              "clauseUnfavorableToTenant",
-              "임차인에게 불리한 약정",
-              null,
-              null,
-              null
+              "HL-SLOT-10-UNFAVORABLE",
+              "해당 약정이 임차인에게 불리함",
+              "tenant",
+              "highProbability"
             ],
-            "op": "fact"
+            "op": "slot"
           }
         ],
         "op": "and"
@@ -11855,7 +11953,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null
@@ -12110,7 +12208,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null

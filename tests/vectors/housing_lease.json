@@ -228,7 +228,7 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0
+        "maxRentPeriodsInArrearsByDemand": 0
       },
       "ruleIds": [
         "RULE-HL-6_3-1"
@@ -255,13 +255,7 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0,
-        "fraudulentLease": false,
-        "agreedCompensation": false,
-        "unauthorizedSublease": false,
-        "grossNegligenceDamage": false,
-        "housingDestroyed": false,
-        "demolitionOrReconstruction": false
+        "maxRentPeriodsInArrearsByDemand": 0
       },
       "slotInputs": {
         "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
@@ -272,6 +266,30 @@
         "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
           "kind": "unproven",
           "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
+          "kind": "disproved",
           "std": "highProbability"
         }
       },
@@ -300,13 +318,7 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0,
-        "fraudulentLease": false,
-        "agreedCompensation": false,
-        "unauthorizedSublease": false,
-        "grossNegligenceDamage": false,
-        "housingDestroyed": false,
-        "demolitionOrReconstruction": false
+        "maxRentPeriodsInArrearsByDemand": 0
       },
       "slotInputs": {
         "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
@@ -314,6 +326,30 @@
           "std": "primaFacie"
         },
         "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -343,7 +379,7 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0
+        "maxRentPeriodsInArrearsByDemand": 0
       },
       "slotInputs": {
         "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
@@ -376,8 +412,8 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0,
-        "monthsBeforeExpiry": 4
+        "monthsBeforeExpiry": 4,
+        "maxRentPeriodsInArrearsByDemand": 0
       },
       "ruleIds": [
         "RULE-HL-6_3-1"
@@ -406,7 +442,7 @@
         "localOrdinanceCapBps": 300
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -439,7 +475,7 @@
         "requestedIncreaseRatioPct": 4
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -470,7 +506,7 @@
         "requestedRentWon": 1030000
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -501,7 +537,7 @@
         "requestedRentWon": 1060000
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -533,7 +569,7 @@
         "localOrdinanceCapBps": null
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -565,7 +601,7 @@
         "localOrdinanceCapBps": null
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+        "HL-SLOT-7-1-INCREASE": {
           "kind": "unproven",
           "burdenBearer": "landlord",
           "std": "highProbability"
@@ -586,16 +622,23 @@
     "vectorId": "HL_10_UNFAVORABLE_CLAUSE_VOID_ACTIVE",
     "description": "법 위반 및 임차인 불리 약정 시 강행무효 규범 L1/L2 tTrue, L3 true",
     "request": {
-      "facts": {
-        "clauseViolatesHousingLeaseAct": true,
-        "clauseUnfavorableToTenant": true
-      },
+      "facts": {},
       "timeline": {
         "asOf": "2026-06-01"
       },
       "ruleIds": [
         "RULE-HL-10"
-      ]
+      ],
+      "slotInputs": {
+        "HL-SLOT-10-CONTRARY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-10-UNFAVORABLE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
     },
     "expected": {
       "epistemicTruth": "true",
@@ -608,16 +651,23 @@
     "vectorId": "HL_10_FAVORABLE_CLAUSE_INACTIVE",
     "description": "임차인에게 유리한 약정 시 제10조 무효 규범 미적용(L1/L2 tFalse)",
     "request": {
-      "facts": {
-        "clauseViolatesHousingLeaseAct": true,
-        "clauseUnfavorableToTenant": false
-      },
+      "facts": {},
       "timeline": {
         "asOf": "2026-06-01"
       },
       "ruleIds": [
         "RULE-HL-10"
-      ]
+      ],
+      "slotInputs": {
+        "HL-SLOT-10-CONTRARY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-10-UNFAVORABLE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
     },
     "expected": {
       "epistemicTruth": "false",
@@ -651,7 +701,8 @@
         "subsequentToLeaseholdRegOrder": false,
         "ownershipTransferred": true,
         "hasFixedDate": true,
-        "auctionOrPublicSale": true
+        "auctionOrPublicSale": true,
+        "registrationNamesTenant": true
       }
     },
     "expected": {
@@ -778,15 +829,10 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0,
-        "fraudulentLease": false,
-        "agreedCompensation": false,
-        "unauthorizedSublease": false,
-        "grossNegligenceDamage": false,
-        "housingDestroyed": false,
-        "demolitionOrReconstruction": false,
         "landlordNotifiedIn6To2Months": false,
-        "tenantNotifiedBefore2Months": false
+        "tenantNotifiedBefore2Months": false,
+        "maxRentPeriodsInArrearsByDemand": 0,
+        "rentPeriodsInArrearsAtExpiry": 0
       },
       "slotInputs": {
         "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
@@ -800,6 +846,30 @@
           "std": "highProbability"
         },
         "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -858,8 +928,8 @@
       "facts": {
         "landlordNotifiedIn6To2Months": false,
         "tenantNotifiedBefore2Months": false,
-        "overdueRentMonths": 0,
-        "tenantSentTerminationNotice": true
+        "tenantSentTerminationNotice": true,
+        "rentPeriodsInArrearsAtExpiry": 0
       },
       "slotInputs": {
         "HL-SLOT-6-3-MATERIAL-BREACH": {
@@ -984,15 +1054,10 @@
       "facts": {
         "renewalUsedCount": 0,
         "tenantDemandedRenewal": true,
-        "overdueRentMonths": 0,
-        "fraudulentLease": false,
-        "agreedCompensation": false,
-        "unauthorizedSublease": false,
-        "grossNegligenceDamage": false,
-        "housingDestroyed": false,
-        "demolitionOrReconstruction": false,
         "landlordNotifiedIn6To2Months": false,
-        "tenantNotifiedBefore2Months": false
+        "tenantNotifiedBefore2Months": false,
+        "maxRentPeriodsInArrearsByDemand": 0,
+        "rentPeriodsInArrearsAtExpiry": 0
       },
       "slotInputs": {
         "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
@@ -1006,6 +1071,30 @@
           "std": "highProbability"
         },
         "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -1041,6 +1130,98 @@
         "judgments": {
           "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
         }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_DISTINCT_ARREARS",
+    "description": "과거 두 지급기의 차임액까지 연체한 뒤 완납한 경우 갱신요구 거절사유가 있으나 만료 당시 연체로 묵시적 갱신을 막지 않는다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "tenantDemandedRenewal": true,
+        "monthsBeforeExpiry": 3,
+        "renewalUsedCount": 0,
+        "maxRentPeriodsInArrearsByDemand": 2,
+        "rentPeriodsInArrearsAtExpiry": 0,
+        "landlordNotifiedIn6To2Months": false,
+        "tenantNotifiedBefore2Months": false
+      },
+      "slotInputs": {
+        "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-6_3-1": "false",
+          "RULE-HL-6-1": "true"
+        },
+        "judgments": {}
+      }
+    }
+  },
+  {
+    "vectorId": "HL_7_DISTINCT_DIRECTIONS",
+    "description": "감액의 필요성이 인정되어도 임대인의 증액 근거는 미정이다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "monthsSinceLastIncrease": 14,
+        "requestedIncreaseRatioPct": 3,
+        "localOrdinanceCapBps": null,
+        "requestingRentReduction": true
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-REDUCTION": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-7-1": "unknown",
+          "RULE-HL-7-1-REDUCE": "true"
+        },
+        "judgments": {}
+      }
+    }
+  },
+  {
+    "vectorId": "HL_3_3_LATER_TENANT",
+    "description": "후속 임차인은 기존 임차인의 등기로 대항력이나 우선변제권을 유지하지 않는다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "leaseholdRegistrationCompleted": true,
+        "registrationNamesTenant": false,
+        "isPriorRegisteredTenant": true,
+        "subsequentToLeaseholdRegOrder": true,
+        "housingDelivered": false,
+        "ownershipTransferred": true
+      },
+      "slotInputs": {}
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-3_3-5-ACQUIRE": "false",
+          "RULE-HL-3_3-5-PRESERVE": "false",
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-3-4": "false"
+        },
+        "judgments": {}
       }
     }
   }

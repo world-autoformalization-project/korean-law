@@ -1,0 +1,64 @@
+# 주택임대차에서 같은 표현을 구별하는 기준
+
+[법률 원문과 판본](../../src/laws/statutes/housing_lease/source_texts.json)에 연결한 [규칙](../../lean/LexKernel/Laws/Statutes/HousingLease.lean)은 한 사건에서 심사 대상 임차인 한 명과 임대차 한 건을 전제한다. [공통 관찰](../../lean/LexKernel/Laws/Statutes/HousingLease/Observations.lean)은 이 범위 안에서만 공유한다. 다른 임대차의 자료를 같은 입력에 섞지 않는다. [사례](../../tests/vectors/housing_lease.json)와 [경계 검사](../../tests/housing-context.test.mjs)에서 아래 구분을 확인할 수 있다.
+
+## 누구에 관한 등기인가
+
+[제3조의3 제5항·제6항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1031734045)에서 같은 주택에 대한 등기가 서로 다른 임차인에게 미치는 효과를 나눈다.
+
+| 사건의 사실 키 | 확인할 내용 |
+|---|---|
+| `leaseholdRegistrationCompleted` | 등기명령에 따른 임차권등기가 심사 대상 주택 또는 해당 부분에 완료되었는가 |
+| `registrationNamesTenant` | 그 등기가 지금 심사 중인 임차인의 해당 임대차에 관한 것인가 |
+| `isPriorRegisteredTenant` | 그 임차인이 등기 전 대항력과 우선변제권을 모두 갖고 있었는가 |
+| `subsequentToLeaseholdRegOrder` | 지금 심사 중인 임차인이 그 등기 완료 후 같은 주택 또는 해당 부분을 임차했는가 |
+
+등기 완료만으로 제5항의 신규 취득이나 유지가 확정되지 않는다. 명의인 자료가 필요하며 후속 임차인으로 확인되면 두 경로 모두 배제한다. 명의인과 후속 임차인이 동시에 참이면 후속 임차인 배제를 적용하고 입력의 일관성은 별도로 확인한다. 제6항의 최우선변제 배제는 해당 임차인이 다른 근거로 얻은 대항력을 없애지 않는다. 제8조 및 시행령은 후속 임차인이라는 관찰 자체가 등기 완료와 동일 범위라는 요건까지 포함한다고 전제한다.
+
+두 권리의 취득 시점이 다른 경우가 남는다. 둘 다 기취득한 때에만 `isPriorRegisteredTenant`에 참을, 둘 다 없을 때에만 거짓을 준다. 한 권리만 기취득한 경우에는 이 묶음 판단을 생략하고 권리별 시점을 따로 검토한다.
+
+## 어느 시점에 얼마를 연체했는가
+
+[제6조 제3항](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0006&lsiSeq=276291&urlMode=lsScJoRltInfoR)은 만료 당시의 미납액을, [제6조의3 제1항 제1호](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1033932969)는 해당 임대차에서 갱신요구일까지의 연체 이력을 심사하는 방식으로 구체화했다.
+
+- `rentPeriodsInArrearsAtExpiry`는 만료 당시 미납액에 포함되는 약정 차임의 지급기 수다.
+- `maxRentPeriodsInArrearsByDemand`는 갱신요구일까지 각 시점의 미납액을 당시 약정 차임으로 환산한 지급기 수의 최댓값이다.
+
+두 입력은 음이 아닌 정수(`scalar`)다. 한 지급기의 차임이 50만 원으로 일정할 때 99만 원은 1, 100만 원은 2를 입력한다. 석 달마다 지급하기로 했다면 한 지급기는 석 달이다. 약정 변동이나 일부 변제의 충당은 외부 확인이 필요하다. 만료 전에 완납한 사건에서 두 값이 각각 0과 2일 수 있다. 예전 `overdueRentMonths`는 전환에 필요한 시점과 금액 정보가 부족하다.
+
+## 어떤 평가에 대한 증거인가
+
+아래 키는 모두 [빈 평가 슬롯](../../lean/LexKernel/Laws/Statutes/HousingLease/Slots.lean)이며 `slotInputs`로 해당 평가의 증명 상태를 받는다. 종전의 참거짓 사실을 자동 전환하지 않는다. 증명책임자와 `highProbability` 기준은 절차 모형에서 택한 가정이다. 입력이 없으면 증거상 미정이다. 민사 변론종결 단계에서 주장되지 않은 항변을 처리한 결과는 달라질 수 있다.
+
+| 종전 사실 | 새 슬롯 | 판단 범위 |
+|---|---|---|
+| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE` | 거짓 또는 부정한 임차 방법 |
+| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION` | 합의 및 상당한 보상 제공 |
+| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT` | 동의 없는 전대 |
+| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE` | 임차인의 고의 또는 중과실로 인한 파손 |
+| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS` | 멸실로 인한 임대차 목적 달성 불능 |
+| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` | 해당 목의 사유와 철거·재건축을 위한 점유 회복 필요성 |
+| `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` | 개별 약정의 법 위반 |
+| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` | 같은 약정이 임차인에게 불리한지 |
+
+제6조의3 제1항 제2호부터 제9호는 임대인 측에서 주장하는 각 호 전체의 평가다. 세부 평가 요소를 별도 사실에서 추론하지 않는다. 제10조는 임차인 측 두 평가가 모두 있어야 해당 약정의 무효가 성립한다.
+
+[제7조 제1항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031734231)의 증액 필요성은 임대인 측 `HL-SLOT-7-1-INCREASE`로, 감액 필요성은 임차인 측 `HL-SLOT-7-1-REDUCTION`으로 받는다. 종전 `HL-SLOT-7-1-INAPPROPRIATE-RENT`는 더 이상 등록되지 않는다. 한 방향의 증명을 다른 방향의 증명이나 반증으로 사용하지 않는다. 서로 모순되는 두 평가를 동시에 제공한 경우 사실관계와 증거의 정합성을 별도로 살핀다.
+
+탐색 모드의 [실험적 제안](../../src/interpretive/housing_lease.rs)은 물가·조세의 상승 또는 약정 차임보다 높은 시장 차임을 양수로, 하락 또는 더 낮은 시장 차임을 음수로 받는다. 0을 제외한 부호가 모두 같을 때 그 방향에만 제안한다. 방향이 섞이거나 모두 0이면 보류한다. 물가·조세 3%, 시장 차임 괴리 5%라는 절댓값 기준과 부호 해석은 실험용이다. 기본 모드에서 이 수치가 법정 요건을 자동으로 충족시키지 않는다.
+
+## 폐기한 단일 사실 입력
+
+종전 키를 입력하면 평가를 중단한다. 새 키에서 확인하려는 대상과 시점을 구분해 다시 입력한다.
+
+| 폐기 키 | 대체 키 |
+|---|---|
+| `overdueRentMonths` | `rentPeriodsInArrearsAtExpiry`, `maxRentPeriodsInArrearsByDemand` |
+| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE` |
+| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION` |
+| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT` |
+| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE` |
+| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS` |
+| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` |
+| `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` |
+| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` |

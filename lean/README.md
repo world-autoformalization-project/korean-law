@@ -23,7 +23,7 @@
 저장소 루트에서 `node scripts/run.mjs eval`을 실행합니다. 각 줄은 JSON 한 개입니다. 실패하면 그 줄에 `error`가 돌아옵니다. 금액과 비율은 정수입니다. 원화, 개월 수, 백분율, bp는 별도 단위입니다. 큰 정수를 읽을 때 클라이언트의 정밀도에 주의하세요.
 
 ```json
-{"timeline":{"asOf":"2026-06-01"},"facts":{"monthsSinceLastIncrease":13,"currentRentWon":1000000,"requestedRentWon":1030000,"localOrdinanceCapBps":300},"slotInputs":{"HL-SLOT-7-1-INAPPROPRIATE-RENT":{"kind":"proved","std":"highProbability"}},"sensitivity":"RULE-HL-7-1"}
+{"timeline":{"asOf":"2026-06-01"},"facts":{"monthsSinceLastIncrease":13,"currentRentWon":1000000,"requestedRentWon":1030000,"localOrdinanceCapBps":300},"slotInputs":{"HL-SLOT-7-1-INCREASE":{"kind":"proved","std":"highProbability"}},"sensitivity":"RULE-HL-7-1"}
 ```
 
 - `facts`의 생략은 미상, `null`은 명시적 부재입니다. 불리언은 직접 주어진 사실입니다. 증거 객체의 `kind`는 `proved`, `disproved`, `unproven`입니다. 마지막에는 비어 있지 않은 `burdenBearer`가 필요합니다. 이 세 필드 외의 메타데이터로 권위를 부여할 수 없습니다. `std`는 `primaFacie`, `highProbability`, `beyondReasonableDoubt`입니다.

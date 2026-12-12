@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Observations
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 
 namespace LexKernel.Laws.Decrees.HousingLeaseDecree
@@ -70,7 +71,7 @@ private def protection (id title version : String) (source : Source) : 규범 wh
   proponent := "tenant"
   pre := 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
     판단 (Statutes.HousingLease.Concepts.decreeThresholdMet.template)
-  exc := some (사실 "subsequentToLeaseholdRegOrder" "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제")
+  exc := some Statutes.HousingLease.Observations.subsequentTenant
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "super_priority_decree_protected_amount", qualifiers := [("decreeVersion", version)] })
   references := ["RULE-HL-8-1"]

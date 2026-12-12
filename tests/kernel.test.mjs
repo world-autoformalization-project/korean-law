@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 
+const cleared = {
+  "HL-SLOT-6_3-1-2-DISHONEST-LEASE":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING":{kind:"disproved",std:"highProbability"},
+};
+
 const ext = process.platform==="win32"?".exe":"";
 const kernel="lean/.lake/build/bin/lexkernel"+ext;
 const ctl="rust/target/debug/lexctl"+ext;
@@ -72,7 +81,7 @@ test("shared scope, excluded claimant, open roster and invalid groups",()=>{
   relations[0].facts.houseValueWon=3000;
   assert.match(evaluate({relations}).error,/inconsistent/);
 });
-const rentSlot="HL-SLOT-7-1-INAPPROPRIATE-RENT";
+const rentSlot="HL-SLOT-7-1-INCREASE";
 const proved={kind:"proved",std:"highProbability"};
 const rent=(currentRentWon,requestedRentWon,localOrdinanceCapBps)=>({...request({currentRentWon,requestedRentWon,monthsSinceLastIncrease:12,requestedIncreaseRatioPct:1,localOrdinanceCapBps}),slotInputs:{[rentSlot]:proved}});
 for (const [base,delta,rate] of [[100000019,5000000,null],[19,0,null],[20,1,null],[1000,30,300],[1000,50,900]]) {
@@ -124,14 +133,15 @@ test("termination power, delayed effect and mutatis clause replacement",()=>{
     if (renewal==="renewedByImpliedRenewal") assert.equal(early.rules["RULE-HL-6_2-NOTICE"].pleadingClosure,"true");
   }
 });
-const renewal=request({renewedByDemand:false,monthsBeforeExpiry:3,renewalUsedCount:0,overdueRentMonths:0,tenantDemandedRenewal:true});
+const renewal=request({renewedByDemand:false,monthsBeforeExpiry:3,renewalUsedCount:0,maxRentPeriodsInArrearsByDemand:0,tenantDemandedRenewal:true});
+renewal.slotInputs=cleared;
 const renewalId="RULE-HL-6_3-1";
 test("civil default, open record, forced exception and sensitivity",()=>{
   const r=evaluate({...renewal,sensitivity:renewalId});
   assert.equal(r.rules[renewalId].pleadingClosure,"true");
   assert.equal(r.sensitivity.critical.length,2);
   assert.equal(evaluate({...renewal,procedure:"openRecord"}).rules[renewalId].pleadingClosure,"unknown");
-  const overdue={...renewal,facts:{...renewal.facts,overdueRentMonths:2},sensitivity:renewalId};
+  const overdue={...renewal,facts:{...renewal.facts,maxRentPeriodsInArrearsByDemand:2},sensitivity:renewalId};
   assert.deepEqual(evaluate(overdue).sensitivity.critical,[]);
 });
 test("strict, exploratory, and caller asserted evidence",()=>{
@@ -177,7 +187,7 @@ test("insufficient information does not grant a monetary benefit",()=>{
   assert.equal(r.computedValues.protectedAmountWon.hi,55000000);
 });
 test("lease formation, continuation and partial voidness coexist",()=>{
-  const out=evaluate(request({agreedUseAndProfit:true,agreedRentPayment:true,leaseEnded:true,depositUnreturned:true,clauseViolatesHousingLeaseAct:true,clauseUnfavorableToTenant:true}));
+  const out=evaluate({...request({agreedUseAndProfit:true,agreedRentPayment:true,leaseEnded:true,depositUnreturned:true}),slotInputs:{"HL-SLOT-10-CONTRARY":proved,"HL-SLOT-10-UNFAVORABLE":proved}});
   assert.equal(judgment(out,"lease_formed").pleadingClosure,"true");
   assert.ok(out.rules["RULE-HL-4-2"].fiction);
   assert.equal(out.rules["RULE-CIVIL-618"].validity,null);
@@ -210,7 +220,7 @@ test("calendar inputs prevent fallback and report coexisting approximations",()=
   assert.equal(evaluate(r).rules["RULE-HL-7-1"].pleadingClosure,"true");
 });
 test("later delivery controls effect and a separate path can survive",()=>{
-  const facts={housingDelivered:true,residentRegistrationFiled:true,leaseholdRegistrationCompleted:true,isPriorRegisteredTenant:false,subsequentToLeaseholdRegOrder:false};
+  const facts={housingDelivered:true,residentRegistrationFiled:true,leaseholdRegistrationCompleted:true,registrationNamesTenant:true,isPriorRegisteredTenant:false,subsequentToLeaseholdRegOrder:false};
   const r=evaluate(request(facts,{housingDeliveryDate:"2026-06-01",residentRegistrationDate:"2026-05-27"}));
   assert.equal(r.rules["RULE-HL-3-1"].epistemic,"false");
   const j=judgment(r,"opposing_power");
@@ -227,6 +237,7 @@ test("a later tenant is excluded without invalidating the parent statute",()=>{
 });
 test("reduction operates independently of the waiting period",()=>{
   const q=rent(1000,800,null);
+  q.slotInputs={"HL-SLOT-7-1-REDUCTION":proved};
   Object.assign(q.facts,{monthsSinceLastIncrease:2,requestingRentReduction:true});
   const out=evaluate(q);
   assert.equal(out.rules["RULE-HL-7-1-REDUCE"].pleadingClosure,"true");
@@ -239,7 +250,7 @@ test("an explicit negative stipulation cannot erase established support",()=>{
   assert.match(evaluate(c).error,/contradicts/);
 });
 test("prior tenant preservation is distinct from new acquisition",()=>{
-  const r=evaluate(request({leaseholdRegistrationCompleted:true,isPriorRegisteredTenant:true,subsequentToLeaseholdRegOrder:false}));
+  const r=evaluate(request({leaseholdRegistrationCompleted:true,registrationNamesTenant:true,isPriorRegisteredTenant:true,subsequentToLeaseholdRegOrder:false}));
   assert.equal(r.rules["RULE-HL-3_3-5-PRESERVE"].pleadingClosure,"true");
   assert.equal(r.rules["RULE-HL-3_3-5-ACQUIRE"].pleadingClosure,"false");
   assert.equal(judgment(r,"priority_repayment_qualification").pleadingClosure,"true");
@@ -265,7 +276,7 @@ test("unassigned burdens admit procedural roles but reject invented parties", ()
 });
 
 test("implied renewal and its notice power begin after the last lease day",()=>{
-  const facts={landlordNotifiedIn6To2Months:false,tenantNotifiedBefore2Months:false,overdueRentMonths:0,renewedByImpliedRenewal:true,renewedByDemand:false,tenantDemandedRenewal:false,tenantSentTerminationNotice:false};
+  const facts={landlordNotifiedIn6To2Months:false,tenantNotifiedBefore2Months:false,rentPeriodsInArrearsAtExpiry:0,renewedByImpliedRenewal:true,renewedByDemand:false,tenantDemandedRenewal:false,tenantSentTerminationNotice:false};
   for(const [day,expected] of [["2026-06-01","false"],["2026-12-31","false"],["2027-01-01","true"]]) {
     const out=evaluate(request(facts,{leaseExpiryDate:"2026-12-31"},day));
     for (const id of ["RULE-HL-6-1","RULE-HL-6-2","RULE-HL-6_2-NOTICE"]) assert.equal(out.rules[id].pleadingClosure,expected,id+" "+day);

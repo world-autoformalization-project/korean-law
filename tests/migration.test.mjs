@@ -2,6 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
+const cleared = {
+  "HL-SLOT-6_3-1-2-DISHONEST-LEASE":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING":{kind:"disproved",std:"highProbability"},
+};
+
 const kernel = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
 function evaluate(facts, asOf, events, options = {}) {
   const input = JSON.stringify({ facts, timeline: { asOf, events }, ...options }) + "\n";
@@ -42,7 +51,7 @@ test("three calendar months include the last day before termination defeats the 
 });
 
 test("the Sunday renewal deadline does not roll forward to Monday", () => {
-  const facts = { tenantDemandedRenewal: true, renewalUsedCount: 0, overdueRentMonths: 0,
+  const facts = { tenantDemandedRenewal: true, renewalUsedCount: 0, maxRentPeriodsInArrearsByDemand: 0,
     renewedByDemand: false, monthsBeforeExpiry: 3 };
   for (const [renewalDemandDate, expected] of [["2024-06-30", "true"], ["2024-07-01", "false"]]) {
     const { rules } = evaluate(facts, "2024-07-02", { renewalDemandDate, leaseExpiryDate: "2024-08-31" });
@@ -56,9 +65,9 @@ test("unproven refusal grounds remain individually decisive until one is proved"
   const reason = "HL-SLOT-6_3-1-9-SERIOUS-REASON";
   const unproven = { kind: "unproven", std: "highProbability", burdenBearer: "landlord" };
   const run = evidence => evaluate({
-    tenantDemandedRenewal: true, renewalUsedCount: 0, overdueRentMonths: 0, renewedByDemand: false
+    tenantDemandedRenewal: true, renewalUsedCount: 0, maxRentPeriodsInArrearsByDemand: 0, renewedByDemand: false
   }, "2026-04-01", { leaseExpiryDate: "2026-08-31", renewalDemandDate: "2026-04-01" },
-  { sensitivity, slotInputs: { [residence]: evidence, [reason]: unproven } });
+  { sensitivity, slotInputs: { ...cleared, [residence]: evidence, [reason]: unproven } });
   const open = run(unproven);
   assert.equal(open.rules[sensitivity].pleadingClosure, "true");
   assert.deepEqual(open.sensitivity.critical.sort(), [residence, reason]);
