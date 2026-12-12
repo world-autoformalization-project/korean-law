@@ -2037,5 +2037,212 @@
       "path": "/pre/args/1/args/1/args/0",
       "expected": "ROAD-SLOT-55-SIMILAR"
     }
+  ],
+  "RULE-CIVPROC-498-BAR": [
+    {
+      "phrase": "상소를 제기할 수 있는 기간",
+      "path": "/pre/args/0/args/1/args/0/onOrBefore/later",
+      "expected": "civilAppealLastDay"
+    },
+    {
+      "phrase": "적법한 상소제기",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0",
+      "expected": "CIVPROC-498-ADMISSIBLE"
+    }
+  ],
+  "RULE-CIVPROC-498": [
+    {
+      "phrase": "그 기간 이내에",
+      "path": "/pre/args/1/args/0/args/0/dayLE/days",
+      "expected": 1
+    },
+    {
+      "phrase": "확정되지 아니한다",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "expected": "civil_finality_bar"
+    }
+  ],
+  "RULE-CIVPROC-216-1": [
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVPROC-498"
+    },
+    {
+      "phrase": "주문에 포함된 것",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVPROC-216-OPERATIVE"
+    }
+  ],
+  "RULE-CIVPROC-216-2": [
+    {
+      "phrase": "성립되는지 아닌지의 판단",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "civilSetOffDecided"
+    },
+    {
+      "phrase": "대항한 액수에 한하여",
+      "path": "/outputs/civilSetOffCoveredWon/op",
+      "expected": "min"
+    },
+    {
+      "phrase": "대항한 액수",
+      "path": "/outputs/civilSetOffCoveredWon/args/1/args/0",
+      "expected": "civilSetOffOpposedWon"
+    }
+  ],
+  "RULE-CIVPROC-216-2-FULL": [
+    {
+      "phrase": "액수에 한하여",
+      "path": "/pre/args/1/args/0",
+      "expected": "le"
+    }
+  ],
+  "RULE-CIVPROC-216-BIND": [
+    {
+      "phrase": "기판력",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVPROC-216-IDENTITY"
+    },
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "RULE-CIVPROC-218-1"
+    }
+  ],
+  "RULE-CIVPROC-218-1": [
+    {
+      "phrase": "당사자",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "civilNamedParty"
+    },
+    {
+      "phrase": "승계인",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "CIVPROC-218-SUCCESSOR"
+    },
+    {
+      "phrase": "종결한 뒤",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "civilArgumentCloseDate"
+    },
+    {
+      "phrase": "판결을 선고한 뒤",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/0/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "civilJudgmentDate"
+    },
+    {
+      "phrase": "청구의 목적물을 소지한 사람",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "CIVPROC-218-HOLDER"
+    },
+    {
+      "phrase": "승계인",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/2/args/0",
+      "expected": "RULE-CIVPROC-218-2"
+    }
+  ],
+  "RULE-CIVPROC-218-2": [
+    {
+      "phrase": "승계사실을 진술하지 아니한 때",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/2/args/0",
+      "expected": "civilSuccessionNotStated"
+    },
+    {
+      "phrase": "추정한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_succession_presumed_later"
+    }
+  ],
+  "RULE-CIVPROC-218-3": [
+    {
+      "phrase": "다른 사람을 위하여",
+      "path": "/pre/args/1/args/0",
+      "expected": "CIVPROC-218-BENEFICIARY"
+    }
+  ],
+  "RULE-CIVPROC-218-4": [
+    {
+      "phrase": "가집행의 선고",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_provisional_effect"
+    }
+  ],
+  "RULE-CIVPROC-218-4-1": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-CIVPROC-218-1"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/replaceClause",
+      "expected": "instrument"
+    }
+  ],
+  "RULE-CIVPROC-218-4-1-APPLIED": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/derivedFrom",
+      "expected": "RULE-CIVPROC-218-1"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/0/args/0/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
+    },
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/pre/args/0/args/1/args/1/args/2/args/0",
+      "expected": "RULE-CIVPROC-218-4-2-APPLIED"
+    }
+  ],
+  "RULE-CIVPROC-218-4-2": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-CIVPROC-218-2"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/replaceClause",
+      "expected": "instrument"
+    }
+  ],
+  "RULE-CIVPROC-218-4-2-APPLIED": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/derivedFrom",
+      "expected": "RULE-CIVPROC-218-2"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
+    }
+  ],
+  "RULE-CIVPROC-218-4-3": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-CIVPROC-218-3"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/mutatis/replaceClause",
+      "expected": "instrument"
+    }
+  ],
+  "RULE-CIVPROC-218-4-3-APPLIED": [
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/derivedFrom",
+      "expected": "RULE-CIVPROC-218-3"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
+    }
   ]
 }

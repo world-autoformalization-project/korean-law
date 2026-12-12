@@ -1,0 +1,174 @@
+[
+  {
+    "vectorId": "CIVPROC_FINAL",
+    "description": "상소기간 만료 다음 날, 주문에 포함된 쟁점과 당사자가 일치함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-22",
+        "events": {
+          "civilJudgmentDate": "2026-12-07",
+          "civilAppealLastDay": "2026-12-21"
+        }
+      },
+      "facts": {
+        "civilNamedParty": true,
+        "civilNoTimelyAppeal": true,
+        "civilOtherFinalityRequirements": true,
+        "civilSetOffIssue": false
+      },
+      "slotInputs": {
+        "CIVPROC-216-OPERATIVE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVPROC-216-IDENTITY": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVPROC-498": "true",
+          "RULE-CIVPROC-498-BAR": "false",
+          "RULE-CIVPROC-216-1": "true",
+          "RULE-CIVPROC-218-1": "true",
+          "RULE-CIVPROC-216-BIND": "true"
+        },
+        "judgments": {
+          "institutionalFact:civil_res_judicata(decision,claim,affected)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVPROC_PROVISIONAL",
+    "description": "상소기간 말일에는 가집행 인적 효력과 기판력이 다름.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-21",
+        "events": {
+          "civilJudgmentDate": "2026-12-07",
+          "civilAppealLastDay": "2026-12-21"
+        }
+      },
+      "facts": {
+        "civilNamedParty": true,
+        "civilNoTimelyAppeal": true,
+        "civilOtherFinalityRequirements": true,
+        "civilSetOffIssue": false,
+        "civilProvisionalEnforcement": true
+      },
+      "slotInputs": {
+        "CIVPROC-216-OPERATIVE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVPROC-216-IDENTITY": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVPROC-498": "false",
+          "RULE-CIVPROC-498-BAR": "true",
+          "RULE-CIVPROC-218-4": "true",
+          "RULE-CIVPROC-218-4-1-APPLIED": "true",
+          "RULE-CIVPROC-216-BIND": "false"
+        },
+        "judgments": {
+          "institutionalFact:civil_res_judicata(decision,claim,affected)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVPROC_SET_OFF",
+    "description": "상계 대항액보다 조회액이 크면 전액에 구속되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-22",
+        "events": {
+          "civilJudgmentDate": "2026-12-07",
+          "civilAppealLastDay": "2026-12-21"
+        }
+      },
+      "facts": {
+        "civilNamedParty": true,
+        "civilNoTimelyAppeal": true,
+        "civilOtherFinalityRequirements": true,
+        "civilSetOffIssue": true,
+        "civilSetOffDecided": true,
+        "civilSetOffOpposedWon": 300,
+        "civilSetOffQueryWon": 301
+      },
+      "slotInputs": {
+        "CIVPROC-216-OPERATIVE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVPROC-216-IDENTITY": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVPROC-216-1": "false",
+          "RULE-CIVPROC-216-2": "true",
+          "RULE-CIVPROC-216-2-FULL": "false",
+          "RULE-CIVPROC-216-BIND": "false"
+        },
+        "judgments": {
+          "institutionalFact:civil_res_judicata(decision,claim,affected)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVPROC_OPEN",
+    "description": "다른 확정 요건을 확인해도 적법한 상소의 유무가 미정임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-22",
+        "events": {
+          "civilJudgmentDate": "2026-12-07",
+          "civilAppealLastDay": "2026-12-21"
+        }
+      },
+      "facts": {
+        "civilNamedParty": true,
+        "civilOtherFinalityRequirements": true,
+        "civilSetOffIssue": false
+      },
+      "slotInputs": {
+        "CIVPROC-216-OPERATIVE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVPROC-216-IDENTITY": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVPROC-498": "unknown",
+          "RULE-CIVPROC-498-BAR": "unknown",
+          "RULE-CIVPROC-216-BIND": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:civil_res_judicata(decision,claim,affected)": "unknown"
+        }
+      }
+    }
+  }
+]
