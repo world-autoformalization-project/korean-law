@@ -124,3 +124,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [Office](LexKernel/NormativeIR/Office.lean) matches an actor, institution, office, action and matter at the exercise event. List the applicable holders, substitutes and suspensions explicitly. Each matching mandate supplies its own evidence and optional inclusive start and exclusive end. A missing named date remains unknown. [Company signing tests](LexKernel/OfficeTests.lean) combine these conditions with an independent grant and `exerciseAt`.
 
 [사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다.
+
+[규범 변경](../docs/semantics/enactment.md)은 검토된 판본과 제도적 행위의 근거 경로를 연결한다. `Enactment.run`은 지정 시점까지의 시행·교체·폐지 이력을 계산하고, 판본이 확정되면 별개 사건을 다시 컴파일해 판단한다.
