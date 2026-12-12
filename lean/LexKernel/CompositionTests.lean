@@ -63,6 +63,9 @@ private def shadow : Case :=
     | _ => none }
 
 #guard reject zeroBalance shadow
+#guard reject {zeroBalance with anchor := "@stage/alternate"}
+#guard reject {zeroBalance with exc := some (.temporal (.dayLE (.event "@stage/aux") .asOf))}
+#guard reject {zeroBalance with outputs := [("value",.lookup "caps" "cap" "region" "@stage/t")]}
 #guard reject zeroBalance {(sample none) with stipulations := [(noVote.primary,.tTrue)]}
 #guard reject zeroBalance (sample none) {claims := [a,a]}
 #guard reject zeroBalance (sample none) {claims := [{a with claimOutput := "missing"}]}

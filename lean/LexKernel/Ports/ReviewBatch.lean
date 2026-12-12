@@ -22,7 +22,7 @@ private def exact (j : Json) (keys : List String) : Except String Unit := do
 
 private def timeline (j : Json) : Except String Json := do
   let t ← j.getObjVal? "timeline"
-  exact t ["asOf","events","recorded","evidenceFrom","disclosed","requiredEvents"]
+  exact t timelineFields
   return t
 
 /-- Only observations declared by the reviewing package belong in a record.
@@ -30,17 +30,13 @@ private def timeline (j : Json) : Except String Json := do
 private def observations (rules : List StatutoryRule) (j : Json) (day : Date) : Except String Unit := do
   exact j ["timeline","grounding","normReview","facts","slotInputs","procedure"]
   let t ← timeline j
-  let leaves := rules.flatMap StatutoryRule.leaves
-  let events := (rules.flatMap fun r => r.anchor :: r.premiseDate.toList) ++
-    leaves.flatMap (fun | .temporal e => e.eventKeys | _ => [])
-  exact (optional t "events" (.mkObj [])) events
+  let schema := ObservationKeys.ofRules rules
+  exact (optional t "events" (.mkObj [])) schema.events
   for field in ["events","recorded","disclosed","evidenceFrom"] do
     for (key,v) in ← fields (optional t field (.mkObj [])) do
       unless (← parseDate (← v.getStr?)).le day do throw ("unavailable review observation: " ++ key)
-  let facts := leaves.filterMap fun | .fact k .. | .absent k => some k | _ => none
-  exact (← j.getObjVal? "facts") facts
-  let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
-  exact (optional j "slotInputs" (.mkObj [])) slots
+  exact (← j.getObjVal? "facts") schema.facts
+  exact (optional j "slotInputs" (.mkObj [])) schema.slots
 
 /-- Read the decision event and its action role from the registered policy,
     even when the supported boundary itself is retroactive. -/

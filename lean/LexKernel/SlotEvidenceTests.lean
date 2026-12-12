@@ -104,4 +104,9 @@ private def roll := {proof with rosters := [("panel",rosterOf [⟨"A","juror",.t
 #guard (results {proof with rosters := [("panel",rosterOf [⟨"A","outsider",.tTrue⟩] false)]}
   [initial,withPanel]).toOption.isNone
 
+-- Even an unobserved named event belongs to the event channel.
+private def noFiling := {raw none with timeline := ⟨day 10,fun _ => none⟩}
+#guard (SlotEvidence.compare "filing" noFiling stages).toOption.isNone
+#guard (SlotEvidence.compare "unrelated" noFiling stages).toOption.isSome
+
 end LexKernel.SlotEvidenceTests

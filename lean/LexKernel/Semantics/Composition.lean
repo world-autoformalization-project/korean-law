@@ -215,25 +215,6 @@ theorem Result.state_read (res : Result) (s : StateOrigin) (h : s ∈ res.states
   simp only [StatePort.premise, Program.lower, evidence, hv]
   cases s.record.state res.sourceCase res.records <;> cases layer <;> rfl
 
-/-- Reserved stage keys may not select fallback branches, be read as table
-    selectors, or stand in for a missing fact. -/
-private def auxiliary : {u : Dimension} → ValueExpr u → Bool
-  | _, .add a b | _, .least a b | _, .greatest a b | _, .applyRate a b =>
-    auxiliary a || auxiliary b
-  | _, .scale a _ | _, .divFloor a .. | _, .percentToBps a => auxiliary a
-  | _, .ifAbsent k a b => reserved k || auxiliary a || auxiliary b
-  | _, .lookup _ _ k _ => reserved k
-  | _, .const _ | _, .input _ | _, .count _ _ => false
-
-private def indirect : ConditionExpr → Bool
-  | .neg a | .clause _ a => indirect a
-  | .both a b | .either a b => indirect a || indirect b
-  | .guarded ks a b => ks.any reserved || indirect a || indirect b
-  | .absent k => reserved k
-  | .cmp _ a b => auxiliary a || auxiliary b
-  | .slot s => reserved s.id
-  | .fact .. | .judgment _ | .supportedBy .. | .normValid _ | .temporal _ => false
-
 private def validate (here other : List StatutoryRule) (amounts states : List String) : Except String Unit := do
   let foreignIds := other.map (·.id)
   let foreignKeys := other.flatMap StatutoryRule.claims
@@ -242,17 +223,13 @@ private def validate (here other : List StatutoryRule) (amounts states : List St
         r.overrides.any (fun e => foreignIds.contains e.target) ||
         r.rebuts.any (fun k => foreignKeys.contains k.canonical) then
       throw ("cross-stage definition or attack: " ++ r.id)
-    if indirect r.pre || r.exc.any indirect || r.outputs.any (fun o => auxiliary o.2) ||
-        r.roster.any (fun s => reserved s.id) ||
-        r.transition.any (fun t => reserved t.observed || t.lawful.any reserved) then
+    if r.indirectRead reserved then
       throw "indirect read of reserved stage key"
     for (k,u) in r.inputs do
       if reserved k && (u != .won || !amounts.contains k) then throw "unbound amount port"
     for leaf in r.leaves do
+      if leaf.invalidPort reserved states then throw "unbound or reclassified state port"
       match leaf with
-      | .fact k _ std bearer role fallback =>
-        if reserved k && (!states.contains k || std.isSome || bearer.isSome || role.isSome || fallback != .leaveOpen) then
-          throw "unbound or reclassified state port"
       | .supportedBy id k =>
         if foreignIds.contains id || foreignKeys.contains k.canonical then
           throw "cross-stage support dependency"

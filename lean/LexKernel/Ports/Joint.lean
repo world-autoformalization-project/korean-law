@@ -37,16 +37,15 @@ private def observations (families : List Family) (laws : List StatutePackage) (
   let rules := (laws.flatMap (·.rules)).filter fun r => !protectedIds.contains r.id
   let extra := rows.flatMap fun (r,_) =>
     ((families.find? (·.name == r.profile)).map (·.extraEvents) |>.getD []).map r.observation
-  let leaves := rules.flatMap StatutoryRule.leaves
-  let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
-  let numeric := (rules.flatMap StatutoryRule.inputs).map Prod.fst
-  let facts := numeric ++ leaves.filterMap fun | .fact k .. | .absent k => some k | _ => none
-  let dates := extra ++ (rules.flatMap fun r => r.anchor :: r.premiseDate.toList) ++
-    (leaves.flatMap fun | .temporal t => t.eventKeys | _ => [])
+  let schema := ObservationKeys.ofRules rules
+  let slots := schema.slots
+  let numeric := schema.quantities
+  let facts := schema.facts
+  let dates := extra ++ schema.events
   let mut required := []
   for (row,v) in rows do
     let t := optional v "timeline" (.mkObj [])
-    exact t ["events","recorded","evidenceFrom","disclosed","requiredEvents"]
+    exact t (timelineFields.erase "asOf")
     for e in ← (optional t "requiredEvents" (.arr #[])).getArr? do
       required := row.observation (← e.getStr?) :: required
   let timeline ← j.getObjVal? "timeline"
@@ -56,7 +55,7 @@ private def observations (families : List Family) (laws : List StatutePackage) (
     ("events",← flatten rows "events" dates true),("recorded",← flatten rows "recorded" dates true),
     ("evidenceFrom",← flatten rows "evidenceFrom" (facts ++ slots) true),
     ("disclosed",← flatten rows "disclosed" (facts ++ slots) true)]
-  let rosters := (rules.filterMap (·.roster)).map (·.id)
+  let rosters := schema.rosters
   return .mkObj [("timeline",time),("procedure",optional j "procedure" (.str "civilPleading")),
     ("facts",← flatten rows "facts" facts),("slotInputs",← flatten rows "slotInputs" slots),
     ("rosters",← flatten rows "rosters" rosters),("units",← flatten rows "units" numeric)]

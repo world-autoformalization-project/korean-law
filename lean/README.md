@@ -194,3 +194,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [효력 상실 범위](../docs/semantics/edition-review.md)는 심판 대상과 원문 및 시행일을 따라 추적합니다.
 
 여러 결정의 기록을 합산하려면 [심사 기록 묶음](../docs/semantics/review-batch.md)에 각 기록과 본안을 따로 제출합니다.
+
+[관찰 이름](../docs/semantics/observation-keys.md)은 자료의 종류와 함께 확인합니다. 기록에서 보이지 않는 자료도 다른 통로의 이름을 쓸 수 없습니다.

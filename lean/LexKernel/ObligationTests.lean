@@ -61,7 +61,9 @@ private def run (c : Case) (extra : List StatutoryRule := []) (s := spec) :
 #guard (run (record (some 8))).toOption == some [.tTrue,.tFalse,.tTrue,.tTrue]
 -- Even an independently authorized payment before the loan is no discharge.
 #guard (run (record (some 1))).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse]
-#guard (run {record (some 7) with evidenceFrom := fun _ => some (day 9)}).toOption ==
+-- The two factual premises arise later. The payment event has a separate clock.
+#guard (run {record (some 7) with evidenceFrom := fun k =>
+    if ["authorized","received"].contains k then some (day 9) else none}).toOption ==
   some [.tTrue,.tUnknown,.tUnknown,.tFalse]
 #guard (run {record (some 7) with recorded := fun _ => some (day 20)}).toOption ==
   some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
