@@ -337,6 +337,7 @@ def Program.historyDecision (p : Program) (c : Case) : Decision :=
 structure TransitionRecord where
   rule : String
   spec : TransitionSpec
+  identity : TransitionIdentity
   act : InstitutionalAct
   result : Judgment
   supersedes : List String := []
@@ -345,7 +346,7 @@ structure TransitionRecord where
   effectiveUntil : Option String := none
 
 def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :=
-  ⟨atDate,atDate,r.spec.actor,r.spec.objectId,r.spec.jurisdiction⟩
+  ⟨atDate,atDate,r.identity.actor,r.identity.objectId,r.spec.jurisdiction⟩
 
 def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Effect :=
   let effective := r.act.effective q
@@ -360,8 +361,7 @@ def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Ef
     determine the state of A→B. Both ordered roles are part of the key. -/
 def TransitionRecord.sameState (a b : TransitionRecord) : Bool :=
   a.result.canonical == b.result.canonical && a.spec.observed == b.spec.observed &&
-    a.spec.actor == b.spec.actor && a.spec.recipient == b.spec.recipient &&
-    a.spec.objectId == b.spec.objectId && a.spec.jurisdiction == b.spec.jurisdiction
+    a.identity == b.identity && a.spec.jurisdiction == b.spec.jurisdiction
 
 /-- Fold only records for the same legal state. Each act checks the scope
     of its own authority, so independent paths remain distinct. -/
@@ -385,7 +385,8 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
       | throw ("invalid transition body: " ++ r.id)
     let occurrence := c.timeline.event s.event
     let untilDate := r.effectiveUntil.bind c.timeline.event
-    let scope : EffectScope := ⟨[s.actor,s.recipient],s.objectId,s.jurisdiction,
+    let identity := r.boundTransition.getD s.identity
+    let scope : EffectScope := ⟨[identity.actor,identity.recipient],identity.objectId,s.jurisdiction,
       occurrence.map (·.elapsed s.afterMonths),untilDate⟩
     if scope.begins.any (fun d => untilDate.any (·.lt d)) then
       throw ("end before effective date: " ++ r.id)
@@ -403,7 +404,7 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
       endUnknown := r.effectiveUntil.isSome && untilDate.isNone
       establishes := !r.terminatesState
       support := p.supportTruth result r r.primary }
-    let record : TransitionRecord := ⟨r.id,s,act,r.primary,r.supersedes,r.permanentSupersession,r.effectiveUntil⟩
+    let record : TransitionRecord := ⟨r.id,s,identity,act,r.primary,r.supersedes,r.permanentSupersession,r.effectiveUntil⟩
     records := record :: records
   for record in records do
     let some seen := evidence c record.spec.observed | continue

@@ -181,6 +181,17 @@ structure TransitionSpec where
   lawful : Option String := none
   deriving ToJson
 
+/-- Subjects of the institutional effect, independent of the role names
+    that identify a statutory grant. Participant order is significant. -/
+structure TransitionIdentity where
+  actor : String
+  recipient : String
+  objectId : String
+  deriving DecidableEq, ToJson
+
+def TransitionSpec.identity (s : TransitionSpec) : TransitionIdentity :=
+  ⟨s.actor,s.recipient,s.objectId⟩
+
 def TransitionSpec.authorization (s : TransitionSpec) : ConditionExpr :=
   .supportedBy s.power (.position (.power s.actor s.recipient { id := s.act }))
 
@@ -315,6 +326,8 @@ structure StatutoryRule where
   primary : Judgment
   obligation : Option ObligationSpec := none
   transition : Option TransitionSpec := none
+  /-- Filled by specialization and inherited by an adapted exercise. -/
+  boundTransition : Option TransitionIdentity := none
   /-- Freeze all prerequisites of an immediate exercise on this event date. -/
   exerciseAt : Option String := none
   /-- Evaluate the premises of an institutional status at the triggering event. -/

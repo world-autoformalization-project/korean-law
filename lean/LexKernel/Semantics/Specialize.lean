@@ -1,4 +1,4 @@
-import LexKernel.NormativeIR.Grounding
+import LexKernel.NormativeIR.Profile
 import LexKernel.Semantics.Compile
 
 namespace LexKernel.Grounding
@@ -15,6 +15,23 @@ def bindAction (scope : String) (args : List Argument) (t : ActionTerm) : Action
 
 private def objectArgument (args : List Argument) (role : String) : Option Argument :=
   args.find? fun a => a.role == role && [.action,.asset,.contract,.right,.scope].contains a.kind
+
+private def party (args : List Argument) (role : String) : Option String :=
+  (args.find? fun a => a.role == role && a.kind == .party).map (·.id)
+
+/-- Bind a state only through its own result template. The exercise and
+    its statutory power continue to use the original role-based premise. -/
+private def bindTransition (pairs : List (Judgment × Judgment)) (args : List Argument)
+    (r : StatutoryRule) : Except String (Option TransitionIdentity) := do
+  let some s := r.transition | return r.boundTransition
+  let .institution _ roles := r.primary | return r.boundTransition
+  if (pairs.lookup r.primary).isNone then return r.boundTransition
+  unless [s.actor,s.recipient,s.objectId].all roles.contains && r.boundTransition.isNone do
+    throw ("ambiguous transition binding: " ++ r.id)
+  let some actor := party args s.actor | throw "missing transition actor"
+  let some recipient := party args s.recipient | throw "missing transition recipient"
+  let some obj := objectArgument args s.objectId | throw "missing transition object"
+  return some ⟨actor,recipient,obj.id⟩
 
 /-- The matter of a duty is the object shared by its declared performance
     paths. It need not coincide with the action exercising the power. Static
@@ -58,8 +75,7 @@ private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argume
       (pairs.lookup k).isSome && (s.objectId :: s.persons).all roles.contains
     | _ => false
   if !selected then s else
-    let person := fun role => (args.find? fun a => a.role == role && a.kind == .party).map (·.id)
-    match objectArgument args s.objectId,s.persons.mapM person with
+    match objectArgument args s.objectId,s.persons.mapM (party args) with
     | some o,some people => {s with persons := people.eraseDups, objectId := o.id}
     | _,_ => s
 
@@ -68,6 +84,7 @@ private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argume
 def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage)
     (c : Case) (binding : Option (String × List Argument) := none) : Except String (List StatutePackage × Case) := do
   if pairs.isEmpty && binding.isNone then return (laws,c)
+  checkBoundKeys pairs binding
   let used := laws.flatMap fun l => l.stipulable ++ l.rules.flatMap fun r =>
     r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
@@ -95,13 +112,18 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
     match binding with
     | some (_,args) => r.scopedEffect.map (bindEffect pairs args r)
     | none => r.scopedEffect
-  let rule := fun (r : StatutoryRule) =>
-    {r with
+  let rule := fun (r : StatutoryRule) => do
+    let boundTransition ← match binding with
+      | some (_,args) => bindTransition pairs args r
+      | none => pure r.boundTransition
+    return {r with
       pre := transform key r.pre, exc := r.exc.map (transform key),
       obligation := r.obligation.map obligation
+      boundTransition
       scopedEffect := effect r
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
-  return (laws.map fun m => {m with rules := m.rules.map rule, stipulable := m.stipulable.map key},
-    {c with stipulations := c.stipulations.map fun (k,v) => (key k,v)})
+  let laws ← laws.mapM fun m => do
+    return {m with rules := ← m.rules.mapM rule, stipulable := m.stipulable.map key}
+  return (laws,{c with stipulations := c.stipulations.map fun (k,v) => (key k,v)})
 
 end LexKernel.Grounding

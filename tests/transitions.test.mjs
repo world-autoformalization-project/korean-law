@@ -88,3 +88,37 @@ test("an adapted notice uses the grant available on receipt", () => {
     assert.equal(out.rules["RULE-HL-4-2"].pleadingClosure,power === "true" ? "true" : "unknown");
   }
 });
+
+test("a grounded state keeps its ordered participants without changing either statutory grant", () => {
+  const grounded = (tenant, landlord, house, adapted, asOf = "2026-05-01") => ({
+    ...request(asOf, {renewedByDemand:adapted,renewedByImpliedRenewal:!adapted}),
+    grounding: {profile:"lease", scope:"case/T", bindings:[
+      {role:"house",kind:"asset",id:house}, {role:"landlord",kind:"party",id:landlord},
+      {role:"tenant",kind:"party",id:tenant}]}
+  });
+  for (const [exe,args] of [[kernel,[]],["rust/target/debug/lexctl"+(process.platform==="win32"?".exe":""),["eval"]]]) {
+    const assess = row => JSON.parse(execFileSync(exe,args,{input:JSON.stringify(row)+"\n",encoding:"utf8"}));
+    for (const adapted of [true,false]) {
+      const id=adapted?demand:implied;
+      const before=transition(assess(grounded("T","L","H",adapted,"2026-04-30")),id);
+      assert.equal(before.effective,"false");
+      const current=assess(grounded("T","L","H",adapted));
+      const record=transition(current,id);
+      assert.deepEqual(record.stateIdentity,{actor:"T",recipient:"L",objectId:"H"});
+      assert.equal(record.spec.actor,"tenant");
+      assert.equal(record.spec.recipient,"landlord");
+      assert.equal(record.spec.objectId,"house");
+      assert.equal(record.spec.power,adapted?"RULE-HL-6_3-4":"RULE-HL-6_2-NOTICE");
+      assert.deepEqual([record.power,record.effective,record.state],["true","true","true"]);
+      assert.ok(current.transitions.every(x=>x.stateIdentity.recipient==="L" && x.state==="true"));
+      assert.equal(current.rules["RULE-HL-4-2"].pleadingClosure,"true");
+      for (const [a,b,h] of [["L","T","H"],["T","other","H"],["T","L","other"]]) {
+        const other=transition(assess(grounded(a,b,h,adapted)),id);
+        assert.notDeepEqual(record.result,other.result);
+        assert.deepEqual(other.stateIdentity,{actor:a,recipient:b,objectId:h});
+      }
+    }
+    const plain=transition(assess(request("2026-05-01")),implied);
+    assert.deepEqual(plain.stateIdentity,{actor:"tenant",recipient:"landlord",objectId:"house"});
+  }
+});
