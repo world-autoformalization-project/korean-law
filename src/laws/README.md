@@ -54,6 +54,6 @@
 [행정처분과 취소소송](../../docs/semantics/administrative-remedies.md)은 처분의 통용과 무효, 재결 전치, 제소기간 기산 전과 말일 도과, 제소일의 기간 준수를 구분한다.
 [행정심판 전치 예외](../../lean/LexKernel/Laws/Statutes/Administration/Review.lean)는 재결 대기와 심판청구 자체의 생략을 나누어 각 사유의 소명을 확인한다.
 
-[취소판결의 효력](../../docs/semantics/administrative-judgments.md)은 확정일 판본에서 취소 부분을 확인한다. 판본 공백과 취소 부존재를 구별하고 관계행정청, 재처분과 제3자 재심을 추적한다.
+[취소판결과 집행정지의 효력](../../docs/semantics/administrative-judgments.md)은 확정일 판본에서 취소 부분을 확인한다. 판본 공백과 취소 부존재를 구별하고 집행정지에 따른 행정청 기속, 제3자 효력, 취소판결에 따른 재처분과 제3자 재심을 따로 추적한다.
 
 [위헌결정과 재심](../../docs/semantics/constitutional-review.md)은 기관 기속과 규범 효력을 구별한다. 제한 소급의 기간과 유죄판결이 겹칠 수 있어도 개별 판결에 적용되는지를 따로 확인한 뒤 청구사유와 관할을 판단한다.

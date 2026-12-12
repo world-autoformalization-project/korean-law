@@ -560,6 +560,44 @@
     }
   },
   {
+    "vectorId": "AL_23_BOUND",
+    "description": "집행정지결정으로 당사자인 행정청이 기속되지만 취소판결의 재처분의무는 발생하지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-20",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "annulmentFilingDate": "2026-06-24",
+          "adminStayDate": "2026-07-20"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "adminAnnuls": false,
+        "adminThirdParty": false,
+        "adminStay": true,
+        "adminAgencyIsParty": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-23-2": "true",
+          "RULE-AL-23-6": "true",
+          "RULE-AL-23-6-APPLIED": "true",
+          "RULE-AL-29-2-STAY-APPLIED": "false",
+          "RULE-AL-30-1": "false",
+          "RULE-AL-30-2-DUTY": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_binding_on_agency(disposition,part,judicialAct,boundAgency)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_29_STAY",
     "description": "집행정지결정의 제3자 효력과 처분 자체의 취소는 구분함.",
     "request": {
