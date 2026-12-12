@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Port Criminal Act arts. 9, 13, 14, 21(1) and Criminal Procedure Act arts. 307 and 325.
 - Prove finite three-valued expressibility and epistemic refinement across compatible recompilations, with branch changes exposed in support paths.
 - Port ten Civil Code provisions on defects of consent, agency, receipt and cancellation, including the limited-capacity restitution proviso.
 - Reject incompatible proof standards, bearers and quantity dimensions across declarations.

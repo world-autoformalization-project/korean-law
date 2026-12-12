@@ -1,0 +1,318 @@
+{
+  "edges": [
+    [
+      "RULE-CPA-307-2",
+      "references",
+      "RULE-CPA-307-1"
+    ],
+    [
+      "RULE-CPA-325",
+      "references",
+      "RULE-CPA-307-2"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/criminal_procedure_act",
+    "statuteId": "KR-LAW-CRIMINAL-PROCEDURE-ACT",
+    "stipulable": [],
+    "tables": [],
+    "title": "형사소송법"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제307조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "evidentiary",
+      "commitments": [
+        {
+          "choice": "범죄사실에 한정해 사용할 수 있는 증거의 유무를 입력받음",
+          "phrase": "증거에 의하여야",
+          "rationale": "개별 증거의 증거능력과 종합적인 증명도를 분리함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "evidence_basis",
+            [
+              "chargedFacts"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-01-01",
+      "id": "RULE-CPA-307-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "chargedFactsBasedOnEvidence",
+          "범죄사실 인정의 기초로 삼을 증거가 있음",
+          null,
+          "prosecutor",
+          null
+        ],
+        "op": "fact"
+      },
+      "proponent": "prosecutor",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "criminalStrict",
+      "sha256": "9f52f347997b63bd94c03f399154911a9b2c8f9bf97a65e5d2d9e4facae49f9c",
+      "source": "CPA-ART-307-1",
+      "temporal": null,
+      "title": "범죄사실 인정의 증거 기초",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제307조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "evidentiary",
+      "commitments": [
+        {
+          "choice": "검사 부담의 범죄사실 전체에 단일 증명도를 요구",
+          "phrase": "합리적인 의심이 없는 정도",
+          "rationale": "증거 종합은 외부 평가에 맡기고 입력자가 증명책임을 바꿀 수 없게 함",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "charged_facts_established",
+            [
+              "defendant",
+              "chargedFacts"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-01-01",
+      "id": "RULE-CPA-307-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "evidence_basis",
+                  [
+                    "chargedFacts"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              "CPA-SLOT-307-2-CHARGED-FACTS",
+              "심리 대상 범죄사실 전체의 증명",
+              "prosecutor",
+              "beyondReasonableDoubt"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "prosecutor",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CPA-307-1"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "171284013df01792386c9d6d210bf191956c91de176a49070f0d2669965b23e2",
+      "source": "CPA-ART-307-2",
+      "temporal": null,
+      "title": "합리적인 의심이 없는 정도의 범죄사실 증명",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제325조(무죄의 판결)",
+      "authorizes": [],
+      "canonical": {
+        "action": "pronounce_acquittal_by_judgment",
+        "actor": "defendant",
+        "counterparty": "court",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "본안판결 단계가 확인된 한 피고사건만 처리",
+          "phrase": "판결로써",
+          "rationale": "절차상 종결 사유와 판결 선고 자체는 외부에서 확인",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "법적 평가를 독립 입력으로 유지",
+          "phrase": "범죄로 되지 아니하거나",
+          "rationale": "범죄사실이 증명되어도 별도로 무죄 사유가 성립할 수 있음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "제307조의 범죄사실 증명 판단을 층별로 부정",
+          "phrase": "증명이 없는",
+          "rationale": "증명 실패의 재판상 효과를 사실의 반대 증명이나 기록 미입력과 구별함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "pronounce_acquittal_by_judgment",
+              "actor": "court",
+              "counterparty": "defendant",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "pronounce_acquittal_by_judgment",
+        "actor": "court",
+        "counterparty": "defendant",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-01-01",
+      "id": "RULE-CPA-325",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "pronounce_acquittal_by_judgment",
+        "actor": "court",
+        "counterparty": "defendant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "criminalMeritsDecisionDue",
+              "본안판결을 할 단계임",
+              null,
+              "court",
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "chargedCaseNotCrime",
+                  "피고사건이 법률상 범죄로 되지 않음",
+                  null,
+                  "court",
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "charged_facts_established",
+                          [
+                            "defendant",
+                            "chargedFacts"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "not"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "court",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CPA-307-2"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "13a28eac9cb4eaff36616e83b3201ff194cadff63844baa8618a2f38b55b0450",
+      "source": "CPA-ART-325",
+      "temporal": null,
+      "title": "범죄 불성립 또는 범죄사실 증명 부족에 따른 무죄 선고 의무",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+[
+  {
+    "vectorId": "CA_13_NO_EXCEPTION",
+    "description": "특별규정이 없으면 불처벌",
+    "ruleId": "RULE-CA-13",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "criminalElementUnawarenessFound": true,
+        "criminalSpecialProvisionApplies": false
+      },
+      "slotInputs": {},
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    }
+  },
+  {
+    "vectorId": "CA_13_OPEN",
+    "description": "특별규정 검토 전에는 미정",
+    "ruleId": "RULE-CA-13",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "criminalElementUnawarenessFound": true
+      },
+      "slotInputs": {},
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    }
+  },
+  {
+    "vectorId": "CA_14_SPECIAL",
+    "description": "과실로 인한 불인식과 특별규정이 확인됨",
+    "ruleId": "RULE-CA-14",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "criminalElementUnawarenessFound": true,
+        "criminalSpecialProvisionApplies": true
+      },
+      "slotInputs": {
+        "CA-SLOT-14-NEGLECT": {
+          "kind": "proved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    }
+  }
+]
