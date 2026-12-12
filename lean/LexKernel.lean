@@ -11,7 +11,7 @@ import LexKernel.RentSafety
 import LexKernel.StatuteSafety
 import LexKernel.Expressiveness
 import LexKernel.LoweringSafety
-import LexKernel.CompiledSafety
+import LexKernel.Semantics.CompiledSafety
 import LexKernel.TransitionTests
 import LexKernel.ScopedEffectTests
 import LexKernel.JustificationTests
@@ -30,3 +30,5 @@ import LexKernel.HistoryTests
 import LexKernel.CompositionTests
 import LexKernel.StatutoryArgumentsTests
 import LexKernel.ReachabilityTests
+import LexKernel.CyclicCompositionTests
+import LexKernel.Semantics.JointResolution

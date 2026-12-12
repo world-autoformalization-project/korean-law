@@ -39,7 +39,7 @@
 
 ## 실행 경로의 증명 범위
 
-`CompiledSafety.lean`은 수치식의 부분정보 평가가 관측값을 보존하는 구체화 결과를 포함함을 증명합니다. `Program.compiled_convergence`는 컴파일된 두 층의 고정점 일관성을, `compiled_partiality`는 같은 프로그램과 분기 선택에서 입력 환경을 구체화할 때 확정된 인식적 판단이 유지됨을 증명합니다. 법령 버전이나 분기가 달라지는 재컴파일에는 이 정리를 적용할 수 없습니다.
+`Semantics/CompiledSafety.lean`은 수치식의 부분정보 평가가 관측값을 보존하는 구체화 결과를 포함함을 증명합니다. `Program.compiled_convergence`는 컴파일된 두 층의 고정점 일관성을, `compiled_partiality`는 같은 프로그램과 분기 선택에서 입력 환경을 구체화할 때 확정된 인식적 판단이 유지됨을 증명합니다. 법령 버전이나 분기가 달라지는 재컴파일에는 이 정리를 적용할 수 없습니다.
 
 [제도적 전이](../docs/semantics/transitions.md)는 권능 근거, 행사, 적법성, 효력과 관찰된 상태를 구분합니다. `TransitionSpec`의 권능은 성공 가능한 각 분기에서 긍정적으로 요구되어야 합니다.
 
@@ -84,3 +84,5 @@
 [StatutoryArguments.resolveCase](../docs/semantics/statutory-arguments.md) evaluates enacted paths and authorized arguments together. Only a Lean author can declare a warrant. The ordinary case input cannot introduce one.
 
 [Reachability](../docs/semantics/reachability.md) computes recursive paths over finite relations. Only the current record may use a derived observation. The CLI accepts a single acyclic relation and returns definite distances when available.
+
+[Cyclic composition](../docs/semantics/cyclic-composition.md) checks recursive links, proves bounds for joint resolutions and certifies finite feedback over named support values.

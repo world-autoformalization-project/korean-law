@@ -25,4 +25,4 @@
 
 [Dependencies](../../lean/LexKernel/Semantics/Dependencies.lean)는 잔여 미정 노드에서 부정 간선마다 부호를 뒤집는 도달성 검사를 수행합니다. 부호를 포함한 방문 상태 수는 최대 2|D|입니다. 홀수 부정 순환이 있으면 `ODD_CYCLE_UNDECIDED`, 짝수 부정 순환만 있으면 `WELL_FOUNDED_UNDECIDED`, 부정 순환이 없는 미정은 `EPISTEMICALLY_UNDECIDED`입니다. 모든 노드가 결정되면 `CONVERGED`입니다. 구조적 경로는 원인 후보입니다. 특정 사건에서 실제로 결과가 달라지는지는 슬롯 재평가로 확인합니다.
 
-[컴파일 일관성 정리](../../lean/LexKernel/CompiledSafety.lean)의 판단 집합에는 특정 생산자에 대한 내부 지지 경로도 포함됩니다. [민감도 검사](../../lean/LexKernel/SensitivityTests.lean)는 열린 슬롯을 모두 공급할 때 선택되는 분기를 기준으로 의존 그래프를 한 번 구성하고, 목표 규칙에 도달하는 지지와 공격을 따라 관련 슬롯의 값만 전수 검사합니다.
+[컴파일 일관성 정리](../../lean/LexKernel/Semantics/CompiledSafety.lean)의 판단 집합에는 특정 생산자에 대한 내부 지지 경로도 포함됩니다. [민감도 검사](../../lean/LexKernel/SensitivityTests.lean)는 열린 슬롯을 모두 공급할 때 선택되는 분기를 기준으로 의존 그래프를 한 번 구성하고, 목표 규칙에 도달하는 지지와 공격을 따라 관련 슬롯의 값만 전수 검사합니다.

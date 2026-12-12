@@ -1,4 +1,4 @@
-import LexKernel.CompiledSafety
+import LexKernel.Semantics.CompiledSafety
 
 /-! Precision across recompilation of a selected statutory program. The
     hypotheses compare only guard selection and the atomic observations the
