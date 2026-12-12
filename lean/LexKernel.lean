@@ -11,3 +11,4 @@ import LexKernel.RentSafety
 import LexKernel.StatuteSafety
 import LexKernel.Expressiveness
 import LexKernel.LoweringSafety
+import LexKernel.CompiledSafety
