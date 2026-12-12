@@ -98,7 +98,7 @@ def main (args : List String) : IO UInt32 := do
       if line.isEmpty then break
       let response := if args == ["--arguments"] then
           Arguments.parseLine line >>= Application.compareArguments
-        else Json.parse line >>= request (args == ["--fixture"])
+        else StrictJson.parse line >>= request (args == ["--fixture"])
       match response with
       | .ok v => IO.println v.compress
       | .error e => IO.println (Json.mkObj [("error",.str e)]).compress

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Reject duplicate keys before interpretation in Lean and Rust, including escaped names and nested records.
 - Connect Constitutional Court Act Article 47 to actual edition cutoffs, the separate right to seek retrial and Criminal Procedure Act Article 423.
 - Apply independently supported judicial cutoffs to exact statutory editions without extending validity or rewriting merits.
 - Apply Administrative Litigation Act Articles 29–31 to the cancelled portion, bound agencies, new dispositions and third party retrial.
