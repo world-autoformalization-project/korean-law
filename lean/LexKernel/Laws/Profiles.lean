@@ -25,6 +25,14 @@ def pathBindings : List Reachability.PathBinding := [
   {profile := kinship.name, projection := Statutes.CivilCode.Kinship.parents
    sourceRole := "self", targetRole := "relative", numericScope := some ("bloodDegree","bloodDegree")}]
 
+private def capacity : Profile :=
+  ⟨"capacity",[ageMajority,deemedMajority,independentDisposition,consentRequired,capacityTrickBarsRescission,
+    consentTrickBarsRescission,minorConsentGround,mistakeGround,fraudOrDuressGround,
+    thirdPartyRestrictionCleared,noticeReceived,representedNotice,cancelled,voidFromInception]⟩
+
+def partyConstraints : List PartyConstraint := [
+  ⟨capacity,["cancellerIsDeclarant"],"canceller","declarant",.same⟩]
+
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
@@ -52,9 +60,7 @@ def profiles : List Profile := [
   ⟨"court",[fullConstitutionalCourt]⟩,
   ⟨"lease",[leaseFormed,opposingPower,priorityRepayment,decreeThresholdMet,superPriorityEligible,
     impliedRenewal,renewedLeaseTerminated,damagesLiability]⟩,
-  ⟨"capacity",[ageMajority,deemedMajority,independentDisposition,consentRequired,capacityTrickBarsRescission,
-    consentTrickBarsRescission,minorConsentGround,mistakeGround,fraudOrDuressGround,
-    thirdPartyRestrictionCleared,noticeReceived,representedNotice,cancelled,voidFromInception]⟩,
+  capacity,
   ⟨"guardianship",[act10429Commenced,guardianshipEvent,fiveYearsElapsed,formerRulesApply,declarationLapsed]⟩,
   kinship,
   ⟨"succession",[equalShares,sharesWithSpouse,descendantsTakeRank,spouseSubstitutes,branchLimit,
