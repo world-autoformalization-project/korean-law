@@ -118,3 +118,5 @@ When an ambiguous fact is split, declare an `InputConstraint.retired` with the f
 [Observation](../docs/semantics/observation.md) proves when current results suffice under repeatable changes and returns separating traces for a specified finite suite.
 
 A statutory `Warrant` that supplies a judgment or challenges an inference must declare the operation and its effect direction. [Interpretation tests](LexKernel/InterpretationTests.lean) check admission, substitution and withdrawal without editing the statute.
+
+[Office](LexKernel/NormativeIR/Office.lean) matches an actor, institution, office, action and matter at the exercise event. List the applicable holders, substitutes and suspensions explicitly. Each matching mandate supplies its own evidence and optional inclusive start and exclusive end. A missing named date remains unknown. [Company signing tests](LexKernel/OfficeTests.lean) combine these conditions with an independent grant and `exerciseAt`.
