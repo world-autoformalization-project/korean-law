@@ -98,8 +98,9 @@ def RULE_KR_53_2 : 규범 where
     .neg (판단 invalidForm) 그리고
     .guarded [published] (byDate returned published) (.cmp (u := .scalar) .eq (.const 0) (.const 0)) 그리고
     presidentialExerciseAt returned "재의 요구" "billReturnByImpeachedOfficer" "billReturnAlternativeAuthorized"
+      "request_reconsideration_of_bill" "bill"
   primary := requested
-  references := [RULE_KR_53_1.id,RULE_KR_53_3.id,RULE_KR_65_2.id,RULE_KR_65_3.id]
+  references := [RULE_KR_53_1.id,RULE_KR_53_3.id,RULE_KR_65_2.id,RULE_KR_65_3.id,RULE_KR_71.id,"RULE-NA-134-2"]
   interpretiveCommitments := [
     {phrase := "기간내에", choice := "수령일부터 15일 기한 말일까지 원안 전부를 환부한 재의 요구의 행사 여부를 확인함"
      rationale := "폐회 중에도 같은 조건을 적용하고 환부일 당시의 기한 준수를 나중에도 조회함"},
@@ -218,7 +219,8 @@ def RULE_KR_53_6_SPEAKER : 규범 where
 
 private def publication := occurred published 그리고
   ((.neg speaker 그리고
-    presidentialExerciseAt published "법률 공포" "billPublicationByImpeachedOfficer" "billPublicationAlternativeAuthorized" 그리고
+    presidentialExerciseAt published "법률 공포" "billPublicationByImpeachedOfficer" "billPublicationAlternativeAuthorized"
+      "promulgate_law" "bill" 그리고
     ((판단 received 그리고 inPeriod published 그리고 noReturn) 또는
     (retransferred 그리고 byDate again published) 또는
     (판단 confirmedSilence 그리고 pastDeadline receipt 15 (.event published)))) 또는
@@ -236,7 +238,7 @@ def RULE_KR_53_7 : 규범 where
     pastDeadline published 20 .asOf
   primary := Concepts.promulgatedLawInForce.template
   references := [RULE_KR_53_1.id,RULE_KR_53_4.id,RULE_KR_53_5.id,RULE_KR_53_6_SPEAKER.id,
-    RULE_KR_65_2.id,RULE_KR_65_3.id]
+    RULE_KR_65_2.id,RULE_KR_65_3.id,RULE_KR_71.id,"RULE-NA-134-2"]
   interpretiveCommitments := [
     {phrase := "공포한 날로부터 20일을 경과함으로써", choice := "공포 당일을 빼고 20일이 경과한 다음 날부터 효력이 발생함"
      rationale := "대통령직을 통한 공포는 소추 사건 병합 시 공포일의 행사 자격을 환부와 별도로 확인함"}]

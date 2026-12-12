@@ -234,12 +234,13 @@
   },
   {
     "vectorId": "KR_65_PENDING",
-    "description": "대통령 소추의 형식상 의결과 심판 전 권한 정지, 위배 여부 미정.",
+    "description": "대통령 소추안 의결 및 당일 송달 후 심판 전 권한 정지, 위배 여부 미정.",
     "request": {
       "timeline": {
         "asOf": "2026-03-01",
         "events": {
-          "impeachmentVoteDate": "2026-03-01"
+          "impeachmentVoteDate": "2026-03-01",
+          "impeachmentServiceDate": "2026-03-01"
         }
       },
       "facts": {
@@ -294,7 +295,7 @@
           "RULE-KR-111-1-2": "true"
         },
         "judgments": {
-          "institutionalFact:official_authority_suspended(officer)": "true"
+          "institutionalFact:official_authority_suspended(officer,office,impeachmentMotion)": "true"
         }
       }
     }
@@ -307,7 +308,8 @@
         "asOf": "2026-06-01",
         "events": {
           "impeachmentVoteDate": "2026-03-01",
-          "impeachmentDecisionDate": "2026-06-01"
+          "impeachmentDecisionDate": "2026-06-01",
+          "impeachmentServiceDate": "2026-03-01"
         }
       },
       "facts": {
@@ -422,7 +424,58 @@
           "RULE-KR-65-4": "true"
         },
         "judgments": {
-          "institutionalFact:removed_from_office(officer)": "true"
+          "institutionalFact:removed_from_office(officer,office,impeachmentMotion)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "KR_71_APPOINT",
+    "description": "궐위에 따른 국무총리 대행 중 국회 선출 후보자 임명. 직위의 권능, 의무와 개별 행사를 구별함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "actingPresidencyStart": "2026-03-01",
+          "justiceAppointmentDate": "2026-03-03",
+          "actingPresidencyEnd": "2026-03-04"
+        }
+      },
+      "facts": {
+        "presidencyVacant": true,
+        "primeMinisterAvailable": true,
+        "substituteIsPrimeMinister": true,
+        "appoint_constitutional_justice.bySubstitute": true,
+        "appoint_constitutional_justice.inActingScope": true,
+        "justiceCandidateQualified": true,
+        "justiceSeatAvailable": true,
+        "justiceElectedByAssembly": true,
+        "justiceAppointmentRecorded": true
+      },
+      "rosters": {
+        "justiceSeats": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "seat",
+              "class": "assemblyCandidate",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-71": "true",
+          "RULE-KR-111-3": "true",
+          "RULE-KR-111-2-APPOINT": "true",
+          "RULE-KR-111-3-DUTY": "true",
+          "RULE-KR-111-2-EXERCISE": "true"
+        },
+        "judgments": {
+          "institutionalFact:justice_appointment_supported(candidate,justiceSeat,justiceAppointment)": "true"
         }
       }
     }

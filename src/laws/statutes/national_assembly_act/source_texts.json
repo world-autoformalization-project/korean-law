@@ -1,0 +1,24 @@
+[
+  {
+    "id": "NA-ART-134-1",
+    "statuteId": "KR-LAW-NATIONAL-ASSEMBLY-ACT",
+    "statuteTitle": "국회법",
+    "articlePath": "제11장 탄핵소추 제134조 제1항",
+    "rank": "statute",
+    "effectiveFrom": "2018-04-17",
+    "effectiveTo": null,
+    "verbatimText": "① 탄핵소추가 의결되었을 때에는 의장은 지체 없이 소추의결서 정본(正本)을 법제사법위원장인 소추위원에게 송달하고, 그 등본(謄本)을 헌법재판소, 소추된 사람과 그 소속 기관의 장에게 송달한다.",
+    "verbatimHash": "b1b42d209d032e3be3b93212c61de6a15056a70884979b8e3711e5d04c87d422"
+  },
+  {
+    "id": "NA-ART-134-2",
+    "statuteId": "KR-LAW-NATIONAL-ASSEMBLY-ACT",
+    "statuteTitle": "국회법",
+    "articlePath": "제11장 탄핵소추 제134조 제2항",
+    "rank": "statute",
+    "effectiveFrom": "2018-04-17",
+    "effectiveTo": null,
+    "verbatimText": "② 소추의결서가 송달되었을 때에는 소추된 사람의 권한 행사는 정지되며, 임명권자는 소추된 사람의 사직원을 접수하거나 소추된 사람을 해임할 수 없다.",
+    "verbatimHash": "9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07"
+  }
+]

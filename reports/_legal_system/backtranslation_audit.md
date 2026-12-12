@@ -1384,7 +1384,7 @@
 원문 KR-ART-53-2 · SHA-256 1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 passed_bill_received(bill, government) 그리고 (대통령이 해당 법률안에 이의가 있음 (billObjection) 그리고 ((billGovernmentReceiptDate이(가) billReturnDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billReturnDate) 그리고 billReturnDate 기준 0~0개월 전 구간에 billReturnDate 발생(평가일까지))) 그리고 (이의서를 붙여 국회로 환부하고 재의를 요구함 (billReturnedWithWrittenObjection) 그리고 (부정(제도적 사실 partial_or_amended_return(bill)) 그리고 (["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate이(가) billPromulgationDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ["impeachmentVoteDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","billReturnByImpeachedOfficer","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(((billReturnDate + 1일 ≤ impeachmentVoteDate 또는 (1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer)))) 그리고 ["billReturnByImpeachedOfficer","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [0(scalar) = 0(scalar)]) 또는 ((부정(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 재의 요구 권한이 확인됨 (billReturnAlternativeAuthorized)) 또는 (재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (부정(제도적 사실 official_authority_suspended(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate + 1일 ≤ billReturnDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted)))))))))], 그 밖에는 [0(scalar) = 0(scalar)]))))))
+- 요건 (제도적 사실 passed_bill_received(bill, government) 그리고 (대통령이 해당 법률안에 이의가 있음 (billObjection) 그리고 ((billGovernmentReceiptDate이(가) billReturnDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billReturnDate) 그리고 billReturnDate 기준 0~0개월 전 구간에 billReturnDate 발생(평가일까지))) 그리고 (이의서를 붙여 국회로 환부하고 재의를 요구함 (billReturnedWithWrittenObjection) 그리고 (부정(제도적 사실 partial_or_amended_return(bill)) 그리고 (["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate이(가) billPromulgationDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (billReturnDate 기준 0~0개월 전 구간에 billReturnDate 발생(평가일까지) 그리고 ((["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","request_reconsideration_of_bill.bySubstitute","request_reconsideration_of_bill.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [((["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [actingPresidencyStart + 1일 ≤ actingPresidencyEnd], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (부정(((대통령 궐위 (presidencyVacant) 또는 미결 판단 사고로 인하여 대통령이 직무를 수행할 수 없음 (KR-SLOT-71-INABILITY · highProbability · 부담 substitute)) 그리고 (actingPresidencyStart이(가) billReturnDate 당일 또는 그 이전 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 billReturnDate + 1일 ≤ actingPresidencyEnd)]))) 그리고 ["request_reconsideration_of_bill.bySubstitute","request_reconsideration_of_bill.inActingScope","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(재의 요구 행위자가 해당 대행 후보자임 (request_reconsideration_of_bill.bySubstitute))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ["billReturnByImpeachedOfficer","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (billReturnDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]])], 그 밖에는 [["billReturnByImpeachedOfficer","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (billReturnDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]]] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","request_reconsideration_of_bill.bySubstitute","request_reconsideration_of_bill.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(0(scalar) = 0(scalar))], 그 밖에는 [(부정(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 재의 요구 권한이 확인됨 (billReturnAlternativeAuthorized))] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","request_reconsideration_of_bill.bySubstitute","request_reconsideration_of_bill.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재의 요구 행위자가 해당 대행 후보자임 (request_reconsideration_of_bill.bySubstitute) 그리고 (재의 요구 행위가 해당 대행 권한의 범위에 속함 (request_reconsideration_of_bill.inActingScope) 그리고 (["billReturnByImpeachedOfficer","impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer)) 또는 (부정(대통령에 대한 탄핵소추 (impeachingPresident)) 그리고 부정((((부정((billReturnDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ billReturnDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) billReturnDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))]) 그리고 미결 판단 대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침 (KR-SLOT-71-SUSPENSION · highProbability · 부담 assembly)))))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (제도적 사실 acting_presidency_started(president, substitute, actingTerm) 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 billReturnDate + 1일 ≤ actingPresidencyEnd)]))))], 그 밖에는 [부정(0(scalar) = 0(scalar))] 그리고 actingPresidencyStart이(가) billReturnDate 당일 또는 그 이전))) 그리고 부정(["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 ((부정((billReturnDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ billReturnDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) billReturnDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))])))], 그 밖에는 [부정(0(scalar) = 0(scalar))])))))))))
 - 예외 없음
 - 도출 제도적 사실 reconsideration_requested(bill)
 - 공통 원문 사유 재의 요구의 권능과 이미 행사한 요구의 기한·형식을 다른 시점에서 검사함
@@ -1392,7 +1392,7 @@
 - 해석 선택 [modelingAssumption] 대통령은 → 공포 후의 환부를 배제하고 소추 사건 병합 시 환부 당시 행사자를 구별함 (소추 대상자의 권한행사 정지를 다른 행사자에게 확장하지 않음)
 - 대조 항목 ‘이의서를 붙여’ → `/pre/args/1/args/1/args/1/args/0/args/0` = `billReturnedWithWrittenObjection` · 검토 대기
 - 대조 항목 ‘기간내에’ → `/pre/args/1/args/1/args/0/args/1/args/0/args/0/args/0/dayLE/days` = `16` · 검토 대기
-- 대조 항목 ‘대통령은’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0` = `official_authority_suspended` · 검토 대기
+- 대조 항목 ‘대통령은’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0/args/0` = `official_authority_suspended` · 검토 대기
 
 ## RULE-KR-53-3 · 제3장 국회 제53조 제3항 — 일부 또는 수정 재의 요구의 금지
 
@@ -1498,14 +1498,14 @@
 원문 KR-ART-53-7 · SHA-256 f6b17dfc43adf583de7f9e77d4a587645eada5f12d04af251e22b0e9bea64f3f
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 ((billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지) 그리고 ((부정(이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker)) 그리고 (["impeachmentVoteDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","billPublicationByImpeachedOfficer","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(((billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 (1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer)))) 그리고 ["billPublicationByImpeachedOfficer","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [0(scalar) = 0(scalar)]) 또는 ((부정(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 법률 공포 권한이 확인됨 (billPublicationAlternativeAuthorized)) 또는 (법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (부정(제도적 사실 official_authority_suspended(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate + 1일 ≤ billPromulgationDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted)))))))))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ((제도적 사실 passed_bill_received(bill, government) 그리고 ((billGovernmentReceiptDate이(가) billPromulgationDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billPromulgationDate) 그리고 billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지))) 그리고 ["billReturnDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 16일 ≤ billReturnDate], 그 밖에는 [15일 기한 내 재의 요구 없음 (noBillReturnWithin15Days)])) 또는 (((제도적 사실 law_confirmed_on_revote(bill) 그리고 (billRevoteDate이(가) confirmedBillReceiptDate 당일 또는 그 이전 그리고 confirmedBillReceiptDate 기준 0~0개월 전 구간에 confirmedBillReceiptDate 발생(평가일까지))) 그리고 confirmedBillReceiptDate이(가) billPromulgationDate 당일 또는 그 이전) 또는 (제도적 사실 law_confirmed_by_inaction(bill) 그리고 billGovernmentReceiptDate + 16일 ≤ billPromulgationDate))))) 또는 (이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker) 그리고 지위 권능 · speaker → assembly · 작위 promulgate_law))) 그리고 (효력 발생일의 특별규정이 없음 (noSpecialCommencement) 그리고 billPromulgationDate + 21일 ≤ 평가일))
+- 요건 ((billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지) 그리고 ((부정(이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker)) 그리고 ((billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지) 그리고 ((["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","promulgate_law.bySubstitute","promulgate_law.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [((["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [actingPresidencyStart + 1일 ≤ actingPresidencyEnd], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (부정(((대통령 궐위 (presidencyVacant) 또는 미결 판단 사고로 인하여 대통령이 직무를 수행할 수 없음 (KR-SLOT-71-INABILITY · highProbability · 부담 substitute)) 그리고 (actingPresidencyStart이(가) billPromulgationDate 당일 또는 그 이전 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 billPromulgationDate + 1일 ≤ actingPresidencyEnd)]))) 그리고 ["promulgate_law.bySubstitute","promulgate_law.inActingScope","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(법률 공포 행위자가 해당 대행 후보자임 (promulgate_law.bySubstitute))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ["billPublicationByImpeachedOfficer","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]])], 그 밖에는 [["billPublicationByImpeachedOfficer","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]]] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","promulgate_law.bySubstitute","promulgate_law.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(0(scalar) = 0(scalar))], 그 밖에는 [(부정(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 법률 공포 권한이 확인됨 (billPublicationAlternativeAuthorized))] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","promulgate_law.bySubstitute","promulgate_law.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(법률 공포 행위자가 해당 대행 후보자임 (promulgate_law.bySubstitute) 그리고 (법률 공포 행위가 해당 대행 권한의 범위에 속함 (promulgate_law.inActingScope) 그리고 (["billPublicationByImpeachedOfficer","impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer)) 또는 (부정(대통령에 대한 탄핵소추 (impeachingPresident)) 그리고 부정((((부정((billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ billPromulgationDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) billPromulgationDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))]) 그리고 미결 판단 대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침 (KR-SLOT-71-SUSPENSION · highProbability · 부담 assembly)))))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (제도적 사실 acting_presidency_started(president, substitute, actingTerm) 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 billPromulgationDate + 1일 ≤ actingPresidencyEnd)]))))], 그 밖에는 [부정(0(scalar) = 0(scalar))] 그리고 actingPresidencyStart이(가) billPromulgationDate 당일 또는 그 이전))) 그리고 부정(["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 ((부정((billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billPromulgationDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ billPromulgationDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) billPromulgationDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))])))], 그 밖에는 [부정(0(scalar) = 0(scalar))]))) 그리고 ((제도적 사실 passed_bill_received(bill, government) 그리고 ((billGovernmentReceiptDate이(가) billPromulgationDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billPromulgationDate) 그리고 billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지))) 그리고 ["billReturnDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 16일 ≤ billReturnDate], 그 밖에는 [15일 기한 내 재의 요구 없음 (noBillReturnWithin15Days)])) 또는 (((제도적 사실 law_confirmed_on_revote(bill) 그리고 (billRevoteDate이(가) confirmedBillReceiptDate 당일 또는 그 이전 그리고 confirmedBillReceiptDate 기준 0~0개월 전 구간에 confirmedBillReceiptDate 발생(평가일까지))) 그리고 confirmedBillReceiptDate이(가) billPromulgationDate 당일 또는 그 이전) 또는 (제도적 사실 law_confirmed_by_inaction(bill) 그리고 billGovernmentReceiptDate + 16일 ≤ billPromulgationDate))))) 또는 (이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker) 그리고 지위 권능 · speaker → assembly · 작위 promulgate_law))) 그리고 (효력 발생일의 특별규정이 없음 (noSpecialCommencement) 그리고 billPromulgationDate + 21일 ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 promulgated_law_in_force(bill)
 - 해석 선택 [modelingAssumption] 공포한 날로부터 20일을 경과함으로써 → 공포 당일을 빼고 20일이 경과한 다음 날부터 효력이 발생함 (대통령직을 통한 공포는 소추 사건 병합 시 공포일의 행사 자격을 환부와 별도로 확인함)
 - 대조 항목 ‘특별한 규정이 없는 한’ → `/pre/args/1/args/0/args/0` = `noSpecialCommencement` · 검토 대기
 - 대조 항목 ‘20일을 경과’ → `/pre/args/1/args/1/args/0/dayLE/days` = `21` · 검토 대기
 - 대조 항목 ‘효력을 발생한다’ → `/conclusions/0/args/0` = `promulgated_law_in_force` · 검토 대기
-- 대조 항목 ‘공포한 날’ → `/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0` = `official_authority_suspended` · 검토 대기
+- 대조 항목 ‘공포한 날’ → `/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0/args/0` = `official_authority_suspended` · 검토 대기
 
 ## RULE-KR-65-1 · 제3장 국회 제65조 제1항 — 국회의 탄핵소추 의결 권능
 
@@ -1531,7 +1531,7 @@
 - 요건 ((1988-02-25 ≤ impeachmentVoteDate 그리고 impeachmentVoteDate 기준 0~0개월 전 구간에 impeachmentVoteDate 발생(평가일까지)) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther","unsignedYes","unsignedOther"] 소속 인원 > 0(scalar) 그리고 (((부정(대통령에 대한 탄핵소추 (impeachingPresident)) 그리고 제65조 제1항의 대통령 외 공무원에 해당함 (otherImpeachableOfficer)) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther"] 소속 인원 × 2 ≥ 명단 impeachmentMembers의 ["unsignedYes","unsignedOther"] 소속 인원 그리고 명단 impeachmentMembers의 ["signedYes","unsignedYes"] 소속 인원 > 명단 impeachmentMembers의 ["signedOther","unsignedOther"] 소속 인원)) 또는 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther"] 소속 인원 > 명단 impeachmentMembers의 ["unsignedYes","unsignedOther"] 소속 인원 그리고 명단 impeachmentMembers의 ["signedYes","unsignedYes"] 소속 인원 ≥ 명단 impeachmentMembers의 ["signedOther","unsignedOther"] 소속 인원 × 2)))))
 - 예외 없음
 - 명단 impeachmentMembers · 분류 ["signedYes","signedOther","unsignedYes","unsignedOther"] · 단일 구성원 분류 [] · 지분 가중치 []
-- 도출 제도적 사실 impeachment_resolution(assembly, officer)
+- 도출 제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion)
 - 공통 원문 사유 제2항의 형식상 소추 의결과 제1항의 실체적 근거까지 확인한 권능 행사를 구분
 - 해석 선택 [modelingAssumption] 국회재적의원 → 발의와 의결의 재적 명단이 같은 한 건을 대상으로 발의자 여부와 찬성 여부를 교차 분류함 (발의와 찬성을 다른 사실로 세며 결석·기권도 재적 분모에 포함함)
 - 해석 선택 [modelingAssumption] 탄핵소추 → 표결일과 정족수로 형식상 의결을 확인하고 실체적 위배 판단은 분리함 (위배 여부가 다투어져도 소추 의결과 후속 심판을 독립적으로 조회하기 위함)
@@ -1548,9 +1548,9 @@
 원문 KR-ART-65-2 · SHA-256 e0677caaf18c7a2029d710d92487374c9be1b74def7f6fa80ab5df22feaa89aa
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 (RULE-KR-65-1의 지지 경로로 성립한 판단 (지위 권능 · assembly → officer · 작위 vote_impeachment) 그리고 제도적 사실 impeachment_resolution(assembly, officer))
+- 요건 (RULE-KR-65-1의 지지 경로로 성립한 판단 (지위 권능 · assembly → officer · 작위 vote_impeachment) 그리고 제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))
 - 예외 없음
-- 도출 제도적 사실 impeachment_exercise_supported(assembly, officer)
+- 도출 제도적 사실 impeachment_exercise_supported(assembly, officer, office, impeachmentMotion)
 - 공통 원문 사유 제2항의 형식상 소추 의결과 제1항의 실체적 근거까지 확인한 권능 행사를 구분
 - 대조 항목 ‘제1항’ → `/pre/args/0/args/0` = `RULE-KR-65-1` · 검토 대기
 - 대조 항목 ‘의결’ → `/pre/args/1/args/0/args/0` = `impeachment_resolution` · 검토 대기
@@ -1562,14 +1562,15 @@
 원문 KR-ART-65-3 · SHA-256 53a90e378359847c5263ad989d733dd7a7dd0e08d2a0772198e803c594b61c52
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 impeachment_resolution(assembly, officer) 그리고 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 부정(impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지)))], 그 밖에는 [기준일 현재 탄핵심판이 끝나지 않음 (impeachmentStillPending)])
+- 요건 (제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 부정(impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지)))], 그 밖에는 [기준일 현재 탄핵심판이 끝나지 않음 (impeachmentStillPending)]))
 - 예외 없음
 - 도출 지위 무권능 · officer → state · 작위 exercise_official_authority
-- 도출 제도적 사실 official_authority_suspended(officer)
-- 해석 선택 [modelingAssumption] 탄핵심판이 있을 때까지 → 소추 의결일부터 심판일 전날까지 정지로 표시하고 심판일 미입력 시 계속 중인지 확인함 (심판 결과와 정지의 종기를 구별하고 일자만으로 당일 선후를 추정하지 않음)
+- 도출 제도적 사실 official_authority_suspended(officer, office, impeachmentMotion)
+- 해석 선택 [modelingAssumption] 탄핵심판이 있을 때까지 → 소추 의결 후 국회법상 송달일부터 심판일 전날까지 정지로 표시하고 심판일 미입력 시 계속 중인지 확인함 (정지의 종기와 복귀를 구별하고 인용되지 않은 심판일의 다음 날부터 동일인의 행사를 인정함)
 - 대조 항목 ‘탄핵소추의 의결’ → `/pre/args/0/args/0/args/0` = `impeachment_resolution` · 검토 대기
-- 대조 항목 ‘탄핵심판이 있을 때까지’ → `/pre/args/1/args/0/0` = `impeachmentDecisionDate` · 검토 대기
+- 대조 항목 ‘탄핵심판이 있을 때까지’ → `/pre/args/1/args/1/args/0/0` = `impeachmentDecisionDate` · 검토 대기
 - 대조 항목 ‘권한행사가 정지된다’ → `/conclusions/0/args/0/kind` = `disability` · 검토 대기
+- 대조 항목 ‘권한행사가 정지된다’ → `/pre/args/1/args/0/args/1/args/0` = `impeachment_resolution_served` · 검토 대기
 
 ## RULE-KR-65-4 · 제3장 국회 제65조 제4항 — 탄핵결정에 따른 파면과 민사·형사책임 불면제
 
@@ -1578,11 +1579,11 @@
 원문 KR-ART-65-4 · SHA-256 f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 ((RULE-KR-111-1-2의 지지 경로로 성립한 판단 (지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment) 그리고 제도적 사실 impeachment_concurrence_threshold(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지) 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))
+- 요건 ((RULE-KR-111-1-2의 지지 경로로 성립한 판단 (지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment) 그리고 제도적 사실 impeachment_concurrence_threshold(officer, office, impeachmentMotion)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지) 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))
 - 예외 없음
-- 도출 제도적 사실 removed_from_office(officer)
-- 도출 제도적 사실 no_civil_exemption_from_impeachment(officer)
-- 도출 제도적 사실 no_criminal_exemption_from_impeachment(officer)
+- 도출 제도적 사실 removed_from_office(officer, office, impeachmentMotion)
+- 도출 제도적 사실 no_civil_exemption_from_impeachment(officer, office, impeachmentMotion)
+- 도출 제도적 사실 no_criminal_exemption_from_impeachment(officer, office, impeachmentMotion)
 - 해석 선택 [modelingAssumption] 면제되지는 아니한다 → 탄핵결정 자체를 원인으로 한 책임 면제를 부정함 (민사·형사책임의 실제 성립은 각 요건에 따라 따로 심사함)
 - 대조 항목 ‘탄핵결정’ → `/pre/args/1/args/1/args/1/args/0` = `impeachmentGranted` · 검토 대기
 - 대조 항목 ‘파면’ → `/conclusions/0/args/0` = `removed_from_office` · 검토 대기
@@ -1603,27 +1604,12 @@
 원문 KR-ART-111-1 · SHA-256 8fd721513c84ef290c35e3d6d1b2c259901af878a870e03ead40622cb3e301e8
 
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 제도적 사실 impeachment_resolution(assembly, officer)
+- 요건 제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion)
 - 예외 없음
 - 도출 지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment
 - 해석 선택 [modelingAssumption] 탄핵의 심판 → 제2호에 한하여 해당 소추 의결로 특정한 사건의 관할을 판단함 (소추 의결 사건의 사물관할만 표시하며 실제 접수·계속 여부나 종국결정 후 재심판 권한을 도출하지 않음)
 - 대조 항목 ‘탄핵의 심판’ → `/pre/args/0/args/0` = `impeachment_resolution` · 검토 대기
 - 대조 항목 ‘관장한다’ → `/conclusions/0/args/0/action` = `adjudicate_impeachment` · 검토 대기
-
-## RULE-KR-111-2-APPOINT · 제6장 헌법재판소 제111조 제2항 — 헌법재판소 재판관에 대한 대통령의 임명 권능
-
-> ②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.
-
-원문 KR-ART-111-2 · SHA-256 c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79
-
-- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
-- 요건 (후보자에게 법관 자격이 있음 (justiceCandidateQualified) 그리고 (해당 재판관 자리에 임명이 가능함 (justiceSeatAvailable) 그리고 해당 후보자와 자리에 필요한 선출·지명 절차의 충족 여부가 별도로 확인됨 (justiceSelectionSatisfied)))
-- 예외 없음
-- 도출 지위 권능 · president → candidate · 작위 appoint_constitutional_justice
-- 공통 원문 사유 개별 재판관의 임명 권능과 재판소 정원 충족의 판단 단위가 다름
-- 해석 선택 [modelingAssumption] 재판관은 대통령이 임명한다 → 임명 가능한 자리와 해당 후보자의 자격·선정 절차를 별도로 확인함 (대통령직의 권능으로 한정하며 특정인의 권한행사 가능성은 별도로 확인함)
-- 대조 항목 ‘법관의 자격’ → `/pre/args/0/args/0` = `justiceCandidateQualified` · 검토 대기
-- 대조 항목 ‘대통령이 임명한다’ → `/conclusions/0/args/0/action` = `appoint_constitutional_justice` · 검토 대기
 
 ## RULE-KR-111-2 · 제6장 헌법재판소 제111조 제2항 — 법관 자격과 대통령 임명을 갖춘 재판관 9인의 구성
 
@@ -1636,7 +1622,7 @@
 - 예외 없음
 - 명단 constitutionalJustices · 분류 ["concur","other","notParticipating"] · 단일 구성원 분류 [] · 지분 가중치 []
 - 도출 제도적 사실 full_constitutional_court(constitutionalCourt)
-- 공통 원문 사유 개별 재판관의 임명 권능과 재판소 정원 충족의 판단 단위가 다름
+- 공통 원문 사유 재판관의 임명 권능, 개별 행사와 재판소 정원 충족의 판단 단위가 다름
 - 해석 선택 [modelingAssumption] 9인의 재판관 → 제2항의 정원 충족과 명단의 자격·임명 사실만 확인함 (개별 선출·지명 절차와 결원 시 심판 가능 여부를 별도 문제로 둠)
 - 대조 항목 ‘9인의 재판관’ → `/pre/args/1/args/2/args/0` = `9` · 검토 대기
 - 대조 항목 ‘법관의 자격’ → `/pre/args/0/args/0` = `justicesQualifiedAndAppointed` · 검토 대기
@@ -1666,8 +1652,163 @@
 - 요건 (명단 전원이 법관 자격을 갖추고 대통령이 임명한 재판관 (justicesQualifiedAndAppointed) 그리고 (9(scalar) ≥ 명단 constitutionalJustices의 ["concur","other","notParticipating"] 소속 인원 그리고 명단 constitutionalJustices의 ["concur"] 소속 인원 ≥ 6(scalar)))
 - 예외 없음
 - 명단 constitutionalJustices · 분류 ["concur","other","notParticipating"] · 단일 구성원 분류 [] · 지분 가중치 []
-- 도출 제도적 사실 impeachment_concurrence_threshold(officer)
+- 도출 제도적 사실 impeachment_concurrence_threshold(officer, office, impeachmentMotion)
 - 해석 선택 [modelingAssumption] 탄핵의 결정 → 입력 명단의 탄핵 인용 찬성 수만 확인하고 관할과 실제 결정은 파면 단계에서 확인함 (정원 초과 명단을 배제하고 결원 시에도 6인 기준은 유지하며 찬성 수만으로 결정의 선고를 추론하지 않음)
 - 대조 항목 ‘재판관 6인 이상’ → `/pre/args/1/args/1/args/2/args/0` = `6` · 검토 대기
 - 대조 항목 ‘찬성’ → `/pre/args/1/args/1/args/1/args/1` = `["concur"]` · 검토 대기
 - 대조 항목 ‘탄핵의 결정’ → `/pre/args/0/args/0` = `justicesQualifiedAndAppointed` · 검토 대기
+
+## RULE-KR-71 · 제4장 정부 제1절 대통령 제71조 — 대통령 권한대행의 개시와 순서
+
+> 제71조 대통령이 궐위되거나 사고로 인하여 직무를 수행할 수 없을 때에는 국무총리, 법률이 정한 국무위원의 순서로 그 권한을 대행한다.
+
+원문 KR-ART-71 · SHA-256 431214927ee90595c0e383854f73250de6134c405b70a7c34268b24ce6c7dcc4
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 ((대통령 궐위 (presidencyVacant) 또는 미결 판단 사고로 인하여 대통령이 직무를 수행할 수 없음 (KR-SLOT-71-INABILITY · highProbability · 부담 substitute)) 그리고 (((대행 후보자가 국무총리임 (substituteIsPrimeMinister) 그리고 국무총리가 대행할 수 있음 (primeMinisterAvailable)) 또는 (부정(대행 후보자가 국무총리임 (substituteIsPrimeMinister)) 그리고 (부정(국무총리가 대행할 수 있음 (primeMinisterAvailable)) 그리고 (대행 후보자가 국무위원임 (substituteIsCouncilMember) 그리고 법률상 국무위원 순서에서 후보자보다 앞서 대행할 수 있는 사람이 없음 (substituteNextInOrder))))) 그리고 (1988-02-25 ≤ actingPresidencyStart 그리고 (actingPresidencyStart ≤ 평가일 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [actingPresidencyStart + 1일 ≤ actingPresidencyEnd], 그 밖에는 [0(scalar) = 0(scalar)]))))
+- 예외 없음
+- 지위 개시 당시 요건 actingPresidencyStart
+- 도출 제도적 사실 acting_presidency_started(president, substitute, actingTerm)
+- 해석 선택 [modelingAssumption] 사고로 인하여 직무를 수행할 수 없을 때 → 개시일의 사고로 인한 직무수행 불능은 대행 후보자 부담의 고도 개연성 슬롯으로 둠 (소추 사실만으로 직무수행 불능이나 특정인의 대행 자격을 정하지 않음)
+- 해석 선택 [modelingAssumption] 국무총리, 법률이 정한 국무위원의 순서 → 국무총리의 대행 가능성을 먼저 확인하고 후순위 국무위원의 법정 순위 충족은 개시일의 별도 입력으로 둠 (별도 법률의 직명별 순서를 가정하지 않음)
+- 해석 선택 [modelingAssumption] 그 권한을 대행한다 → 개시일 당시의 원인과 순위를 확인하며 행사일은 개시일 이상이고 종료일 미만으로 제한함 (대행으로 직위가 이전되거나 모든 행위가 자동으로 허용되는 것으로 처리하지 않음)
+- 해석 선택 [modelingAssumption] 그 권한을 대행한다 → 대행자 자신에 대한 비대통령 소추의 정지가 이 대행 권한에도 미치는지는 국회 부담의 고도 개연성 슬롯으로 둠 (소추 대상자의 동일성만으로 별도 직위의 권한 정지 범위를 확정하지 않음)
+- 대조 항목 ‘대통령이 궐위’ → `/pre/args/0/args/0/args/0` = `presidencyVacant` · 검토 대기
+- 대조 항목 ‘사고로 인하여 직무를 수행할 수 없을 때’ → `/pre/args/0/args/1/args/0` = `KR-SLOT-71-INABILITY` · 검토 대기
+- 대조 항목 ‘국무총리’ → `/pre/args/1/args/0/args/0/args/1/args/0` = `primeMinisterAvailable` · 검토 대기
+- 대조 항목 ‘법률이 정한 국무위원의 순서’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0` = `substituteNextInOrder` · 검토 대기
+- 대조 항목 ‘그 권한을 대행한다’ → `/conclusions/0/args/0` = `acting_presidency_started` · 검토 대기
+
+## RULE-KR-111-3 · 제6장 헌법재판소 제111조 제3항 — 헌법재판소 재판관 후보자의 자리별 선출·지명 요건
+
+> ③제2항의 재판관중 3인은 국회에서 선출하는 자를, 3인은 대법원장이 지명하는 자를 임명한다.
+
+원문 KR-ART-111-3 · SHA-256 3f40243fd2136ecc7e957b9867722e957895d91f49ddfd0837d8c872e7873728
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 (3(scalar) ≥ 명단 justiceSeats의 ["assembly","assemblyCandidate"] 소속 인원 그리고 (3(scalar) ≥ 명단 justiceSeats의 ["chiefJustice","chiefJusticeCandidate"] 소속 인원 그리고 (3(scalar) ≥ 명단 justiceSeats의 ["residual","residualCandidate"] 소속 인원 그리고 (명단 justiceSeats의 ["assemblyCandidate","chiefJusticeCandidate","residualCandidate"] 소속 인원 = 1(scalar) 그리고 ((명단 justiceSeats의 ["assemblyCandidate"] 소속 인원 = 1(scalar) 그리고 해당 후보자가 국회에서 적법하게 선출됨 (justiceElectedByAssembly)) 또는 ((명단 justiceSeats의 ["chiefJusticeCandidate"] 소속 인원 = 1(scalar) 그리고 해당 후보자가 대법원장에 의해 적법하게 지명됨 (justiceNominatedByChief)) 또는 (명단 justiceSeats의 ["residualCandidate"] 소속 인원 = 1(scalar) 그리고 나머지 자리에 대통령이 해당 후보자를 선정함 (justiceChosenByPresident))))))))
+- 예외 없음
+- 명단 justiceSeats · 분류 ["assembly","chiefJustice","residual","assemblyCandidate","chiefJusticeCandidate","residualCandidate"] · 단일 구성원 분류 [] · 지분 가중치 []
+- 도출 제도적 사실 justice_selection_supported(candidate, justiceSeat)
+- 공통 원문 사유 제3항의 자리별 선정 요건과 선출·지명된 후보자에 대한 임명 의무를 별도로 확인함
+- 해석 선택 [modelingAssumption] 제2항의 재판관중 3인 → 임명 예정자 한 명을 포함해 국회 선출·대법원장 지명·나머지 자리를 각각 3인 이내로 제한함 (9인 중 선출·지명 각 3인을 제외한 몫을 대통령 선정으로 보고 결원 중의 임명도 허용함)
+- 해석 선택 [modelingAssumption] 국회에서 선출하는 자 → 자리의 구분과 후보자 본인의 적법한 선출·지명 사실을 따로 확인함 (선출·지명 절차 자체는 외부에서 확인하고 다른 표결이나 임명 사실로 대신하지 않음)
+- 대조 항목 ‘3인은 국회에서’ → `/pre/args/0/args/1/args/0` = `3` · 검토 대기
+- 대조 항목 ‘3인은 대법원장이’ → `/pre/args/1/args/0/args/1/args/0` = `3` · 검토 대기
+- 대조 항목 ‘국회에서 선출하는 자’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `justiceElectedByAssembly` · 검토 대기
+- 대조 항목 ‘대법원장이 지명하는 자’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `justiceNominatedByChief` · 검토 대기
+
+## RULE-KR-111-2-APPOINT · 제6장 헌법재판소 제111조 제2항 — 헌법재판소 재판관에 대한 대통령의 임명 권능
+
+> ②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.
+
+원문 KR-ART-111-2 · SHA-256 c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 (후보자에게 법관 자격이 있음 (justiceCandidateQualified) 그리고 (해당 재판관 자리에 임명이 가능함 (justiceSeatAvailable) 그리고 제도적 사실 justice_selection_supported(candidate, justiceSeat)))
+- 예외 없음
+- 도출 지위 권능 · president → candidate · 작위 appoint_constitutional_justice
+- 공통 원문 사유 재판관의 임명 권능, 개별 행사와 재판소 정원 충족의 판단 단위가 다름
+- 해석 선택 [modelingAssumption] 재판관은 대통령이 임명한다 → 임명 가능한 자리와 해당 후보자의 자격·선정 절차를 별도로 확인함 (대통령직의 권능으로 한정하며 특정인의 권한행사 가능성은 별도로 확인함)
+- 대조 항목 ‘법관의 자격’ → `/pre/args/0/args/0` = `justiceCandidateQualified` · 검토 대기
+- 대조 항목 ‘대통령이 임명한다’ → `/conclusions/0/args/0/action` = `appoint_constitutional_justice` · 검토 대기
+
+## RULE-KR-111-3-DUTY · 제6장 헌법재판소 제111조 제3항 — 국회 선출·대법원장 지명 재판관 후보자에 대한 임명 의무
+
+> ③제2항의 재판관중 3인은 국회에서 선출하는 자를, 3인은 대법원장이 지명하는 자를 임명한다.
+
+원문 KR-ART-111-3 · SHA-256 3f40243fd2136ecc7e957b9867722e957895d91f49ddfd0837d8c872e7873728
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 (RULE-KR-111-2-APPOINT의 지지 경로로 성립한 판단 (지위 권능 · president → candidate · 작위 appoint_constitutional_justice) 그리고 (명단 justiceSeats의 ["assemblyCandidate"] 소속 인원 = 1(scalar) 또는 명단 justiceSeats의 ["chiefJusticeCandidate"] 소속 인원 = 1(scalar)))
+- 예외 없음
+- 명단 justiceSeats · 분류 ["assembly","chiefJustice","residual","assemblyCandidate","chiefJusticeCandidate","residualCandidate"] · 단일 구성원 분류 [] · 지분 가중치 []
+- 추적 의무 지위 의무 · president → constitutionalCourt · 작위 appoint_constitutional_justice · 대상 justiceSeat · 관할 KR
+- 이행 경로 RULE-KR-111-2-EXERCISE · 제도적 사실 justice_appointment_supported(candidate, justiceSeat, justiceAppointment)
+- 도출 지위 의무 · president → constitutionalCourt · 작위 appoint_constitutional_justice
+- 공통 원문 사유 제3항의 자리별 선정 요건과 선출·지명된 후보자에 대한 임명 의무를 별도로 확인함
+- 해석 선택 [openForPlane2] 임명한다 → 두 지정 몫의 적법한 후보자에 대한 대통령직의 구성상 임명 의무로 읽음 (구성의 수혜 기관을 의무 상대방으로 두는 모형이므로 상관적 청구 지위도 그 기관에 귀속됨. 독립된 소송상 청구권, 후보자 개인의 청구권, 이행 기한이나 대행자 개인의 의무를 확정하지 않음)
+- 대조 항목 ‘제2항의 재판관’ → `/pre/args/0/args/0` = `RULE-KR-111-2-APPOINT` · 검토 대기
+- 대조 항목 ‘임명한다’ → `/conclusions/0/args/0/kind` = `duty` · 검토 대기
+
+## RULE-KR-111-2-EXERCISE · 제6장 헌법재판소 제111조 제2항 — 재판관 임명일의 권능 행사 확인
+
+> ②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.
+
+원문 KR-ART-111-2 · SHA-256 c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 (RULE-KR-111-2-APPOINT의 지지 경로로 성립한 판단 (지위 권능 · president → candidate · 작위 appoint_constitutional_justice) 그리고 (해당 후보자에 대한 재판관 임명 행위가 기록됨 (justiceAppointmentRecorded) 그리고 (justiceAppointmentDate 기준 0~0개월 전 구간에 justiceAppointmentDate 발생(평가일까지) 그리고 ((["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","appoint_constitutional_justice.bySubstitute","appoint_constitutional_justice.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [((["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [actingPresidencyStart + 1일 ≤ actingPresidencyEnd], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (부정(((대통령 궐위 (presidencyVacant) 또는 미결 판단 사고로 인하여 대통령이 직무를 수행할 수 없음 (KR-SLOT-71-INABILITY · highProbability · 부담 substitute)) 그리고 (actingPresidencyStart이(가) justiceAppointmentDate 당일 또는 그 이전 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 justiceAppointmentDate + 1일 ≤ actingPresidencyEnd)]))) 그리고 ["appoint_constitutional_justice.bySubstitute","appoint_constitutional_justice.inActingScope","justiceAppointmentAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(재판관 임명 행위자가 해당 대행 후보자임 (appoint_constitutional_justice.bySubstitute))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ["justiceAppointmentByImpeachedOfficer","justiceAppointmentAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재판관 임명 행위자가 이 탄핵소추 대상자와 동일함 (justiceAppointmentByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (justiceAppointmentDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]])], 그 밖에는 [["justiceAppointmentByImpeachedOfficer","justiceAppointmentAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재판관 임명 행위자가 이 탄핵소추 대상자와 동일함 (justiceAppointmentByImpeachedOfficer) 그리고 대통령에 대한 탄핵소추 (impeachingPresident))], 그 밖에는 [["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(대통령에 대한 탄핵소추 (impeachingPresident)) 또는 (justiceAppointmentDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)])))], 그 밖에는 [0(scalar) = 0(scalar)]]] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","appoint_constitutional_justice.bySubstitute","appoint_constitutional_justice.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(0(scalar) = 0(scalar))], 그 밖에는 [(부정(재판관 임명 행위자가 이 탄핵소추 대상자와 동일함 (justiceAppointmentByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 재판관 임명 권한이 확인됨 (justiceAppointmentAlternativeAuthorized))] 또는 (["actingPresidencyStart","actingPresidencyEnd","presidencyVacant","KR-SLOT-71-INABILITY","substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember","substituteNextInOrder","actingPresidencyContinues","appoint_constitutional_justice.bySubstitute","appoint_constitutional_justice.inActingScope"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재판관 임명 행위자가 해당 대행 후보자임 (appoint_constitutional_justice.bySubstitute) 그리고 (재판관 임명 행위가 해당 대행 권한의 범위에 속함 (appoint_constitutional_justice.inActingScope) 그리고 (["justiceAppointmentByImpeachedOfficer","impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(부정(재판관 임명 행위자가 이 탄핵소추 대상자와 동일함 (justiceAppointmentByImpeachedOfficer)) 또는 (부정(대통령에 대한 탄핵소추 (impeachingPresident)) 그리고 부정((((부정((justiceAppointmentDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ justiceAppointmentDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) justiceAppointmentDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))]) 그리고 미결 판단 대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침 (KR-SLOT-71-SUSPENSION · highProbability · 부담 assembly)))))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (제도적 사실 acting_presidency_started(president, substitute, actingTerm) 그리고 ["actingPresidencyEnd"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ actingPresidencyEnd], 그 밖에는 [(개시된 대통령 권한대행이 기준일까지 계속됨 (actingPresidencyContinues) 또는 justiceAppointmentDate + 1일 ≤ actingPresidencyEnd)]))))], 그 밖에는 [부정(0(scalar) = 0(scalar))] 그리고 actingPresidencyStart이(가) justiceAppointmentDate 당일 또는 그 이전))) 그리고 부정(["impeachmentVoteDate","impeachmentServiceDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","impeachmentNotServed"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(재판관 임명 행위자가 이 탄핵소추 대상자와 동일함 (justiceAppointmentByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 ((부정((justiceAppointmentDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion))) 또는 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [justiceAppointmentDate + 1일 ≤ impeachmentServiceDate], 그 밖에는 [기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed)]))) 그리고 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 (제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) 또는 부정((impeachmentDecisionDate + 1일 ≤ justiceAppointmentDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))) 또는 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate이(가) justiceAppointmentDate 당일 또는 그 이전 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))], 그 밖에는 [부정(0(scalar) = 0(scalar))])))], 그 밖에는 [부정(0(scalar) = 0(scalar))])))))
+- 예외 없음
+- 행사 당시 권능과 요건 justiceAppointmentDate
+- 도출 제도적 사실 justice_appointment_supported(candidate, justiceSeat, justiceAppointment)
+- 공통 원문 사유 재판관의 임명 권능, 개별 행사와 재판소 정원 충족의 판단 단위가 다름
+- 해석 선택 [modelingAssumption] 대통령이 임명한다 → 임명일의 개별 권한행사 자격과 임명 기록을 함께 확인함 (직위의 권능이나 의무만으로 임명 행위를 인정하지 않음)
+- 대조 항목 ‘대통령이 임명한다’ → `/pre/args/0/args/0` = `RULE-KR-111-2-APPOINT` · 검토 대기
+- 대조 항목 ‘임명한다’ → `/pre/args/1/args/0/args/0` = `justiceAppointmentRecorded` · 검토 대기
+
+# 국회법 원문 대조
+
+기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
+
+## RULE-NA-134-1 · 제11장 탄핵소추 제134조 제1항 — 탄핵소추 의결에 따른 국회의장의 소추의결서 정본·등본 송달 의무 발생
+
+> ① 탄핵소추가 의결되었을 때에는 의장은 지체 없이 소추의결서 정본(正本)을 법제사법위원장인 소추위원에게 송달하고, 그 등본(謄本)을 헌법재판소, 소추된 사람과 그 소속 기관의 장에게 송달한다.
+
+원문 NA-ART-134-1 · SHA-256 b1b42d209d032e3be3b93212c61de6a15056a70884979b8e3711e5d04c87d422
+
+- 적용 기준 impeachmentVoteDate · 2018-04-17부터 미정까지(종료일 제외)
+- 요건 제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion)
+- 예외 없음
+- 도출 지위 의무 · speaker → legislationAndJudiciaryChairAsProsecutor · 작위 serve_impeachment_resolution (document=정본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)
+- 도출 지위 의무 · speaker → constitutionalCourt · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)
+- 도출 지위 의무 · speaker → officer · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)
+- 도출 지위 의무 · speaker → agencyHead · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)
+- 해석 선택 [modelingAssumption] 지체 없이 → 국회의장의 송달 의무 발생을 문서 종류와 수신자별로 표시하고 이행 시한을 일수로 환산하지 않음 (정본 한 경로와 등본 세 경로의 송달 방식·도달·지체 여부를 의결만으로 확정하지 않음)
+- 대조 항목 ‘탄핵소추가 의결되었을 때’ → `/pre/args/0/args/0` = `impeachment_resolution` · 검토 대기
+- 대조 항목 ‘의장은’ → `/conclusions/0/args/0/actor` = `speaker` · 검토 대기
+- 대조 항목 ‘지체 없이’ → `/conclusions/0/args/0/qualifiers/1/1` = `withoutDelay` · 검토 대기
+- 대조 항목 ‘소추의결서 정본’ → `/conclusions/0/args/0/qualifiers/0/1` = `정본` · 검토 대기
+- 대조 항목 ‘법제사법위원장인 소추위원’ → `/conclusions/0/args/0/counterparty` = `legislationAndJudiciaryChairAsProsecutor` · 검토 대기
+- 대조 항목 ‘그 등본’ → `/conclusions/1/args/0/qualifiers/0/1` = `등본` · 검토 대기
+- 대조 항목 ‘헌법재판소’ → `/conclusions/1/args/0/counterparty` = `constitutionalCourt` · 검토 대기
+- 대조 항목 ‘소추된 사람’ → `/conclusions/2/args/0/counterparty` = `officer` · 검토 대기
+- 대조 항목 ‘그 소속 기관의 장’ → `/conclusions/3/args/0/counterparty` = `agencyHead` · 검토 대기
+
+## RULE-NA-134-2 · 제11장 탄핵소추 제134조 제2항 — 소추의결서 송달에 따른 권한행사 정지의 기산
+
+> ② 소추의결서가 송달되었을 때에는 소추된 사람의 권한 행사는 정지되며, 임명권자는 소추된 사람의 사직원을 접수하거나 소추된 사람을 해임할 수 없다.
+
+원문 NA-ART-134-2 · SHA-256 9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07
+
+- 적용 기준 impeachmentServiceDate · 2018-04-17부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentServiceDate 당일 또는 그 이전 그리고 (impeachmentServiceDate ≤ 평가일 그리고 (["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [impeachmentServiceDate이(가) impeachmentDecisionDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [0(scalar) = 0(scalar)], 그 밖에는 [부정(기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed))]))))
+- 예외 없음
+- 도출 제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)
+- 공통 원문 사유 같은 송달로 인한 정지 기산과 해당 임명권자에게 발생하는 두 금지의 적용 대상을 구별함
+- 해석 선택 [modelingAssumption] 소추의결서가 송달되었을 때 → 해당 의결 이후 정지 효력의 요건을 갖춘 송달일을 입력하고 그날을 포함함 (송달 대상별 도달의 효력과 당일 시각은 판정하지 않으며 의결일로 송달일을 대신하지 않음)
+- 해석 선택 [modelingAssumption] 소추된 사람의 권한 행사는 정지되며 → 정지 개시 원인만 이식하고 종기는 헌법 제65조 제3항으로 확인함 (권한행사 정지의 종기를 임명권자의 행위 제한에 그대로 적용하지 않음)
+- 대조 항목 ‘소추의결서’ → `/pre/args/0/args/0/args/0` = `impeachment_resolution` · 검토 대기
+- 대조 항목 ‘송달되었을 때’ → `/pre/args/1/args/0/args/0/onOrBefore/later` = `impeachmentServiceDate` · 검토 대기
+- 대조 항목 ‘권한 행사는 정지되며’ → `/conclusions/0/args/0` = `impeachment_resolution_served` · 검토 대기
+
+## RULE-NA-134-2-PROHIBITIONS · 제11장 탄핵소추 제134조 제2항 — 송달에 따른 임명권자의 사직원 접수 금지와 해임 금지 발생
+
+> ② 소추의결서가 송달되었을 때에는 소추된 사람의 권한 행사는 정지되며, 임명권자는 소추된 사람의 사직원을 접수하거나 소추된 사람을 해임할 수 없다.
+
+원문 NA-ART-134-2 · SHA-256 9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07
+
+- 적용 기준 impeachmentServiceDate · 2018-04-17부터 미정까지(종료일 제외)
+- 요건 (RULE-NA-134-2의 지지 경로로 성립한 판단 (제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)) 그리고 해당 소추 대상 직위에 관하여 이 주체가 임명권자임 (appointsImpeachedOfficer))
+- 예외 없음
+- 도출 지위 의무 · appointingAuthority → state · 부작위 receive_resignation (motion=impeachmentMotion, officer=officer, office=office)
+- 도출 지위 의무 · appointingAuthority → state · 부작위 dismiss_impeached_officer (motion=impeachmentMotion, officer=officer, office=office)
+- 공통 원문 사유 같은 송달로 인한 정지 기산과 해당 임명권자에게 발생하는 두 금지의 적용 대상을 구별함
+- 해석 선택 [modelingAssumption] 임명권자는 → 소추된 사람의 해당 직위에 관한 임명권자를 별도로 확인하고 국가에 대한 부작위 의무로 표시함 (선출직 등 모든 직위에 임명권자가 존재한다고 가정하거나 개인적 청구권을 도출하지 않음)
+- 해석 선택 [modelingAssumption] 사직원을 접수하거나 소추된 사람을 해임할 수 없다 → 송달에 따라 서로 다른 두 금지가 발생한 사실을 표시함 (금지의 종기, 실제 위반, 사직·해임의 효력 또는 당연무효를 이 문언만으로 확정하지 않음)
+- 대조 항목 ‘소추의결서가 송달되었을 때’ → `/pre/args/0/args/1/args/0` = `impeachment_resolution_served` · 검토 대기
+- 대조 항목 ‘임명권자는’ → `/pre/args/1/args/0` = `appointsImpeachedOfficer` · 검토 대기
+- 대조 항목 ‘사직원을 접수하거나’ → `/conclusions/0/args/0/action` = `receive_resignation` · 검토 대기
+- 대조 항목 ‘수 없다’ → `/conclusions/0/args/0/polarity` = `refrain` · 검토 대기
+- 대조 항목 ‘소추된 사람을 해임’ → `/conclusions/1/args/0/action` = `dismiss_impeached_officer` · 검토 대기
+- 대조 항목 ‘수 없다’ → `/conclusions/1/args/0/polarity` = `refrain` · 검토 대기

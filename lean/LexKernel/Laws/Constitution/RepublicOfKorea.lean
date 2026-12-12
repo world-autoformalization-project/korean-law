@@ -73,6 +73,9 @@ def statute : StatutePackage where
   lawPath := "constitution/republic_of_korea"
   title := "대한민국헌법"
   statuteId := "KR-CONSTITUTION"
-  rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE] ++ legislationRules ++ impeachmentRules
+  inputs := [.retired "justiceSelectionSatisfied" ["justiceSeats","justiceElectedByAssembly",
+    "justiceNominatedByChief","justiceChosenByPresident"]]
+  rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE] ++ legislationRules ++ impeachmentRules ++
+    [RULE_KR_71] ++ appointmentRules
 
 end LexKernel.Laws.Constitution.RepublicOfKorea

@@ -132,6 +132,17 @@
     "verbatimHash": "f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e"
   },
   {
+    "id": "KR-ART-71",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제4장 정부 제1절 대통령 제71조",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "제71조 대통령이 궐위되거나 사고로 인하여 직무를 수행할 수 없을 때에는 국무총리, 법률이 정한 국무위원의 순서로 그 권한을 대행한다.",
+    "verbatimHash": "431214927ee90595c0e383854f73250de6134c405b70a7c34268b24ce6c7dcc4"
+  },
+  {
     "id": "KR-ART-111-1",
     "statuteId": "KR-CONSTITUTION",
     "statuteTitle": "대한민국헌법",
@@ -152,6 +163,17 @@
     "effectiveTo": null,
     "verbatimText": "②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.",
     "verbatimHash": "c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79"
+  },
+  {
+    "id": "KR-ART-111-3",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제6장 헌법재판소 제111조 제3항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "③제2항의 재판관중 3인은 국회에서 선출하는 자를, 3인은 대법원장이 지명하는 자를 임명한다.",
+    "verbatimHash": "3f40243fd2136ecc7e957b9867722e957895d91f49ddfd0837d8c872e7873728"
   },
   {
     "id": "KR-ART-111-4",
