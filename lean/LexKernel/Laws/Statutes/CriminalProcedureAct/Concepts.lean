@@ -18,4 +18,9 @@ def legallyNotCrime : Signature :=
 def retrialForum : Signature :=
   ⟨"retrial_original_court",[⟨"conviction",.action⟩,⟨"originalCourt",.party⟩,⟨"retrial",.action⟩],by decide⟩
 
+def dismissalDue : Signature :=
+  ⟨"retrial_dismissal_for_no_reason_due",retrialForum.fields,retrialForum.rolesUnique⟩
+def repeatBar : Signature :=
+  ⟨"retrial_same_ground_bar",retrialForum.fields,retrialForum.rolesUnique⟩
+
 end LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts

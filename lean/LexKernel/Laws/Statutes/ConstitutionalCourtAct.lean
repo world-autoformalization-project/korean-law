@@ -1,6 +1,7 @@
 import LexKernel.NormativeIR.Cessation
 import LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts
 import LexKernel.Laws.Statutes.ConstitutionalCourtAct.Slots
+import LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts
 
 namespace LexKernel.Laws.Statutes.ConstitutionalCourtAct
 
@@ -163,6 +164,27 @@ def RULE_CCA_47_5 : 규범 where
      rationale := "청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음"
      status := .openForPlane2}]
 
+private def applyDismissal (id title target : String) (result : Judgment) : 규범 where
+  id := id
+  title := title
+  source := RULE_CCA_47_5_REQUEST.source
+  coupledArticleJustification := split5
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "court"
+  pre := .supportedBy "RULE-CCA-47-5-FORUM" CriminalProcedureAct.Concepts.retrialForum.template
+  primary := result
+  references := ["RULE-CCA-47-5-FORUM",target]
+  mutatis := some ⟨target,id ++ "-APPLIED","forum",none⟩
+  interpretiveCommitments := [
+    {phrase := "준용한다", choice := "이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함"
+     rationale := "제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함"}]
+
+def RULE_CCA_47_5_DISMISS : 규범 := applyDismissal "RULE-CCA-47-5-DISMISS"
+  "이유 없는 청구의 기각결정 의무에 관한 규정 준용" "RULE-CPA-434-1" Concepts.refersDismissal.template
+def RULE_CCA_47_5_REPEAT : 규범 := applyDismissal "RULE-CCA-47-5-REPEAT"
+  "동일한 이유의 재청구 제한에 관한 규정 준용" "RULE-CPA-434-2" Concepts.refersRepeat.template
+
 def cessation : List Cessation.Path := [
   ⟨RULE_CCA_47_2.id,.event decision⟩,
   ⟨RULE_CCA_47_3.id,.inception⟩,
@@ -173,6 +195,7 @@ def statute : StatutePackage where
   title := "헌법재판소법"
   statuteId := "KR-LAW-CONSTITUTIONAL-COURT-ACT"
   rules := [RULE_CCA_47_1,RULE_CCA_47_2,RULE_CCA_47_3,RULE_CCA_47_3_LIMIT,
-    RULE_CCA_47_4_SCOPE,RULE_CCA_47_4,RULE_CCA_47_5_REQUEST,RULE_CCA_47_5]
+    RULE_CCA_47_4_SCOPE,RULE_CCA_47_4,RULE_CCA_47_5_REQUEST,RULE_CCA_47_5,
+    RULE_CCA_47_5_DISMISS,RULE_CCA_47_5_REPEAT]
 
 end LexKernel.Laws.Statutes.ConstitutionalCourtAct

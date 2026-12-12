@@ -262,5 +262,67 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CCA_47_REPEATED",
+    "description": "실제 이유 없음 기각결정 후 그와 동일한 이유로 다시 청구할 수 없음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-15",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2024-12-02",
+          "priorConstitutionalityDate": "2025-02-28",
+          "retrialRequestDate": "2026-10-02",
+          "retrialDismissalDate": "2026-11-25"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "priorConstitutionality": true,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true,
+        "ordinaryCriminalRetrial": false,
+        "retrialMeritsDecisionDue": false,
+        "effectiveReasonDismissal": true
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CCA-SLOT-47-5-PROCEDURE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CPA-SLOT-434-2-SAME": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-3-LIMIT": "true",
+          "RULE-CCA-47-4-SCOPE": "false",
+          "RULE-CCA-47-4": "false",
+          "RULE-CCA-47-5": "true",
+          "RULE-CCA-47-5-FORUM": "true",
+          "RULE-CCA-47-5-REQUEST": "true",
+          "RULE-CPA-423": "false",
+          "RULE-CPA-434-1": "false",
+          "RULE-CPA-434-2": "false",
+          "RULE-CCA-47-5-DISMISS": "true",
+          "RULE-CCA-47-5-DISMISS-APPLIED": "false",
+          "RULE-CCA-47-5-REPEAT": "true",
+          "RULE-CCA-47-5-REPEAT-APPLIED": "true"
+        },
+        "judgments": {
+          "institutionalFact:retrial_same_ground_bar(conviction,originalCourt,retrial)": "true"
+        }
+      }
+    }
   }
 ]

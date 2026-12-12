@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Distinguish a duty to dismiss an unfounded criminal retrial application from the recorded decision and a same-ground repeat bar.
 - Resolve the forum for a specific criminal retrial application independently of whether its substantive ground succeeds.
 - Connect administrative filings to the civil cure by a named adaptation and test the actual filing date separately.
 - Model the civil opportunity to cure under Article 173 and the exclusion of Article 172, including an independent assessment of the cause.

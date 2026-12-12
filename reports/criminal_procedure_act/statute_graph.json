@@ -9,6 +9,31 @@
       "RULE-CPA-325",
       "references",
       "RULE-CPA-307-2"
+    ],
+    [
+      "RULE-CPA-434-1",
+      "references",
+      "RULE-CPA-423"
+    ],
+    [
+      "RULE-CPA-434-1",
+      "supportedBy",
+      "RULE-CPA-423"
+    ],
+    [
+      "RULE-CPA-434-2",
+      "references",
+      "RULE-CPA-423"
+    ],
+    [
+      "RULE-CPA-434-2",
+      "references",
+      "RULE-CPA-434-1"
+    ],
+    [
+      "RULE-CPA-434-2",
+      "supportedBy",
+      "RULE-CPA-423"
     ]
   ],
   "module": {
@@ -507,6 +532,343 @@
       "source": "CPA-ART-423",
       "temporal": null,
       "title": "재심 청구의 관할",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제434조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "dismiss_groundless_retrial_by_order",
+        "actor": "retrialApplicant",
+        "counterparty": "originalCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "retrial",
+            "instance": null,
+            "office": "originalCourt",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함",
+          "phrase": "이유없다고 인정한 때",
+          "rationale": "특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "청구인에 대한 법원의 기각결정 의무를 표시함",
+          "phrase": "결정으로 기각",
+          "rationale": "의무의 발생만으로 실제 결정을 도출하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "retrial_dismissal_for_no_reason_due",
+            [
+              "conviction",
+              "originalCourt",
+              "retrial"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            {
+              "action": "dismiss_groundless_retrial_by_order",
+              "actor": "originalCourt",
+              "counterparty": "retrialApplicant",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "retrial",
+                  "instance": null,
+                  "office": "originalCourt",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "dismiss_groundless_retrial_by_order",
+        "actor": "originalCourt",
+        "counterparty": "retrialApplicant",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "retrial",
+            "instance": null,
+            "office": "originalCourt",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2024-02-13",
+      "id": "RULE-CPA-434-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "dismiss_groundless_retrial_by_order",
+        "actor": "originalCourt",
+        "counterparty": "retrialApplicant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "retrial",
+            "instance": null,
+            "office": "originalCourt",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "forum",
+              {
+                "args": [
+                  "RULE-CPA-423",
+                  {
+                    "args": [
+                      "retrial_original_court",
+                      [
+                        "conviction",
+                        "originalCourt",
+                        "retrial"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "retrialMeritsDecisionDue",
+                  "이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "retrialCourtFoundNoReason",
+                  "이 법원이 이 재심청구 전체에 이유가 없다고 인정함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "court",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CPA-423"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd",
+      "source": "CPA-ART-434-1",
+      "temporal": null,
+      "title": "재심청구 전체가 이유 없다고 인정한 법원의 기각결정 의무",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "retrialDismissalDate",
+      "article": "제434조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "이유 없다는 실제 기각결정의 존재·효력을 확인함",
+          "phrase": "전항의 결정",
+          "rationale": "재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "청구인의 동일성을 요구하지 않고 같은 판결에 대한 이유의 동일성을 별도로 심사함",
+          "phrase": "누구든지 동일한 이유",
+          "rationale": "새로운 이유나 사정 변경에까지 제한을 전파하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "retrial_same_ground_bar",
+            [
+              "conviction",
+              "originalCourt",
+              "retrial"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2024-02-13",
+      "id": "RULE-CPA-434-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "forum",
+              {
+                "args": [
+                  "RULE-CPA-423",
+                  {
+                    "args": [
+                      "retrial_original_court",
+                      [
+                        "conviction",
+                        "originalCourt",
+                        "retrial"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "retrialRequestDate",
+                      "later": "retrialDismissalDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "retrialDismissalDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "effectiveReasonDismissal",
+                          "이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "CPA-SLOT-434-2-SAME",
+                          "이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함",
+                          "court",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "court",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CPA-423",
+        "RULE-CPA-434-1"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6",
+      "source": "CPA-ART-434-2",
+      "temporal": null,
+      "title": "이유 없다는 기각결정 뒤 동일한 이유의 재심청구 제한",
       "to": null,
       "validity": null
     }

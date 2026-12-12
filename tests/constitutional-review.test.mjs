@@ -109,6 +109,38 @@ test("a particular motion can be heard when the claimed ground fails or remains 
   }
 });
 
+test("a rejected ground is insufficient for dismissal and a duty is insufficient for a repeat bar",()=>{
+  const motion = JSON.parse(readFileSync("tests/vectors/constitutional_court_act.json"))
+    .find(v=>v.vectorId==="CCA_47_FILED_CONTESTED").request;
+  const due = facts(motion,{retrialMeritsDecisionDue:true,retrialCourtFoundNoReason:true});
+  const dismissal = "5-DISMISS-APPLIED";
+  const bar = "5-REPEAT-APPLIED";
+  check(motion,{4:false,"5-FORUM":true,[dismissal]:"unknown",[bar]:"unknown"});
+  check(due,{4:false,[dismissal]:true,[bar]:"unknown"});
+  for (const key of ["retrialMeritsDecisionDue","retrialCourtFoundNoReason","isOriginalJudgmentCourt"]) {
+    check(facts(due,{[key]:false}),{[dismissal]:false});
+    check(facts(due,{[key]:undefined}),{[dismissal]:"unknown"});
+  }
+  const repeat = JSON.parse(readFileSync("tests/vectors/constitutional_court_act.json"))
+    .find(v=>v.vectorId==="CCA_47_REPEATED").request;
+  const why = kind => ({...repeat,slotInputs:{...repeat.slotInputs,
+    "CPA-SLOT-434-2-SAME":kind&&{kind,std:"highProbability"}}});
+  check(repeat,{[bar]:true,[dismissal]:false});
+  check(why(undefined),{[bar]:"unknown"});
+  check(why("disproved"),{[bar]:false});
+  check(facts(repeat,{effectiveReasonDismissal:false}),{[bar]:false});
+  check(facts(repeat,{effectiveReasonDismissal:undefined}),{[bar]:"unknown"});
+  check(dates(repeat,{retrialDismissalDate:"2026-10-01"}),{[bar]:false});
+  check(dates(repeat,{retrialDismissalDate:"2026-12-16"}),{[bar]:false});
+  check(dates(repeat,{retrialDismissalDate:undefined}),{[bar]:"unknown"});
+  const direct = check(facts(repeat,{ordinaryCriminalRetrial:true,constitutionalRetrialRequested:false}),
+    {[bar]:false,[dismissal]:false});
+  assert.equal(direct.rules["RULE-CPA-434-2"].epistemic,"true");
+  const actual = evaluate(facts(due,{ordinaryCriminalRetrial:true,constitutionalRetrialRequested:false}));
+  assert.equal(actual.rules["RULE-CPA-434-1"].epistemic,"true");
+  assert.equal(actual.rules["RULE-CPA-434-2"].epistemic,"unknown");
+});
+
 function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source??statute) {
   return {...req,normReview:{statuteId:statute,...source && {sourceId:source}},
     grounding:{scope:"docket-1",profile:"constitutionalReview",bindings:[

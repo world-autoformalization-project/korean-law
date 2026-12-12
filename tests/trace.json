@@ -3253,6 +3253,83 @@
       "expected": "RULE-CPA-423"
     }
   ],
+  "RULE-CCA-47-5-DISMISS": [
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0",
+      "expected": "RULE-CCA-47-5-FORUM"
+    },
+    {
+      "phrase": "형사소송법",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-CPA-434-1"
+    }
+  ],
+  "RULE-CCA-47-5-DISMISS-APPLIED": [
+    {
+      "phrase": "형사소송법",
+      "path": "/derivedFrom",
+      "expected": "RULE-CPA-434-1"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "retrialCourtFoundNoReason"
+    }
+  ],
+  "RULE-CCA-47-5-REPEAT": [
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0",
+      "expected": "RULE-CCA-47-5-FORUM"
+    },
+    {
+      "phrase": "형사소송법",
+      "path": "/mutatis/targetRuleId",
+      "expected": "RULE-CPA-434-2"
+    }
+  ],
+  "RULE-CCA-47-5-REPEAT-APPLIED": [
+    {
+      "phrase": "형사소송법",
+      "path": "/derivedFrom",
+      "expected": "RULE-CPA-434-2"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "CPA-SLOT-434-2-SAME"
+    }
+  ],
+  "RULE-CPA-434-1": [
+    {
+      "phrase": "이유없다고 인정한 때",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "retrialCourtFoundNoReason"
+    },
+    {
+      "phrase": "결정으로 기각",
+      "path": "/conclusions/1/args/0/action",
+      "expected": "dismiss_groundless_retrial_by_order"
+    }
+  ],
+  "RULE-CPA-434-2": [
+    {
+      "phrase": "전항의 결정",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "effectiveReasonDismissal"
+    },
+    {
+      "phrase": "동일한 이유",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "CPA-SLOT-434-2-SAME"
+    },
+    {
+      "phrase": "다시 재심을 청구하지 못한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "retrial_same_ground_bar"
+    }
+  ],
   "RULE-CPA-423": [
     {
       "phrase": "재심의 청구",

@@ -32,6 +32,17 @@
 
 `RULE-CCA-47-5-FORUM`은 제423조의 청구 근거만 바꾼다. 형사소송법에 따른 직접 청구는 `ordinaryCriminalRetrial`로 별도 확인한다. 두 경로 모두 실제 청구일 도래와 `isOriginalJudgmentCourt`를 요구한다. 원판결 법원의 관할을 확인해도 그 법원에 실제 접수되었는지, 청구 방식과 청구권자 요건을 갖췄는지까지 정하지 않는다.
 
+## 기각결정과 같은 이유의 재청구
+
+[형사소송법 제434조](https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0434&lsiSeq=290189&urlMode=lsScJoRltInfoR) 두 항도 제423조와 같은 세 시행본에서 각각 문언이 일치한다. 직접 청구에는 `RULE-CPA-434-1`·`RULE-CPA-434-2`를 적용한다. 제47조 제5항이 준용하는 두 경로는 원판결 법원에 대한 제423조의 준용 근거를 사용한다. 원규칙의 나머지 요건은 유지한다.
+
+| 조문과 경로 | 확인해야 할 자료 | 이 판단의 한계 |
+|---|---|---|
+| 제1항 `RULE-CCA-47-5-DISMISS-APPLIED` | `retrialMeritsDecisionDue`로 이유에 관한 결정 단계인지, `retrialCourtFoundNoReason`으로 원판결 법원이 이 청구 전체를 이유 없다고 인정했는지 확인한다. | 개별 사유가 배척되거나 자료가 없다는 것만으로 이 판단을 대신할 수 없다. 기각결정 의무가 있더라도 실제 결정 여부는 별개다. |
+| 제2항 `RULE-CCA-47-5-REPEAT-APPLIED` | `retrialDismissalDate`가 청구일 이후이고 조회일까지 도래했는지, `effectiveReasonDismissal`로 앞선 제1항 기각결정의 존재와 효력을 확인한다. `CPA-SLOT-434-2-SAME`으로 같은 판결에 대해 다시 주장하려는 이유의 동일성을 심사한다. | 청구인이 같을 필요는 없다. 이유별로 나누어 조회한다. 동일성이 미정이면 전체 재청구가 금지된다고 판단하지 않는다. |
+
+제2항은 기각결정일의 판본을 고른다. 같은 날 청구와 기각이 기록된 경우 `effectiveReasonDismissal`은 해당 청구에 대해 그 뒤에 이뤄진 결정을 확인한 자료여야 한다. 결정의 불복·확정과 효력 유지는 별도 검토 사항이다. 이유의 동일성에 대한 법원 부담의 고도 개연성은 모형 설정이다. 형식상 흠결 등에 관한 [제433조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030489461), 취하, 재심개시 및 개시 이후의 판결은 이 두 경로의 결론에 포함되지 않는다.
+
 ### 규칙 밖의 비교 사례
 
 [대법원 2015모1475 결정](https://www.law.go.kr/LSW/precInfoP.do?precSeq=183637)은 범행이 먼저 있었지만 소급 기산 뒤에 선고되어 확정된 사건에서 재심사유를 인정했다. 범행일만으로 재심을 차단할 때 빠지는 사례다. [가상 입력](../../tests/vectors/constitutional_court_act.json)의 `CCA_47_LIMIT_ASSESSED`는 별도 검토 결과를 제공한다. 성문 규칙이 이 결정을 조회하거나 다른 사건의 슬롯값을 채우지 않는다.

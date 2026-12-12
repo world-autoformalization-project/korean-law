@@ -258,5 +258,35 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CPA_434_DUE",
+    "description": "청구 전체에 이유가 없다는 판단으로 기각결정 의무가 있으나 실제 결정은 확인되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-01",
+        "events": {
+          "retrialRequestDate": "2026-09-22"
+        }
+      },
+      "facts": {
+        "ordinaryCriminalRetrial": true,
+        "isOriginalJudgmentCourt": true,
+        "retrialMeritsDecisionDue": true,
+        "retrialCourtFoundNoReason": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CPA-423": "true",
+          "RULE-CPA-434-1": "true",
+          "RULE-CPA-434-2": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:retrial_dismissal_for_no_reason_due(conviction,originalCourt,retrial)": "true"
+        }
+      }
+    }
   }
 ]

@@ -44,7 +44,9 @@ def profiles : List Profile := [
     Statutes.ConstitutionalCourtAct.Concepts.temporalOverlap,
     Statutes.ConstitutionalCourtAct.Concepts.retrialAvailable,Statutes.ConstitutionalCourtAct.Concepts.retrialInvoked,
     Statutes.ConstitutionalCourtAct.Concepts.adaptedProcedure,
-    Statutes.CriminalProcedureAct.Concepts.retrialForum]⟩,
+    Statutes.ConstitutionalCourtAct.Concepts.refersDismissal,Statutes.ConstitutionalCourtAct.Concepts.refersRepeat,
+    Statutes.CriminalProcedureAct.Concepts.retrialForum,
+    Statutes.CriminalProcedureAct.Concepts.dismissalDue,Statutes.CriminalProcedureAct.Concepts.repeatBar]⟩,
   Statutes.CivilProcedureAct.Concepts.profile,
   ⟨"proceduralCure",Statutes.CivilProcedureAct.Concepts.cureTerms ++
     [cureAbroad,cureBasis,cureAdapted,cureExclusion]⟩,
