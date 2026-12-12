@@ -69,16 +69,19 @@ def RULE_ADMIN_15 : 규범 where
   pre := .supportedBy RULE_ADMIN_15_RECORD.id recorded.template 그리고
     .neg (.slot initialNullity) 그리고
     .guarded ["adminJudgmentDate","adminFinalDate","adminAnnuls","adminFinal","adminPartCovered"]
-      (.neg (.supportedBy "RULE-AL-29-1-CANCEL" Judgments.cancelledPart.template))
+      (.neg (판단 Judgments.cancelledPart.template) 또는
+       .neg (사실 "adminAnnuls" "이 처분을 취소하는 종국판결임") 또는
+       .neg (사실 "adminFinal" "그 판결의 확정과 효력 유지를 확인함") 또는
+       .neg (사실 "adminPartCovered" "평가하는 처분의 이 부분이 취소 주문에 포함됨"))
       (.cmp (u := .scalar) .eq (.const 1) (.const 1)) 그리고
     continuing "annulmentEffectiveDate" "noAnnulment" "기준일까지 별도 심사하는 판결 외에 취소 없음" (some "competentAnnulment") 그리고
     continuing "withdrawalEffectiveDate" "noWithdrawal" "기준일까지 철회 없음" (some "competentWithdrawal") 그리고
     continuing "dispositionExpiryDate" "noOtherExpiry" "기준일까지 기간 만료 등 다른 소멸 사유 없음" none
   primary := operative.template
-  references := [RULE_ADMIN_15_RECORD.id,"RULE-AL-29-1-CANCEL"]
+  references := [RULE_ADMIN_15_RECORD.id,"RULE-AL-29-1-CANCEL","RULE-AL-29-1-CANCEL-2017"]
   interpretiveCommitments := [
     {phrase := "취소", choice := "취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함"
-     rationale := "그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음"},
+     rationale := "판본 공백을 취소 부존재로 보지 않음. 해당 부분이 취소되지 않은 자료와 그 밖의 취소 부존재를 따로 확인함"},
     {phrase := "소멸되기 전까지는"
      choice := "취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함"
      rationale := "평가 단위 밖의 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음"},

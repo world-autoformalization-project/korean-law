@@ -32,13 +32,13 @@
     ],
     [
       "RULE-ADMIN-15",
-      "supportedBy",
-      "RULE-ADMIN-15-RECORD"
+      "references",
+      "RULE-AL-29-1-CANCEL-2017"
     ],
     [
       "RULE-ADMIN-15",
       "supportedBy",
-      "RULE-AL-29-1-CANCEL"
+      "RULE-ADMIN-15-RECORD"
     ]
   ],
   "module": {
@@ -360,7 +360,7 @@
         {
           "choice": "취소판결 기록이 있는 경우 이 처분 부분을 취소한 확정판결도 확인함",
           "phrase": "취소",
-          "rationale": "그 밖의 취소 부존재와 별도로 심사함. 제소나 집행정지는 처분 자체의 취소로 취급하지 않음",
+          "rationale": "판본 공백을 취소 부존재로 보지 않음. 해당 부분이 취소되지 않은 자료와 그 밖의 취소 부존재를 따로 확인함",
           "status": "modelingAssumption"
         },
         {
@@ -455,23 +455,82 @@
                         "args": [
                           {
                             "args": [
-                              "RULE-AL-29-1-CANCEL",
                               {
                                 "args": [
-                                  "administrative_court_cancelled_part",
-                                  [
-                                    "disposition",
-                                    "part",
-                                    "judicialAct"
-                                  ]
+                                  {
+                                    "args": [
+                                      "administrative_court_cancelled_part",
+                                      [
+                                        "disposition",
+                                        "part",
+                                        "judicialAct"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
                                 ],
-                                "op": "institution"
+                                "op": "judgment"
                               }
                             ],
-                            "op": "supportedBy"
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "adminAnnuls",
+                                      "이 처분을 취소하는 종국판결임",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminFinal",
+                                          "그 판결의 확정과 효력 유지를 확인함",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminPartCovered",
+                                          "평가하는 처분의 이 부분이 취소 주문에 포함됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "or"
                           }
                         ],
-                        "op": "not"
+                        "op": "or"
                       },
                       {
                         "args": [
@@ -663,7 +722,8 @@
       "rebuts": [],
       "references": [
         "RULE-ADMIN-15-RECORD",
-        "RULE-AL-29-1-CANCEL"
+        "RULE-AL-29-1-CANCEL",
+        "RULE-AL-29-1-CANCEL-2017"
       ],
       "regime": "literalOnly",
       "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",

@@ -2,6 +2,10 @@
 
 [행정소송법 제29~31조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033135791) 법률 제21615호의 2026년 5월 12일 시행본을 따른다. [원문](../../src/laws/statutes/administrative_litigation_act/source_texts.json), [실행 사례](../../tests/vectors/administrative_litigation_act.json), [경계 검사](../../tests/administrative-judgments.test.mjs)를 대조할 수 있다.
 
+제29조 제1항은 [2017년 7월 26일 시행본](https://www.law.go.kr/LSW/lsInfoP.do?efYd=20170726&lsiSeq=195052)에도 같은 문언이 있다. [법률 제21615호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285913)는 제43조를 삭제했다. 제29조 제1항의 취소 부분은 확정일에 해당하는 판본 하나에서 확인하고, 제3자 효력은 조회일의 판본에서 확인한다. 예컨대 2026년 5월 11일 확정된 취소판결은 5월 12일에도 그 부분의 통용을 막는다.
+
+확정일이 2017년 7월 26일보다 이르면 취소 부분의 근거가 `coverageGaps`에 남는다. 확정일 누락은 판본 선택의 기본값을 쓰더라도 시간 요건이 미정이다. 두 경우 모두 그 자료만으로 제15조의 통용을 확정하지 않는다. 취소판결이 아니거나 확정 효력이 없거나 주문에서 제외된 부분임이 확인되면 다른 소멸 사유를 따로 본다. 제15조의 처분 기록은 2025년 9월 19일 이후의 조회에 한정한다. 제29조 제2항 및 제30~31조의 과거 판본을 추가로 추정하지 않는다.
+
 ## 한 번에 평가하는 범위
 
 처분 하나, 나눌 수 있는 부분 하나, 이 부분을 판단한 재판 하나를 고른다. 후속 처분의 여러 사유나 기간이 일부만 중복되면 나누어 조회한다. `administrativeJudgment` 프로필은 `disposition`, `judicialAct`, `laterDisposition`, `priorApplication`을 행위로, `part`를 범위로, `agency`, `applicant`, `boundAgency`, `thirdParty`를 사람 또는 기관으로 고정한다. `agency`는 원처분청, `boundAgency`는 별도로 기속 여부를 묻는 행정청이다. [처분과 제소기간](administrative-remedies.md)의 일반 프로필은 별개다. 한 요청의 제15조 결과는 해당 요청에서 고른 처분 부분에만 사용한다.

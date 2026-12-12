@@ -81,22 +81,53 @@
 - 대조 항목 ‘제기하지 못한다’ → `/establishedAt` = `annulmentFilingDate` · 검토 대기
 - 대조 항목 ‘취소소송은’ → `/pre/args/1/args/1/args/1/args/0` = `RULE-AL-20-2` · 검토 대기
 
+## RULE-AL-29-1-CANCEL-2017 · 제29조 제1항 — 취소 확정판결이 미치는 처분 부분
+
+> ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
+
+원문 AL-ART-29-1-2017 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
+
+- 적용 기준 adminFinalDate · 2017-07-26부터 2026-05-12까지(종료일 제외)
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminJudgmentDate 당일 또는 그 이전 그리고 (adminJudgmentDate이(가) adminFinalDate 당일 또는 그 이전 그리고 (adminFinalDate ≤ 평가일 그리고 (이 처분을 취소하는 종국판결임 (adminAnnuls) 그리고 (그 판결의 확정과 효력 유지를 확인함 (adminFinal) 그리고 평가하는 처분의 이 부분이 취소 주문에 포함됨 (adminPartCovered)))))))
+- 예외 없음
+- 도출 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)
+- 공통 원문 사유 취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함
+- 해석 선택 [modelingAssumption] 취소하는 확정판결 → 확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함 (확정일로 판본을 선택함. 제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음)
+- 해석 선택 [modelingAssumption] 처분등 → 한 번에 처분 하나의 분리된 부분 하나를 평가함 (취소 범위 밖으로 효력을 전파하지 않으며 취소의 소급 범위는 판단하지 않음)
+- 대조 항목 ‘확정판결’ → `/anchor` = `adminFinalDate` · 검토 대기
+- 대조 항목 ‘처분등’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `adminPartCovered` · 검토 대기
+
 ## RULE-AL-29-1-CANCEL · 제29조 제1항 — 취소 확정판결이 미치는 처분 부분
 
 > ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
 
 원문 AL-ART-29-1 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminJudgmentDate 당일 또는 그 이전 그리고 (adminJudgmentDate이(가) adminFinalDate 당일 또는 그 이전 그리고 (2026-05-12 ≤ adminFinalDate 그리고 (adminFinalDate ≤ 평가일 그리고 (이 처분을 취소하는 종국판결임 (adminAnnuls) 그리고 (그 판결의 확정과 효력 유지를 확인함 (adminFinal) 그리고 평가하는 처분의 이 부분이 취소 주문에 포함됨 (adminPartCovered))))))))
+- 적용 기준 adminFinalDate · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (dispositionDate이(가) adminJudgmentDate 당일 또는 그 이전 그리고 (adminJudgmentDate이(가) adminFinalDate 당일 또는 그 이전 그리고 (adminFinalDate ≤ 평가일 그리고 (이 처분을 취소하는 종국판결임 (adminAnnuls) 그리고 (그 판결의 확정과 효력 유지를 확인함 (adminFinal) 그리고 평가하는 처분의 이 부분이 취소 주문에 포함됨 (adminPartCovered)))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)
 - 공통 원문 사유 취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함
-- 해석 선택 [modelingAssumption] 취소하는 확정판결 → 확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함 (제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음. 이 판본 시행 뒤 확정된 부분만 다룸)
+- 해석 선택 [modelingAssumption] 취소하는 확정판결 → 확정일과 그 날의 취소 범위에 대해 독립적으로 확인한 재판 기록을 요구함 (확정일로 판본을 선택함. 제소·기간 준수나 본안의 타당성으로 확정 여부를 추론하지 않음)
 - 해석 선택 [modelingAssumption] 처분등 → 한 번에 처분 하나의 분리된 부분 하나를 평가함 (취소 범위 밖으로 효력을 전파하지 않으며 취소의 소급 범위는 판단하지 않음)
-- 대조 항목 ‘취소하는’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `adminAnnuls` · 검토 대기
-- 대조 항목 ‘확정판결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `adminFinal` · 검토 대기
-- 대조 항목 ‘처분등’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `adminPartCovered` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/anchor` = `adminFinalDate` · 검토 대기
+- 대조 항목 ‘취소하는’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `adminAnnuls` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `adminFinal` · 검토 대기
+- 대조 항목 ‘처분등’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `adminPartCovered` · 검토 대기
+
+## RULE-AL-29-1-2017 · 제29조 제1항 — 취소 확정판결의 제3자에 대한 효력
+
+> ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
+
+원문 AL-ART-29-1-2017 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
+
+- 적용 기준 asOf · 2017-07-26부터 2026-05-12까지(종료일 제외)
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) [instrument] 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 예외 없음
+- 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
+- 공통 원문 사유 취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함
+- 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
+- 대조 항목 ‘제3자’ → `/pre/args/1/args/0` = `adminThirdParty` · 검토 대기
 
 ## RULE-AL-29-1 · 제29조 제1항 — 취소 확정판결의 제3자에 대한 효력
 
@@ -105,11 +136,11 @@
 원문 AL-ART-29-1 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) [instrument] 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) [instrument] 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 취소된 부분의 식별과 제3자에 대한 효력을 나누어 확인함
-- 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0` = `RULE-AL-29-1-CANCEL` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
 - 대조 항목 ‘제3자’ → `/pre/args/1/args/0` = `adminThirdParty` · 검토 대기
 
 ## RULE-AL-29-2-STAY · 제29조 제2항 — 제23조 집행정지결정의 제3자 효력 준용
@@ -149,14 +180,14 @@
 원문 AL-ART-30-1 · SHA-256 e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 미결 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · highProbability · 부담 applicant)))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 미결 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · highProbability · 부담 applicant)))
 - 예외 없음
 - 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
 - 공통 원문 사유 대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함
 - 해석 선택 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
 - 대조 항목 ‘당사자인 행정청’ → `/pre/args/1/args/0/args/0` = `adminAgencyIsParty` · 검토 대기
 - 대조 항목 ‘관계행정청’ → `/pre/args/1/args/1/args/0` = `AL-SLOT-30-RELATED` · 검토 대기
-- 대조 항목 ‘확정판결’ → `/pre/args/0/args/0` = `RULE-AL-29-1-CANCEL` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/pre/args/0/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
 
 ## RULE-AL-30-1-CONFLICT · 제30조 제1항 — 후속 처분의 해당 사유와 취소판결의 기속력 저촉
 
@@ -180,7 +211,7 @@
 원문 AL-ART-30-2 · SHA-256 47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이전 신청에 대한 거부처분임 (adminRefusal) [cause]))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이전 신청에 대한 거부처분임 (adminRefusal) [cause]))
 - 예외 없음
 - 도출 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 공통 원문 사유 재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함
@@ -194,7 +225,7 @@
 원문 AL-ART-30-3 · SHA-256 a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))
 - 예외 없음
 - 도출 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 해석 선택 [modelingAssumption] 신청에 따른 처분 → 신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈 (직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음)
@@ -367,7 +398,7 @@
 원문 AL-ART-30-3 · SHA-256 a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 (RULE-AL-29-1-CANCEL의 지지 경로로 성립한 판단 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))))
 - 예외 없음
 - 도출 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 원규칙 RULE-AL-30-2

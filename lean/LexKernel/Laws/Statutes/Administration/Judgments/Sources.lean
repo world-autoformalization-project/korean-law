@@ -2,6 +2,10 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.Administration.Judgments
 
+def art29_1_2017 : Source :=
+  ⟨"AL-ART-29-1-2017", "제29조 제1항", ⟨2017,7,26⟩, some ⟨2026,5,12⟩,
+    "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b"⟩
+
 def art29_1 : Source :=
   ⟨"AL-ART-29-1", "제29조 제1항", ⟨2026,5,12⟩, none,
     "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b"⟩

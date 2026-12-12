@@ -19,8 +19,39 @@ function evaluate(name, { facts, events, slots, asOf, grounding } = {}) {
   const rule = id => out.rules["RULE-" + id];
   const state = id => rule(id).epistemic;
   const debts = out.obligations.filter(d => d.rule === "RULE-AL-30-2-DUTY");
-  return { rule, state, debts };
+  return { rule, state, debts, gaps: out.coverageGaps };
 }
+
+test("a cancellation follows the finality date across editions and a missing edition stays open", () => {
+  const asOf = "2026-09-20";
+  for (const [date, producer] of [
+    ["2026-05-11", "AL-29-1-CANCEL-2017"], ["2026-05-12", "AL-29-1-CANCEL"]
+  ]) {
+    const x = evaluate("29_PRIOR", { asOf, events: { adminFinalDate: date } });
+    for (const layer of ["epistemic", "adjudicative", "pleadingClosure"]) {
+      assert.equal(x.rule(producer)[layer], "true");
+      assert.equal(x.rule("AL-29-1")[layer], "true");
+      assert.equal(x.rule("ADMIN-15")[layer], "false");
+    }
+    assert.equal(x.rule(date === "2026-05-11" ? "AL-29-1-CANCEL" : "AL-29-1-CANCEL-2017"), undefined);
+  }
+  const earlier = facts => evaluate("29_HISTORY_GAP", { facts });
+  const gap = earlier();
+  const omitted = gap.gaps.find(g => g.key.args[0] === "administrative_court_cancelled_part");
+  assert.deepEqual(omitted.excludedSourceVersions.sort(), ["AL-ART-29-1", "AL-ART-29-1-2017"]);
+  for (const layer of ["epistemic", "adjudicative", "pleadingClosure"]) {
+    assert.equal(gap.rule("ADMIN-15")[layer], "unknown");
+  }
+  for (const key of ["adminAnnuls", "adminFinal", "adminPartCovered"]) {
+    assert.equal(earlier({ [key]: false }).state("ADMIN-15"), "true");
+  }
+  assert.equal(earlier({ noWithdrawal: false }).state("ADMIN-15"), "false");
+  const first = evaluate("29_HISTORY_GAP", { events: { adminFinalDate: "2017-07-26" } });
+  assert.equal(first.state("ADMIN-15"), "false");
+  const noDate = evaluate("29_PRIOR", { asOf, events: { adminFinalDate: undefined } });
+  assert.equal(noDate.state("ADMIN-15"), "unknown");
+  assert.equal(noDate.gaps.some(g => g.key.args[0] === "administrative_court_cancelled_part"), false);
+});
 
 test("only an effective cancellation of this part can displace the same operative act", () => {
   const ab = options => evaluate("29_ORDER", options).state("ADMIN-15");

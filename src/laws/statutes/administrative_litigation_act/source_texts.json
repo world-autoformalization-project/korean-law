@@ -34,6 +34,17 @@
   },
   {
     "articlePath": "제29조 제1항",
+    "effectiveFrom": "2017-07-26",
+    "effectiveTo": "2026-05-12",
+    "id": "AL-ART-29-1-2017",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+    "verbatimText": "①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다."
+  },
+  {
+    "articlePath": "제29조 제1항",
     "effectiveFrom": "2026-05-12",
     "effectiveTo": null,
     "id": "AL-ART-29-1",
