@@ -15,6 +15,7 @@
 [민법상 취소와 대리](../../docs/semantics/civil-cancellation.md)는 취소권, 표시의 도달, 당사자 사이의 소급무효와 제삼자 보호를 따로 검사한다.
 
 [형사법](../../docs/semantics/criminal-proof.md)은 불처벌 근거, 증거에 의한 사실인정과 증명 부족에 따른 무죄 선고 의무를 구분한다.
+[재심청구의 관할](../../docs/semantics/constitutional-review.md)은 특정 청구의 기록, 위헌결정에 따른 청구사유, 절차상 준용과 원판결 법원을 따로 확인한다.
 
 [헌법 제49조](../../docs/semantics/assembly-vote.md)는 동일한 명부로 출석정족수와 찬성정족수를 각각 계산하고 가부동수를 구별한다.
 

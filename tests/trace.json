@@ -3217,7 +3217,24 @@
       "expected": "statutory_retrial_available"
     }
   ],
+  "RULE-CCA-47-5-REQUEST": [
+    {
+      "phrase": "제4항의 재심",
+      "path": "/anchor",
+      "expected": "retrialRequestDate"
+    },
+    {
+      "phrase": "제4항의 재심",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "constitutionalRetrialRequested"
+    }
+  ],
   "RULE-CCA-47-5": [
+    {
+      "phrase": "제4항의 재심",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CCA-SLOT-47-5-PROCEDURE"
+    },
     {
       "phrase": "준용한다",
       "path": "/conclusions/0/args/0",
@@ -3238,8 +3255,13 @@
   ],
   "RULE-CPA-423": [
     {
+      "phrase": "재심의 청구",
+      "path": "/anchor",
+      "expected": "retrialRequestDate"
+    },
+    {
       "phrase": "원판결의 법원",
-      "path": "/pre/args/1/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "isOriginalJudgmentCourt"
     }
   ]

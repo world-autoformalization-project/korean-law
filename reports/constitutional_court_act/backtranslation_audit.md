@@ -90,17 +90,34 @@
 - 대조 항목 ‘근거한 유죄의 확정판결’ → `/pre/args/1/args/1/args/1/args/0` = `CCA-SLOT-47-4-SCOPE` · 검토 대기
 - 대조 항목 ‘재심을 청구’ → `/conclusions/0/args/0` = `statutory_retrial_available` · 검토 대기
 
+## RULE-CCA-47-5-REQUEST · 제47조 제5항 — 위헌결정과 해당 유죄판결을 특정한 실제 재심청구
+
+> 제4항의 재심에 대하여는 「형사소송법」을 준용한다.
+
+원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
+
+- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (해당 유죄판결에 대하여 이 위헌결정을 들어 제4항의 재심을 실제 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일))))
+- 예외 없음
+- 도출 제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)
+- 공통 원문 사유 위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함
+- 해석 선택 [modelingAssumption] 제4항의 재심 → 위헌결정과 확정 후 제4항을 원용한 특정 청구의 기록을 확인함 (청구 사실은 위헌결정이 이 유죄판결에 실제로 미치는지에 대한 판단과 구별함)
+- 대조 항목 ‘제4항의 재심’ → `/anchor` = `retrialRequestDate` · 검토 대기
+- 대조 항목 ‘제4항의 재심’ → `/pre/args/1/args/0/args/0` = `constitutionalRetrialRequested` · 검토 대기
+
 ## RULE-CCA-47-5 · 제47조 제5항 — 위헌결정으로 인한 재심 청구의 형사절차 준용
 
 > 제4항의 재심에 대하여는 「형사소송법」을 준용한다.
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 그리고 (해당 유죄판결에 대하여 제4항에 따른 재심을 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일))))
+- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 (RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant)))
 - 예외 없음
 - 도출 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)
-- 해석 선택 [modelingAssumption] 준용한다 → 형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함 (다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음)
+- 공통 원문 사유 위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함
+- 해석 선택 [openForPlane2] 준용한다 → 제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함 (청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음)
+- 대조 항목 ‘제4항의 재심’ → `/pre/args/1/args/1/args/0` = `CCA-SLOT-47-5-PROCEDURE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `criminal_retrial_procedure_applies` · 검토 대기
 
 ## RULE-CCA-47-5-FORUM · 제47조 제5항 — 위헌결정으로 인한 재심 청구의 형사절차 준용 (준용 전개)
@@ -109,11 +126,11 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 그리고 (해당 유죄판결에 대하여 제4항에 따른 재심을 청구함 (constitutionalRetrialRequested) 그리고 (unconstitutionalityDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 (convictionFinalDate이(가) retrialRequestDate 당일 또는 그 이전 그리고 retrialRequestDate ≤ 평가일)))) 그리고 해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt))
+- 적용 기준 retrialRequestDate · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
 - 원규칙 RULE-CPA-423
-- 해석 선택 [modelingAssumption] 원판결의 법원 → 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 해석 선택 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기

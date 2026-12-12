@@ -86,6 +86,7 @@
 | RULE-CCA-47-3-LIMIT | 제47조 제3항 | 제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm) |
 | RULE-CCA-47-4-SCOPE | 제47조 제4항 | 제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction) |
 | RULE-CCA-47-4 | 제47조 제4항 | 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction) |
+| RULE-CCA-47-5-REQUEST | 제47조 제5항 | 제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial) |
 | RULE-CCA-47-5 | 제47조 제5항 | 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) |
 | RULE-CCA-47-5-FORUM | 제47조 제5항 | 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) |
 | RULE-KR-49-QUORUM | 제3장 국회 제49조 | 제도적 사실 assembly_ordinary_quorum(assembly, motion) |
@@ -362,12 +363,15 @@
 - "RULE-CCA-47-4" → "RULE-CCA-47-3" ("supportedBy")
 - "RULE-CCA-47-4" → "RULE-CCA-47-3-LIMIT" ("supportedBy")
 - "RULE-CCA-47-4" → "RULE-CCA-47-4-SCOPE" ("supportedBy")
+- "RULE-CCA-47-5" → "RULE-CCA-47-5-REQUEST" ("references")
 - "RULE-CCA-47-5" → "RULE-CCA-47-4" ("references")
 - "RULE-CCA-47-5" → "RULE-CPA-423" ("references")
 - "RULE-CCA-47-5" → "RULE-CCA-47-4" ("supportedBy")
+- "RULE-CCA-47-5" → "RULE-CCA-47-5-REQUEST" ("supportedBy")
 - "RULE-CCA-47-5-FORUM" → "RULE-CPA-423" ("references")
 - "RULE-CCA-47-5-FORUM" → "RULE-CCA-47-5" ("references")
 - "RULE-CCA-47-5-FORUM" → "RULE-CCA-47-4" ("supportedBy")
+- "RULE-CCA-47-5-FORUM" → "RULE-CCA-47-5-REQUEST" ("supportedBy")
 - "RULE-KR-49-PASS" → "RULE-KR-49-QUORUM" ("references")
 - "RULE-KR-49-TIE" → "RULE-KR-49-QUORUM" ("references")
 - "RULE-KR-53-1" → "RULE-KR-49-PASS" ("references")

@@ -60,16 +60,18 @@ def RULE_CPA_325 : 규범 where
 def RULE_CPA_423 : 규범 where
   id := "RULE-CPA-423"
   title := "재심 청구의 관할"
-  source := ⟨"CPA-ART-423","제423조",⟨2026,7,1⟩,none,
+  anchor := "retrialRequestDate"
+  source := ⟨"CPA-ART-423","제423조",⟨2024,2,13⟩,none,
     "8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc"⟩
   regime := .criminalStrict
   category := .competence
   proponent := "applicant"
-  pre := .clause "retrialBasis" (사실 "ordinaryCriminalRetrial" "형사소송법에 따른 재심 청구임") 그리고
-    사실 "isOriginalJudgmentCourt" "해당 재심 대상 원판결을 한 법원임"
+  pre := .clause "retrialBasis" (사실 "ordinaryCriminalRetrial" "해당 판결에 관해 형사소송법에 따른 재심을 실제 청구함") 그리고
+    사실 "isOriginalJudgmentCourt" "해당 재심 대상 원판결을 한 법원임" 그리고
+    .temporal (.dayLE (.event "retrialRequestDate") .asOf)
   primary := Concepts.retrialForum.template
   interpretiveCommitments := [
-    {phrase := "원판결의 법원", choice := "대상 판결과 심사할 법원의 일치 여부를 확인함"
+    {phrase := "원판결의 법원", choice := "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함"
      rationale := "청구의 당부 및 재심개시와 관할을 분리함"}]
 
 def statute : StatutePackage where

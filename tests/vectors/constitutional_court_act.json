@@ -120,8 +120,9 @@
           "RULE-CCA-47-3-LIMIT": "true",
           "RULE-CCA-47-4-SCOPE": "false",
           "RULE-CCA-47-4": "false",
-          "RULE-CCA-47-5": "false",
-          "RULE-CCA-47-5-FORUM": "false"
+          "RULE-CCA-47-5": "unknown",
+          "RULE-CCA-47-5-FORUM": "unknown",
+          "RULE-CCA-47-5-REQUEST": "true"
         },
         "judgments": {
           "institutionalFact:penal_loss_overlap_possible(decision,reviewedNorm,conviction)": "false"
@@ -209,6 +210,55 @@
         },
         "judgments": {
           "institutionalFact:invalidity_binds_body(decision,reviewedNorm,body)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CCA_47_FILED_CONTESTED",
+    "description": "제4항 사유는 없지만 같은 청구의 절차상 포섭과 원판결 법원을 확인함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2024-12-02",
+          "priorConstitutionalityDate": "2025-02-28",
+          "retrialRequestDate": "2026-10-02"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "priorConstitutionality": true,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true,
+        "ordinaryCriminalRetrial": false
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CCA-SLOT-47-5-PROCEDURE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-3-LIMIT": "true",
+          "RULE-CCA-47-4-SCOPE": "false",
+          "RULE-CCA-47-4": "false",
+          "RULE-CCA-47-5": "true",
+          "RULE-CCA-47-5-FORUM": "true",
+          "RULE-CCA-47-5-REQUEST": "true",
+          "RULE-CPA-423": "false"
+        },
+        "judgments": {
+          "institutionalFact:retrial_original_court(conviction,originalCourt,retrial)": "true"
         }
       }
     }

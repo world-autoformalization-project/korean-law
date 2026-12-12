@@ -122,25 +122,46 @@ def RULE_CCA_47_4 : 규범 where
     {phrase := "유죄의 확정판결", choice := "제한 소급인 경우 시간상 중복 가능성에 더해 해당 판결에 대한 구체적 적용을 별도 확인함"
      rationale := "청구사유가 인정되어도 재심 개시나 본안 결론을 도출하지 않음",status := .openForPlane2}]
 
-def RULE_CCA_47_5 : 규범 where
-  id := "RULE-CCA-47-5"
-  title := "위헌결정으로 인한 재심 청구의 형사절차 준용"
+private def split5 := some "위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함"
+
+def RULE_CCA_47_5_REQUEST : 규범 where
+  id := "RULE-CCA-47-5-REQUEST"
+  title := "위헌결정과 해당 유죄판결을 특정한 실제 재심청구"
+  coupledArticleJustification := split5
+  anchor := "retrialRequestDate"
   source := ⟨"CCA-ART-47-5","제47조 제5항",⟨2026,3,12⟩,none,
     "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0"⟩
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
-  pre := .supportedBy RULE_CCA_47_4.id Concepts.retrialAvailable.template 그리고
-    사실 "constitutionalRetrialRequested" "해당 유죄판결에 대하여 제4항에 따른 재심을 청구함" 그리고
+  pre := issued 그리고
+    사실 "constitutionalRetrialRequested" "해당 유죄판결에 대하여 이 위헌결정을 들어 제4항의 재심을 실제 청구함" 그리고
     .temporal (.onOrBefore decision "retrialRequestDate") 그리고
     .temporal (.onOrBefore "convictionFinalDate" "retrialRequestDate") 그리고
     .temporal (.dayLE (.event "retrialRequestDate") .asOf)
+  primary := Concepts.retrialInvoked.template
+  interpretiveCommitments := [
+    {phrase := "제4항의 재심", choice := "위헌결정과 확정 후 제4항을 원용한 특정 청구의 기록을 확인함"
+     rationale := "청구 사실은 위헌결정이 이 유죄판결에 실제로 미치는지에 대한 판단과 구별함"}]
+
+def RULE_CCA_47_5 : 규범 where
+  id := "RULE-CCA-47-5"
+  title := "위헌결정으로 인한 재심 청구의 형사절차 준용"
+  source := RULE_CCA_47_5_REQUEST.source
+  coupledArticleJustification := split5
+  anchor := "retrialRequestDate"
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_CCA_47_5_REQUEST.id Concepts.retrialInvoked.template 그리고
+    (.supportedBy RULE_CCA_47_4.id Concepts.retrialAvailable.template 또는 .slot procedureForClaim)
   primary := Concepts.adaptedProcedure.template
-  references := [RULE_CCA_47_4.id,"RULE-CPA-423"]
+  references := [RULE_CCA_47_5_REQUEST.id,RULE_CCA_47_4.id,"RULE-CPA-423"]
   mutatis := some ⟨"RULE-CPA-423","RULE-CCA-47-5-FORUM","retrialBasis",none⟩
   interpretiveCommitments := [
-    {phrase := "준용한다", choice := "형사소송법 제423조의 청구 근거만 바꾸어 관할을 판단함"
-     rationale := "다른 절차와 재심 개시 여부는 이 관할 판단에 포함되지 않음"}]
+    {phrase := "준용한다", choice := "제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함"
+     rationale := "청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음"
+     status := .openForPlane2}]
 
 def cessation : List Cessation.Path := [
   ⟨RULE_CCA_47_2.id,.event decision⟩,
@@ -152,6 +173,6 @@ def statute : StatutePackage where
   title := "헌법재판소법"
   statuteId := "KR-LAW-CONSTITUTIONAL-COURT-ACT"
   rules := [RULE_CCA_47_1,RULE_CCA_47_2,RULE_CCA_47_3,RULE_CCA_47_3_LIMIT,
-    RULE_CCA_47_4_SCOPE,RULE_CCA_47_4,RULE_CCA_47_5]
+    RULE_CCA_47_4_SCOPE,RULE_CCA_47_4,RULE_CCA_47_5_REQUEST,RULE_CCA_47_5]
 
 end LexKernel.Laws.Statutes.ConstitutionalCourtAct
