@@ -190,3 +190,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [제도적 효력](../docs/semantics/effect-layers.md)은 성립 당시와 평가 시점에 같은 증거층을 사용하고 최종 적용값과 세 층의 결과를 함께 표시합니다.
 
 [고정점 평가](../docs/semantics/well-founded-semantics.md)에서 판단의 인덱스와 반박 후보를 한 단계 안에서 재사용합니다. 단계별 동등성 및 예제의 두 경계는 Lean 커널에서 검증합니다.
+
+[효력 상실 범위](../docs/semantics/edition-review.md)는 심판 대상과 원문 및 시행일을 따라 추적합니다.

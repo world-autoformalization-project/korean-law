@@ -242,3 +242,28 @@ test("reviewing an independent source in the same Act cannot displace the decisi
   assert.equal(rule(independent,3).epistemic,"true");
   for(const n of [2,3]) assert.ok(evaluate(review(base,"CCA-ART-47-"+n,act)).error);
 });
+
+test("a dated review binds the same statute, source and commencement at both ports",()=>{
+  const statute="KR-LAW-CRIMINAL-ACT", from="2021-12-09";
+  function dated(source,editionFrom,identity=JSON.stringify([statute,source,editionFrom])){
+    const req=review(limited,source,statute,identity);
+    req.normReview.editionFrom=editionFrom;
+    return req;
+  }
+  for(const source of ["CA-ART-9",null]){
+    const row=evaluate(dated(source,from));
+    assert.equal(row.error,undefined);
+    assert.equal(row.normReview.boundary,"2025-03-01");
+    assert.ok(row.normReview.editions.length>0);
+    for(const ed of row.normReview.editions) {
+      assert.equal(ed.fromInclusive,from);
+      assert.equal(ed.untilExclusive,"2025-03-01");
+      if(source)assert.equal(ed.sourceId,source);
+    }
+  }
+  for(const req of [dated("CA-ART-9","2021-12-10"),dated("CA-ART-9","2021-02-29"),
+    dated("CA-ART-9",null),dated("CA-ART-9",from,"CA-ART-9"),
+    dated("CA-ART-9",from,JSON.stringify([statute,"CA-ART-13",from])),
+    dated("CA-ART-9",from,JSON.stringify([statute,"CA-ART-9","2021-12-10"]))])
+    assert.ok(evaluate(req).error);
+});
