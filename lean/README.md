@@ -122,3 +122,5 @@ When an ambiguous fact is split, declare an `InputConstraint.retired` with the f
 A statutory `Warrant` that supplies a judgment or challenges an inference must declare the operation and its effect direction. [Interpretation tests](LexKernel/InterpretationTests.lean) check admission, substitution and withdrawal without editing the statute.
 
 [Office](LexKernel/NormativeIR/Office.lean) matches an actor, institution, office, action and matter at the exercise event. List the applicable holders, substitutes and suspensions explicitly. Each matching mandate supplies its own evidence and optional inclusive start and exclusive end. A missing named date remains unknown. [Company signing tests](LexKernel/OfficeTests.lean) combine these conditions with an independent grant and `exerciseAt`.
+
+[사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다.
