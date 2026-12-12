@@ -6,40 +6,39 @@ on:
   pull_request: {}
 
 jobs:
-  # Job 1: Static TypeScript Type Check + Architecture Fitness Tests + Unit Tests + 7-Gate Harness (incl. Zero-Drift)
   lexkernel-harness:
     name: TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "24"
-
-      - name: Static TypeScript type-check (tsc --noEmit)
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Install Lean toolchain manager
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Type-check the existing TypeScript modules during migration
+        if: hashFiles('tsconfig.json') != ''
         run: |
           npm install --no-save --no-package-lock typescript @types/node
           npx tsc --noEmit --types node
-
-      - name: Run Architecture Fitness Tests (Hexagonal, DDD, Plane 1/2 Firewall, Registry)
-        run: npm run test:arch
-
-      - name: Run full unit, scenario, legal-application, model-checker & harness test suite
-        run: npm test
-
-      - name: Run Law-Agnostic 7-Gate Formal Verification Harness (incl. Gate 6 Lean4/TLA+ Zero-Drift)
-        run: npm run harness
-
-      - name: Upload Back-Translation Audit & Legal System Graph Reports
-        uses: actions/upload-artifact@v4
+      - name: Check native adapter types and formatting
+        if: hashFiles('rust/Cargo.toml') != ''
+        run: |
+          cargo fmt --manifest-path rust/Cargo.toml --check
+          cargo check --locked --manifest-path rust/Cargo.toml --all-targets
+      - run: npm run test:arch
+      - run: npm test
+      - run: npm run harness
+      - uses: actions/upload-artifact@v4
         with:
           name: lexkernel-audit-reports
           path: reports/
 
-  # Job 2: Lean 4 Machine-Checked Proof Verification (Hand-Written Proofs + IR-Generated Modules)
   lean4-verify:
     name: Lean 4 Kernel Proof Verification (lake build)
     runs-on: ubuntu-latest
@@ -52,69 +51,25 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Build and verify all Lean 4 proofs and generated IR modules
+      - name: Build and verify the Lean kernel and all proofs
         working-directory: lean
         run: lake build
 
-  # Job 3: TLA+ TLC Model Checking (Generated Single-Source Specs + Norm Conflict Freedom)
   tla-verify:
     name: TLA+ TLC Temporal & Normative Model Checking
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+      - run: curl -fsSL https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar -o tla2tools.jar
+      - run: node scripts/run.mjs tlc
 
-      - name: Download TLA+ Tools (tla2tools.jar)
-        run: |
-          curl -fsSL https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar -o tla2tools.jar
-
-      - name: Verify Generated Current-Law Protocol exposes Jeonse-Fraud Race Condition (expected counterexample)
-        run: |
-          set +e
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -deadlock -config tla/generated/HousingLeaseProtocol.cfg tla/generated/HousingLeaseProtocol.tla | tee reports_tla_current.log
-          STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$STATUS" -eq 0 ]; then
-            echo "ERROR: Expected NoJeonseFraudRace invariant violation under current law, but TLC passed!"
-            exit 1
-          fi
-          grep -q "Invariant NoJeonseFraudRace is violated" reports_tla_current.log
-          echo "CONFIRMED: TLC found minimal counterexample trace for current-law race condition."
-
-      - name: Verify Generated Amendment Protocol eliminates post-completion race (0 violations)
-        run: |
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseAmendment.cfg tla/generated/HousingLeaseAmendment.tla
-
-      - name: Verify Generated Amendment Partial-Filing Protocol exposes residual pre-delivery gap (expected counterexample)
-        run: |
-          set +e
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -deadlock -config tla/generated/HousingLeaseAmendmentPartialFiling.cfg tla/generated/HousingLeaseAmendmentPartialFiling.tla | tee reports_tla_gap.log
-          STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$STATUS" -eq 0 ]; then
-            echo "ERROR: Expected NoGapBeforeDeliveryRace invariant violation, but TLC passed!"
-            exit 1
-          fi
-          grep -q "Invariant NoGapBeforeDeliveryRace is violated" reports_tla_gap.log
-          echo "CONFIRMED: TLC found minimal counterexample trace for pre-delivery partial-filing gap."
-
-      - name: Verify Generated Renewal Lifecycle Protocol (0 violations)
-        run: |
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseRenewalLifecycle.cfg tla/generated/HousingLeaseRenewalLifecycle.tla
-
-      - name: Verify Generated Statute Norm Conflict-Freedom (CivilCode, HousingLease, HousingLeaseDecree)
-        run: |
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/CivilCodeNorms.cfg tla/generated/CivilCodeNorms.tla
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseNorms.cfg tla/generated/HousingLeaseNorms.tla
-          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config tla/generated/HousingLeaseDecreeNorms.cfg tla/generated/HousingLeaseDecreeNorms.tla
-
-  # Job 4: Documentation, Changelog (Keep a Changelog 1.1.0), and Conventional PR Title Hygiene
   docs-and-pr-hygiene:
     name: Docs, Changelog & PR Hygiene
     runs-on: ubuntu-latest
