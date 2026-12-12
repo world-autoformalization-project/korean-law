@@ -51,6 +51,14 @@ private def thresholdRule (id : String) (source : Source) : 규범 where
   interpretiveCommitments := [
     { phrase := "시행", choice := "최선순위 담보물권 설정일 기준", rationale := "하나의 담보 기준일에 대한 배분 모형" }]
 
+/-- 제10조 제4항. 배분 단위는 금액 요건을 판단하기 전에 구성한다. -/
+private def householdUnit : Grouping where
+  identityRole := "tenant"
+  groupRole := "household"
+  sumKey := "depositWon"
+  uniformFacts := ["region","houseValueWon"]
+  uniformEvents := ["earliestMortgageDate"]
+
 private def protection (id title version : String) (source : Source) : 규범 where
   id := id
   title := title
@@ -68,12 +76,16 @@ private def protection (id title version : String) (source : Source) : 규범 wh
   references := ["RULE-HL-8-1"]
   enumeration := some .exhaustive
   additional := [.institution "super_priority_eligible" ["tenant","house"]]
-  coupledArticleJustification := some "제10조 제1항의 일정액과 제2항의 주택가액 상한을 한 금액에 적용하고 제11조의 독립 판단을 참조함"
+  coupledArticleJustification := some "제10조 제4항의 배분 단위를 먼저 정하고 제1항·제2항의 금액과 제3항의 공동 상한을 같은 단위에 적용하므로 합산 계획과 금액 산식을 연결함. 제11조 금액 기준은 독립 판단으로 참조함"
   anchor := "earliestMortgageDate"
   delegatedFrom := some ⟨"RULE-HL-8-1", "smallTenantDeposit", "임차인 및 보증금 중 일정액의 범위와 기준"⟩
+  grouping := some householdUnit
   outputs := [("maxDepositThresholdWon", threshold), ("maxProtectedCapWon", protectedCap),
     ("halfHouseValueCapWon", halfHouse), ("protectedAmountWon", protectedAmount)]
   interpretiveCommitments := [
+    { phrase := "가정공동생활을 하는 경우"
+      choice := "같은 주택의 동일 임차인 또는 동일 공동생활 식별자별로 보증금을 합산한 뒤 제11조 기준을 적용"
+      rationale := "공동생활 여부는 입력으로 받으며 명시적 미정은 가능한 합산 범위로 보존함. 역할 생략은 관계별 독립 식별자로 처리" },
     { phrase := "주택가액의 2분의 1", choice := "원 미만 버림", rationale := "정수 원 단위 상한을 넘지 않도록 함" },
     { phrase := "시행", choice := "최선순위 담보물권 설정일 기준", rationale := "하나의 담보 기준일에 대한 배분 모형" }]
 

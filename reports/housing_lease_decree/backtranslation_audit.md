@@ -41,6 +41,7 @@
 - 적용 기준 earliestMortgageDate · 2023-02-21부터 미정까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
 - 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
 - 산식 halfHouseValueCapWon = ⌊houseValueWon(won) / 2⌋
@@ -48,11 +49,14 @@
 - 산식 maxProtectedCapWon = 표 HL-DEC-SUPER-PRIORITY의 maxProtectedWon (지역 region, 기준일 earliestMortgageDate)
 - 산식 protectedAmountWon = 최솟값(depositWon(won), 최솟값(표 HL-DEC-SUPER-PRIORITY의 maxProtectedWon (지역 region, 기준일 earliestMortgageDate), ⌊houseValueWon(won) / 2⌋))
 - 위임 근거 {"parentId":"RULE-HL-8-1","scope":"임차인 및 보증금 중 일정액의 범위와 기준","subject":"smallTenantDeposit"}
-- 공통 원문 사유 제10조 제1항의 일정액과 제2항의 주택가액 상한을 한 금액에 적용하고 제11조의 독립 판단을 참조함
+- 공통 원문 사유 제10조 제4항의 배분 단위를 먼저 정하고 제1항·제2항의 금액과 제3항의 공동 상한을 같은 단위에 적용하므로 합산 계획과 금액 산식을 연결함. 제11조 금액 기준은 독립 판단으로 참조함
 - 적용 배제 RULE-HL-DEC-10-11-2021 · lexPosterior
+- 해석 선택 [modelingAssumption] 가정공동생활을 하는 경우 → 같은 주택의 동일 임차인 또는 동일 공동생활 식별자별로 보증금을 합산한 뒤 제11조 기준을 적용 (공동생활 여부는 입력으로 받으며 명시적 미정은 가능한 합산 범위로 보존함. 역할 생략은 관계별 독립 식별자로 처리)
 - 해석 선택 [modelingAssumption] 주택가액의 2분의 1 → 원 미만 버림 (정수 원 단위 상한을 넘지 않도록 함)
 - 해석 선택 [modelingAssumption] 시행 → 최선순위 담보물권 설정일 기준 (하나의 담보 기준일에 대한 배분 모형)
 - 대조 항목 ‘주택가액의 2분의 1’ → `/outputs/halfHouseValueCapWon/args/1` = `2` · 검토 대기
+- 대조 항목 ‘가정공동생활을 하는 경우’ → `/grouping/groupRole` = `household` · 검토 대기
+- 대조 항목 ‘각 보증금을 합산한다’ → `/grouping/sumKey` = `depositWon` · 검토 대기
 
 ## RULE-HL-DEC-10-11-2021 · 제10조·제11조 (2021.5.11. 시행) — 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2021.5.11.~2023.2.20. 기준)
 
@@ -63,6 +67,7 @@
 - 적용 기준 earliestMortgageDate · 2021-05-11부터 2023-02-21까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
 - 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
 - 산식 halfHouseValueCapWon = ⌊houseValueWon(won) / 2⌋
@@ -70,10 +75,13 @@
 - 산식 maxProtectedCapWon = 표 HL-DEC-SUPER-PRIORITY의 maxProtectedWon (지역 region, 기준일 earliestMortgageDate)
 - 산식 protectedAmountWon = 최솟값(depositWon(won), 최솟값(표 HL-DEC-SUPER-PRIORITY의 maxProtectedWon (지역 region, 기준일 earliestMortgageDate), ⌊houseValueWon(won) / 2⌋))
 - 위임 근거 {"parentId":"RULE-HL-8-1","scope":"임차인 및 보증금 중 일정액의 범위와 기준","subject":"smallTenantDeposit"}
-- 공통 원문 사유 제10조 제1항의 일정액과 제2항의 주택가액 상한을 한 금액에 적용하고 제11조의 독립 판단을 참조함
+- 공통 원문 사유 제10조 제4항의 배분 단위를 먼저 정하고 제1항·제2항의 금액과 제3항의 공동 상한을 같은 단위에 적용하므로 합산 계획과 금액 산식을 연결함. 제11조 금액 기준은 독립 판단으로 참조함
+- 해석 선택 [modelingAssumption] 가정공동생활을 하는 경우 → 같은 주택의 동일 임차인 또는 동일 공동생활 식별자별로 보증금을 합산한 뒤 제11조 기준을 적용 (공동생활 여부는 입력으로 받으며 명시적 미정은 가능한 합산 범위로 보존함. 역할 생략은 관계별 독립 식별자로 처리)
 - 해석 선택 [modelingAssumption] 주택가액의 2분의 1 → 원 미만 버림 (정수 원 단위 상한을 넘지 않도록 함)
 - 해석 선택 [modelingAssumption] 시행 → 최선순위 담보물권 설정일 기준 (하나의 담보 기준일에 대한 배분 모형)
 - 대조 항목 ‘주택가액의 2분의 1’ → `/outputs/halfHouseValueCapWon/args/1` = `2` · 검토 대기
+- 대조 항목 ‘가정공동생활을 하는 경우’ → `/grouping/groupRole` = `household` · 검토 대기
+- 대조 항목 ‘각 보증금을 합산한다’ → `/grouping/sumKey` = `depositWon` · 검토 대기
 
 ## 지역별 기준표 HL-DEC-SUPER-PRIORITY
 
