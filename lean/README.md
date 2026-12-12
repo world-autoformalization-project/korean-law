@@ -114,3 +114,5 @@ The exported `temporal` field is the rule’s declared effect. Dates inside `pre
 When an ambiguous fact is split, declare an `InputConstraint.retired` with the former key and its replacements. The evaluator rejects supplied obsolete values, including false and explicit absence, and names the alternatives. It never infers which replacement was intended.
 
 [Evidence identity](../docs/semantics/vocabulary.md) is checked across packages before filtering by date. A slot name cannot also address a fact, including in a dated record.
+
+[Observation](../docs/semantics/observation.md) proves when current results suffice under repeatable changes and returns separating traces for a specified finite suite.
