@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Bind declared institutional judgments to typed case identities before checking producers and compiling statute packages.
 - Trace creation, outstanding duties, performance, release and independently supported violation across dated exercises.
 - Recognize the Chief Justice office title in statutory text while rejecting court citations including jurisdiction disputes.
 - Separate institutional powers from holders, substitutes and suspensions with typed office and matter matching.

@@ -1,3 +1,5 @@
+import LexKernel.Ports.Grounding
+import LexKernel.Semantics.Specialize
 import LexKernel.Laws.Registry
 import LexKernel.Application.Allocation
 import LexKernel.Application.Arguments
@@ -23,11 +25,13 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
 def request (fixture : Bool) (j : Json) : Except String Json := do
   let view ← parseEffectQuery j
   if let .ok relations := j.getObjVal? "relations" then
+    if (j.getObjVal? "grounding").isOk then throw "grounding requires a single case"
     if (j.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
     if view.isSome then throw "effectQuery requires a single case"
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (row.getObjVal? "grounding").isOk then throw "grounding requires a single case"
       if (row.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
       if (← parseEffectQuery row).isSome then throw "effectQuery requires a single case"
       if (row.getObjVal? "rosterAnalysis").isOk then
@@ -44,11 +48,12 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
         bindings (← checkedCase false row) unresolved
     return ← Application.distribution Laws.registry rows (← (optional j "openWorld" (.bool true)).getBool?)
   let (c,paths) ← withPathQuery j (← checkedCase fixture j)
+  let (laws,c) ← Grounding.specialize (← groundingKeys Laws.profiles j) Laws.registry c
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
-  let result ← Application.evaluate Laws.registry c slice target view
+  let result ← Application.evaluate laws c slice target view
   let result ← withRecordVisibility j c result
   let result := paths.map (result.setObjVal! "pathQuery") |>.getD result
   let .ok query := j.getObjVal? "rosterAnalysis" | return result
@@ -57,7 +62,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
   let roster ← string query "roster"
   let rule ← string query "rule"
   if isBlankString roster || isBlankString rule then throw "empty rosterAnalysis identifier"
-  let report ← Application.RosterAnalysis.analyze Laws.registry c slice roster rule
+  let report ← Application.RosterAnalysis.analyze laws c slice roster rule
   return result.setObjVal! "rosterAnalysis" report
 
 def main (args : List String) : IO UInt32 := do

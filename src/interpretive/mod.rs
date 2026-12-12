@@ -102,6 +102,7 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                 key.as_str(),
                 "id" | "scope"
                     | "roleBindings"
+                    | "grounding"
                     | "timeline"
                     | "rosters"
                     | "pathQuery"

@@ -1,0 +1,36 @@
+import LexKernel.NormativeIR.Profile
+import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
+import LexKernel.Laws.Statutes.CivilCode.Concepts
+import LexKernel.Laws.Statutes.HousingLease.Concepts
+import LexKernel.Laws.Statutes.CriminalAct.Concepts
+import LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts
+
+namespace LexKernel.Laws
+open Grounding
+open Constitution.RepublicOfKorea.Concepts Statutes.CivilCode.Concepts
+open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.CriminalProcedureAct.Concepts
+
+/-- Explicit joins of shared roles within a transaction, never inferred
+    across legal questions based on similar labels. -/
+def profiles : List Profile := [
+  ⟨"assembly",[ordinaryQuorum,motionPassed,motionRejectedOnTie]⟩,
+  ⟨"legislation",[passedBillReceived,partialOrAmendedReturn,reconsiderationRequested,
+    lawConfirmedOnRevote,lawConfirmedByInaction,confirmedLawRequiresPromulgation,promulgatedLawInForce]⟩,
+  ⟨"impeachment",[impeachmentResolution,impeachmentExerciseSupported,officialAuthoritySuspended,
+    impeachmentConcurrenceThreshold,removedFromOffice,noCivilExemptionFromImpeachment,
+    noCriminalExemptionFromImpeachment]⟩,
+  ⟨"court",[fullConstitutionalCourt]⟩,
+  ⟨"lease",[leaseFormed,opposingPower,priorityRepayment,decreeThresholdMet,superPriorityEligible,
+    impliedRenewal,renewedLeaseTerminated,damagesLiability]⟩,
+  ⟨"capacity",[ageMajority,deemedMajority,independentDisposition,consentRequired,capacityTrickBarsRescission,
+    consentTrickBarsRescission,minorConsentGround,mistakeGround,fraudOrDuressGround,
+    thirdPartyRestrictionCleared,noticeReceived,representedNotice,cancelled,voidFromInception]⟩,
+  ⟨"guardianship",[act10429Commenced,guardianshipEvent,fiveYearsElapsed,formerRulesApply,declarationLapsed]⟩,
+  ⟨"kinship",[bloodRelative,linealDegreeMatches,collateralDegreeMatches]⟩,
+  ⟨"succession",[equalShares,sharesWithSpouse,descendantsTakeRank,spouseSubstitutes,branchLimit,
+    soleDescendantShare,branchShares,priorLossApplies,priorLossTakesRank,priorLossWithinShare,
+    priorLossSole,priorLossSeveral]⟩,
+  ⟨"offence",[unawarenessException,negligenceProvision,underCriminalAge,negligenceBasis,justifiedDefense]⟩,
+  ⟨"criminalProof",[evidenceBasis,chargedFactsEstablished,legallyNotCrime]⟩]
+
+end LexKernel.Laws
