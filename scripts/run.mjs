@@ -74,7 +74,7 @@ switch (mode) {
   case "port-law": run("cargo",["build",...manifest]); run(ctrl,[mode,...args]); break;
   case "arch": build(); run(process.execPath,["--test","tests/architecture.test.mjs"]); break;
   case "build": build(); break;
-  case "review": case "sync": case "compare": case "eval": case "check": build(); run(ctrl,[mode,...args]); break;
+  case "review": case "sync": case "compare": case "enact": case "eval": case "check": build(); run(ctrl,[mode,...args]); break;
   case "tlc": tlc(); break;
   case "test":
     build();

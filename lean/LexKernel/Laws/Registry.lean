@@ -1,3 +1,4 @@
+import LexKernel.Laws.RoadOccupation
 import LexKernel.Laws.Statutes.ConstitutionalCourtAct
 import LexKernel.Laws.Statutes.AdministrativeLitigationAct
 import LexKernel.Laws.Statutes.CivilProcedureAct
@@ -17,6 +18,8 @@ namespace LexKernel.Laws
 
 def reviewPolicy : Cessation.Policy :=
   ⟨"constitutionalReview","reviewedNorm",Statutes.ConstitutionalCourtAct.cessation⟩
+
+def enactments : List Enactment.Profile := [RoadOccupation.occupation,RoadOccupation.review]
 
 def registry : List StatutePackage :=
   [Statutes.CivilCode.statute, Statutes.HousingLease.statute, Decrees.HousingLeaseDecree.statute, Statutes.CriminalAct.statute, Statutes.CriminalProcedureAct.statute, Statutes.ConstitutionalCourtAct.statute, Constitution.RepublicOfKorea.statute,

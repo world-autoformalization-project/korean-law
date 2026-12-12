@@ -91,11 +91,13 @@ fn main() -> Result<()> {
             }
             projections::run(&ir, args[0] == "sync")
         }
-        ["compare"] => {
-            ensure!(
-                kernel().arg("--arguments").status()?.success(),
-                "kernel failed"
-            );
+        ["compare"] | ["enact"] => {
+            let flag = if args[0] == "enact" {
+                "--enact"
+            } else {
+                "--arguments"
+            };
+            ensure!(kernel().arg(flag).status()?.success(), "kernel failed");
             Ok(())
         }
         ["port-law", rest @ ..] => port::run(rest),
@@ -103,7 +105,7 @@ fn main() -> Result<()> {
         ["eval", "--interpretive"] | ["eval", "--mode", "interpretive"] => evaluate(Mode::Interpretive),
         ["eval", "--explore"] | ["eval", "--mode", "exploratory"] => evaluate(Mode::Exploratory),
         _ => bail!(
-            "usage: lexctl review ID [--check] | check | sync | compare | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
+            "usage: lexctl review ID [--check] | check | sync | compare | enact | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
         ),
     }
 }

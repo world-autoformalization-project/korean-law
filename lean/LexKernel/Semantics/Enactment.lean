@@ -1,49 +1,11 @@
 import LexKernel.Semantics.Composition
-import LexKernel.NormativeIR.Grounding
+import LexKernel.NormativeIR.Enactment
 
 /-! Prospective whole-edition changes. A Lean author fixes both the authorities
     and the exact texts before any evidence is read. Each instrument gets a
     separate record. A subsequent dispute supplies no legislative evidence. -/
 namespace LexKernel.Enactment
 open Grounding
-
-abbrev Instrument := Entity .action
-
-inductive Change where
-  | enact (text : StatutePackage)
-  | replace (prior : Instrument) (text : StatutePackage)
-  | repeal (prior : Instrument)
-
-def Change.prior : Change → Option Instrument
-  | .enact _ => none
-  | .replace i _ | .repeal i => some i
-
-def Change.text : Change → Option StatutePackage
-  | .enact t | .replace _ t => some t
-  | .repeal _ => none
-
-/-- The named exercise must be a prerequisite of the constitutive path.
-    Both concern the same instrument in this single-action case. -/
-structure Measure where
-  id : Instrument
-  date : Date
-  producer : String
-  power : Position
-  exercise : String
-  event : String
-  commencement : String
-  conclusion : Signature
-  change : Change
-
-def Measure.key (m : Measure) : Except String Judgment := do
-  let [⟨role,.action⟩] := m.conclusion.fields | throw "expected one instrument"
-  m.conclusion.instantiate [arg role m.id]
-
-structure Plan where
-  authorities : List StatutePackage
-  standing : List StatutePackage
-  measures : List Measure
-  rank : NormRank := .statute
 
 private def requires (producer : String) (goal : Judgment) (allowShared : Bool) : ConditionExpr → Bool
   | .judgment j => allowShared && j == goal
@@ -355,6 +317,16 @@ structure Result (p : Plan) where
 def Result.packages (r : Result plan) : Option (List StatutePackage) :=
   r.downstream.map fun _ => plan.standing ++ editions r.steps ++ plan.authorities
 
+/-- An explicit producer named by standing law cannot be replaced by
+    a public proposition. A rejected or not-yet-reached measure can leave
+    this dependency unavailable even after a determinate replay. -/
+def unavailable (steps : List (Step plan)) : List String :=
+  let catalog := (plan.standing ++ editions steps ++ plan.authorities).flatMap (·.rules)
+  let dependencies := ((plan.standing.flatMap (·.rules)).flatMap StatutoryRule.leaves).filterMap fun
+    | .supportedBy id _ | .normValid id => some id
+    | _ => none
+  dependencies.eraseDups.filter fun id => !catalog.any (fun r => r.id == id || r.mutatis.any (·.derivedRuleId == id))
+
 /-- The key is the typed, fully grounded commencement judgment. No case
     may supply a package, a support value, or a choice of authority. -/
 def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
@@ -389,6 +361,7 @@ def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
       throw "already in force before declared date"
     trace := next
   if trace.val.any (·.effective == .tUnknown) then return ⟨trace.val,trace.property,none⟩
+  unless (unavailable trace.val).isEmpty do return ⟨trace.val,trace.property,none⟩
   let result ← assess (plan.standing ++ editions trace.val ++ plan.authorities) dispute
   return ⟨trace.val,trace.property,some result⟩
 
