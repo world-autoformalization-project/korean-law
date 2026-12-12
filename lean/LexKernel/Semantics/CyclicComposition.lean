@@ -270,6 +270,13 @@ instance {n : Nat} (x y : Fin n → Truth3) : Decidable (Below x y) := by
   unfold Below
   infer_instance
 
+theorem Below.antisymm {n : Nat} {x y : Fin n → Truth3}
+    (xy : Below x y) (yx : Below y x) : x = y := by
+  funext i
+  have h1 := xy i
+  have h2 := yx i
+  cases hx : x i <;> cases hy : y i <;> simp [hx,hy,Truth3.infoLe] at h1 h2 ⊢
+
 /-- A finite derivation from unknown inputs. Every step is checked against
     every refinement of its premises, including non-fixed assignments. -/
 inductive Grounded : f.Values → Prop where
@@ -365,26 +372,26 @@ private theorem progress {n : Nat} {x y : Fin n → Truth3} (h : Below x y) :
       rw [eqTail]
       cases hx : x 0 <;> cases hy : y 0 <;> simp [hx,hy,Truth3.infoLe] at hd eq ⊢
 
-private def search (rows : List f.Row)
-    (full : ∀ x, (x,f.trial c x) ∈ rows) :
+/-- A successful trial and any more precise input have compatible outputs.
+    A failure on a refinement of a successful trial is not admissible. -/
+def Monotone : Prop :=
+  ∀ x y, f.trial c x = .ok y → ∀ z, Below x z → ∃ t, f.trial c z = .ok t ∧ Below y t
+
+private def search (verify : f.Values → f.Values → Bool)
+    (sound : ∀ x y, f.trial c x = .ok y → verify x y = true →
+      ∀ z, Below x z → ∃ t, f.trial c z = .ok t ∧ Below y t) :
     (fuel : Nat) → (x : f.Values) → f.Grounded c x → unknowns x < fuel → Except String (f.Solution c)
   | 0, _, _, h => False.elim (Nat.not_lt_zero _ h)
   | fuel+1, x, hx, bound => do
     let y ← checked (f.trial c x)
-    if h : rows.all (f.compatible x y.val) then
-      have safe : ∀ z, Below x z → ∃ t, f.trial c z = .ok t ∧ Below y.val t := by
-        intro z hz
-        have a := List.all_eq_true.mp h _ (full z)
-        simp only [compatible, hz, ↓reduceIte] at a
-        cases he : f.trial c z with
-        | error e => simp [he] at a
-        | ok t => exact ⟨t,rfl,by simpa [he] using a⟩
+    if h : verify x y.val then
+      have safe := sound x y.val y.property h
       if eq : ∀ i, x i = y.val i then
         return ⟨x,hx,y.property.trans (congrArg Except.ok (funext eq).symm),
           by rw [← funext eq] at safe; exact safe⟩
       else if grows : Below x y.val then
         have lt := (progress grows).resolve_right eq
-        search rows full fuel y.val (.step hx y.property safe) (by omega)
+        search verify sound fuel y.val (.step hx y.property safe) (by omega)
       else throw "feedback lost information"
     else throw "unsafe feedback refinement"
 
@@ -396,7 +403,28 @@ def solve (maxAssignments : Nat := 729) : Except String (f.Solution c) := do
   let rows := (assignments n).map fun x => (x,f.trial c x)
   have full : ∀ x, (x,f.trial c x) ∈ rows :=
     fun x => List.mem_map.mpr ⟨x,complete x,rfl⟩
-  search f c rows full (n+1) (fun _ => .tUnknown) .start (by rw [initial_size]; exact Nat.lt_succ_self _)
+  let verify := fun x y => rows.all (f.compatible x y)
+  have sound : ∀ x y, f.trial c x = .ok y → verify x y = true →
+      ∀ z, Below x z → ∃ t, f.trial c z = .ok t ∧ Below y t := by
+    intro x y _ h z hz
+    have a := List.all_eq_true.mp h _ (full z)
+    simp only [compatible, hz, ↓reduceIte] at a
+    cases he : f.trial c z with
+    | error e => simp [he] at a
+    | ok t => exact ⟨t,rfl,by simpa [he] using a⟩
+  search f c verify sound (n+1) (fun _ => .tUnknown) .start (by rw [initial_size]; exact Nat.lt_succ_self _)
+
+/-- No assignment table is built when Lean has already verified monotonicity
+    for this exact transfer plan and record. At most n + 1 trials are needed.
+    This certificate is erased at runtime and cannot come from case data. -/
+def solveMonotone (proof : f.Monotone c) : Except String (f.Solution c) :=
+  search f c (fun _ _ => true) (fun x y hy _ => proof x y hy)
+    (f.sources.length+1) (fun _ => .tUnknown) .start (by rw [initial_size]; exact Nat.lt_succ_self _)
+
+/-- Includes agreement of the table and proof-directed solvers when both
+    succeed. The default budget is still enforced by solve. -/
+theorem Solution.agree {f : Feedback} {c : Case} (a b : f.Solution c) : a.value = b.value :=
+  Below.antisymm (a.least _ b.fixed) (b.least _ a.fixed)
 
 end Feedback
 
