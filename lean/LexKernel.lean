@@ -50,3 +50,5 @@ import LexKernel.AdaptationTests
 import LexKernel.CivilProcedureTests
 import LexKernel.AdministrativeReviewTests
 import LexKernel.AdministrativeJudgmentTests
+import LexKernel.Application.NormReview
+import LexKernel.Ports.NormReview
