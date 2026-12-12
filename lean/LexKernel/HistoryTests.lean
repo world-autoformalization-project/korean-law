@@ -217,6 +217,20 @@ private def newAct := {immediate with anchor := "asOf",source := incomplete.sour
 #guard immediateCase grant (input mar) newAct == some (.tUnknown,[])
 #guard immediateCase grant (input mar) {newAct with closedHistory := true} == some (.tFalse,[])
 
+-- Status can be triggered without anyone exercising a power. Later evidence
+-- about the earlier day is relevant. Later eligibility is not retroactive.
+private def triggered := {immediate with
+  exerciseAt := none, establishedAt := some "receipt", anchor := "asOf"
+  pre := .fact "authorized" "sample"}
+#guard immediateCase grant (input mar) triggered == some (.tTrue,[])
+#guard immediateCase grant (afterExercise "authorized") triggered == some (.tUnknown,[])
+#guard immediateCase grant {input mar with disclosed := fun _ => some mar} triggered == some (.tTrue,[])
+#guard immediateCase grant {input mar with timeline := ⟨jan,(input mar).timeline.event⟩} triggered ==
+  some (.tFalse,[])
+#guard (immediateCase grant (input mar) {triggered with primary := grant.primary}).isNone
+#guard (immediateCase grant (input mar) {immediate with establishedAt := some "end"}).isNone
+#guard (immediateCase grant (input mar) {triggered with establishedAt := some "asOf"}).isNone
+
 -- Today's second grant cannot support a first exercise at an earlier date.
 private def succession (date : Date) (reverse : Bool) : Except String Truth3 := do
   let a := {immediate with

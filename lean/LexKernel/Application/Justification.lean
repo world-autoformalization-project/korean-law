@@ -86,7 +86,7 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
-  let date := r.exerciseAt.bind c.timeline.event
+  let date := r.premiseDate.bind c.timeline.event
   let atAct := match date with
     | some d => if d.lt c.timeline.asOf then c.atExercise d else c
     | none => c
@@ -118,6 +118,7 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     ("guardSelections",toJson (switches atAct r.pre ++ (r.exc.map (switches c)).getD [])),
     ("applicableContext",.mkObj ([("issue",.str ctx.issue),("stage",.str ctx.stage),
       ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)] ++
+      (r.establishedAt.toList.map fun _ => ("establishedAt",toJson (date.map Date.iso))) ++
       (r.exerciseAt.toList.map fun _ => ("exerciseAt",toJson (date.map Date.iso))))),
     ("premises",toJson (premises.map fun (key,neg,producer) =>
       Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),

@@ -20,7 +20,7 @@ private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
     (c : Case) (i : Nat) (slots : List String) : Impact :=
   match slots with
   | [] =>
-    let actual := if p.rules.any (fun r => r.exerciseAt.isSome || r.transition.any (fun s => (c.timeline.event s.event).isSome ||
+    let actual := if p.rules.any (fun r => r.premiseDate.isSome || r.transition.any (fun s => (c.timeline.event s.event).isSome ||
       (c.recorded s.event).isSome)) then p.historyLayer c layer else compiled
     .leaf ((refEvalProgram actual (p.environment c) layer).ruleTruth i)
   | k :: rest =>

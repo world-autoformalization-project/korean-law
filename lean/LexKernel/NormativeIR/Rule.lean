@@ -259,6 +259,8 @@ structure StatutoryRule where
   transition : Option TransitionSpec := none
   /-- Freeze all prerequisites of an immediate exercise on this event date. -/
   exerciseAt : Option String := none
+  /-- Evaluate the premises of an institutional status at the triggering event. -/
+  establishedAt : Option String := none
   terminatesState : Bool := false
   /-- Exclusive end event for this state effect. Omission means no declared end. -/
   effectiveUntil : Option String := none
@@ -291,6 +293,8 @@ structure StatutoryRule where
   derivedFrom : Option String := none
 
 /-- A rule must establish something. Positions and act statuses are projections. -/
+def StatutoryRule.premiseDate (r : StatutoryRule) := r.exerciseAt.orElse fun _ => r.establishedAt
+
 def StatutoryRule.conclusions (r : StatutoryRule) := r.primary :: r.additional
 
 def Judgment.firstPosition (xs : List Judgment) : Option Position :=

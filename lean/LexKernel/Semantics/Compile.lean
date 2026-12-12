@@ -187,6 +187,10 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
       if let some (id,k) := s.violation then
         unless rules.any (fun a => a.id == id && a.claims.contains k.canonical) do
           throw ("unknown violation path: " ++ id)
+    if let some event := r.establishedAt then
+      if isBlankString event || event == "asOf" || r.transition.isSome || r.exerciseAt.isSome ||
+          !r.conclusions.all (fun | .institution .. => true | _ => false) then
+        throw ("invalid status event: " ++ r.id)
     if let some event := r.exerciseAt then
       if isBlankString event || event == "asOf" || r.transition.isSome || !requiresPower r.pre then
         throw ("invalid immediate exercise: " ++ r.id)

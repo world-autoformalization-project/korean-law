@@ -746,6 +746,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 nonblank(&spec["observed"])?, spec["lawful"].as_str().unwrap_or("미지정")
             );
         }
+        if let Some(event) = r.get("establishedAt") {
+            out += &format!("- 지위 개시 당시 요건 {}\n", nonblank(event)?);
+        }
         if let Some(event) = r.get("exerciseAt") {
             out += &format!("- 행사 당시 권능과 요건 {}\n", nonblank(event)?);
         }
@@ -821,6 +824,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                             "pre"
                                 | "transition"
                                 | "exerciseAt"
+                                | "establishedAt"
                                 | "effectiveUntil"
                                 | "supersedes"
                                 | "permanentSupersession"

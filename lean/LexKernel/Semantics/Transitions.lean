@@ -144,7 +144,7 @@ def Program.supportGaps (p : Program) (c : Case) : List (String × Judgment) :=
     | .supportedBy id k => if q.missingOrigin id k then some (id,k.canonical) else none
     | _ => none
   (p.rules.flatMap fun r =>
-    let event := r.exerciseAt.orElse fun _ => r.transition.map (·.event)
+    let event := r.premiseDate.orElse fun _ => r.transition.map (·.event)
     let q := match event.bind c.timeline.event with
       | some date => if date.le c.timeline.asOf then (p.atOccurrence c date).1 else p
       | none => p
@@ -163,7 +163,7 @@ private structure AtExercise where
 
 private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise) :
     Option Truth3 := do
-  let key ← r.exerciseAt
+  let key ← r.premiseDate
   let some date := c.timeline.event key | return .tUnknown
   if c.timeline.asOf.lt date then return .tFalse
   unless r.source.startDate.le date && (r.source.endDate.map (date.lt ·)).getD true do
@@ -175,7 +175,7 @@ private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise)
 private def Program.compileAt (p : Program) (c : Case) (layer : EvalLayer)
     (prior : List (String × AtExercise)) : CoreProgram :=
   let compiled := p.compile c layer
-  if prior.isEmpty && !p.rules.any (·.exerciseAt.isSome) then compiled else
+  if prior.isEmpty && !p.rules.any (·.premiseDate.isSome) then compiled else
     {compiled with rules := (compiled.rules.zip p.rules).map fun (row,r) =>
       match immediate r c (prior.lookup r.id), prior.lookup r.id, r.pre with
       | some value, _, _ => {row with pre := .cConst (.ok value)}
@@ -206,7 +206,7 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     (trace := false) (trackDuties := false) : List (String × AtExercise) := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
   let events := source.filterMap fun r =>
-    (r.exerciseAt.orElse fun _ => r.transition.map (·.event)).map (r,·)
+    (r.premiseDate.orElse fun _ => r.transition.map (·.event)).map (r,·)
   -- Normally today's fixed point already evaluates today's exercises.
   -- A future-anchored edition in it requires the same filtered batch as a
   -- past day. All exercises in that batch still see one common fixed point.
@@ -227,12 +227,12 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     let previous := prior
     for (day,r) in dated do
       if day != date then continue
-      let some (power,exercise) := (match r.exerciseAt, r.pre with
+      let some (power,exercise) := (match r.premiseDate, r.pre with
         | some k, _ => some (r.pre, ConditionExpr.temporal (.window k k 0 0))
         | none, .both a (.both b _) => some (a,b)
         | _,_ => none) | continue
       if !old.rules.any (·.id == r.id) then
-        let absent := if r.exerciseAt.isSome && !r.closedHistory then Truth3.tUnknown else .tFalse
+        let absent := if r.premiseDate.isSome && !r.closedHistory then Truth3.tUnknown else .tFalse
         prior := (r.id,{power := absent, exercise := .tUnknown}) :: prior
         continue
       let cond := old.lower input layer r.proponent false power
@@ -265,7 +265,7 @@ def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProg
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
     CoreProgram × (Nat → HistoricalInputs) :=
   let c := c.atRecord
-  if !p.rules.any (fun r => r.transition.isSome || r.exerciseAt.isSome) then (p.compile c layer,fun _ => {}) else
+  if !p.rules.any (fun r => r.transition.isSome || r.premiseDate.isSome) then (p.compile c layer,fun _ => {}) else
   let prior := p.authorities c layer true
   let compiled := p.compileAt c layer prior
   if prior.isEmpty then (compiled,fun _ => {}) else

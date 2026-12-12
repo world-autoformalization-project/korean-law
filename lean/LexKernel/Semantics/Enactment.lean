@@ -63,7 +63,7 @@ private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
       m.producer != act.id && m.producer != start.id &&
       requires m.producer (.position m.power) false act.pre &&
       act.exerciseAt == some m.event && act.id != start.id && act.primary != start.primary &&
-      start.exerciseAt.isNone && start.transition.isNone && start.anchor == "asOf" &&
+      start.premiseDate.isNone && start.transition.isNone && start.anchor == "asOf" &&
       roles == m.conclusion.fields.map Field.role && start.primary == m.conclusion.template &&
       start.category == .constitutive && requires act.id act.primary true start.pre &&
       start.rank.level > rank.level && act.rank.level > rank.level do
