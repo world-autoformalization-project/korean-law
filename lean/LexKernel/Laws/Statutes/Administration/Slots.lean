@@ -5,6 +5,24 @@ namespace LexKernel.Laws.Statutes.Administration
 def initialNullity : Slot :=
   ⟨"ADMIN-SLOT-15-NULLITY","처분이 처음부터 무효임", "challenger",.highProbability⟩
 
+def urgentLoss : Slot :=
+  ⟨"AL-SLOT-18-2-URGENT","집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음","plaintiff",.primaFacie⟩
+
+def unableToDecide : Slot :=
+  ⟨"AL-SLOT-18-2-UNABLE","법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음","plaintiff",.primaFacie⟩
+
+def otherReviewCause : Slot :=
+  ⟨"AL-SLOT-18-2-OTHER","재결을 거치지 않을 그 밖의 정당한 사유가 있음","plaintiff",.primaFacie⟩
+
+def similarDismissal : Slot :=
+  ⟨"AL-SLOT-18-3-SIMILAR","해당 재결이 동종사건에 관한 행정심판의 기각재결임","plaintiff",.primaFacie⟩
+
+def linkedDecision : Slot :=
+  ⟨"AL-SLOT-18-3-LINKED","내용상 관련된 처분 중 하나가 이 재결을 거침","plaintiff",.primaFacie⟩
+
+def stagedDecision : Slot :=
+  ⟨"AL-SLOT-18-3-STAGED","같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침","plaintiff",.primaFacie⟩
+
 def applicableReview : Slot :=
   ⟨"AL-SLOT-20-1-REVIEW","청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨","plaintiff",.highProbability⟩
 

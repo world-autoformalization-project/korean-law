@@ -11,6 +11,56 @@
       "RULE-ADMIN-15-RECORD"
     ],
     [
+      "RULE-AL-18-2",
+      "references",
+      "RULE-AL-18-4"
+    ],
+    [
+      "RULE-AL-18-2",
+      "supportedBy",
+      "RULE-AL-18-4"
+    ],
+    [
+      "RULE-AL-18-3",
+      "references",
+      "RULE-AL-18-4"
+    ],
+    [
+      "RULE-AL-18-3",
+      "supportedBy",
+      "RULE-AL-18-4"
+    ],
+    [
+      "RULE-AL-18-4",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-18-4",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-18-2-FILED",
+      "references",
+      "RULE-AL-18-2"
+    ],
+    [
+      "RULE-AL-18-2-FILED",
+      "supportedBy",
+      "RULE-AL-18-2"
+    ],
+    [
+      "RULE-AL-18-3-FILED",
+      "references",
+      "RULE-AL-18-3"
+    ],
+    [
+      "RULE-AL-18-3-FILED",
+      "supportedBy",
+      "RULE-AL-18-3"
+    ],
+    [
       "RULE-AL-20-1-PENDING",
       "references",
       "RULE-ADMIN-15-RECORD"
@@ -582,6 +632,882 @@
       "source": "AL-ART-18-1",
       "temporal": null,
       "title": "다른 법률의 재결 전치 규정이 없는 경우의 직접 제소",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제18조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "실제 심판청구 후 재결 전의 예외만 판단함",
+          "phrase": "재결을 거치지 아니하고",
+          "rationale": "심판청구 자체를 생략할 수 있는 경우는 제3항에서 별도로 판단함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "청구일을 제외한 60일이 지난 뒤 재결이 없는지를 확인함",
+          "phrase": "60일이 지나도",
+          "rationale": "기간의 경과와 미재결 자료를 모두 요구함. 나머지 세 사유에는 60일을 적용하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "원고의 소명이 필요한 별도 판단으로 둠",
+          "phrase": "그 밖의 정당한 사유",
+          "rationale": "제소기간에 관한 정당한 사유와 공유하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_without_review_decision",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "기준일의 전치 예외와 실제 제소 당시의 예외를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-18-4",
+              {
+                "args": [
+                  "annulment_review_exception_showing_required",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "administrativeAppealFiled",
+                  "이 처분에 관한 행정심판청구가 있었음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "dispositionDate",
+                          "later": "administrativeAppealDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "administrativeAppealDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "reviewDecisionDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "reviewDecisionDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "reviewNotDecided",
+                                  "기준일까지 이 심판에 재결이 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "guarded"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 61,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "administrativeAppealDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      "reviewDelayShown",
+                                      "청구일과 재결 부재에 관한 소명 자료가 있음",
+                                      "primaFacie",
+                                      "plaintiff",
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-2-URGENT",
+                                      "집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음",
+                                      "plaintiff",
+                                      "primaFacie"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "AL-SLOT-18-2-UNABLE",
+                                          "법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음",
+                                          "plaintiff",
+                                          "primaFacie"
+                                        ],
+                                        "op": "slot"
+                                      },
+                                      {
+                                        "args": [
+                                          "AL-SLOT-18-2-OTHER",
+                                          "재결을 거치지 않을 그 밖의 정당한 사유가 있음",
+                                          "plaintiff",
+                                          "primaFacie"
+                                        ],
+                                        "op": "slot"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-18-4"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd",
+      "source": "AL-ART-18-2",
+      "temporal": null,
+      "title": "심판청구 후 재결을 기다리지 않아도 되는 경우",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제18조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "이 처분에 심판청구를 하지 않은 경우만 다룸",
+          "phrase": "제기함이 없이",
+          "rationale": "동종사건 또는 관련 처분의 재결일을 이 사건의 청구일로 쓰지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "처분일은 변경된 처분의 날짜이며 같은 날은 별도 선후 자료를 요구함",
+          "phrase": "변론종결후",
+          "rationale": "시간 순서만으로 변경된 처분에 대한 소송인지 추론하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "처분청의 전치 불필요 오고지를 별도로 확인함",
+          "phrase": "거칠 필요가 없다고",
+          "rationale": "심판청구가 가능하다는 오고지와 구별함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_without_review_request",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "기준일의 전치 예외와 실제 제소 당시의 예외를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": "exhaustive",
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-18-4",
+              {
+                "args": [
+                  "annulment_review_exception_showing_required",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  [
+                    "administrativeAppealDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "administrativeAppealDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "administrativeAppealFiled",
+                          "이 처분에 관한 행정심판청구가 있었음",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  }
+                ],
+                "op": "guarded"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "adminSimilarDecisionDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "AL-SLOT-18-3-SIMILAR",
+                          "해당 재결이 동종사건에 관한 행정심판의 기각재결임",
+                          "plaintiff",
+                          "primaFacie"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "adminLinkedDecisionDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "AL-SLOT-18-3-LINKED",
+                                  "내용상 관련된 처분 중 하나가 이 재결을 거침",
+                                  "plaintiff",
+                                  "primaFacie"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  "AL-SLOT-18-3-STAGED",
+                                  "같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침",
+                                  "plaintiff",
+                                  "primaFacie"
+                                ],
+                                "op": "slot"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 1,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "adminHearingClosedDate"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "dispositionDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "adminHearingClosedDate",
+                                              "later": "dispositionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "dispositionDate",
+                                                  "later": "adminHearingClosedDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "adminChangedLaterSameDay",
+                                              "같은 날 사실심의 변론종결 후에 처분을 변경함",
+                                              "primaFacie",
+                                              "plaintiff",
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "or"
+                              },
+                              {
+                                "args": [
+                                  "adminChangedSuit",
+                                  "행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함",
+                                  "primaFacie",
+                                  "plaintiff",
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              "adminIncorrectBypassNotice",
+                              "처분청이 행정심판을 거칠 필요가 없다고 잘못 알림",
+                              "primaFacie",
+                              "plaintiff",
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-18-4"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc",
+      "source": "AL-ART-18-3",
+      "temporal": null,
+      "title": "심판청구 자체를 생략할 수 있는 경우",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제18조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "evidentiary",
+      "commitments": [
+        {
+          "choice": "전치 예외를 주장하는 원고에게 각 사유별 소명 기준을 적용함",
+          "phrase": "소명하여야 한다",
+          "rationale": "소명의 필요성과 개별 사유가 실제로 소명되었는지를 구별함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_review_exception_showing_required",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-4",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "annulment_review_required_by_other_act",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "e58d3fc09ec7682af6e3df5381f4bccef6ef3a1199a9749654450d950d0bfafe",
+      "source": "AL-ART-18-4",
+      "temporal": null,
+      "title": "필요적 전치의 예외사유에 관한 소명 기준",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제18조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "실제 제소일의 전치 예외 유무만 확인함",
+          "phrase": "취소소송을 제기할 수 있다",
+          "rationale": "사후의 요건 보완이나 다른 소송요건을 이 결론으로 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_filed_without_review_decision",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "기준일의 전치 예외와 실제 제소 당시의 예외를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "establishedAt": "annulmentFilingDate",
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-2-FILED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "annulmentFiled",
+              "이 원고가 실제 취소소송을 제기함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "RULE-AL-18-2",
+              {
+                "args": [
+                  "annulment_without_review_decision",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-18-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd",
+      "source": "AL-ART-18-2",
+      "temporal": null,
+      "title": "제소 당시의 전치 예외 · 제18조 제2항",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제18조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "실제 제소일의 전치 예외 유무만 확인함",
+          "phrase": "취소소송을 제기할 수 있다",
+          "rationale": "사후의 요건 보완이나 다른 소송요건을 이 결론으로 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "annulment_filed_without_review_request",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "기준일의 전치 예외와 실제 제소 당시의 예외를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "establishedAt": "annulmentFilingDate",
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-18-3-FILED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "annulmentFiled",
+              "이 원고가 실제 취소소송을 제기함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "RULE-AL-18-3",
+              {
+                "args": [
+                  "annulment_without_review_request",
+                  [
+                    "plaintiff",
+                    "disposition",
+                    "annulmentAction"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-18-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc",
+      "source": "AL-ART-18-3",
+      "temporal": null,
+      "title": "제소 당시의 전치 예외 · 제18조 제3항",
       "to": null,
       "validity": null
     },

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model the Article 18 exceptions to prior administrative review and require a separate showing of each alternative ground.
 - Map institutional identities, enactment, temporal duties, joint reasoning, replay and judicial effects to concrete counterexamples and the exact assumptions behind the checks.
 - Replay named enactment plans from independent case records through the Lean and Rust command line.
 - Reject duplicate keys before interpretation in Lean and Rust, including escaped names and nested records.

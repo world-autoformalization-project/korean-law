@@ -1,5 +1,6 @@
 import LexKernel.Laws.Statutes.Administration.Judgments.Agencies
 import LexKernel.Laws.Statutes.Administration.Judgments.Retrial
+import LexKernel.Laws.Statutes.Administration.Review
 
 namespace LexKernel.Laws.Statutes.AdministrativeLitigationAct
 open Administration
@@ -20,7 +21,7 @@ def RULE_AL_20_1_APPEAL : 규범 where
   category := .constitutive
   regime := .literalOnly
   proponent := "plaintiff"
-  pre := 사실 "administrativeAppealFiled" "이 처분에 관한 행정심판청구가 있었음" 그리고
+  pre := appealed 그리고
     .temporal (.dayLE (.event "administrativeAppealDate") .asOf) 그리고
     (사실 "administrativeAppealAvailable" "제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음" 또는
       사실 "incorrectAppealNotice" "행정청이 행정심판청구가 가능하다고 잘못 알림") 그리고
@@ -31,33 +32,15 @@ def RULE_AL_20_1_APPEAL : 규범 where
      choice := "청구 가능성 또는 오고지와 실제 청구를 요구하고 청구기간 등 적용 전제는 원고 부담의 고도 개연성 슬롯으로 둠"
      rationale := "청구를 접수했다는 사실만으로 기산점을 옮기지 않음"}]
 
-private def target := ConditionExpr.supportedBy AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id recorded.template 그리고
-  사실 "annulmentSuit" "이 처분을 대상으로 하는 취소소송"
+private def target := annulmentTarget
 private def appeal := ConditionExpr.supportedBy RULE_AL_20_1_APPEAL.id appealRoute.template
 
 private def available (date : String) := ConditionExpr.temporal (.dayLE (.event date) .asOf)
-private def orderedAppeal := ConditionExpr.temporal (.onOrBefore "dispositionDate" "administrativeAppealDate")
 private def reviewSequence := orderedAppeal 그리고
   .temporal (.onOrBefore "administrativeAppealDate" "reviewDecisionDate")
 private def serviceSequence := reviewSequence 그리고
   .temporal (.onOrBefore "reviewDecisionDate" "reviewServiceDate")
 private def knowledgeSequence := ConditionExpr.temporal (.onOrBefore "dispositionDate" "dispositionKnownDate")
-
-def RULE_AL_18_1 : 규범 where
-  id := "RULE-AL-18-1"
-  title := "다른 법률의 재결 전치 규정이 없는 경우의 직접 제소"
-  source := ⟨"AL-ART-18-1","제18조 제1항",⟨2026,5,12⟩,none,
-    "47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d"⟩
-  category := .constitutive
-  regime := .literalOnly
-  proponent := "plaintiff"
-  pre := target 그리고 .neg (판단 reviewRequired.template)
-  primary := reviewOptional.template
-  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id]
-  interpretiveCommitments := [
-    {phrase := "다른 법률", choice := "이 사건의 재결 전치 규정은 외부 법률판단으로 확인함"
-     rationale := "다른 법률의 미검토를 규정 부재로 보지 않음. 이 항의 적용 여부로 기간 준수나 소송 적법성을 정하지 않음"
-     status := .openForPlane2}]
 
 private def clock (id title : String) (source : Source) (condition : ConditionExpr)
     (result : Judgment) : 규범 where
@@ -72,9 +55,7 @@ private def clock (id title : String) (source : Source) (condition : ConditionEx
   primary := result
   references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
 
-private def waitingDecision := appeal 그리고 orderedAppeal 그리고
-  .guarded ["reviewDecisionDate"] (.neg (available "reviewDecisionDate"))
-    (사실 "reviewNotDecided" "기준일까지 이 심판에 재결이 없음")
+private def waitingDecision := appeal 그리고 orderedAppeal 그리고 reviewPending
 private def waitingService := appeal 그리고 orderedAppeal 그리고
   .guarded ["reviewServiceDate"] (serviceSequence 그리고 .neg (available "reviewServiceDate"))
     (waitingDecision 또는 사실 "reviewNotServed" "기준일까지 이 심판의 재결서 정본이 송달되지 않음")
@@ -199,7 +180,7 @@ def statute : StatutePackage where
   title := "행정소송법"
   statuteId := "KR-LAW-ADMIN-LITIGATION"
   stipulable := [reviewRequired.template]
-  rules := [RULE_AL_18_1,RULE_AL_20_1_APPEAL,RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
+  rules := priorReview ++ [RULE_AL_20_1_APPEAL,RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
     RULE_AL_20_1_ELAPSED,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
     Judgments.effects ++ Judgments.agencies ++ Judgments.retrial
 

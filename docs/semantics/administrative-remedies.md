@@ -14,6 +14,17 @@
 
 [행정소송법 제18조 제1항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032059319)의 `RULE-AL-18-1`은 다른 법률에 따른 재결 전치 규정이 없는 경우만 확인한다. 같은 원고·처분·취소소송에 관한 외부 판단 `annulment_review_required_by_other_act`가 거짓일 때 본문 경로가 열린다. 생략은 미정이다. 심판청구 가능 여부나 실제 청구 여부와 구별한다. 이 경로가 거짓이더라도 전치 예외를 부정하지 않는다.
 
+다른 법률의 전치 규정이 적용될 때 [제18조 제4항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032059319)은 예외사유의 소명을 요구한다. [전치 규칙](../../lean/LexKernel/Laws/Statutes/Administration/Review.lean)의 `RULE-AL-18-4`는 그 필요성만 확인한다. 각 호의 자료에는 원고 부담의 `primaFacie`를 적용한다. 어떤 사유가 미결이더라도 독립적으로 소명된 다른 사유가 있으면 해당 경로가 성립한다.
+
+| 경로 | 전제 | 개별 소명 |
+|---|---|---|
+| [제2항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032059569) | 이 처분에 심판을 청구했고 아직 재결이 없음 | 청구일을 제외한 60일 경과와 `reviewDelayShown`, 긴급한 중대 손해 예방, 심판기관의 의결·재결 불능, 그 밖의 정당한 사유 중 하나 |
+| [제3항](https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000395190) | 이 처분에 심판청구 자체를 하지 않음 | 동종사건의 기각재결, 내용상 관련되거나 같은 목적의 단계적 처분 중 하나의 재결, 사실심 변론종결 뒤 변경한 처분에 대한 제소, 전치가 필요 없다는 잘못된 안내 중 하나 |
+
+제2항 제1호의 60일은 심판청구 뒤의 대기 기간으로 모델링했다. 나머지 세 사유에는 이 조건이 없다. 재결일이 없을 때는 `reviewNotDecided`로 부재를 확인한다. 제3항 제1·2호는 `adminSimilarDecisionDate`와 `adminLinkedDecisionDate`를 각각 사용한다. 제3호의 `dispositionDate`는 변경된 처분일이다. `adminHearingClosedDate`와 같은 날이면 `adminChangedLaterSameDay`로 순서를 확인한다. 제4호의 `adminIncorrectBypassNotice`는 제20조의 심판 가능 오고지와 다르다.
+
+`RULE-AL-18-2-FILED`와 `RULE-AL-18-3-FILED`는 실제 제소일에 해당 사유를 다시 확인한다. 사후 보완이나 다른 소송요건을 판정하지 않는다. 하나의 신청, 해당 처분 및 예외사유에 연결된 관련 재결 하나씩만 다룬다. [경계 검사](../../tests/administrative-prior-review.test.mjs)에서 제소 뒤 재결된 경우와 소명 실패를 대조한다.
+
 ## 취소소송의 두 기간
 
 [행정소송법 규칙](../../lean/LexKernel/Laws/Statutes/AdministrativeLitigationAct.lean)은 같은 처분을 대상으로 두 기간을 구분한다.

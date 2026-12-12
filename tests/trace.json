@@ -2308,6 +2308,106 @@
       "expected": "annulment_review_optional_under_article_18_1"
     }
   ],
+  "RULE-AL-18-2": [
+    {
+      "phrase": "제1항 단서",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-18-4"
+    },
+    {
+      "phrase": "60일이 지나도",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 61
+    },
+    {
+      "phrase": "재결이 없는 때",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/2",
+      "expected": "primaFacie"
+    },
+    {
+      "phrase": "긴급한 필요",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-2-URGENT"
+    },
+    {
+      "phrase": "의결 또는 재결",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-2-UNABLE"
+    },
+    {
+      "phrase": "그 밖의 정당한 사유",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-18-2-OTHER"
+    }
+  ],
+  "RULE-AL-18-3": [
+    {
+      "phrase": "제기함이 없이",
+      "path": "/pre/args/1/args/0/args/0/0",
+      "expected": "administrativeAppealDate"
+    },
+    {
+      "phrase": "동종사건",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-18-3-SIMILAR"
+    },
+    {
+      "phrase": "내용상 관련되는 처분",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-3-LINKED"
+    },
+    {
+      "phrase": "단계적으로 진행되는 처분",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+      "expected": "AL-SLOT-18-3-STAGED"
+    },
+    {
+      "phrase": "변론종결후",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "adminChangedSuit"
+    },
+    {
+      "phrase": "거칠 필요가 없다고",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "adminIncorrectBypassNotice"
+    },
+    {
+      "phrase": "잘못 알린 때",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/2",
+      "expected": "primaFacie"
+    }
+  ],
+  "RULE-AL-18-4": [
+    {
+      "phrase": "소명하여야 한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_review_exception_showing_required"
+    }
+  ],
+  "RULE-AL-18-2-FILED": [
+    {
+      "phrase": "취소소송을 제기",
+      "path": "/establishedAt",
+      "expected": "annulmentFilingDate"
+    },
+    {
+      "phrase": "재결을 거치지 아니하고",
+      "path": "/pre/args/1/args/0",
+      "expected": "RULE-AL-18-2"
+    }
+  ],
+  "RULE-AL-18-3-FILED": [
+    {
+      "phrase": "취소소송을 제기",
+      "path": "/establishedAt",
+      "expected": "annulmentFilingDate"
+    },
+    {
+      "phrase": "행정심판을 제기함이 없이",
+      "path": "/pre/args/1/args/0",
+      "expected": "RULE-AL-18-3"
+    }
+  ],
   "RULE-AL-20-1-APPEAL": [
     {
       "phrase": "행정심판청구가 있은 때",

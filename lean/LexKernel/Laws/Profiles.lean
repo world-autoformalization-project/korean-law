@@ -47,6 +47,7 @@ def profiles : List Profile := [
   Statutes.CivilProcedureAct.Concepts.profile,
   Statutes.Administration.Judgments.profile,
   ⟨"administrativeAction",[recorded, operative, voidInitially, reviewRequired, reviewOptional,
+    showingRequired, withoutDecision, withoutAppeal, filedWithoutDecision, filedWithoutAppeal,
     appealRoute, shortPending, longPending, shortElapsed, longElapsed, shortPeriod,
     longPeriod, fixedPeriod, timelyFiling]⟩,
   ⟨"roadDecree",[Statutes.PromulgationAct.decreeWaitingPeriod, Statutes.RoadAct.Concepts.decreePublished,

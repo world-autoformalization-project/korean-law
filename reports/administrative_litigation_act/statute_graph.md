@@ -3,6 +3,11 @@
 | 규칙 | 근거 | 효과 |
 |---|---|---|
 | RULE-AL-18-1 | 제18조 제1항 | 제도적 사실 annulment_review_optional_under_article_18_1(plaintiff, disposition, annulmentAction) |
+| RULE-AL-18-2 | 제18조 제2항 | 제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction) |
+| RULE-AL-18-3 | 제18조 제3항 | 제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction) |
+| RULE-AL-18-4 | 제18조 제4항 | 제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction) |
+| RULE-AL-18-2-FILED | 제18조 제2항 | 제도적 사실 annulment_filed_without_review_decision(plaintiff, disposition, annulmentAction) |
+| RULE-AL-18-3-FILED | 제18조 제3항 | 제도적 사실 annulment_filed_without_review_request(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-APPEAL | 제20조 제1항 | 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-PENDING | 제20조 제1항 | 제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2-PENDING | 제20조 제2항 | 제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction) |
@@ -36,6 +41,16 @@
 
 - "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-18-2" → "RULE-AL-18-4" ("references")
+- "RULE-AL-18-2" → "RULE-AL-18-4" ("supportedBy")
+- "RULE-AL-18-3" → "RULE-AL-18-4" ("references")
+- "RULE-AL-18-3" → "RULE-AL-18-4" ("supportedBy")
+- "RULE-AL-18-4" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-18-4" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-18-2-FILED" → "RULE-AL-18-2" ("references")
+- "RULE-AL-18-2-FILED" → "RULE-AL-18-2" ("supportedBy")
+- "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("references")
+- "RULE-AL-18-3-FILED" → "RULE-AL-18-3" ("supportedBy")
 - "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1-PENDING" → "RULE-AL-20-1-APPEAL" ("references")
 - "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("supportedBy")

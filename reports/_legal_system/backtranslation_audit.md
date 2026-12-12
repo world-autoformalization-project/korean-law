@@ -2507,6 +2507,94 @@
 - 대조 항목 ‘다른 법률’ → `/pre/args/1/args/0/args/0/args/0` = `annulment_review_required_by_other_act` · 검토 대기
 - 대조 항목 ‘거치지 아니하고’ → `/conclusions/0/args/0` = `annulment_review_optional_under_article_18_1` · 검토 대기
 
+## RULE-AL-18-2 · 제18조 제2항 — 심판청구 후 재결을 기다리지 않아도 되는 경우
+
+> ②제1항 단서의 경우에도 다음 각호의 1에 해당하는 사유가 있는 때에는 행정심판의 재결을 거치지 아니하고 취소소송을 제기할 수 있다. 1. 행정심판청구가 있은 날로부터 60일이 지나도 재결이 없는 때 2. 처분의 집행 또는 절차의 속행으로 생길 중대한 손해를 예방하여야 할 긴급한 필요가 있는 때 3. 법령의 규정에 의한 행정심판기관이 의결 또는 재결을 하지 못할 사유가 있는 때 4. 그 밖의 정당한 사유가 있는 때
+
+원문 AL-ART-18-2 · SHA-256 6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 (이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 (administrativeAppealDate ≤ 평가일 그리고 (["reviewDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 ((administrativeAppealDate + 61일 ≤ 평가일 그리고 청구일과 재결 부재에 관한 소명 자료가 있음 (reviewDelayShown · 증명도 primaFacie · 부담 plaintiff)) 또는 (미결 판단 집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음 (AL-SLOT-18-2-URGENT · primaFacie · 부담 plaintiff) 또는 (미결 판단 법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음 (AL-SLOT-18-2-UNABLE · primaFacie · 부담 plaintiff) 또는 미결 판단 재결을 거치지 않을 그 밖의 정당한 사유가 있음 (AL-SLOT-18-2-OTHER · primaFacie · 부담 plaintiff)))))))))
+- 예외 없음
+- 도출 제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
+- 해석 선택 [modelingAssumption] 재결을 거치지 아니하고 → 실제 심판청구 후 재결 전의 예외만 판단함 (심판청구 자체를 생략할 수 있는 경우는 제3항에서 별도로 판단함)
+- 해석 선택 [modelingAssumption] 60일이 지나도 → 청구일을 제외한 60일이 지난 뒤 재결이 없는지를 확인함 (기간의 경과와 미재결 자료를 모두 요구함. 나머지 세 사유에는 60일을 적용하지 않음)
+- 해석 선택 [openForPlane2] 그 밖의 정당한 사유 → 원고의 소명이 필요한 별도 판단으로 둠 (제소기간에 관한 정당한 사유와 공유하지 않음)
+- 대조 항목 ‘제1항 단서’ → `/pre/args/0/args/0` = `RULE-AL-18-4` · 검토 대기
+- 대조 항목 ‘60일이 지나도’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `61` · 검토 대기
+- 대조 항목 ‘재결이 없는 때’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/2` = `primaFacie` · 검토 대기
+- 대조 항목 ‘긴급한 필요’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-18-2-URGENT` · 검토 대기
+- 대조 항목 ‘의결 또는 재결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-18-2-UNABLE` · 검토 대기
+- 대조 항목 ‘그 밖의 정당한 사유’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-18-2-OTHER` · 검토 대기
+
+## RULE-AL-18-3 · 제18조 제3항 — 심판청구 자체를 생략할 수 있는 경우
+
+> ③제1항 단서의 경우에 다음 각호의 1에 해당하는 사유가 있는 때에는 행정심판을 제기함이 없이 취소소송을 제기할 수 있다. 1. 동종사건에 관하여 이미 행정심판의 기각재결이 있은 때 2. 서로 내용상 관련되는 처분 또는 같은 목적을 위하여 단계적으로 진행되는 처분중 어느 하나가 이미 행정심판의 재결을 거친 때 3. 행정청이 사실심의 변론종결후 소송의 대상인 처분을 변경하여 당해 변경된 처분에 관하여 소를 제기하는 때 4. 처분을 행한 행정청이 행정심판을 거칠 필요가 없다고 잘못 알린 때
+
+원문 AL-ART-18-3 · SHA-256 6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 (["administrativeAppealDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(administrativeAppealDate ≤ 평가일)], 그 밖에는 [부정(이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled))] 그리고 ((adminSimilarDecisionDate ≤ 평가일 그리고 미결 판단 해당 재결이 동종사건에 관한 행정심판의 기각재결임 (AL-SLOT-18-3-SIMILAR · primaFacie · 부담 plaintiff)) 또는 ((adminLinkedDecisionDate ≤ 평가일 그리고 (미결 판단 내용상 관련된 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-LINKED · primaFacie · 부담 plaintiff) 또는 미결 판단 같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-STAGED · primaFacie · 부담 plaintiff))) 또는 (((adminHearingClosedDate + 1일 ≤ dispositionDate 또는 (adminHearingClosedDate이(가) dispositionDate 당일 또는 그 이전 그리고 (dispositionDate이(가) adminHearingClosedDate 당일 또는 그 이전 그리고 같은 날 사실심의 변론종결 후에 처분을 변경함 (adminChangedLaterSameDay · 증명도 primaFacie · 부담 plaintiff)))) 그리고 행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함 (adminChangedSuit · 증명도 primaFacie · 부담 plaintiff)) 또는 처분청이 행정심판을 거칠 필요가 없다고 잘못 알림 (adminIncorrectBypassNotice · 증명도 primaFacie · 부담 plaintiff))))))
+- 예외 없음
+- 도출 제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
+- 해석 선택 [modelingAssumption] 제기함이 없이 → 이 처분에 심판청구를 하지 않은 경우만 다룸 (동종사건 또는 관련 처분의 재결일을 이 사건의 청구일로 쓰지 않음)
+- 해석 선택 [modelingAssumption] 변론종결후 → 처분일은 변경된 처분의 날짜이며 같은 날은 별도 선후 자료를 요구함 (시간 순서만으로 변경된 처분에 대한 소송인지 추론하지 않음)
+- 해석 선택 [modelingAssumption] 거칠 필요가 없다고 → 처분청의 전치 불필요 오고지를 별도로 확인함 (심판청구가 가능하다는 오고지와 구별함)
+- 대조 항목 ‘제기함이 없이’ → `/pre/args/1/args/0/args/0/0` = `administrativeAppealDate` · 검토 대기
+- 대조 항목 ‘동종사건’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-18-3-SIMILAR` · 검토 대기
+- 대조 항목 ‘내용상 관련되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0` = `AL-SLOT-18-3-LINKED` · 검토 대기
+- 대조 항목 ‘단계적으로 진행되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0` = `AL-SLOT-18-3-STAGED` · 검토 대기
+- 대조 항목 ‘변론종결후’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `adminChangedSuit` · 검토 대기
+- 대조 항목 ‘거칠 필요가 없다고’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `adminIncorrectBypassNotice` · 검토 대기
+- 대조 항목 ‘잘못 알린 때’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/2` = `primaFacie` · 검토 대기
+
+## RULE-AL-18-4 · 제18조 제4항 — 필요적 전치의 예외사유에 관한 소명 기준
+
+> ④제2항 및 제3항의 규정에 의한 사유는 이를 소명하여야 한다.
+
+원문 AL-ART-18-4 · SHA-256 e58d3fc09ec7682af6e3df5381f4bccef6ef3a1199a9749654450d950d0bfafe
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction))
+- 예외 없음
+- 도출 제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)
+- 해석 선택 [modelingAssumption] 소명하여야 한다 → 전치 예외를 주장하는 원고에게 각 사유별 소명 기준을 적용함 (소명의 필요성과 개별 사유가 실제로 소명되었는지를 구별함)
+- 대조 항목 ‘소명하여야 한다’ → `/conclusions/0/args/0` = `annulment_review_exception_showing_required` · 검토 대기
+
+## RULE-AL-18-2-FILED · 제18조 제2항 — 제소 당시의 전치 예외 · 제18조 제2항
+
+> ②제1항 단서의 경우에도 다음 각호의 1에 해당하는 사유가 있는 때에는 행정심판의 재결을 거치지 아니하고 취소소송을 제기할 수 있다. 1. 행정심판청구가 있은 날로부터 60일이 지나도 재결이 없는 때 2. 처분의 집행 또는 절차의 속행으로 생길 중대한 손해를 예방하여야 할 긴급한 필요가 있는 때 3. 법령의 규정에 의한 행정심판기관이 의결 또는 재결을 하지 못할 사유가 있는 때 4. 그 밖의 정당한 사유가 있는 때
+
+원문 AL-ART-18-2 · SHA-256 6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-18-2의 지지 경로로 성립한 판단 (제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction)))
+- 예외 없음
+- 지위 개시 당시 요건 annulmentFilingDate
+- 도출 제도적 사실 annulment_filed_without_review_decision(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
+- 해석 선택 [modelingAssumption] 취소소송을 제기할 수 있다 → 실제 제소일의 전치 예외 유무만 확인함 (사후의 요건 보완이나 다른 소송요건을 이 결론으로 판단하지 않음)
+- 대조 항목 ‘취소소송을 제기’ → `/establishedAt` = `annulmentFilingDate` · 검토 대기
+- 대조 항목 ‘재결을 거치지 아니하고’ → `/pre/args/1/args/0` = `RULE-AL-18-2` · 검토 대기
+
+## RULE-AL-18-3-FILED · 제18조 제3항 — 제소 당시의 전치 예외 · 제18조 제3항
+
+> ③제1항 단서의 경우에 다음 각호의 1에 해당하는 사유가 있는 때에는 행정심판을 제기함이 없이 취소소송을 제기할 수 있다. 1. 동종사건에 관하여 이미 행정심판의 기각재결이 있은 때 2. 서로 내용상 관련되는 처분 또는 같은 목적을 위하여 단계적으로 진행되는 처분중 어느 하나가 이미 행정심판의 재결을 거친 때 3. 행정청이 사실심의 변론종결후 소송의 대상인 처분을 변경하여 당해 변경된 처분에 관하여 소를 제기하는 때 4. 처분을 행한 행정청이 행정심판을 거칠 필요가 없다고 잘못 알린 때
+
+원문 AL-ART-18-3 · SHA-256 6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-18-3의 지지 경로로 성립한 판단 (제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction)))
+- 예외 없음
+- 지위 개시 당시 요건 annulmentFilingDate
+- 도출 제도적 사실 annulment_filed_without_review_request(plaintiff, disposition, annulmentAction)
+- 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
+- 해석 선택 [modelingAssumption] 취소소송을 제기할 수 있다 → 실제 제소일의 전치 예외 유무만 확인함 (사후의 요건 보완이나 다른 소송요건을 이 결론으로 판단하지 않음)
+- 대조 항목 ‘취소소송을 제기’ → `/establishedAt` = `annulmentFilingDate` · 검토 대기
+- 대조 항목 ‘행정심판을 제기함이 없이’ → `/pre/args/1/args/0` = `RULE-AL-18-3` · 검토 대기
+
 ## RULE-AL-20-1-APPEAL · 제20조 제1항 — 행정심판에 따른 취소소송 제소기간 기산 특례
 
 > ①취소소송은 처분등이 있음을 안 날부터 90일 이내에 제기하여야 한다. 다만, 제18조제1항 단서에 규정한 경우와 그 밖에 행정심판청구를 할 수 있는 경우 또는 행정청이 행정심판청구를 할 수 있다고 잘못 알린 경우에 행정심판청구가 있은 때의 기간은 재결서의 정본을 송달받은 날부터 기산한다.
