@@ -35,3 +35,5 @@
 [민법상 취소](../../docs/semantics/civil-cancellation.md)는 공통 취소권과 각각의 원인에 의한 행사를 구별한다.
 
 [민법 부칙 제21454호 제2조](../../docs/semantics/succession.md)는 시행 전 상속의 상속권 상실 부분을 별도 경로로 선택한다.
+
+[헌법상 입법·탄핵](../../docs/semantics/constitutional-institutions.md)은 기관의 권한과 개별 행사, 정족수와 실제 결정을 구별한다.
