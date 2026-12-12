@@ -188,6 +188,21 @@ private def afterExercise (key : String) :=
   {input mar with evidenceFrom := fun k => if k == key then some mar else none}
 #guard immediateCase grant (afterExercise "authorized") == some (.tUnknown,[])
 #guard immediateCase grant (afterExercise "exercised") == some (.tUnknown,[])
+
+-- The actor is identified in the admitted record. Withholding a detail's
+-- later value must not re-enable the summary route for an unidentified actor.
+private def guardedAct := {immediate with
+  pre := spec.authorization 그리고 .guarded ["alternate"]
+    (사실 "alternate" "identified alternate was authorized")
+    (사실 "exercised" "summary exercise")}
+private def identified := {input mar with
+  fact := fun k => if k == "alternate" then some (.flag false) else (input mar).fact k}
+#guard immediateCase grant identified guardedAct == some (.tFalse,[])
+private def datedActor (d : Date) (k : String) := if k == "alternate" then some d else none
+#guard immediateCase grant {identified with evidenceFrom := datedActor mar} guardedAct == some (.tUnknown,[])
+#guard immediateCase grant {identified with disclosed := datedActor mar} guardedAct == some (.tFalse,[])
+#guard immediateCase grant {identified with disclosed := datedActor apr.next} guardedAct == some (.tTrue,[])
+#guard immediateCase grant (afterExercise "alternate") guardedAct == some (.tTrue,[])
 #guard immediateCase grant {input mar with fact := fun k => some (.flag (k != "exercised"))} ==
   some (.tFalse,[])
 #guard immediateCase grant {input mar with timeline := ⟨jan,(input mar).timeline.event⟩} ==

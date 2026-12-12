@@ -118,6 +118,7 @@ def Case.atExercise (c : Case) (date : Date) : Case :=
   let visible := fun k => !(c.evidenceFrom k).any (date.lt ·)
   {c with
     timeline := ⟨date,event⟩
+    evidenceFrom := fun k => if c.present k then c.evidenceFrom k else none
     fact := fun k => if visible k then c.fact k else none
     slot := fun k => if visible k then c.slot k else none}
 
