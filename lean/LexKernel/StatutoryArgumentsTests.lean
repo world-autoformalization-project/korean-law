@@ -26,7 +26,7 @@ private def objection : Argument :=
 private def attack : Dispute :=
   {arguments := [objection], attacks := [⟨objection.id,.inference original.id⟩]}
 private def warrant : Warrant :=
-  ⟨objection.id,alternative.id,shared,.challenge original.id⟩
+  ⟨objection.id,alternative.id,shared,.challenge original.id .literal .advantageous⟩
 private def run (d : Dispute) (ws : List Warrant := [warrant]) (c := record) (context := ctx) := do
   let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id]
   resolve p c context d ws
@@ -77,7 +77,7 @@ private def supplyResult := do
     slot := fun k => if [unfavorableClause.id,contraryClause.id].contains k then
       some (.proved .highProbability) else none}
   let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
-  let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared⟩]
+  let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared .literal .advantageous⟩]
   return [← r.status .epistemic downstream.id, ← r.support .epistemic original.id shared,
     ← r.support .epistemic alternative.id shared, ← r.support .epistemic objection.id shared]
 #guard supplyResult.toOption == some [.tTrue,.tFalse,.tFalse,.tTrue]
@@ -90,18 +90,18 @@ private def rebuttal := do
     if k == "subsequentToLeaseholdRegOrder" then some (.flag true) else record.fact k}
   let p ← buildProgram Laws.registry c [RULE_HL_3_3_6.id,RULE_HL_8_1.id]
   let d : Dispute := {arguments := [{objection with conclusion := eligible}],attacks := []}
-  let r ← resolve p c ctx d [⟨objection.id,RULE_HL_3_3_6.id,RULE_HL_3_3_6.primary,.supply eligible⟩]
+  let r ← resolve p c ctx d [⟨objection.id,RULE_HL_3_3_6.id,RULE_HL_3_3_6.primary,.supply eligible .literal .advantageous⟩]
   return [← r.status .epistemic objection.id, ← r.support .epistemic objection.id eligible,
     ← r.lookup .epistemic eligible, ← r.status .epistemic RULE_HL_8_1.id]
 #guard rebuttal.toOption == some [.tTrue,.tFalse,.tFalse,.tFalse]
 private def escalation := do
   let decree := RULE_HL_DEC_11_2023
   let p ← buildProgram Laws.registry record [original.id,decree.id]
-  resolve p record ctx attack [⟨objection.id,decree.id,decree.primary,.challenge original.id⟩]
+  resolve p record ctx attack [⟨objection.id,decree.id,decree.primary,.challenge original.id .literal .advantageous⟩]
 #guard escalation.toOption.isNone
 #guard (run attack []).toOption.isNone
 #guard (run supply []).toOption.isNone
-#guard (run supply [{warrant with permission := .supply downstream.primary}]).toOption.isNone
+#guard (run supply [{warrant with permission := .supply downstream.primary .literal .advantageous}]).toOption.isNone
 #guard (resolveCase Laws.registry {record with stipulations := [(shared,.tTrue)]}
   ctx attack [warrant]).toOption.isNone
 

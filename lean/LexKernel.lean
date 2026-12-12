@@ -37,3 +37,4 @@ import LexKernel.DistanceTests
 import LexKernel.LawVocabularyTests
 import LexKernel.ExternalPremiseTests
 import LexKernel.ObservationTests
+import LexKernel.InterpretationTests
