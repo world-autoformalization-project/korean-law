@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Connect registered relation templates to typed instances and scope-sensitive identities.
 - Allow statutory thresholds and recorded events in the same inclusive day comparison.
 - Bind exercise conditions to a dated act and its named authority across the procedural layers.
 - Prove preservation under order-preserving package splits and sufficient conditions for feedback agreement with well-founded semantics.

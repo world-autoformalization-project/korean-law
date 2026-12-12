@@ -100,3 +100,5 @@ The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest path
 [Exercise-time checks](../docs/semantics/transitions.md) bind a named power and the complete exercise premise to the recorded event. A later grant cannot authorize a past exercise.
 
 TemporalEffect.dayLE compares two calendar dates with an optional displacement in days. DatePoint.fixed cannot be overridden by case input. DatePoint.event uses the visible record, and DatePoint.asOf uses the current evaluation cutoff.
+
+Grounding.Signature.template names the slots in a registered declaration. A concrete use binds identifiers by role and kind. Signature.within adds the legal scope to distinguish repeated acts involving the same parties.
