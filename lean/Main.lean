@@ -8,6 +8,7 @@ open Lean LexKernel LexKernel.Ports
 
 def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
   guardPathInputs j
+  checkEvidenceKeys Laws.registry j
   checkRequestedUnits Laws.registry j
   let c ← parseCase j
   if !fixture then

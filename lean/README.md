@@ -112,3 +112,5 @@ The exported `temporal` field is the rule’s declared effect. Dates inside `pre
 [External legal premises](../docs/semantics/epistemic-semantics.md) without a producer in any edition remain unknown unless expressly supplied. Their absence is distinct from a missing edition.
 
 When an ambiguous fact is split, declare an `InputConstraint.retired` with the former key and its replacements. The evaluator rejects supplied obsolete values, including false and explicit absence, and names the alternatives. It never infers which replacement was intended.
+
+[Evidence identity](../docs/semantics/vocabulary.md) is checked across packages before filtering by date. A slot name cannot also address a fact, including in a dated record.
