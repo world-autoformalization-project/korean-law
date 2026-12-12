@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Report uncovered table-backed judgments and preserve uncertainty across all decision layers.
 - Documented the Lean authoring workflow, semantic guarantees, independent adversarial review and migration limits.
 - Verified compiled lease conditions in Lean and added regression cases for notice deadlines, renewal defenses, and effective dates.
 - Proved condition lowering and expressiveness limits in Lean. Added producer-specific support, typed institutional and act conclusions, and per-path rebuttal checks.

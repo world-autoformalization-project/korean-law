@@ -65,6 +65,8 @@ structure Program where
   rules : List StatutoryRule
   keys : List Judgment
   tables : List BiTemporalTable
+  /-- A missing version of a table-backed producer is a gap in this corpus. -/
+  uncovered : List (Judgment × List String) := []
 
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
@@ -182,7 +184,17 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     throw "duplicate or unavailable rule"
   let keys := (rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
-  return ⟨rules,keys,packages.flatMap (·.tables)⟩
+  let tables := packages.flatMap (·.tables)
+  -- Do not mistake a partial historical series for a negative finding.
+  -- A test slice intentionally isolates its producers and has a closed boundary.
+  let tableSources := (tables.flatMap (·.rows)).map (·.sourceRecordId)
+  let uncovered := if !slice.isEmpty then [] else keys.filterMap fun k => do
+    guard (!rules.any (fun r => r.claims.contains k))
+    let missing := allRules.filter fun r =>
+      tableSources.contains r.source.id && r.claims.contains k
+    guard (!missing.isEmpty)
+    return (k, (missing.map (·.source.id)).eraseDups)
+  return ⟨rules,keys,tables,uncovered⟩
 
 def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
@@ -236,8 +248,13 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
     slotExplicitUnproven := fun k => value k == some .tUnknown
     stipulated := fun i => do
       let k ← p.keys[i]?
-      let (_,v) ← c.stipulations.find? (fun s => s.1.canonical == k)
-      return .ok v }
+      -- The external-support channel may carry uncertainty. Only explicit
+      -- user assertions are reported as stipulations by the application.
+      match c.stipulations.find? (fun s => s.1.canonical == k) with
+      | some (_,v) => return .ok v
+      | none =>
+        guard (p.uncovered.any (·.1 == k))
+        return .ok .tUnknown }
 
 structure Decision where
   epistemic : RefEvalResult

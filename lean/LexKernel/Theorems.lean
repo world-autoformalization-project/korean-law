@@ -63,7 +63,7 @@ private def manySlots : Program :=
   let slots := (List.range 31).map fun i =>
     ConditionExpr.slot {id := toString i, label := "open", bearer := "A"}
   let cond := slots.foldr ConditionExpr.both (.absent "test")
-  ⟨[{RULE_HL_4_1 with pre := cond}],[],[]⟩
+  ⟨[{RULE_HL_4_1 with pre := cond}],[],[],[]⟩
 
 theorem sensitivity_does_not_wrap :
     (manySlots.analyze sampleCase 0).toOption = none := by
