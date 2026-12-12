@@ -12,3 +12,4 @@ import LexKernel.StatuteSafety
 import LexKernel.Expressiveness
 import LexKernel.LoweringSafety
 import LexKernel.CompiledSafety
+import LexKernel.TransitionTests

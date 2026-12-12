@@ -140,6 +140,30 @@ structure Edge where
   kind : Defeat
   reason : OverrideReason
 
+/-- A bilateral act whose legal consequence is the rule's primary judgment.
+    The named producer distinguishes independent grants of the same power. -/
+structure TransitionSpec where
+  power : String
+  actor : String
+  recipient : String
+  objectId : String
+  jurisdiction : String
+  act : String
+  exercise : String
+  event : String
+  afterMonths : Nat
+  observed : String
+  lawful : Option String := none
+  deriving ToJson
+
+def TransitionSpec.authorization (s : TransitionSpec) : ConditionExpr :=
+  .supportedBy s.power (.position (.power s.actor s.recipient { id := s.act }))
+
+/-- Keep the authorization clause replaceable by mutatis mutandis. -/
+def TransitionSpec.condition (s : TransitionSpec) (authority : ConditionExpr)
+    (exerciseLabel : String) : ConditionExpr :=
+  .both authority (.both (.fact s.exercise exerciseLabel) (.temporal (.elapsed s.event s.afterMonths)))
+
 structure StatutoryRule where
   id : String
   title : String
@@ -152,6 +176,7 @@ structure StatutoryRule where
   pre : ConditionExpr
   exc : Option ConditionExpr := none
   primary : Judgment
+  transition : Option TransitionSpec := none
   temporal : Option TemporalEffect := none
   anchor : String := "asOf"
   additional : List Judgment := []

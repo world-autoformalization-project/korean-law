@@ -2,6 +2,7 @@ import LexKernel.Ports.Export
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
 import LexKernel.Semantics.Dependencies
+import LexKernel.Semantics.Transitions
 
 namespace LexKernel.Application
 open Lean Semantics Ports
@@ -42,7 +43,8 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
   else if ruleBodyActive prog env layer true r result.upper result.lower then .tUnknown
   else .tFalse
 
-def checkedDecision (p : Program) (c : Case) : Except String Decision := do
+private def decisionWithTransitions (p : Program) (c : Case) :
+    Except String (Decision × List TransitionRecord) := do
   let d := p.decideCase c
   for (key,v) in c.stipulations do
     unless p.keys.contains key.canonical do throw "no in-force judgment for stipulation"
@@ -50,13 +52,25 @@ def checkedDecision (p : Program) (c : Case) : Except String Decision := do
       let direct := p.decideCase {c with stipulations := c.stipulations.filter (·.1 != key)}
       if direct.closure.ruleTruth (p.rules.length + p.keys.indexOf key.canonical) == .tTrue then
         throw "stipulation contradicts established support"
-  return d
+  return (d, ← p.transitions c d.closure)
+
+def checkedDecision (p : Program) (c : Case) : Except String Decision := do
+  return (← decisionWithTransitions p c).1
+
+private def transitionJson (c : Case) (records : List TransitionRecord) (r : TransitionRecord) : Json :=
+  let a := r.act
+  let q := r.query c.timeline.asOf
+  Json.mkObj [("rule",.str r.rule), ("spec",toJson r.spec), ("result",judgment r.result),
+    ("occurred",toJson (a.occurred.map Date.iso)), ("scheduledFrom",toJson (a.scope.begins.map Date.iso)),
+    ("power",truth a.power), ("exercise",truth a.exercise), ("lawful",truth a.lawful),
+    ("valid",truth (a.valid q.knownAt)), ("effective",truth (a.effective q)),
+    ("state",truth (r.state c records))]
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) : Except String Json := do
   let p ← buildProgram laws c slice
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
-  let d ← checkedDecision p c
+  let (d,transitions) ← decisionWithTransitions p c
   let env := p.environment c
   let procedural := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
   let compiled := p.compile c procedural
@@ -111,6 +125,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
   let gaps := p.uncovered.map fun (key,sources) =>
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
   return .mkObj [("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
+    ("transitions",toJson (transitions.map (transitionJson c transitions))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
 
 end LexKernel.Application

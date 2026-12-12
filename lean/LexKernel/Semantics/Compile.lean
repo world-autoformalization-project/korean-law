@@ -54,9 +54,12 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         throw s!"{r.id}: cyclic, nested or duplicate reference"
       unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
         throw s!"{r.id}: missing or ambiguous clause"
+      let transition := target.transition.map fun s => {s with power := r.id}
+      let replacement := (transition.map TransitionSpec.authorization).getD r.pre
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
-        derivedFrom := some target.id, pre := ConditionExpr.replaceClause spec.replaceClause r.pre target.pre
+        derivedFrom := some target.id, transition
+        pre := ConditionExpr.replaceClause spec.replaceClause replacement target.pre
         references := [target.id, r.id], coupledArticleJustification := none
         overrides := target.overrides.map fun edge => {edge with target := spec.newOverrideTarget} }]
   return expanded
@@ -96,6 +99,16 @@ def Program.supportTruth (p : Program) (result : RefEvalResult) (r : StatutoryRu
 def Program.established (p : Program) (result : RefEvalResult) (r : StatutoryRule) :=
   r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
 
+/-- Every successful branch must depend positively on the named grant.
+    Reject even a mentioning branch if it can succeed without that grant. -/
+def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool
+  | .supportedBy id key =>
+    id == s.power && key == .position (.power s.actor s.recipient {id := s.act})
+  | .clause _ body => s.requiresGrant body
+  | .both x y => s.requiresGrant x || s.requiresGrant y
+  | .either x y | .guarded _ x y => s.requiresGrant x && s.requiresGrant y
+  | _ => false
+
 /-- Validate the same expanded declarations for both execution and export. -/
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
@@ -103,6 +116,12 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   unless ids.eraseDups == ids do throw "duplicate rule"
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
+    if let some s := r.transition then
+      let .both authority (.both (.fact k ..) (.temporal (.elapsed event delay))) := r.pre
+        | throw ("invalid transition body: " ++ r.id)
+      unless s.requiresGrant authority && k == s.exercise && event == s.event && delay == s.afterMonths &&
+          ![s.actor,s.recipient,s.objectId,s.jurisdiction,s.act,s.observed,event,k].any isBlankString do
+        throw ("inconsistent transition declaration: " ++ r.id)
     for leaf in r.leaves do
       match leaf with
       | .fact key _ _ (some who) role =>

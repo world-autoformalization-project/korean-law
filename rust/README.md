@@ -8,3 +8,5 @@
 - `port-law` creates a source template, vector file and Lean module. `--lock-all` updates record digests only. Verify and update Lean anchors separately.
 
 Build with `npm run build` first. Rust mutation tests use the compiled Lean export. Run `cargo test --locked --manifest-path rust/Cargo.toml` or `npm test`.
+
+Transition audits display the producer, participants, object, jurisdiction, act, event, delay and observed state. Lean verifies the authorization and executes the change of state.
