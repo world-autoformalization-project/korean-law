@@ -22,3 +22,4 @@ import LexKernel.InputSchemaTests
 import LexKernel.ExpressiveBoundary
 import LexKernel.Refinement
 import LexKernel.RosterAnalysisTests
+import LexKernel.AllocationTests
