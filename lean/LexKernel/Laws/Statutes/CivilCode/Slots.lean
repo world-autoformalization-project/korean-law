@@ -32,4 +32,10 @@ def authorityScope : Slot :=
 def retainedBenefit : Slot :=
   ⟨"CIVIL-SLOT-RETAINED-BENEFIT", "해당 법률행위로 받은 이익의 전부 또는 일부가 현존함", "counterparty", .highProbability⟩
 
+def capacityTrick : Slot :=
+  ⟨"CIVIL-SLOT-CAPACITY-TRICK", "속임수로 행위능력이 있다고 믿게 함", "counterparty", .highProbability⟩
+
+def consentTrick : Slot :=
+  ⟨"CIVIL-SLOT-CONSENT-TRICK", "속임수로 법정대리인의 동의가 있다고 믿게 함", "counterparty", .highProbability⟩
+
 end LexKernel.Laws.Statutes.CivilCode

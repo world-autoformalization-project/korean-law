@@ -1,4 +1,4 @@
-# 민법 (법률행위의 취소, 임대차, 상속) 원문 대조
+# 민법 (미성년자의 능력, 법률행위의 취소, 임대차, 상속) 원문 대조
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
@@ -295,3 +295,128 @@
 - 대조 항목 ‘직계비속이 수인’ → `/pre/args/0/args/1/args/0/args/2/args/0` = `2` · 검토 대기
 - 대조 항목 ‘제1009조’ → `/roster/weights` = `[["descendant",2],["spouse",3]]` · 검토 대기
 - 대조 항목 ‘제1003조제2항의 경우에도 또한 같다’ → `/pre/args/1/args/0/args/0` = `predeceased_spouse_substitutes` · 검토 대기
+
+## RULE-CIVIL-4-1960 · 제1편 제2장 제1절 제4조(성년기) — 성년기 도달의 종전 기준
+
+> 만20세로 성년이 된다.
+
+원문 CIVIL-ART-4-1960 · SHA-256 7b1385db0588f2c58cc85d04a52da5f7708c63ac8e3d8ed70f23ad4d9611c11e
+
+- 적용 기준 civilActDate · 1960-01-01부터 2013-07-01까지(종료일 제외)
+- 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 completedCivilAgeAtAct(scalar) ≥ 20(scalar))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 civil_age_majority(declarant, civilAct)
+- 해석 선택 [modelingAssumption] 만20세 → 행위일에 이미 완성한 연수를 입력 (조회일의 연령과 구별하고 생년월일 계산은 별도 확인)
+- 대조 항목 ‘20세’ → `/pre/args/1/args/2/args/0` = `20` · 검토 대기
+- 대조 항목 ‘성년’ → `/conclusions/0/args/0` = `civil_age_majority` · 검토 대기
+
+## RULE-CIVIL-4-2013 · 제1편 제2장 제1절 제4조(성년) — 성년 도달 기준
+
+> 사람은 19세로 성년에 이르게 된다.
+
+원문 CIVIL-ART-4-2013 · SHA-256 01afc46e3b228ff24dc5062d238cf74a0b7cbe1676a1f039b43aabcdb2ac175b
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 completedCivilAgeAtAct(scalar) ≥ 19(scalar))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 civil_age_majority(declarant, civilAct)
+- 해석 선택 [modelingAssumption] 19세 → 행위일에 이미 완성한 연수를 입력 (개정 시행일 당일부터 새 연령을 적용)
+- 대조 항목 ‘19세’ → `/pre/args/1/args/2/args/0` = `19` · 검토 대기
+- 대조 항목 ‘성년’ → `/conclusions/0/args/0` = `civil_age_majority` · 검토 대기
+
+## RULE-CIVIL-826_2 · 제4편 제3장 제4절 제1관 제826조의2(성년의제) — 혼인에 따른 성년의제
+
+> 미성년자가 혼인을 한 때에는 성년자로 본다.
+
+원문 CIVIL-ART-826_2 · SHA-256 778919cd238bbcf0975c9adf9fde61b3a6d12c93ceb141495ab9c0b4fa278d8a
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 행위 당시까지 미성년자로서 유효한 혼인을 함 (validMarriageAsMinorByAct · 부담 counterparty))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 civil_deemed_majority(declarant, civilAct)
+- 간주 미성년자의 혼인에 의한 민사상 성년의제
+- 해석 선택 [modelingAssumption] 혼인을 한 때 → 혼인의 성립과 시점은 별도 확인 (혼인의 유효성이나 같은 날의 선후를 날짜만으로 추론하지 않음)
+- 대조 항목 ‘혼인’ → `/pre/args/1/args/0` = `validMarriageAsMinorByAct` · 검토 대기
+- 대조 항목 ‘성년자로 본다’ → `/conclusions/0/args/0` = `civil_deemed_majority` · 검토 대기
+
+## RULE-CIVIL-6 · 제1편 제2장 제1절 제6조(처분을 허락한 재산) — 처분 허락 범위 안의 독자 처분
+
+> 법정대리인이 범위를 정하여 처분을 허락한 재산은 미성년자가 임의로 처분할 수 있다.
+
+원문 CIVIL-ART-6 · SHA-256 07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 행위 당시 법정대리인이 처분을 허락한 재산과 범위에 해당 (dispositionWithinPermission · 부담 counterparty))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 independent_disposition(declarant, civilAct)
+- 해석 선택 [modelingAssumption] 범위를 정하여 → 해당 행위 시점에 유효한 처분 허락을 전제 (허락의 취소나 재산의 동일성은 외부 확인)
+- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/0` = `dispositionWithinPermission` · 검토 대기
+- 대조 항목 ‘임의로 처분’ → `/conclusions/0/args/0` = `independent_disposition` · 검토 대기
+
+## RULE-CIVIL-5-1 · 제1편 제2장 제1절 제5조 제1항 (미성년자의 능력) — 미성년자 법률행위의 동의 요건
+
+> ①미성년자가 법률행위를 함에는 법정대리인의 동의를 얻어야 한다. 그러나 권리만을 얻거나 의무만을 면하는 행위는 그러하지 아니하다.
+
+원문 CIVIL-ART-5-1 · SHA-256 6eca6c2334268b166624e12d3a2042070da0008adcbca33f025dbbaf3c72e4be
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 (civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct)))))
+- 예외 (권리만을 얻는 행위 (onlyAcquiresRights · 부담 counterparty) 또는 (의무만을 면하는 행위 (onlyReleasedFromDuty · 부담 counterparty) 또는 제도적 사실 independent_disposition(declarant, civilAct)))
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 representative_consent_required(declarant, civilAct)
+- 해석 선택 [modelingAssumption] 동의를 얻어야 → 제6조의 허락 범위에서는 개별 동의 요구를 제외 (별도 영업 허락 등 다른 특칙이 없는 본인의 행위만 심사)
+- 대조 항목 ‘권리만을 얻거나’ → `/exc/args/0/args/0` = `onlyAcquiresRights` · 검토 대기
+- 대조 항목 ‘의무만을 면하는’ → `/exc/args/1/args/0/args/0` = `onlyReleasedFromDuty` · 검토 대기
+- 대조 항목 ‘동의’ → `/conclusions/0/args/0` = `representative_consent_required` · 검토 대기
+
+## RULE-CIVIL-5-2 · 제1편 제2장 제1절 제5조 제2항 (미성년자의 능력) — 동의를 받지 않은 미성년자 행위의 취소 가능성
+
+> ②전항의 규정에 위반한 행위는 취소할 수 있다.
+
+원문 CIVIL-ART-5-2 · SHA-256 60fef579f159645d6b95dfb255aab712535eee28b4393c3083e040cca52124ac
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 representative_consent_required(declarant, civilAct) 그리고 부정(행위 당시 유효한 법정대리인의 동의 (representativeConsentAtAct · 부담 counterparty)))
+- 예외 없음
+- 도출 제도적 사실 voidable_for_minor_consent(civilAct)
+- 해석 선택 [modelingAssumption] 취소할 수 있다 → 행위 당시 본인이 주장할 수 있는 취소 원인만 표시 (실제 행사와 도달, 사후 추인 및 기간 경과는 별도 검토)
+- 해석 선택 [modelingAssumption] 전항의 규정에 위반 → 동의와 동의 요건을 없애는 사정의 증명 위험을 상대방에 배정 (미성년을 원인으로 취소를 주장하는 본인과 다투는 상황의 모형 가정이며 미입력은 미정으로 유지)
+- 대조 항목 ‘전항’ → `/pre/args/0/args/0/args/0` = `representative_consent_required` · 검토 대기
+- 대조 항목 ‘위반’ → `/pre/args/1/op` = `not` · 검토 대기
+- 대조 항목 ‘취소할 수 있다’ → `/conclusions/0/args/0` = `voidable_for_minor_consent` · 검토 대기
+
+## RULE-CIVIL-17-1 · 제1편 제2장 제1절 제17조 제1항 (제한능력자의 속임수) — 미성년자의 행위능력에 관한 속임수
+
+> ① 제한능력자가 속임수로써 자기를 능력자로 믿게 한 경우에는 그 행위를 취소할 수 없다.
+
+원문 CIVIL-ART-17-1 · SHA-256 88344ea0385fc4db5d60b30a430949992dead6a91063837d37bd4003ba700f8a
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 행위능력이 있다고 믿게 함 (CIVIL-SLOT-CAPACITY-TRICK · highProbability · 부담 counterparty))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 capacity_trick_precludes_rescission(declarant, civilAct)
+- 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
+- 해석 선택 [modelingAssumption] 그 행위를 취소할 수 없다 → 미성년을 이유로 한 취소만 제한 (착오 또는 사기에 의한 별도 취소 경로에 전파하지 않음)
+- 대조 항목 ‘능력자로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CAPACITY-TRICK` · 검토 대기
+- 대조 항목 ‘취소할 수 없다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기
+
+## RULE-CIVIL-17-2 · 제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수) — 미성년자의 법정대리인 동의에 관한 속임수
+
+> ② 미성년자나 피한정후견인이 속임수로써 법정대리인의 동의가 있는 것으로 믿게 한 경우에도 제1항과 같다.
+
+원문 CIVIL-ART-17-2 · SHA-256 c9058bfa742c471fa608907a67f0ef44ad978fa1d8afae64374d4cb03a90d8c7
+
+- 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 법정대리인의 동의가 있다고 믿게 함 (CIVIL-SLOT-CONSENT-TRICK · highProbability · 부담 counterparty))
+- 예외 없음
+- 시간 효과 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지)
+- 도출 제도적 사실 consent_trick_precludes_rescission(declarant, civilAct)
+- 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
+- 해석 선택 [modelingAssumption] 제1항과 같다 → 동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제 (미성년자 부분만 이식하고 피한정후견인은 제외)
+- 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CONSENT-TRICK` · 검토 대기
+- 대조 항목 ‘제1항과 같다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기

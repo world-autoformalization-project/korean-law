@@ -185,5 +185,93 @@
     "effectiveTo": null,
     "verbatimText": "② 전항의 경우에 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람의 직계비속이 수인인 때에는 그 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분의 한도에서 제1009조에 의하여 이를 정한다. 제1003조제2항의 경우에도 또한 같다.",
     "verbatimHash": "d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee"
+  },
+  {
+    "id": "CIVIL-ART-4-1960",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제4조(성년기)",
+    "rank": "statute",
+    "effectiveFrom": "1960-01-01",
+    "effectiveTo": "2013-07-01",
+    "verbatimText": "만20세로 성년이 된다.",
+    "verbatimHash": "7b1385db0588f2c58cc85d04a52da5f7708c63ac8e3d8ed70f23ad4d9611c11e"
+  },
+  {
+    "id": "CIVIL-ART-4-2013",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제4조(성년)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "사람은 19세로 성년에 이르게 된다.",
+    "verbatimHash": "01afc46e3b228ff24dc5062d238cf74a0b7cbe1676a1f039b43aabcdb2ac175b"
+  },
+  {
+    "id": "CIVIL-ART-5-1",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제5조 제1항 (미성년자의 능력)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "①미성년자가 법률행위를 함에는 법정대리인의 동의를 얻어야 한다. 그러나 권리만을 얻거나 의무만을 면하는 행위는 그러하지 아니하다.",
+    "verbatimHash": "6eca6c2334268b166624e12d3a2042070da0008adcbca33f025dbbaf3c72e4be"
+  },
+  {
+    "id": "CIVIL-ART-5-2",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제5조 제2항 (미성년자의 능력)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "②전항의 규정에 위반한 행위는 취소할 수 있다.",
+    "verbatimHash": "60fef579f159645d6b95dfb255aab712535eee28b4393c3083e040cca52124ac"
+  },
+  {
+    "id": "CIVIL-ART-6",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제6조(처분을 허락한 재산)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "법정대리인이 범위를 정하여 처분을 허락한 재산은 미성년자가 임의로 처분할 수 있다.",
+    "verbatimHash": "07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc"
+  },
+  {
+    "id": "CIVIL-ART-17-1",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제17조 제1항 (제한능력자의 속임수)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "① 제한능력자가 속임수로써 자기를 능력자로 믿게 한 경우에는 그 행위를 취소할 수 없다.",
+    "verbatimHash": "88344ea0385fc4db5d60b30a430949992dead6a91063837d37bd4003ba700f8a"
+  },
+  {
+    "id": "CIVIL-ART-17-2",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "② 미성년자나 피한정후견인이 속임수로써 법정대리인의 동의가 있는 것으로 믿게 한 경우에도 제1항과 같다.",
+    "verbatimHash": "c9058bfa742c471fa608907a67f0ef44ad978fa1d8afae64374d4cb03a90d8c7"
+  },
+  {
+    "id": "CIVIL-ART-826_2",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "statuteTitle": "민법",
+    "articlePath": "제4편 제3장 제4절 제1관 제826조의2(성년의제)",
+    "rank": "statute",
+    "effectiveFrom": "2013-07-01",
+    "effectiveTo": null,
+    "verbatimText": "미성년자가 혼인을 한 때에는 성년자로 본다.",
+    "verbatimHash": "778919cd238bbcf0975c9adf9fde61b3a6d12c93ceb141495ab9c0b4fa278d8a"
   }
 ]

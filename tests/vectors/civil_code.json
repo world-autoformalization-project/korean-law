@@ -258,5 +258,113 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CIVIL_CAPACITY_1960",
+    "description": "만 19세의 행위일 기준 성년 도달 2013-06-30",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "civilActDate": "2013-06-30"
+        }
+      },
+      "facts": {
+        "completedCivilAgeAtAct": 19,
+        "validMarriageAsMinorByAct": false,
+        "onlyAcquiresRights": false,
+        "onlyReleasedFromDuty": false,
+        "dispositionWithinPermission": false,
+        "representativeConsentAtAct": false
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-CAPACITY-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-CIVIL-4-1960"
+  },
+  {
+    "vectorId": "CIVIL_CAPACITY_2013",
+    "description": "만 19세의 행위일 기준 성년 도달 2013-07-01",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "civilActDate": "2013-07-01"
+        }
+      },
+      "facts": {
+        "completedCivilAgeAtAct": 19,
+        "validMarriageAsMinorByAct": false,
+        "onlyAcquiresRights": false,
+        "onlyReleasedFromDuty": false,
+        "dispositionWithinPermission": false,
+        "representativeConsentAtAct": false
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-CAPACITY-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-CIVIL-4-2013"
+  },
+  {
+    "vectorId": "CIVIL_CAPACITY_MINOR",
+    "description": "별도 제한이 없는 미성년자 무동의 행위의 취소 가능성",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "civilActDate": "2026-04-01"
+        }
+      },
+      "facts": {
+        "completedCivilAgeAtAct": 18,
+        "validMarriageAsMinorByAct": false,
+        "onlyAcquiresRights": false,
+        "onlyReleasedFromDuty": false,
+        "dispositionWithinPermission": false,
+        "representativeConsentAtAct": false
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-CAPACITY-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-CIVIL-5-2"
   }
 ]

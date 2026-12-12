@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Port the two civil majority thresholds and the consent, permission, marriage and deception rules for minors.
 - Keep missing statutory editions open for ordinary judgments and named support paths, including historical replay.
 - Map the Lean-native review to proofs, counterexamples, actual provision ports and residual assumptions.
 - Use typed ports to supply downstream statutory rules with operative allocation and state results from a preceding program.
