@@ -1,0 +1,46 @@
+[
+  {
+    "id": "CA-ART-9",
+    "statuteId": "KR-LAW-CRIMINAL-ACT",
+    "statuteTitle": "형법",
+    "articlePath": "제9조(형사미성년자)",
+    "rank": "statute",
+    "effectiveFrom": "2021-12-09",
+    "effectiveTo": null,
+    "verbatimText": "14세되지 아니한 자의 행위는 벌하지 아니한다.",
+    "verbatimHash": "c4b23e823abe705038ad1839052176638f460f3f410ebe855987e3935b55d548"
+  },
+  {
+    "id": "CA-ART-13",
+    "statuteId": "KR-LAW-CRIMINAL-ACT",
+    "statuteTitle": "형법",
+    "articlePath": "제13조(고의)",
+    "rank": "statute",
+    "effectiveFrom": "2021-12-09",
+    "effectiveTo": null,
+    "verbatimText": "죄의 성립요소인 사실을 인식하지 못한 행위는 벌하지 아니한다. 다만, 법률에 특별한 규정이 있는 경우에는 예외로 한다.",
+    "verbatimHash": "452d65b83bef678ed16a73b4fc30b3df61e611cc0d096d22124711adc955409f"
+  },
+  {
+    "id": "CA-ART-14",
+    "statuteId": "KR-LAW-CRIMINAL-ACT",
+    "statuteTitle": "형법",
+    "articlePath": "제14조(과실)",
+    "rank": "statute",
+    "effectiveFrom": "2021-12-09",
+    "effectiveTo": null,
+    "verbatimText": "정상적으로 기울여야 할 주의(注意)를 게을리하여 죄의 성립요소인 사실을 인식하지 못한 행위는 법률에 특별한 규정이 있는 경우에만 처벌한다.",
+    "verbatimHash": "03da1758faa4e33d3bdfe9d098cb865190f7a154350ef324bc4e035c2abb66b1"
+  },
+  {
+    "id": "CA-ART-21-1",
+    "statuteId": "KR-LAW-CRIMINAL-ACT",
+    "statuteTitle": "형법",
+    "articlePath": "제21조 제1항",
+    "rank": "statute",
+    "effectiveFrom": "2021-12-09",
+    "effectiveTo": null,
+    "verbatimText": "현재의 부당한 침해로부터 자기 또는 타인의 법익(法益)을 방위하기 위하여 한 행위는 상당한 이유가 있는 경우에는 벌하지 아니한다.",
+    "verbatimHash": "c1c3ebff85a8f099cdebc1de52f801ddf70280b1d5772a9b8bf471ffdf105734"
+  }
+]

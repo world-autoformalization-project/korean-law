@@ -1,0 +1,105 @@
+[
+  {
+    "vectorId": "CPA_325_OPEN",
+    "description": "범죄사실 증명 자료 미입력",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true,
+        "chargedCaseNotCrime": false
+      },
+      "slotInputs": {},
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    }
+  },
+  {
+    "vectorId": "CPA_325_INSUFFICIENT",
+    "description": "증명도 미달로 재판 층에서 무죄 선고 의무 성립",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true,
+        "chargedCaseNotCrime": false
+      },
+      "slotInputs": {
+        "CPA-SLOT-307-2-CHARGED-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    }
+  },
+  {
+    "vectorId": "CPA_325_DISPROVED",
+    "description": "범죄사실이 반증된 경우",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true,
+        "chargedCaseNotCrime": false
+      },
+      "slotInputs": {
+        "CPA-SLOT-307-2-CHARGED-FACTS": {
+          "kind": "disproved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    }
+  },
+  {
+    "vectorId": "CPA_325_PROVED",
+    "description": "범죄사실이 증명되고 별도 불성립 사유가 없는 경우",
+    "ruleId": "RULE-CPA-325",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "chargedFactsBasedOnEvidence": true,
+        "criminalMeritsDecisionDue": true,
+        "chargedCaseNotCrime": false
+      },
+      "slotInputs": {
+        "CPA-SLOT-307-2-CHARGED-FACTS": {
+          "kind": "proved",
+          "std": "beyondReasonableDoubt"
+        }
+      },
+      "procedure": "openRecord"
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    }
+  }
+]
