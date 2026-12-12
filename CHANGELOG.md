@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Simulate named Lean legal transitions in the institutional TLA+ protocol and replay positive and negative observations with TLC.
 - Compile multiple actors, votes, bills, appointments, acting terms and impeachment proceedings into one scoped historical program.
 - Require an active producer with the claimed conclusion before reading a support bit, preserving uncertainty for missing historical editions.
 - Reuse a certified support table for each program during lowering and reporting, and prove the active-rule invalidation scan equivalent.
