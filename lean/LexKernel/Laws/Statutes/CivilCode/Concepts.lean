@@ -120,4 +120,15 @@ def soleDescendantShare : Signature := branch "sole_descendant_takes_predecessor
 
 def branchShares : Signature := branch "relative_shares_within_predecessor_share"
 
+/-- The enacted edition is selected at the record date. Its reach to an
+    earlier succession is a separate, defeasible statutory determination. -/
+def priorLossApplies : Signature :=
+  ⟨"earlier_succession_loss_provisions_apply",
+   [⟨"estate",.asset⟩,⟨"predecessor",.party⟩,⟨"lossConduct",.action⟩],by decide⟩
+
+def priorLossTakesRank := branch "earlier_loss_substitution"
+def priorLossWithinShare := branch "earlier_loss_predecessor_limit"
+def priorLossSole := branch "earlier_loss_sole_share"
+def priorLossSeveral := branch "earlier_loss_descendant_shares"
+
 end LexKernel.Laws.Statutes.CivilCode.Concepts

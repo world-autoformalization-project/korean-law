@@ -316,6 +316,56 @@
       "RULE-CIVIL-1009-2"
     ],
     [
+      "RULE-CIVIL-1001-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-ADD-21454-2"
+    ],
+    [
+      "RULE-CIVIL-1001-LOSS-PRIOR",
+      "supportedBy",
+      "RULE-CIVIL-ADD-21454-2"
+    ],
+    [
+      "RULE-CIVIL-1010-1-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-1001-LOSS-PRIOR"
+    ],
+    [
+      "RULE-CIVIL-1010-1-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-ADD-21454-2"
+    ],
+    [
+      "RULE-CIVIL-1010-1-LOSS-PRIOR",
+      "supportedBy",
+      "RULE-CIVIL-1001-LOSS-PRIOR"
+    ],
+    [
+      "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    ],
+    [
+      "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR",
+      "supportedBy",
+      "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    ],
+    [
+      "RULE-CIVIL-1010-2-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    ],
+    [
+      "RULE-CIVIL-1010-2-LOSS-PRIOR",
+      "references",
+      "RULE-CIVIL-1009-1"
+    ],
+    [
+      "RULE-CIVIL-1010-2-LOSS-PRIOR",
+      "supportedBy",
+      "RULE-CIVIL-1010-1-LOSS-PRIOR"
+    ],
+    [
       "RULE-CIVIL-5-1",
       "references",
       "RULE-CIVIL-6"
@@ -4714,6 +4764,742 @@
         }
       },
       "title": "피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제21454호, 2026. 3. 17.> 제2조 (상속권 상실 선고 등에 관한 적용례)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "시행 전에 개시된 상속 중 제1004조의2 관련 부분에 한정",
+          "phrase": "제1001조 및 제1010조",
+          "rationale": "시행 후 개시 사건은 본문 경로가 처리하며 제1008조 단서와 다른 대습 사유를 포함하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인",
+          "phrase": "해당하는 행위",
+          "rationale": "행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "earlier_succession_loss_provisions_apply",
+            [
+              "estate",
+              "predecessor",
+              "lossConduct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-ADD-21454-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "fixed": {
+                      "date": "2024-04-25"
+                    }
+                  },
+                  "later": {
+                    "event": {
+                      "key": "successionOpeningDate"
+                    }
+                  }
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2026-03-17"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "successionOpeningDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "fixed": {
+                                  "date": "2026-03-17"
+                                }
+                              },
+                              "later": {
+                                "event": {
+                                  "key": "civilLossConductDate"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      "CIVIL-SLOT-LOSS-CONDUCT",
+                      "제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함",
+                      "heir",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "7d0fd026a8446073a092aec7cd76341275b65723ab337a01c7f3deab06a4d321",
+      "source": "CIVIL-ADD-21454-2",
+      "temporal": {
+        "dayLE": {
+          "days": 0,
+          "earlier": {
+            "fixed": {
+              "date": "2026-03-17"
+            }
+          },
+          "later": {
+            "event": {
+              "key": "civilLossConductDate"
+            }
+          }
+        }
+      },
+      "title": "시행 전 개시된 상속에 대한 상속권 상실 관련 개정규정의 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5편 제1장 제1001조 (대습상속)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "적용례와 해당 사람의 상속권 상실을 모두 요구",
+          "phrase": "제1004조의2",
+          "rationale": "선사망과 제1004조 결격은 이 적용례의 요건에 갈음하지 못함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "earlier_loss_substitution",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1001-LOSS-PRIOR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-ADD-21454-2",
+              {
+                "args": [
+                  "earlier_succession_loss_provisions_apply",
+                  [
+                    "estate",
+                    "predecessor",
+                    "lossConduct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "window": {
+                          "endMonths": 0,
+                          "event": "successionOpeningDate",
+                          "expiry": "successionOpeningDate",
+                          "startMonths": 0
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "wouldInheritAsDescendant",
+                              "피상속인의 직계비속으로서 상속할 사람이었음",
+                              "highProbability",
+                              "heir",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "wouldInheritAsSibling",
+                              "피상속인의 형제자매로서 상속할 사람이었음",
+                              "highProbability",
+                              "heir",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "substitutesSameBranch",
+                          "명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "predecessorLostRight1004_2",
+                      "제1004조의2에 따라 상속인이 되지 못함",
+                      "highProbability",
+                      "heir",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "civilSubstitutes",
+                          [
+                            "descendant"
+                          ]
+                        ],
+                        "op": "count"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-ADD-21454-2"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": []
+      },
+      "sha256": "97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0",
+      "source": "CIVIL-ART-1001",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "successionOpeningDate",
+          "expiry": "successionOpeningDate",
+          "startMonths": 0
+        }
+      },
+      "title": "부칙에 따라 상속권 상실자의 순위를 갈음하는 직계비속",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5편 제1장 제1010조 제1항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 피대습자의 상속분을 배분 기준으로 지정",
+          "phrase": "사람의 상속분에 의한다",
+          "rationale": "다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "earlier_loss_predecessor_limit",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-1-LOSS-PRIOR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-CIVIL-1001-LOSS-PRIOR",
+          {
+            "args": [
+              "earlier_loss_substitution",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1001-LOSS-PRIOR",
+        "RULE-CIVIL-ADD-21454-2"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b",
+      "source": "CIVIL-ART-1010-1",
+      "temporal": null,
+      "title": "시행 전 개시된 상속에서 상속권 상실자의 몫에 의한 배분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5편 제1장 제1010조 제1항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시",
+          "phrase": "사람의 상속분에 의한다",
+          "rationale": "단독 대습의 분모는 해당 가지이며 상속재산 전체의 지분은 별도 계산",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "earlier_loss_sole_share",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-1010-1-LOSS-PRIOR",
+              {
+                "args": [
+                  "earlier_loss_predecessor_limit",
+                  [
+                    "civilSubstitutes",
+                    "predecessor"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "descendant"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "spouse"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      0,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1010-1-LOSS-PRIOR"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "descendant",
+            1
+          ],
+          [
+            "spouse",
+            1
+          ]
+        ]
+      },
+      "sha256": "86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b",
+      "source": "CIVIL-ART-1010-1",
+      "temporal": null,
+      "title": "시행 전 상속에서 단독으로 대습하는 직계비속의 몫",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5편 제1장 제1010조 제2항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상실자의 직계비속만 확인된 가지 안에서 균분",
+          "phrase": "직계비속이 수인",
+          "rationale": "배우자 자격은 이 적용례에서 추론하지 않고 배우자를 포함한 명부의 계산은 유보",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "earlier_loss_descendant_shares",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-2-LOSS-PRIOR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-1010-1-LOSS-PRIOR",
+              {
+                "args": [
+                  "earlier_loss_predecessor_limit",
+                  [
+                    "civilSubstitutes",
+                    "predecessor"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "ge",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "descendant"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      2,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "spouse"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      0,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1010-1-LOSS-PRIOR",
+        "RULE-CIVIL-1009-1"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "descendant",
+            2
+          ],
+          [
+            "spouse",
+            3
+          ]
+        ]
+      },
+      "sha256": "d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee",
+      "source": "CIVIL-ART-1010-2",
+      "temporal": null,
+      "title": "시행 전 상속에서 상속권 상실자의 직계비속 사이의 배분",
       "to": null,
       "validity": null
     },

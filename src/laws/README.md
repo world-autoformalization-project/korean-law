@@ -33,3 +33,5 @@
 [개념과 관계](../../docs/semantics/vocabulary.md)의 역할과 타입은 각 영역의 Concepts.lean에서 관리한다. 새로운 법적 판단을 도입하기 전 동일한 역할과 의미를 가진 기존 서명이 있는지 확인한다.
 
 [민법상 취소](../../docs/semantics/civil-cancellation.md)는 공통 취소권과 각각의 원인에 의한 행사를 구별한다.
+
+[민법 부칙 제21454호 제2조](../../docs/semantics/succession.md)는 시행 전 상속의 상속권 상실 부분을 별도 경로로 선택한다.

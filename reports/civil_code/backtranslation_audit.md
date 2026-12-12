@@ -379,6 +379,87 @@
 - 대조 항목 ‘제1009조’ → `/roster/weights` = `[["descendant",2],["spouse",3]]` · 검토 대기
 - 대조 항목 ‘제1003조제2항의 경우에도 또한 같다’ → `/pre/args/1/args/0/args/0` = `predeceased_spouse_substitutes` · 검토 대기
 
+## RULE-CIVIL-ADD-21454-2 · 부칙 <법률 제21454호, 2026. 3. 17.> 제2조 (상속권 상실 선고 등에 관한 적용례) — 시행 전 개시된 상속에 대한 상속권 상실 관련 개정규정의 적용
+
+> 제1008조 단서의 개정규정은 2024년 4월 25일 이후 상속이 개시되는 경우에 대해서도 적용하고, 제1004조의2의 개정규정은 2024년 4월 25일 이후 상속이 개시되는 경우로서 이 법 시행 전에 같은 조 제1항 각 호 또는 제3항 각 호에 해당하는 행위가 있었던 경우에 대해서도 적용한다. 제1001조 및 제1010조의 개정규정 중 제1004조의2에 관한 부분도 같다.
+
+원문 CIVIL-ADD-21454-2 · SHA-256 7d0fd026a8446073a092aec7cd76341275b65723ab337a01c7f3deab06a4d321
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (2024-04-25 ≤ successionOpeningDate 그리고 (부정(2026-03-17 ≤ successionOpeningDate) 그리고 (부정(2026-03-17 ≤ civilLossConductDate) 그리고 미결 판단 제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함 (CIVIL-SLOT-LOSS-CONDUCT · highProbability · 부담 heir))))
+- 예외 없음
+- 시간 효과 2026-03-17 ≤ civilLossConductDate
+- 도출 제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct)
+- 해석 선택 [modelingAssumption] 제1001조 및 제1010조 → 시행 전에 개시된 상속 중 제1004조의2 관련 부분에 한정 (시행 후 개시 사건은 본문 경로가 처리하며 제1008조 단서와 다른 대습 사유를 포함하지 않음)
+- 해석 선택 [modelingAssumption] 해당하는 행위 → 해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인 (행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음)
+- 대조 항목 ‘2024년 4월 25일 이후’ → `/pre/args/0/args/0/dayLE/earlier/fixed/date` = `2024-04-25` · 검토 대기
+- 대조 항목 ‘이 법 시행 전에’ → `/pre/args/1/args/1/args/0/args/0/args/0/dayLE/earlier/fixed/date` = `2026-03-17` · 검토 대기
+- 대조 항목 ‘해당하는 행위’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-LOSS-CONDUCT` · 검토 대기
+
+## RULE-CIVIL-1001-LOSS-PRIOR · 제5편 제1장 제1001조 (대습상속) — 부칙에 따라 상속권 상실자의 순위를 갈음하는 직계비속
+
+> 전조제1항제1호와 제3호에 의하여 상속인이 될 직계비속 또는 형제자매가 상속개시전에 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 때에는 그 직계비속이 사망하거나 상속인이 되지 못한 사람의 순위에 갈음하여 상속인이 된다.
+
+원문 CIVIL-ART-1001 · SHA-256 97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (RULE-CIVIL-ADD-21454-2의 지지 경로로 성립한 판단 (제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct)) 그리고 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 (제1004조의2에 따라 상속인이 되지 못함 (predecessorLostRight1004_2 · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 1(scalar))))
+- 예외 없음
+- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
+- 도출 제도적 사실 earlier_loss_substitution(civilSubstitutes, predecessor)
+- 공통 원문 사유 본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함
+- 해석 선택 [modelingAssumption] 제1004조의2 → 적용례와 해당 사람의 상속권 상실을 모두 요구 (선사망과 제1004조 결격은 이 적용례의 요건에 갈음하지 못함)
+- 대조 항목 ‘제1004조의2’ → `/pre/args/0/args/0` = `RULE-CIVIL-ADD-21454-2` · 검토 대기
+- 대조 항목 ‘상속인이 되지 못한 때’ → `/pre/args/1/args/1/args/0/args/0` = `predecessorLostRight1004_2` · 검토 대기
+
+## RULE-CIVIL-1010-1-LOSS-PRIOR · 제5편 제1장 제1010조 제1항 (대습상속분) — 시행 전 개시된 상속에서 상속권 상실자의 몫에 의한 배분
+
+> ① 제1001조에 의하여 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람에 갈음하여 상속인이 된 사람의 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분에 의한다.
+
+원문 CIVIL-ART-1010-1 · SHA-256 86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 RULE-CIVIL-1001-LOSS-PRIOR의 지지 경로로 성립한 판단 (제도적 사실 earlier_loss_substitution(civilSubstitutes, predecessor))
+- 예외 없음
+- 도출 제도적 사실 earlier_loss_predecessor_limit(civilSubstitutes, predecessor)
+- 공통 원문 사유 본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함
+- 해석 선택 [modelingAssumption] 사람의 상속분에 의한다 → 해당 피대습자의 상속분을 배분 기준으로 지정 (다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음)
+- 대조 항목 ‘제1001조’ → `/pre/args/0` = `RULE-CIVIL-1001-LOSS-PRIOR` · 검토 대기
+- 대조 항목 ‘사람의 상속분에 의한다’ → `/conclusions/0/args/0` = `earlier_loss_predecessor_limit` · 검토 대기
+
+## RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR · 제5편 제1장 제1010조 제1항 (대습상속분) — 시행 전 상속에서 단독으로 대습하는 직계비속의 몫
+
+> ① 제1001조에 의하여 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람에 갈음하여 상속인이 된 사람의 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분에 의한다.
+
+원문 CIVIL-ART-1010-1 · SHA-256 86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (RULE-CIVIL-1010-1-LOSS-PRIOR의 지지 경로로 성립한 판단 (제도적 사실 earlier_loss_predecessor_limit(civilSubstitutes, predecessor)) 그리고 (명단 civilSubstitutes의 ["descendant"] 소속 인원 = 1(scalar) 그리고 명단 civilSubstitutes의 ["spouse"] 소속 인원 = 0(scalar)))
+- 예외 없음
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["descendant",1],["spouse",1]]
+- 도출 제도적 사실 earlier_loss_sole_share(civilSubstitutes, predecessor)
+- 공통 원문 사유 제1항의 공통 배분 기준과 배우자가 없는 단독 직계비속의 구체적 지분을 분리하여 제2항의 공동 배분과 중복되지 않게 함
+- 해석 선택 [modelingAssumption] 사람의 상속분에 의한다 → 적격 배우자 없이 직계비속 한 명만 확인되면 피대습자 몫의 전부를 표시 (단독 대습의 분모는 해당 가지이며 상속재산 전체의 지분은 별도 계산)
+- 대조 항목 ‘상속분에 의한다’ → `/pre/args/0/args/0` = `RULE-CIVIL-1010-1-LOSS-PRIOR` · 검토 대기
+- 대조 항목 ‘상속인이 된 사람’ → `/conclusions/0/args/0` = `earlier_loss_sole_share` · 검토 대기
+
+## RULE-CIVIL-1010-2-LOSS-PRIOR · 제5편 제1장 제1010조 제2항 (대습상속분) — 시행 전 상속에서 상속권 상실자의 직계비속 사이의 배분
+
+> ② 전항의 경우에 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람의 직계비속이 수인인 때에는 그 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분의 한도에서 제1009조에 의하여 이를 정한다. 제1003조제2항의 경우에도 또한 같다.
+
+원문 CIVIL-ART-1010-2 · SHA-256 d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (RULE-CIVIL-1010-1-LOSS-PRIOR의 지지 경로로 성립한 판단 (제도적 사실 earlier_loss_predecessor_limit(civilSubstitutes, predecessor)) 그리고 (명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 2(scalar) 그리고 명단 civilSubstitutes의 ["spouse"] 소속 인원 = 0(scalar)))
+- 예외 없음
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["descendant",2],["spouse",3]]
+- 도출 제도적 사실 earlier_loss_descendant_shares(civilSubstitutes, predecessor)
+- 공통 원문 사유 본문의 일반 경로와 부칙 제2조가 적용되는 시행 전 상속의 경로를 구분함
+- 해석 선택 [modelingAssumption] 직계비속이 수인 → 상실자의 직계비속만 확인된 가지 안에서 균분 (배우자 자격은 이 적용례에서 추론하지 않고 배우자를 포함한 명부의 계산은 유보)
+- 대조 항목 ‘직계비속이 수인’ → `/pre/args/1/args/0/args/2/args/0` = `2` · 검토 대기
+- 대조 항목 ‘상속분의 한도’ → `/pre/args/0/args/0` = `RULE-CIVIL-1010-1-LOSS-PRIOR` · 검토 대기
+
 ## RULE-CIVIL-4-1960 · 제1편 제2장 제1절 제4조(성년기) — 성년기 도달의 종전 기준
 
 > 만20세로 성년이 된다.

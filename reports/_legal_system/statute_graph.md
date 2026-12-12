@@ -24,6 +24,11 @@
 | RULE-CIVIL-1010-1 | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor) |
 | RULE-CIVIL-1010-1-SOLE | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 sole_descendant_takes_predecessor_share(civilSubstitutes, predecessor) |
 | RULE-CIVIL-1010-2 | 제5편 제1장 제1010조 제2항 (대습상속분) | 제도적 사실 relative_shares_within_predecessor_share(civilSubstitutes, predecessor) |
+| RULE-CIVIL-ADD-21454-2 | 부칙 <법률 제21454호, 2026. 3. 17.> 제2조 (상속권 상실 선고 등에 관한 적용례) | 제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct) |
+| RULE-CIVIL-1001-LOSS-PRIOR | 제5편 제1장 제1001조 (대습상속) | 제도적 사실 earlier_loss_substitution(civilSubstitutes, predecessor) |
+| RULE-CIVIL-1010-1-LOSS-PRIOR | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 earlier_loss_predecessor_limit(civilSubstitutes, predecessor) |
+| RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR | 제5편 제1장 제1010조 제1항 (대습상속분) | 제도적 사실 earlier_loss_sole_share(civilSubstitutes, predecessor) |
+| RULE-CIVIL-1010-2-LOSS-PRIOR | 제5편 제1장 제1010조 제2항 (대습상속분) | 제도적 사실 earlier_loss_descendant_shares(civilSubstitutes, predecessor) |
 | RULE-CIVIL-4-1960 | 제1편 제2장 제1절 제4조(성년기) | 제도적 사실 civil_age_majority(declarant, civilAct) |
 | RULE-CIVIL-4-2013 | 제1편 제2장 제1절 제4조(성년) | 제도적 사실 civil_age_majority(declarant, civilAct) |
 | RULE-CIVIL-826_2 | 제4편 제3장 제4절 제1관 제826조의2(성년의제) | 제도적 사실 civil_deemed_majority(declarant, civilAct) |
@@ -141,6 +146,16 @@
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1003-2" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1009-1" ("references")
 - "RULE-CIVIL-1010-2" → "RULE-CIVIL-1009-2" ("references")
+- "RULE-CIVIL-1001-LOSS-PRIOR" → "RULE-CIVIL-ADD-21454-2" ("references")
+- "RULE-CIVIL-1001-LOSS-PRIOR" → "RULE-CIVIL-ADD-21454-2" ("supportedBy")
+- "RULE-CIVIL-1010-1-LOSS-PRIOR" → "RULE-CIVIL-1001-LOSS-PRIOR" ("references")
+- "RULE-CIVIL-1010-1-LOSS-PRIOR" → "RULE-CIVIL-ADD-21454-2" ("references")
+- "RULE-CIVIL-1010-1-LOSS-PRIOR" → "RULE-CIVIL-1001-LOSS-PRIOR" ("supportedBy")
+- "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR" → "RULE-CIVIL-1010-1-LOSS-PRIOR" ("references")
+- "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR" → "RULE-CIVIL-1010-1-LOSS-PRIOR" ("supportedBy")
+- "RULE-CIVIL-1010-2-LOSS-PRIOR" → "RULE-CIVIL-1010-1-LOSS-PRIOR" ("references")
+- "RULE-CIVIL-1010-2-LOSS-PRIOR" → "RULE-CIVIL-1009-1" ("references")
+- "RULE-CIVIL-1010-2-LOSS-PRIOR" → "RULE-CIVIL-1010-1-LOSS-PRIOR" ("supportedBy")
 - "RULE-CIVIL-5-1" → "RULE-CIVIL-6" ("references")
 - "RULE-CIVIL-5-1" → "RULE-CIVIL-826_2" ("references")
 - "RULE-CIVIL-5-2" → "RULE-CIVIL-5-1" ("references")

@@ -3,7 +3,7 @@ import LexKernel.Laws.Statutes.CivilCode.SuccessionSources
 
 namespace LexKernel.Laws.Statutes.CivilCode
 
-private def qualified (key label : String) : ConditionExpr :=
+def qualified (key label : String) : ConditionExpr :=
   .fact key label (some .highProbability) (some "heir") (some .constitutive)
 
 private def opened : ConditionExpr :=
@@ -14,7 +14,7 @@ private def coheirs : RosterSpec where
   classes := ["peer","spouse"]
   unique := ["spouse"]
 
-private def substitutes : RosterSpec where
+def substitutes : RosterSpec where
   id := "civilSubstitutes"
   classes := ["descendant","spouse"]
   unique := ["spouse"]
@@ -68,7 +68,7 @@ def RULE_CIVIL_1009_2 : 규범 where
     { phrase := "5할을 가산", choice := "직계혈족 한 사람의 가중치 2에 대해 배우자 한 사람의 가중치 3"
       rationale := "균분의 기준을 유지하면서 분모를 전체 가중치 합으로 두어 절사 없이 지분을 표시" }]
 
-private def predecessorQualified : ConditionExpr :=
+def predecessorQualified : ConditionExpr :=
   opened 그리고
   (qualified "wouldInheritAsDescendant" "피상속인의 직계비속으로서 상속할 사람이었음" 또는
    qualified "wouldInheritAsSibling" "피상속인의 형제자매로서 상속할 사람이었음") 그리고
@@ -137,6 +137,10 @@ def RULE_CIVIL_1010_1 : 규범 where
     { phrase := "사람의 상속분에 의한다", choice := "해당 피대습자의 상속분을 배분 기준으로 지정"
       rationale := "다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음" }]
 
+def soleMembership : ConditionExpr :=
+    .cmp .eq (.count substitutes.id ["descendant"]) (.const 1) 그리고
+    .cmp .eq (.count substitutes.id ["spouse"]) (.const 0)
+
 def RULE_CIVIL_1010_1_SOLE : 규범 where
   id := "RULE-CIVIL-1010-1-SOLE"
   title := "배우자 없이 단독으로 대습하는 직계비속의 몫"
@@ -147,9 +151,7 @@ def RULE_CIVIL_1010_1_SOLE : 규범 where
   category := .constitutive
   proponent := "heir"
   roster := some {substitutes with weights := [("descendant",1),("spouse",1)]}
-  pre := .supportedBy RULE_CIVIL_1010_1.id Concepts.branchLimit.template 그리고
-    .cmp .eq (.count substitutes.id ["descendant"]) (.const 1) 그리고
-    .cmp .eq (.count substitutes.id ["spouse"]) (.const 0)
+  pre := .supportedBy RULE_CIVIL_1010_1.id Concepts.branchLimit.template 그리고 soleMembership
   primary := Concepts.soleDescendantShare.template
   references := [RULE_CIVIL_1010_1.id]
   interpretiveCommitments := [
