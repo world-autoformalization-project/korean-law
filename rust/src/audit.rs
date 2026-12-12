@@ -712,6 +712,30 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 nonblank(&spec["occursEvent"])?
             );
         }
+        if let Some(spec) = r.get("obligation") {
+            out += &format!(
+                "- 추적 의무 {} · 대상 {} · 관할 {}\n",
+                judgment(&serde_json::json!({"op":"position","args":[spec["duty"]]}))?,
+                nonblank(&spec["objectId"])?,
+                nonblank(&spec["jurisdiction"])?,
+            );
+            let describe = |path: &V, label: &str| -> Result<String> {
+                Ok(format!(
+                    "- {} 경로 {} · {}\n",
+                    label,
+                    nonblank(&path["rule"])?,
+                    judgment(&path["key"])?,
+                ))
+            };
+            for (field, label) in [("performances", "이행"), ("releases", "별도 소멸")] {
+                for path in array(&spec[field])? {
+                    out += &describe(path, label)?;
+                }
+            }
+            if !spec["violation"].is_null() {
+                out += &describe(&spec["violation"], "위반")?;
+            }
+        }
         if let Some(spec) = r.get("transition") {
             out += &format!(
                 "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
@@ -800,6 +824,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                                 | "effectiveUntil"
                                 | "supersedes"
                                 | "permanentSupersession"
+                                | "obligation"
                                 | "scopedEffect"
                                 | "roster"
                                 | "grouping"

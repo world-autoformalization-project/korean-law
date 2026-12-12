@@ -158,6 +158,7 @@ private structure AtExercise where
   power : Truth3
   exercise : Truth3
   inputs : HistoricalInputs := {}
+  duties : List (String × Truth3) := []
 
 private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise) :
     Option Truth3 := do
@@ -201,7 +202,7 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
-    (trace := false) : List (String × AtExercise) := Id.run do
+    (trace := false) (trackDuties := false) : List (String × AtExercise) := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
   let events := source.filterMap fun r =>
     (r.exerciseAt.orElse fun _ => r.transition.map (·.event)).map (r,·)
@@ -244,7 +245,14 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
           {inherited with slots := (cond.slots ++ inherited.slots).eraseDups}
         else {}
       let exercised := status (old.lower input layer r.proponent false exercise)
-      prior := (r.id,⟨status cond,exercised,inputs⟩) :: prior
+      -- A later obligation cannot be discharged by an earlier act which
+      -- happened to be effective for an independent purpose.
+      let duties := if trackDuties then old.rules.filterMap fun debtor => do
+          let s ← debtor.obligation
+          guard ((s.performances ++ s.releases).any (·.producer == r.id))
+          return (debtor.id,old.supportTruth fixed debtor (.position s.duty))
+        else []
+      prior := (r.id,⟨status cond,exercised,inputs,duties⟩) :: prior
   return prior
 
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
@@ -353,5 +361,90 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     if current != .tUnknown && given != .tUnknown && current != given then
       throw ("state observation contradicts established transition: " ++ record.spec.observed)
   return records.reverse
+
+/-- Each contribution points back to an independently rebuttable judgment. -/
+structure DutyContribution where
+  path : DutyEvent
+  event : Option String
+  change : History.Change
+
+structure ObligationRecord where
+  rule : String
+  spec : ObligationSpec
+  created : Truth3
+  performances : List DutyContribution
+  releases : List DutyContribution
+  violated : Option Truth3
+
+private def ObligationRecord.ended (r : ObligationRecord) : Truth3 :=
+  History.holdsAt .tFalse ((r.performances ++ r.releases).map (·.change))
+
+/-- A candidate can explain the first extinction unless a strictly earlier
+    event of the other kind is certain. Ties and undated evidence admit both. -/
+private def possibleFirst (xs ys : List DutyContribution) : Bool :=
+  xs.any fun x => x.change.effective != .tFalse && !ys.any fun y =>
+    y.change.effective == .tTrue &&
+      y.change.effectiveFrom.any fun a => x.change.effectiveFrom.any (a.lt ·)
+
+private def ObligationRecord.cause (r : ObligationRecord) (xs ys : List DutyContribution) : Truth3 :=
+  let first := if !possibleFirst xs ys then Truth3.tFalse
+    else if possibleFirst ys xs then .tUnknown else .tTrue
+  k3And [r.created,r.ended,first]
+
+def ObligationRecord.released (r : ObligationRecord) : Truth3 :=
+  r.cause r.releases r.performances
+
+def ObligationRecord.discharged (r : ObligationRecord) : Truth3 :=
+  r.cause r.performances r.releases
+
+def ObligationRecord.outstanding (r : ObligationRecord) : Truth3 :=
+  k3And2 r.created (k3Not r.ended)
+
+theorem discharge_ends_duty (r : ObligationRecord) (h : r.discharged = .tTrue) :
+    r.outstanding = .tFalse := by
+  have closed (a b c : Truth3) (ht : k3And [a,b,c] = .tTrue) :
+      k3And2 a (k3Not b) = .tFalse := by
+    cases a <;> cases b <;> cases c <;> first | rfl | contradiction
+  unfold ObligationRecord.discharged ObligationRecord.cause at h
+  exact closed _ _ _ h
+
+/-- Query the operative layer of the same history used for the decision.
+    Omission evidence can rule out an undated act, but a negative answer
+    to an omission question supplies neither a valid act nor a date. -/
+def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
+    List ObligationRecord :=
+  if !p.rules.any (·.obligation.isSome) then [] else
+  let c := c.atRecord
+  let now := c.timeline.asOf
+  let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
+  let prior := p.authorities c layer false true
+  let support := fun (id : String) (k : Judgment) =>
+    match p.rules.find? (·.id == id) with
+    | some r => p.supportTruth result r k
+    | none => if p.missingOrigin id k then .tUnknown else .tFalse
+  p.rules.filterMap fun r => do
+    let s ← r.obligation
+    let .duty debtor creditor _ := s.duty | none
+    let created := p.supportTruth result r (.position s.duty)
+    let q : StateQuery := ⟨now,now,debtor,s.objectId,s.jurisdiction⟩
+    let contribution := fun (e : DutyEvent) =>
+      let event := (p.rules.find? (·.id == e.producer)).bind (·.exerciseAt)
+      let date := event.bind c.timeline.event
+      let atAct := prior.lookup e.producer
+      let thenCreated := if date == some now then created else
+        (atAct.bind fun a => a.duties.lookup r.id).getD .tUnknown
+      -- An immediate exercise requires a named power on every branch.
+      -- Its frozen prerequisites include the exercise formalities.
+      let act : InstitutionalAct := {
+        scope := ⟨[debtor,creditor],s.objectId,s.jurisdiction,date,none⟩
+        occurred := date, knownFrom := event.bind c.recorded
+        power := (atAct.map (·.power)).getD (support e.producer e.result)
+        formalities := thenCreated
+        exercise := optBoolToTruth3 (date.map (·.le now))
+        lawful := .tUnknown
+        support := support e.producer e.result }
+      DutyContribution.mk e event ⟨date,true,act.effective q⟩
+    let violated := s.violation.map fun (id,k) => k3And2 created (support id k)
+    return ⟨r.id,s,created,s.performances.map contribution,s.releases.map contribution,violated⟩
 
 end LexKernel

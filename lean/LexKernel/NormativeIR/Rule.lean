@@ -209,6 +209,40 @@ structure RosterSpec where
   weights : List (String × Nat) := []
   deriving DecidableEq, ToJson
 
+/-- The specified conclusion of a dated exercise. -/
+structure DutyEvent where
+  producer : String
+  result : Judgment
+
+/-- Attach to the exercise as an exception. A recorded date takes priority
+    over an omission summary. Without a date, positive evidence of absence
+    can defeat the exercise but cannot establish one. -/
+def undatedAbsence (event : String) (absent : ConditionExpr) : Option ConditionExpr :=
+  some (.guarded [event] (.cmp (u := .scalar) .eq (.const 0) (.const 1)) absent)
+
+/-- Track one of this rule's duties. An alternative release (e.g. a valid
+    election) ends the duty without representing performance by the debtor. -/
+structure ObligationSpec where
+  duty : Position
+  objectId : String
+  jurisdiction : String
+  performances : List DutyEvent
+  releases : List DutyEvent := []
+  violation : Option (String × Judgment) := none
+
+def ObligationSpec.created (s : ObligationSpec) (producer : String) : ConditionExpr :=
+  .supportedBy producer (.position s.duty)
+
+/-- Deadline and omission are separate premises. A later performance may
+    discharge today's duty without changing either historical premise. -/
+def ObligationSpec.missed (s : ObligationSpec) (producer : String)
+    (elapsed omission : ConditionExpr) : ConditionExpr :=
+  .both (s.created producer) (.both elapsed omission)
+
+/-- Exclude the triggering day and include the last permissible day. -/
+def pastDue (start : String) (days : Nat) (target : DatePoint := .asOf) : ConditionExpr :=
+  .temporal (.dayLE (.event start) target (days + 1))
+
 structure StatutoryRule where
   id : String
   title : String
@@ -221,6 +255,7 @@ structure StatutoryRule where
   pre : ConditionExpr
   exc : Option ConditionExpr := none
   primary : Judgment
+  obligation : Option ObligationSpec := none
   transition : Option TransitionSpec := none
   /-- Freeze all prerequisites of an immediate exercise on this event date. -/
   exerciseAt : Option String := none
