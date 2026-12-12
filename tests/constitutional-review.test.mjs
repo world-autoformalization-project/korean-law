@@ -49,6 +49,28 @@ test("final conviction, motion, forum and the original criminal procedure path r
   check(facts(base,{constitutionalRetrialRequested:false}),{4:true,5:false,"5-FORUM":false});
 });
 
+test("a limited cutoff needs both possible overlap and an assessment of the conviction",()=>{
+  const scoped = (req,kind) => ({...req,slotInputs:{...req.slotInputs,
+    "CCA-SLOT-47-4-SCOPE":{kind,std:"highProbability"}}});
+  const downstream = (possible,value) => ({"4-SCOPE":possible,4:value,5:value,"5-FORUM":value});
+  for (const date of ["2024-12-02","2025-02-28"]) {
+    const before = dates(limited,{convictionFinalDate:date});
+    check(before,{"3-LIMIT":true,...downstream(false,false)});
+    check(scoped(before,"proved"),downstream(false,false));
+  }
+  const next = dates(limited,{criminalActDate:"2024-12-01",
+    convictionJudgmentDate:"2025-03-01",convictionFinalDate:"2025-03-01"});
+  check(next,downstream(true,"unknown"));
+  check(scoped(next,"proved"),downstream(true,true));
+  check(scoped(next,"disproved"),downstream(true,false));
+  check(dates(next,{convictionJudgmentDate:"2025-02-27"}),downstream(true,"unknown"));
+  check(dates(next,{convictionJudgmentDate:"2025-03-02"}),downstream(false,false));
+  check(scoped(dates(next,{priorConstitutionalityDate:undefined}),"proved"),downstream("unknown","unknown"));
+  check(facts(base,{priorConstitutionality:undefined}),downstream("unknown","unknown"));
+  check(scoped(base,"disproved"),downstream(true,true));
+  check(facts(next,{finalConvictionBasedOnReviewedNorm:false}),downstream(false,false));
+});
+
 function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source??statute) {
   return {...req,normReview:{statuteId:statute,...source && {sourceId:source}},
     grounding:{scope:"docket-1",profile:"constitutionalReview",bindings:[

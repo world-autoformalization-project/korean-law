@@ -41,6 +41,7 @@ def profiles : List Profile := [
   ⟨"constitutionalReview",[
     Statutes.ConstitutionalCourtAct.Concepts.binds,Statutes.ConstitutionalCourtAct.Concepts.prospective,
     Statutes.ConstitutionalCourtAct.Concepts.retroactive,Statutes.ConstitutionalCourtAct.Concepts.limited,
+    Statutes.ConstitutionalCourtAct.Concepts.temporalOverlap,
     Statutes.ConstitutionalCourtAct.Concepts.retrialAvailable,Statutes.ConstitutionalCourtAct.Concepts.adaptedProcedure,
     Statutes.CriminalProcedureAct.Concepts.retrialForum]⟩,
   Statutes.CivilProcedureAct.Concepts.profile,

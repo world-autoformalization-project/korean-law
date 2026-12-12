@@ -75,10 +75,104 @@
       "pleadingClosure": {
         "rules": {
           "RULE-CCA-47-3": "false",
-          "RULE-CCA-47-3-LIMIT": "true"
+          "RULE-CCA-47-3-LIMIT": "true",
+          "RULE-CCA-47-4-SCOPE": "true",
+          "RULE-CCA-47-4": "unknown",
+          "RULE-CCA-47-5": "unknown",
+          "RULE-CCA-47-5-FORUM": "unknown"
         },
         "judgments": {
           "institutionalFact:penal_invalid_after_prior_decision(decision,reviewedNorm)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CCA_47_BEFORE_LIMIT",
+    "description": "소급 기간이 시작되기 전에 이미 확정된 유죄판결임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2024-12-02",
+          "priorConstitutionalityDate": "2025-02-28",
+          "retrialRequestDate": "2026-10-02"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "priorConstitutionality": true,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-3-LIMIT": "true",
+          "RULE-CCA-47-4-SCOPE": "false",
+          "RULE-CCA-47-4": "false",
+          "RULE-CCA-47-5": "false",
+          "RULE-CCA-47-5-FORUM": "false"
+        },
+        "judgments": {
+          "institutionalFact:penal_loss_overlap_possible(decision,reviewedNorm,conviction)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CCA_47_LIMIT_ASSESSED",
+    "description": "행위는 소급 기산 전이나 후행한 선고·확정에 소급효가 미치는 것으로 별도 확인함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2025-05-20",
+          "priorConstitutionalityDate": "2025-02-28",
+          "retrialRequestDate": "2026-10-02",
+          "criminalActDate": "2024-12-01",
+          "convictionJudgmentDate": "2025-04-22"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "priorConstitutionality": true,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CCA-SLOT-47-4-SCOPE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-3-LIMIT": "true",
+          "RULE-CCA-47-4-SCOPE": "true",
+          "RULE-CCA-47-4": "true",
+          "RULE-CCA-47-5": "true",
+          "RULE-CCA-47-5-FORUM": "true"
+        },
+        "judgments": {
+          "institutionalFact:penal_loss_overlap_possible(decision,reviewedNorm,conviction)": "true"
         }
       }
     }

@@ -2691,7 +2691,39 @@
       "expected": "penal_invalid_after_prior_decision"
     }
   ],
+  "RULE-CCA-47-4-SCOPE": [
+    {
+      "phrase": "근거한 유죄의 확정판결",
+      "path": "/pre/args/0/args/0",
+      "expected": "finalConvictionBasedOnReviewedNorm"
+    },
+    {
+      "phrase": "제3항의 경우",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "RULE-CCA-47-3-LIMIT"
+    },
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/dayLE/later/event/key",
+      "expected": "convictionFinalDate"
+    },
+    {
+      "phrase": "제3항의 경우",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/dayLE/days",
+      "expected": 1
+    }
+  ],
   "RULE-CCA-47-4": [
+    {
+      "phrase": "제3항의 경우",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CCA-47-4-SCOPE"
+    },
+    {
+      "phrase": "근거한 유죄의 확정판결",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CCA-SLOT-47-4-SCOPE"
+    },
     {
       "phrase": "재심을 청구",
       "path": "/conclusions/0/args/0",

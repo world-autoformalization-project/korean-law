@@ -701,6 +701,56 @@
       "RULE-CPA-307-2"
     ],
     [
+      "RULE-CCA-47-4-SCOPE",
+      "references",
+      "RULE-CCA-47-3"
+    ],
+    [
+      "RULE-CCA-47-4-SCOPE",
+      "references",
+      "RULE-CCA-47-3-LIMIT"
+    ],
+    [
+      "RULE-CCA-47-4-SCOPE",
+      "supportedBy",
+      "RULE-CCA-47-3"
+    ],
+    [
+      "RULE-CCA-47-4-SCOPE",
+      "supportedBy",
+      "RULE-CCA-47-3-LIMIT"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "references",
+      "RULE-CCA-47-4-SCOPE"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "references",
+      "RULE-CCA-47-3"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "references",
+      "RULE-CCA-47-3-LIMIT"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "supportedBy",
+      "RULE-CCA-47-3"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "supportedBy",
+      "RULE-CCA-47-3-LIMIT"
+    ],
+    [
+      "RULE-CCA-47-4",
+      "supportedBy",
+      "RULE-CCA-47-4-SCOPE"
+    ],
+    [
       "RULE-CCA-47-5",
       "references",
       "RULE-CCA-47-4"
@@ -14964,10 +15014,217 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함",
+          "choice": "전부 소급 또는 제한 소급의 성립을 해당 근거에서 확인함",
           "phrase": "제3항의 경우",
-          "rationale": "청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임",
+          "rationale": "해당 조항을 적용한 판결이 소급 기간이 시작되기 전에 이미 확정되었으면 시간상 겹칠 수 없음",
           "status": "modelingAssumption"
+        },
+        {
+          "choice": "이미 확정된 뒤 시작하는 소급 구간은 제외하고, 제한 소급이 미치는지는 별도 심사함",
+          "phrase": "근거한",
+          "rationale": "범행일·선고일·확정일 중 어느 하나만으로 구체적 포섭을 긍정하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "penal_loss_overlap_possible",
+            [
+              "decision",
+              "reviewedNorm",
+              "conviction"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-12",
+      "id": "RULE-CCA-47-4-SCOPE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "finalConvictionBasedOnReviewedNorm",
+              "이 조항에 근거한 해당 유죄판결이 확정됨",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "convictionFinalDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "convictionJudgmentDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "convictionJudgmentDate",
+                              "later": "convictionFinalDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "RULE-CCA-47-3",
+                          {
+                            "args": [
+                              "penal_invalid_ab_initio",
+                              [
+                                "decision",
+                                "reviewedNorm"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "supportedBy"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "RULE-CCA-47-3-LIMIT",
+                              {
+                                "args": [
+                                  "penal_invalid_after_prior_decision",
+                                  [
+                                    "decision",
+                                    "reviewedNorm"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "supportedBy"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 1,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "priorConstitutionalityDate"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "convictionFinalDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CCA-47-3",
+        "RULE-CCA-47-3-LIMIT"
+      ],
+      "regime": "criminalStrict",
+      "sha256": "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc",
+      "source": "CCA-ART-47-4",
+      "temporal": null,
+      "title": "형벌 조항의 소급 실효와 유죄판결의 시간상 중복 가능성",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제47조 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제한 소급인 경우 시간상 중복 가능성에 더해 해당 판결에 대한 구체적 적용을 별도 확인함",
+          "phrase": "유죄의 확정판결",
+          "rationale": "청구사유가 인정되어도 재심 개시나 본안 결론을 도출하지 않음",
+          "status": "openForPlane2"
         }
       ],
       "conclusions": [
@@ -14984,7 +15241,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -15003,104 +15260,71 @@
         "args": [
           {
             "args": [
+              "RULE-CCA-47-4-SCOPE",
               {
                 "args": [
-                  "normDeclaredUnconstitutional",
-                  "대상 법률 또는 조항에 대한 위헌결정이 있음",
-                  null,
-                  null,
-                  null
+                  "penal_loss_overlap_possible",
+                  [
+                    "decision",
+                    "reviewedNorm",
+                    "conviction"
+                  ]
                 ],
-                "op": "fact"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "fixed": {
-                              "date": "2026-03-12"
-                            }
-                          },
-                          "later": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          }
-                        }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "unconstitutionalityDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
-                  }
-                ],
-                "op": "and"
+                "op": "institution"
               }
             ],
-            "op": "and"
+            "op": "supportedBy"
           },
           {
             "args": [
               {
                 "args": [
-                  "CCA-SLOT-47-PENAL",
-                  "위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지",
-                  "applicant",
-                  "highProbability"
+                  "RULE-CCA-47-3",
+                  {
+                    "args": [
+                      "penal_invalid_ab_initio",
+                      [
+                        "decision",
+                        "reviewedNorm"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
                 ],
-                "op": "slot"
+                "op": "supportedBy"
               },
               {
                 "args": [
                   {
                     "args": [
-                      "finalConvictionBasedOnReviewedNorm",
-                      "이 조항에 근거한 해당 유죄판결이 확정됨",
-                      null,
-                      null,
-                      null
+                      "RULE-CCA-47-3-LIMIT",
+                      {
+                        "args": [
+                          "penal_invalid_after_prior_decision",
+                          [
+                            "decision",
+                            "reviewedNorm"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
                     ],
-                    "op": "fact"
+                    "op": "supportedBy"
                   },
                   {
                     "args": [
-                      {
-                        "dayLE": {
-                          "days": 0,
-                          "earlier": {
-                            "event": {
-                              "key": "convictionFinalDate"
-                            }
-                          },
-                          "later": "asOf"
-                        }
-                      }
+                      "CCA-SLOT-47-4-SCOPE",
+                      "종전 합헌결정 다음 날부터의 효력 상실이 이 유죄판결의 해당 조항 적용에 미침",
+                      "applicant",
+                      "highProbability"
                     ],
-                    "op": "temporal"
+                    "op": "slot"
                   }
                 ],
                 "op": "and"
               }
             ],
-            "op": "and"
+            "op": "or"
           }
         ],
         "op": "and"
@@ -15109,7 +15333,11 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CCA-47-4-SCOPE",
+        "RULE-CCA-47-3",
+        "RULE-CCA-47-3-LIMIT"
+      ],
       "regime": "criminalStrict",
       "sha256": "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc",
       "source": "CCA-ART-47-4",

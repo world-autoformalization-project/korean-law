@@ -1356,6 +1356,24 @@
 - 해석 선택 [modelingAssumption] 그 결정이 있는 날의 다음 날 → 해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함 (같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘)
 - 대조 항목 ‘다음 날’ → `/conclusions/0/args/0` = `penal_invalid_after_prior_decision` · 검토 대기
 
+## RULE-CCA-47-4-SCOPE · 제47조 제4항 — 형벌 조항의 소급 실효와 유죄판결의 시간상 중복 가능성
+
+> 제3항의 경우에 위헌으로 결정된 법률 또는 법률의 조항에 근거한 유죄의 확정판결에 대하여는 재심을 청구할 수 있다.
+
+원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
+
+- 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
+- 요건 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 (convictionFinalDate ≤ 평가일 그리고 (["convictionJudgmentDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [convictionJudgmentDate이(가) convictionFinalDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 priorConstitutionalityDate + 1일 ≤ convictionFinalDate)))))
+- 예외 없음
+- 도출 제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)
+- 공통 원문 사유 소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함
+- 해석 선택 [modelingAssumption] 제3항의 경우 → 전부 소급 또는 제한 소급의 성립을 해당 근거에서 확인함 (해당 조항을 적용한 판결이 소급 기간이 시작되기 전에 이미 확정되었으면 시간상 겹칠 수 없음)
+- 해석 선택 [openForPlane2] 근거한 → 이미 확정된 뒤 시작하는 소급 구간은 제외하고, 제한 소급이 미치는지는 별도 심사함 (범행일·선고일·확정일 중 어느 하나만으로 구체적 포섭을 긍정하지 않음)
+- 대조 항목 ‘근거한 유죄의 확정판결’ → `/pre/args/0/args/0` = `finalConvictionBasedOnReviewedNorm` · 검토 대기
+- 대조 항목 ‘제3항의 경우’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `RULE-CCA-47-3-LIMIT` · 검토 대기
+- 대조 항목 ‘확정판결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/dayLE/later/event/key` = `convictionFinalDate` · 검토 대기
+- 대조 항목 ‘제3항의 경우’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/dayLE/days` = `1` · 검토 대기
+
 ## RULE-CCA-47-4 · 제47조 제4항 — 유죄 확정판결에 대한 재심 청구 가능성
 
 > 제3항의 경우에 위헌으로 결정된 법률 또는 법률의 조항에 근거한 유죄의 확정판결에 대하여는 재심을 청구할 수 있다.
@@ -1363,10 +1381,13 @@
 원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
 
 - 적용 기준 asOf · 2026-03-12부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 (2026-03-12 ≤ unconstitutionalityDate 그리고 unconstitutionalityDate ≤ 평가일)) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (이 조항에 근거한 해당 유죄판결이 확정됨 (finalConvictionBasedOnReviewedNorm) 그리고 convictionFinalDate ≤ 평가일)))
+- 요건 (RULE-CCA-47-4-SCOPE의 지지 경로로 성립한 판단 (제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)) 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 미결 판단 종전 합헌결정 다음 날부터의 효력 상실이 이 유죄판결의 해당 조항 적용에 미침 (CCA-SLOT-47-4-SCOPE · highProbability · 부담 applicant))))
 - 예외 없음
 - 도출 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)
-- 해석 선택 [modelingAssumption] 제3항의 경우 → 형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함 (청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임)
+- 공통 원문 사유 소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함
+- 해석 선택 [openForPlane2] 유죄의 확정판결 → 제한 소급인 경우 시간상 중복 가능성에 더해 해당 판결에 대한 구체적 적용을 별도 확인함 (청구사유가 인정되어도 재심 개시나 본안 결론을 도출하지 않음)
+- 대조 항목 ‘제3항의 경우’ → `/pre/args/0/args/0` = `RULE-CCA-47-4-SCOPE` · 검토 대기
+- 대조 항목 ‘근거한 유죄의 확정판결’ → `/pre/args/1/args/1/args/1/args/0` = `CCA-SLOT-47-4-SCOPE` · 검토 대기
 - 대조 항목 ‘재심을 청구’ → `/conclusions/0/args/0` = `statutory_retrial_available` · 검토 대기
 
 ## RULE-CCA-47-5 · 제47조 제5항 — 위헌결정으로 인한 재심 청구의 형사절차 준용
