@@ -77,11 +77,9 @@ theorem supported (a : Record) (r : StatutoryRule) (h : support a r = .tTrue) :
     let d := a.program.historyDecision a.input
     a.program.supportTruth d.epistemic r r.primary = .tTrue ∧
     a.program.supportTruth d.closure r r.primary = .tTrue := by
-  have both : ∀ x y, k3And2 x y = .tTrue → x = .tTrue ∧ y = .tTrue := by
-    intro x y; cases x <;> cases y <;> decide
-  unfold support Assessment.support at h
+  unfold support Assessment.support Program.sharedSupport at h
   rw [a.decided] at h
-  exact both _ _ h
+  exact (Truth3.common_true _ _).mp h
 
 structure Snapshot where
   now : Record

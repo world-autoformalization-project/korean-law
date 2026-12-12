@@ -1,3 +1,4 @@
+import LexKernel.Semantics.SharedSupport
 import LexKernel.NormativeIR.Cessation
 import LexKernel.Semantics.Transitions
 
@@ -29,12 +30,12 @@ def resolve (paths : List Path) (p : Program) (d : Decision) (c : Case) :
   let mut unresolved := false
   for path in paths do
     let some r := p.rules.find? (·.id == path.producer) | throw "unavailable cessation authority"
-    let e := p.supportTruth d.epistemic r r.primary
-    let a := p.supportTruth d.closure r r.primary
-    if e == .tTrue && a == .tTrue then
+    match p.sharedSupport d r r.primary with
+    | .tTrue =>
       if chosen.isSome then throw "incompatible cessation grounds"
       chosen := some (Outcome.mk r.id (← path.boundary.read c.atRecord))
-    else if e != .tFalse || a != .tFalse then unresolved := true
+    | .tFalse => pure ()
+    | .tUnknown => unresolved := true
   if unresolved then throw "undetermined cessation boundary"
   return chosen
 

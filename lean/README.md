@@ -154,3 +154,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [소급효과 조회](../docs/semantics/civil-cancellation.md)는 결론에 연결된 사람과 행위의 사건별 식별자를 사용합니다.
 
 사건에 결합된 의무와 이행 경로가 같은 대상 역할을 명시하면 [의무 기록](../docs/semantics/relations.md)에도 그 식별자를 보존합니다.
+
+[제도 변경](../docs/semantics/enactment.md)은 증거와 절차 양쪽에서 확인된 내용만 공통 판단으로 옮깁니다. 한쪽에서만 나온 부정은 확정 거절로 기록하지 않습니다.

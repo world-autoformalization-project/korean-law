@@ -1,3 +1,4 @@
+import LexKernel.Semantics.SharedSupport
 import LexKernel.Semantics.Composition
 import LexKernel.NormativeIR.Enactment
 
@@ -144,8 +145,7 @@ private def assess (packages : List StatutePackage) (raw : Case) :
 /-- No procedural default may turn an epistemically unresolved path into
     authority to amend the corpus. -/
 def Assessment.support {packages} (a : Assessment packages) (r : StatutoryRule) : Truth3 :=
-  k3And2 (a.program.supportTruth a.decision.epistemic r r.primary)
-    (a.program.supportTruth a.decision.closure r r.primary)
+  a.program.sharedSupport a.decision r r.primary
 
 structure Step (plan : Plan) where
   measure : Measure
@@ -168,8 +168,7 @@ def Step.earlier (s : Step plan) (start : StatutoryRule) : Truth3 :=
   let a := s.previous
   match a.program.rules.find? (·.id == start.id) with
   | none => if start.closedHistory then .tFalse else .tUnknown
-  | some r => k3Or2 (a.program.supportTruth a.decision.epistemic r r.primary)
-      (a.program.supportTruth a.decision.closure r r.primary)
+  | some r => a.support r
 
 def Step.effective (s : Step plan) : Truth3 :=
   match s.selected with
@@ -181,6 +180,24 @@ private theorem and_true (x y : Truth3) :
     k3And2 x y = .tTrue ↔ x = .tTrue ∧ y = .tTrue := by
   cases x <;> cases y <;> decide
 
+private theorem and_false (x y : Truth3) :
+    k3And2 x y = .tFalse ↔ x = .tFalse ∨ y = .tFalse := by
+  cases x <;> cases y <;> decide
+
+/-- For a selected change, a negative answer requires a concrete blocker.
+    No procedural failure by itself can establish a failed exercise or
+    commencement in the legal history. -/
+theorem Step.rejected_iff (s : Step plan) (act start : StatutoryRule)
+    (selected : s.selected = some (act,start)) :
+    let d := s.record.program.historyDecision s.record.input
+    s.effective = .tFalse ↔
+      s.prior = .tFalse ∨ s.earlier start = .tTrue ∨ ∃ r ∈ [act,start],
+        s.record.program.supportTruth d.epistemic r r.primary = .tFalse ∧
+        s.record.program.supportTruth d.closure r r.primary = .tFalse := by
+  have neg (v : Truth3) : k3Not v = .tFalse ↔ v = .tTrue := by cases v <;> decide
+  simp [effective, selected, k3And, and_false, neg, Assessment.support,
+    Program.sharedSupport, Truth3.common_false, s.record.decided]
+
 theorem Step.authorized (s : Step plan) (ok : s.effective = .tTrue) :
     ∃ act start, s.selected = some (act,start) ∧
       s.prior = .tTrue ∧ s.earlier start = .tFalse ∧ ∀ r ∈ [act,start],
@@ -191,7 +208,7 @@ theorem Step.authorized (s : Step plan) (ok : s.effective = .tTrue) :
   split at ok
   · contradiction
   rename_i act start selected
-  simp only [k3And, Assessment.support, and_true, s.record.decided] at ok
+  simp only [k3And, Assessment.support, Program.sharedSupport, Truth3.common_true, and_true, s.record.decided] at ok
   have neg : ∀ x, k3Not x = .tTrue → x = .tFalse := by intro x; cases x <;> simp [k3Not]
   refine ⟨act,start,selected,ok.1, neg _ ok.2.1, ?_⟩
   intro r hr
