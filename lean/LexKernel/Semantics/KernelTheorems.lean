@@ -255,7 +255,7 @@ private theorem isDefFalse_imp_canBeFalse {r : ApproxResult ApproxBool}
   | none => simp [isDefFalse] at h
   | some b => cases b <;> cases e <;> simp_all [isDefFalse, canBeFalse]
 
-private theorem infoLe_isDefTrue {r1 r2 : ApproxResult ApproxBool}
+theorem infoLe_isDefTrue {r1 r2 : ApproxResult ApproxBool}
     (hle : ApproxResult.infoLe ApproxBool.le r1 r2) (hne : r2.nonEmpty)
     (h : isDefTrue r1 = true) : isDefTrue r2 = true := by
   rcases r1 with ⟨v1, e1⟩; rcases r2 with ⟨v2, e2⟩
@@ -275,7 +275,7 @@ private theorem infoLe_isDefTrue {r1 r2 : ApproxResult ApproxBool}
     simp at hb1; subst hb1
     cases b2 <;> simp_all [ApproxBool.le, Truth3.infoLe]
 
-private theorem infoLe_isDefFalse {r1 r2 : ApproxResult ApproxBool}
+theorem infoLe_isDefFalse {r1 r2 : ApproxResult ApproxBool}
     (hle : ApproxResult.infoLe ApproxBool.le r1 r2) (hne : r2.nonEmpty)
     (h : isDefFalse r1 = true) : isDefFalse r2 = true := by
   rcases r1 with ⟨v1, e1⟩; rcases r2 with ⟨v2, e2⟩
@@ -295,7 +295,7 @@ private theorem infoLe_isDefFalse {r1 r2 : ApproxResult ApproxBool}
     simp at hb1; subst hb1
     cases b2 <;> simp_all [ApproxBool.le, Truth3.infoLe]
 
-private theorem infoLe_canBeTrue {r1 r2 : ApproxResult ApproxBool}
+theorem infoLe_canBeTrue {r1 r2 : ApproxResult ApproxBool}
     (hle : ApproxResult.infoLe ApproxBool.le r1 r2)
     (h : canBeTrue r2 = true) : canBeTrue r1 = true := by
   rcases r1 with ⟨v1, e1⟩; rcases r2 with ⟨v2, e2⟩
@@ -307,7 +307,7 @@ private theorem infoLe_canBeTrue {r1 r2 : ApproxResult ApproxBool}
     rw [hb1]
     cases b2 <;> cases b1 <;> simp_all [canBeTrue, ApproxBool.le, Truth3.infoLe]
 
-private theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
+theorem infoLe_canBeFalse {r1 r2 : ApproxResult ApproxBool}
     (hle : ApproxResult.infoLe ApproxBool.le r1 r2)
     (h : canBeFalse r2 = true) : canBeFalse r1 = true := by
   rcases r1 with ⟨v1, e1⟩; rcases r2 with ⟨v2, e2⟩
@@ -354,7 +354,7 @@ private theorem evalAtomPolarity_nonEmpty
     dsimp only
     split <;> exact Or.inl rfl
 
-private theorem evalCondPolarity_nonEmpty
+theorem evalCondPolarity_nonEmpty
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer)
     (proponent : String) (pos neg : List Bool) (c : CoreCond) (hc : c.wf) :
     ∀ negated, (evalCondPolarity prog env layer proponent negated pos neg c).nonEmpty := by
@@ -933,26 +933,28 @@ theorem aft_wfs_converges_and_consistent
 /-- Master AFT fixed-point precision comparison:
     whenever `(env2, layer2)` produces a tighter consequence operator than `(env1, layer1)`
     (`ΓL1 ≤ ΓL2` and `ΓU2 ≤ ΓU1`), the resulting fixed points satisfy `L1* ≤ L2*` and `U2* ≤ U1*`. -/
-private theorem refWfsLoop_precision_compare
-    (prog : CoreProgram) (hprog : prog.wf)
+theorem refWfsLoop_precision_compare
+    (prog prog2 : CoreProgram) (hprog : prog.wf) (hprog2 : prog2.wf)
+    (hN : prog2.rules.length + prog2.judgments.length = prog.rules.length + prog.judgments.length)
     (env1 env2 : CaseEnv) (henv1 : env1.wf) (henv2 : env2.wf)
     (layer1 layer2 : EvalLayer)
     (hLower : ∀ pos neg,
       stateLe (prog.rules.length + prog.judgments.length)
         (stepProgram prog env1 layer1 false pos neg)
-        (stepProgram prog env2 layer2 false pos neg))
+        (stepProgram prog2 env2 layer2 false pos neg))
     (hUpper : ∀ pos neg,
       stateLe (prog.rules.length + prog.judgments.length)
-        (stepProgram prog env2 layer2 true pos neg)
+        (stepProgram prog2 env2 layer2 true pos neg)
         (stepProgram prog env1 layer1 true pos neg)) :
     let r1 := refEvalProgram prog env1 layer1
-    let r2 := refEvalProgram prog env2 layer2
+    let r2 := refEvalProgram prog2 env2 layer2
     let N := prog.rules.length + prog.judgments.length
     stateLe N r1.lower r2.lower ∧ stateLe N r2.upper r1.upper := by
   let N := prog.rules.length + prog.judgments.length
-  let r2 := refEvalProgram prog env2 layer2
-  rcases aft_wfs_converges_and_consistent prog hprog env2 henv2 layer2 with
+  let r2 := refEvalProgram prog2 env2 layer2
+  rcases aft_wfs_converges_and_consistent prog2 hprog2 env2 henv2 layer2 with
     ⟨hr2LLen, hr2ULen, _hr2LU, _hr2LFp, hr2UFp, hr2LStep, _hr2UStep⟩
+  rw [hN] at hr2LLen hr2ULen hr2UFp
   have hInv : ∀ fuel L1 U1,
       L1.length = N → U1.length = N →
       stateLe N L1 r2.lower →
@@ -984,12 +986,18 @@ private theorem refWfsLoop_precision_compare
         rw [hr2LStep] at hComb
         exact hComb
       have hU2Le : stateLe N r2.upper U1' := by
-        have hU2Spec := computeLfp_spec N (fun cur => stepProgram prog env2 layer2 true cur r2.lower)
-          (fun cur => length_stepProgram prog env2 layer2 true cur r2.lower)
-          (fun a b ha hab => stepProgram_mono prog hprog env2 henv2 layer2 true ha hr2LLen hab (stateLe_refl N r2.lower))
+        have hU2Spec := computeLfp_spec N (fun cur => stepProgram prog2 env2 layer2 true cur r2.lower)
+          (fun cur => (length_stepProgram prog2 env2 layer2 true cur r2.lower).trans hN)
+          (fun a b ha hab => by
+            dsimp only [N] at ha hab ⊢
+            rw [← hN] at ha hab ⊢
+            exact stepProgram_mono prog2 hprog2 env2 henv2 layer2 true ha
+              (hr2LLen.trans hN.symm) hab (stateLe_refl _ r2.lower))
         rw [hr2UFp]
         refine hU2Spec.2.2 U1' hU1'Spec.1 ?_
-        have hStep1 := stepProgram_mono prog hprog env2 henv2 layer2 true hU1'Spec.1 hL1Len (stateLe_refl N U1') hL
+        have hStep1 := stepProgram_mono prog2 hprog2 env2 henv2 layer2 true (hU1'Spec.1.trans hN.symm)
+          (hL1Len.trans hN.symm) (stateLe_refl _ U1') (by rw [hN]; exact hL)
+        rw [hN] at hStep1
         have hStep2 := hUpper U1' L1
         have hComb := stateLe_trans hStep1 hStep2
         have hU1Fix : stepProgram prog env1 layer1 true U1' L1 = U1' := hU1'Spec.2.1
@@ -1031,7 +1039,7 @@ theorem epistemic_precision_monotonicity
     let r2 := refEvalProgram prog env2 .epistemic
     let N := prog.rules.length + prog.judgments.length
     stateLe N r1.lower r2.lower ∧ stateLe N r2.upper r1.upper := by
-  refine refWfsLoop_precision_compare prog hprog env1 env2 henv1 henv2 .epistemic .epistemic ?_ ?_
+  refine refWfsLoop_precision_compare prog prog hprog hprog rfl env1 env2 henv1 henv2 .epistemic .epistemic ?_ ?_
   · intro pos neg idx hidx h1
     unfold stepProgram at h1 ⊢
     rw [getBool_mkBoolList _ _ idx hidx] at h1 ⊢
@@ -1282,7 +1290,7 @@ theorem evalLayer_refinement_chain
     (stateLe N r1.lower r2.lower ∧ stateLe N r2.upper r1.upper) ∧
     (stateLe N r2.lower r3.lower ∧ stateLe N r3.upper r2.upper) := by
   constructor
-  · refine refWfsLoop_precision_compare prog hprog env env henv henv .epistemic .adjudicative ?_ ?_
+  · refine refWfsLoop_precision_compare prog prog hprog hprog rfl env env henv henv .epistemic .adjudicative ?_ ?_
     · intro pos neg idx hidx h1
       unfold stepProgram at h1 ⊢
       rw [getBool_mkBoolList _ _ idx hidx] at h1 ⊢
@@ -1337,7 +1345,7 @@ theorem evalLayer_refinement_chain
               (evalCondPolarity_L1_le_L2 prog env rule.proponent pos neg excCond true)
               h2.1.2
       · rename_i hge; rw [if_neg hge]; exact h2
-  · refine refWfsLoop_precision_compare prog hprog env env henv henv .adjudicative .pleadingClosure ?_ ?_
+  · refine refWfsLoop_precision_compare prog prog hprog hprog rfl env env henv henv .adjudicative .pleadingClosure ?_ ?_
     · intro pos neg idx hidx h2
       unfold stepProgram at h2 ⊢
       rw [getBool_mkBoolList _ _ idx hidx] at h2 ⊢

@@ -56,7 +56,7 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]
   | clause _ a ih => exact ih negative
   | guarded keys a b ha hb =>
-    simp only [Program.lower, Program.sourceFormula, ha, hb]
+    simp only [Program.lower, Program.sourceFormula, Program.guardSelected, ha, hb]
     rw [Bool.or_comm, apply_ite Formula.compile]
     rfl
 
