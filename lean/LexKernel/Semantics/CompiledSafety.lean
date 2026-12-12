@@ -173,7 +173,8 @@ theorem Program.environment_wf (p : Program) (c : Case) : (p.environment c).wf :
       subst r
       exact .inl rfl
     | none =>
-      cases hg : p.uncovered.any (·.1 == k) <;> simp [hkey, hs, hg, guard] at h
+      cases hg : p.openPremise k <;>
+        simp [hkey, hs, hg, guard] at h
       · contradiction
       subst r
       exact .inl rfl

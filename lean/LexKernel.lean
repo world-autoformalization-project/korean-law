@@ -35,3 +35,4 @@ import LexKernel.Semantics.JointResolution
 import LexKernel.CapacityArgumentTests
 import LexKernel.DistanceTests
 import LexKernel.LawVocabularyTests
+import LexKernel.ExternalPremiseTests
