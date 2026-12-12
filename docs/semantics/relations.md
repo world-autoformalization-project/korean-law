@@ -57,3 +57,46 @@ keyed는 행의 값과 별개인 식별자를 검사한다. 빈 키와 중복 �
 동일한 법령상 서명을 공유하는 주결론·추가 결론·반박·전제·특정 경로 및 허용된 합의 명제를 컴파일 전에 함께 치환한다. 외부 입력은 기존 합의 허용 목록 검사를 먼저 통과해야 한다. `Signature.within`으로 사건 범위를 추가하고 `instantiate`로 역할의 전단사와 종류를 확인한다. 결과 키는 `typed/v1`이며 역할 순서는 선언으로 정한다. 한 역할의 동일성은 그 묶음 안에서만 공유한다.
 
 범위는 증거와 시간표 하나에 대응한다. 별도 사건은 JSONL의 별도 줄에 보낸다. 분배의 `relations` 입력과 혼합하지 않는다. 선택하지 않은 묶음, 기존에 이미 구체화한 취소 사유 키와 호펠드 지위는 원형을 보존한다. 이 인터페이스는 사건 간 증거 병합이나 동일인의 자동 식별을 수행하지 않는다.
+
+## 여러 법적 객체의 공동 추론
+
+아래 한 줄을 `node scripts/run.mjs eval`에 전달한다. 의결의 표결 명단과 날짜는 첫 행에, 이송과 공포에 관한 자료는 둘째 행에 둔다.
+
+```jsonl
+{"openWorld":false,"timeline":{"asOf":"2026-02-28"},"joint":[{"grounding":{"profile":"assembly","scope":"vote","bindings":[{"role":"assembly","kind":"party","id":"A"},{"role":"motion","kind":"action","id":"B"}]},"facts":{"assemblyOrdinaryVote":true},"timeline":{"events":{"billVoteDate":"2026-02-01"}},"rosters":{"assemblyMembers":{"openWorld":false,"rows":[{"id":"m","class":"yes","included":true}]}}},{"grounding":{"profile":"legislation","scope":"law","bindings":[{"role":"bill","kind":"action","id":"B"},{"role":"assembly","kind":"party","id":"A"},{"role":"government","kind":"party","id":"G"},{"role":"incumbent","kind":"party","id":"P"},{"role":"promulgator","kind":"party","id":"P"},{"role":"returningOfficer","kind":"party","id":"P"}]},"facts":{"assemblyMotionIsBill":true,"billPromulgatedBySpeaker":false,"noBillReturnWithin15Days":true},"timeline":{"events":{"billGovernmentReceiptDate":"2026-02-02","billPromulgationDate":"2026-02-10"}}}]}
+```
+
+[등록된 연결](../../lean/LexKernel/Laws/Joint.lean)에서 정한 모든 역할을 입력한다. 행마다 고유한 `scope`가 필요하고 묶음별 기본 식별자도 중복할 수 없다.
+
+| 묶음 | 기본 식별자 | 그 밖의 필수 역할 |
+|---|---|---|
+| assembly | motion (action) | assembly |
+| legislation | bill (action) | assembly, government, incumbent, promulgator, returningOfficer |
+| impeachment | impeachmentMotion (action) | assembly, officer, office (scope), constitutionalCourt |
+| actingPresidency | actingTerm (scope) | president, substitute |
+| appointment | justiceAppointment (action) | candidate, justiceSeat (scope), constitutionalCourt, incumbent, appointer |
+| court | constitutionalCourt | 없음. 해당 기관의 임명·퇴임 기록이 완전하다는 신고 |
+
+괄호가 없는 역할은 `party`다. 임명과 소추는 각각 고유한 행위이며 일반 표결과 식별자를 공유할 수 없다. 표결과 법률안은 `assembly`가 같고 `motion = bill`일 때만 연결한다. `incumbent`는 재직자로 신고한 개인이며 공포·환부·임명의 행사자는 각각 정한다. 재직자와 다르면 그 재직자의 대행자 중 행사자에 해당하는 기간을 적어도 하나 제시해야 한다. 대행 개시·종료와 순위는 대행 행에, 개별 행위의 `.inActingScope`는 행사 행에 둔다. 재직자 자신의 행사는 신고한 모든 대행 기간에 비추어 검사한다. 같은 재직자의 여러 대행 기간은 기록일에 보이는 날짜로 서로 겹치지 않음이 확인되어야 한다. 앞 기간의 종료일에 다음 기간이 시작할 수 있다. 같은 대행자가 다시 대행할 때에는 행사일에 적용되는 기간의 개시·순위·종료를 따로 확인한다. 이전 기간의 권한으로 뒤의 공백기나 근거가 없는 새 기간의 행사를 허용하지 않는다.
+
+`office = presidency`는 대통령직으로 예약한다. 재직자 자신은 해당 직위의 소추, 대행자는 자기 본래 직위의 소추에 대해 행사 제한을 검사한다. 대행자에 대한 정지의 범위는 소추별 `KR-SLOT-71-SUSPENSION`으로 둔다. 행사자와 소추 대상자의 동일성, 대통령직 여부, 대행 여부는 바인딩으로 정해지므로 대응하는 사실이나 별도 대행권 요약으로 덮을 수 없다. 연결된 소추가 여럿이면 각 행사일에 모든 사건의 요건을 적용한다. [검사](../../tests/joint.test.mjs)는 송달 전 공포와 송달 후 임명의 차이, 다른 직위와 대행자, 자료의 적용일과 공개일, 잘못된 연결을 대조한다.
+
+[공동 전개](../../lean/LexKernel/Semantics/Joint.lean)는 `Profile.bind`와 `Keyed.instantiate`를 거쳐 원문을 보존한 생산자들을 만든다. 규칙 ID와 관측 키는 두 문자열 `[scope,원래 이름]`의 JSON 배열을 직렬화한다. 결과의 `instances[].producers`에서 규칙별 주소를 찾고 `judgments[].paths`에서 다른 행의 전제와 원문을 확인할 수 있다. `position_scope`는 지위 정규화 뒤에도 행의 구별을, `joined_precondition`은 각 층의 임의 상하한에서 전개된 요건이 각 소추에 대한 논리곱과 대행자 본인의 기간들에 대한 논리합으로 평가됨을 증명한다.
+
+지위에서 실제 당사자와 배정하지 않은 직위 역할을 구별한다. 역할은 `["role",역할명]`, 대괄호로 시작하는 당사자 식별자는 `["entity",식별자]`로 직렬화한다. 지위의 `binding.` 한정자는 사건에 대입된 식별자를 나타낸다. 제도적 결론의 동일성은 원 서명의 역할로 정한다. 같은 법률을 본인과 대행자 중 누가 공포했는지 확인하려면 제도적 결론과 함께 생산자 및 `instances`의 행사자 바인딩을 확인한다.
+
+전체에 하나의 기준일과 절차를 쓴다. [입력 처리](../../lean/LexKernel/Ports/Joint.lean)는 사건일·기록일과 증거의 적용일·공개일을 원래 행에 결합한다. 같은 날의 행사는 같은 고정점을 읽는다. `openWorld:false`는 관련 행을 모두 제공했다는 가정이다. 각 행의 인원 명단은 별도로 열어 둘 수 있다. 재직자 신고와 명단의 실제 완전성은 외부 가정이다. 공동 평가에서 허용한 묶음 외의 규칙, 임의의 합의·연결, 부분 규칙 지정, 공동 배분은 받지 않는다.
+
+### 재판관의 현재 구성
+
+임명 행에 다음 행을 추가하면 해당 기관에 관해 기준일까지 드러난 임명과 퇴임 기록을 모두 제시한 것으로 본다. 이 행에 사실·명부·결과를 넣으면 거부한다. 이 신고를 생략하면 `courtOccupancy`가 연결된 임명만 집계하고 제111조 제2항의 기관 구성 규칙은 실행하지 않는다.
+
+```json
+{"grounding":{"profile":"court","scope":"inventory-CC","bindings":[{"role":"constitutionalCourt","kind":"party","id":"CC"}]}}
+```
+
+[재직 관계](../../lean/LexKernel/Semantics/Occupancy.lean)는 각 임명일의 행사 결론을 읽는다. 권능과 의무만으로는 재직을 인정하지 않는다. 임명 행에 `timeline.events.justiceTermEnd`를 주면 별도로 확인한 임기 종료일 당일부터 해당 임명의 재직을 제외한다. 입력하지 않으면 별도 임기 만료가 기록되지 않은 것으로 본다. 임기 길이나 연임의 적법성을 계산하지 않는다. 파면은 `constitutionalCourt`가 같고 `office = justiceSeat`, `officer = candidate`인 소추의 제65조 제4항 결론과 심판일을 결합한다. 심판일과 같은 날의 임명은 선후를 알 수 없으므로 미정이다. 뒤늦은 기록은 공개 전 결론을 바꾸지 않는다.
+
+`claims`는 근거 규칙과 날짜, 개별 임명에 따른 현재 상태, 경합을 반영한 소속을 구별한다. 같은 사람이 두 자리에 있거나 한 자리에 두 사람이 남을 수 있으면 승자를 정하지 않는다. 임명일에 다른 사람이 차지하던 자리가 뒤에 비어도 그 임명을 소급해 확정하지 않는다. 선출·지명·나머지 몫은 임명별 `justiceSeats`에서 후보자 한 명의 분류를 가져와 제111조 제3항의 자리 수를 적용한다. 명단 안의 행 번호는 해당 임명에만 쓰고 기관 안에서 사람의 동일성은 `candidate`로 정한다. `linkedLower`는 경합이 없는 확정 인원, `linkedUpper`는 가능한 사람 수·자리 수·몫별 상한으로 제한한 값이다. 실제로 이 상한에 도달할 수 있는 조합이 반드시 존재하는 것은 아니다.
+
+완전한 기록을 신고한 기관은 확정 인원과 익명의 미정 인원을 합친 명단으로 제111조 제2항을 다시 평가한다. `observer`가 가리키는 규칙의 근거와 결론은 `rules`, `judgments`에서 확인한다. 개별 임명의 공석·자격 자료는 여전히 행별 입력이다. 경합은 기관 구성 판단에서 미정으로 남고 개별 행사의 적법성까지 취소하지 않는다. 정원 판단이 파면이나 임명에 다시 영향을 주지 않도록 역방향 의존을 검사한다. 제113조 제1항의 사건별 참여와 찬성은 독립된 명부를 쓴다.

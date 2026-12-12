@@ -1,3 +1,5 @@
+import LexKernel.Ports.Joint
+import LexKernel.Application.Occupancy
 import LexKernel.Ports.Grounding
 import LexKernel.Semantics.Specialize
 import LexKernel.Laws.Registry
@@ -23,6 +25,12 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
   return c
 
 def request (fixture : Bool) (j : Json) : Except String Json := do
+  if (j.getObjVal? "joint").isOk then
+    let (laws,c,bindings,rows,slots) ← Ports.Joint.parse Laws.registry Laws.profiles Laws.jointFamilies Laws.jointContexts j
+    let (active,cohorts) ← Grounding.Joint.Occupancy.derive Laws.courtInventory laws bindings c
+    let assessment ← Application.evaluate laws active
+    let result := assessment.setObjVal! "courtOccupancy" (toJson (cohorts.map (Application.occupancy Laws.courtInventory)))
+    return (result.setObjVal! "instances" rows).setObjVal! "jointSlots" slots
   let view ← parseEffectQuery j
   if let .ok relations := j.getObjVal? "relations" then
     if (j.getObjVal? "grounding").isOk then throw "grounding requires a single case"

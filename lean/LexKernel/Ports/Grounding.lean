@@ -8,7 +8,7 @@ private def exactFields (j : Json) (keys : List String) : Except String Unit := 
   for (k,_) in ← fields j do
     unless keys.contains k do throw ("unexpected grounding field: " ++ k)
 
-private def argument (row : Json) : Except String Argument := do
+def argument (row : Json) : Except String Argument := do
   exactFields row ["role","kind","id"]
   let kind ← match ← string row "kind" with
     | "party" => pure Kind.party
