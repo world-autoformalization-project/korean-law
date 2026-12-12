@@ -27,7 +27,7 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .supportedBy id k =>
-    if p.missingOrigin id k then .constant (.ok .tUnknown)
+    if let some v := p.resolvedOrigin id k then .constant (.ok v)
     else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .absent k => .constant (.ok (c.absent k))
   | .cmp op a b => .constant (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
@@ -55,7 +55,7 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
   | slot _ | judgment _ | normValid _ | absent _ | cmp _ _ _ | temporal _ => rfl
   | supportedBy id k =>
     simp only [Program.lower, Program.sourceFormula]
-    split <;> rfl
+    cases p.resolvedOrigin id k <;> rfl
   | neg a ih => simp only [Program.lower, Program.sourceFormula, Formula.compile, ih]
   | both a b ha hb | either a b ha hb =>
     simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]

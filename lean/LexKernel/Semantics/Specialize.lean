@@ -56,12 +56,8 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
   if (pairs.map Prod.snd).eraseDups.length != pairs.length ||
      (pairs.map Prod.fst).eraseDups.length != pairs.length then throw "ambiguous grounding"
   let key := fun k => (pairs.lookup k).getD k
-  let event := fun (e : DutyEvent) => {e with result := key e.result}
   let obligation := fun (s : ObligationSpec) =>
-    {s with
-      duty := s.duty.mapAction bind
-      performances := s.performances.map event, releases := s.releases.map event
-      violation := s.violation.map fun (id,k) => (id,key k)}
+    {s.mapKeys id id key with duty := s.duty.mapAction bind}
   let rule := fun (r : StatutoryRule) =>
     {r with
       pre := transform key r.pre, exc := r.exc.map (transform key),

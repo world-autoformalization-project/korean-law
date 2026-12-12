@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Transitions
+import LexKernel.Semantics.Enactment
 
 /-! Synthetic debt repayment. The deadline, release event and collection
     power are assumptions of the example, not additional statutes. -/
@@ -81,10 +81,10 @@ private def attack (k : Judgment) := {grant with
 -- can explain the extinction. Neither declaration order nor a tie breaks it.
 private def alternatives (a b : Option Nat) (status := Truth3.tTrue) :=
   let performance : DutyContribution :=
-    ⟨⟨"transfer",paid⟩,some "payment",⟨a.map day,true,.tTrue⟩⟩
+    ⟨⟨"transfer",paid⟩,some "payment",⟨a.map day,true,.tTrue⟩,none⟩
   let release : DutyContribution :=
-    ⟨⟨"release",.institution "waived" ["loan"]⟩,some "waiver",⟨b.map day,true,status⟩⟩
-  let r : ObligationRecord := ⟨origin.id,spec,.tTrue,[performance],[release],none⟩
+    ⟨⟨"release",.institution "waived" ["loan"]⟩,some "waiver",⟨b.map day,true,status⟩,none⟩
+  let r : ObligationRecord := {rule := origin.id,spec,created := .tTrue,performances := [performance],releases := [release],violated := none}
   [r.outstanding,r.discharged,r.released]
 
 #guard alternatives (some 6) (some 7) == [.tFalse,.tTrue,.tFalse]
@@ -92,5 +92,112 @@ private def alternatives (a b : Option Nat) (status := Truth3.tTrue) :=
 #guard alternatives (some 6) (some 6) == [.tFalse,.tUnknown,.tUnknown]
 #guard alternatives (some 6) none .tUnknown == [.tFalse,.tUnknown,.tUnknown]
 #guard alternatives (some 6) (some 7) .tUnknown == [.tFalse,.tTrue,.tFalse]
+
+/-! Historical support paths. A funded loan has a one-day creation window.
+    The rule may subsequently disappear from the compiled program. -/
+private def accrued (policy := DutyExpiry.survives) : ObligationSpec :=
+  {spec with accrual := some {
+    trigger := {event := "funded"}, onExpiry := policy, violationAfter := some 6}}
+
+private def window (s : ObligationSpec) : StatutoryRule :=
+  {origin with obligation := some s, pre := .both origin.pre (.temporal (.dayLE .asOf (.event "funded")))}
+
+private def packageOf (rs : List StatutoryRule) : StatutePackage :=
+  {statuteId := "test", title := "test", lawPath := "test", rules := rs}
+
+private def history (c : Case) (s := accrued) (untilDate := some (day 5))
+    (extra : List StatutoryRule := []) : Except String (List Truth3) := do
+  let expired := Enactment.untilDate (packageOf [window s]) untilDate
+  let p ← buildProgram [expired,packageOf ([grant,transfer,late] ++ extra)] c
+  let d := (p.historyDecision c).closure
+  let some r := (p.obligations c d).head? | throw "missing historical duty"
+  return [r.created,r.outstanding,r.discharged,r.released,r.terminated,
+    r.violated.getD .tUnknown,p.supportTruth d late missed]
+
+private def openLoan := record none (some true)
+private def outstanding : Option (List Truth3) := some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse,.tTrue,.tTrue]
+
+#guard (history openLoan).toOption == outstanding
+#guard (history openLoan accrued none).toOption == outstanding
+#guard (history openLoan (accrued .terminates)).toOption ==
+  some [.tTrue,.tFalse,.tFalse,.tFalse,.tTrue,.tFalse,.tFalse]
+#guard (history openLoan (accrued .unresolved)).toOption ==
+  some [.tTrue,.tUnknown,.tFalse,.tFalse,.tUnknown,.tUnknown,.tUnknown]
+#guard (history (record (some 10))).toOption ==
+  some [.tTrue,.tFalse,.tTrue,.tFalse,.tFalse,.tTrue,.tTrue]
+#guard (history (record (some 10)) (accrued .terminates)).toOption ==
+  some [.tTrue,.tFalse,.tFalse,.tFalse,.tTrue,.tFalse,.tFalse]
+#guard (history (record (some 4)) (accrued .unresolved)).toOption ==
+  some [.tTrue,.tFalse,.tTrue,.tFalse,.tFalse,.tFalse,.tFalse]
+#guard (history (record (some 1))).toOption ==
+  some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse]
+#guard (history openLoan accrued (some (day 2))).toOption ==
+  some [.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse]
+
+private def expiredPayment (c : Case) : Except String Truth3 := do
+  let p ← buildProgram [packageOf [window accrued,grant,late],
+    Enactment.untilDate (packageOf [transfer]) (some (day 5))] c
+  let some r := (p.obligations c (p.historyDecision c).closure).head? | throw "no duty"
+  return r.discharged
+
+#guard (expiredPayment (record none)).toOption == some .tUnknown
+#guard (expiredPayment (record (some 4))).toOption == some .tTrue
+#guard (expiredPayment (record (some 5))).toOption == some .tFalse
+
+-- Neither a subsequent rebuttal nor a subsequent expiry rewrites the
+-- historical support for a creation, performance or independent violation.
+private def objection (k : Judgment) := {attack k with
+  source := {grant.source with startDate := day 12}}
+#guard (history openLoan accrued none [objection origin.primary]).toOption == outstanding
+#guard (history openLoan accrued none [objection missed]).toOption ==
+  some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse,.tTrue,.tFalse]
+#guard (history (record (some 10)) accrued none [objection paid]).toOption ==
+  some [.tTrue,.tFalse,.tTrue,.tFalse,.tFalse,.tTrue,.tTrue]
+#guard (history openLoan accrued none [attack origin.primary]).toOption ==
+  some [.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse]
+#guard (history {openLoan with recorded := fun _ => some (day 19)}).toOption ==
+  some [.tUnknown,.tUnknown,.tFalse,.tFalse,.tFalse,.tUnknown,.tUnknown]
+
+private def releaseSpec := {accrued with performances := [⟨"other",paid⟩],releases := spec.performances}
+private def other := {transfer with
+    id := "other",
+    pre := .both transfer.pre (.cmp (u := .scalar) .eq (.const 0) (.const 1))}
+#guard (history (record (some 10)) releaseSpec (some (day 5)) [other]).toOption ==
+  some [.tTrue,.tFalse,.tFalse,.tTrue,.tFalse,.tTrue,.tTrue]
+
+-- A separate principal for each period. Even the same two parties and
+-- identical public duty cannot merge two independent origin paths.
+private def installment (id : String) (won : Int) := {transfer with
+  id, exerciseAt := some id, outputs := [("due",.const won)], exc := none}
+
+private def month (id : String) (amount : Int) (payments : List String) (change := false) :=
+  let s := {spec with
+             objectId := id, amountKey := some "due", violation := none
+             accrual := some {trigger := {event := id},onExpiry := .survives}
+             performances := payments.map fun name => ⟨name,paid⟩
+             transfers := if change then [⟨⟨"cede",paid⟩,"borrower","assignee"⟩] else []}
+  {origin with
+    id,obligation := some s,outputs := [("due",.const amount)],
+    pre := .temporal (.dayLE (.event id) .asOf)}
+
+private def periods (n : Nat) (reused := false) : Except String
+    (List (Option Nat × Option Position × Truth3)) := do
+  let events := [("first",2),("part",3),("cede",4),("second",9),("last",12),("secondPay",15)]
+  let c := {record none with timeline := ⟨day n,fun k => (events.lookup k).map day⟩}
+  let rules := [grant,month "first" 100 ["part","last"] true,
+    month "second" 70 [if reused then "part" else "secondPay"],
+    installment "part" 25,installment "last" 75,installment "secondPay" 40,installment "cede" 1]
+  let p ← buildProgram [packageOf rules] c
+  return (p.obligations c (p.historyDecision c).closure).map fun r =>
+    (r.balance,r.currentDuty,r.discharged)
+
+#guard (periods 3).toOption == some [(some 75,some spec.duty,.tFalse),(some 0,none,.tFalse)]
+#guard (periods 10).toOption == some [
+  (some 75,some (.duty "borrower" "assignee" {id := "repay"}),.tFalse),
+  (some 70,some spec.duty,.tFalse)]
+#guard (periods 18).toOption == some [(some 0,none,.tTrue),(some 30,some spec.duty,.tFalse)]
+#guard (periods 18 true).toOption.isNone
+#guard (history openLoan {accrued with accrual := some {
+  trigger := {event := "asOf"}, onExpiry := .survives}}).toOption.isNone
 
 end LexKernel.ObligationTests

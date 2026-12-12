@@ -1,5 +1,5 @@
 import LexKernel.Semantics.Dependencies
-import LexKernel.Semantics.History
+import LexKernel.Semantics.Obligations
 
 namespace LexKernel
 open Semantics
@@ -140,15 +140,25 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
     that becomes available only after the exercise. Exceptions stay current. -/
 def Program.supportGaps (p : Program) (c : Case) : List (String × Judgment) :=
   let c := c.atRecord
-  let missing := fun (q : Program) (a : ConditionExpr) => a.leaves.filterMap fun
-    | .supportedBy id k => if q.missingOrigin id k then some (id,k.canonical) else none
+  let missing := fun (q : Program) (date : Date) (a : ConditionExpr) => a.leaves.filterMap fun
+    | .supportedBy id k => do
+      let origin := p.editions.findSome? fun r => do
+        guard (r.id == id)
+        let s ← r.obligation
+        guard ((Judgment.position s.duty).canonical == k.canonical)
+        (← s.accrual).date c.timeline
+      let view := match origin with
+        | some d => if d.lt date then (p.atOccurrence c d).1 else q
+        | none => q
+      guard (view.missingOrigin id k)
+      return (id,k.canonical)
     | _ => none
   (p.rules.flatMap fun r =>
     let event := r.premiseDate.orElse fun _ => r.transition.map (·.event)
-    let q := match event.bind c.timeline.event with
-      | some date => if date.le c.timeline.asOf then (p.atOccurrence c date).1 else p
-      | none => p
-    missing q r.pre ++ (r.exc.map (missing p)).getD []).eraseDups
+    let (q,day) := match event.bind c.timeline.event with
+      | some date => if date.le c.timeline.asOf then ((p.atOccurrence c date).1,date) else (p,c.timeline.asOf)
+      | none => (p,c.timeline.asOf)
+    missing q day r.pre ++ (r.exc.map (missing p c.timeline.asOf)).getD []).eraseDups
 
 /-- The provenance of frozen premises is independent of present-day producers. -/
 structure HistoricalInputs where
@@ -159,7 +169,35 @@ private structure AtExercise where
   power : Truth3
   exercise : Truth3
   inputs : HistoricalInputs := {}
-  duties : List (String × Truth3) := []
+
+private structure Replay where
+  prior : List (String × AtExercise) := []
+  days : List (Date × DutyDay) := []
+  dependencies : List ((String × Judgment) × HistoricalInputs) := []
+
+private def Replay.inherited (h : Replay) (r : StatutoryRule) : List HistoricalInputs :=
+  ((h.prior.lookup r.id).map (·.inputs)).toList ++ r.leaves.filterMap fun
+    | .supportedBy id k => h.dependencies.lookup (id,k.canonical)
+    | _ => none
+
+private def Program.dutyRules (p : Program) :=
+  (if p.editions.isEmpty then p.rules else p.editions).filterMap fun r => do
+    let s ← r.obligation
+    return (r,s,← s.accrual)
+
+/-- Earlier exercises cannot draw on future accruals. Same-day events are
+    decided together. A frozen duty never grants other powers of the rule. -/
+private def Program.withAccruals (p : Program) (t : EventTimeline) (h : Replay) : Program :=
+  let accrued := p.dutyRules.filterMap fun (r,s,a) => do
+    let k := Judgment.position s.duty
+    let v ← match a.date t with
+      | none => some Truth3.tUnknown
+      | some d =>
+        if t.asOf.lt d then some .tFalse else if d == t.asOf then none else
+        some (k3And2 (((h.days.lookup d).map (·.support r.id k)).getD .tUnknown)
+          (a.onExpiry.continues r.source.endDate t.asOf))
+    return ((r.id,k.canonical),v)
+  {p with accrued}
 
 private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise) :
     Option Truth3 := do
@@ -184,10 +222,8 @@ private def Program.compileAt (p : Program) (c : Case) (layer : EvalLayer)
       | _,_,_ => row}
 
 private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
-    (prior : List (String × AtExercise)) (nodes : List SignedNode) : HistoricalInputs :=
-  let earlier := nodes.filterMap fun (i,_) => do
-    let row ← compiled.rules[i]?
-    return (← prior.lookup row.id).inputs
+    (history : Replay) (nodes : List SignedNode) : HistoricalInputs :=
+  let earlier := nodes.flatMap fun (i,_) => ((p.rules[i]?).map history.inherited).getD []
   let slots := nodes.flatMap fun (i,_) =>
     match compiled.rules[i]? with
     | some row => row.pre.slots ++ (row.exc.map CoreCond.slots).getD []
@@ -203,7 +239,7 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
-    (trace := false) (trackDuties := false) : List (String × AtExercise) := Id.run do
+    (trace := false) (trackDuties := false) : Replay := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
   let events := source.filterMap fun r =>
     (r.premiseDate.orElse fun _ => r.transition.map (·.event)).map (r,·)
@@ -218,13 +254,29 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
       prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
     else if let some date := c.timeline.event k then
       if date.lt c.timeline.asOf || projected then dated := (date,r) :: dated
-  for date in (dated.map Prod.fst).eraseDups.mergeSort Date.le do
-    let (old,input) := p.atOccurrence c date
+  let extra := (p.dutyRules.flatMap fun (_,_,a) =>
+    (a.date c.timeline).toList ++ (if trackDuties then (a.checkpoint c.timeline).toList else []))
+    |>.filter fun d => d.lt c.timeline.asOf || (projected && d == c.timeline.asOf)
+  let mut history : Replay := {}
+  for date in (dated.map Prod.fst ++ extra).eraseDups.mergeSort Date.le do
+    let (edition,input) := p.atOccurrence c date
+    let old := edition.withAccruals input.timeline history
     let compiled := old.compileAt input layer prior
     let env := old.environment input
     let fixed := refEvalProgram compiled env layer
     let graph := if trace then compiled.graph else []
-    let previous := prior
+    let previous := {history with prior}
+    history := {history with days := (date,⟨old,input,fixed⟩) :: history.days}
+    if trace then
+      for (r,s,a) in p.dutyRules do
+        if a.date c.timeline != some date then continue
+        let k := (Judgment.position s.duty).canonical
+        let node := if old.origins.contains (r.id,k) then
+            old.rules.length + old.keys.length + old.origins.indexOf (r.id,k)
+          else (old.rules.map (·.id)).indexOf r.id
+        if !old.rules.any (·.id == r.id) then continue
+        let deps := old.pastInputs input compiled previous (reachable graph (fun _ => true) (node,false))
+        history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
     for (day,r) in dated do
       if day != date then continue
       let some (power,exercise) := (match r.premiseDate, r.pre with
@@ -242,38 +294,38 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
         else if canBeTrue (eval fixed.upper fixed.lower) then .tUnknown else .tFalse
       let inputs := if trace then
           let nodes := (cond.dependencies compiled false).flatMap (reachable graph (fun _ => true))
-          let inherited := old.pastInputs input compiled previous nodes
+          let inherited := old.pastInputs input compiled previous ((old.rules.findIdx? (·.id == r.id)).toList.map (·,false) ++ nodes)
           {inherited with slots := (cond.slots ++ inherited.slots).eraseDups}
         else {}
       let exercised := status (old.lower input layer r.proponent false exercise)
-      -- A later obligation cannot be discharged by an earlier act which
-      -- happened to be effective for an independent purpose.
-      let duties := if trackDuties then old.rules.filterMap fun debtor => do
-          let s ← debtor.obligation
-          guard ((s.performances ++ s.releases).any (·.producer == r.id))
-          return (debtor.id,old.supportTruth fixed debtor (.position s.duty))
-        else []
-      prior := (r.id,⟨status cond,exercised,inputs,duties⟩) :: prior
-  return prior
+      prior := (r.id,⟨status cond,exercised,inputs⟩) :: prior
+  return {history with prior}
+
+/-- The historical core is a compilation of this program with dated
+    exercise premises. Reconstruct it only when reasoning about the compiler. -/
+def Program.historyPremises (p : Program) (c : Case) (layer : EvalLayer) : Program :=
+  p.withAccruals c.atRecord.timeline (p.authorities c.atRecord layer)
 
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   let c := c.atRecord
-  p.compileAt c layer (p.authorities c layer)
+  let h := p.authorities c layer
+  (p.withAccruals c.timeline h).compileAt c layer h.prior
 
 /-- Preserve historical inputs even if their earlier source expired or a
     different producer independently proves the same proposition today. -/
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
     CoreProgram × (Nat → HistoricalInputs) :=
   let c := c.atRecord
-  if !p.rules.any (fun r => r.transition.isSome || r.premiseDate.isSome) then (p.compile c layer,fun _ => {}) else
-  let prior := p.authorities c layer true
-  let compiled := p.compileAt c layer prior
-  if prior.isEmpty then (compiled,fun _ => {}) else
+  if !p.editions.any (fun r => r.obligation.any (·.accrual.isSome)) &&
+      !p.rules.any (fun r => r.transition.isSome || r.premiseDate.isSome || r.obligation.any (·.accrual.isSome)) then
+    (p.compile c layer,fun _ => {}) else
+  let h := p.authorities c layer true
+  let compiled := (p.withAccruals c.timeline h).compileAt c layer h.prior
+  if h.prior.isEmpty && h.dependencies.isEmpty then (compiled,fun _ => {}) else
     let graph := compiled.graph
     (compiled,fun i =>
-      let inherited := (reachable graph (fun _ => true) (i,false)).filterMap fun (j,_) => do
-        let r ← p.rules[j]?
-        return (← prior.lookup r.id).inputs
+      let inherited := (reachable graph (fun _ => true) (i,false)).flatMap fun (j,_) =>
+        ((p.rules[j]?).map h.inherited).getD []
       ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩)
 
 def Program.historyDecision (p : Program) (c : Case) : Decision :=
@@ -325,7 +377,7 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     Except String (List TransitionRecord) := do
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
   let c := c.atRecord
-  let powers := p.authorities c layer
+  let powers := (p.authorities c layer).prior
   let mut records := []
   for r in p.rules do
     let some s := r.transition | continue
@@ -363,89 +415,64 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
       throw ("state observation contradicts established transition: " ++ record.spec.observed)
   return records.reverse
 
-/-- Each contribution points back to an independently rebuttable judgment. -/
-structure DutyContribution where
-  path : DutyEvent
-  event : Option String
-  change : History.Change
-
-structure ObligationRecord where
-  rule : String
-  spec : ObligationSpec
-  created : Truth3
-  performances : List DutyContribution
-  releases : List DutyContribution
-  violated : Option Truth3
-
-private def ObligationRecord.ended (r : ObligationRecord) : Truth3 :=
-  History.holdsAt .tFalse ((r.performances ++ r.releases).map (·.change))
-
-/-- A candidate can explain the first extinction unless a strictly earlier
-    event of the other kind is certain. Ties and undated evidence admit both. -/
-private def possibleFirst (xs ys : List DutyContribution) : Bool :=
-  xs.any fun x => x.change.effective != .tFalse && !ys.any fun y =>
-    y.change.effective == .tTrue &&
-      y.change.effectiveFrom.any fun a => x.change.effectiveFrom.any (a.lt ·)
-
-private def ObligationRecord.cause (r : ObligationRecord) (xs ys : List DutyContribution) : Truth3 :=
-  let first := if !possibleFirst xs ys then Truth3.tFalse
-    else if possibleFirst ys xs then .tUnknown else .tTrue
-  k3And [r.created,r.ended,first]
-
-def ObligationRecord.released (r : ObligationRecord) : Truth3 :=
-  r.cause r.releases r.performances
-
-def ObligationRecord.discharged (r : ObligationRecord) : Truth3 :=
-  r.cause r.performances r.releases
-
-def ObligationRecord.outstanding (r : ObligationRecord) : Truth3 :=
-  k3And2 r.created (k3Not r.ended)
-
-theorem discharge_ends_duty (r : ObligationRecord) (h : r.discharged = .tTrue) :
-    r.outstanding = .tFalse := by
-  have closed (a b c : Truth3) (ht : k3And [a,b,c] = .tTrue) :
-      k3And2 a (k3Not b) = .tFalse := by
-    cases a <;> cases b <;> cases c <;> first | rfl | contradiction
-  unfold ObligationRecord.discharged ObligationRecord.cause at h
-  exact closed _ _ _ h
-
-/-- Query the operative layer of the same history used for the decision.
-    Omission evidence can rule out an undated act, but a negative answer
-    to an omission question supplies neither a valid act nor a date. -/
+/-- Retain dated origins from expired editions. A declaration lacking an
+    accrual event can only give a present-tense assessment. -/
 def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
     List ObligationRecord :=
-  if !p.rules.any (·.obligation.isSome) then [] else
+  let source := if p.editions.isEmpty then p.rules else p.editions
+  if !source.any (·.obligation.isSome) then [] else
   let c := c.atRecord
   let now := c.timeline.asOf
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-  let prior := p.authorities c layer false true
-  let support := fun (id : String) (k : Judgment) =>
-    match p.rules.find? (·.id == id) with
-    | some r => p.supportTruth result r k
-    | none => if p.missingOrigin id k then .tUnknown else .tFalse
-  p.rules.filterMap fun r => do
+  let h := p.authorities c layer false true
+  let current : DutyDay := ⟨p,c,result⟩
+  let snapshot := fun d => (h.days.lookup d).orElse fun _ => if d == now then some current else none
+  source.filterMap fun r => do
     let s ← r.obligation
+    guard (s.accrual.isSome || p.rules.any (·.id == r.id))
     let .duty debtor creditor _ := s.duty | none
-    let created := p.supportTruth result r (.position s.duty)
+    let start := s.accrual.bind (·.date c.timeline)
+    let check := s.accrual.bind (·.checkpoint c.timeline)
+    let origin := start.bind snapshot
+    let created := s.creation r.id current snapshot
     let q : StateQuery := ⟨now,now,debtor,s.objectId,s.jurisdiction⟩
     let contribution := fun (e : DutyEvent) =>
-      let event := (p.rules.find? (·.id == e.producer)).bind (·.exerciseAt)
+      let event := (source.find? (·.id == e.producer)).bind (·.exerciseAt)
       let date := event.bind c.timeline.event
-      let atAct := prior.lookup e.producer
-      let thenCreated := if date == some now then created else
-        (atAct.bind fun a => a.duties.lookup r.id).getD .tUnknown
-      -- An immediate exercise requires a named power on every branch.
-      -- Its frozen prerequisites include the exercise formalities.
+      let day := date.bind snapshot
+      let atAct := h.prior.lookup e.producer
+      let thenCreated := match s.accrual with
+        | none => (day.map (·.support r.id (.position s.duty))).getD .tUnknown
+        | some a => k3And [created,optBoolToTruth3 (do return (← start).le (← date)),
+            (date.map (a.onExpiry.continues r.source.endDate)).getD .tUnknown]
+      let view := if s.accrual.isSome then day.getD current else current
+      -- A missing exercise date might fall before its rule's repeal. The
+      -- current absence of a closed edition cannot prove nonperformance.
+      let supported := if s.accrual.isSome && date.isNone &&
+          !view.program.rules.any (·.id == e.producer) then Truth3.tUnknown
+        else view.support e.producer e.result
       let act : InstitutionalAct := {
         scope := ⟨[debtor,creditor],s.objectId,s.jurisdiction,date,none⟩
         occurred := date, knownFrom := event.bind c.recorded
-        power := (atAct.map (·.power)).getD (support e.producer e.result)
+        power := (atAct.map (·.power)).getD supported
         formalities := thenCreated
         exercise := optBoolToTruth3 (date.map (·.le now))
         lawful := .tUnknown
-        support := support e.producer e.result }
-      DutyContribution.mk e event ⟨date,true,act.effective q⟩
-    let violated := s.violation.map fun (id,k) => k3And2 created (support id k)
-    return ⟨r.id,s,created,s.performances.map contribution,s.releases.map contribution,violated⟩
+        support := supported }
+      DutyContribution.mk e event ⟨date,true,act.effective q⟩ (day.bind (·.won e.producer s.amountKey))
+    let violated := s.violation.map fun (id,k) =>
+      match s.accrual with
+      | none => k3And2 created (current.support id k)
+      | some a =>
+        if check.any now.lt then .tFalse else
+        k3And [created,(check.map (a.onExpiry.continues r.source.endDate)).getD .tUnknown,
+          ((check.bind snapshot).map (·.support id k)).getD .tUnknown]
+    return {
+      rule := r.id, source := r.source.id, spec := s, created, trigger := start, checkpoint := check
+      performances := s.performances.map contribution, releases := s.releases.map contribution
+      violated, expiredAt := r.source.endDate.filter (·.le now)
+      expiry := s.accrual.bind (·.onExpiry.change r.source.endDate now)
+      principal := origin.bind (·.won r.id s.amountKey)
+      transfers := s.transfers.map fun x => (x,contribution x.path) }
 
 end LexKernel
