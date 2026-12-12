@@ -125,6 +125,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   unless ids.eraseDups == ids do throw "duplicate rule"
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
+    checkRosterDecl r
     if let some plan := r.grouping then
       let caps := packages.flatMap (·.aggregateCaps)
       unless caps.any (fun cap => (r.outputs.lookup cap.amountKey).isSome &&
@@ -207,6 +208,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     let d := c.anchor r.anchor
     (slice.isEmpty || slice.contains r.id) && r.source.startDate.le d &&
       (r.source.endDate.map (d.lt ·)).getD true
+  checkRosters rules c.rosters
   let _ ← inputDiagnostics packages c
   for r in rules do
     for leaf in r.leaves do

@@ -56,7 +56,23 @@ def parseStipulation (j : Json) : Except String (Judgment × Truth3) := do
     | _ => throw "invalid stipulated truth"
   return (.institution (← string key "predicateId") args, v)
 
+private def parseRoster (j : Json) : Except String Roster := do
+  for (k,_) in ← fields j do
+    unless ["openWorld","rows"].contains k do throw ("unknown roster field " ++ k)
+  let rows ← (← (← j.getObjVal? "rows").getArr?).toList.mapM fun row => do
+    for (k,_) in ← fields row do
+      unless ["id","class","included"].contains k do throw ("unknown member field " ++ k)
+    let membership ← match optional row "included" with
+      | .bool true => pure Truth3.tTrue
+      | .bool false => pure Truth3.tFalse
+      | .null => pure Truth3.tUnknown
+      | _ => throw "invalid membership"
+    return Member.mk (← string row "id") (← string row "class") membership
+  return rosterOf rows (← (optional j "openWorld" (.bool true)).getBool?)
+
 def parseCase (j : Json) : Except String Case := do
+  let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
+    return (k, ← parseRoster v)
   let timeline ← j.getObjVal? "timeline"
   let asOf ← parseDate (← string timeline "asOf")
   let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
@@ -75,6 +91,6 @@ def parseCase (j : Json) : Except String Case := do
     | "openRecord" => pure .openRecord
     | _ => throw "unknown procedure"
   return { timeline := ⟨asOf, fun k => events.lookup k⟩, fact := fun k => facts.lookup k
-           slot := fun k => slots.lookup k, stipulations := stips, procedure }
+           slot := fun k => slots.lookup k, stipulations := stips, procedure, rosters }
 
 end LexKernel.Ports

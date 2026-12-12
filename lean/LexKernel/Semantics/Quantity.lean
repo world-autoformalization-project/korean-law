@@ -1,11 +1,8 @@
 import LexKernel.Semantics.Calendar
+import LexKernel.Semantics.Roster
 
 namespace LexKernel
 open Semantics
-
-instance (i : ApproxInt) : Decidable i.wf := by
-  unfold ApproxInt.wf
-  split <;> infer_instance
 
 inductive Fact where
   | absent
@@ -28,6 +25,7 @@ structure Case where
   slot : String → Option (EpistemicStatus String)
   stipulations : List (Judgment × Truth3) := []
   procedure : Procedure := .civilPleading
+  rosters : List (String × Roster) := []
 
 def Case.present (c : Case) (key : String) : Bool :=
   (c.fact key).isSome || (c.timeline.event key).isSome || (c.slot key).isSome
@@ -47,6 +45,7 @@ def amount (v : Int) : Amount := .ok (.exact v)
 def ValueExpr.eval (c : Case) (tables : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Amount
   | _, .const v => amount v
+  | _, .count id ks => .ok (countRange (c.rosters.lookup id) ks).val
   | u, .input k =>
     match c.fact k with
     | some (.number n) => amount n

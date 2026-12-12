@@ -176,6 +176,7 @@ fn render(v: &V) -> Result<String> {
             e(1)?,
             e(2)?
         ),
+        "count" => format!("명단 {}의 {} 소속 인원", s(0), a[1]),
         "lookup" => format!("표 {}의 {} (지역 {}, 기준일 {})", s(0), s(1), s(2), s(3)),
         x => bail!("unsupported IR node: {x}"),
     })
@@ -661,6 +662,15 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
         if let Some(k) = r.get("adaptedGrantEvent") {
             out += &format!("- 준용 권능 취득 사건 {}\n", nonblank(k)?);
         }
+        if let Some(spec) = r.get("roster") {
+            out += &format!(
+                "- 명단 {} · 분류 {} · 단일 구성원 분류 {} · 지분 가중치 {}\n",
+                nonblank(&spec["id"])?,
+                spec["classes"],
+                spec["unique"],
+                spec["weights"]
+            );
+        }
         if let Some(g) = r.get("grouping") {
             out += &format!(
                 "- 배분 단위 동일 {} 또는 동일 {} · 합산 {} · 공통 사실 {} · 공통 사건 {}\n",
@@ -736,6 +746,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         Some(
                             "pre"
                                 | "transition"
+                                | "roster"
                                 | "grouping"
                                 | "adaptedGrantEvent"
                                 | "exc"

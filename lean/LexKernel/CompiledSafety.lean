@@ -8,6 +8,7 @@ open Semantics
     observations are shared across occurrences. No completion changes a known
     amount, a known absence or a definite error. -/
 structure NumericWorld where
+  members : String → List String → Int := fun _ _ => 0
   value : String → Int := fun _ => 0
   absent : String → Bool := fun _ => false
   lookup : String → String → String → String → Int := fun _ _ _ _ => 0
@@ -45,6 +46,7 @@ theorem sample_mem (x : Int) (i : ApproxInt) (h : i.wf) :
 def evaluate (w : NumericWorld) (c : Case) (ts : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Option Int
   | _, .const v => some v
+  | _, .count id ks => some (sample (w.members id ks) (countRange (c.rosters.lookup id) ks).val)
   | u, .input k =>
     match c.fact k with
     | some (.wonInterval i) =>
@@ -68,6 +70,7 @@ theorem evaluation_sound (w : NumericWorld) (c : Case) (ts : List BiTemporalTabl
     (e.eval c ts).inGamma ApproxInt.mem (evaluate w c ts e) := by
   induction e with
   | const v => exact amount_mem v
+  | count id ks => exact ⟨_, rfl, sample_mem _ _ (countRange (c.rosters.lookup id) ks).property⟩
   | input k =>
     cases h : c.fact k with
     | none => simp only [evaluate, ValueExpr.eval, h]; exact choose_top _

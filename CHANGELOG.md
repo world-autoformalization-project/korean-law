@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Bind finite open and closed rosters to scalar expressions and exact fractional share bounds.
 - Map six structural questions and seven validation scenarios to implementation, evidence and remaining limits.
 - Pin zero ordinance limits on both quantitative and percentage routes.
 - Compile the selected guard branches once and restrict exact sensitivity search to reachable open slots.

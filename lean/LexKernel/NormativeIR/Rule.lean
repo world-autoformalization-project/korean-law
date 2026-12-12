@@ -46,6 +46,7 @@ inductive Dimension where
 /-- Construction is unit checked. No implicit Float conversion or partial division. -/
 inductive ValueExpr : Dimension → Type where
   | const {u} (v : Int) : ValueExpr u
+  | count (roster : String) (classes : List String) : ValueExpr .scalar
   | input {u} (key : String) : ValueExpr u
   | add {u} (a b : ValueExpr u) : ValueExpr u
   | least {u} (a b : ValueExpr u) : ValueExpr u
@@ -174,6 +175,15 @@ structure Grouping where
   uniformEvents : List String := []
   deriving DecidableEq, ToJson
 
+/-- Observed members have one class. Weight schedules describe exact shares,
+    not rounded monetary awards. Empty weights request counts only. -/
+structure RosterSpec where
+  id : String
+  classes : List String
+  unique : List String := []
+  weights : List (String × Nat) := []
+  deriving DecidableEq, ToJson
+
 structure StatutoryRule where
   id : String
   title : String
@@ -188,6 +198,7 @@ structure StatutoryRule where
   primary : Judgment
   transition : Option TransitionSpec := none
   grouping : Option Grouping := none
+  roster : Option RosterSpec := none
   temporal : Option TemporalEffect := none
   anchor : String := "asOf"
   additional : List Judgment := []
