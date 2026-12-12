@@ -11,8 +11,10 @@ def binds : Signature :=
 def prospective := onNorm "invalid_from_decision"
 def retroactive := onNorm "penal_invalid_ab_initio"
 def limited := onNorm "penal_invalid_after_prior_decision"
-def retrialAvailable : Signature :=
-  ⟨"statutory_retrial_available",[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,⟨"conviction",.action⟩],by decide⟩
+private def onConviction (name : String) : Signature :=
+  ⟨name,[⟨"decision",.action⟩,⟨"reviewedNorm",.scope⟩,⟨"conviction",.action⟩],by decide⟩
+def temporalOverlap := onConviction "penal_loss_overlap_possible"
+def retrialAvailable := onConviction "statutory_retrial_available"
 def adaptedProcedure : Signature :=
   ⟨"criminal_retrial_procedure_applies",[⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
 

@@ -76,21 +76,51 @@ def RULE_CCA_47_3_LIMIT : 규범 where
     {phrase := "그 결정이 있는 날의 다음 날", choice := "해당 대상에 관하여 적용할 종전 합헌결정의 날짜를 확인함"
      rationale := "같은 날이나 장래의 결정을 선행 결정으로 쓰지 않으며 복수 결정 간 선택은 입력에서 밝힘"}]
 
-def RULE_CCA_47_4 : 규범 where
-  id := "RULE-CCA-47-4"
-  title := "유죄 확정판결에 대한 재심 청구 가능성"
+private def convictionFinal := "convictionFinalDate"
+private def convictionJudgment := "convictionJudgmentDate"
+private def split4 := some "소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함"
+
+def RULE_CCA_47_4_SCOPE : 규범 where
+  id := "RULE-CCA-47-4-SCOPE"
+  title := "형벌 조항의 소급 실효와 유죄판결의 시간상 중복 가능성"
   source := ⟨"CCA-ART-47-4","제47조 제4항",⟨2026,3,12⟩,none,
     "75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc"⟩
+  coupledArticleJustification := split4
   regime := .criminalStrict
   category := .constitutive
   proponent := "applicant"
-  pre := issued 그리고 .slot penal 그리고
-    사실 "finalConvictionBasedOnReviewedNorm" "이 조항에 근거한 해당 유죄판결이 확정됨" 그리고
-    .temporal (.dayLE (.event "convictionFinalDate") .asOf)
-  primary := Concepts.retrialAvailable.template
+  pre := 사실 "finalConvictionBasedOnReviewedNorm" "이 조항에 근거한 해당 유죄판결이 확정됨" 그리고
+    .temporal (.dayLE (.event convictionFinal) .asOf) 그리고
+    .guarded [convictionJudgment] (.temporal (.onOrBefore convictionJudgment convictionFinal))
+      (.cmp (u := .scalar) .eq (.const 1) (.const 1)) 그리고
+    (.supportedBy RULE_CCA_47_3.id Concepts.retroactive.template 또는
+      (.supportedBy RULE_CCA_47_3_LIMIT.id Concepts.limited.template 그리고
+       .temporal (.dayLE (.event prior) (.event convictionFinal) 1)))
+  primary := Concepts.temporalOverlap.template
+  references := [RULE_CCA_47_3.id,RULE_CCA_47_3_LIMIT.id]
   interpretiveCommitments := [
-    {phrase := "제3항의 경우", choice := "형벌 관련 위헌결정과 해당 조항에 근거한 유죄 확정을 요구함"
-     rationale := "청구의 허용 사유와 소급 범위에 따른 개별 재심 결과는 별개임"}]
+    {phrase := "제3항의 경우", choice := "전부 소급 또는 제한 소급의 성립을 해당 근거에서 확인함"
+     rationale := "해당 조항을 적용한 판결이 소급 기간이 시작되기 전에 이미 확정되었으면 시간상 겹칠 수 없음"},
+    {phrase := "근거한", choice := "이미 확정된 뒤 시작하는 소급 구간은 제외하고, 제한 소급이 미치는지는 별도 심사함"
+     rationale := "범행일·선고일·확정일 중 어느 하나만으로 구체적 포섭을 긍정하지 않음"
+     status := .openForPlane2}]
+
+def RULE_CCA_47_4 : 규범 where
+  id := "RULE-CCA-47-4"
+  title := "유죄 확정판결에 대한 재심 청구 가능성"
+  source := RULE_CCA_47_4_SCOPE.source
+  coupledArticleJustification := split4
+  regime := .criminalStrict
+  category := .constitutive
+  proponent := "applicant"
+  pre := .supportedBy RULE_CCA_47_4_SCOPE.id Concepts.temporalOverlap.template 그리고
+    (.supportedBy RULE_CCA_47_3.id Concepts.retroactive.template 또는
+      (.supportedBy RULE_CCA_47_3_LIMIT.id Concepts.limited.template 그리고 .slot withinLimitedLoss))
+  primary := Concepts.retrialAvailable.template
+  references := [RULE_CCA_47_4_SCOPE.id,RULE_CCA_47_3.id,RULE_CCA_47_3_LIMIT.id]
+  interpretiveCommitments := [
+    {phrase := "유죄의 확정판결", choice := "제한 소급인 경우 시간상 중복 가능성에 더해 해당 판결에 대한 구체적 적용을 별도 확인함"
+     rationale := "청구사유가 인정되어도 재심 개시나 본안 결론을 도출하지 않음",status := .openForPlane2}]
 
 def RULE_CCA_47_5 : 규범 where
   id := "RULE-CCA-47-5"
@@ -121,6 +151,7 @@ def statute : StatutePackage where
   lawPath := "statutes/constitutional_court_act"
   title := "헌법재판소법"
   statuteId := "KR-LAW-CONSTITUTIONAL-COURT-ACT"
-  rules := [RULE_CCA_47_1,RULE_CCA_47_2,RULE_CCA_47_3,RULE_CCA_47_3_LIMIT,RULE_CCA_47_4,RULE_CCA_47_5]
+  rules := [RULE_CCA_47_1,RULE_CCA_47_2,RULE_CCA_47_3,RULE_CCA_47_3_LIMIT,
+    RULE_CCA_47_4_SCOPE,RULE_CCA_47_4,RULE_CCA_47_5]
 
 end LexKernel.Laws.Statutes.ConstitutionalCourtAct

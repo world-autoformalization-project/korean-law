@@ -55,4 +55,4 @@
 
 [취소판결의 효력](../../docs/semantics/administrative-judgments.md)은 확정일 판본에서 취소 부분을 확인한다. 판본 공백과 취소 부존재를 구별하고 관계행정청, 재처분과 제3자 재심을 추적한다.
 
-[위헌결정과 재심](../../docs/semantics/constitutional-review.md)은 기관 기속, 규범 효력, 확정판결, 재심 관할을 구별한다.
+[위헌결정과 재심](../../docs/semantics/constitutional-review.md)은 기관 기속과 규범 효력을 구별한다. 제한 소급의 기간과 유죄판결이 겹칠 수 있어도 개별 판결에 적용되는지를 따로 확인한 뒤 청구사유와 관할을 판단한다.
