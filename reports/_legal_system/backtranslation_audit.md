@@ -1,4 +1,4 @@
-# 민법 (미성년자의 능력, 법률행위의 취소, 임대차, 상속) 원문 대조
+# 민법 (미성년자의 능력, 법률행위의 취소, 임대차, 혈족, 상속) 원문 대조
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
@@ -420,6 +420,53 @@
 - 해석 선택 [modelingAssumption] 제1항과 같다 → 동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제 (미성년자 부분만 이식하고 피한정후견인은 제외)
 - 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CONSENT-TRICK` · 검토 대기
 - 대조 항목 ‘제1항과 같다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기
+
+## RULE-CIVIL-768 · 제4편 제1장 제768조 (혈족의 정의) — 직계 또는 방계 혈족의 성립
+
+> 자기의 직계존속과 직계비속을 직계혈족이라 하고 자기의 형제자매와 형제자매의 직계비속, 직계존속의 형제자매 및 그 형제자매의 직계비속을 방계혈족이라 한다.
+
+원문 CIVIL-ART-768 · SHA-256 f962ad4fad1ecc93aa18a7b602b422ed72718746ee197f580ab1b122662d0954
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (상대방이 자기의 직계존속 (pathQuery/civilParent/forward) 또는 (상대방이 자기의 직계비속 (pathQuery/civilParent/reverse) 또는 자기와 상대방에게 공통의 직계존속이 있음 (pathQuery/civilParent/common)))
+- 예외 없음
+- 도출 제도적 사실 blood_relative(self, relative)
+- 해석 선택 [modelingAssumption] 직계존속과 직계비속 → 기준일에 인정된 자녀에서 부모로의 관계를 한 세대 이상 따라감 (관계의 성립 자체를 별도로 확인하고 자기 자신을 제외함)
+- 해석 선택 [modelingAssumption] 형제자매 → 부모 한 명 이상을 공유하면 형제자매이고 비직계 두 사람이 직계존속을 공유하면 방계로 봄 (공통 직계존속에서 두 갈래로 이어지는 경로로 형제자매와 양쪽의 직계비속을 포괄함)
+- 대조 항목 ‘직계존속’ → `/pre/args/0/args/0` = `pathQuery/civilParent/forward` · 검토 대기
+- 대조 항목 ‘직계비속’ → `/pre/args/1/args/0/args/0` = `pathQuery/civilParent/reverse` · 검토 대기
+- 대조 항목 ‘형제자매’ → `/pre/args/1/args/1/args/0` = `pathQuery/civilParent/common` · 검토 대기
+
+## RULE-CIVIL-770-1 · 제4편 제1장 제770조 제1항 (혈족의 촌수의 계산) — 직계혈족의 촌수 확인
+
+> ①직계혈족은 자기로부터 직계존속에 이르고 자기로부터 직계비속에 이르러 그 세수를 정한다.
+
+원문 CIVIL-ART-770-1 · SHA-256 3d9b2a3b693bccf717710349770db84cb815e98a031709d4d78830368b816e3f
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 blood_relative(self, relative) 그리고 ((상대방이 자기의 직계존속 (pathQuery/civilParent/forward) 그리고 bloodDegree(scalar) = pathQuery/civilParent/forwardDistance(scalar)) 또는 (상대방이 자기의 직계비속 (pathQuery/civilParent/reverse) 그리고 bloodDegree(scalar) = pathQuery/civilParent/reverseDistance(scalar))))
+- 예외 없음
+- 도출 제도적 사실 lineal_degree_matches(self, relative, bloodDegree)
+- 해석 선택 [modelingAssumption] 그 세수를 정한다 → 직계 경로에서 부모와 자녀 사이를 1로 세고 최단 세수와 제시된 촌수를 비교함 (경로가 여럿이면 가장 가까운 관계 한 건만 확인함)
+- 대조 항목 ‘직계혈족’ → `/pre/args/0/args/0/args/0` = `blood_relative` · 검토 대기
+- 대조 항목 ‘직계존속’ → `/pre/args/1/args/0/args/1/args/2/args/0` = `pathQuery/civilParent/forwardDistance` · 검토 대기
+- 대조 항목 ‘직계비속’ → `/pre/args/1/args/1/args/1/args/2/args/0` = `pathQuery/civilParent/reverseDistance` · 검토 대기
+
+## RULE-CIVIL-770-2 · 제4편 제1장 제770조 제2항 (혈족의 촌수의 계산) — 방계혈족의 촌수 확인
+
+> ②방계혈족은 자기로부터 동원의 직계존속에 이르는 세수와 그 동원의 직계존속으로부터 그 직계비속에 이르는 세수를 통산하여 그 촌수를 정한다.
+
+원문 CIVIL-ART-770-2 · SHA-256 eef81ac371997e2371c2935aa71782f6edcfacd811d395e7483f7f9975fd6b7d
+
+- 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 blood_relative(self, relative) 그리고 (부정((상대방이 자기의 직계존속 (pathQuery/civilParent/forward) 또는 상대방이 자기의 직계비속 (pathQuery/civilParent/reverse))) 그리고 (자기와 상대방에게 공통의 직계존속이 있음 (pathQuery/civilParent/common) 그리고 bloodDegree(scalar) = (pathQuery/civilParent/firstLeg(scalar) + pathQuery/civilParent/secondLeg(scalar)))))
+- 예외 없음
+- 도출 제도적 사실 collateral_degree_matches(self, relative, bloodDegree)
+- 해석 선택 [modelingAssumption] 방계혈족 → 두 사람 사이에 직계 경로가 없을 때에만 공통 직계존속을 거친 경로를 사용함 (직계 관계에서 그보다 윗세대도 공유하는 경우의 중복을 막음)
+- 해석 선택 [modelingAssumption] 통산하여 → 하나의 공통 직계존속까지 양쪽 세수를 더하고 가장 작은 합과 제시된 촌수를 비교함 (공통 직계존속별 합을 구분하고 여러 경로의 세수를 중복하여 합산하지 않음)
+- 대조 항목 ‘방계혈족’ → `/pre/args/1/args/0/op` = `not` · 검토 대기
+- 대조 항목 ‘동원의 직계존속’ → `/pre/args/1/args/1/args/0/args/0` = `pathQuery/civilParent/common` · 검토 대기
+- 대조 항목 ‘통산하여’ → `/pre/args/1/args/1/args/1/args/2/op` = `add` · 검토 대기
 
 # 주택임대차보호법 원문 대조
 

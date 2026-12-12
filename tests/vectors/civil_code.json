@@ -366,5 +366,99 @@
       "burdenResolvedActive": true
     },
     "ruleId": "RULE-CIVIL-5-2"
+  },
+  {
+    "vectorId": "CIVIL_LINEAL",
+    "description": "조부모와 손자녀 사이의 2촌을 확인한다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "bloodDegree": 2
+      },
+      "pathQuery": {
+        "name": "civilParent",
+        "from": "A",
+        "to": "B",
+        "openWorld": false,
+        "edges": [
+          {
+            "from": "A",
+            "to": "X",
+            "included": true
+          },
+          {
+            "from": "X",
+            "to": "B",
+            "included": true
+          }
+        ]
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-768": "true",
+          "RULE-CIVIL-770-1": "true",
+          "RULE-CIVIL-770-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:blood_relative(self,relative)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVIL_COLLATERAL",
+    "description": "부모가 형제자매인 두 사람의 4촌을 확인한다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "facts": {
+        "bloodDegree": 4
+      },
+      "pathQuery": {
+        "name": "civilParent",
+        "from": "A",
+        "to": "B",
+        "openWorld": false,
+        "edges": [
+          {
+            "from": "A",
+            "to": "X",
+            "included": true
+          },
+          {
+            "from": "X",
+            "to": "P",
+            "included": true
+          },
+          {
+            "from": "B",
+            "to": "Y",
+            "included": true
+          },
+          {
+            "from": "Y",
+            "to": "P",
+            "included": true
+          }
+        ]
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-768": "true",
+          "RULE-CIVIL-770-1": "false",
+          "RULE-CIVIL-770-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:blood_relative(self,relative)": "true"
+        }
+      }
+    }
   }
 ]

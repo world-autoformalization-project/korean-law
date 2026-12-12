@@ -888,5 +888,56 @@
       "path": "/overrides/0/target",
       "expected": "RULE-CIVIL-5-2"
     }
+  ],
+  "RULE-CIVIL-768": [
+    {
+      "phrase": "직계존속",
+      "path": "/pre/args/0/args/0",
+      "expected": "pathQuery/civilParent/forward"
+    },
+    {
+      "phrase": "직계비속",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "pathQuery/civilParent/reverse"
+    },
+    {
+      "phrase": "형제자매",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "pathQuery/civilParent/common"
+    }
+  ],
+  "RULE-CIVIL-770-1": [
+    {
+      "phrase": "직계혈족",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "blood_relative"
+    },
+    {
+      "phrase": "직계존속",
+      "path": "/pre/args/1/args/0/args/1/args/2/args/0",
+      "expected": "pathQuery/civilParent/forwardDistance"
+    },
+    {
+      "phrase": "직계비속",
+      "path": "/pre/args/1/args/1/args/1/args/2/args/0",
+      "expected": "pathQuery/civilParent/reverseDistance"
+    }
+  ],
+  "RULE-CIVIL-770-2": [
+    {
+      "phrase": "방계혈족",
+      "path": "/pre/args/1/args/0/op",
+      "expected": "not"
+    },
+    {
+      "phrase": "동원의 직계존속",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "pathQuery/civilParent/common"
+    },
+    {
+      "phrase": "통산하여",
+      "path": "/pre/args/1/args/1/args/1/args/2/op",
+      "expected": "add"
+    }
   ]
 }
