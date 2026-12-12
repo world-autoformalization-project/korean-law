@@ -152,3 +152,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 경로 증거를 사건에 연결할 때는 [경로와 당사자](../docs/semantics/kinship.md)에서 선언한 역할 순서와 관측된 수량을 대조합니다.
 
 [소급효과 조회](../docs/semantics/civil-cancellation.md)는 결론에 연결된 사람과 행위의 사건별 식별자를 사용합니다.
+
+사건에 결합된 의무와 이행 경로가 같은 대상 역할을 명시하면 [의무 기록](../docs/semantics/relations.md)에도 그 식별자를 보존합니다.

@@ -71,6 +71,19 @@ test("one program uses the exact vote, service and office at each bill and appoi
   const duty = s => q.obligations.find(o => o.rule === key(s,"RULE-KR-111-3-DUTY"));
   assert.equal(duty("appoint-J").outstanding,"true");
   assert.equal(duty("appoint-K").outstanding,"false");
+  for (const id of ["J","K"]) {
+    const entry=duty("appoint-"+id);
+    assert.equal(entry.objectId,"seat-"+id);
+    assert.deepEqual(entry.duty.scopes[0].instance,["appoint-"+id,"act-"+id]);
+    assert.equal(entry.performances[0].path.rule,key("appoint-"+id,"RULE-KR-111-2-EXERCISE"));
+  }
+  for (const id of ["B","C","D"]) {
+    const entry=q.obligations.find(o=>o.rule===key("law-"+id,"RULE-KR-53-1"));
+    assert.equal(entry.objectId,id);
+    assert.deepEqual(entry.duty.scopes[0].instance,["law-"+id,id]);
+    for (const act of [...entry.performances,...entry.releases])
+      assert.deepEqual(act.path.key.args[1].slice(1),["caseScope","scope","law-"+id,"bill","action",id]);
+  }
   const path = q.judgments.flatMap(j => j.paths).find(p => p.rule === key("law-B","RULE-KR-53-1-PUBLISH"));
   assert.equal(path.applicableContext.exerciseAt,"2026-02-10");
   assert.deepEqual(path.sourceReferences,["KR-ART-53-1"]);

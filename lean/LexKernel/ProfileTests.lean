@@ -24,4 +24,28 @@ private def row (p : Profile) :=
 
 #guard profiles.all fun p => (p.bind "case" (row p)).isOk
 
+private def result := Judgment.institution "performed" ["task"]
+private def duty : ObligationSpec := {
+  duty := .duty "debtor" "creditor" {id := "perform"}
+  objectId := "task", jurisdiction := "J", performances := [⟨"r", result⟩] }
+private def bound := [(result, Judgment.institution "performed" ["T"])]
+private def action : Argument := ⟨"task",.action,"T"⟩
+
+#guard dutyObject bound [action] duty == "T"
+#guard dutyObject [] [action] duty == "task"
+#guard dutyObject bound [{action with kind := .party}] duty == "task"
+#guard dutyObject bound [action] {duty with objectId := "fixed"} == "fixed"
+#guard dutyObject bound [action] {duty with performances :=
+    ⟨"other",.institution "other" ["task"]⟩ :: duty.performances} == "task"
+
+private def suppliesObject (s : ObligationSpec) (p : Profile) : Bool :=
+  let args := (row p).map fun a => {a with id := "bound/" ++ a.role}
+  match p.bind "case" args with
+  | .error _ => false
+  | .ok keys => dutyObject keys args s == "bound/" ++ s.objectId
+
+-- Every currently registered duty has one profile that supplies its matter.
+#guard (registry.flatMap (·.rules)).all fun r => r.obligation.all fun s =>
+  (profiles.filter (suppliesObject s)).length == 1
+
 end LexKernel.Grounding

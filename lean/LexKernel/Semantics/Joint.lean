@@ -27,9 +27,6 @@ def checkTerms (families : List Family) (rows : List Instance) (c : Case) : Exce
         if a.scope != b.scope && (← a.get spec.principal) == (← b.get spec.principal) &&
             !apart a b && !apart b a then throw ("overlapping or undated terms: " ++ a.scope ++ ", " ++ b.scope)
 
-private def Instance.lookup (row : Instance) (key : String) : String :=
-  ((row.bindings.find? (·.role == key)).map (·.id)).getD key
-
 /-- Unbound institutional roles and concrete parties have disjoint wire
     representations, including a caller ID that itself looks encoded. -/
 private def Instance.actor (row : Instance) (role : String) : String :=
@@ -132,7 +129,7 @@ private def condition (row : Instance) (ctx : Context) : ConditionExpr → Condi
 private def obligation (row : Instance) (s : ObligationSpec) : ObligationSpec :=
   let mapped := s.mapKeys row.observation (address row.scope) row.key
   {mapped with
-    duty := row.position s.duty, objectId := row.lookup s.objectId
+    duty := row.position s.duty, objectId := dutyObject row.keys row.bindings s
     transfers := mapped.transfers.map fun t =>
       {t with debtor := row.actor t.debtor, creditor := row.actor t.creditor}}
 
