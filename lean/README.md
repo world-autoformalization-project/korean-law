@@ -88,3 +88,5 @@
 [Cyclic composition](../docs/semantics/cyclic-composition.md) checks recursive links, proves bounds for joint resolutions and certifies finite feedback over named support values.
 
 [CapacityArgumentTests](LexKernel/CapacityArgumentTests.lean) distinguishes public conclusions from named statutory paths under hypothetical attacks and alternative arguments.
+
+The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest paths, common endpoints and the preservation of returned distances under admissible refinements.
