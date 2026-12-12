@@ -14,13 +14,19 @@ structure Reading where
   interpretation : String
   deriving ToJson
 
+structure Objection where
+  attacker : String
+  target : String
+  undercut : Bool
+  deriving BEq
+
 structure Request where
   context : Context
   question : String
   facts : List String
   sources : List Json
   arguments : List Reading
-  attacks : List (String × String)
+  attacks : List Objection
   preferences : List Preference
 
 private def checkFields (j : Json) (allowed : List String) : Except String Unit := do
@@ -85,8 +91,10 @@ def parse (j : Json) : Except String Request := do
   -- A target ID must resolve to exactly one inference, even if conclusions coincide.
   distinct (args.map (·.inference)) "inference"
   let attacks ← (← array j "attacks").mapM fun a => do
-    checkFields a ["attacker","target"]
-    return (← textField a "attacker", ← textField a "target")
+    checkFields a ["attacker","target","kind"]
+    let kind ← (optional a "kind" (.str "challenge")).getStr?
+    unless ["challenge","undercut"].contains kind do throw "unknown attack kind"
+    return Objection.mk (← textField a "attacker") (← textField a "target") (kind == "undercut")
   distinct attacks "attack"
   let prefs ← (← (optional j "preferences" (.arr #[])).getArr?).toList.mapM parsePreference
   distinct (prefs.map fun p => (p.context,p.stronger,p.weaker)) "preference"

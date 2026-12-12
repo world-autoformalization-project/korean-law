@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Keep objections to an inference warrant independent from preference between interpretations.
 - Compile typed relation signatures and identifiers into judgments with injectivity proofs.
 - Report source-only authority and direct interpretation commitments independently.
 - Declare the Civil Code art. 141 effect between the original parties from the legal act date.
