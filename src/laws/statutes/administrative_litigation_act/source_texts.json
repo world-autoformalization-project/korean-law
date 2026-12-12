@@ -1,0 +1,35 @@
+[
+  {
+    "articlePath": "제20조 제1항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-20-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
+    "verbatimText": "①취소소송은 처분등이 있음을 안 날부터 90일 이내에 제기하여야 한다. 다만, 제18조제1항 단서에 규정한 경우와 그 밖에 행정심판청구를 할 수 있는 경우 또는 행정청이 행정심판청구를 할 수 있다고 잘못 알린 경우에 행정심판청구가 있은 때의 기간은 재결서의 정본을 송달받은 날부터 기산한다."
+  },
+  {
+    "articlePath": "제20조 제2항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-20-2",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568",
+    "verbatimText": "②취소소송은 처분등이 있은 날부터 1년(第1項 但書의 경우는 裁決이 있은 날부터 1年)을 경과하면 이를 제기하지 못한다. 다만, 정당한 사유가 있는 때에는 그러하지 아니하다."
+  },
+  {
+    "articlePath": "제20조 제3항",
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": null,
+    "id": "AL-ART-20-3",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "778d336c9f3fb4f860a9dd0c06f775d4874ac013b3161b98d737cf10fc6180e4",
+    "verbatimText": "③제1항의 규정에 의한 기간은 불변기간으로 한다."
+  }
+]

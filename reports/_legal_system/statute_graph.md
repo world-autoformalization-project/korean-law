@@ -137,6 +137,14 @@
 | RULE-ROAD-61-1 | 제6장 도로의 점용 제61조 제1항 | 지위 권능 · roadAuthority → applicant · 작위 permit_road_occupation [직위 roadAdministrator · 대상 변수 roadApplication] |
 | RULE-ROAD-61-1-PERMIT | 제6장 도로의 점용 제61조 제1항 | 제도적 사실 road_occupation_permit_issued(roadAuthority, applicant, facility, roadApplication) |
 | RULE-ROAD-DEC-55-1 | 제55조 본문 및 제1호 | 제도적 사실 road_listed_facility(facility, roadApplication) |
+| RULE-ADMIN-15-RECORD | 제15조 | 제도적 사실 administrative_disposition_recorded(agency, recipient, disposition) |
+| RULE-ADMIN-15-VOID | 제15조 | 제도적 사실 administrative_disposition_void_initially(agency, recipient, disposition)<br>법률행위 효력 disposition · void |
+| RULE-ADMIN-15 | 제15조 | 제도적 사실 administrative_disposition_operative(agency, recipient, disposition) |
+| RULE-AL-20-1-APPEAL | 제20조 제1항 | 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1 | 제20조 제1항 | 제도적 사실 annulment_in_ninety_days(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-2 | 제20조 제2항 | 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-3 | 제20조 제3항 | 제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-2-FILED | 제20조 제2항 | 제도적 사실 annulment_filed_in_time(plaintiff, disposition, annulmentAction) |
 
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142" ("references")
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142-MISTAKE" ("references")
@@ -409,3 +417,24 @@
 - "RULE-ROAD-61-1-PERMIT" → "RULE-ROAD-61-1" ("supportedBy")
 - "RULE-ROAD-DEC-55-1" → "RULE-ROAD-61-3" ("references")
 - "RULE-ROAD-61-3" → "RULE-ROAD-DEC-55-1" ("delegates")
+- "RULE-ADMIN-15-RECORD" → "RULE-ROAD-61-1-PERMIT" ("references")
+- "RULE-ADMIN-15-RECORD" → "RULE-ROAD-61-1-PERMIT" ("supportedBy")
+- "RULE-ADMIN-15-VOID" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-ADMIN-15-VOID" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-ADMIN-15" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-ADMIN-15" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-2" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-2" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-2" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-2" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-3" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-3" → "RULE-AL-20-1" ("references")
+- "RULE-AL-20-3" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-2-FILED" → "RULE-AL-20-1" ("references")
+- "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("references")
+- "RULE-AL-20-2-FILED" → "RULE-AL-20-1" ("supportedBy")
+- "RULE-AL-20-2-FILED" → "RULE-AL-20-2" ("supportedBy")

@@ -50,3 +50,5 @@
 [도로점용허가](../../docs/semantics/road-delegation.md)는 위임 법률의 제정, 대통령령 공포·시행 및 도로관리청의 처분을 각각 별도 사건으로 평가한다.
 
 [민사소송법](../../docs/semantics/civil-procedure.md)은 상소에 따른 확정 장애, 주문과 상계의 효력 범위, 효력이 미치는 사람을 구분하고 가집행 선고에 주관적 범위를 준용한다.
+
+[행정처분과 취소소송](../../docs/semantics/administrative-remedies.md)은 처분의 외부적 통용과 무효, 제소기간 및 제소일의 기간 준수를 구분한다.

@@ -1,0 +1,171 @@
+[
+  {
+    "vectorId": "ADMIN_15_IN_FORCE",
+    "description": "소를 제기해도 소멸 사유가 없으면 처분은 유효하게 통용됨.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15-RECORD": "true",
+          "RULE-ADMIN-15": "true",
+          "RULE-ADMIN-15-VOID": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_disposition_operative(agency,recipient,disposition)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "ADMIN_15_VOID",
+    "description": "처음부터 무효인 경우를 별도로 확인함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15-RECORD": "true",
+          "RULE-ADMIN-15": "false",
+          "RULE-ADMIN-15-VOID": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_disposition_operative(agency,recipient,disposition)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "ADMIN_15_UNKNOWN",
+    "description": "무효 판단이 미정임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {}
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15-RECORD": "true",
+          "RULE-ADMIN-15": "unknown",
+          "RULE-ADMIN-15-VOID": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:administrative_disposition_operative(agency,recipient,disposition)": "unknown"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "ADMIN_15_WITHDRAWN",
+    "description": "권한 있는 기관의 철회 효력일부터 통용되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25",
+          "withdrawalEffectiveDate": "2026-09-05"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": false,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false,
+        "competentWithdrawal": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ADMIN-15-RECORD": "true",
+          "RULE-ADMIN-15": "false",
+          "RULE-ADMIN-15-VOID": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_disposition_operative(agency,recipient,disposition)": "false"
+        }
+      }
+    }
+  }
+]
