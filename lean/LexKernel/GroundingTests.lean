@@ -131,4 +131,27 @@ private def secondYes : Member := ⟨"d","yes",.tTrue⟩
 #guard (vote [yes,{secondYes with included := .tUnknown}]).toOption ==
   some [.tTrue,.tTrue,.tTrue]
 
+-- The unbound view keeps the original role names. Concrete identity also
+-- depends on the role sorts and on every attached entity.
+private def holds : Signature := ⟨"holds",[⟨"owner",.party⟩,⟨"subject",.asset⟩],by decide⟩
+private def otherSort : Signature := ⟨"holds",[⟨"owner",.party⟩,⟨"subject",.right⟩],by decide⟩
+private def principal := arg "owner" (⟨"same"⟩ : Entity .party)
+private def parcel := arg "subject" (⟨"same"⟩ : Entity .asset)
+
+example : holds.template = Judgment.institution "holds" ["owner","subject"] := rfl
+example : holds.template = otherSort.template := rfl
+example : holds.ground (⟨"same"⟩,⟨"same"⟩,()) ≠ otherSort.ground (⟨"same"⟩,⟨"same"⟩,()) :=
+  fun h => (by decide : holds.fields ≠ otherSort.fields)
+    (congrArg Signature.fields (Signature.same_signature _ _ _ _ h))
+
+#guard (holds.instantiate [parcel,principal]).toOption ==
+  some (holds.ground (⟨"same"⟩,⟨"same"⟩,()))
+#guard (holds.instantiate [principal,parcel]).toOption == (holds.instantiate [parcel,principal]).toOption
+#guard (holds.instantiate [parcel,principal,principal]).toOption.isNone
+#guard (holds.instantiate [parcel]).toOption.isNone
+#guard (holds.instantiate [principal,principal]).toOption.isNone
+#guard (holds.instantiate [principal,{parcel with role := "elsewhere"}]).toOption.isNone
+#guard (holds.instantiate [principal,{parcel with id := " "}]).toOption.isNone
+#guard (otherSort.instantiate [principal,parcel]).toOption.isNone
+
 end LexKernel.GroundingTests
