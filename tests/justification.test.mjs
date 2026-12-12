@@ -139,3 +139,36 @@ test("a derived transition retains the citing source and the incorporated rule",
   assert.deepEqual(path.sourceReferences,["HL-ART-6_3-4",...original.sourceReferences]);
   assert.ok(path.premises.some(x => x.producer === "RULE-HL-6_3-4"));
 });
+
+test("a common cap and two individual transfers preserve their own supporting records", () => {
+  const request = {openWorld:false, relations:["A","B"].map(id=>({
+    id, scope:"home", roleBindings:{tenant:id,household:"family"},
+    timeline:{asOf:"2026-10-01",events:{earliestMortgageDate:"2025-01-01"}},
+    facts:{depositWon:10_000_000,houseValueWon:200_000_000,region:"seoul",
+      ownershipTransferred:true,hasOpposingPower:true,hasOpposingPowerBeforeAuctionReg:true,
+      subsequentToLeaseholdRegOrder:false},
+    stipulatedJudgments:id==="A"?[stipulation]:[]
+  }))};
+  const out = JSON.parse(execFileSync(exe,["eval"],{input:JSON.stringify(request)+"\n",encoding:"utf8"}));
+  const transfers = out.boundEffects.filter(e=>e.rule==="RULE-HL-3-4");
+  assert.equal(transfers.length,2);
+  for(const effect of transfers) {
+    assert.deepEqual(effect.supportContext,{kind:"individual",relations:[effect.relation]});
+    assert.equal(effect.callerStipulationDependent,effect.relation==="A");
+  }
+  const group = out.boundEffects.find(e=>e.rule==="RULE-HL-8-1");
+  assert.deepEqual(group.supportContext,{kind:"group",relations:["A","B"]});
+  assert.equal(group.callerStipulationDependent,false);
+});
+
+test("source authority does not certify modeling choices", () => {
+  const out = evaluate({}, {}, "strict");
+  const path = producer(out,"RULE-HL-6_2-1");
+  assert.equal(path.authorityScope,"sourceOnly");
+  assert.equal(path.interpretationReview.legalEquivalence,"pending");
+  const paths = out.judgments.flatMap(j=>j.paths);
+  assert.ok(paths.some(p=>p.interpretationReview.directCommitments.includes("modelingAssumption")));
+  assert.ok(paths.some(p=>p.interpretationReview.directCommitments.includes("openForPlane2")));
+  for (const p of paths) assert.deepEqual(p.interpretationReview.directCommitments,
+    [...new Set(p.interpretiveAssumptions.map(a=>a.status))].sort());
+});

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Report source-only authority and direct interpretation commitments independently.
 - Declare the Civil Code art. 141 effect between the original parties from the legal act date.
 - Project a primary judgment over a declared personal, object, territorial and temporal scope.
 - Support concurrent aggregate cap schemes sharing a scope and preserve singleton output.

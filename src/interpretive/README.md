@@ -30,3 +30,9 @@
 사건의 선택 필드 `units`는 Lean의 수치 선언과 대조합니다. 해석 제안은 단위를 변경하지 않습니다.
 
 [자녀 전원의 상속포기와 배우자](../../docs/semantics/competing-readings.md)는 동일한 사실에 대한 경쟁 논증을 compare 명령으로 비교한다. 법령 슬롯을 채우지 않는다.
+
+## 결론과 근거의 범위
+
+effectiveAuthorityCeiling은 해당 경로가 의존하는 출처의 상한이다. authorityScope는 sourceOnly다. 개별 경로의 interpretationReview는 직접 선언된 해석 전제의 상태를 나열하고 자연어와의 법적 동등성 검토를 별도로 남긴다. 다른 규칙에 의존하는 경우 해당 규칙의 지지 경로도 함께 검토해야 한다. 사실의 진위나 법적 결론 전체에 대한 인증을 나타내지 않는다.
+
+배분의 boundEffects와 boundValidities에서 supportContext는 개별 사건 또는 공동 집단 및 실제로 사용한 관계 ID를 기록한다. 동일한 대표 ID를 쓰더라도 해당 생산 규칙이 공유 근거에 포함된 경우에만 그 집단에서 의존성을 조회한다.
