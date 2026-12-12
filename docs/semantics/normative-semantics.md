@@ -1,74 +1,28 @@
-# Normative Semantics Specification (`LexKernel` v0.6)
+# 규범 의미론
 
-> **Single Mathematical Source of Truth.** TypeScript (`src/`), Lean 4 (`lean/LexKernel/`), and TLA+ (`tla/generated/`) are conforming backends implementing the semantics specified in `docs/semantics/`.
+## 규범과 수권
 
----
+[규범](../../lean/LexKernel/NormativeIR/Rule.lean)은 원문, 효력 기간, 기준 사건, 위계, 유형, 해석 체제, 요건, 단서, 당사자, 지위와 효과를 함께 담습니다. 효력 구간은 [시작일, 종료일)입니다. 사건 기준일과 법령 시행일을 분리합니다. 지정 사건 날짜가 없을 때 적용 버전의 기본값은 `asOf`이며 `anchorDefaulted`로 표시합니다. 지정 사건에 의존하는 금액표 조회는 해당 날짜가 있어야 확정됩니다.
 
-## 1. Plane 1 Atomic Norm Tuple
+위계는 계약 < 자치법규 < 부령 < 대통령령 < 법률 < 헌법입니다. 하위 규범에는 상위 근거 규칙, 수권 주제, 위임 범위를 연결합니다. `Authorizes`는 상위 지위, 허용 주제, 대상과 근거의 일치, 범위 기재를 검사합니다. 위임 범위를 벗어났는지에 관한 법적 해석은 사람의 검토 대상입니다.
 
-A Plane 1 `StatutoryRule` is a pure tuple:
+## 구분해야 할 명제
 
-$$r = \langle \mathit{id}, \mathit{rank}, \mathit{cat}, \mathit{regime}, \tau, \mathit{anc}, \mathit{params}, \mathit{pre}, \mathit{exc}, \mathit{slots}, \mathit{eff}, \mathit{prop}, \mathit{val}, \mathit{quant}, \mathit{ov}, \mathit{mm} \rangle$$
+1. `normValid`는 기준일에 선택된 규범이 무효화되지 않았는지 나타냅니다.
+2. `conditionsSatisfied`는 증거에 기초한 요건과 단서의 충족입니다. `procedurallyEstablished`는 부담과 선택한 절차까지 적용합니다.
+3. `pleadingClosure`는 다른 규범에 의한 배제와 무효화를 반영한 최종 채택입니다. 배제된 규범도 유효할 수 있습니다.
+4. 지위, 법률행위 효력, 제도적 사실, 금액은 각각 다른 결과입니다. 부적용만으로 반대 지위나 계약 전체의 유효를 추론하지 않습니다. 금액이 미정이면 `effectFullyDetermined`에서 구별됩니다.
 
-where:
-- $\mathit{rank} \in \{\text{contract}(1) < \text{localOrdinance}(2) < \text{ministerialRule}(3) < \text{presidentialDecree}(4) < \text{statute}(5) < \text{constitution}(6)\}$ (Kelsenian norm hierarchy).
-- $\mathit{cat} \in \{\text{conduct}, \text{constitutive}, \text{competence}, \text{evidentiary}\}$ is orthogonal to defeasibility.
-- $\tau = [\tau_{\text{from}}, \tau_{\text{to}})$ is a half-open bi-temporal effective interval evaluated against `resolveAnchorDate(timeline, anc)`.
-- $\mathit{params}$ declares modifiable named parameters (`ValueExpr.op = "param"`) referenced by $\mathit{pre}$ / $\mathit{exc}$ / $\mathit{quant}$.
-- $\mathit{eff}$ is a typed Hohfeldian position over structured `ActionTerm(actionId, polarity ∈ {do, refrain}, qualifiers)`.
-- $\mathit{prop} = r.\text{proponentParty} \mathbin{??} \text{getPositionBeneficiary}(r.\text{eff})$ is the procedural proponent role.
-- $\mathit{val} \in \text{LegalValidity} \cup \{\text{null}\}$ separates norm-specific non-invalidation (`notInvalidated(r)`) from global validity (`valid`).
+`exc`는 같은 규칙의 단서, `exclude`는 규칙 사이의 적용 배제, `invalidate`는 규범 효력에 대한 공격입니다. `rebuts`는 개별 판단의 지지 경로에 작용합니다. [고정점](well-founded-semantics.md)과 [증명책임](burden-of-proof.md)을 참고하세요.
 
----
+결론은 `primary :: additional`입니다. 각 결론이 어느 규칙에서 도출되는지와 명제 전체의 성립 여부를 구분합니다. `normValid`는 조회 전용이고 `.validity`는 행위를 지정한 결론입니다. 제도적 사실만 성립하는 경우 지위가 없어도 규칙은 채택되고 상호배제 검사에 참여합니다. 지위와 행위 효력의 투영은 해당 지지 경로가 확정된 경우에 한합니다.
 
-## 2. Four-Layer Normative Evaluation Pipeline
+## 지위의 논리
 
-Every evaluation separates four distinct judgments so factual uncertainty, procedural burden of proof, defeasible norm conflict, and post-activation legal effects are never conflated:
+상관 C와 대립 O는 C(C(p)) = p, O(O(p)) = p, C(O(p)) = O(C(p))를 만족합니다. 의무와 자유의 대립, 자유와 무권리의 상관에서 작위와 부작위가 바뀝니다. 청구권과 상대방의 의무는 같은 판단으로 색인합니다. [canonicalPosition_eq_iff](../../lean/LexKernel/NormativeIR/Rule.lean)는 두 정규형이 같을 필요충분조건이 원래 지위의 동일성 또는 상관관계임을 보입니다. 상관과 대립을 구별하므로 동일한 권리관계를 다른 방향에서 기술해도 충돌하지 않습니다.
 
-| Layer | Function | Codomain | Semantics |
-|---|---|---|---|
-| **L1. Epistemic** | $\llbracket r \rrbracket_{\text{epi}}(\sigma)$ | $\mathbb{T}_3$ | Pure Kleene $K_3$ over facts, slots, `guardedFallback`, and conservative partial `ValueExpr` ([`epistemic-semantics.md`](epistemic-semantics.md)). |
-| **L2. Adjudicative** | $\llbracket r \rrbracket_{\text{adj}}(\sigma)$ | $\mathbb{T}_3$ | Per-occurrence Rosenberg burden resolution on explicit `unproven` / under-proved inputs; omitted facts & `"undecided"` slots stay $\mathbf{u}$ ([`burden-of-proof.md`](burden-of-proof.md)). |
-| **L3. Procedural & WFS Applicability** | $\text{WFS}(R, \sigma)$ | $\{\text{IN}, \text{OUT}, \text{UNDECIDED}\}$ | Civil pleading closure (`preAdj = t ∧ excAdj ≠ t`) + 3-valued Van Gelder AFP over `(A, P, C, E)` product lattice & `preActivation` modifiers ([`well-founded-semantics.md`](well-founded-semantics.md)). |
-| **L4. Legal Effect & Global Constraints** | $\text{Effect}(R, \sigma)$ | Bound `HohfeldPosition` + adjusted `ComputedValues` | `postActivation` modifiers (unified priority), post-modification conflict detection, concrete `LegalEntity` binding, and multi-relation `GlobalConstraintSpec`. |
+행위와 상대방이 같은 청구의 작위·부작위 충돌, 직접 대립, 동일 대상의 유효·무효 충돌은 [관계 모듈](../../lean/LexKernel/Semantics/Relations.lean)이 검사합니다. 절차상 역할에 따른 증명책임을 계산한 뒤 당사자 식별자를 대입합니다.
 
----
+## 배분
 
-## 3. Non-Overlapping Boundaries: `exceptions` vs `OverrideKind` vs `RuleModification`
-
-To eliminate semantic overlap between intra-rule provisos, inter-rule defeat, and norm modification:
-
-1. **Intra-Rule `exceptions` (Statutory Proviso / 단서):**
-   - Fact/slot carve-outs belonging to the *same* atomic norm (no independent `NormRank` or `HohfeldPosition`).
-   - Omitted exception facts yield $\mathbf{u}$ in L1/L2 and do not defeat L3 civil pleading closure unless affirmatively proved ($\mathbf{t}$) or resolved $\mathbf{t}$ under Non Liquet.
-2. **Inter-Rule Defeating `OverrideEdge` (`kind ∈ {exclude, rebut, invalidate}`):**
-   - **`exclude`** (default): Conditional/special-law non-application (`lexSpecialis`, `notwithstandingClause`). Target remains `normValid`; status becomes `OVERRIDDEN`.
-   - **`rebut`**: Direct normative contradiction (`checkHohfeldContradiction` OR `describeValidityIncompatibility` on the same actor pair & base action). Enforced by Gate 2 (`REBUT_WITHOUT_CONFLICT_USE_EXCLUDE`).
-   - **`invalidate`**: Destroys norm validity (`normValid = f`, status `INVALIDATED`, carries `invalidationScope ∈ {abInitio, prospective, interPartes}`). Requires $\mathit{rank}(\text{attacker}) \ge \mathit{rank}(\text{target})$ or $\mathit{cat}(\text{attacker}) = \text{competence}$.
-3. **Inter-Rule Non-Defeating `OverrideEdge` (`kind = "modify"`):**
-   - Never masks an unresolved Hohfeld contradiction in `conflict_detector.ts`.
-   - Split cleanly into two disjoint phases:
-     - **`preActivation`** (`additionalPreconditions`, `additionalExceptions`, `parameterMods` targeting `target.parameters` only): evaluated **inside** L3 WFS before target acceptance.
-     - **`postActivation`** (`actionPatch`, `quantitativeMods` targeting `target.quantitativeOutputs` only, `validityOverride`): evaluated **after** L3 acceptance.
-   - **Unified Priority Policy:** Active modifiers are sorted descending by `(NORM_RANK_LEVEL[rank], effectiveFrom, id asc)`. Across **all** `ActionTermModification` fields (`actionId`, `polarity`, `verb`, `object`, `label`, `qualifiersPatch[k]`), `validityOverride`, and `replace` quantitative mods, the highest-priority writer wins; equal-priority writers with unequal values emit an explicit `ModificationConflict`.
-   - **Gate 2 Disjointness:** A single rule may not emit both a defeating edge and a `modify` edge to the same `targetRuleId` (`CONFLICTING_OVERRIDE_KINDS`).
-
----
-
-## 4. Hohfeldian Involution & Post-Modification Conflict Detection
-
-For any Hohfeldian position $p$, correlative $\mathsf{C}$ and opposite $\mathsf{O}$ satisfy:
-
-$$\mathsf{C}(\mathsf{C}(p)) = p, \qquad \mathsf{O}(\mathsf{O}(p)) = p, \qquad \mathsf{C}(\mathsf{O}(p)) = \mathsf{O}(\mathsf{C}(p))$$
-
-Runtime conflict detection (`detectRuntimeConflicts` and `evaluateMultiRelationCase`) ALWAYS inspects **post-modification** effective positions `withReplacedPositionAction(r.effect, effectiveActionSpec)` and `effectiveValidity`.
-
----
-
-## 5. Multi-Relation Instantiation & Global Constraints
-
-Plane 1 rules remain role-abstract (`tenant`, `landlord`, `court`). `evaluateMultiRelationCase` evaluates each `LegalRelationInstance` in abstract role space, applies post-modification effects, binds concrete `LegalEntity` IDs via `RelationBinding`, and enforces declarative `GlobalConstraintSpec`s over shared scopes (`objectBindings[scopeObjectRole]`):
-- **`proRataAggregateCap`:** Whenever $\sum_{i=1}^n a_i > C$ on a shared scope, each allocation is reduced via exact integer floor arithmetic (`BigInt`):
-  $$a'_i = \left\lfloor \frac{a_i \cdot C}{\sum_{j=1}^n a_j} \right\rfloor \implies \sum_{i=1}^n a'_i \le C$$
-  Missing/unknown values yield `UNKNOWN_DEPENDENCIES`; disagreeing caps under `requireEqual` yield `CAP_DISAGREEMENT`.
-- **`exclusivityMutex`:** Flags or resolves concurrent activations exceeding `maxConcurrent` on a shared object/entity scope.
+위임 규칙의 금액과 모법상 자격이 모두 확정되어야 배분 하한에 반영합니다. 한 주택의 금액 합계 S가 상한 C보다 크면 청구액 a의 배분은 ⌊aC/S⌋입니다. 그 밖에는 a를 유지합니다. 금액 또는 지위가 미정이면 개별 하한·상한을 계산합니다. 참가 명단이 열려 있으면 추가 경쟁액의 상한은 무한합니다. 개별 상한들의 합이 동시에 실현된다고 해석할 수 없습니다. 같은 범위에서 공동 상한이 불일치하면 요청이 실패합니다. `Mutex`는 동일 범위에서 지정 규칙이 채택된 관계 수를 세어 초과 범위를 보고합니다.
