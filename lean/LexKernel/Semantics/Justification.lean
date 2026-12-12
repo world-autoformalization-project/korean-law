@@ -129,11 +129,21 @@ def Dispute.compile (d : Dispute) (ctx : Context) : Except String CoreProgram :=
       invalidates := [], rebuts := [] } : CoreRule)
   return ⟨rows, keys.map Judgment.ir⟩
 
-def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except String Truth3 := do
+/-- One compilation and one fixed point for all path and conclusion queries. -/
+structure Resolution where
+  program : CoreProgram
+  result : RefEvalResult
+
+def Dispute.resolveAll (d : Dispute) (ctx : Context) : Except String Resolution := do
   let prog ← d.compile ctx
-  unless prog.judgments.contains key.ir do throw "unbound conclusion"
-  let result := refEvalProgram prog {factVal := fun _ => .ok .tUnknown} .epistemic
-  return result.judgmentTruth prog (prog.judgments.indexOf key.ir)
+  return ⟨prog, refEvalProgram prog {factVal := fun _ => .ok .tUnknown} .epistemic⟩
+
+def Resolution.lookup (r : Resolution) (key : Judgment) : Except String Truth3 := do
+  unless r.program.judgments.contains key.ir do throw "unbound conclusion"
+  return r.result.judgmentTruth r.program (r.program.judgments.indexOf key.ir)
+
+def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except String Truth3 := do
+  (← d.resolveAll ctx).lookup key
 
 /-- Include rebuttals of this path without borrowing alternative producers. -/
 def supportNode (p : Program) (producer : Nat) (r : StatutoryRule) (k : Judgment) : Nat :=

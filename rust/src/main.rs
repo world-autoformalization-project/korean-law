@@ -79,12 +79,19 @@ fn main() -> Result<()> {
             audit::validate(&ir)?;
             projections::run(&ir, args[0] == "sync")
         }
+        ["compare"] => {
+            ensure!(
+                kernel().arg("--arguments").status()?.success(),
+                "kernel failed"
+            );
+            Ok(())
+        }
         ["port-law", rest @ ..] => port::run(rest),
         ["eval"] | ["eval", "--mode", "strict"] => evaluate(Mode::Strict),
         ["eval", "--interpretive"] | ["eval", "--mode", "interpretive"] => evaluate(Mode::Interpretive),
         ["eval", "--explore"] | ["eval", "--mode", "exploratory"] => evaluate(Mode::Exploratory),
         _ => bail!(
-            "usage: lexctl check | sync | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
+            "usage: lexctl check | sync | compare | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
         ),
     }
 }
