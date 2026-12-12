@@ -1,0 +1,1045 @@
+[
+  {
+    "vectorId": "HL_3_1_NEXT_DAY_ACTIVE",
+    "description": "인도·전입신고 완료 익일 0시 도래 시 대항력 L1/L2 tTrue, L3 true",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-02",
+        "events": {
+          "housingDeliveryDate": "2026-03-01",
+          "residentRegistrationDate": "2026-03-01"
+        }
+      },
+      "facts": {
+        "housingDelivered": true,
+        "residentRegistrationFiled": true
+      },
+      "ruleIds": [
+        "RULE-HL-3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-3-1"
+  },
+  {
+    "vectorId": "HL_3_1_SAME_DAY_INACTIVE",
+    "description": "인도·전입신고 당일에는 익일 0시 미도래로 L1/L2 tFalse, L3 false",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-01",
+        "events": {
+          "housingDeliveryDate": "2026-03-01",
+          "residentRegistrationDate": "2026-03-01"
+        }
+      },
+      "facts": {
+        "housingDelivered": true,
+        "residentRegistrationFiled": true
+      },
+      "ruleIds": [
+        "RULE-HL-3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-3-1"
+  },
+  {
+    "vectorId": "HL_3_1_MISSING_DATE_UNKNOWN",
+    "description": "인도·전입일자 미입력 시 시간 조건 미확정(L1/L2 tUnknown, L3 false)",
+    "request": {
+      "facts": {
+        "housingDelivered": true,
+        "residentRegistrationFiled": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-3-1"
+  },
+  {
+    "vectorId": "HL_3_3_1_ORDER_PRIMA_FACIE_PROVED",
+    "description": "소명(primaFacie) 충족 시 법원 발령 권한 L1/L2 tTrue, L3 true",
+    "request": {
+      "facts": {
+        "leaseholdRegApplicationFiled": true,
+        "causePrimaFacieShown": {
+          "kind": "proved",
+          "std": "primaFacie"
+        }
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3_3-1-ORDER"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-3_3-1-ORDER"
+  },
+  {
+    "vectorId": "HL_3_3_1_ORDER_TENANT_UNPROVEN_FAILS",
+    "description": "proponentParty='tenant' 하에서 임차인 소명 unproven 시 L1 tUnknown, L2 tFalse, L3 false",
+    "request": {
+      "facts": {
+        "leaseholdRegApplicationFiled": true,
+        "causePrimaFacieShown": {
+          "kind": "unproven",
+          "burdenBearer": "tenant",
+          "std": "primaFacie"
+        }
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3_3-1-ORDER"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-3_3-1-ORDER"
+  },
+  {
+    "vectorId": "HL_3_3_1_APPLY_OMITTED_UNKNOWN",
+    "description": "소명 사실 미입력(omitted) 시 L1/L2 모두 tUnknown, L3 false",
+    "request": {
+      "facts": {
+        "leaseEnded": true,
+        "depositUnreturned": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3_3-1-APPLY"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-3_3-1-APPLY"
+  },
+  {
+    "vectorId": "HL_3_4_EFFECTIVE_CHAIN_ACTIVE",
+    "description": "대항력 명제(opposing_power) 성립 및 소유권 이전 시 양수인 지위 승계 L1/L2 tTrue",
+    "request": {
+      "facts": {
+        "ownershipTransferred": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3-4"
+      ],
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "opposing_power",
+            "args": [
+              "tenant",
+              "house"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-3-4"
+  },
+  {
+    "vectorId": "HL_3_4_UNDECIDED_DEP_UNKNOWN",
+    "description": "대항력 명제(opposing_power) 미확정이고 직접 대항력 사실 미입력 시 L1/L2 tUnknown",
+    "request": {
+      "facts": {
+        "ownershipTransferred": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-3-4"
+      ],
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "opposing_power",
+            "args": [
+              "tenant",
+              "house"
+            ]
+          },
+          "value": "unknown"
+        }
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-3-4"
+  },
+  {
+    "vectorId": "HL_6_3_1_OPEN_SLOTS_PLEADING_CLOSURE",
+    "description": "예외 슬롯 undecided 시 L1/L2 tUnknown이나 L3 민사 변론주의 종결(true) 성립",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0
+      },
+      "ruleIds": [
+        "RULE-HL-6_3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-6_3-1"
+  },
+  {
+    "vectorId": "HL_6_3_1_UNPROVEN_RESIDENCE_ADJUDICATIVE_TRUE",
+    "description": "1~7호 거절사유 부존재 + 임대인(opponent) 실거주·중대사유 모두 unproven 시 L1 tUnknown, L2 tTrue, L3 true",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0,
+        "fraudulentLease": false,
+        "agreedCompensation": false,
+        "unauthorizedSublease": false,
+        "grossNegligenceDamage": false,
+        "housingDestroyed": false,
+        "demolitionOrReconstruction": false
+      },
+      "slotInputs": {
+        "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-6_3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-6_3-1"
+  },
+  {
+    "vectorId": "HL_6_3_1_PRIMA_FACIE_RESIDENCE_UNDERPROVED",
+    "description": "1~7호 거절사유 부존재 + highProbability 요건 슬롯에 primaFacie만 제출 시 증명도 미달 -> L1 tUnknown, L2 tTrue, L3 true",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0,
+        "fraudulentLease": false,
+        "agreedCompensation": false,
+        "unauthorizedSublease": false,
+        "grossNegligenceDamage": false,
+        "housingDestroyed": false,
+        "demolitionOrReconstruction": false
+      },
+      "slotInputs": {
+        "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
+          "kind": "proved",
+          "std": "primaFacie"
+        },
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-6_3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-6_3-1"
+  },
+  {
+    "vectorId": "HL_6_3_1_PROVED_RESIDENCE_DEFEATS_RENEWAL",
+    "description": "임대인 실거주 highProbability 입증 시 예외 성립 -> L1/L2 tFalse, L3 false",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0
+      },
+      "slotInputs": {
+        "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-6_3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-6_3-1"
+  },
+  {
+    "vectorId": "HL_6_3_1_EXPIRED_WINDOW_BLOCKS_FALLBACK",
+    "description": "정규 만료일 도과 시 근사 monthsBeforeExpiry=4로 우회 불가(L1/L2 tFalse)",
+    "request": {
+      "timeline": {
+        "asOf": "2026-11-15",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-11-15"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0,
+        "monthsBeforeExpiry": 4
+      },
+      "ruleIds": [
+        "RULE-HL-6_3-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-6_3-1"
+  },
+  {
+    "vectorId": "HL_7_1_ORDINANCE_CAP_MET",
+    "description": "조례 상한 300bps(3%) 이내 요청 + 부적절 슬롯 입증 시 L1/L2 tTrue, L3 true",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1030000,
+        "localOrdinanceCapBps": 300
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_7_1_ORDINANCE_EXCEEDED_RATIO_BYPASS_BLOCKED",
+    "description": "조례 3% 초과(1,040,000원) 시 보조 증액률 4%로 우회 불가(L1/L2 tFalse)",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1040000,
+        "localOrdinanceCapBps": 300,
+        "requestedIncreaseRatioPct": 4
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_7_1_MISSING_ORDINANCE_UNKNOWN",
+    "description": "조례 상한 미입력(undefined)이고 5% 이내 요청 시 K3 불확실성 보존(L1/L2 tUnknown, L3 false)",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1030000
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "unknown",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_7_1_EXCEEDING_5PCT_MISSING_ORDINANCE_FALSE",
+    "description": "v0.7 AFT 구간 정밀도: 조례 미입력(undefined)이어도 법정 5% 상한 초과(1,060,000원) 시 확정 거짓(L1/L2 tFalse, L3 false)",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1060000
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_7_1_NULL_ORDINANCE_5PCT_CAP_ACTIVE",
+    "description": "조례 부존재 확정(null) 시 법정 5% 상한 적용으로 L1/L2 tTrue, L3 true",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1050000,
+        "localOrdinanceCapBps": null
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_7_1_UNPROVEN_SLOT_PROPONENT_FAILS",
+    "description": "증액 부적절성 슬롯 unproven(부담: $proponent) 시 L1 tUnknown, L2 tFalse, L3 false",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "lastRentAgreementOrIncreaseDate": "2025-05-01"
+        }
+      },
+      "facts": {
+        "currentRentWon": 1000000,
+        "requestedRentWon": 1030000,
+        "localOrdinanceCapBps": null
+      },
+      "slotInputs": {
+        "HL-SLOT-7-1-INAPPROPRIATE-RENT": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        }
+      },
+      "ruleIds": [
+        "RULE-HL-7-1"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "unknown",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-7-1"
+  },
+  {
+    "vectorId": "HL_10_UNFAVORABLE_CLAUSE_VOID_ACTIVE",
+    "description": "법 위반 및 임차인 불리 약정 시 강행무효 규범 L1/L2 tTrue, L3 true",
+    "request": {
+      "facts": {
+        "clauseViolatesHousingLeaseAct": true,
+        "clauseUnfavorableToTenant": true
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-10"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "true",
+      "adjudicativeTruth": "true",
+      "burdenResolvedActive": true
+    },
+    "ruleId": "RULE-HL-10"
+  },
+  {
+    "vectorId": "HL_10_FAVORABLE_CLAUSE_INACTIVE",
+    "description": "임차인에게 유리한 약정 시 제10조 무효 규범 미적용(L1/L2 tFalse)",
+    "request": {
+      "facts": {
+        "clauseViolatesHousingLeaseAct": true,
+        "clauseUnfavorableToTenant": false
+      },
+      "timeline": {
+        "asOf": "2026-06-01"
+      },
+      "ruleIds": [
+        "RULE-HL-10"
+      ]
+    },
+    "expected": {
+      "epistemicTruth": "false",
+      "adjudicativeTruth": "false",
+      "burdenResolvedActive": false
+    },
+    "ruleId": "RULE-HL-10"
+  },
+  {
+    "vectorId": "HL_CORE_MULTIPATH_OPPOSING_POWER_AND_PRIORITY",
+    "description": "제3조 제1항(당일 미도래 false) 비활성 시에도 제3조의3 제5항 임차권등기 신규 취득이 opposing_power·priority_repayment_qualification을 독립 도출하여 제3조 제4항·제3조의2 제2항 활성화",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-3-1",
+        "RULE-HL-3_3-5-ACQUIRE",
+        "RULE-HL-3-4",
+        "RULE-HL-3_2-2"
+      ],
+      "timeline": {
+        "asOf": "2026-03-01",
+        "events": {
+          "housingDeliveryDate": "2026-03-01",
+          "residentRegistrationDate": "2026-03-01"
+        }
+      },
+      "facts": {
+        "housingDelivered": true,
+        "residentRegistrationFiled": true,
+        "leaseholdRegistrationCompleted": true,
+        "isPriorRegisteredTenant": false,
+        "subsequentToLeaseholdRegOrder": false,
+        "ownershipTransferred": true,
+        "hasFixedDate": true,
+        "auctionOrPublicSale": true
+      }
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true",
+          "institutionalFact:priority_repayment_qualification(tenant,house)": "true"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true",
+          "institutionalFact:priority_repayment_qualification(tenant,house)": "true"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3_3-5-ACQUIRE": "true",
+          "RULE-HL-3-4": "true",
+          "RULE-HL-3_2-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true",
+          "institutionalFact:priority_repayment_qualification(tenant,house)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_CORE_ART3_3_6_REBUTS_DECREE_SUPER_PRIORITY",
+    "description": "법률(rank 5) 제3조의3 제6항이 시행령(rank 4) 제10·11조 및 직접 전제(stipulated true)의 super_priority_eligible 명제를 전 계층에서 반박(rebut)",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-3_3-6",
+        "RULE-HL-DEC-10-11-2023"
+      ],
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "earliestMortgageDate": "2024-03-01"
+        }
+      },
+      "facts": {
+        "leaseholdRegistrationCompleted": true,
+        "subsequentToLeaseholdRegOrder": true,
+        "hasOpposingPowerBeforeAuctionReg": true,
+        "region": "seoul",
+        "depositWon": 100000000
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "super_priority_eligible",
+            "args": [
+              "tenant",
+              "house"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false"
+        },
+        "judgments": {
+          "institutionalFact:super_priority_eligible(tenant,house)": "false"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false"
+        },
+        "judgments": {
+          "institutionalFact:super_priority_eligible(tenant,house)": "false"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-3_3-6": "true",
+          "RULE-HL-DEC-10-11-2023": "false"
+        },
+        "judgments": {
+          "institutionalFact:super_priority_eligible(tenant,house)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_CORE_ART6_3_EXCLUDES_ART6_1_L1_L2_L3_DIVERGENCE",
+    "description": "임대인 실거주·중대사유 unproven 시 제6조의3 제1항의 제6조 제1항 exclude가 L1 unknown / L2 true(제6조1항·제6조2항 false) / L3 true로 보조 사실 없이 정확히 분기",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-6_3-1",
+        "RULE-HL-6-1",
+        "RULE-HL-6-2"
+      ],
+      "timeline": {
+        "asOf": "2027-01-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0,
+        "fraudulentLease": false,
+        "agreedCompensation": false,
+        "unauthorizedSublease": false,
+        "grossNegligenceDamage": false,
+        "housingDestroyed": false,
+        "demolitionOrReconstruction": false,
+        "landlordNotifiedIn6To2Months": false,
+        "tenantNotifiedBefore2Months": false
+      },
+      "slotInputs": {
+        "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-6_3-1": "unknown",
+          "RULE-HL-6-1": "unknown",
+          "RULE-HL-6-2": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "unknown"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_CORE_IMPLIED_RENEWAL_CHAIN_AND_ART6_2_EXCLUDE",
+    "description": "제6조 제1항 -> implied_lease_renewal 명제 -> 제6조 제2항 및 제6조의2 3개월 경과 해지권(exclude) 연쇄가 보조 사실 없이 전 계층 정합",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-6-1",
+        "RULE-HL-6-2",
+        "RULE-HL-6_2-1"
+      ],
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-01-31",
+          "terminationNoticeReceiptDate": "2026-04-01"
+        }
+      },
+      "facts": {
+        "landlordNotifiedIn6To2Months": false,
+        "tenantNotifiedBefore2Months": false,
+        "overdueRentMonths": 0,
+        "tenantSentTerminationNotice": true
+      },
+      "slotInputs": {
+        "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "true"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "true"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-6-1": "true",
+          "RULE-HL-6-2": "false",
+          "RULE-HL-6_2-1": "true"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_CORE_STIPULATED_OPPOSING_POWER_DRIVES_ART3_4",
+    "description": "상위 인도·전입 사실 없이 stipulatedJudgments(opposing_power=true)로 제3조 제4항 양수인 지위 승계 전 계층 활성화",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-3-1",
+        "RULE-HL-3-4"
+      ],
+      "timeline": {
+        "asOf": "2026-03-02",
+        "events": {
+          "housingDeliveryDate": "2026-03-01",
+          "residentRegistrationDate": "2026-03-01"
+        }
+      },
+      "facts": {
+        "housingDelivered": false,
+        "residentRegistrationFiled": false,
+        "ownershipTransferred": true
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "opposing_power",
+            "args": [
+              "tenant",
+              "house"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3-4": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3-4": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-3-1": "false",
+          "RULE-HL-3-4": "true"
+        },
+        "judgments": {
+          "institutionalFact:opposing_power(tenant,house)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "HL_CORE_NO_IMPLIED_RENEWAL_BEFORE_EXPIRY",
+    "description": "기존 만료 전 사건에서는 갱신 요구가 미정이어도 제6조 제1항의 기간 종료 요건은 거짓이다.",
+    "request": {
+      "ruleIds": [
+        "RULE-HL-6_3-1",
+        "RULE-HL-6-1",
+        "RULE-HL-6-2"
+      ],
+      "timeline": {
+        "asOf": "2026-08-01",
+        "events": {
+          "leaseExpiryDate": "2026-12-31",
+          "renewalDemandDate": "2026-08-01"
+        }
+      },
+      "facts": {
+        "renewalUsedCount": 0,
+        "tenantDemandedRenewal": true,
+        "overdueRentMonths": 0,
+        "fraudulentLease": false,
+        "agreedCompensation": false,
+        "unauthorizedSublease": false,
+        "grossNegligenceDamage": false,
+        "housingDestroyed": false,
+        "demolitionOrReconstruction": false,
+        "landlordNotifiedIn6To2Months": false,
+        "tenantNotifiedBefore2Months": false
+      },
+      "slotInputs": {
+        "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+          "kind": "unproven",
+          "burdenBearer": "landlord",
+          "std": "highProbability"
+        },
+        "HL-SLOT-6-3-MATERIAL-BREACH": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "epistemic": {
+        "rules": {
+          "RULE-HL-6_3-1": "unknown",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
+        }
+      },
+      "adjudicative": {
+        "rules": {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
+        }
+      },
+      "pleadingClosure": {
+        "rules": {
+          "RULE-HL-6_3-1": "true",
+          "RULE-HL-6-1": "false",
+          "RULE-HL-6-2": "false"
+        },
+        "judgments": {
+          "institutionalFact:implied_lease_renewal(tenant,landlord,house)": "false"
+        }
+      }
+    }
+  }
+]

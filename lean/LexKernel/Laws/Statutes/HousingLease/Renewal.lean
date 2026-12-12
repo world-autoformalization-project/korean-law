@@ -1,0 +1,201 @@
+import LexKernel.Laws.Statutes.HousingLease.Sources
+import LexKernel.Laws.Statutes.HousingLease.Slots
+import LexKernel.Laws.Statutes.HousingLease.Amounts
+
+namespace LexKernel.Laws.Statutes.HousingLease
+
+def RULE_HL_4_1 : 규범 where
+  id := "RULE-HL-4-1"
+  title := "최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)"
+  source := HL_ART_4_1
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .constitutive
+  mandatory := true
+  proponent := "tenant"
+  pre := .absent "contractTermMonths" 또는 .cmp (u := .months) .lt (.input "contractTermMonths") (.const 24)
+  exc := some (.neg (.absent "contractTermMonths") 그리고 사실 "tenantClaimsShorterTermValid" "임차인이 2년 미만 기간의 유효함을 주장")
+  primary := .position (.immunity "tenant" "landlord"
+    { id := "minimum_two_year_lease_term" })
+  temporal := some (.duration 24)
+  references := ["RULE-CIVIL-618"]
+  protectedParty := some "tenant"
+  fiction := some "기간을 정하지 아니하거나 2년 미만으로 정한 임대차는 그 기간을 2년으로 본다"
+  interpretiveCommitments := [{ phrase := "기간을 정하지 아니하거나", choice := "명시적 null", rationale := "미입력과 기간 미정을 구별" }]
+
+def RULE_HL_4_2 : 규범 where
+  id := "RULE-HL-4-2"
+  title := "임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항)"
+  source := HL_ART_4_2
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .constitutive
+  mandatory := true
+  proponent := "tenant"
+  pre := (사실 "leaseEnded" "임대차기간 만료·종료"
+    그리고 사실 "depositUnreturned" "보증금 미반환")
+  primary := .position (.immunity "tenant" "landlord"
+    { id := "statutory_lease_continuation_until_deposit_return" })
+  references := ["RULE-HL-4-1"]
+  fiction := some "임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다"
+
+private def noTimelyNotice : ConditionExpr :=
+  (.neg (.guarded ["landlordNoticeDate"]
+      (.temporal (.window "leaseExpiryDate" "landlordNoticeDate" 6 2))
+      (사실 "landlordNotifiedIn6To2Months" "임대인 만료 6~2개월 전 거절·변경 통지"))
+    그리고 .neg (사실 "tenantNotifiedBefore2Months" "임차인 만료 2개월 전 통지"))
+
+def RULE_HL_6_1 : 규범 where
+  id := "RULE-HL-6-1"
+  title := "묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)"
+  source := HL_ART_6_1_3
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .constitutive
+  mandatory := true
+  proponent := "tenant"
+  pre := .guarded ["leaseExpiryDate"]
+    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noTimelyNotice) noTimelyNotice
+  exc := some ((.cmp (u := .months) .ge (.input "overdueRentMonths") (.const 2)
+      또는 .slot HL_SLOT_6_3_MATERIAL_BREACH))
+  references := ["RULE-HL-4-1"]
+  interpretiveCommitments := [{ phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "날짜 단위에서 만료 전 의제 방지" }]
+  fiction := some "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
+  primary := .institution "implied_lease_renewal" ["tenant","landlord","house"]
+  coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
+
+private def impliedRenewal : ConditionExpr :=
+  .guarded ["leaseExpiryDate",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"]
+    (판단 (.institution "implied_lease_renewal" ["tenant","landlord","house"]))
+    ((판단 (.institution "implied_lease_renewal" ["tenant","landlord","house"])
+      또는 사실 "renewedByImpliedRenewal" "제6조 제1항에 따른 묵시적 갱신 성립"))
+
+def RULE_HL_6_2 : 규범 where
+  id := "RULE-HL-6-2"
+  title := "묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)"
+  source := HL_ART_6_2
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .constitutive
+  mandatory := true
+  proponent := "tenant"
+  pre := impliedRenewal
+  primary := .position (.immunity "tenant" "landlord"
+    { id := "implied_renewal_two_year_term" })
+  temporal := some (.duration 24)
+  references := ["RULE-HL-6-1"]
+  fiction := some "제1항의 경우 임대차의 존속기간은 2년으로 본다"
+
+def RULE_HL_6_2_1 : 규범 where
+  id := "RULE-HL-6_2-1"
+  title := "묵시적 갱신 후 해지 효력 발생"
+  source := HL_ART_6_2_1_2
+  rank := .statute
+  regime := .protectiveTeleological
+  mandatory := true
+  proponent := "tenant"
+  pre := .clause "renewal" (.guarded ["leaseExpiryDate"]
+      (impliedRenewal 그리고 .temporal (.nextDay ["leaseExpiryDate"] (some "terminationNoticeReceiptDate")))
+      impliedRenewal) 그리고
+    사실 "tenantSentTerminationNotice" "임차인의 계약해지 통지 임대인 도달" 그리고
+    .temporal (.elapsed "terminationNoticeReceiptDate" 3)
+  category := .constitutive
+  primary := .institution "renewed_lease_terminated" ["tenant","landlord","house"]
+  references := ["RULE-HL-6-1","RULE-HL-6-2"]
+  overrides := [⟨"RULE-HL-6-2", .exclude, .notwithstandingClause⟩]
+  coupledArticleJustification := some "제6조의2 제1항(묵시적 갱신 임차인의 계약해지 통지권)과 제2항(도달 후 3개월 경과 효력 발생)은 단일 해지 형성권의 행사와 시간적 효력 발생 시점"
+  interpretiveCommitments := [
+    { phrase := "계약이 갱신된 경우", choice := "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함", rationale := "통지 권능과 행사 결과의 시점 구별" },
+    { phrase := "통지를 받은 날부터 3개월이 지나면"
+      choice := "민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용"
+      rationale := "90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택" }]
+
+def RULE_HL_6_2_NOTICE : 규범 where
+  id := "RULE-HL-6_2-NOTICE"
+  title := "묵시적 갱신 임차인의 계약해지 통지 권능"
+  source := HL_ART_6_2_1_2
+  category := .competence
+  proponent := "tenant"
+  pre := impliedRenewal
+  primary := .position (.power "tenant" "landlord" { id := "notify_lease_termination" })
+  coupledArticleJustification := some "공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건"
+
+def RULE_HL_6_3_1 : 규범 where
+  id := "RULE-HL-6_3-1"
+  title := "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)"
+  source := HL_ART_6_3_1_2
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .competence
+  mandatory := true
+  proponent := "tenant"
+  pre := (.guarded ["leaseExpiryDate","renewalDemandDate"]
+      (.temporal (.window "leaseExpiryDate" "renewalDemandDate" 6 2))
+      ((.cmp (u := .months) .ge (.input "monthsBeforeExpiry") (.const 2)
+        그리고 .cmp (u := .months) .le (.input "monthsBeforeExpiry") (.const 6)))
+    그리고 .cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)
+    그리고 사실 "tenantDemandedRenewal" "임차인 계약갱신 요구 행사")
+  exc := some ((.cmp (u := .months) .ge (.input "overdueRentMonths") (.const 2)
+      또는 사실 "fraudulentLease" "2호: 거짓·부정 임차"
+      또는 사실 "agreedCompensation" "3호: 합의 상당 보상 제공"
+      또는 사실 "unauthorizedSublease" "4호: 무단 전대"
+      또는 사실 "grossNegligenceDamage" "5호: 고의·중과실 파손"
+      또는 사실 "housingDestroyed" "6호: 목적물 멸실"
+      또는 사실 "demolitionOrReconstruction" "7호: 적법 철거·재건축"
+      또는 .slot HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE
+      또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
+  primary := .position (.power "tenant" "landlord"
+    { id := "renew_lease_for_two_years_once", qualifiers := [("maxUses", "1"), ("durationYears", "2")] })
+  references := ["RULE-HL-6-1","RULE-HL-7-1"]
+  overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩]
+  enumeration := some .exhaustive
+  coupledArticleJustification := some "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도"
+
+def RULE_HL_6_3_4 : 규범 where
+  id := "RULE-HL-6_3-4"
+  title := "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)"
+  source := HL_ART_6_3_4
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .competence
+  mandatory := true
+  proponent := "tenant"
+  pre := 사실 "renewedByDemand" "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차"
+  primary := .position (.power "tenant" "landlord"
+    { id := "notify_lease_termination" })
+  references := ["RULE-HL-6_3-1","RULE-HL-6_2-1"]
+  mutatis := some ⟨"RULE-HL-6_2-1", "RULE-HL-6_3-4-DERIVED", "renewal", "RULE-HL-6_3-1"⟩
+
+def RULE_HL_6_3_5 : 규범 where
+  id := "RULE-HL-6_3-5"
+  title := "제3자 임대에 따른 손해배상 책임"
+  source := HL_ART_6_3_5_6
+  rank := .statute
+  regime := .protectiveTeleological
+  category := .conduct
+  mandatory := true
+  proponent := "tenant"
+  pre := (사실 "refusedUnderActualResidence" "제6조의3 제1항 제8호 실거주 사유로 거절"
+    그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
+  exc := some (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY)
+  primary := .position (.duty "landlord" "tenant"
+    { id := "pay_renewal_refusal_damages" })
+  references := ["RULE-HL-6_3-1"]
+  coupledArticleJustification := some "제5항 책임과 제6항 산정의 공통 원문 레코드. 산정은 별도 규칙으로 분리"
+  additional := [.institution "damages_liability" ["tenant","landlord"]]
+
+def RULE_HL_6_3_6 : 규범 where
+  id := "RULE-HL-6_3-6"
+  title := "손해배상액 예정 합의 부재 시 법정 산정"
+  source := HL_ART_6_3_5_6
+  category := .constitutive
+  proponent := "tenant"
+  pre := 판단 (.institution "damages_liability" ["tenant","landlord"]) 그리고
+    .neg (사실 "damagesAgreedAtRefusal" "거절 당시 손해배상액의 예정에 관한 합의")
+  primary := .position (.claim "tenant" "landlord" { id := "pay_statutory_max_three_formula_damages" })
+  outputs := [("statutoryDamagesWon", statutoryDamages)]
+  references := ["RULE-HL-6_3-5"]
+  coupledArticleJustification := some "공통 원문 중 제6항의 금액 결정만 담당"
+  interpretiveCommitments := [{ phrase := "합의가 이루어지지 않는 한", choice := "합의 부재 확인 시 법정 산식 적용", rationale := "책임 성립과 액수 산정 분리" }]
+
+end LexKernel.Laws.Statutes.HousingLease

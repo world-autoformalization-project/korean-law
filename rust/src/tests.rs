@@ -1,0 +1,188 @@
+use super::*;
+
+fn registry() -> V {
+    let mut kernel = Command::new(format!(
+        "../lean/.lake/build/bin/lexkernel{}",
+        std::env::consts::EXE_SUFFIX
+    ));
+    let output = kernel.arg("export").output().unwrap();
+    assert!(output.status.success());
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn wrong_tier_or_authorization_is_rejected() {
+    let mut ir = registry();
+    audit::validate(&ir).unwrap();
+    let decree = ir["modules"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|m| m["path"].as_str().unwrap().starts_with("decrees/"))
+        .unwrap();
+    decree["rules"][0]["delegation"]["subject"] = json!("unrelated");
+    assert!(audit::validate(&ir).is_err());
+    let mut ir = registry();
+    ir["modules"][0]["rules"][0]["rank"] = json!("constitution");
+    assert!(audit::validate(&ir).is_err());
+}
+
+#[test]
+fn rejects_unresolved_oppositions() {
+    let mut ir = registry();
+    for m in ir["modules"].as_array_mut().unwrap() {
+        for r in m["rules"].as_array_mut().unwrap() {
+            r["overrides"] = json!([]);
+        }
+    }
+    assert!(audit::validate(&ir)
+        .unwrap_err()
+        .to_string()
+        .contains("conflict"));
+}
+
+#[test]
+fn rejects_unreviewed_changes_to_source_or_ast() {
+    let ir = registry();
+    let m = &ir["modules"][0];
+    let mut src = read(&format!(
+        "../src/laws/{}/source_texts.json",
+        m["path"].as_str().unwrap()
+    ))
+    .unwrap();
+    let mut links = read("../tests/trace.json").unwrap();
+    audit::report(m, &src, &links).unwrap();
+    let original = src[0].clone();
+    src[0]["verbatimText"] = json!("modified");
+    assert!(audit::report(m, &src, &links).is_err());
+    src[0] = original;
+    let id = m["rules"][0]["id"].as_str().unwrap();
+    links[id][0]["expected"] = json!("modified");
+    assert!(audit::report(m, &src, &links).is_err());
+    links[id] = json!([]);
+    assert!(audit::report(m, &src, &links).is_err());
+}
+
+#[test]
+fn bfs_does_not_accept_arbitrary_failure_as_counterexample() {
+    let mut models = read("../tla/protocols.json").unwrap();
+    let p = models
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|p| p["expectedOutcome"] == "MUST_VIOLATE_INVARIANT")
+        .unwrap();
+    assert!(protocol::bfs(p).is_ok());
+    let expected = p["expectedViolatedInvariant"].clone();
+    p["expectedViolatedInvariant"] = json!("WrongInvariant");
+    assert!(protocol::bfs(p).is_err());
+    p["expectedViolatedInvariant"] = expected;
+    p["transitions"] = json!([]);
+    p["terminalCondition"] = json!({"op":"const","value":false});
+    assert!(protocol::bfs(p)
+        .unwrap_err()
+        .to_string()
+        .contains("deadlock"));
+}
+
+#[test]
+fn rejects_dangling_edges_and_forged_hierarchy() {
+    let original = registry();
+    for (key, value) in [
+        ("level", V::Null),
+        ("level", json!(6)),
+        ("anchor", json!(" ")),
+        ("conflicts", json!(["missing"])),
+        ("derivedFrom", json!("missing")),
+        (
+            "pre",
+            json!({"op":"judgment","args":[{"op":"normValid","args":["missing"]}]}),
+        ),
+    ] {
+        let mut ir = original.clone();
+        ir["modules"][0]["rules"][0][key] = value;
+        assert!(audit::validate(&ir).is_err(), "{key}");
+    }
+    let mut ir = original.clone();
+    let m = ir["modules"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|m| !m["tables"].as_array().unwrap().is_empty())
+        .unwrap();
+    m["tables"][0]["rows"][0]["values"] = json!({});
+    assert!(audit::validate(&ir).is_err());
+}
+
+#[test]
+fn relocking_a_source_does_not_approve_it() {
+    let ir = registry();
+    let links = read("../tests/trace.json").unwrap();
+    for m in array(&ir["modules"]).unwrap() {
+        let records = read(&format!(
+            "../src/laws/{}/source_texts.json",
+            text(&m["path"]).unwrap()
+        ))
+        .unwrap();
+        audit::report(m, &records, &links).unwrap();
+        for (key, value) in [
+            ("statuteTitle", json!("unrelated")),
+            ("effectiveTo", json!("2025-02-29")),
+            ("extra", json!("unexpected")),
+        ] {
+            let mut altered = records.clone();
+            altered[0][key] = value;
+            assert!(audit::report(m, &altered, &links).is_err(), "{key}");
+        }
+        let mut altered = records.clone();
+        altered[0]["verbatimText"] = json!("modified");
+        altered[0]["verbatimHash"] = json!(port::digest("modified"));
+        assert!(audit::report(m, &altered, &links).is_err());
+        let mut trivial = links.clone();
+        let id = text(&m["rules"][0]["id"]).unwrap();
+        trivial[id][0]["path"] = json!("/id");
+        trivial[id][0]["expected"] = json!(id);
+        assert!(audit::report(m, &records, &trivial).is_err());
+    }
+}
+
+#[test]
+fn protocol_checks_even_unreachable_updates_and_short_circuits() {
+    let models = read("../tla/protocols.json").unwrap();
+    for p in array(&models).unwrap() {
+        protocol::bfs(p).unwrap();
+        protocol::project(p).unwrap();
+    }
+    let pass = array(&models)
+        .unwrap()
+        .iter()
+        .find(|p| p["expectedOutcome"] == "MUST_PASS")
+        .unwrap();
+    let mut unknown = pass.clone();
+    unknown["expectedOutcome"] = json!("TYPO");
+    let mut empty = pass.clone();
+    empty["invariants"] = json!([]);
+    let mut shadow = pass.clone();
+    shadow["variables"][0]["name"] = json!("Spec");
+    let mut hidden = pass.clone();
+    hidden["transitions"].as_array_mut().unwrap().push(json!({"name":"Never","guard":{"op":"const","value":false},"updates":{"ghost":{"op":"const","value":true}}}));
+    let mut short = pass.clone();
+    short["invariants"][0]["expr"] =
+        json!({"op":"or","args":[{"op":"const","value":true},{"op":"var","name":"absent"}]});
+    for invalid in [unknown, empty, shadow, hidden, short] {
+        assert!(protocol::bfs(&invalid).is_err());
+        assert!(protocol::project(&invalid).is_err());
+    }
+}
+
+#[test]
+fn source_normalization_preserves_internal_whitespace() {
+    assert_eq!(port::digest("\r\nabc\r\nxyz "), port::digest("abc\nxyz"));
+    assert_ne!(port::digest("a b"), port::digest("ab"));
+}
+
+#[test]
+fn authority_cannot_be_self_certified() {
+    let req = json!({"facts":{},"slotInputs":{"x":{"sourceTier":"judicial","kind":"proved","std":"highProbability"}}});
+    assert!(interpretive::prepare(&req, false).is_err());
+}

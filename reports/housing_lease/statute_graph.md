@@ -1,60 +1,64 @@
-# 규범 의존성·위임·우선순위·준용 그래프 — `housing_lease`
+# 규범 관계
 
-- **노드(규범) 수:** 20 | **엣지(관계) 수:** 33 | **위임 순환 여부:** ✅ 순환 없음 | **준용 순환 여부:** ✅ 순환 없음
+| 규칙 | 근거 | 효과 |
+|---|---|---|
+| RULE-HL-3-1 | 제3조 제1항 | 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party<br>법률행위 효력 lease · relativeValid true<br>제도적 사실 opposing_power(tenant, house) |
+| RULE-HL-3-4 | 제3조 제4항 | 지위 의무 · transferee → tenant · 작위 assume_landlord_position_and_return_deposit |
+| RULE-HL-3_2-2 | 제3조의2 제2항 | 지위 청구권 · tenant → auctionCourt · 작위 priority_deposit_repayment_over_junior_creditors |
+| RULE-HL-3_3-1-APPLY | 제3조의3 제1항·제2항 | 지위 권능 · tenant → court · 작위 initiate_leasehold_registration_proceeding |
+| RULE-HL-3_3-1-ORDER | 제3조의3 제1항·제2항 | 지위 권능 · court → landlord · 작위 issue_leasehold_registration_order |
+| RULE-HL-3_3-5-ACQUIRE | 제3조의3 제5항 | 지위 면책 · tenant → thirdParty · 작위 acquire_opposing_and_priority_via_registration<br>법률행위 효력 lease · relativeValid true<br>제도적 사실 opposing_power(tenant, house)<br>제도적 사실 priority_repayment_qualification(tenant, house) |
+| RULE-HL-3_3-5-PRESERVE | 제3조의3 제5항 | 지위 면책 · tenant → thirdParty · 작위 preserve_opposing_and_priority_after_move_out<br>제도적 사실 opposing_power(tenant, house)<br>제도적 사실 priority_repayment_qualification(tenant, house) |
+| RULE-HL-3_3-6 | 제3조의3 제6항 | 지위 무권리 · tenant → auctionCourt · 작위 super_priority_deposit_repayment |
+| RULE-HL-4-1 | 제4조 제1항 | 지위 면책 · tenant → landlord · 작위 minimum_two_year_lease_term |
+| RULE-HL-4-2 | 제4조 제2항 | 지위 면책 · tenant → landlord · 작위 statutory_lease_continuation_until_deposit_return |
+| RULE-HL-6-1 | 제6조 제1항·제3항 | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
+| RULE-HL-6-2 | 제6조 제2항 | 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term |
+| RULE-HL-6_2-1 | 제6조의2 제1항·제2항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
+| RULE-HL-6_2-NOTICE | 제6조의2 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 notify_lease_termination |
+| RULE-HL-6_3-1 | 제6조의3 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 renew_lease_for_two_years_once (maxUses=1, durationYears=2) |
+| RULE-HL-6_3-4 | 제6조의3 제4항 | 지위 권능 · tenant → landlord · 작위 notify_lease_termination |
+| RULE-HL-6_3-5 | 제6조의3 제5항·제6항 | 지위 의무 · landlord → tenant · 작위 pay_renewal_refusal_damages<br>제도적 사실 damages_liability(tenant, landlord) |
+| RULE-HL-6_3-6 | 제6조의3 제5항·제6항 | 지위 청구권 · tenant → landlord · 작위 pay_statutory_max_three_formula_damages |
+| RULE-HL-7-1 | 제7조 제1항·제2항 | 지위 권능 · landlord → tenant · 작위 increase_rent_within_5_percent_cap (maxFractionDenominator=20, waitYears=1) |
+| RULE-HL-7-1-REDUCE | 제7조 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 reduce_rent_or_deposit |
+| RULE-HL-8-1 | 제8조 제1항·제3항 | 지위 청구권 · tenant → auctionCourt · 작위 super_priority_deposit_repayment<br>제도적 사실 super_priority_eligible(tenant, house) |
+| RULE-HL-10 | 제10조 | 지위 무권능 · landlord → tenant · 작위 enforce_tenant_unfavorable_waiver<br>법률행위 효력 tenant_unfavorable_waiver · void |
+| RULE-HL-6_3-4-DERIVED | 제6조의3 제4항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
 
-```mermaid
-flowchart LR
-  RULE_HL_3_1["RULE-HL-3-1 (제3조 제1항)"]
-  RULE_HL_3_4["RULE-HL-3-4 (제3조 제4항)"]
-  RULE_HL_3_2_2["RULE-HL-3_2-2 (제3조의2 제2항)"]
-  RULE_HL_3_3_1_APPLY["RULE-HL-3_3-1-APPLY (제3조의3 제1항·제2항)"]
-  RULE_HL_3_3_1_ORDER["RULE-HL-3_3-1-ORDER (제3조의3 제1항·제2항)"]
-  RULE_HL_3_3_5_ACQUIRE["RULE-HL-3_3-5-ACQUIRE (제3조의3 제5항)"]
-  RULE_HL_3_3_5_PRESERVE["RULE-HL-3_3-5-PRESERVE (제3조의3 제5항)"]
-  RULE_HL_3_3_6["RULE-HL-3_3-6 (제3조의3 제6항)"]
-  RULE_HL_4_1["RULE-HL-4-1 (제4조 제1항)"]
-  RULE_HL_4_2["RULE-HL-4-2 (제4조 제2항)"]
-  RULE_HL_6_1["RULE-HL-6-1 (제6조 제1항·제3항)"]
-  RULE_HL_6_2["RULE-HL-6-2 (제6조 제2항)"]
-  RULE_HL_6_2_1["RULE-HL-6_2-1 (제6조의2 제1항·제2항)"]
-  RULE_HL_6_3_1["RULE-HL-6_3-1 (제6조의3 제1항·제2항)"]
-  RULE_HL_6_3_4["RULE-HL-6_3-4 (제6조의3 제4항)"]
-  RULE_HL_6_3_5["RULE-HL-6_3-5 (제6조의3 제5항·제6항)"]
-  RULE_HL_7_1["RULE-HL-7-1 (제7조 제1항·제2항)"]
-  RULE_HL_7_1_REDUCE["RULE-HL-7-1-REDUCE (제7조 제1항·제2항)"]
-  RULE_HL_8_1["RULE-HL-8-1 (제8조 제1항·제3항)"]
-  RULE_HL_10["RULE-HL-10 (제10조)"]
-  RULE_HL_3_1 -->|"참조"| RULE_CIVIL_618
-  RULE_HL_3_4 -->|"참조"| RULE_HL_3_1
-  RULE_HL_3_2_2 -->|"참조"| RULE_HL_3_1
-  RULE_HL_3_3_1_APPLY -->|"참조"| RULE_HL_3_1
-  RULE_HL_3_3_1_APPLY -->|"참조"| RULE_HL_3_2_2
-  RULE_HL_3_3_1_ORDER -->|"참조"| RULE_HL_3_3_1_APPLY
-  RULE_HL_3_3_5_ACQUIRE -->|"참조"| RULE_HL_3_3_1_ORDER
-  RULE_HL_3_3_5_ACQUIRE -->|"참조"| RULE_HL_3_1
-  RULE_HL_3_3_5_ACQUIRE -->|"참조"| RULE_HL_3_2_2
-  RULE_HL_3_3_5_PRESERVE -->|"참조"| RULE_HL_3_3_1_ORDER
-  RULE_HL_3_3_5_PRESERVE -->|"참조"| RULE_HL_3_1
-  RULE_HL_3_3_5_PRESERVE -->|"참조"| RULE_HL_3_2_2
-  RULE_HL_3_3_6 -->|"참조"| RULE_HL_3_3_5_ACQUIRE
-  RULE_HL_3_3_6 -->|"참조"| RULE_HL_3_3_5_PRESERVE
-  RULE_HL_3_3_6 -->|"참조"| RULE_HL_8_1
-  RULE_HL_3_3_6 ==>|"override: lexSpecialis"| RULE_HL_8_1
-  RULE_HL_4_1 -->|"참조"| RULE_CIVIL_618
-  RULE_HL_4_2 -->|"참조"| RULE_HL_4_1
-  RULE_HL_6_1 -->|"참조"| RULE_HL_4_1
-  RULE_HL_6_2 -->|"참조"| RULE_HL_6_1
-  RULE_HL_6_2_1 -->|"참조"| RULE_HL_6_1
-  RULE_HL_6_2_1 -->|"참조"| RULE_HL_6_2
-  RULE_HL_6_2_1 ==>|"override: notwithstandingClause"| RULE_HL_6_2
-  RULE_HL_6_3_1 -->|"참조"| RULE_HL_6_1
-  RULE_HL_6_3_1 -->|"참조"| RULE_HL_7_1
-  RULE_HL_6_3_1 ==>|"override: notwithstandingClause"| RULE_HL_6_1
-  RULE_HL_6_3_4 -->|"참조"| RULE_HL_6_3_1
-  RULE_HL_6_3_4 -->|"참조"| RULE_HL_6_2_1
-  RULE_HL_6_3_4 ==>|"준용"| RULE_HL_6_2_1
-  RULE_HL_6_3_5 -->|"참조"| RULE_HL_6_3_1
-  RULE_HL_7_1_REDUCE -->|"참조"| RULE_HL_7_1
-  RULE_HL_8_1 -->|"참조"| RULE_HL_3_1
-  RULE_HL_10 -->|"참조"| RULE_CIVIL_618
-```
+- "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")
+- "RULE-HL-3-4" → "RULE-HL-3-1" ("references")
+- "RULE-HL-3_2-2" → "RULE-HL-3-1" ("references")
+- "RULE-HL-3_3-1-APPLY" → "RULE-HL-3-1" ("references")
+- "RULE-HL-3_3-1-APPLY" → "RULE-HL-3_2-2" ("references")
+- "RULE-HL-3_3-1-ORDER" → "RULE-HL-3_3-1-APPLY" ("references")
+- "RULE-HL-3_3-5-ACQUIRE" → "RULE-HL-3_3-1-ORDER" ("references")
+- "RULE-HL-3_3-5-ACQUIRE" → "RULE-HL-3-1" ("references")
+- "RULE-HL-3_3-5-ACQUIRE" → "RULE-HL-3_2-2" ("references")
+- "RULE-HL-3_3-5-PRESERVE" → "RULE-HL-3_3-1-ORDER" ("references")
+- "RULE-HL-3_3-5-PRESERVE" → "RULE-HL-3-1" ("references")
+- "RULE-HL-3_3-5-PRESERVE" → "RULE-HL-3_2-2" ("references")
+- "RULE-HL-3_3-6" → "RULE-HL-3_3-5-ACQUIRE" ("references")
+- "RULE-HL-3_3-6" → "RULE-HL-3_3-5-PRESERVE" ("references")
+- "RULE-HL-3_3-6" → "RULE-HL-8-1" ("references")
+- "RULE-HL-3_3-6" → "RULE-HL-8-1" ("exclude")
+- "RULE-HL-4-1" → "RULE-CIVIL-618" ("references")
+- "RULE-HL-4-2" → "RULE-HL-4-1" ("references")
+- "RULE-HL-6-1" → "RULE-HL-4-1" ("references")
+- "RULE-HL-6-2" → "RULE-HL-6-1" ("references")
+- "RULE-HL-6_2-1" → "RULE-HL-6-1" ("references")
+- "RULE-HL-6_2-1" → "RULE-HL-6-2" ("references")
+- "RULE-HL-6_2-1" → "RULE-HL-6-2" ("exclude")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-7-1" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1" ("exclude")
+- "RULE-HL-6_3-4" → "RULE-HL-6_3-1" ("references")
+- "RULE-HL-6_3-4" → "RULE-HL-6_2-1" ("references")
+- "RULE-HL-6_3-5" → "RULE-HL-6_3-1" ("references")
+- "RULE-HL-6_3-6" → "RULE-HL-6_3-5" ("references")
+- "RULE-HL-7-1-REDUCE" → "RULE-HL-7-1" ("references")
+- "RULE-HL-8-1" → "RULE-HL-3-1" ("references")
+- "RULE-HL-10" → "RULE-CIVIL-618" ("references")
+- "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_2-1" ("references")
+- "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-4" ("references")
+- "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-1" ("exclude")

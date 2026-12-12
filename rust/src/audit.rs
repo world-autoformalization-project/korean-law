@@ -1,0 +1,834 @@
+//! Render the exported executable tree. A human still reviews legal equivalence.
+use crate::{array, text, V};
+use anyhow::{bail, ensure, Context, Result};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn position_label(kind: &str) -> Result<&str> {
+    Ok(match kind {
+        "claim" => "청구권",
+        "duty" => "의무",
+        "noRight" => "무권리",
+        "privilege" => "자유",
+        "power" => "권능",
+        "liability" => "피변경 지위",
+        "immunity" => "면책",
+        "disability" => "무권능",
+        _ => bail!("unknown jural position"),
+    })
+}
+
+fn show(v: &V) -> String {
+    v.as_str()
+        .map(str::to_owned)
+        .unwrap_or_else(|| v.to_string())
+}
+
+fn validity_label(status: &V) -> Result<&str> {
+    let value = nonblank(status)?;
+    Ok(value
+        .strip_prefix("LexKernel.LegalValidity.")
+        .unwrap_or(value))
+}
+
+fn judgment(node: &V) -> Result<String> {
+    let args = array(&node["args"])?;
+    Ok(match (text(&node["op"])?, args.as_slice()) {
+        ("position", [p]) => {
+            let polarity = match text(&p["polarity"])? {
+                "do" => "작위",
+                "refrain" => "부작위",
+                _ => bail!("unknown action polarity"),
+            };
+            let qualifiers = array(&p["qualifiers"])?
+                .iter()
+                .map(|pair| {
+                    let [key, value] = array(pair)?.as_slice() else {
+                        bail!("bad qualifier")
+                    };
+                    Ok(format!("{}={}", nonblank(key)?, text(value)?))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            let mut label = format!(
+                "지위 {} · {} → {} · {polarity} {}",
+                position_label(text(&p["kind"])?)?,
+                nonblank(&p["actor"])?,
+                nonblank(&p["counterparty"])?,
+                nonblank(&p["action"])?
+            );
+            if !qualifiers.is_empty() {
+                label += &format!(" ({})", qualifiers.join(", "));
+            }
+            label
+        }
+        ("institution", [predicate, terms]) => {
+            let terms = array(terms)?.iter().map(text).collect::<Result<Vec<_>>>()?;
+            format!("제도적 사실 {}({})", nonblank(predicate)?, terms.join(", "))
+        }
+        ("validity", [act, status]) => format!(
+            "법률행위 효력 {} · {}",
+            nonblank(act)?,
+            validity_label(status)?
+        ),
+        _ => bail!("invalid judgment {node}"),
+    })
+}
+
+// The compatibility fields project the first position and validity. They are
+// never independent conclusions, even when the primary judgment is institutional.
+pub(crate) fn conclusions(rule: &V) -> Result<Vec<String>> {
+    let id = nonblank(&rule["id"])?;
+    let nodes = array(&rule["conclusions"])?;
+    ensure!(!nodes.is_empty(), "empty conclusions {id}");
+    let mut labels = Vec::new();
+    let mut effect = &V::Null;
+    let mut validity = None;
+    for (index, node) in nodes.iter().enumerate() {
+        ensure!(!nodes[..index].contains(node), "duplicate conclusion {id}");
+        labels.push(judgment(node).with_context(|| format!("bad conclusion {id}"))?);
+        if node["op"] == "position" && effect.is_null() {
+            effect = &node["args"][0];
+        }
+        if node["op"] == "validity" && validity.is_none() {
+            validity = Some(validity_label(&node["args"][1])?);
+        }
+    }
+    ensure!(
+        rule.get("effect") == Some(effect),
+        "inconsistent position projection {id}"
+    );
+    let projected = rule
+        .get("validity")
+        .context("missing validity projection")?;
+    ensure!(
+        if projected.is_null() {
+            validity.is_none()
+        } else {
+            Some(validity_label(projected)?) == validity
+        },
+        "inconsistent validity projection {id}"
+    );
+    Ok(labels)
+}
+
+fn render(v: &V) -> Result<String> {
+    if v.is_null() {
+        return Ok("없음".into());
+    }
+    let a = &v["args"];
+    let e = |i: usize| render(&a[i]);
+    let s = |i: usize| show(&a[i]);
+    Ok(match text(&v["op"])? {
+        "fact" => {
+            let mut details = vec![s(0)];
+            for (i, name) in [(2, "증명도"), (3, "부담"), (4, "역할")] {
+                if !a[i].is_null() {
+                    details.push(format!("{name} {}", s(i)));
+                }
+            }
+            format!("{} ({})", s(1), details.join(" · "))
+        }
+        "slot" => format!("미결 판단 {} ({} · {} · 부담 {})", s(1), s(0), s(3), s(2)),
+        "position" | "institution" | "validity" => judgment(v)?,
+        "judgment" => judgment(&a[0])?,
+        "supportedBy" => format!(
+            "{}의 지지 경로로 성립한 판단 ({})",
+            nonblank(&a[0])?,
+            judgment(&a[1])?
+        ),
+        "normValid" => format!("규범 {}의 효력", nonblank(&a[0])?),
+        "clause" => format!("{} [{}]", e(1)?, s(0)),
+        "not" => format!("부정({})", e(0)?),
+        "and" => format!("({} 그리고 {})", e(0)?, e(1)?),
+        "or" => format!("({} 또는 {})", e(0)?, e(1)?),
+        "guarded" => format!(
+            "{} 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [{}], 그 밖에는 [{}]",
+            s(0),
+            e(1)?,
+            e(2)?
+        ),
+        "cmp" => format!(
+            "{} {} {}",
+            e(1)?,
+            match text(&a[0])? {
+                "gt" => ">",
+                "lt" => "<",
+                "ge" => "≥",
+                "le" => "≤",
+                "eq" => "=",
+                "ne" => "≠",
+                _ => bail!("bad comparator"),
+            },
+            e(2)?
+        ),
+        "absent" => format!("{} 부재 확인", s(0)),
+        "temporal" => temporal(&a[0])?,
+        "input" | "const" => format!("{}({})", s(0), s(1)),
+        "add" => format!("({} + {})", e(0)?, e(1)?),
+        "max" => format!("최댓값({}, {})", e(0)?, e(1)?),
+        "min" => format!("최솟값({}, {})", e(0)?, e(1)?),
+        "scale" => format!("{} × {}", e(0)?, s(1)),
+        "divFloor" => format!("⌊{} / {}⌋", e(0)?, s(1)),
+        "percentToBps" => format!("{} × 100bp", e(0)?),
+        "applyRate" => format!("⌊{} × {} / 10000⌋", e(0)?, e(1)?),
+        "ifAbsent" => format!(
+            "{} 부재 확인 시 {}, 존재 시 {}, 미입력 시 두 값의 구간",
+            s(0),
+            e(1)?,
+            e(2)?
+        ),
+        "lookup" => format!("표 {}의 {} (지역 {}, 기준일 {})", s(0), s(1), s(2), s(3)),
+        x => bail!("unsupported IR node: {x}"),
+    })
+}
+fn temporal(t: &V) -> Result<String> {
+    if let Some(v) = t.get("nextDay") {
+        let keys = array(&v["keys"])?
+            .iter()
+            .map(nonblank)
+            .collect::<Result<Vec<_>>>()?;
+        ensure!(!keys.is_empty(), "empty next-day events");
+        let reference = if v["byEvent"].is_null() {
+            "평가일"
+        } else {
+            nonblank(&v["byEvent"])?
+        };
+        let start = if keys.len() == 1 {
+            keys[0].to_owned()
+        } else {
+            format!("{} 중 가장 늦은 날", keys.join(", "))
+        };
+        return Ok(format!(
+            "기준일({reference})이 {start}의 익일 0시 이후(해당 시각 포함)"
+        ));
+    }
+    if let Some(v) = t.get("elapsed") {
+        return Ok(format!(
+            "{}부터 {}개월 경과 (초일 불산입)",
+            show(&v["event"]),
+            v["months"]
+        ));
+    }
+    if let Some(v) = t.get("duration") {
+        return Ok(format!("존속기간 {}개월", v["months"]));
+    }
+    if let Some(v) = t.get("window") {
+        return Ok(format!(
+            "{} 기준 {}~{}개월 전 구간에 {} 발생(평가일까지)",
+            show(&v["expiry"]),
+            v["startMonths"],
+            v["endMonths"],
+            nonblank(&v["event"])?
+        ));
+    }
+    bail!("unknown temporal effect")
+}
+
+fn nonblank(v: &V) -> Result<&str> {
+    let s = text(v)?;
+    ensure!(!s.trim().is_empty(), "empty identifier or label");
+    Ok(s)
+}
+
+type Index<'a> = BTreeMap<&'a str, &'a V>;
+
+fn level(r: &V) -> Result<u64> {
+    r["level"].as_u64().context("missing or invalid rank level")
+}
+
+fn multiple_provisions(article: &str) -> bool {
+    let mut previous_is_digit = false;
+    let mut counts = [0; 2];
+    for c in article.chars() {
+        if previous_is_digit && matches!(c, '조' | '항') {
+            counts[usize::from(c == '항')] += 1;
+        }
+        previous_is_digit = c.is_ascii_digit();
+    }
+    article.contains('·') || counts.iter().any(|n| *n > 1)
+}
+
+fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
+    match node {
+        V::Object(obj) => {
+            let args = &node["args"];
+            if node["op"] == "normValid" {
+                ensure!(
+                    array(args)?.len() == 1 && rules.contains_key(text(&args[0])?),
+                    "unbound normValid"
+                );
+            }
+            if node["op"] == "supportedBy" {
+                let producer = rules
+                    .get(nonblank(&args[0])?)
+                    .context("unbound supportedBy")?;
+                judgment(&args[1])?;
+                // Lean canonicalizes correlative descriptions of one position.
+                let claims = array(&producer["conclusions"])?;
+                ensure!(
+                    array(args)?.len() == 2
+                        && (claims.contains(&args[1])
+                            || (args[1]["op"] == "position"
+                                && claims.iter().any(|j| j["op"] == "position"))),
+                    "unsupported judgment for {}",
+                    args[0]
+                );
+            }
+            if node["op"] == "lookup" {
+                let table = tables
+                    .get(text(&args[0])?)
+                    .context("unknown lookup table")?;
+                let col = nonblank(&args[1])?;
+                nonblank(&args[2])?;
+                nonblank(&args[3])?;
+                for row in array(&table["rows"])? {
+                    ensure!(
+                        row["values"][col].is_number()
+                            && array(&row["keys"])?.len() == 1
+                            && row["keys"][0][0] == args[2],
+                        "unbound table column or key"
+                    );
+                }
+            }
+            for v in obj.values() {
+                check_nodes(v, rules, tables)?;
+            }
+        }
+        V::Array(xs) => {
+            for v in xs {
+                check_nodes(v, rules, tables)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+pub(crate) fn condition_dependencies(rule: &V) -> BTreeSet<(&str, &str)> {
+    fn visit<'a>(node: &'a V, found: &mut BTreeSet<(&'a str, &'a str)>) {
+        if let Some(op @ ("normValid" | "supportedBy")) = node["op"].as_str() {
+            if let Some(target) = node["args"][0].as_str() {
+                found.insert((op, target));
+            }
+        }
+        if let Some(args) = node["args"].as_array() {
+            for child in args {
+                visit(child, found);
+            }
+        }
+    }
+    let mut found = BTreeSet::new();
+    visit(&rule["pre"], &mut found);
+    visit(&rule["exc"], &mut found);
+    found
+}
+
+pub fn validate(ir: &V) -> Result<()> {
+    ensure!(ir["schema"] == "lexkernel/1", "IR version");
+    let mut rules = BTreeMap::new();
+    let mut paths = BTreeSet::new();
+    let mut tables = BTreeMap::new();
+    let mut derived = BTreeSet::new();
+    ensure!(!array(&ir["modules"])?.is_empty(), "empty registry");
+    for m in array(&ir["modules"])? {
+        nonblank(&m["title"])?;
+        nonblank(&m["statuteId"])?;
+        for table in array(&m["tables"])? {
+            ensure!(
+                tables.insert(nonblank(&table["id"])?, table).is_none()
+                    && !array(&table["rows"])?.is_empty(),
+                "duplicate or empty table"
+            );
+        }
+        let path = text(&m["path"])?;
+        ensure!(
+            paths.insert(path) && !array(&m["rules"])?.is_empty(),
+            "empty or duplicate module"
+        );
+        let (tier, slug) = path.split_once('/').context("law path")?;
+        ensure!(
+            slug.split('_').all(|s| !s.is_empty())
+                && slug
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c == '_' || c.is_ascii_digit()),
+            "bad slug"
+        );
+        let (rank, level) = match tier {
+            "statutes" => ("statute", 5),
+            "decrees" => ("presidentialDecree", 4),
+            "constitution" => ("constitution", 6),
+            "ministerial_rules" => ("ministerialRule", 3),
+            _ => bail!("tier"),
+        };
+        for r in array(&m["rules"])? {
+            let id = nonblank(&r["id"])?;
+            nonblank(&r["anchor"])?;
+            nonblank(&r["title"])?;
+            conclusions(r)?;
+            ensure!(rules.insert(id, r).is_none(), "duplicate {id}");
+            ensure!(
+                r["rank"] == rank && r["level"] == level,
+                "wrong tier or level {id}"
+            );
+            if !r["mutatis"].is_null() {
+                ensure!(
+                    derived.insert(nonblank(&r["mutatis"]["derivedRuleId"])?),
+                    "duplicate derivation {id}"
+                );
+            }
+            let article = nonblank(&r["article"])?;
+            ensure!(
+                !multiple_provisions(article) || !text(&r["coupled"])?.trim().is_empty(),
+                "atomicity {id}"
+            );
+            array(&r["overrides"])?;
+        }
+        let all = m.to_string();
+        for forbidden in [
+            "대법원",
+            "전원합의체",
+            "헌재",
+            "판례",
+            "다수설",
+            "소수설",
+            "통설",
+            "학설",
+        ] {
+            ensure!(!all.contains(forbidden), "interpretive leakage in {path}");
+        }
+        ensure!(
+            !all.split(|c: char| !c.is_ascii_digit() && !('가'..='힣').contains(&c))
+                .any(case_number),
+            "case citation {path}"
+        );
+    }
+    check_nodes(&ir["modules"], &rules, &tables)?;
+    for m in array(&ir["modules"])? {
+        for check in array(&m["inputs"])? {
+            if let Some(k) = check.get("tableKey") {
+                let table = tables
+                    .get(text(&k["table"])?)
+                    .context("missing input table")?;
+                nonblank(&k["key"])?;
+                ensure!(
+                    array(&table["rows"])?.iter().all(|row| row["keys"]
+                        .as_array()
+                        .is_some_and(|keys| keys.iter().any(|pair| pair[0] == k["key"]))),
+                    "missing table key"
+                );
+            }
+        }
+        for mutex in array(&m["mutexes"])? {
+            for k in array(&mutex["ruleIds"])? {
+                ensure!(rules.contains_key(text(k)?), "broken mutex rule {k}");
+            }
+        }
+        for cap in array(&m["aggregateCaps"])? {
+            let amount = nonblank(&cap["amountKey"])?;
+            let limit = nonblank(&cap["capKey"])?;
+            ensure!(
+                rules
+                    .values()
+                    .any(|r| !r["outputs"][amount].is_null() && !r["outputs"][limit].is_null()),
+                "unbound aggregate cap outputs"
+            );
+        }
+    }
+    for (&id, r) in &rules {
+        if !r["derivedFrom"].is_null() && !derived.contains(id) {
+            let base = rules
+                .get(text(&r["derivedFrom"])?)
+                .context("unbound revision base")?;
+            let refs = array(&r["references"])?;
+            ensure!(
+                base["id"] != r["id"]
+                    && base["source"] == r["source"]
+                    && refs.contains(&base["id"])
+                    && condition_dependencies(r)
+                        .iter()
+                        .any(|(op, k)| *op == "supportedBy" && refs.iter().any(|v| v == *k)),
+                "orphan revision {id}"
+            );
+        }
+        if !r["mutatis"].is_null() {
+            let spec = &r["mutatis"];
+            let target = rules
+                .get(text(&spec["targetRuleId"])?)
+                .context("mutatis target")?;
+            let child = rules
+                .get(text(&spec["derivedRuleId"])?)
+                .context("mutatis child")?;
+            ensure!(
+                target["mutatis"].is_null()
+                    && target["derivedFrom"].is_null()
+                    && child["derivedFrom"] == target["id"]
+                    && child["source"] == r["source"]
+                    && rules.contains_key(text(&spec["newOverrideTarget"])?)
+                    && array(&child["overrides"])?
+                        .iter()
+                        .all(|e| e["target"] == spec["newOverrideTarget"]),
+                "invalid derivation {id}"
+            );
+        }
+        for k in array(&r["references"])? {
+            ensure!(rules.contains_key(text(k)?), "broken reference {id} {k}")
+        }
+        for e in array(&r["overrides"])? {
+            let t = rules.get(text(&e["target"])?).context("override target")?;
+            ensure!(
+                matches!(text(&e["kind"])?, "invalidate" | "exclude")
+                    && matches!(
+                        text(&e["reason"])?,
+                        "lexSuperior"
+                            | "lexSpecialis"
+                            | "lexPosterior"
+                            | "mandatoryProvision"
+                            | "notwithstandingClause"
+                    ),
+                "invalid override {id}"
+            );
+            ensure!(r["id"] != t["id"], "self override");
+            if e["reason"] == "lexSuperior" {
+                ensure!(level(r)? > level(t)?, "not superior {id}");
+            }
+            if e["kind"] == "invalidate" {
+                ensure!(level(r)? >= level(t)?, "invalid rank {id}")
+            }
+        }
+        if !r["delegation"].is_null()
+            || matches!(text(&r["rank"])?, "presidentialDecree" | "ministerialRule")
+        {
+            let d = &r["delegation"];
+            let p = rules
+                .get(text(&d["parentId"])?)
+                .context("missing delegation")?;
+            ensure!(
+                level(p)? > level(r)?
+                    && array(&p["authorizes"])?.contains(&d["subject"])
+                    && !text(&d["scope"])?.trim().is_empty()
+                    && !text(&d["subject"])?.trim().is_empty(),
+                "invalid delegation {id}"
+            );
+        }
+        for k in array(&r["conflicts"])? {
+            let other = rules.get(text(k)?).context("missing conflict target")?;
+            ensure!(
+                array(&other["conflicts"])?.contains(&r["id"]),
+                "asymmetric conflict {id}"
+            );
+            ensure!(
+                [(*r, *other), (*other, *r)]
+                    .iter()
+                    .any(|(a, b)| a["overrides"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|e| e["target"] == b["id"])),
+                "unresolved conflict {id}"
+            );
+        }
+    }
+    Ok(())
+}
+
+fn case_number(token: &str) -> bool {
+    let tail = token.trim_start_matches(|c: char| c.is_ascii_digit());
+    let digits = token.len() - tail.len();
+    let part = tail.trim_end_matches(|c: char| c.is_ascii_digit());
+    matches!(digits, 2 | 4)
+        && part.len() < tail.len()
+        && matches!(
+            part,
+            "다" | "카" | "두" | "도" | "헌바" | "헌마" | "마" | "가합"
+        )
+}
+
+fn date(v: &V) -> Result<&str> {
+    let s = text(v)?;
+    ensure!(
+        s.len() == 10
+            && s.is_ascii()
+            && s.bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 {
+                c == b'-'
+            } else {
+                c.is_ascii_digit()
+            }),
+        "bad ISO date {s}"
+    );
+    let year: u32 = s[..4].parse()?;
+    let month: u32 = s[5..7].parse()?;
+    let day: u32 = s[8..].parse()?;
+    let max = match month {
+        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
+            29
+        }
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    ensure!(
+        year > 0 && (1..=max).contains(&day),
+        "bad calendar date {s}"
+    );
+    Ok(s)
+}
+
+pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
+    let mut seen = BTreeSet::new();
+    let mut out=format!("# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.\n",text(&m["title"])?);
+    let mut records = BTreeMap::new();
+    for src in array(sources)? {
+        let id = nonblank(&src["id"])?;
+        let title = nonblank(&src["statuteTitle"])?;
+        let module_title = text(&m["title"])?;
+        ensure!(
+            module_title == title
+                || module_title
+                    .strip_prefix(title)
+                    .is_some_and(|suffix| suffix.starts_with(" (")),
+            "wrong statute title {id}"
+        );
+        let start = date(&src["effectiveFrom"])?;
+        let end = src.get("effectiveTo").context("missing effectiveTo")?;
+        ensure!(
+            end.is_null() || start < date(end)?,
+            "inverted source interval {id}"
+        );
+        ensure!(
+            src.as_object().context("source")?.len() == 9
+                && id.len() >= 2
+                && id.chars().all(|c| c.is_ascii_uppercase()
+                    || c.is_ascii_digit()
+                    || matches!(c, '_' | '-'))
+                && nonblank(&src["statuteId"])?.len() >= 3,
+            "invalid source metadata {id}"
+        );
+        nonblank(&src["articlePath"])?;
+        nonblank(&src["rank"])?;
+        let body = text(&src["verbatimText"])?;
+        let digest = crate::port::digest(body);
+        ensure!(
+            src["verbatimHash"] == digest
+                && src["statuteId"] == m["statuteId"]
+                && !body.trim().is_empty(),
+            "source drift {}",
+            src["id"]
+        );
+        ensure!(
+            records.insert(text(&src["id"])?, src).is_none(),
+            "duplicate source"
+        );
+    }
+    for r in array(&m["rules"])? {
+        let src = records.get(text(&r["source"])?).context("unbound rule")?;
+        for (a, b) in [
+            ("rank", "rank"),
+            ("article", "articlePath"),
+            ("from", "effectiveFrom"),
+            ("to", "effectiveTo"),
+            ("sha256", "verbatimHash"),
+        ] {
+            ensure!(r[a] == src[b], "{} differs in {a}", r["id"]);
+        }
+        let id = text(&r["id"])?;
+        seen.insert(text(&src["id"])?);
+        let body = text(&src["verbatimText"])?;
+        out += &format!(
+            "\n## {id} · {} — {}\n\n> {body}\n\n원문 {} · SHA-256 {}\n\n",
+            show(&r["article"]),
+            show(&r["title"]),
+            show(&src["id"]),
+            show(&r["sha256"])
+        );
+        out += &format!(
+            "- 적용 기준 {} · {}부터 {}까지(종료일 제외)\n- 요건 {}\n- 예외 {}\n",
+            show(&r["anchor"]),
+            show(&r["from"]),
+            r["to"].as_str().unwrap_or("미정"),
+            render(&r["pre"])?,
+            render(&r["exc"])?
+        );
+        if !r["temporal"].is_null() {
+            out += &format!("- 시간 효과 {}\n", temporal(&r["temporal"])?);
+        }
+        for label in conclusions(r)? {
+            out += &format!("- 도출 {label}\n");
+        }
+        for (k, v) in r["outputs"].as_object().context("outputs")? {
+            out += &format!("- 산식 {k} = {}\n", render(v)?);
+        }
+        for (key, label) in [
+            ("fiction", "간주"),
+            ("derivedFrom", "원규칙"),
+            ("delegation", "위임 근거"),
+            ("coupled", "공통 원문 사유"),
+        ] {
+            if !r[key].is_null() {
+                out += &format!(
+                    "- {label} {}\n",
+                    show(&r[key]).replace("LexKernel.LegalValidity.", "")
+                );
+            }
+        }
+        for j in array(&r["rebuts"])? {
+            out += &format!("- 반박 {}\n", judgment(j)?);
+        }
+        for edge in array(&r["overrides"])? {
+            out += &format!(
+                "- {} {} · {}\n",
+                if edge["kind"] == "exclude" {
+                    "적용 배제"
+                } else {
+                    "무효화"
+                },
+                show(&edge["target"]),
+                show(&edge["reason"])
+            );
+        }
+        for c in array(&r["commitments"])? {
+            out += &format!(
+                "- 해석 선택 [{}] {} → {} ({})\n",
+                show(&c["status"]),
+                show(&c["phrase"]),
+                show(&c["choice"]),
+                show(&c["rationale"])
+            );
+        }
+        ensure!(!array(&links[id])?.is_empty(), "empty trace {id}");
+        for link in array(&links[id]).with_context(|| format!("{id} missing trace"))? {
+            let phrase = text(&link["phrase"])?;
+            let path = text(&link["path"])?;
+            let target = r.pointer(path).context("invalid trace path")?;
+            ensure!(
+                !phrase.trim().is_empty()
+                    && matches!(
+                        path.split('/').nth(1),
+                        Some(
+                            "pre"
+                                | "exc"
+                                | "effect"
+                                | "temporal"
+                                | "outputs"
+                                | "mutatis"
+                                | "derivedFrom"
+                                | "validity"
+                                | "delegation"
+                                | "authorizes"
+                                | "overrides"
+                                | "conclusions"
+                                | "rebuts"
+                                | "anchor"
+                                | "fiction"
+                                | "mandatory"
+                                | "protectedParty"
+                                | "enumeration"
+                                | "proponent"
+                                | "regime"
+                                | "category"
+                                | "commitments"
+                        )
+                    )
+                    && body.contains(phrase)
+                    && !target.is_null()
+                    && target == &link["expected"],
+                "review required at {id}{path} for {phrase}"
+            );
+            out += &format!(
+                "- 대조 항목 ‘{phrase}’ → `{path}` = `{}` · 검토 대기\n",
+                show(target)
+            );
+        }
+    }
+    ensure!(seen.len() == records.len(), "unmapped source");
+    for t in array(&m["tables"])? {
+        out += &format!("\n## 지역별 기준표 {}\n", show(&t["id"]));
+        let rows = array(&t["rows"])?;
+        ensure!(!rows.is_empty(), "empty table");
+        for (i, row) in rows.iter().enumerate() {
+            let from = text(&row["from"])?;
+            let to = row["to"].as_str().unwrap_or("~");
+            ensure!(from < to, "inverted table interval");
+            for prev in &rows[..i] {
+                ensure!(
+                    row["keys"] != prev["keys"]
+                        || to <= text(&prev["from"])?
+                        || from >= prev["to"].as_str().unwrap_or("~"),
+                    "overlapping table rows"
+                );
+            }
+            let src = records.get(text(&row["source"])?).context("table source")?;
+            ensure!(
+                src["effectiveFrom"] == row["from"] && src["effectiveTo"] == row["to"],
+                "table date drift"
+            );
+            out += &format!(
+                "\n- {} {} {}원",
+                show(&row["from"]),
+                row["keys"],
+                row["values"]
+            );
+        }
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod conclusion_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn projection_follows_first_position_even_after_institution() {
+        let mut rule = json!({"id":"example","effect":null,"validity":null,
+            "conclusions":[{"op":"institution","args":["issued",["office"]]}]});
+        assert_eq!(conclusions(&rule).unwrap().len(), 1);
+        let first = json!({"kind":"claim","actor":"a","counterparty":"b","polarity":"do","action":"publish","qualifiers":[]});
+        let second = json!({"kind":"power","actor":"b","counterparty":"c","polarity":"refrain","action":"withdraw","qualifiers":[]});
+        rule["effect"] = first.clone();
+        assert!(conclusions(&rule).is_err());
+        for p in [&first, &second] {
+            rule["conclusions"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"op":"position","args":[p]}));
+        }
+        let labels = conclusions(&rule).unwrap();
+        assert_eq!(labels.len(), 3);
+        assert!(labels[1].contains("작위 publish") && labels[2].contains("부작위 withdraw"));
+        rule["effect"] = second;
+        assert!(conclusions(&rule).is_err());
+        rule["effect"] = first;
+        rule["conclusions"][2]["args"][0]["polarity"] = json!("unknown");
+        assert!(conclusions(&rule).is_err());
+    }
+
+    #[test]
+    fn validity_payload_and_conclusion_presence_are_checked() {
+        let mut rule = json!({"id":"example","effect":null,
+            "validity":"LexKernel.LegalValidity.relativeValid true",
+            "conclusions":[{"op":"validity","args":["lease","relativeValid true"]}]});
+        assert!(conclusions(&rule).unwrap()[0].contains("relativeValid true"));
+        rule["validity"] = json!("LexKernel.LegalValidity.relativeValid false");
+        assert!(conclusions(&rule).is_err());
+        rule["validity"] = V::Null;
+        rule["conclusions"] = json!([]);
+        assert!(conclusions(&rule).is_err());
+    }
+
+    #[test]
+    fn support_edges_preserve_the_producer_and_event_reference() {
+        let claim = json!({"op":"institution","args":["issued",["office"]]});
+        let producer = json!({"conclusions":[claim]});
+        let rules = Index::from([("source", &producer)]);
+        let mut rule = json!({"pre":{"op":"and","args":[{"op":"normValid","args":["source"]},
+            {"op":"supportedBy","args":["source",claim]}]}});
+        check_nodes(&rule, &rules, &Index::new()).unwrap();
+        assert_eq!(condition_dependencies(&rule).len(), 2);
+        assert!(render(&rule["pre"]).unwrap().contains("issued"));
+        rule["pre"]["args"][1]["args"][1]["args"][0] = json!("revoked");
+        assert!(check_nodes(&rule, &rules, &Index::new()).is_err());
+        let t = json!({"nextDay":{"keys":["expiry"],"byEvent":"receipt"}});
+        assert!(temporal(&t).unwrap().contains("receipt"));
+    }
+}

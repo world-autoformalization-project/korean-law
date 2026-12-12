@@ -1,29 +1,5 @@
-# `src/laws/` — Korean Legal Hierarchy Corpus (Plane 1)
+# 원문 보관과 법령 선언
 
-Modular encoding of enacted Republic of Korea statutory provisions, organized strictly by the official Kelsenian hierarchy and codification structure.
+계층별 `source_texts.json`은 원문, 식별자, 효력 구간, SHA-256을 보관합니다. 원문을 읽는 책임은 Rust에 있습니다. [Lean 법령 목록](../../lean/LexKernel/Laws/Registry.lean)이 형식화된 규칙과 위임을 연결합니다. [주택임대차 예시](../../lean/LexKernel/Laws/Statutes/HousingLease)는 출처, 슬롯, 산식, 조문군을 나눕니다.
 
-## Directory Hierarchy (Enforced by ArchRules 4, 7 & 8)
-
-```text
-src/laws/
-├── registry.ts                          # Central LawModule registry (all directories MUST register here)
-├── constitution/<slug>/                 # Tier 1: 헌법 (rank: "constitution")
-├── statutes/<slug>/                     # Tier 2: 법률 (rank: "statute")
-│   ├── civil_code/                      #   민법 (일반사법 — 제3편 제2장 제7절 임대차)
-│   └── housing_lease/                   #   주택임대차보호법 (민법 특별법 — 제3조~제10조)
-├── decrees/<slug>/                      # Tier 3: 대통령령 (rank: "presidentialDecree", delegatedFrom required)
-│   └── housing_lease_decree/            #   주택임대차보호법 시행령 (제10·11조 Bi-Temporal 2021/2023)
-└── ministerial_rules/<slug>/            # Tier 4: 총리령·부령 (rank: "ministerialRule", delegatedFrom required)
-```
-
-## Required SRP Layout per Law Module
-Every `<tier>/<slug>/` directory must contain:
-* `source_texts.json` — Verbatim official Korean provisions + SHA-256 hashes (`schemas/source_texts.schema.json`)
-* `slots.ts` — Empty Plane 1 `StatutorySlot` declarations (zero case law / commentary)
-* `rules/*.ts` + `rules/index.ts` — Atomic 1-paragraph = 1-rule encodings split by statutory chapters/articles
-* `protocols.ts` — Declarative `TemporalProtocolIR` state machines (compiled to both BFS and TLA+)
-* `scenarios.ts` — Self-contained Gate 3 semantic, Cut-Set, Bi-Temporal, and `ValueExpr` verification scenarios
-* `index.ts` — Exports `create<Law>Module(repo: SourceRepositoryPort): LawModule`
-
-## Adding a New Law
-Follow [`docs/LAW_PORTING_PROCEDURE.md`](../../docs/LAW_PORTING_PROCEDURE.md) and start with `npm run port-law`.
+법령을 확장할 때 [7단계 절차](../../docs/LAW_PORTING_PROCEDURE.md)를 따릅니다. 금액·날짜·준용은 공통 표현식으로 작성합니다. 법령에서 구체 해석 플러그인이나 파일 입출력을 호출하지 않습니다.

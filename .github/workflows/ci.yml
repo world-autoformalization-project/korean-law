@@ -21,13 +21,7 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Type-check the existing TypeScript modules during migration
-        if: hashFiles('tsconfig.json') != ''
-        run: |
-          npm install --no-save --no-package-lock typescript @types/node
-          npx tsc --noEmit --types node
       - name: Check native adapter types and formatting
-        if: hashFiles('rust/Cargo.toml') != ''
         run: |
           cargo fmt --manifest-path rust/Cargo.toml --check
           cargo check --locked --manifest-path rust/Cargo.toml --all-targets
@@ -68,7 +62,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - run: curl -fsSL https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar -o tla2tools.jar
-      - run: node scripts/run.mjs tlc
+      - run: npm run tla:check
 
   docs-and-pr-hygiene:
     name: Docs, Changelog & PR Hygiene

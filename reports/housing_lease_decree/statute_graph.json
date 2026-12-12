@@ -1,51 +1,691 @@
 {
-  "lawSlug": "housing_lease_decree",
-  "nodes": [
-    {
-      "id": "RULE-HL-DEC-10-11-2023",
-      "label": "제10조·제11조 (2023.2.21. 시행): 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2023.2.21. 시행)",
-      "rank": "presidentialDecree",
-      "articlePath": "제10조·제11조 (2023.2.21. 시행)",
-      "slotCount": 0,
-      "temporalAnchorKey": "earliestMortgageDate"
-    },
-    {
-      "id": "RULE-HL-DEC-10-11-2021",
-      "label": "제10조·제11조 (2021.5.11. 시행): 시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2021.5.11.~2023.2.20. 기준)",
-      "rank": "presidentialDecree",
-      "articlePath": "제10조·제11조 (2021.5.11. 시행)",
-      "slotCount": 0,
-      "temporalAnchorKey": "earliestMortgageDate"
-    }
-  ],
   "edges": [
-    {
-      "from": "RULE-HL-DEC-10-11-2023",
-      "to": "RULE-HL-8-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-DEC-10-11-2023",
-      "to": "RULE-HL-DEC-10-11-2021",
-      "kind": "override",
-      "detail": "lexPosterior"
-    },
-    {
-      "from": "RULE-HL-DEC-10-11-2023",
-      "to": "RULE-HL-8-1",
-      "kind": "delegatedFrom"
-    },
-    {
-      "from": "RULE-HL-DEC-10-11-2021",
-      "to": "RULE-HL-8-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-DEC-10-11-2021",
-      "to": "RULE-HL-8-1",
-      "kind": "delegatedFrom"
-    }
+    [
+      "RULE-HL-DEC-10-11-2023",
+      "references",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2023",
+      "exclude",
+      "RULE-HL-DEC-10-11-2021"
+    ],
+    [
+      "RULE-HL-8-1",
+      "delegates",
+      "RULE-HL-DEC-10-11-2023"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2021",
+      "references",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-8-1",
+      "delegates",
+      "RULE-HL-DEC-10-11-2021"
+    ]
   ],
-  "hasDelegationCycle": false,
-  "hasMutatisMutandisCycle": false
+  "module": {
+    "aggregateCaps": [
+      {
+        "amountKey": "protectedAmountWon",
+        "capKey": "halfHouseValueCapWon",
+        "scopeRole": "house"
+      }
+    ],
+    "inputs": [
+      {
+        "tableKey": {
+          "key": "region",
+          "table": "HL-DEC-SUPER-PRIORITY"
+        }
+      },
+      {
+        "nonnegative": {
+          "id": "HL-DEC-IC-AMOUNTS",
+          "keys": [
+            "depositWon",
+            "houseValueWon"
+          ]
+        }
+      }
+    ],
+    "mutexes": [],
+    "path": "decrees/housing_lease_decree",
+    "statuteId": "KR-DECREE-HOUSING-LEASE",
+    "stipulable": [],
+    "tables": [
+      {
+        "id": "HL-DEC-SUPER-PRIORITY",
+        "rows": [
+          {
+            "from": "2023-02-21",
+            "keys": [
+              [
+                "region",
+                "seoul"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2023",
+            "to": null,
+            "values": {
+              "maxDepositWon": 165000000,
+              "maxProtectedWon": 55000000
+            }
+          },
+          {
+            "from": "2023-02-21",
+            "keys": [
+              [
+                "region",
+                "metroOvercrowded"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2023",
+            "to": null,
+            "values": {
+              "maxDepositWon": 145000000,
+              "maxProtectedWon": 48000000
+            }
+          },
+          {
+            "from": "2023-02-21",
+            "keys": [
+              [
+                "region",
+                "metroCityEtc"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2023",
+            "to": null,
+            "values": {
+              "maxDepositWon": 85000000,
+              "maxProtectedWon": 28000000
+            }
+          },
+          {
+            "from": "2023-02-21",
+            "keys": [
+              [
+                "region",
+                "other"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2023",
+            "to": null,
+            "values": {
+              "maxDepositWon": 75000000,
+              "maxProtectedWon": 25000000
+            }
+          },
+          {
+            "from": "2021-05-11",
+            "keys": [
+              [
+                "region",
+                "seoul"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2021",
+            "to": "2023-02-21",
+            "values": {
+              "maxDepositWon": 150000000,
+              "maxProtectedWon": 50000000
+            }
+          },
+          {
+            "from": "2021-05-11",
+            "keys": [
+              [
+                "region",
+                "metroOvercrowded"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2021",
+            "to": "2023-02-21",
+            "values": {
+              "maxDepositWon": 130000000,
+              "maxProtectedWon": 43000000
+            }
+          },
+          {
+            "from": "2021-05-11",
+            "keys": [
+              [
+                "region",
+                "metroCityEtc"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2021",
+            "to": "2023-02-21",
+            "values": {
+              "maxDepositWon": 70000000,
+              "maxProtectedWon": 23000000
+            }
+          },
+          {
+            "from": "2021-05-11",
+            "keys": [
+              [
+                "region",
+                "other"
+              ]
+            ],
+            "source": "HL-DEC-10-11-2021",
+            "to": "2023-02-21",
+            "values": {
+              "maxDepositWon": 60000000,
+              "maxProtectedWon": 20000000
+            }
+          }
+        ]
+      }
+    ],
+    "title": "주택임대차보호법 시행령 (제10조·제11조)"
+  },
+  "rules": [
+    {
+      "anchor": "earliestMortgageDate",
+      "article": "제10조·제11조 (2023.2.21. 시행)",
+      "authorizes": [],
+      "canonical": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2023-02-21"
+          ]
+        ]
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "원 미만 버림",
+          "phrase": "주택가액의 2분의 1",
+          "rationale": "정수 원 단위 상한을 넘지 않도록 함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "최선순위 담보물권 설정일 기준",
+          "phrase": "시행",
+          "rationale": "하나의 담보 기준일에 대한 배분 모형",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "super_priority_decree_protected_amount",
+              "actor": "tenant",
+              "counterparty": "auctionCourt",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "decreeVersion",
+                  "2023-02-21"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "super_priority_eligible",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "decree_threshold_met",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "시행령 제10조(보증금 중 일정액·주택가액 1/2 상한)와 제11조(소액임차인 보증금 범위)는 단일 최우선변제 정량 기준표의 불가분 결합 규범",
+      "delegation": {
+        "parentId": "RULE-HL-8-1",
+        "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
+        "subject": "smallTenantDeposit"
+      },
+      "derivedFrom": null,
+      "effect": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2023-02-21"
+          ]
+        ]
+      },
+      "enumeration": "exhaustive",
+      "exc": {
+        "args": [
+          "subsequentToLeaseholdRegOrder",
+          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
+      "fiction": null,
+      "from": "2023-02-21",
+      "id": "RULE-HL-DEC-10-11-2023",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "auctionCourt",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2023-02-21"
+          ]
+        ]
+      },
+      "outputs": {
+        "halfHouseValueCapWon": {
+          "args": [
+            {
+              "args": [
+                "houseValueWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            2
+          ],
+          "op": "divFloor"
+        },
+        "maxDepositThresholdWon": {
+          "args": [
+            "HL-DEC-SUPER-PRIORITY",
+            "maxDepositWon",
+            "region",
+            "earliestMortgageDate"
+          ],
+          "op": "lookup"
+        },
+        "maxProtectedCapWon": {
+          "args": [
+            "HL-DEC-SUPER-PRIORITY",
+            "maxProtectedWon",
+            "region",
+            "earliestMortgageDate"
+          ],
+          "op": "lookup"
+        },
+        "protectedAmountWon": {
+          "args": [
+            {
+              "args": [
+                "depositWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            {
+              "args": [
+                {
+                  "args": [
+                    "HL-DEC-SUPER-PRIORITY",
+                    "maxProtectedWon",
+                    "region",
+                    "earliestMortgageDate"
+                  ],
+                  "op": "lookup"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        "houseValueWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    },
+                    2
+                  ],
+                  "op": "divFloor"
+                }
+              ],
+              "op": "min"
+            }
+          ],
+          "op": "min"
+        }
+      },
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "lexPosterior",
+          "target": "RULE-HL-DEC-10-11-2021"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "hasOpposingPowerBeforeAuctionReg",
+              "경매신청 등기 전 대항요건 구비",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "le",
+              {
+                "args": [
+                  "depositWon",
+                  "won"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  "HL-DEC-SUPER-PRIORITY",
+                  "maxDepositWon",
+                  "region",
+                  "earliestMortgageDate"
+                ],
+                "op": "lookup"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-8-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "6189b6b24858a76d8942d052f8fdd9329cec06235a0ff6f222bf7fedd98d10b9",
+      "source": "HL-DEC-10-11-2023",
+      "temporal": null,
+      "title": "시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2023.2.21. 시행)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "earliestMortgageDate",
+      "article": "제10조·제11조 (2021.5.11. 시행)",
+      "authorizes": [],
+      "canonical": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2021-05-11"
+          ]
+        ]
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "원 미만 버림",
+          "phrase": "주택가액의 2분의 1",
+          "rationale": "정수 원 단위 상한을 넘지 않도록 함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "최선순위 담보물권 설정일 기준",
+          "phrase": "시행",
+          "rationale": "하나의 담보 기준일에 대한 배분 모형",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "super_priority_decree_protected_amount",
+              "actor": "tenant",
+              "counterparty": "auctionCourt",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "decreeVersion",
+                  "2021-05-11"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "super_priority_eligible",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "decree_threshold_met",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "시행령 제10조(보증금 중 일정액·주택가액 1/2 상한)와 제11조(소액임차인 보증금 범위)는 단일 최우선변제 정량 기준표의 불가분 결합 규범",
+      "delegation": {
+        "parentId": "RULE-HL-8-1",
+        "scope": "임차인 및 보증금 중 일정액의 범위와 기준",
+        "subject": "smallTenantDeposit"
+      },
+      "derivedFrom": null,
+      "effect": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2021-05-11"
+          ]
+        ]
+      },
+      "enumeration": "exhaustive",
+      "exc": {
+        "args": [
+          "subsequentToLeaseholdRegOrder",
+          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
+      "fiction": null,
+      "from": "2021-05-11",
+      "id": "RULE-HL-DEC-10-11-2021",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "super_priority_decree_protected_amount",
+        "actor": "auctionCourt",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": [
+          [
+            "decreeVersion",
+            "2021-05-11"
+          ]
+        ]
+      },
+      "outputs": {
+        "halfHouseValueCapWon": {
+          "args": [
+            {
+              "args": [
+                "houseValueWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            2
+          ],
+          "op": "divFloor"
+        },
+        "maxDepositThresholdWon": {
+          "args": [
+            "HL-DEC-SUPER-PRIORITY",
+            "maxDepositWon",
+            "region",
+            "earliestMortgageDate"
+          ],
+          "op": "lookup"
+        },
+        "maxProtectedCapWon": {
+          "args": [
+            "HL-DEC-SUPER-PRIORITY",
+            "maxProtectedWon",
+            "region",
+            "earliestMortgageDate"
+          ],
+          "op": "lookup"
+        },
+        "protectedAmountWon": {
+          "args": [
+            {
+              "args": [
+                "depositWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            {
+              "args": [
+                {
+                  "args": [
+                    "HL-DEC-SUPER-PRIORITY",
+                    "maxProtectedWon",
+                    "region",
+                    "earliestMortgageDate"
+                  ],
+                  "op": "lookup"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        "houseValueWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    },
+                    2
+                  ],
+                  "op": "divFloor"
+                }
+              ],
+              "op": "min"
+            }
+          ],
+          "op": "min"
+        }
+      },
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "hasOpposingPowerBeforeAuctionReg",
+              "경매신청 등기 전 대항요건 구비",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "le",
+              {
+                "args": [
+                  "depositWon",
+                  "won"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  "HL-DEC-SUPER-PRIORITY",
+                  "maxDepositWon",
+                  "region",
+                  "earliestMortgageDate"
+                ],
+                "op": "lookup"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-8-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "07d6d79656730ff5b1f7b017349ea0d255983ae7c7325ba7a50698983f486a32",
+      "source": "HL-DEC-10-11-2021",
+      "temporal": null,
+      "title": "시행령 소액임차인 범위·최우선변제금 및 주택가액 1/2 상한 (2021.5.11.~2023.2.20. 기준)",
+      "to": "2023-02-21",
+      "validity": null
+    }
+  ]
 }

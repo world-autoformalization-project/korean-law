@@ -1,15 +1,129 @@
 {
-  "lawSlug": "civil_code",
-  "nodes": [
-    {
-      "id": "RULE-CIVIL-618",
-      "label": "제3편 제2장 제7절 제618조 (임대차의 의의): 민법 일반 임대차의 의의 및 성립 효력",
-      "rank": "statute",
-      "articlePath": "제3편 제2장 제7절 제618조 (임대차의 의의)",
-      "slotCount": 0
-    }
-  ],
   "edges": [],
-  "hasDelegationCycle": false,
-  "hasMutatisMutandisCycle": false
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/civil_code",
+    "statuteId": "KR-LAW-CIVIL-CODE",
+    "stipulable": [],
+    "tables": [],
+    "title": "민법 (제3편 채권 제2장 제7절 임대차)"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제3편 제2장 제7절 제618조 (임대차의 의의)",
+      "authorizes": [],
+      "canonical": {
+        "action": "use_and_profit_leased_property",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "성립을 주장하는 임차인을 두 약정의 증명책임자로 둠",
+          "phrase": "약정",
+          "rationale": "임차인 청구 모형에서 요건별 증명책임을 고정",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "use_and_profit_leased_property",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "lease_formed",
+            [
+              "tenant",
+              "landlord"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "use_and_profit_leased_property",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1960-01-01",
+      "id": "RULE-CIVIL-618",
+      "level": 5,
+      "mandatory": false,
+      "mutatis": null,
+      "opposite": {
+        "action": "use_and_profit_leased_property",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "agreedUseAndProfit",
+              "목적물 사용·수익 약정",
+              null,
+              "tenant",
+              "constitutive"
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "agreedRentPayment",
+              "차임 지급 약정",
+              null,
+              "tenant",
+              "constitutive"
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "d36c1904fe6683d2a9ce487617cb64da31c674b9a1c4f64c8244d036b38604f8",
+      "source": "CIVIL-ART-618",
+      "temporal": null,
+      "title": "민법 일반 임대차의 의의 및 성립 효력",
+      "to": null,
+      "validity": null
+    }
+  ]
 }

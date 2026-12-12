@@ -1,172 +1,58 @@
 {
-  "timestamp": "2026-12-11T23:45:08.458Z",
-  "strictMode": false,
-  "registeredLaws": [
-    "statutes/civil_code",
-    "statutes/housing_lease",
-    "decrees/housing_lease_decree"
-  ],
-  "overallPassed": true,
-  "gates": [
+  "humanReview": "pending",
+  "protocols": [
     {
-      "gate": "GATE_1_PROVENANCE",
-      "status": "PASS",
-      "summary": "등록된 3개 법령(20개 원문, 23개 규칙) 스키마·SHA-256 해시·Lean 동기화 모두 일치",
-      "details": []
+      "counterexample": [
+        "TenantMoveInAndRegister",
+        "LandlordRegisterMortgage"
+      ],
+      "expectedOutcome": "MUST_VIOLATE_INVARIANT",
+      "expectedViolatedInvariant": "NoJeonseFraudRace",
+      "name": "HousingLeaseProtocol",
+      "sourceRuleIds": [
+        "RULE-HL-3-1"
+      ],
+      "states": 54
     },
     {
-      "gate": "GATE_2_LINTER",
-      "status": "PASS",
-      "summary": "전체 3개 법령 교차 위임·ActionTerm·Plane 1 전수 순수성·준용 전개(1개 파생)·숨은 충돌 해소(1건 해소, 0건 미해소) 모두 통과",
-      "details": {
-        "lintErrors": [],
-        "mutatisMutandisDerived": [
-          "RULE-HL-6_3-4-DERIVED"
-        ],
-        "mutatisMutandisErrors": [],
-        "resolvedConflicts": [
-          {
-            "pair": [
-              "RULE-HL-3_3-6",
-              "RULE-HL-8-1"
-            ],
-            "type": "DIRECT_OPPOSITE",
-            "resolvedBy": {
-              "winnerRuleId": "RULE-HL-3_3-6",
-              "loserRuleId": "RULE-HL-8-1",
-              "reason": "lexSpecialis"
-            }
-          }
-        ],
-        "unresolvedConflicts": []
-      }
+      "counterexample": null,
+      "expectedOutcome": "MUST_PASS",
+      "expectedViolatedInvariant": null,
+      "name": "HousingLeaseAmendment",
+      "sourceRuleIds": [
+        "RULE-HL-3-1"
+      ],
+      "states": 86
     },
     {
-      "gate": "GATE_3_SEMANTIC_SCENARIOS",
-      "status": "PASS",
-      "summary": "전체 5개 법령별 시맨틱·Cut-Set·Bi-Temporal·ValueExpr·준용 시나리오 모두 통과",
-      "details": [
-        {
-          "lawPath": "statutes/civil_code",
-          "scenarioId": "CIVIL-618-BASIC-FORMATION",
-          "description": "민법 제618조 쌍무·낙성 계약 성립 검증",
-          "passed": true
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "scenarioId": "HL-6_3-CUTSET-AND-NON-LIQUET",
-          "description": "제6조의3 역법 윈도우 + Cut-Set + 입증책임(Non Liquet) 검증",
-          "passed": true,
-          "details": {
-            "insideCritical": [
-              "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE"
-            ],
-            "outsideStatus": "DETERMINED_INACTIVE"
-          }
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "scenarioId": "HL-7-AND-6_3-6-VALUE-EXPR",
-          "description": "제7조 5% 원단위 절사 상한 및 제6조의3 제6항 손해배상 ValueExpr 검증",
-          "passed": true,
-          "details": {
-            "maxRentAfterIncreaseWon": 105000019,
-            "rentExceededBy1WonActive": false,
-            "statutoryDamagesWon": 9600000
-          }
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "scenarioId": "HL-3-1-NEXT-DAY-ZERO-HOUR-AND-6_3-4-MUTATIS-MUTANDIS",
-          "description": "익일 0시 EventTimeline, 제6조의3 제4항 준용 전개, 제3조의3 제5·6항 분리 검증",
-          "passed": true,
-          "details": {
-            "art3EffectiveDate": "2026-03-02",
-            "derivedRuleActive": true,
-            "priorTenantArt8Effective": true
-          }
-        },
-        {
-          "lawPath": "decrees/housing_lease_decree",
-          "scenarioId": "HL-DEC-BI-TEMPORAL-SUPER-PRIORITY",
-          "description": "시행령 Bi-Temporal 및 주택가액 1/2 상한 IR 평가 검증",
-          "passed": true,
-          "details": {
-            "sp2022Active": false,
-            "sp2024Won": 55000000,
-            "halfCappedWon": 40000000
-          }
-        }
-      ]
+      "counterexample": [
+        "TenantFileRegistration",
+        "LandlordRegisterMortgage"
+      ],
+      "expectedOutcome": "MUST_VIOLATE_INVARIANT",
+      "expectedViolatedInvariant": "NoGapBeforeDeliveryRace",
+      "name": "HousingLeaseAmendmentPartialFiling",
+      "sourceRuleIds": [
+        "RULE-HL-3-1"
+      ],
+      "states": 86
     },
     {
-      "gate": "GATE_4_TEMPORAL_MODEL_CHECK",
-      "status": "PASS",
-      "summary": "전체 4개 시간·절차 프로토콜 모델 체킹 기대 결과 모두 일치",
-      "details": [
-        {
-          "lawPath": "statutes/housing_lease",
-          "protocolName": "HousingLeaseProtocol",
-          "matchedExpectation": true,
-          "summary": "HousingLeaseProtocol: 기대된 성문법 경합 반례(NoJeonseFraudRace) 검출 (2단계)",
-          "statesExplored": 54,
-          "counterexampleActions": [
-            "Init",
-            "TenantMoveInAndRegister",
-            "LandlordRegisterMortgage"
-          ]
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "protocolName": "HousingLeaseAmendment",
-          "matchedExpectation": true,
-          "summary": "HousingLeaseAmendment: 0 위반 증명 (86상태)",
-          "statesExplored": 86,
-          "counterexampleActions": []
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "protocolName": "HousingLeaseAmendmentPartialFiling",
-          "matchedExpectation": true,
-          "summary": "HousingLeaseAmendmentPartialFiling: 기대된 성문법 경합 반례(NoGapBeforeDeliveryRace) 검출 (2단계)",
-          "statesExplored": 86,
-          "counterexampleActions": [
-            "Init",
-            "TenantFileRegistration",
-            "LandlordRegisterMortgage"
-          ]
-        },
-        {
-          "lawPath": "statutes/housing_lease",
-          "protocolName": "HousingLeaseRenewalLifecycle",
-          "matchedExpectation": true,
-          "summary": "HousingLeaseRenewalLifecycle: 0 위반 증명 (16상태)",
-          "statesExplored": 16,
-          "counterexampleActions": []
-        }
-      ]
-    },
-    {
-      "gate": "GATE_5_BACKTRANSLATION",
-      "status": "PASS",
-      "summary": "3개 법령(23개 원규칙 + 1개 준용 파생 = 24개 규칙) 결정론적 한글 역번역 감사 리포트 생성 완료"
-    },
-    {
-      "gate": "GATE_6_GRAPH_PROJECTION",
-      "status": "PASS",
-      "summary": "통합 법령 그래프(23개 노드, 38개 엣지, 위임 순환 없음) + Lean4/TLA+ 투영 산출물 18개 드리프트 0건 검증 완료",
-      "details": {
-        "graphNodes": 23,
-        "graphEdges": 38,
-        "hasDelegationCycle": false,
-        "checkedArtifacts": 18,
-        "driftedArtifacts": []
-      }
-    },
-    {
-      "gate": "GATE_7_EXTERNAL_PROVERS",
-      "status": "SKIP",
-      "summary": "로컬에 Lean 4(lake)/TLA+(tlc) 미설치 — GitHub Actions CI(lean4-verify, tla-verify)에서 강제 검증됨"
+      "counterexample": null,
+      "expectedOutcome": "MUST_PASS",
+      "expectedViolatedInvariant": null,
+      "name": "HousingLeaseRenewalLifecycle",
+      "sourceRuleIds": [
+        "RULE-HL-6-1",
+        "RULE-HL-6-2",
+        "RULE-HL-6_2-1",
+        "RULE-HL-6_3-1",
+        "RULE-HL-6_3-4"
+      ],
+      "states": 16
     }
-  ]
+  ],
+  "rules": 26,
+  "schema": "lexkernel/1",
+  "traceLinks": 34
 }

@@ -1,0 +1,10 @@
+[package]
+name = "lexctl"
+version = "0.8.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+anyhow = "1"

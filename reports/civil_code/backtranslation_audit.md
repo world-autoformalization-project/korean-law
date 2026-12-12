@@ -1,23 +1,17 @@
-# 원문 대조 역번역 감사 리포트 — 민법 (제3편 채권 제2장 제7절 임대차)
+# 민법 (제3편 채권 제2장 제7절 임대차) 원문 대조
 
-> **목적 (Gate 5 Validation):** Plane 1 Normative IR을 결정론적으로 한글 역번역하여 공포된 성문법 원문과 1:1 대조합니다.
+기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
-- **법령 슬러그:** `civil_code`
-- **원자 규칙 수:** 1개 | **준용 전개 파생 규칙 수:** 0개 | **Bi-Temporal 표:** 0개 | **전역 제약조건:** 0개 | **원문 조항 레코드 수:** 1개
+## RULE-CIVIL-618 · 제3편 제2장 제7절 제618조 (임대차의 의의) — 민법 일반 임대차의 의의 및 성립 효력
 
----
-
-## RULE-CIVIL-618 — 민법 일반 임대차의 의의 및 성립 효력 (제3편 제2장 제7절 제618조 (임대차의 의의))
-
-### 1) 성문법 원문 (Source of Truth)
 > 임대차는 당사자 일방이 상대방에게 목적물을 사용, 수익하게 할 것을 약정하고 상대방이 이에 대하여 차임을 지급할 것을 약정함으로써 그 효력이 생긴다.
-> *(SHA-256: `d36c1904fe6683d2...`, ID: `CIVIL-ART-618`)*
 
-### 2) IR 결정론적 한글 역번역
-- **위계 / 해석 모드:** 법률 / 민사 유연해석 (흠결 보충 허용)
-- **시행 기간 / 기준 시점 키:** 1960-01-01 ~ 현행 (기준 키: `asOf`)
-- **구성요건(전제):** [사실: 목적물 사용·수익 약정] AND [사실: 차임 지급 약정]
-- **법적 효과(호펠드):** 청구권(Claim): tenant → landlord [목적물 사용·수익 (use_and_profit_leased_property, 작위)]
-- **효력 격자:** 확정 유효(Valid)
+원문 CIVIL-ART-618 · SHA-256 d36c1904fe6683d2a9ce487617cb64da31c674b9a1c4f64c8244d036b38604f8
 
----
+- 적용 기준 asOf · 1960-01-01부터 미정까지(종료일 제외)
+- 요건 (목적물 사용·수익 약정 (agreedUseAndProfit · 부담 tenant · 역할 constitutive) 그리고 차임 지급 약정 (agreedRentPayment · 부담 tenant · 역할 constitutive))
+- 예외 없음
+- 도출 지위 청구권 · tenant → landlord · 작위 use_and_profit_leased_property
+- 도출 제도적 사실 lease_formed(tenant, landlord)
+- 해석 선택 [modelingAssumption] 약정 → 성립을 주장하는 임차인을 두 약정의 증명책임자로 둠 (임차인 청구 모형에서 요건별 증명책임을 고정)
+- 대조 항목 ‘사용, 수익’ → `/effect/action` = `use_and_profit_leased_property` · 검토 대기

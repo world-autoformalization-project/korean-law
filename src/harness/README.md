@@ -1,16 +1,15 @@
-# `src/harness/` — Law-Agnostic Verification Harness & Porting CLI
+# Verification
 
-CLI orchestration layer that discovers all registered `LawModule`s via `src/laws/registry.ts` and runs the 7-Gate Formal Verification pipeline.
+`npm run harness`는 기본 빌드 후 Rust 검사와 실행 사례를 수행합니다. `npm run harness:strict`는 변경 이력, 아키텍처, Rust 실패 주입 테스트와 TLC를 함께 실행합니다.
 
-## Architectural Constraint (ArchRule 6)
-* **Law-Agnostic (OCP):** Files in `src/harness/` MUST NEVER import a concrete law folder (`../laws/statutes/...`); they may only import `../laws/registry.ts`.
+| 단계 | 확인 대상 |
+|---|---|
+| 1 | 원문 SHA-256, 시행일, 계층, 조문 연결 |
+| 2 | 참조, 위임, 원자성, 지위 충돌 |
+| 3 | [독립 기대값](../../tests/vectors), 판정·금액·시점 회귀 |
+| 4 | 유한 프로토콜 BFS와 예상 반례 |
+| 5 | 원문 문구, 실행식 포인터와 기대값, 한국어 대조표 |
+| 6 | 보고서와 TLA+ 재생성 일치 |
+| 7 | Lean 라이브러리와 증명 빌드, 엄격 모드의 독립 TLC 실행 |
 
-## Commands
-
-| Script | Entrypoint | Purpose |
-| :--- | :--- | :--- |
-| `npm run harness` | `runner.ts` | Executes Gates 1–7 across all registered laws and writes audit reports under `reports/`. |
-| `npm run harness:strict` | `runner.ts --strict` | Fails if external formal provers (`lake`, `tlc`) are unavailable. |
-| `npm run sync-projections` | `runner.ts --sync-projections` | Regenerates all zero-drift Lean 4 (`lean/LexKernel/Generated/`) and TLA+ (`tla/generated/`) artifacts from IR. |
-| `npm run port-law -- --lock-all` | `port_law.ts` | Recomputes and locks SHA-256 `verbatimHash` values across all `source_texts.json` files. |
-| `npm run port-law -- --tier ...` | `port_law.ts` | Scaffolds a compliant SRP law module + Lean 4 & TLA+ stubs. |
+새 법령은 레지스트리에서 발견합니다. 감사기와 실행 래퍼에 법령별 특수 분기를 넣지 않습니다. `humanReview`는 기계 검사로 승인되지 않습니다.

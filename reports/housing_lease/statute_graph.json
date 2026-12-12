@@ -1,317 +1,4083 @@
 {
-  "lawSlug": "housing_lease",
-  "nodes": [
-    {
-      "id": "RULE-HL-3-1",
-      "label": "제3조 제1항: 대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)",
-      "rank": "statute",
-      "articlePath": "제3조 제1항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3-4",
-      "label": "제3조 제4항: 양수인의 임대인 지위 당연 승계 (간주)",
-      "rank": "statute",
-      "articlePath": "제3조 제4항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_2-2",
-      "label": "제3조의2 제2항: 확정일자부 우선변제권",
-      "rank": "statute",
-      "articlePath": "제3조의2 제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_3-1-APPLY",
-      "label": "제3조의3 제1항·제2항: 임차인의 임차권등기명령 신청권 (절차 개시 권능 · 소명 기준)",
-      "rank": "statute",
-      "articlePath": "제3조의3 제1항·제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_3-1-ORDER",
-      "label": "제3조의3 제1항·제2항: 관할 법원의 임차권등기명령 발령 권한 (제3조의3 제1·2항)",
-      "rank": "statute",
-      "articlePath": "제3조의3 제1항·제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_3-5-ACQUIRE",
-      "label": "제3조의3 제5항: 임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)",
-      "rank": "statute",
-      "articlePath": "제3조의3 제5항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_3-5-PRESERVE",
-      "label": "제3조의3 제5항: 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)",
-      "rank": "statute",
-      "articlePath": "제3조의3 제5항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-3_3-6",
-      "label": "제3조의3 제6항: 임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항)",
-      "rank": "statute",
-      "articlePath": "제3조의3 제6항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-4-1",
-      "label": "제4조 제1항: 최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)",
-      "rank": "statute",
-      "articlePath": "제4조 제1항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-4-2",
-      "label": "제4조 제2항: 임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항)",
-      "rank": "statute",
-      "articlePath": "제4조 제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-6-1",
-      "label": "제6조 제1항·제3항: 묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)",
-      "rank": "statute",
-      "articlePath": "제6조 제1항·제3항",
-      "slotCount": 1
-    },
-    {
-      "id": "RULE-HL-6-2",
-      "label": "제6조 제2항: 묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)",
-      "rank": "statute",
-      "articlePath": "제6조 제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-6_2-1",
-      "label": "제6조의2 제1항·제2항: 묵시적 갱신 후 임차인의 해지 통지권 (도달 후 3개월 경과 효력)",
-      "rank": "statute",
-      "articlePath": "제6조의2 제1항·제2항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-6_3-1",
-      "label": "제6조의3 제1항·제2항: 계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)",
-      "rank": "statute",
-      "articlePath": "제6조의3 제1항·제2항",
-      "slotCount": 2
-    },
-    {
-      "id": "RULE-HL-6_3-4",
-      "label": "제6조의3 제4항: 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)",
-      "rank": "statute",
-      "articlePath": "제6조의3 제4항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-6_3-5",
-      "label": "제6조의3 제5항·제6항: 실거주 허위 거절 후 제3자 임대 시 법정 손해배상 책임 및 3중 하한 산정",
-      "rank": "statute",
-      "articlePath": "제6조의3 제5항·제6항",
-      "slotCount": 1
-    },
-    {
-      "id": "RULE-HL-7-1",
-      "label": "제7조 제1항·제2항: 차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한)",
-      "rank": "statute",
-      "articlePath": "제7조 제1항·제2항",
-      "slotCount": 1
-    },
-    {
-      "id": "RULE-HL-7-1-REDUCE",
-      "label": "제7조 제1항·제2항: 차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용)",
-      "rank": "statute",
-      "articlePath": "제7조 제1항·제2항",
-      "slotCount": 1
-    },
-    {
-      "id": "RULE-HL-8-1",
-      "label": "제8조 제1항·제3항: 소액임차인 최우선변제권 (대통령령 위임 근거 조항)",
-      "rank": "statute",
-      "articlePath": "제8조 제1항·제3항",
-      "slotCount": 0
-    },
-    {
-      "id": "RULE-HL-10",
-      "label": "제10조: 편면적 강행규정 (임차인 불리 위법 약정 부분 무효)",
-      "rank": "statute",
-      "articlePath": "제10조",
-      "slotCount": 0
-    }
-  ],
   "edges": [
-    {
-      "from": "RULE-HL-3-1",
-      "to": "RULE-CIVIL-618",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3-4",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_2-2",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-1-APPLY",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-1-APPLY",
-      "to": "RULE-HL-3_2-2",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-1-ORDER",
-      "to": "RULE-HL-3_3-1-APPLY",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-ACQUIRE",
-      "to": "RULE-HL-3_3-1-ORDER",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-ACQUIRE",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-ACQUIRE",
-      "to": "RULE-HL-3_2-2",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-PRESERVE",
-      "to": "RULE-HL-3_3-1-ORDER",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-PRESERVE",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-5-PRESERVE",
-      "to": "RULE-HL-3_2-2",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-6",
-      "to": "RULE-HL-3_3-5-ACQUIRE",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-6",
-      "to": "RULE-HL-3_3-5-PRESERVE",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-6",
-      "to": "RULE-HL-8-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-3_3-6",
-      "to": "RULE-HL-8-1",
-      "kind": "override",
-      "detail": "lexSpecialis"
-    },
-    {
-      "from": "RULE-HL-4-1",
-      "to": "RULE-CIVIL-618",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-4-2",
-      "to": "RULE-HL-4-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6-1",
-      "to": "RULE-HL-4-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6-2",
-      "to": "RULE-HL-6-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_2-1",
-      "to": "RULE-HL-6-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_2-1",
-      "to": "RULE-HL-6-2",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_2-1",
-      "to": "RULE-HL-6-2",
-      "kind": "override",
-      "detail": "notwithstandingClause"
-    },
-    {
-      "from": "RULE-HL-6_3-1",
-      "to": "RULE-HL-6-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_3-1",
-      "to": "RULE-HL-7-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_3-1",
-      "to": "RULE-HL-6-1",
-      "kind": "override",
-      "detail": "notwithstandingClause"
-    },
-    {
-      "from": "RULE-HL-6_3-4",
-      "to": "RULE-HL-6_3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_3-4",
-      "to": "RULE-HL-6_2-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-6_3-4",
-      "to": "RULE-HL-6_2-1",
-      "kind": "mutatisMutandis"
-    },
-    {
-      "from": "RULE-HL-6_3-5",
-      "to": "RULE-HL-6_3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-7-1-REDUCE",
-      "to": "RULE-HL-7-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-8-1",
-      "to": "RULE-HL-3-1",
-      "kind": "reference"
-    },
-    {
-      "from": "RULE-HL-10",
-      "to": "RULE-CIVIL-618",
-      "kind": "reference"
-    }
+    [
+      "RULE-HL-3-1",
+      "references",
+      "RULE-CIVIL-618"
+    ],
+    [
+      "RULE-HL-3-4",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_2-2",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_3-1-APPLY",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_3-1-APPLY",
+      "references",
+      "RULE-HL-3_2-2"
+    ],
+    [
+      "RULE-HL-3_3-1-ORDER",
+      "references",
+      "RULE-HL-3_3-1-APPLY"
+    ],
+    [
+      "RULE-HL-3_3-5-ACQUIRE",
+      "references",
+      "RULE-HL-3_3-1-ORDER"
+    ],
+    [
+      "RULE-HL-3_3-5-ACQUIRE",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_3-5-ACQUIRE",
+      "references",
+      "RULE-HL-3_2-2"
+    ],
+    [
+      "RULE-HL-3_3-5-PRESERVE",
+      "references",
+      "RULE-HL-3_3-1-ORDER"
+    ],
+    [
+      "RULE-HL-3_3-5-PRESERVE",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_3-5-PRESERVE",
+      "references",
+      "RULE-HL-3_2-2"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "references",
+      "RULE-HL-3_3-5-ACQUIRE"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "references",
+      "RULE-HL-3_3-5-PRESERVE"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "references",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "exclude",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-4-1",
+      "references",
+      "RULE-CIVIL-618"
+    ],
+    [
+      "RULE-HL-4-2",
+      "references",
+      "RULE-HL-4-1"
+    ],
+    [
+      "RULE-HL-6-1",
+      "references",
+      "RULE-HL-4-1"
+    ],
+    [
+      "RULE-HL-6-2",
+      "references",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_2-1",
+      "references",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_2-1",
+      "references",
+      "RULE-HL-6-2"
+    ],
+    [
+      "RULE-HL-6_2-1",
+      "exclude",
+      "RULE-HL-6-2"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "references",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "references",
+      "RULE-HL-7-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "exclude",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_3-4",
+      "references",
+      "RULE-HL-6_3-1"
+    ],
+    [
+      "RULE-HL-6_3-4",
+      "references",
+      "RULE-HL-6_2-1"
+    ],
+    [
+      "RULE-HL-6_3-5",
+      "references",
+      "RULE-HL-6_3-1"
+    ],
+    [
+      "RULE-HL-6_3-6",
+      "references",
+      "RULE-HL-6_3-5"
+    ],
+    [
+      "RULE-HL-7-1-REDUCE",
+      "references",
+      "RULE-HL-7-1"
+    ],
+    [
+      "RULE-HL-8-1",
+      "references",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-10",
+      "references",
+      "RULE-CIVIL-618"
+    ],
+    [
+      "RULE-HL-6_3-4-DERIVED",
+      "references",
+      "RULE-HL-6_2-1"
+    ],
+    [
+      "RULE-HL-6_3-4-DERIVED",
+      "references",
+      "RULE-HL-6_3-4"
+    ],
+    [
+      "RULE-HL-6_3-4-DERIVED",
+      "exclude",
+      "RULE-HL-6_3-1"
+    ]
   ],
-  "hasDelegationCycle": false,
-  "hasMutatisMutandisCycle": false
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [
+      {
+        "ratio": {
+          "base": "currentRentWon",
+          "id": "HL-IC-RENT-RATIO-CONSISTENCY",
+          "pct": "requestedIncreaseRatioPct",
+          "target": "requestedRentWon",
+          "toleranceBps": 50
+        }
+      },
+      {
+        "nonnegative": {
+          "id": "HL-IC-NON-NEGATIVE-VALUES",
+          "keys": [
+            "currentRentWon",
+            "requestedRentWon",
+            "localOrdinanceCapBps",
+            "overdueRentMonths",
+            "renewalUsedCount",
+            "monthsBeforeExpiry",
+            "monthsSinceLastIncrease",
+            "contractTermMonths",
+            "monthlyConvertedRentWon",
+            "actualDamagesWon"
+          ]
+        }
+      },
+      {
+        "redundant": {
+          "canonical": [
+            "lastRentAgreementOrIncreaseDate"
+          ],
+          "coarse": [
+            "monthsSinceLastIncrease"
+          ],
+          "id": "HL-IC-ART7-DATE-VS-MONTHS"
+        }
+      },
+      {
+        "redundant": {
+          "canonical": [
+            "leaseExpiryDate",
+            "renewalDemandDate"
+          ],
+          "coarse": [
+            "monthsBeforeExpiry"
+          ],
+          "id": "HL-IC-ART6_3-DATE-VS-MONTHS"
+        }
+      }
+    ],
+    "mutexes": [],
+    "path": "statutes/housing_lease",
+    "statuteId": "KR-LAW-HOUSING-LEASE",
+    "stipulable": [
+      {
+        "args": [
+          "opposing_power",
+          [
+            "tenant",
+            "house"
+          ]
+        ],
+        "op": "institution"
+      }
+    ],
+    "tables": [],
+    "title": "주택임대차보호법"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제3조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "opposing_power_against_third_party",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용)",
+          "phrase": "그 다음 날부터 제삼자에 대하여 효력이 생긴다",
+          "rationale": "대항력 발생 시점을 일자 경계(익일 0시)로 확정하여 당일 설정 담보물권과의 시간 경합을 모델링하기 위한 기저 형식화 선택",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "opposing_power_against_third_party",
+              "actor": "tenant",
+              "counterparty": "thirdParty",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "lease",
+            "relativeValid true"
+          ],
+          "op": "validity"
+        },
+        {
+          "args": [
+            "opposing_power",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "opposing_power_against_third_party",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": "전입신고를 한 때에 주민등록이 된 것으로 본다",
+      "from": "2008-03-21",
+      "id": "RULE-HL-3-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "opposing_power_against_third_party",
+        "actor": "thirdParty",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "housingDelivered",
+              "주택 인도 완료",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "residentRegistrationFiled",
+                  "전입신고 완료 (주민등록 간주)",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "nextDay": {
+                      "byEvent": null,
+                      "keys": [
+                        "housingDeliveryDate",
+                        "residentRegistrationDate"
+                      ]
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-618"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "92f0d69730fc45acc5b5e3f69b17bada54adf3223e5694331ddfeabd683f1495",
+      "source": "HL-ART-3-1",
+      "temporal": {
+        "nextDay": {
+          "byEvent": null,
+          "keys": [
+            "housingDeliveryDate",
+            "residentRegistrationDate"
+          ]
+        }
+      },
+      "title": "대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)",
+      "to": null,
+      "validity": "LexKernel.LegalValidity.relativeValid true"
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조 제4항",
+      "authorizes": [],
+      "canonical": {
+        "action": "assume_landlord_position_and_return_deposit",
+        "actor": "tenant",
+        "counterparty": "transferee",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "assume_landlord_position_and_return_deposit",
+              "actor": "transferee",
+              "counterparty": "tenant",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "assume_landlord_position_and_return_deposit",
+        "actor": "transferee",
+        "counterparty": "tenant",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": "임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다",
+      "from": "2013-08-13",
+      "id": "RULE-HL-3-4",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "assume_landlord_position_and_return_deposit",
+        "actor": "transferee",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "housingDelivered",
+                "residentRegistrationFiled",
+                "housingDeliveryDate",
+                "residentRegistrationDate",
+                "leaseholdRegistrationCompleted"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "opposing_power",
+                      [
+                        "tenant",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "opposing_power",
+                          [
+                            "tenant",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  },
+                  {
+                    "args": [
+                      "hasOpposingPower",
+                      "대항력 구비",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "guarded"
+          },
+          {
+            "args": [
+              "ownershipTransferred",
+              "임차주택 양도",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "d01353ed5f2dceaafb5adfacd4be622745dcee25d62f6f412693b0c3755afaf8",
+      "source": "HL-ART-3-4",
+      "temporal": null,
+      "title": "양수인의 임대인 지위 당연 승계 (간주)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의2 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "priority_deposit_repayment_over_junior_creditors",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "priority_deposit_repayment_over_junior_creditors",
+              "actor": "tenant",
+              "counterparty": "auctionCourt",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "priority_deposit_repayment_over_junior_creditors",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_2-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "priority_deposit_repayment_over_junior_creditors",
+        "actor": "auctionCourt",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "housingDelivered",
+                "residentRegistrationFiled",
+                "housingDeliveryDate",
+                "residentRegistrationDate",
+                "leaseholdRegistrationCompleted"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "opposing_power",
+                      [
+                        "tenant",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "opposing_power",
+                          [
+                            "tenant",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  },
+                  {
+                    "args": [
+                      "hasOpposingPower",
+                      "제3조 제1항 대항요건 구비",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "guarded"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "hasFixedDate",
+                  "임대차계약증서 확정일자 구비",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "auctionOrPublicSale",
+                  "경매 또는 공매 개시",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "019df6f673a08a05989ebaead9e821602c9c5b1d9736197fc91624dd4dc2b67f",
+      "source": "HL-ART-3_2-2",
+      "temporal": null,
+      "title": "확정일자부 우선변제권",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의3 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "initiate_leasehold_registration_proceeding",
+        "actor": "tenant",
+        "counterparty": "court",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "initiate_leasehold_registration_proceeding",
+              "actor": "tenant",
+              "counterparty": "court",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제3조의3 제1항(임차인의 신청권)과 제2항(신청 이유·원인사실 소명 요건)은 단일 절차적 신청 권능의 불가분 요건",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "initiate_leasehold_registration_proceeding",
+        "actor": "tenant",
+        "counterparty": "court",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_3-1-APPLY",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "initiate_leasehold_registration_proceeding",
+        "actor": "court",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "leaseEnded",
+              "임대차 종료",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "depositUnreturned",
+                  "보증금 미반환",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "causePrimaFacieShown",
+                  "신청 이유 및 원인 사실 소명 (PrimaFacie)",
+                  "primaFacie",
+                  "tenant",
+                  "constitutive"
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3-1",
+        "RULE-HL-3_2-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1",
+      "source": "HL-ART-3_3-1-2",
+      "temporal": null,
+      "title": "임차인의 임차권등기명령 신청권 (절차 개시 권능 · 소명 기준)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의3 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "issue_leasehold_registration_order",
+        "actor": "court",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "종료·미반환 자료가 모두 생략된 경우 접수 및 소명 판단 사용",
+          "phrase": "소명하여야 한다",
+          "rationale": "명시된 요건 사실과 요약 입력의 충돌 방지",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "issue_leasehold_registration_order",
+              "actor": "court",
+              "counterparty": "landlord",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제3조의3 제1·2항에 따른 임차인의 적법한 신청과 소명 확인 시 관할 법원이 가지는 재판·발령 권한을 임차인의 신청권과 분리 모델링",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "issue_leasehold_registration_order",
+        "actor": "court",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_3-1-ORDER",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "issue_leasehold_registration_order",
+        "actor": "landlord",
+        "counterparty": "court",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "leaseEnded",
+                "depositUnreturned"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "leaseEnded",
+                      "임대차 종료",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "depositUnreturned",
+                          "보증금 미반환",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "leaseholdRegApplicationFiled",
+                          "임차인의 임차권등기명령 신청 접수",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  "leaseholdRegApplicationFiled",
+                  "임차인의 임차권등기명령 신청 접수",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "guarded"
+          },
+          {
+            "args": [
+              "causePrimaFacieShown",
+              "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)",
+              "primaFacie",
+              "tenant",
+              "constitutive"
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3_3-1-APPLY"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1",
+      "source": "HL-ART-3_3-1-2",
+      "temporal": null,
+      "title": "관할 법원의 임차권등기명령 발령 권한 (제3조의3 제1·2항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의3 제5항",
+      "authorizes": [],
+      "canonical": {
+        "action": "acquire_opposing_and_priority_via_registration",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "acquire_opposing_and_priority_via_registration",
+              "actor": "tenant",
+              "counterparty": "thirdParty",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "lease",
+            "relativeValid true"
+          ],
+          "op": "validity"
+        },
+        {
+          "args": [
+            "opposing_power",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "priority_repayment_qualification",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "acquire_opposing_and_priority_via_registration",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": {
+        "args": [
+          "subsequentToLeaseholdRegOrder",
+          "임차권등기 완료 이후 해당 주택을 임차한 후속 임차인",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_3-5-ACQUIRE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "acquire_opposing_and_priority_via_registration",
+        "actor": "thirdParty",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "leaseholdRegistrationCompleted",
+              "임차권등기명령 집행에 따른 임차권등기 완료",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "isPriorRegisteredTenant",
+                  "임차권등기 이전 대항력·우선변제권 기취득 여부",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3_3-1-ORDER",
+        "RULE-HL-3-1",
+        "RULE-HL-3_2-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "e2cb841ca46687d363ba9aebccd3c9a6bc565d8399ab1afe1d634cd96e2fbe10",
+      "source": "HL-ART-3_3-5",
+      "temporal": null,
+      "title": "임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)",
+      "to": null,
+      "validity": "LexKernel.LegalValidity.relativeValid true"
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의3 제5항",
+      "authorizes": [],
+      "canonical": {
+        "action": "preserve_opposing_and_priority_after_move_out",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "preserve_opposing_and_priority_after_move_out",
+              "actor": "tenant",
+              "counterparty": "thirdParty",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "opposing_power",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "priority_repayment_qualification",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "preserve_opposing_and_priority_after_move_out",
+        "actor": "tenant",
+        "counterparty": "thirdParty",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_3-5-PRESERVE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "preserve_opposing_and_priority_after_move_out",
+        "actor": "thirdParty",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "leaseholdRegistrationCompleted",
+              "임차권등기명령 집행 완료",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "isPriorRegisteredTenant",
+              "임차권등기 이전 이미 대항력·우선변제권을 취득한 임차인",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3_3-1-ORDER",
+        "RULE-HL-3-1",
+        "RULE-HL-3_2-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "e2cb841ca46687d363ba9aebccd3c9a6bc565d8399ab1afe1d634cd96e2fbe10",
+      "source": "HL-ART-3_3-5",
+      "temporal": null,
+      "title": "임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3조의3 제6항",
+      "authorizes": [],
+      "canonical": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "auctionCourt",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "super_priority_deposit_repayment",
+              "actor": "tenant",
+              "counterparty": "auctionCourt",
+              "kind": "noRight",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [
+        "RULE-HL-8-1"
+      ],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "noRight",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2013-08-13",
+      "id": "RULE-HL-3_3-6",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "lexSpecialis",
+          "target": "RULE-HL-8-1"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "leaseholdRegistrationCompleted",
+              "임차권등기명령 집행 완료 주택",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "subsequentToLeaseholdRegOrder",
+              "임차권등기 완료 이후 임차한 후속 임차인",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "auctionCourt",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [
+        {
+          "args": [
+            "super_priority_eligible",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "references": [
+        "RULE-HL-3_3-5-ACQUIRE",
+        "RULE-HL-3_3-5-PRESERVE",
+        "RULE-HL-8-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "18205f176028a73aeab858879f6f88e86a3dc4f01b90eb3699a8b634421fa89c",
+      "source": "HL-ART-3_3-6",
+      "temporal": null,
+      "title": "임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제4조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "minimum_two_year_lease_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "명시적 null",
+          "phrase": "기간을 정하지 아니하거나",
+          "rationale": "미입력과 기간 미정을 구별",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "minimum_two_year_lease_term",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "minimum_two_year_lease_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "contractTermMonths"
+                ],
+                "op": "absent"
+              }
+            ],
+            "op": "not"
+          },
+          {
+            "args": [
+              "tenantClaimsShorterTermValid",
+              "임차인이 2년 미만 기간의 유효함을 주장",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "fiction": "기간을 정하지 아니하거나 2년 미만으로 정한 임대차는 그 기간을 2년으로 본다",
+      "from": "2008-03-21",
+      "id": "RULE-HL-4-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "minimum_two_year_lease_term",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "contractTermMonths"
+            ],
+            "op": "absent"
+          },
+          {
+            "args": [
+              "lt",
+              {
+                "args": [
+                  "contractTermMonths",
+                  "months"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  24,
+                  "months"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "tenant",
+      "protectedParty": "tenant",
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-618"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "03393d7c2aa22bfc915630099e4dd3ec04392e5166f1345c65fe7615b04710a7",
+      "source": "HL-ART-4-1",
+      "temporal": {
+        "duration": {
+          "months": 24
+        }
+      },
+      "title": "최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제4조 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "statutory_lease_continuation_until_deposit_return",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "statutory_lease_continuation_until_deposit_return",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "statutory_lease_continuation_until_deposit_return",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": "임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다",
+      "from": "2008-03-21",
+      "id": "RULE-HL-4-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "statutory_lease_continuation_until_deposit_return",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "leaseEnded",
+              "임대차기간 만료·종료",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "depositUnreturned",
+              "보증금 미반환",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-4-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "5a6891f404e12c7440e80b636bc4d013c82b06db805f9ce9cf13a63588b96443",
+      "source": "HL-ART-4-2",
+      "temporal": null,
+      "title": "임대차 종료 후 보증금 반환까지 임대차관계 존속 간주 (제4조 제2항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조 제1항·제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용",
+          "phrase": "그 기간이 끝난 때",
+          "rationale": "날짜 단위에서 만료 전 의제 방지",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "implied_lease_renewal",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "overdueRentMonths",
+                  "months"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  2,
+                  "months"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              "HL-SLOT-6-3-MATERIAL-BREACH",
+              "임차인으로서의 의무를 현저히 위반한 경우",
+              "landlord",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "or"
+      },
+      "fiction": "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다",
+      "from": "2020-12-10",
+      "id": "RULE-HL-6-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          [
+            "leaseExpiryDate"
+          ],
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "nextDay": {
+                      "byEvent": null,
+                      "keys": [
+                        "leaseExpiryDate"
+                      ]
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "landlordNoticeDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "window": {
+                                  "endMonths": 2,
+                                  "event": "landlordNoticeDate",
+                                  "expiry": "leaseExpiryDate",
+                                  "startMonths": 6
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "landlordNotifiedIn6To2Months",
+                              "임대인 만료 6~2개월 전 거절·변경 통지",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "guarded"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "tenantNotifiedBefore2Months",
+                          "임차인 만료 2개월 전 통지",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "landlordNoticeDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "window": {
+                              "endMonths": 2,
+                              "event": "landlordNoticeDate",
+                              "expiry": "leaseExpiryDate",
+                              "startMonths": 6
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "landlordNotifiedIn6To2Months",
+                          "임대인 만료 6~2개월 전 거절·변경 통지",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "tenantNotifiedBefore2Months",
+                      "임차인 만료 2개월 전 통지",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "not"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "guarded"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-4-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "1af50e519863c9ddcb3edaa16065aa49bfdf8560ab20a0bd43f45b35bf612dbf",
+      "source": "HL-ART-6-1-3",
+      "temporal": {
+        "window": {
+          "endMonths": 2,
+          "event": "landlordNoticeDate",
+          "expiry": "leaseExpiryDate",
+          "startMonths": 6
+        }
+      },
+      "title": "묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "implied_renewal_two_year_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "implied_renewal_two_year_term",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "implied_renewal_two_year_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": "제1항의 경우 임대차의 존속기간은 2년으로 본다",
+      "from": "2020-12-10",
+      "id": "RULE-HL-6-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "implied_renewal_two_year_term",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          [
+            "leaseExpiryDate",
+            "HL-SLOT-6-3-MATERIAL-BREACH",
+            "landlordNoticeDate",
+            "landlordNotifiedIn6To2Months",
+            "tenantNotifiedBefore2Months",
+            "overdueRentMonths"
+          ],
+          {
+            "args": [
+              {
+                "args": [
+                  "implied_lease_renewal",
+                  [
+                    "tenant",
+                    "landlord",
+                    "house"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "implied_lease_renewal",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "renewedByImpliedRenewal",
+                  "제6조 제1항에 따른 묵시적 갱신 성립",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "guarded"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "415aae597a1feef45cd367ebdf94d3f9b3f85da934a0ef37b1ce6c9682364df0",
+      "source": "HL-ART-6-2",
+      "temporal": {
+        "duration": {
+          "months": 24
+        }
+      },
+      "title": "묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의2 제1항·제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함",
+          "phrase": "계약이 갱신된 경우",
+          "rationale": "통지 권능과 행사 결과의 시점 구별",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용",
+          "phrase": "통지를 받은 날부터 3개월이 지나면",
+          "rationale": "90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "renewed_lease_terminated",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제6조의2 제1항(묵시적 갱신 임차인의 계약해지 통지권)과 제2항(도달 후 3개월 경과 효력 발생)은 단일 해지 형성권의 행사와 시간적 효력 발생 시점",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-03-21",
+      "id": "RULE-HL-6_2-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "notwithstandingClause",
+          "target": "RULE-HL-6-2"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "renewal",
+              {
+                "args": [
+                  [
+                    "leaseExpiryDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "leaseExpiryDate",
+                            "HL-SLOT-6-3-MATERIAL-BREACH",
+                            "landlordNoticeDate",
+                            "landlordNotifiedIn6To2Months",
+                            "tenantNotifiedBefore2Months",
+                            "overdueRentMonths"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "implied_lease_renewal",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "implied_lease_renewal",
+                                      [
+                                        "tenant",
+                                        "landlord",
+                                        "house"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "judgment"
+                              },
+                              {
+                                "args": [
+                                  "renewedByImpliedRenewal",
+                                  "제6조 제1항에 따른 묵시적 갱신 성립",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "guarded"
+                      },
+                      {
+                        "args": [
+                          {
+                            "nextDay": {
+                              "byEvent": "terminationNoticeReceiptDate",
+                              "keys": [
+                                "leaseExpiryDate"
+                              ]
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      [
+                        "leaseExpiryDate",
+                        "HL-SLOT-6-3-MATERIAL-BREACH",
+                        "landlordNoticeDate",
+                        "landlordNotifiedIn6To2Months",
+                        "tenantNotifiedBefore2Months",
+                        "overdueRentMonths"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "implied_lease_renewal",
+                              [
+                                "tenant",
+                                "landlord",
+                                "house"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "implied_lease_renewal",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          },
+                          {
+                            "args": [
+                              "renewedByImpliedRenewal",
+                              "제6조 제1항에 따른 묵시적 갱신 성립",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "guarded"
+                  }
+                ],
+                "op": "guarded"
+              }
+            ],
+            "op": "clause"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "tenantSentTerminationNotice",
+                  "임차인의 계약해지 통지 임대인 도달",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "elapsed": {
+                      "event": "terminationNoticeReceiptDate",
+                      "months": 3
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6-1",
+        "RULE-HL-6-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1",
+      "source": "HL-ART-6_2-1-2",
+      "temporal": {
+        "elapsed": {
+          "event": "terminationNoticeReceiptDate",
+          "months": 3
+        }
+      },
+      "title": "묵시적 갱신 후 해지 효력 발생",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의2 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "notify_lease_termination",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "notify_lease_termination",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "notify_lease_termination",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-03-21",
+      "id": "RULE-HL-6_2-NOTICE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "notify_lease_termination",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          [
+            "leaseExpiryDate",
+            "HL-SLOT-6-3-MATERIAL-BREACH",
+            "landlordNoticeDate",
+            "landlordNotifiedIn6To2Months",
+            "tenantNotifiedBefore2Months",
+            "overdueRentMonths"
+          ],
+          {
+            "args": [
+              {
+                "args": [
+                  "implied_lease_renewal",
+                  [
+                    "tenant",
+                    "landlord",
+                    "house"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "implied_lease_renewal",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "renewedByImpliedRenewal",
+                  "제6조 제1항에 따른 묵시적 갱신 성립",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "guarded"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "protectiveTeleological",
+      "sha256": "8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1",
+      "source": "HL-ART-6_2-1-2",
+      "temporal": null,
+      "title": "묵시적 갱신 임차인의 계약해지 통지 권능",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "renew_lease_for_two_years_once",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxUses",
+            "1"
+          ],
+          [
+            "durationYears",
+            "2"
+          ]
+        ]
+      },
+      "category": "competence",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "renew_lease_for_two_years_once",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "maxUses",
+                  "1"
+                ],
+                [
+                  "durationYears",
+                  "2"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "renew_lease_for_two_years_once",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxUses",
+            "1"
+          ],
+          [
+            "durationYears",
+            "2"
+          ]
+        ]
+      },
+      "enumeration": "exhaustive",
+      "exc": {
+        "args": [
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "overdueRentMonths",
+                  "months"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  2,
+                  "months"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "fraudulentLease",
+                  "2호: 거짓·부정 임차",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "agreedCompensation",
+                      "3호: 합의 상당 보상 제공",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "unauthorizedSublease",
+                          "4호: 무단 전대",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "grossNegligenceDamage",
+                              "5호: 고의·중과실 파손",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "housingDestroyed",
+                                  "6호: 목적물 멸실",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "demolitionOrReconstruction",
+                                      "7호: 적법 철거·재건축",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
+                                          "임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      },
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-9-SERIOUS-REASON",
+                                          "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "renew_lease_for_two_years_once",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxUses",
+            "1"
+          ],
+          [
+            "durationYears",
+            "2"
+          ]
+        ]
+      },
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "notwithstandingClause",
+          "target": "RULE-HL-6-1"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              [
+                "leaseExpiryDate",
+                "renewalDemandDate"
+              ],
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 2,
+                      "event": "renewalDemandDate",
+                      "expiry": "leaseExpiryDate",
+                      "startMonths": 6
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "monthsBeforeExpiry",
+                          "months"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          2,
+                          "months"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      "le",
+                      {
+                        "args": [
+                          "monthsBeforeExpiry",
+                          "months"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          6,
+                          "months"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "guarded"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "lt",
+                  {
+                    "args": [
+                      "renewalUsedCount",
+                      "scalar"
+                    ],
+                    "op": "input"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  "tenantDemandedRenewal",
+                  "임차인 계약갱신 요구 행사",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6-1",
+        "RULE-HL-7-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
+      "source": "HL-ART-6_3-1-2",
+      "temporal": {
+        "window": {
+          "endMonths": 2,
+          "event": "renewalDemandDate",
+          "expiry": "leaseExpiryDate",
+          "startMonths": 6
+        }
+      },
+      "title": "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제4항",
+      "authorizes": [],
+      "canonical": {
+        "action": "notify_lease_termination",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "notify_lease_termination",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "notify_lease_termination",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-4",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": {
+        "derivedRuleId": "RULE-HL-6_3-4-DERIVED",
+        "newOverrideTarget": "RULE-HL-6_3-1",
+        "replaceClause": "renewal",
+        "targetRuleId": "RULE-HL-6_2-1"
+      },
+      "opposite": {
+        "action": "notify_lease_termination",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "renewedByDemand",
+          "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
+          null,
+          null,
+          null
+        ],
+        "op": "fact"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6_3-1",
+        "RULE-HL-6_2-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404",
+      "source": "HL-ART-6_3-4",
+      "temporal": null,
+      "title": "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제5항·제6항",
+      "authorizes": [],
+      "canonical": {
+        "action": "pay_renewal_refusal_damages",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "pay_renewal_refusal_damages",
+              "actor": "landlord",
+              "counterparty": "tenant",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "damages_liability",
+            [
+              "tenant",
+              "landlord"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제5항 책임과 제6항 산정의 공통 원문 레코드. 산정은 별도 규칙으로 분리",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "pay_renewal_refusal_damages",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": {
+        "args": [
+          "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY",
+          "실거주 거절 후 제3자 임대에 대한 정당한 사유",
+          "landlord",
+          "highProbability"
+        ],
+        "op": "slot"
+      },
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-5",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "pay_renewal_refusal_damages",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "refusedUnderActualResidence",
+              "제6조의3 제1항 제8호 실거주 사유로 거절",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "leasedToThirdPartyBefore2Years",
+              "갱신되었을 2년 기간 만료 전 제3자 임대",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6_3-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "cee6108bb9b2fe4e782b7775cf79e72b6bd79dbb15fd7ca285805347daf2f424",
+      "source": "HL-ART-6_3-5-6",
+      "temporal": null,
+      "title": "제3자 임대에 따른 손해배상 책임",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제5항·제6항",
+      "authorizes": [],
+      "canonical": {
+        "action": "pay_statutory_max_three_formula_damages",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "합의 부재 확인 시 법정 산식 적용",
+          "phrase": "합의가 이루어지지 않는 한",
+          "rationale": "책임 성립과 액수 산정 분리",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "pay_statutory_max_three_formula_damages",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "공통 원문 중 제6항의 금액 결정만 담당",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "pay_statutory_max_three_formula_damages",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-6",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "pay_statutory_max_three_formula_damages",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {
+        "statutoryDamagesWon": {
+          "args": [
+            {
+              "args": [
+                {
+                  "args": [
+                    "monthlyConvertedRentWon",
+                    "won"
+                  ],
+                  "op": "input"
+                },
+                3
+              ],
+              "op": "scale"
+            },
+            {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            0,
+                            "won"
+                          ],
+                          "op": "const"
+                        },
+                        {
+                          "args": [
+                            "thirdPartyMonthlyRentDiffWon",
+                            "won"
+                          ],
+                          "op": "input"
+                        }
+                      ],
+                      "op": "max"
+                    },
+                    24
+                  ],
+                  "op": "scale"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        0,
+                        "won"
+                      ],
+                      "op": "const"
+                    },
+                    {
+                      "args": [
+                        "actualDamagesWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    }
+                  ],
+                  "op": "max"
+                }
+              ],
+              "op": "max"
+            }
+          ],
+          "op": "max"
+        }
+      },
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "damages_liability",
+                  [
+                    "tenant",
+                    "landlord"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "damagesAgreedAtRefusal",
+                  "거절 당시 손해배상액의 예정에 관한 합의",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6_3-5"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "cee6108bb9b2fe4e782b7775cf79e72b6bd79dbb15fd7ca285805347daf2f424",
+      "source": "HL-ART-6_3-5-6",
+      "temporal": null,
+      "title": "손해배상액 예정 합의 부재 시 법정 산정",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제7조 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "increase_rent_within_5_percent_cap",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxFractionDenominator",
+            "20"
+          ],
+          [
+            "waitYears",
+            "1"
+          ]
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "원 단위 미만 버림(divFloor)을 상한으로 채택하고, 시·도 조례 상한(bps)이 있으면 법정 5% 범위 내에서 하향 캡 적용",
+          "phrase": "약정한 차임이나 보증금의 20분의 1의 금액을 초과하지 못한다",
+          "rationale": "상한 '초과 금지' 문언과 제2항 단서('본문의 범위에서 조례로 달리 정할 수 있다')를 정수 연산으로 정확히 반영",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "increase_rent_within_5_percent_cap",
+              "actor": "landlord",
+              "counterparty": "tenant",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "maxFractionDenominator",
+                  "20"
+                ],
+                [
+                  "waitYears",
+                  "1"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제7조 제1항(증액청구권·1년 제한)과 제2항(20분의 1 법정 상한 및 시·도 조례 하향 상한)은 단일 증액 형성권의 요건과 정량 한도",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "increase_rent_within_5_percent_cap",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxFractionDenominator",
+            "20"
+          ],
+          [
+            "waitYears",
+            "1"
+          ]
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-7-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "increase_rent_within_5_percent_cap",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxFractionDenominator",
+            "20"
+          ],
+          [
+            "waitYears",
+            "1"
+          ]
+        ]
+      },
+      "outputs": {
+        "maxRentAfterIncreaseWon": {
+          "args": [
+            {
+              "args": [
+                "currentRentWon",
+                "won"
+              ],
+              "op": "input"
+            },
+            {
+              "args": [
+                "localOrdinanceCapBps",
+                {
+                  "args": [
+                    {
+                      "args": [
+                        "currentRentWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    },
+                    20
+                  ],
+                  "op": "divFloor"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            "currentRentWon",
+                            "won"
+                          ],
+                          "op": "input"
+                        },
+                        20
+                      ],
+                      "op": "divFloor"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            "currentRentWon",
+                            "won"
+                          ],
+                          "op": "input"
+                        },
+                        {
+                          "args": [
+                            "localOrdinanceCapBps",
+                            "bps"
+                          ],
+                          "op": "input"
+                        }
+                      ],
+                      "op": "applyRate"
+                    }
+                  ],
+                  "op": "min"
+                }
+              ],
+              "op": "ifAbsent"
+            }
+          ],
+          "op": "add"
+        },
+        "maxRentIncreaseWon": {
+          "args": [
+            "localOrdinanceCapBps",
+            {
+              "args": [
+                {
+                  "args": [
+                    "currentRentWon",
+                    "won"
+                  ],
+                  "op": "input"
+                },
+                20
+              ],
+              "op": "divFloor"
+            },
+            {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        "currentRentWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    },
+                    20
+                  ],
+                  "op": "divFloor"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        "currentRentWon",
+                        "won"
+                      ],
+                      "op": "input"
+                    },
+                    {
+                      "args": [
+                        "localOrdinanceCapBps",
+                        "bps"
+                      ],
+                      "op": "input"
+                    }
+                  ],
+                  "op": "applyRate"
+                }
+              ],
+              "op": "min"
+            }
+          ],
+          "op": "ifAbsent"
+        }
+      },
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "HL-SLOT-7-1-INAPPROPRIATE-RENT",
+                  "조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때",
+                  "$proponent",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  [
+                    "lastRentAgreementOrIncreaseDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "elapsed": {
+                          "event": "lastRentAgreementOrIncreaseDate",
+                          "months": 12
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "monthsSinceLastIncrease",
+                          "months"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          12,
+                          "months"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              [
+                "currentRentWon",
+                "requestedRentWon"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "requestedRentWon",
+                          "won"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          "currentRentWon",
+                          "won"
+                        ],
+                        "op": "input"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      "le",
+                      {
+                        "args": [
+                          "requestedRentWon",
+                          "won"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "currentRentWon",
+                              "won"
+                            ],
+                            "op": "input"
+                          },
+                          {
+                            "args": [
+                              "localOrdinanceCapBps",
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "currentRentWon",
+                                      "won"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  20
+                                ],
+                                "op": "divFloor"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "currentRentWon",
+                                          "won"
+                                        ],
+                                        "op": "input"
+                                      },
+                                      20
+                                    ],
+                                    "op": "divFloor"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "currentRentWon",
+                                          "won"
+                                        ],
+                                        "op": "input"
+                                      },
+                                      {
+                                        "args": [
+                                          "localOrdinanceCapBps",
+                                          "bps"
+                                        ],
+                                        "op": "input"
+                                      }
+                                    ],
+                                    "op": "applyRate"
+                                  }
+                                ],
+                                "op": "min"
+                              }
+                            ],
+                            "op": "ifAbsent"
+                          }
+                        ],
+                        "op": "add"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "requestedIncreaseRatioPct",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      "le",
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "requestedIncreaseRatioPct",
+                              "scalar"
+                            ],
+                            "op": "input"
+                          }
+                        ],
+                        "op": "percentToBps"
+                      },
+                      {
+                        "args": [
+                          "localOrdinanceCapBps",
+                          {
+                            "args": [
+                              500,
+                              "bps"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  500,
+                                  "bps"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  "localOrdinanceCapBps",
+                                  "bps"
+                                ],
+                                "op": "input"
+                              }
+                            ],
+                            "op": "min"
+                          }
+                        ],
+                        "op": "ifAbsent"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "guarded"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "landlord",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "protectiveTeleological",
+      "sha256": "20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9",
+      "source": "HL-ART-7-1-2",
+      "temporal": {
+        "elapsed": {
+          "event": "lastRentAgreementOrIncreaseDate",
+          "months": 12
+        }
+      },
+      "title": "차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제7조 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "reduce_rent_or_deposit",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "reduce_rent_or_deposit",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제7조 제1항 전단의 양당사자 증감청구권 중 제1항 후단(1년 제한)과 제2항(5% 상한)이 적용되지 않는 감액청구권을 증액청구권과 분리 모델링",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "reduce_rent_or_deposit",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-7-1-REDUCE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "reduce_rent_or_deposit",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "HL-SLOT-7-1-INAPPROPRIATE-RENT",
+              "조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때",
+              "$proponent",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              "requestingRentReduction",
+              "장래 차임·보증금 감액 청구 의사표시",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-7-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9",
+      "source": "HL-ART-7-1-2",
+      "temporal": null,
+      "title": "차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제8조 제1항·제3항",
+      "authorizes": [
+        "smallTenantDeposit"
+      ],
+      "canonical": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "super_priority_deposit_repayment",
+              "actor": "tenant",
+              "counterparty": "auctionCourt",
+              "kind": "claim",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "super_priority_eligible",
+            [
+              "tenant",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [
+        "RULE-HL-3_3-6"
+      ],
+      "coupled": "제8조 제1항(소액임차인 최우선변제권)과 제3항(범위·기준 대통령령 위임 근거)은 단일 모법 수권 규범",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "tenant",
+        "counterparty": "auctionCourt",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2015-01-06",
+      "id": "RULE-HL-8-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "super_priority_deposit_repayment",
+        "actor": "auctionCourt",
+        "counterparty": "tenant",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "hasOpposingPowerBeforeAuctionReg",
+              "경매신청 등기 전 대항요건 구비",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              [
+                "depositWon",
+                "region",
+                "earliestMortgageDate"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "decree_threshold_met",
+                      [
+                        "tenant",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "withinDecreeSmallTenantThreshold",
+                  "정량 입력 부재 시에만 제공된 기준 판단 사용",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "guarded"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-3-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "61611c4b159c0ed174c7bbe5e98ac60dd46cefa0e7f611c9ae404d8e646abb6e",
+      "source": "HL-ART-8-1-3",
+      "temporal": null,
+      "title": "소액임차인 최우선변제권 (대통령령 위임 근거 조항)",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제10조",
+      "authorizes": [],
+      "canonical": {
+        "action": "enforce_tenant_unfavorable_waiver",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "enforce_tenant_unfavorable_waiver",
+              "actor": "landlord",
+              "counterparty": "tenant",
+              "kind": "disability",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "tenant_unfavorable_waiver",
+            "void"
+          ],
+          "op": "validity"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "enforce_tenant_unfavorable_waiver",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "disability",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2008-03-21",
+      "id": "RULE-HL-10",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "enforce_tenant_unfavorable_waiver",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "clauseViolatesHousingLeaseAct",
+              "주택임대차보호법 위반 약정",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "clauseUnfavorableToTenant",
+              "임차인에게 불리한 약정",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": "tenant",
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-618"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "31024732e84d0b5e335a91aee7511125f6c14095487ce8a93c046ce11e4cf6e4",
+      "source": "HL-ART-10",
+      "temporal": null,
+      "title": "편면적 강행규정 (임차인 불리 위법 약정 부분 무효)",
+      "to": null,
+      "validity": "LexKernel.LegalValidity.void"
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제4항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함",
+          "phrase": "계약이 갱신된 경우",
+          "rationale": "통지 권능과 행사 결과의 시점 구별",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용",
+          "phrase": "통지를 받은 날부터 3개월이 지나면",
+          "rationale": "90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "renewed_lease_terminated",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": "RULE-HL-6_2-1",
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-4-DERIVED",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [
+        {
+          "kind": "exclude",
+          "reason": "notwithstandingClause",
+          "target": "RULE-HL-6_3-1"
+        }
+      ],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "renewedByDemand",
+              "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "tenantSentTerminationNotice",
+                  "임차인의 계약해지 통지 임대인 도달",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "elapsed": {
+                      "event": "terminationNoticeReceiptDate",
+                      "months": 3
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6_2-1",
+        "RULE-HL-6_3-4"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404",
+      "source": "HL-ART-6_3-4",
+      "temporal": {
+        "elapsed": {
+          "event": "terminationNoticeReceiptDate",
+          "months": 3
+        }
+      },
+      "title": "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) (준용 전개)",
+      "to": null,
+      "validity": null
+    }
+  ]
 }

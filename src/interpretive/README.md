@@ -1,8 +1,24 @@
-# Plane 2: Pluggable Interpretive Layer (`src/interpretive/`)
+# Plane 2 해석 어댑터
 
-이 디렉토리는 **Plane 2 (판례 · 학설 · 법형성 오버레이 플러그인)** 전용 공간입니다.
+[mod.rs](mod.rs)는 증거 출처와 허용 모드를 관리합니다. [housing_lease.rs](housing_lease.rs)는 실거주와 차임에 대한 두 가지 실험적 제안을 만듭니다. Rust 조립 지점만 이 코드를 호출합니다. 사건의 규칙 선택, 의존 경로와 판정은 Lean이 계산합니다.
 
-## 아키텍처 방화벽 (Architecture Firewall)
-* `src/domain/**`, `src/application/**`, `src/laws/**`는 이 디렉토리를 **절대 import할 수 없습니다** (`tests/architecture.test.ts`가 기계적으로 차단).
-* 이 디렉토리의 플러그인은 반드시 `src/ports/interpretive_plugin.ts`의 `InterpretivePlugin` 인터페이스를 구현하여 Plane 1의 빈 `StatutorySlot`에 판례 Factor·경험 구간·학설 오버레이를 주입해야 합니다.
-* 모든 오버레이는 `src/application/evaluator.ts`의 `validatePlane2PluginCompatibility()`를 통과해 Plane 1의 `InterpretationRegime`(죄형법정주의·조세법률주의 등)과 `ListNature`(한정/예시열거) 가드레일을 준수해야 합니다.
+| 실행 명령 | 적용되는 제안 |
+| --- | --- |
+| `node scripts/run.mjs eval` | 기본 `strict` 모드에서 실험적 제안을 보류합니다. |
+| `node scripts/run.mjs eval --interpretive` | 직접적인 판시 이상의 근거를 요구합니다. 현재 두 제안은 모두 보류합니다. |
+| `node scripts/run.mjs eval --explore` | 사용자가 지정하지 않은 슬롯에 실험적 제안을 적용합니다. |
+
+`--mode strict`, `--mode interpretive`, `--mode exploratory`로도 선택합니다. 모드는 프로세스 단위입니다. JSONL 입력의 모드·플러그인·해석 오버레이와 증거에 붙인 출처·권위 주장은 거부합니다. `slotInputs`의 명시적 `"undecided"`도 모든 모드에서 우선합니다.
+
+## 제안과 근거
+
+- 먼저 기본 사건을 평가하고 그 시점에 적용되는 규칙의 `slotDependencies`에 있는 슬롯만 다룹니다. 실거주 요소에는 참·거짓을, 경제지표에는 부호 있는 64비트 정수 퍼센트를 받습니다. 모르는 값은 생략합니다.
+- `interpretation.proposals`의 `evaluatedFactors`는 제공한 값, 참고 출처와 개별 근거를 보여 줍니다. 요소의 참고 문헌과 집계 방법의 출처를 구분합니다. 집계는 두 방법 모두 `pluginInternal`이며, 최종 권위는 요소와 집계 중 낮은 값인 `experimentalHeuristic`입니다.
+- `status`는 `applied`, `withheldByMode`, `callerSpecified` 중 하나입니다. 직접 입력한 슬롯은 `suppliedSlots`에, 명시적 미결을 제외한 입력은 `callerAssertions`에 기록됩니다. 입력의 진정성은 확인하지 않습니다.
+- 새로운 방법을 추가할 때는 슬롯 ID와 근거를 Rust 코드에 고정하고 모드별 허용 여부, 사용자 입력 우선순위와 간접 영향을 [통합 테스트](../../tests/interpretation.test.mjs)에서 확인합니다.
+
+## 결과 읽기
+
+`heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. `effectiveAuthorityCeiling`은 슬롯을 통한 해석의 상한입니다. 실험적 제안이 없고 사용자 증거 슬롯이 있으면 `null`이며 둘 다 없으면 `statutoryText`입니다. 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
+
+탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundValidities`, `strictConflicts`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
