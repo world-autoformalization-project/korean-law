@@ -82,3 +82,5 @@
 [판본 선택](LexKernel/Semantics/Compile.lean)은 등록된 생산자가 있으나 기준일에 적용할 판본이 없는 공통 명제를 coverageGaps로 표시한다. 특정 규칙을 지목한 경로는 별도로 supportGaps에 남긴다. 다른 생산자가 같은 결론을 내도 해당 근거를 대신하지 않는다. closedHistory는 구간 밖에서 해당 경로가 존재하지 않음을 확인한 선언에만 쓴다. 별도 지정이 없으면 과거의 규정 누락을 미정으로 둔다. 등록 자체가 안 된 조문과 부칙은 탐지하지 못한다.
 
 [StatutoryArguments.resolveCase](../docs/semantics/statutory-arguments.md) evaluates enacted paths and authorized arguments together. Only a Lean author can declare a warrant. The ordinary case input cannot introduce one.
+
+[Reachability](../docs/semantics/reachability.md) computes recursive paths over finite relations. Only the current record may use a derived observation. The CLI accepts a single acyclic relation and returns definite distances when available.

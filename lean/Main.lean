@@ -2,10 +2,12 @@ import LexKernel.Laws.Registry
 import LexKernel.Application.Allocation
 import LexKernel.Application.Arguments
 import LexKernel.Application.RosterAnalysis
+import LexKernel.Ports.PathQuery
 
 open Lean LexKernel LexKernel.Ports
 
 def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
+  guardPathInputs j
   checkRequestedUnits Laws.registry j
   let c ← parseCase j
   if !fixture then
@@ -20,10 +22,12 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
 def request (fixture : Bool) (j : Json) : Except String Json := do
   let view ← parseEffectQuery j
   if let .ok relations := j.getObjVal? "relations" then
+    if (j.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
     if view.isSome then throw "effectQuery requires a single case"
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (row.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
       if (← parseEffectQuery row).isSome then throw "effectQuery requires a single case"
       if (row.getObjVal? "rosterAnalysis").isOk then
         throw "rosterAnalysis requires a single case"
@@ -38,13 +42,14 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
       return RelationRow.mk (← string row "id") (← string row "scope")
         bindings (← checkedCase false row) unresolved
     return ← Application.distribution Laws.registry rows (← (optional j "openWorld" (.bool true)).getBool?)
-  let c ← checkedCase fixture j
+  let (c,paths) ← withPathQuery j (← checkedCase fixture j)
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
   let result ← Application.evaluate Laws.registry c slice target view
   let result ← withRecordVisibility j c result
+  let result := paths.map (result.setObjVal! "pathQuery") |>.getD result
   let .ok query := j.getObjVal? "rosterAnalysis" | return result
   for (k,_) in ← fields query do
     unless ["roster","rule"].contains k do throw ("unknown rosterAnalysis field: " ++ k)

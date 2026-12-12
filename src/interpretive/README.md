@@ -38,3 +38,5 @@ effectiveAuthorityCeiling은 해당 경로가 의존하는 출처의 상한이�
 배분의 boundEffects와 boundValidities에서 supportContext는 개별 사건 또는 공동 집단 및 실제로 사용한 관계 ID를 기록한다. 동일한 대표 ID를 쓰더라도 해당 생산 규칙이 공유 근거에 포함된 경우에만 그 집단에서 의존성을 조회한다.
 
 날짜가 지정된 자료는 Lean이 기록 기준일에 허용한 관찰만 제안에 사용한다. 제안의 효력은 사용한 관찰의 가장 늦은 적용 시작일보다 앞서지 않는다. [기록 기준일과 적용일](../../docs/semantics/transitions.md)을 참조한다.
+
+단일 사건의 [pathQuery](../../docs/semantics/reachability.md)는 Lean으로 전달합니다. 경로와 거리 계산에는 해석 제안을 사용하지 않습니다.
