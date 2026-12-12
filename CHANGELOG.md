@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Enumerate membership assignments for up to eight uncertain members of a closed roster and preserve base WFS results.
 - Eliminate repeated producer scans in each fixed-point step using equality-proved Lean compiler rewrites.
 - Model competing readings of the 2020그42 decision as a separate Plane 2 fixture with source locations.
 - Expose contextual argument comparison through a dedicated Lean entry point and a Rust stream adapter.

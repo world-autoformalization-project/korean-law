@@ -93,3 +93,28 @@ test("one membership can affect both majorities in opposite directions", () => {
   check(vacant, [false,false,false]);
   check(seated, [true,false,true]);
 });
+
+test("bounded membership analysis preserves the ordinary answer and detects correlations", () => {
+  const rosterAnalysis = {roster:"assemblyMembers", rule:ids[1]};
+  const request = (classes, n = 1) => {
+    const c = vote(classes, {rosterAnalysis});
+    for (const row of c.rosters.assemblyMembers.rows.slice(-n)) row.included = null;
+    return c;
+  };
+  const open = request(["yes"]);
+  open.rosters.assemblyMembers.openWorld = true;
+  const partial = request(["yes","absent","no"]);
+  const [out, mixed, invalid, large] = run([partial,request(["yes","no"]),open,request(Array(9).fill("yes"),9)]);
+  assert.equal(out.rules[ids[1]].epistemic,"unknown");
+  assert.equal(out.rosterAnalysis.assignments,2);
+  for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+    assert.equal(out.rosterAnalysis[layer].consensus,"false");
+    assert.deepEqual(out.rosterAnalysis[layer].counts,{true:0,false:2,unknown:0});
+    assert.equal(mixed.rosterAnalysis[layer].consensus,"mixed");
+    assert.deepEqual(mixed.rosterAnalysis[layer].witnesses,{true:{member1:false},false:{member1:true}});
+  }
+  assert.ok(invalid.error && large.error);
+  const ctrl = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
+  const cli = JSON.parse(execFileSync(ctrl, ["eval"],{input:JSON.stringify(partial)+"\n",encoding:"utf8"}));
+  assert.deepEqual(cli.rosterAnalysis,out.rosterAnalysis);
+});
