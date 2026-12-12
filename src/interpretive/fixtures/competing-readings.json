@@ -1,0 +1,67 @@
+{
+  "context": {
+    "issue": "spouseAfterChildRenunciation",
+    "stage": "holding"
+  },
+  "question": "배우자는 한정승인하고 자녀 전원이 상속을 포기했다. 손자녀가 있는 이 사건에서 누가 상속하는가?",
+  "facts": [
+    "피상속인이 2015년 4월 16일 사망했고 배우자와 자녀 네 명, 손자녀가 있었다.",
+    "자녀 네 명 모두의 상속포기 신고가 2015년 8월 3일 수리되었다.",
+    "배우자의 한정승인 신고가 2015년 8월 7일 수리되었다.",
+    "손자녀들이 본인을 상속인으로 본 승계집행문 부여에 이의를 제기했다."
+  ],
+  "sources": [
+    {
+      "id": "enBancMajority",
+      "title": "대법원 2023. 3. 23. 자 2020그42 전원합의체 결정 다수의견",
+      "url": "https://www.law.go.kr/precInfoP.do?precSeq=234385",
+      "date": "2023-03-23",
+      "location": "이유 1.가., 2.나. 3)~5), 2.마., 3."
+    },
+    {
+      "id": "enBancDissent",
+      "title": "대법원 2023. 3. 23. 자 2020그42 전원합의체 결정 이동원·노태악 대법관 반대의견",
+      "url": "https://www.law.go.kr/precInfoP.do?precSeq=234385",
+      "date": "2023-03-23",
+      "location": "이유 5. 및 판결요지 중 반대의견 (가)~(나)"
+    },
+    {
+      "id": "earlierJudgment",
+      "title": "대법원 2015. 5. 14. 선고 2013다48852 판결",
+      "url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=187661",
+      "date": "2015-05-14",
+      "location": "판결요지 및 이유 첫 문단. 전원합의체 결정과 배치되는 범위에서 변경됨"
+    }
+  ],
+  "arguments": [
+    {
+      "id": "majority",
+      "conclusion": "spouseAlone",
+      "inference": "allocateAmongRemainingCoheirs",
+      "sourceReferences": ["enBancMajority"],
+      "interpretation": "배우자도 당초 공동상속인이다. 자녀들이 전부 포기해도 배우자가 남으므로 민법 제1043조에 따라 자녀들의 몫이 배우자 한 명에게 귀속된다."
+    },
+    {
+      "id": "dissent",
+      "conclusion": "spouseWithGrandchildren",
+      "inference": "determineHeirsAfterRetroactiveRenunciation",
+      "sourceReferences": ["enBancDissent", "earlierJudgment"],
+      "interpretation": "민법 제1042조의 소급효를 반영해 자녀를 제외하고 제1000조와 제1003조로 상속인을 먼저 정한다. 손자녀와 배우자가 함께 상속하며 제1043조는 이렇게 확정된 사람들의 몫을 정한다."
+    }
+  ],
+  "attacks": [
+    { "attacker": "majority", "target": "dissent" },
+    { "attacker": "dissent", "target": "majority" }
+  ],
+  "preferences": [
+    {
+      "context": {
+        "issue": "spouseAfterChildRenunciation",
+        "stage": "holding"
+      },
+      "stronger": "majority",
+      "weaker": "dissent",
+      "ground": "2020그42 결정 이유 2.마.와 3.에서 종전 해석을 배치되는 범위에서 변경하고 배우자의 단독상속을 채택했다. 이 사건에서 재판부가 채택한 해석을 재현할 때에만 우선한다."
+    }
+  ]
+}

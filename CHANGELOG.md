@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model competing readings of the 2020그42 decision as a separate Plane 2 fixture with source locations.
 - Expose contextual argument comparison through a dedicated Lean entry point and a Rust stream adapter.
 - Port Civil Code arts. 1001, 1003(2), 1009 and 1010 using role counts and rational share bounds.
 - Model Constitution art. 49 with a single roll of yes, no, abstaining and absent members.
