@@ -112,7 +112,8 @@
         "cancellationDirectedToCounterparty": true,
         "cancellationPowerPreserved": true,
         "thirdPartyInduced": true,
-        "counterpartyKnewInducement": false
+        "counterpartyKnewInducement": false,
+        "completedCivilAgeAtAct": 30
       },
       "slotInputs": {
         "CIVIL-SLOT-MATERIAL-MISTAKE": {
@@ -146,7 +147,10 @@
           "RULE-CIVIL-142": "true",
           "RULE-CIVIL-141": "true",
           "RULE-CIVIL-110-3": "true",
-          "RULE-CIVIL-109-2": "false"
+          "RULE-CIVIL-109-2": "false",
+          "RULE-CIVIL-142-MINOR": "false",
+          "RULE-CIVIL-142-MISTAKE": "false",
+          "RULE-CIVIL-142-INDUCEMENT": "true"
         },
         "judgments": {
           "institutionalFact:civil_act_void_from_inception(declarant,counterparty,civilAct)": "true"
@@ -579,5 +583,86 @@
       "burdenResolvedActive": true
     },
     "ruleId": "RULE-CIVIL-1010-1-SOLE"
+  },
+  {
+    "vectorId": "CIVIL_MINOR_CANCELLATION",
+    "description": "미성년자의 무동의 행위에 대한 본인의 취소 표시가 도달하여 당사자 사이 소급무효가 되며 착오·사기·강박에 따른 제삼자 보호는 성립하지 않음",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-30",
+        "events": {
+          "civilActDate": "2026-04-01",
+          "cancellationReceiptDate": "2026-06-15"
+        }
+      },
+      "facts": {
+        "cancellerIsDeclarant": true,
+        "cancellerIsAgent": false,
+        "cancellerIsSuccessor": false,
+        "civilCounterpartyDetermined": true,
+        "cancellationDirectedToCounterparty": true,
+        "cancellationPowerPreserved": true,
+        "completedCivilAgeAtAct": 18,
+        "validMarriageAsMinorByAct": false,
+        "onlyAcquiresRights": false,
+        "onlyReleasedFromDuty": false,
+        "dispositionWithinPermission": false,
+        "representativeConsentAtAct": false
+      },
+      "slotInputs": {
+        "CIVIL-SLOT-MATERIAL-MISTAKE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-FRAUD": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-THIRD-PARTY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-DURESS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-MISTAKE-GOOD-FAITH": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CAPACITY-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-140": "true",
+          "RULE-CIVIL-141": "true",
+          "RULE-CIVIL-142": "true",
+          "RULE-CIVIL-5-2": "true",
+          "RULE-CIVIL-109-1": "false",
+          "RULE-CIVIL-110-1": "false",
+          "RULE-CIVIL-142-MINOR": "true",
+          "RULE-CIVIL-142-MISTAKE": "false",
+          "RULE-CIVIL-142-INDUCEMENT": "false",
+          "RULE-CIVIL-109-2": "false",
+          "RULE-CIVIL-110-3": "false"
+        },
+        "judgments": {
+          "institutionalFact:civil_act_void_from_inception(declarant,counterparty,civilAct)": "true"
+        }
+      }
+    }
   }
 ]

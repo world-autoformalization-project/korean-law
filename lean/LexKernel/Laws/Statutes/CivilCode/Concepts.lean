@@ -35,6 +35,31 @@ def mistakeGround : Signature := act "voidable_for_mistake"
 
 def fraudOrDuressGround : Signature := act "voidable_for_fraud_or_duress"
 
+/-- Source and cause are scoped to one act. The original public predicates
+    are preserved separately, so a different producer cannot supply a ground. -/
+inductive CancellationCause where
+  | minor | mistake | inducement
+  deriving DecidableEq
+
+def CancellationCause.code : CancellationCause → String
+  | .minor => "MINOR"
+  | .mistake => "MISTAKE"
+  | .inducement => "INDUCEMENT"
+
+def rescissionGround : Signature :=
+  ⟨"rescission_ground",[⟨"civilAct",.action⟩,⟨"cause",.scope⟩,⟨"source",.scope⟩],by decide⟩
+
+def cancellationByGround : Signature :=
+  ⟨"civil_act_cancelled_by_ground",[⟨"civilAct",.action⟩,⟨"cause",.scope⟩,⟨"source",.scope⟩,
+    ⟨"canceller",.party⟩,⟨"counterparty",.party⟩,⟨"receipt",.time⟩],by decide⟩
+
+def groundKey (cause : CancellationCause) (source : Source) : Judgment :=
+  rescissionGround.ground (⟨"civilAct"⟩,⟨cause.code⟩,⟨source.id⟩,())
+
+def cancellationKey (cause : CancellationCause) (source : Source) : Judgment :=
+  cancellationByGround.ground (⟨"civilAct"⟩,⟨cause.code⟩,⟨source.id⟩,
+    ⟨"canceller"⟩,⟨"counterparty"⟩,⟨"cancellationReceiptDate"⟩,())
+
 def thirdPartyRestrictionCleared : Signature :=
   ⟨"third_party_inducement_restriction_cleared",[⟨"counterparty",.party⟩,⟨"civilAct",.action⟩],by decide⟩
 

@@ -122,10 +122,11 @@ def RULE_CIVIL_5_2 : 규범 where
   pre := 판단 RULE_CIVIL_5_1.primary 그리고
     .neg (.fact "representativeConsentAtAct" "행위 당시 유효한 법정대리인의 동의" none (some "counterparty"))
   primary := Concepts.minorConsentGround.template
+  additional := [Concepts.groundKey .minor CIVIL_ART_5_2]
   references := [RULE_CIVIL_5_1.id]
   interpretiveCommitments := [
-    { phrase := "취소할 수 있다", choice := "행위 당시 본인이 주장할 수 있는 취소 원인만 표시"
-      rationale := "실제 행사와 도달, 사후 추인 및 기간 경과는 별도 검토" },
+    { phrase := "취소할 수 있다", choice := "행위 당시의 동의 흠결을 출전과 함께 취소 원인으로 표시"
+      rationale := "권능과 도달은 제140조와 제142조에서 확인하고 추인 및 기간 경과는 별도 입력" },
     { phrase := "전항의 규정에 위반", choice := "동의와 동의 요건을 없애는 사정의 증명 위험을 상대방에 배정"
       rationale := "미성년을 원인으로 취소를 주장하는 본인과 다투는 상황의 모형 가정이며 미입력은 미정으로 유지" }]
 

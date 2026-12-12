@@ -125,3 +125,107 @@ test("Art. 141 preserves the original actor's limited restitution independently 
     cancellationDirectedToCounterparty:false},slots:{"CIVIL-SLOT-RETAINED-BENEFIT":yes}});
   assert.equal(noCancellation("141-RESTITUTION").pleadingClosure,"false");
 });
+
+const minor = JSON.parse(readFileSync("tests/vectors/civil_code.json"))
+  .find(v => v.vectorId === "CIVIL_MINOR_CANCELLATION").request;
+function cancellation({facts, slots, timeline} = {}) {
+  const input = JSON.stringify({
+    timeline:{...minor.timeline,...timeline}, facts:{...minor.facts,...facts},
+    slotInputs:{...minor.slotInputs,...slots},
+    effectQuery:{legalDate:"2026-04-01",person:"declarant",objectId:"civilAct",jurisdiction:"KR"}
+  })+"\n";
+  const out = JSON.parse(execFileSync(cli,["eval"],{input,encoding:"utf8"}));
+  assert.equal(out.error,undefined);
+  const path = id => out.judgments.flatMap(j => j.paths).find(p => p.rule === "RULE-CIVIL-"+id);
+  const rule = id => out.rules["RULE-CIVIL-"+id];
+  const status = id => rule(id).pleadingClosure;
+  return {path,rule,status};
+}
+
+test("a minor's ground reaches the common power, receipt, and inter partes retroactive effect", () => {
+  const {path,rule,status} = cancellation();
+  for (const id of ["5-2","140","142-MINOR","142","141"]) assert.equal(status(id),"true",id);
+  for (const id of ["142-MISTAKE","142-INDUCEMENT","109-2","110-3"]) assert.equal(status(id),"false",id);
+  assert.equal(rule("140").effect.action,"cancel_civil_act");
+  assert.equal(rule("141").scopedEffect.applies,"true");
+  const act = path("142-MINOR");
+  assert.equal(act.applicableContext.exerciseAt,"2026-06-15");
+  const ground = act.premises.find(p => p.producer === "RULE-CIVIL-5-2");
+  assert.deepEqual(ground.key.args,["typed/v1",["rescission_ground","civilAct","action",
+    "civilAct","cause","scope","MINOR","source","scope","CIVIL-ART-5-2"]]);
+  const missingAge = cancellation({facts:{completedCivilAgeAtAct:undefined}});
+  for (const id of ["5-2","140","142-MINOR","142","141"]) assert.equal(missingAge.status(id),"unknown",id);
+  assert.equal(missingAge.rule("141").scopedEffect.applies,"unknown");
+});
+
+test("Arts. 6 and 17 remove only the capacity route and cannot manufacture third party protection", () => {
+  for (const override of [{facts:{dispositionWithinPermission:true}},
+    {slots:{"CIVIL-SLOT-CAPACITY-TRICK":yes}},{slots:{"CIVIL-SLOT-CONSENT-TRICK":yes}}]) {
+    const blocked = cancellation(override);
+    for (const id of ["5-2","140","142-MINOR","142","141"]) assert.equal(blocked.status(id),"false",id);
+    const other = cancellation({...override,slots:{...override.slots,
+      "CIVIL-SLOT-MATERIAL-MISTAKE":yes,"CIVIL-SLOT-GROSS-NEGLIGENCE":no}});
+    assert.equal(other.status("142-MINOR"),"false");
+    for (const id of ["142-MISTAKE","109-2","141"]) assert.equal(other.status(id),"true",id);
+    assert.equal(other.status("110-3"),"false");
+  }
+});
+
+test("a later ground cannot borrow a minor's completed exercise for a different immunity", () => {
+  for (const [cause,slot,article,immunity] of [
+    ["MISTAKE","CIVIL-SLOT-MATERIAL-MISTAKE","109-1","109-2"],
+    ["INDUCEMENT","CIVIL-SLOT-FRAUD","110-1","110-3"]
+  ]) {
+    const {status} = cancellation({facts:{thirdPartyInduced:false},
+      slots:{[slot]:yes,"CIVIL-SLOT-GROSS-NEGLIGENCE":no},timeline:{evidenceFrom:{[slot]:"2026-06-16"}}});
+    assert.equal(status(article),"true");
+    for (const id of ["142-MINOR","142","141"]) assert.equal(status(id),"true",id);
+    assert.equal(status("142-"+cause),"unknown");
+    assert.equal(status(immunity),"unknown");
+  }
+});
+
+test("authority, agency, attribution and address must hold at receipt, even in a later record", () => {
+  const agency = {facts:{cancellerIsDeclarant:false,cancellerIsAgent:true,cancellationDisclosedPrincipal:true},
+    slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":yes}};
+  for (const key of ["cancellationPowerPreserved","CIVIL-SLOT-CANCELLATION-AUTHORITY",
+    "cancellationDisclosedPrincipal","cancellationDirectedToCounterparty","civilCounterpartyDetermined"]) {
+    const late = cancellation({...agency,timeline:{evidenceFrom:{[key]:"2026-06-16"}}});
+    for (const id of ["140","114-1"]) assert.equal(late.status(id),"true",key);
+    for (const id of ["142-MINOR","142","141"]) assert.equal(late.status(id),"unknown",key);
+    assert.equal(late.rule("141").scopedEffect.applies,"unknown");
+    const provedLater = cancellation({...agency,timeline:{disclosed:{[key]:"2026-06-16"}}});
+    assert.equal(provedLater.status("141"),"true",key);
+  }
+  const noAgency = cancellation({...agency,slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":no}});
+  assert.equal(noAgency.status("142-MINOR"),"false");
+});
+
+test("a proved minor path supplies limited capacity but not benefit or retention", () => {
+  const id = "141-RESTITUTION";
+  for (const limited of [undefined,false]) {
+    const {path,rule,status} = cancellation({facts:{declarantHadLimitedCapacity:limited,
+      declarantReceivedBenefit:true},slots:{"CIVIL-SLOT-RETAINED-BENEFIT":yes}});
+    assert.equal(status(id),"true");
+    assert.equal(rule(id).effect.actor,"declarant");
+    const observation = path(id).evidenceReferences.map(x => x.reference)
+      .find(r => r.key === "declarantHadLimitedCapacity");
+    assert.equal(observation.epistemic,limited === false ? "false" : "unknown");
+    assert.ok(path(id).premises.some(p => p.producer === "RULE-CIVIL-142-MINOR"));
+  }
+  assert.equal(cancellation().status(id),"unknown");
+  assert.equal(cancellation({facts:{declarantReceivedBenefit:false}}).status(id),"false");
+  assert.equal(cancellation({slots:{"CIVIL-SLOT-RETAINED-BENEFIT":no}}).status(id),"false");
+});
+
+test("one notice cannot borrow an alternative capacity to bypass authority", () => {
+  for (const facts of [{cancellerIsAgent:true}, {cancellerIsSuccessor:true},
+    {cancellerIsDeclarant:false,cancellerIsSuccessor:true,cancellerIsAgent:true}]) {
+    for (const authority of [yes,no]) {
+      const r = evaluate({facts:{...facts,cancellationDisclosedPrincipal:true},
+        slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":authority}});
+      for (const id of ["114-1","140","142","141"]) assert.equal(r(id).pleadingClosure,"false",id);
+    }
+  }
+  assert.equal(evaluate({facts:{cancellerIsAgent:undefined}})("142").pleadingClosure,"unknown");
+});

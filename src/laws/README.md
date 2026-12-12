@@ -31,3 +31,5 @@
 [대습상속분](../../docs/semantics/succession.md)은 피대습자 한 사람의 몫 안에서 단독 대습과 공동 배분을 구분한다.
 
 [개념과 관계](../../docs/semantics/vocabulary.md)의 역할과 타입은 각 영역의 Concepts.lean에서 관리한다. 새로운 법적 판단을 도입하기 전 동일한 역할과 의미를 가진 기존 서명이 있는지 확인한다.
+
+[민법상 취소](../../docs/semantics/civil-cancellation.md)는 공통 취소권과 각각의 원인에 의한 행사를 구별한다.
