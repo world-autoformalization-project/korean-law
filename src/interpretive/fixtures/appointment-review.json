@@ -1,0 +1,116 @@
+{
+  "context": {
+    "issue": "plenaryVoteForCompetenceDispute",
+    "stage": "holding"
+  },
+  "question": "국회의장이 이 권한침해확인 청구를 제기하려면 본회의에서 별도로 의결해야 했는가?",
+  "facts": [
+    "국회는 2024년 12월 26일 재판관 세 사람을 선출했다.",
+    "대통령 권한대행은 그중 한 사람을 임명하지 않았다.",
+    "국회의장은 별도 본회의 의결 없이 2025년 1월 3일 국회를 대표하여 심판을 청구했다.",
+    "같은 해 2월 14일 국회가 청구를 지지하고 소송행위의 효력을 확인하는 결의안을 의결했다."
+  ],
+  "sources": [
+    {
+      "id": "court",
+      "title": "헌법재판소 2025헌라1 국회와 대통령 간의 권한쟁의",
+      "url": "https://www.law.go.kr/헌재결정례/(2025헌라1)",
+      "date": "2025-02-27",
+      "location": "판시사항 가~다 및 이유 6"
+    },
+    {
+      "id": "separate",
+      "title": "2025헌라1 정형식·김복형·조한창 재판관 별개의견",
+      "url": "https://www.law.go.kr/헌재결정례/(2025헌라1)",
+      "date": "2025-02-27",
+      "location": "이유 7, 권한침해확인 청구의 적법성"
+    }
+  ],
+  "arguments": [
+    {
+      "id": "noVote",
+      "conclusion": "voteUnnecessary",
+      "inference": "protectCompletedElection",
+      "sourceReferences": [
+        "court"
+      ],
+      "interpretation": "이미 의결한 선출의 효력을 지키기 위한 청구라는 범위에서 별도 의결이 필요하지 않다고 보았다."
+    },
+    {
+      "id": "vote",
+      "conclusion": "voteRequired",
+      "inference": "collectiveWill",
+      "sourceReferences": [
+        "separate"
+      ],
+      "interpretation": "합의제 기관인 국회 자신의 소송 의사는 본회의 의결을 거쳐야 한다고 보았다."
+    },
+    {
+      "id": "filed",
+      "conclusion": "admissible",
+      "inference": "authorizedRepresentation",
+      "sourceReferences": [
+        "court"
+      ],
+      "interpretation": "이 사건의 대표권에 별도 의결이 필요하지 않다는 근거로 권한침해확인 청구를 받아들인다."
+    },
+    {
+      "id": "ratified",
+      "conclusion": "admissible",
+      "inference": "curedByRatification",
+      "sourceReferences": [
+        "separate"
+      ],
+      "interpretation": "의결을 요구하더라도 사후 결의로 최초 절차상 흠이 치유되어 같은 청구가 적법하다고 판단했다."
+    },
+    {
+      "id": "merits",
+      "conclusion": "selectionPowerInfringed",
+      "inference": "failureToAppoint",
+      "sourceReferences": [
+        "court"
+      ],
+      "interpretation": "이 사건에서 권한대행의 미임명이 국회의 선출을 통한 구성권을 침해했다고 보았다."
+    },
+    {
+      "id": "remedy",
+      "conclusion": "appointmentOrderInadmissible",
+      "inference": "limitsOfRelief",
+      "sourceReferences": [
+        "court"
+      ],
+      "interpretation": "이 심판에서 재판관 임명을 명해 달라는 별도 청구는 허용하지 않았다."
+    }
+  ],
+  "attacks": [
+    {
+      "attacker": "noVote",
+      "target": "vote"
+    },
+    {
+      "attacker": "vote",
+      "target": "noVote"
+    },
+    {
+      "attacker": "noVote",
+      "target": "ratified",
+      "kind": "undercut"
+    },
+    {
+      "attacker": "vote",
+      "target": "filed",
+      "kind": "undercut"
+    }
+  ],
+  "preferences": [
+    {
+      "context": {
+        "issue": "plenaryVoteForCompetenceDispute",
+        "stage": "holding"
+      },
+      "stronger": "noVote",
+      "weaker": "vote",
+      "ground": "판시사항 나에서 확인한 법정의견의 절차상 이유를 이 사건에서 재현할 때에만 적용한다."
+    }
+  ]
+}
