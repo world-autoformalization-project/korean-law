@@ -86,10 +86,16 @@ function checkRustBoundary(path,code) {
     assert.doesNotMatch(code,/\bstd\s*::\s*(?:\{[^}]*?)?\b(?:fs|process|io|net)\b|\b(?:crate|super)\s*::\s*(?:\{[^}]*?)?\b(?:read|kernel|projections)\b/,path);
   }
 }
+const interpretiveLeak=/대법원(?!규칙|장)|전원합의체|헌재|판례|다수설|소수설|통설|학설|\d{2,4}(?:다|두|도|마|카|가합|헌마|헌바|헌라)\d+|import .*Interpretive/i;
+test("the statutory office of Chief Justice may be named without admitting citations",()=>{
+  assert.doesNotMatch("대법원장이 지명하는 자",interpretiveLeak);
+  for(const text of ["대법원 결정","대법원장이 언급한 판례","대법원장 2020다12345","2025헌라1"])
+    assert.match(text,interpretiveLeak);
+});
 test("5 Interpretation only enters the composition root",()=>{
   for(const p of [...sources,...files("src/laws").filter(p=>p.endsWith(".json"))]) {
     const s=read(p);
-    assert.doesNotMatch(s,/대법원(?!규칙)|전원합의체|헌재|판례|다수설|소수설|통설|학설|\d{2,4}(?:다|두|도|마|카|가합|헌마|헌바)\d+|import .*Interpretive/i,p);
+    assert.doesNotMatch(s,interpretiveLeak,p);
     if(p.endsWith(".lean")) {
       const code=leanCode(s);
       checkProofs(code,p);

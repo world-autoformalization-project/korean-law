@@ -410,7 +410,8 @@ pub fn validate(ir: &V) -> Result<()> {
             );
             array(&r["overrides"])?;
         }
-        let all = m.to_string();
+        // The enacted office title is not a reference to a court decision.
+        let all = m.to_string().replace("대법원장", " ");
         for forbidden in [
             "대법원",
             "전원합의체",
@@ -566,7 +567,7 @@ fn case_number(token: &str) -> bool {
         && part.len() < tail.len()
         && matches!(
             part,
-            "다" | "카" | "두" | "도" | "헌바" | "헌마" | "마" | "가합"
+            "다" | "카" | "두" | "도" | "헌바" | "헌마" | "헌라" | "마" | "가합"
         )
 }
 
