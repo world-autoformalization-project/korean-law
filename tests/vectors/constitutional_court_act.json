@@ -1,0 +1,122 @@
+[
+  {
+    "vectorId": "CCA_47_PENAL",
+    "description": "형벌 조항과 확정 유죄판결 및 원판결 법원의 관할",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2025-08-30",
+          "retrialRequestDate": "2026-10-02"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "reviewBodyIsCourt": true,
+        "priorConstitutionality": false,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-1": "true",
+          "RULE-CCA-47-2": "false",
+          "RULE-CCA-47-3": "true",
+          "RULE-CCA-47-4": "true",
+          "RULE-CCA-47-5": "true",
+          "RULE-CCA-47-3-LIMIT": "false",
+          "RULE-CCA-47-5-FORUM": "true"
+        },
+        "judgments": {
+          "institutionalFact:retrial_original_court(conviction,originalCourt,retrial)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CCA_47_LIMIT",
+    "description": "종전 합헌결정이 있으면 소급 기산점을 구별함",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2025-08-30",
+          "retrialRequestDate": "2026-10-02",
+          "priorConstitutionalityDate": "2025-02-28"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "reviewBodyIsCourt": true,
+        "priorConstitutionality": true,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true
+      },
+      "slotInputs": {
+        "CCA-SLOT-47-PENAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-3": "false",
+          "RULE-CCA-47-3-LIMIT": "true"
+        },
+        "judgments": {
+          "institutionalFact:penal_invalid_after_prior_decision(decision,reviewedNorm)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CCA_47_OPEN",
+    "description": "형벌 관련성이 확인되지 않아도 기관 기속은 별도로 판단함",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-03",
+        "events": {
+          "unconstitutionalityDate": "2026-09-30",
+          "convictionFinalDate": "2025-08-30",
+          "retrialRequestDate": "2026-10-02"
+        }
+      },
+      "facts": {
+        "normDeclaredUnconstitutional": true,
+        "reviewBodyIsCourt": true,
+        "priorConstitutionality": false,
+        "finalConvictionBasedOnReviewedNorm": true,
+        "constitutionalRetrialRequested": true,
+        "isOriginalJudgmentCourt": true
+      },
+      "slotInputs": {}
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CCA-47-1": "true",
+          "RULE-CCA-47-2": "unknown",
+          "RULE-CCA-47-3": "unknown",
+          "RULE-CCA-47-4": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:invalidity_binds_body(decision,reviewedNorm,body)": "true"
+        }
+      }
+    }
+  }
+]

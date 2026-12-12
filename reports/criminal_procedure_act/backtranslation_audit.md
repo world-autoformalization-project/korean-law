@@ -47,3 +47,16 @@
 - 대조 항목 ‘범죄사실의 증명’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0` = `charged_facts_established` · 검토 대기
 - 대조 항목 ‘판결로써 무죄를 선고하여야’ → `/effect/action` = `pronounce_acquittal_by_judgment` · 검토 대기
 - 대조 항목 ‘피고사건이 범죄로 되지 아니하거나’ → `/pre/args/1/args/1/args/0/args/0/args/0` = `cpa_325_case_not_criminal` · 검토 대기
+
+## RULE-CPA-423 · 제423조 — 재심 청구의 관할
+
+> 재심의 청구는 원판결의 법원이 관할한다.
+
+원문 CPA-ART-423 · SHA-256 8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc
+
+- 적용 기준 asOf · 2026-07-01부터 미정까지(종료일 제외)
+- 요건 (형사소송법에 따른 재심 청구임 (ordinaryCriminalRetrial) [retrialBasis] 그리고 해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt))
+- 예외 없음
+- 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
+- 해석 선택 [modelingAssumption] 원판결의 법원 → 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 대조 항목 ‘원판결의 법원’ → `/pre/args/1/args/0` = `isOriginalJudgmentCourt` · 검토 대기

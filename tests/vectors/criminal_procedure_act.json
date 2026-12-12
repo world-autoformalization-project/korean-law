@@ -232,5 +232,29 @@
       "adjudicativeTruth": "unknown",
       "burdenResolvedActive": false
     }
+  },
+  {
+    "vectorId": "CPA_423_ORIGINAL",
+    "description": "원판결 법원 관할",
+    "request": {
+      "timeline": {
+        "asOf": "2026-10-01",
+        "events": {}
+      },
+      "facts": {
+        "ordinaryCriminalRetrial": true,
+        "isOriginalJudgmentCourt": true
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CPA-423": "true"
+        },
+        "judgments": {
+          "institutionalFact:retrial_original_court(conviction,originalCourt,retrial)": "true"
+        }
+      }
+    }
   }
 ]

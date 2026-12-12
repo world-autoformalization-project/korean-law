@@ -1,0 +1,132 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe":"");
+const [base,limited] = JSON.parse(readFileSync("tests/vectors/constitutional_court_act.json")).map(v=>v.request);
+const evaluate = req => JSON.parse(execFileSync(cli,["eval"],{input:JSON.stringify(req)+"\n",encoding:"utf8",maxBuffer:8e6}));
+const rule = (row,n) => row.rules["RULE-CCA-47-"+n];
+function check(req,expected) {
+  const row = evaluate(req);
+  assert.equal(row.error,undefined);
+  for(const [id,truth] of Object.entries(expected)){
+    assert.equal(rule(row,id).epistemic,String(truth),id);
+    assert.equal(rule(row,id).pleadingClosure,String(truth),id);
+  }
+  return row;
+}
+const dates = (req,changes) => ({...req,timeline:{...req.timeline,events:{...req.timeline.events,...changes}}});
+const facts = (req,changes) => ({...req,facts:{...req.facts,...changes}});
+const ordinary = {...base,slotInputs:{"CCA-SLOT-47-PENAL":{kind:"disproved",std:"highProbability"}}};
+
+test("binding depends on the addressee, cessation follows the norm and never proves acquittal",()=>{
+  const row=check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsStateOrgan:false,reviewBodyIsLocalGovernment:false}),
+    {1:false,2:false,3:true,4:true});
+  assert.notEqual(row.rules["RULE-CPA-325"].epistemic,"true");
+  check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsLocalGovernment:true}),{1:true});
+  check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsStateOrgan:true}),{1:true});
+  check(ordinary,{1:true,2:true,3:false,"3-LIMIT":false,4:false,5:false});
+  check(facts(base,{normDeclaredUnconstitutional:false}),{1:false,2:false,3:false,4:false,5:false});
+  check({...ordinary,timeline:{...ordinary.timeline,asOf:"2026-09-29"}},{1:false,2:false});
+  check({...ordinary,timeline:{...ordinary.timeline,asOf:"2026-09-30"}},{1:true,2:true});
+});
+
+test("a silent record does not license unlimited retroactivity or a fictitious earlier holding",()=>{
+  check(facts(base,{priorConstitutionality:undefined}),{3:"unknown","3-LIMIT":"unknown"});
+  check(dates(limited,{priorConstitutionalityDate:undefined}),{3:false,"3-LIMIT":"unknown"});
+  check(dates(limited,{priorConstitutionalityDate:"2026-09-30"}),{3:false,"3-LIMIT":false});
+  check(dates(limited,{priorConstitutionalityDate:"2026-09-29"}),{3:false,"3-LIMIT":true});
+  check({...base,slotInputs:{}},{1:true,2:"unknown",3:"unknown",4:"unknown"});
+});
+
+test("final conviction, motion, forum and the original criminal procedure path remain separate",()=>{
+  const path=check(base,{4:true,5:true,"5-FORUM":true});
+  assert.notEqual(path.rules["RULE-CPA-423"].epistemic,"true");
+  check(facts(base,{isOriginalJudgmentCourt:false}),{4:true,5:true,"5-FORUM":false});
+  check(facts(base,{finalConvictionBasedOnReviewedNorm:false}),{4:false,5:false,"5-FORUM":false});
+  check(dates(base,{convictionFinalDate:"2026-10-04"}),{4:false,5:false});
+  check(dates(base,{retrialRequestDate:"2026-09-29"}),{4:true,5:false});
+  check(facts(base,{constitutionalRetrialRequested:false}),{4:true,5:false,"5-FORUM":false});
+});
+
+function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source??statute) {
+  return {...req,normReview:{statuteId:statute,...source && {sourceId:source}},
+    grounding:{scope:"docket-1",profile:"constitutionalReview",bindings:[
+      ["decision","action","D"],["reviewedNorm","scope",bound],["body","party","K"],
+      ["originalCourt","party","C"],["conviction","action","V"],["retrial","action","R"]
+    ].map(([role,kind,id])=>({role,kind,id}))}};
+}
+test("a hypothetical loss closes only the reviewed edition on its own anchor",()=>{
+  const req = facts(dates(ordinary,{criminalActDate:"2026-09-30"}),{completedAgeAtActYears:13});
+  const before = evaluate(req);
+  assert.equal(before.rules["RULE-CA-9"].epistemic,"true");
+  const applied = evaluate(review(req));
+  assert.equal(applied.error,undefined);
+  assert.equal(applied.normReview.producer,"RULE-CCA-47-2");
+  assert.equal(applied.normReview.editions[0].untilExclusive,"2026-09-30");
+  assert.equal(applied.rules["RULE-CA-9"],undefined);
+  assert.ok(applied.rules["RULE-CA-13"]);
+  const earlier = evaluate(review(dates(req,{criminalActDate:"2026-09-29"})));
+  assert.equal(earlier.rules["RULE-CA-9"].epistemic,"true");
+  assert.equal(evaluate(req).rules["RULE-CA-9"].epistemic,"true");
+});
+
+test("constitutional cutoffs use inception or the calendar day after the earlier decision",()=>{
+  for (const [d,count] of [["2025-02-28",true],["2025-03-01",false]]) {
+    const req = facts(dates(limited,{criminalActDate:d}),{completedAgeAtActYears:13});
+    const row=evaluate(review(req));
+    assert.equal(row.error,undefined);
+    assert.equal(row.normReview.editions[0].untilExclusive,"2025-03-01");
+    assert.equal(Boolean(row.rules["RULE-CA-9"]),count);
+  }
+  const row=evaluate(review(dates(base,{criminalActDate:"2023-05-21"})));
+  assert.equal(row.normReview.editions[0].untilExclusive,"2021-12-09");
+  assert.equal(row.rules["RULE-CA-9"],undefined);
+  assert.ok(evaluate(review(base,null)).normReview.editions.length>1);
+});
+
+test("review fails closed on wrong target, unavailable authority and contradictory records",()=>{
+  for(const req of [review(base,"wrong"),review(base,"CA-ART-9","KR-LAW-CRIMINAL-ACT","CA-ART-13"),
+    review({...base,slotInputs:{}}),review(facts(base,{priorConstitutionality:true})),
+    review(dates(base,{priorConstitutionalityDate:"2025-02-01"})),
+    review(dates(limited,{priorConstitutionalityDate:"2026-10-01"})),
+    review(facts(base,{normDeclaredUnconstitutional:false})),
+    review(base,null,"KR-LAW-CONSTITUTIONAL-COURT-ACT"),
+    {...review(base),normReview:{...review(base).normReview,until:"2001-01-01"}}]){
+    assert.ok(evaluate(req).error);
+  }
+});
+
+test("withdrawn proof rules cannot turn a missing assessment into a duty to acquit",()=>{
+  const req=facts(dates(base,{criminalActDate:"2026-08-15"}),{
+    criminalMeritsDecisionDue:true,chargedFactsBasedOnEvidence:true
+  });
+  for(const id of ["CPA-ART-307-1","CPA-ART-307-2"]) {
+    for(const proved of [false,true]) {
+      const row=review(req,id,"KR-LAW-CRIMINAL-PROCEDURE-ACT");
+      row.slotInputs={...req.slotInputs,...proved && {"CPA-SLOT-307-2-CHARGED-FACTS":{kind:"proved",std:"beyondReasonableDoubt"}}};
+      const answer=evaluate(row);
+      assert.equal(answer.error,undefined);
+      assert.equal(answer.rules["RULE-CPA-325"].epistemic,"unknown");
+      assert.notEqual(answer.rules["RULE-CPA-325"].pleadingClosure,"true");
+    }
+  }
+});
+
+test("a review cannot borrow distribution identities or alias separate acts",()=>{
+  const row=review(base);
+  for(const key of ["scope","roleBindings","id"])assert.ok(evaluate({...row,[key]:"x"}).error);
+  assert.ok(evaluate({relations:[row],openWorld:false}).error);
+  const duplicate=review(base);
+  for(const a of duplicate.grounding.bindings) if(a.kind==="action") a.id="D";
+  assert.ok(evaluate(duplicate).error);
+});
+
+test("reviewing an independent source in the same Act cannot displace the decision authority", ()=>{
+  const act="KR-LAW-CONSTITUTIONAL-COURT-ACT";
+  const independent=evaluate(review(base,"CCA-ART-47-1",act));
+  assert.equal(independent.error,undefined);
+  assert.equal(rule(independent,1),undefined);
+  assert.equal(rule(independent,3).epistemic,"true");
+  for(const n of [2,3]) assert.ok(evaluate(review(base,"CCA-ART-47-"+n,act)).error);
+});

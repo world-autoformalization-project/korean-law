@@ -57,12 +57,27 @@ def RULE_CPA_325 : 규범 where
     { phrase := "증명이 없는", choice := "제307조의 범죄사실 증명 판단을 층별로 부정"
       rationale := "증명 실패의 재판상 효과를 사실의 반대 증명이나 기록 미입력과 구별함" }]
 
+def RULE_CPA_423 : 규범 where
+  id := "RULE-CPA-423"
+  title := "재심 청구의 관할"
+  source := ⟨"CPA-ART-423","제423조",⟨2026,7,1⟩,none,
+    "8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc"⟩
+  regime := .criminalStrict
+  category := .competence
+  proponent := "applicant"
+  pre := .clause "retrialBasis" (사실 "ordinaryCriminalRetrial" "형사소송법에 따른 재심 청구임") 그리고
+    사실 "isOriginalJudgmentCourt" "해당 재심 대상 원판결을 한 법원임"
+  primary := Concepts.retrialForum.template
+  interpretiveCommitments := [
+    {phrase := "원판결의 법원", choice := "대상 판결과 심사할 법원의 일치 여부를 확인함"
+     rationale := "청구의 당부 및 재심개시와 관할을 분리함"}]
+
 def statute : StatutePackage where
   lawPath := "statutes/criminal_procedure_act"
   title := "형사소송법"
   statuteId := "KR-LAW-CRIMINAL-PROCEDURE-ACT"
   inputs := [.retired "chargedCaseNotCrime" ["cpa_325_case_not_criminal"]]
   stipulable := [Concepts.legallyNotCrime.template]
-  rules := [RULE_CPA_307_1, RULE_CPA_307_2, RULE_CPA_325]
+  rules := [RULE_CPA_307_1, RULE_CPA_307_2, RULE_CPA_325, RULE_CPA_423]
 
 end LexKernel.Laws.Statutes.CriminalProcedureAct

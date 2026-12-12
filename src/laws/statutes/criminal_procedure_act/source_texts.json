@@ -31,5 +31,16 @@
     "effectiveTo": null,
     "verbatimText": "피고사건이 범죄로 되지 아니하거나 범죄사실의 증명이 없는 때에는 판결로써 무죄를 선고하여야 한다.",
     "verbatimHash": "13a28eac9cb4eaff36616e83b3201ff194cadff63844baa8618a2f38b55b0450"
+  },
+  {
+    "id": "CPA-ART-423",
+    "statuteId": "KR-LAW-CRIMINAL-PROCEDURE-ACT",
+    "statuteTitle": "형사소송법",
+    "articlePath": "제423조",
+    "rank": "statute",
+    "effectiveFrom": "2026-07-01",
+    "effectiveTo": null,
+    "verbatimText": "재심의 청구는 원판결의 법원이 관할한다.",
+    "verbatimHash": "8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc"
   }
 ]
