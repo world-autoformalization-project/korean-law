@@ -13,6 +13,22 @@ def bindAction (scope : String) (args : List Argument) (t : ActionTerm) : Action
       | none => s
     else s}
 
+private def objectArgument (args : List Argument) (role : String) : Option Argument :=
+  args.find? fun a => a.role == role && [.action,.asset,.contract,.right,.scope].contains a.kind
+
+/-- The matter of a duty is the object shared by its declared performance
+    paths. It need not coincide with the action exercising the power. Static
+    object names and roles of an unrelated profile retain their meaning. -/
+def dutyObject (pairs : List (Judgment × Judgment)) (args : List Argument)
+    (s : ObligationSpec) : String :=
+  let namesObject := fun (e : DutyEvent) =>
+    match e.result with
+    | .institution _ roles => roles.contains s.objectId && (pairs.lookup e.result).isSome
+    | _ => false
+  if !s.performances.isEmpty && s.performances.all namesObject then
+    ((objectArgument args s.objectId).map (·.id)).getD s.objectId
+  else s.objectId
+
 theorem bind_correlative (scope : String) (args : List Argument) (p : Position) :
     p.correlative.mapAction (bindAction scope args) =
       (p.mapAction (bindAction scope args)).correlative := by cases p <;> rfl
@@ -43,9 +59,7 @@ private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argume
     | _ => false
   if !selected then s else
     let person := fun role => (args.find? fun a => a.role == role && a.kind == .party).map (·.id)
-    let object := args.find? fun a => a.role == s.objectId &&
-      [.action,.asset,.contract,.right,.scope].contains a.kind
-    match object,s.persons.mapM person with
+    match objectArgument args s.objectId,s.persons.mapM person with
     | some o,some people => {s with persons := people.eraseDups, objectId := o.id}
     | _,_ => s
 
@@ -75,7 +89,8 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
      (pairs.map Prod.fst).eraseDups.length != pairs.length then throw "ambiguous grounding"
   let key := fun k => (pairs.lookup k).getD k
   let obligation := fun (s : ObligationSpec) =>
-    {s.mapKeys id id key with duty := s.duty.mapAction bind}
+    let obj := binding.map fun (_,args) => dutyObject pairs args s
+    {s.mapKeys id id key with duty := s.duty.mapAction bind, objectId := obj.getD s.objectId}
   let effect := fun (r : StatutoryRule) =>
     match binding with
     | some (_,args) => r.scopedEffect.map (bindEffect pairs args r)
