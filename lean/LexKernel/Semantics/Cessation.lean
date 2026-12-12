@@ -11,6 +11,7 @@ open Semantics
 structure Outcome where
   producer : String
   endDate : Option Date -- none means inception, not open-ended
+  deriving DecidableEq
 
 private def Boundary.read (b : Boundary) (c : Case) : Except String (Option Date) := do
   let event := fun k => do
@@ -39,65 +40,103 @@ def resolve (paths : List Path) (p : Program) (d : Decision) (c : Case) :
   if unresolved then throw "undetermined cessation boundary"
   return chosen
 
-def close (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule) : StatutoryRule :=
-  if t.matches m r then
-    let stop := o.endDate.getD r.source.startDate
-    let last := match r.source.endDate with
-      | some earlier => if earlier.lt stop then earlier else stop
-      | none => stop
-    -- A removed basis is a gap for its consumers. A missing proof rule cannot
-    -- establish the negation of its conclusion. Preserve prior closure only
-    -- when the reviewed boundary did not shorten this edition.
-    {r with
-      source := {r.source with endDate := some last}
-      closedHistory := r.closedHistory && r.source.endDate == some last}
+/-- The legal boundary can precede this edition. Its intersection with the
+    edition is then the empty interval [start, start). -/
+def Outcome.stop (o : Outcome) (start : Date) : Date :=
+  let d := o.endDate.getD start
+  if d.le start then start else d
+
+/-- Only an actual shortening turns the removed support into a gap. -/
+def shorten (r : StatutoryRule) (stop : Date) : StatutoryRule :=
+  if r.source.endDate.all (stop.lt ·) then
+    {r with source := {r.source with endDate := some stop}, closedHistory := false}
   else r
 
+def Edition.limit (e : Edition) (o : Outcome) (m : StatutePackage) (r : StatutoryRule) :=
+  if e.matches m r then shorten r (o.stop r.source.startDate) else r
+
+def close (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule) : StatutoryRule :=
+  (Edition.mk t none).limit o m r
+
 theorem outside (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule)
-    (other : t.matches m r = false) : close o t m r = r := by simp [close,other]
+    (other : t.matches m r = false) : close o t m r = r := by simp [close,Edition.limit,Edition.matches,other]
 
 theorem preserves_basis (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule) :
     (close o t m r).pre = r.pre ∧ (close o t m r).conclusions = r.conclusions ∧
     (close o t m r).source.sha256 = r.source.sha256 := by
-  unfold close
-  split <;> exact ⟨rfl,rfl,rfl⟩
+  unfold close Edition.limit shorten
+  split <;> try split
+  all_goals exact ⟨rfl,rfl,rfl⟩
 
 /-- Revision cannot reopen an expired edition. -/
 theorem never_extends (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule)
     (endDate : Date) (h : r.source.endDate = some endDate) :
     ∃ stop, (close o t m r).source.endDate = some stop ∧ stop.toOrd ≤ endDate.toOrd := by
-  unfold close
+  unfold close Edition.limit shorten
   split
-  · simp only [h]
+  · simp only [h,Option.all_some]
     split
-    · exact ⟨_,rfl,Nat.le_refl _⟩
-    · rename_i hlt
-      simp [Date.lt] at hlt
-      exact ⟨_,rfl,hlt⟩
+    · rename_i lt
+      exact ⟨_,rfl,Nat.le_of_lt (of_decide_eq_true lt)⟩
+    · exact ⟨_,h,Nat.le_refl _⟩
   · exact ⟨_,h,Nat.le_refl _⟩
 
 /-- A selected norm cannot be used on or after its legal boundary. -/
 theorem boundary_respected (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule)
     (hit : t.matches m r = true) (day : Date)
-    (after : (o.endDate.getD r.source.startDate).toOrd ≤ day.toOrd) :
+    (after : (o.stop r.source.startDate).toOrd ≤ day.toOrd) :
     ((close o t m r).source.endDate.map (day.lt ·)).getD true = false := by
-  simp only [close,hit,if_true]
-  cases r.source.endDate with
+  simp [close,Edition.limit,Edition.matches,hit,shorten]
+  cases prev : r.source.endDate with
   | none => simp [Date.lt,after]
   | some d =>
-    simp only
-    split
-    · rename_i earlier
-      simp [Date.lt] at earlier ⊢
-      exact Nat.le_trans (Nat.le_of_lt earlier) after
-    · simp [Date.lt,after]
+    simp [Date.lt]
+    split <;> simp [prev,Date.lt] <;> omega
 
-def project (laws : List StatutePackage) (t : Target) (outcome : Option Outcome) :
-    Except String (List StatutePackage) := do
-  let [m] := laws.filter (·.statuteId == t.statute) | throw "unknown or ambiguous reviewed statute"
-  let targets := m.rules.filter (t.matches m)
-  if targets.isEmpty || targets.any (·.rank != .statute) then throw "expected reviewed statutory text"
+/-- Split rules may share one source. Different starts, article labels or
+    digests under the same source ID require disambiguation. -/
+def Edition.validate (e : Edition) (laws : List StatutePackage) : Except String Unit := do
+  let [m] := laws.filter (fun m => m.rules.any (e.matches m))
+    | throw "unknown or ambiguous reviewed edition"
+  let targets := m.rules.filter (e.matches m)
+  if e.target.source.isNone && targets.length != m.rules.length then
+    throw "partial selection of a whole statute"
+  for r in targets do
+    let s := r.source
+    unless r.rank == .statute && !isBlankString m.statuteId && !isBlankString s.id &&
+        !isBlankString s.sha256 && Date.parse s.startDate.iso == some s.startDate &&
+        s.endDate.all (fun d => Date.parse d.iso == some d && s.startDate.le d) do
+      throw "expected reviewed statutory text"
+    for other in targets do
+      let o := other.source
+      if s.id == o.id && (s.startDate != o.startDate || s.sha256 != o.sha256 || s.article != o.article) then
+        throw "ambiguous reviewed source"
+
+theorem Edition.other_start (t : Target) (o : Outcome) (m : StatutePackage) (r : StatutoryRule)
+    (day : Date) (other : day ≠ r.source.startDate) :
+    (Edition.mk t (some day)).limit o m r = r := by
+  simp [limit,Edition.matches,other]
+
+theorem Edition.empty_at_inception (e : Edition) (o : Outcome) (m : StatutePackage)
+    (r : StatutoryRule) (hit : e.matches m r = true)
+    (ordered : ∀ d, r.source.endDate = some d → r.source.startDate.toOrd < d.toOrd ∨ d = r.source.startDate)
+    (past : (o.endDate.getD r.source.startDate).toOrd ≤ r.source.startDate.toOrd) :
+    (e.limit o m r).source.endDate = some r.source.startDate := by
+  have stop : o.stop r.source.startDate = r.source.startDate := by
+    simp [Outcome.stop,Date.le,past]
+  simp only [limit,hit,if_true,shorten,stop]
+  cases prev : r.source.endDate with
+  | none => rfl
+  | some d =>
+    rcases ordered d prev with lt | rfl
+    · simp [Date.lt,lt]
+    · simp [Date.lt,prev]
+
+def project (laws : List StatutePackage) (t : Target) (outcome : Option Outcome)
+    (editionFrom : Option Date := none) : Except String (List StatutePackage) := do
+  let e := Edition.mk t editionFrom
+  e.validate laws
   let some o := outcome | return laws
-  return laws.map fun pkg => {pkg with rules := pkg.rules.map (close o t pkg)}
+  return laws.map fun pkg => {pkg with rules := pkg.rules.map (e.limit o pkg)}
 
 end LexKernel.Cessation

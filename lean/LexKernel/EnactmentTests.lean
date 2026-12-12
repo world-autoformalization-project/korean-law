@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Enactment
+import LexKernel.Application.NormReview
 
 namespace LexKernel.EnactmentTests
 open Grounding Enactment
@@ -279,4 +280,92 @@ private def conditional := {enabling with change := .enact (package "law"
 #guard (series [endList,conditional,regulation] [first,published,endPublication] (day 3) (day 3)).toOption ==
   some ([.tTrue,.tTrue,.tFalse],some .tTrue)
 
+section Review
+open Cessation
+
+-- Both actions published the same source ID and digest. Select the actual
+-- release, then recompute the present claim and the past exercise.
+private def review (fromDate : Option Date) (boundary : Option Date := none)
+    (source : Option String := some "test") :
+    Except String (List (Option Date × Bool) × Truth3 × Truth3) := do
+  let c := sample (day 2) "application" (day 1)
+  let r ← run plan records c
+  let some laws := r.packages | throw "unresolved"
+  let laws : List StatutePackage ← Cessation.project laws ⟨"law",source⟩ (some ⟨"decision",boundary⟩) fromDate
+  let p ← buildProgram laws c
+  let d := p.historyDecision c
+  let texts := (laws.filter (·.statuteId == "law")).flatMap (·.rules)
+  return (texts.map (fun x => (x.source.endDate,x.closedHistory)),
+    d.closure.ruleTruth 0,d.closure.ruleTruth 2)
+
+#guard (review none).toOption.isNone
+#guard (review none none none).toOption.isNone
+#guard (review (some (day 3))).toOption.isNone
+#guard (review (some (day 1))).toOption ==
+  some ([(some (day 1),false),(none,true)],.tFalse,.tUnknown)
+#guard (review (some (day 2)) (some (day 1)) none).toOption ==
+  some ([(some (day 2),true),(some (day 2),false)],.tUnknown,.tTrue)
+#guard (review (some (day 1)) (some (day 3))).toOption ==
+  some ([(some (day 2),true),(none,true)],.tFalse,.tTrue)
+
+private def splitSource (start : Date) (digest := "fixture") (fromDate : Option Date := none)
+    (source : Option String := some "test") : Except String (List (Option Date)) := do
+  let secondRule := {current with source := {grant.source with startDate := start, sha256 := digest}}
+  let t := package "law" ((text 1 always).rules ++ [secondRule])
+  let revised : List StatutePackage ← Cessation.project [t] ⟨"law",source⟩ (some ⟨"decision",none⟩) fromDate
+  return (revised.flatMap (·.rules)).map (·.source.endDate)
+
+#guard (splitSource (day 1)).toOption == some [some (day 1),some (day 1)]
+#guard (splitSource (day 1) "other").toOption.isNone
+#guard (splitSource (day 2)).toOption.isNone
+#guard (splitSource (day 2) "fixture" (some (day 1))).toOption == some [some (day 1),none]
+#guard (splitSource (day 2) "fixture" (some (day 1)) none).toOption.isNone
+
+-- Three independently checked records touch two editions. A whole-law
+-- disposition and one on a paragraph can overlap on the same release.
+private def finding (id : String) (start cutoff : Date) (source : Option String := some "test") :
+    Application.ReviewRecord :=
+  ⟨id,⟨⟨"law",source⟩,some start⟩,sample (day 3) "boundary" cutoff⟩
+
+private def early := finding "early" (day 1) ⟨2026,1,16⟩
+private def late := finding "late" (day 1) ⟨2026,1,21⟩ none
+private def retro := finding "retro" (day 2) (day 1)
+
+private def loss := {current with
+  id := "loss", category := .constitutive
+  pre := .fact "determination" "supported determination"
+  primary := .institution "cessation" ["subject"]}
+
+private def batch (rows : List Application.ReviewRecord) :
+    Except String (List (Option Date × Bool) × Truth3 × Truth3) := do
+  let c := sample (day 3) "application" ⟨2026,1,16⟩
+  let r ← run plan records c
+  let some laws := r.packages | throw "unresolved"
+  let laws := laws ++ [package "court" [loss]]
+  let (revised,fs) ← Application.normReviews laws [⟨loss.id,.event "boundary"⟩] (day 3) rows
+  let revised ← projectMany revised fs
+  let p ← buildProgram revised c
+  let d := p.historyDecision c
+  let texts := (revised.filter (·.statuteId == "law")).flatMap (·.rules)
+  return (texts.map (fun x => (x.source.endDate,x.closedHistory)),
+    d.closure.ruleTruth 0,d.closure.ruleTruth 2)
+
+#guard (batch [late]).toOption ==
+  some ([(some ⟨2026,1,21⟩,false),(some (day 3),true)],.tUnknown,.tTrue)
+#guard (batch [late,early,early]).toOption ==
+  some ([(some ⟨2026,1,16⟩,false),(some (day 3),true)],.tUnknown,.tUnknown)
+#guard (batch [early,late,retro]).toOption ==
+  some ([(some ⟨2026,1,16⟩,false),(some (day 2),false)],.tUnknown,.tUnknown)
+#guard (batch [retro,late,early,retro]).toOption == (batch [early,late,retro]).toOption
+#guard (batch [late,{early with id := late.id}]).toOption.isNone
+#guard (batch [early,{early with edition := retro.edition}]).toOption.isNone
+#guard (batch [late,{early with id := " "}]).toOption.isNone
+#guard (batch [early,{late with edition := ⟨⟨"court",none⟩,none⟩}]).toOption.isNone
+#guard (batch [late,{early with edition := ⟨⟨"law",none⟩,none⟩}]).toOption.isNone
+#guard (batch [late,{early with input := {early.input with fact := fun _ => none}}]).toOption.isNone
+#guard (batch [early,{late with input := {late.input with fact := fun _ => some (.flag false)}}]).toOption.isNone
+#guard (batch [early,{late with input := sample (day 3).next "boundary" (day 1)}]).toOption.isNone
+#guard (batch [late,finding "invalid" (day 1) ⟨2026,1,32⟩]).toOption.isNone
+
+end Review
 end LexKernel.EnactmentTests

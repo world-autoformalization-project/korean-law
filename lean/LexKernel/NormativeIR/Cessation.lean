@@ -5,9 +5,20 @@ namespace LexKernel.Cessation
 structure Target where
   statute : String
   source : Option String := none
+  deriving DecidableEq
 
 def Target.matches (t : Target) (m : StatutePackage) (r : StatutoryRule) : Bool :=
   t.statute == m.statuteId && t.source.all (· == r.source.id)
+
+/-- An optional commencement distinguishes successive editions even when
+    source IDs and text digests stay the same. An end is never an address. -/
+structure Edition where
+  target : Target
+  fromDate : Option Date := none
+  deriving DecidableEq
+
+def Edition.matches (e : Edition) (m : StatutePackage) (r : StatutoryRule) : Bool :=
+  e.target.matches m r && e.fromDate.all (· == r.source.startDate)
 
 inductive Boundary where
   | inception

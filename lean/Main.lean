@@ -71,7 +71,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     | .error _ => pure none
   let (laws,review) ← if (j.getObjVal? "normReview").isOk then do
       let focus ← reviewTarget j Laws.reviewPolicy binding
-      let (revised,record) ← Application.normReview laws c Laws.reviewPolicy.paths focus
+      let (revised,record) ← Application.normReview laws c Laws.reviewPolicy.paths focus.target focus.fromDate
       pure (revised,some record)
     else pure (laws,none)
   let result ← Application.evaluate laws c slice target view
