@@ -52,7 +52,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
   let conflicts := allRules.filter (r.conflicts ·)
   let temporal := r.temporal.orElse fun _ =>
     r.pre.leaves.reverse.findSome? (fun | .temporal t => some t | _ => none)
-  .mkObj [
+  .mkObj $ [
     ("conflicts",toJson (conflicts.map (·.id))), ("id",.str r.id), ("title",.str r.title), ("source",.str r.source.id),
     ("article",.str r.source.article), ("sha256",.str r.source.sha256),
     ("from",.str r.source.startDate.iso), ("to",toJson (r.source.endDate.map Date.iso)),
@@ -72,7 +72,8 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
       ("target",.str e.target), ("kind",toJson e.kind), ("reason",label e.reason)])),
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
-    ("commitments",toJson r.interpretiveCommitments)]
+    ("commitments",toJson r.interpretiveCommitments)] ++
+    (r.transition.toList.map fun s => ("transition",toJson s))
 
 def exportTable (t : BiTemporalTable) : Json :=
   .mkObj [("id",.str t.id), ("rows", toJson (t.rows.map fun r => Json.mkObj [

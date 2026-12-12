@@ -651,6 +651,16 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
         if !r["temporal"].is_null() {
             out += &format!("- 시간 효과 {}\n", temporal(&r["temporal"])?);
         }
+        if let Some(spec) = r.get("transition") {
+            out += &format!(
+                "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
+                nonblank(&spec["power"])?, nonblank(&spec["actor"])?, nonblank(&spec["recipient"])?,
+                nonblank(&spec["objectId"])?, nonblank(&spec["jurisdiction"])?, nonblank(&spec["act"])?,
+                nonblank(&spec["exercise"])?, nonblank(&spec["event"])?,
+                spec["afterMonths"].as_u64().context("invalid transition delay")?,
+                nonblank(&spec["observed"])?, spec["lawful"].as_str().unwrap_or("미지정")
+            );
+        }
         for label in conclusions(r)? {
             out += &format!("- 도출 {label}\n");
         }
@@ -705,6 +715,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         path.split('/').nth(1),
                         Some(
                             "pre"
+                                | "transition"
                                 | "exc"
                                 | "effect"
                                 | "temporal"
