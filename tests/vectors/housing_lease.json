@@ -699,6 +699,7 @@
     "request": {
       "ruleIds": [
         "RULE-HL-3_3-6",
+        "RULE-HL-DEC-11-2023",
         "RULE-HL-DEC-10-11-2023"
       ],
       "timeline": {
