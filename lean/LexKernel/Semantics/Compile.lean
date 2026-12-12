@@ -62,6 +62,12 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         throw s!"{r.id}: cyclic, nested or duplicate reference"
       unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
         throw s!"{r.id}: missing or ambiguous clause"
+      let overrideTarget ← match target.overrides,spec.newOverrideTarget with
+        | [],none => pure id
+        | _::_,some k => do
+          unless rules.any (·.id == k) do throw s!"{r.id}: unknown adapted override target"
+          pure (fun (_ : String) => k)
+        | _,_ => throw s!"{r.id}: override target must correspond to an inherited edge"
       let transition := target.transition.map fun s => {s with power := r.id}
       let replacement ← match transition, r.adaptedGrantEvent with
         | some s, some k => do
@@ -76,7 +82,7 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         derivedFrom := some target.id, transition
         pre := ConditionExpr.replaceClause spec.replaceClause replacement target.pre
         references := [target.id, r.id], coupledArticleJustification := none
-        overrides := target.overrides.map fun edge => {edge with target := spec.newOverrideTarget} }]
+        overrides := target.overrides.map fun edge => {edge with target := overrideTarget edge.target} }]
   return expanded
 
 structure Program where

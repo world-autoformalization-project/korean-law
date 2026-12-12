@@ -513,7 +513,12 @@ pub fn validate(ir: &V) -> Result<()> {
                     && target["derivedFrom"].is_null()
                     && child["derivedFrom"] == target["id"]
                     && child["source"] == r["source"]
-                    && rules.contains_key(text(&spec["newOverrideTarget"])?)
+                    && array(&target["overrides"])?.len() == array(&child["overrides"])?.len()
+                    && (if array(&target["overrides"])?.is_empty() {
+                        spec["newOverrideTarget"].is_null()
+                    } else {
+                        rules.contains_key(nonblank(&spec["newOverrideTarget"])?)
+                    })
                     && array(&child["overrides"])?
                         .iter()
                         .all(|e| e["target"] == spec["newOverrideTarget"]),
