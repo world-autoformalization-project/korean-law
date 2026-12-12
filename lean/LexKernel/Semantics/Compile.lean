@@ -103,6 +103,11 @@ structure Program where
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
 
+/-- Check the complete, expanded vocabulary of stages reading one case.
+    The identity of an observation survives module and edition boundaries. -/
+def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
+  checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
+
 def StatutoryRule.claims (r : StatutoryRule) :=
   r.conclusions.map Judgment.canonical
 
@@ -235,7 +240,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
         if [a,b,act.id,scope.office,scope.context].any isBlankString ||
             scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
           throw "invalid action scope"
-  checkObservationSchema leaves (rules.flatMap StatutoryRule.inputs)
+  checkSharedObservations rules
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")

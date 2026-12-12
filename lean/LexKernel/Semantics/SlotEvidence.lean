@@ -77,7 +77,7 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
     all := rules ++ all
   let leaves := all.flatMap StatutoryRule.leaves
   let quantities := all.flatMap StatutoryRule.inputs
-  checkObservationSchema leaves quantities
+  checkSharedObservations all
   if (quantities.lookup source).isSome || leaves.any (fun
       | .slot x => x.id == source
       | .fact k .. => k == source
