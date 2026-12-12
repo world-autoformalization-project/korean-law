@@ -39,3 +39,4 @@ import LexKernel.ExternalPremiseTests
 import LexKernel.ObservationTests
 import LexKernel.InterpretationTests
 import LexKernel.OfficeTests
+import LexKernel.ObligationTests

@@ -67,6 +67,18 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
       ("displacement",truth (r.effect q).displacement)]) ++
     (if r.effectiveUntil.isSome then [("effectiveUntil",toJson (a.scope.ends.map Date.iso))] else []))
 
+private def obligationJson (r : ObligationRecord) : Json :=
+  let contribution := fun (e : DutyContribution) => Json.mkObj [
+    ("path",dutyEvent e.path),("event",toJson e.event),("occurred",toJson e.change.effectiveFrom),
+    ("effective",truth e.change.effective)]
+  .mkObj [("rule",.str r.rule),("duty",position r.spec.duty),("created",truth r.created),
+    ("outstanding",truth r.outstanding),("discharged",truth r.discharged),("released",truth r.released),
+    ("violated",toJson (r.violated.map truth)),
+    ("violation",toJson (r.spec.violation.map fun (id,k) =>
+      Json.mkObj [("rule",.str id),("key",judgment k)])),
+    ("performances",toJson (r.performances.map contribution)),
+    ("releases",toJson (r.releases.map contribution))]
+
 private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : StatutoryRule)
     (spec : ScopedEffectSpec) (query : EffectQuery) : Json :=
   let t := c.timeline
@@ -158,6 +170,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     Json.mkObj [("producer",.str id),("key",judgment k)]
   return .mkObj [("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
     ("transitions",toJson (transitions.map (transitionJson c transitions))),
+    ("obligations",toJson ((p.obligations c d.closure).map obligationJson)),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
 
 end LexKernel.Application

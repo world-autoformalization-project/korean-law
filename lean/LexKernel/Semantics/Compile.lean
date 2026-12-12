@@ -173,6 +173,20 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
+    if let some s := r.obligation then
+      let .duty .. := s.duty | throw ("expected duty: " ++ r.id)
+      unless r.conclusions.contains (.position s.duty) && !s.performances.isEmpty &&
+          ![s.objectId,s.jurisdiction].any isBlankString do
+        throw ("unbound obligation: " ++ r.id)
+      let acts := s.performances ++ s.releases
+      let paths := acts.map fun e => (e.producer,e.result.canonical)
+      unless paths.eraseDups == paths do throw ("duplicate duty event: " ++ r.id)
+      for (id,k) in paths do
+        unless rules.any (fun a => a.id == id && a.exerciseAt.isSome && a.claims.contains k) do
+          throw ("expected dated exercise: " ++ id)
+      if let some (id,k) := s.violation then
+        unless rules.any (fun a => a.id == id && a.claims.contains k.canonical) do
+          throw ("unknown violation path: " ++ id)
     if let some event := r.exerciseAt then
       if isBlankString event || event == "asOf" || r.transition.isSome || !requiresPower r.pre then
         throw ("invalid immediate exercise: " ++ r.id)

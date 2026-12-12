@@ -31,6 +31,15 @@ def judgment : Judgment → Json
   | .institution k args => node "institution" [.str k,toJson args]
   | .validity a k => node "validity" [.str a,.str ((reprStr k).drop "LexKernel.LegalValidity.".length)]
 
+def dutyEvent (e : DutyEvent) : Json :=
+  .mkObj [("rule",.str e.producer),("key",judgment e.result)]
+
+def obligation (s : ObligationSpec) : Json :=
+  .mkObj [("duty",position s.duty),("objectId",.str s.objectId),("jurisdiction",.str s.jurisdiction),
+    ("performances",toJson (s.performances.map dutyEvent)),("releases",toJson (s.releases.map dutyEvent)),
+    ("violation",toJson (s.violation.map fun (id,k) =>
+      Json.mkObj [("rule",.str id),("key",judgment k)]))]
+
 def label {α : Type} [Repr α] (v : α) : Json :=
   .str (((reprStr v).splitOn ".").getLast?.getD "")
 
@@ -49,9 +58,25 @@ def condition : ConditionExpr → Json
   | .guarded ks a b => node "guarded" [toJson ks,condition a,condition b]
   | .clause k a => node "clause" [.str k,condition a]
 
-def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
+private def optionalFields (r : StatutoryRule) : List (String × Json) :=
+  let fields : List (Option (String × Json)) := [
+    if r.closedHistory then some ("closedHistory",.bool true) else none,
+    r.roster.map fun spec => ("roster",toJson spec),
+    r.grouping.map fun g => ("grouping",toJson g),
+    r.scopedEffect.map fun spec => ("scopedEffect",toJson spec),
+    if r.terminatesState then some ("terminatesState",.bool true) else none,
+    r.exerciseAt.map fun k => ("exerciseAt",.str k),
+    r.obligation.map fun s => ("obligation",obligation s),
+    r.effectiveUntil.map fun k => ("effectiveUntil",.str k),
+    if r.permanentSupersession then some ("permanentSupersession",.bool true) else none,
+    if r.supersedes.isEmpty then none else some ("supersedes",toJson r.supersedes),
+    r.transition.map fun s => ("transition",toJson s),
+    r.adaptedGrantEvent.map fun k => ("adaptedGrantEvent",.str k)]
+  fields.filterMap id
+
+private def ruleIdentity (allRules : List StatutoryRule) (r : StatutoryRule) : List (String × Json) :=
   let conflicts := allRules.filter (r.conflicts ·)
-  .mkObj $ [
+  [
     ("conflicts",toJson (conflicts.map (·.id))), ("id",.str r.id), ("title",.str r.title), ("source",.str r.source.id),
     ("article",.str r.source.article), ("sha256",.str r.source.sha256),
     ("from",.str r.source.startDate.iso), ("to",toJson (r.source.endDate.map Date.iso)),
@@ -59,7 +84,10 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("proponent",.str r.proponent), ("category",toJson r.category), ("regime",label r.regime),
     ("mandatory",toJson r.mandatory), ("protectedParty",toJson r.protectedParty),
     ("enumeration",toJson (r.enumeration.map label)), ("fiction",toJson r.fiction),
-    ("coupled",toJson r.coupledArticleJustification),
+    ("coupled",toJson r.coupledArticleJustification)]
+
+def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
+  let fields : List (String × Json) := [
     ("pre",condition r.pre), ("exc",toJson (r.exc.map condition)),
     ("effect",toJson (r.effect.map position)), ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
     ("canonical",toJson (r.effect.map fun e => position (canonicalPosition e))),
@@ -71,18 +99,8 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
       ("target",.str e.target), ("kind",toJson e.kind), ("reason",label e.reason)])),
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
-    ("commitments",toJson r.interpretiveCommitments)] ++
-    (if r.closedHistory then [("closedHistory",toJson true)] else []) ++
-    (r.roster.toList.map fun spec => ("roster",toJson spec)) ++
-    (r.grouping.toList.map fun g => ("grouping",toJson g)) ++
-    (r.scopedEffect.toList.map fun spec => ("scopedEffect",toJson spec)) ++
-    (if r.terminatesState then [("terminatesState",.bool true)] else []) ++
-    (r.exerciseAt.toList.map fun k => ("exerciseAt",.str k)) ++
-    (r.effectiveUntil.toList.map fun k => ("effectiveUntil",.str k)) ++
-    (if r.permanentSupersession then [("permanentSupersession",toJson true)] else []) ++
-    (if r.supersedes.isEmpty then [] else [("supersedes",toJson r.supersedes)]) ++
-    (r.transition.toList.map fun s => ("transition",toJson s)) ++
-    (r.adaptedGrantEvent.toList.map fun k => ("adaptedGrantEvent",.str k))
+    ("commitments",toJson r.interpretiveCommitments)]
+  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields r)
 
 def exportTable (t : BiTemporalTable) : Json :=
   .mkObj [("id",.str t.id), ("rows", toJson (t.rows.map fun r => Json.mkObj [
