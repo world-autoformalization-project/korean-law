@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Trace a road occupation permit through constitutional authority, a reviewed statutory edition, delegated decree and separate exercise of the permit power.
 - Date Article 53 duties from receipt, return, reconsideration and missed deadlines, preserving the distinct presidential and speaker obligations.
 - Derive delegated enactments from earlier effective authority and prove that no enactment can authorize itself through a chain.
 - Reconstruct duty accrual on its own record and preserve, discharge or suspend judgment at an edition boundary under explicit transitional terms.

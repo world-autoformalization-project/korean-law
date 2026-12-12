@@ -69,6 +69,23 @@ def RULE_KR_49_TIE : 규범 where
     { phrase := "가부동수", choice := "출석정족수가 충족된 표결에서 찬성과 반대 수가 같은 경우로 한정"
       rationale := "기권은 가부 양쪽에서 제외하고 전원 기권도 수적 동수로 처리" }]
 
+def RULE_KR_75 : 규범 where
+  id := "RULE-KR-75"
+  title := "구체적으로 위임받은 사항에 대한 대통령령 발령 권능"
+  source := ⟨"KR-ART-75","제4장 정부 제75조",⟨1988,2,25⟩,none,
+    "66b27c97f3c97538b08e7a3b6b2191598ef4681b154d7168a83b86153c360873"⟩
+  rank := .constitution
+  regime := .literalOnly
+  category := .competence
+  proponent := "president"
+  pre := .slot decreeSpecificity
+  primary := Office.Power.template
+    ⟨⟨⟨"president"⟩,⟨"presidency"⟩⟩,{id := "issue_delegated_decree"},⟨"decree"⟩⟩ "assembly"
+  interpretiveCommitments := [
+    {phrase := "구체적으로 범위를 정하여 위임받은 사항"
+     choice := "위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠"
+     rationale := "위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함"}]
+
 def statute : StatutePackage where
   lawPath := "constitution/republic_of_korea"
   title := "대한민국헌법"
@@ -76,6 +93,6 @@ def statute : StatutePackage where
   inputs := [.retired "justiceSelectionSatisfied" ["justiceSeats","justiceElectedByAssembly",
     "justiceNominatedByChief","justiceChosenByPresident"]]
   rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE] ++ legislationRules ++ impeachmentRules ++
-    [RULE_KR_71] ++ appointmentRules
+    [RULE_KR_71,RULE_KR_75] ++ appointmentRules
 
 end LexKernel.Laws.Constitution.RepublicOfKorea

@@ -196,5 +196,16 @@
     "effectiveTo": null,
     "verbatimText": "①헌법재판소에서 법률의 위헌결정, 탄핵의 결정, 정당해산의 결정 또는 헌법소원에 관한 인용결정을 할 때에는 재판관 6인 이상의 찬성이 있어야 한다.",
     "verbatimHash": "b4cc054334dcc0979b0a778411b865718c2be230faf14289b5937db7d222da0d"
+  },
+  {
+    "id": "KR-ART-75",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제4장 정부 제75조",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "대통령은 법률에서 구체적으로 범위를 정하여 위임받은 사항과 법률을 집행하기 위하여 필요한 사항에 관하여 대통령령을 발할 수 있다.",
+    "verbatimHash": "66b27c97f3c97538b08e7a3b6b2191598ef4681b154d7168a83b86153c360873"
   }
 ]

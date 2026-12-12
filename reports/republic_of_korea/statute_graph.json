@@ -11065,6 +11065,126 @@
     },
     {
       "anchor": "asOf",
+      "article": "제4장 정부 제75조",
+      "authorizes": [],
+      "canonical": {
+        "action": "issue_delegated_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠",
+          "phrase": "구체적으로 범위를 정하여 위임받은 사항",
+          "rationale": "위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "issue_delegated_decree",
+              "actor": "president",
+              "counterparty": "assembly",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "decree",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "issue_delegated_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1988-02-25",
+      "id": "RULE-KR-75",
+      "level": 6,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "issue_delegated_decree",
+        "actor": "assembly",
+        "counterparty": "president",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "KR-SLOT-75-SPECIFIC",
+          "이 대통령령안에 대한 법률의 위임 범위가 구체적이고 안건이 그 범위에 속함",
+          "president",
+          "highProbability"
+        ],
+        "op": "slot"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "constitution",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "66b27c97f3c97538b08e7a3b6b2191598ef4681b154d7168a83b86153c360873",
+      "source": "KR-ART-75",
+      "temporal": null,
+      "title": "구체적으로 위임받은 사항에 대한 대통령령 발령 권능",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제6장 헌법재판소 제111조 제3항",
       "authorizes": [],
       "canonical": null,

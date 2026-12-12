@@ -106,6 +106,7 @@
 | RULE-KR-111-4 | 제6장 헌법재판소 제111조 제4항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_court_president [직위 presidency · 대상 변수 motion] |
 | RULE-KR-113-1 | 제6장 헌법재판소 제113조 제1항 | 제도적 사실 impeachment_concurrence_threshold(officer, office, impeachmentMotion) |
 | RULE-KR-71 | 제4장 정부 제1절 대통령 제71조 | 제도적 사실 acting_presidency_started(president, substitute, actingTerm) |
+| RULE-KR-75 | 제4장 정부 제75조 | 지위 권능 · president → assembly · 작위 issue_delegated_decree [직위 presidency · 대상 변수 decree] |
 | RULE-KR-111-3 | 제6장 헌법재판소 제111조 제3항 | 제도적 사실 justice_selection_supported(candidate, justiceSeat) |
 | RULE-KR-111-2-APPOINT | 제6장 헌법재판소 제111조 제2항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_justice [직위 presidency · 대상 변수 justiceAppointment] |
 | RULE-KR-111-3-DUTY | 제6장 헌법재판소 제111조 제3항 | 지위 의무 · president → constitutionalCourt · 작위 appoint_constitutional_justice [직위 presidency · 대상 변수 justiceAppointment] |
@@ -113,6 +114,13 @@
 | RULE-NA-134-1 | 제11장 탄핵소추 제134조 제1항 | 지위 의무 · speaker → legislationAndJudiciaryChairAsProsecutor · 작위 serve_impeachment_resolution (document=정본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → constitutionalCourt · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → officer · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → agencyHead · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office) |
 | RULE-NA-134-2 | 제11장 탄핵소추 제134조 제2항 | 제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion) |
 | RULE-NA-134-2-PROHIBITIONS | 제11장 탄핵소추 제134조 제2항 | 지위 의무 · appointingAuthority → state · 부작위 receive_resignation (motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · appointingAuthority → state · 부작위 dismiss_impeached_officer (motion=impeachmentMotion, officer=officer, office=office) |
+| RULE-PROM-13 | 제13조 | 제도적 사실 decree_default_wait_elapsed(decree) |
+| RULE-ROAD-61-3 | 제6장 도로의 점용 제61조 제3항 | 지위 권능 · president → assembly · 작위 issue_road_facility_decree [직위 presidency · 대상 변수 decree] |
+| RULE-ROAD-61-3-ISSUE | 제6장 도로의 점용 제61조 제3항 | 제도적 사실 road_decree_published(decree) |
+| RULE-ROAD-61-3-START | 제6장 도로의 점용 제61조 제3항 | 제도적 사실 road_decree_in_force(decree) |
+| RULE-ROAD-61-1 | 제6장 도로의 점용 제61조 제1항 | 지위 권능 · roadAuthority → applicant · 작위 permit_road_occupation [직위 roadAdministrator · 대상 변수 roadApplication] |
+| RULE-ROAD-61-1-PERMIT | 제6장 도로의 점용 제61조 제1항 | 제도적 사실 road_occupation_permit_issued(roadAuthority, applicant, facility, roadApplication) |
+| RULE-ROAD-DEC-55-1 | 제55조 본문 및 제1호 | 제도적 사실 road_listed_facility(facility, roadApplication) |
 
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142" ("references")
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142-MISTAKE" ("references")
@@ -330,3 +338,20 @@
 - "RULE-NA-134-2" → "RULE-KR-65-2" ("references")
 - "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("references")
 - "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("supportedBy")
+- "RULE-ROAD-61-3" → "RULE-KR-75" ("references")
+- "RULE-ROAD-61-3" → "RULE-KR-75" ("supportedBy")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-ROAD-61-3" ("references")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-KR-71" ("references")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-KR-65-3" ("references")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-NA-134-2" ("references")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-NA-134-2" ("supportedBy")
+- "RULE-ROAD-61-3-ISSUE" → "RULE-ROAD-61-3" ("supportedBy")
+- "RULE-ROAD-61-3-START" → "RULE-ROAD-61-3-ISSUE" ("references")
+- "RULE-ROAD-61-3-START" → "RULE-PROM-13" ("references")
+- "RULE-ROAD-61-3-START" → "RULE-PROM-13" ("supportedBy")
+- "RULE-ROAD-61-3-START" → "RULE-ROAD-61-3-ISSUE" ("supportedBy")
+- "RULE-ROAD-61-1" → "RULE-ROAD-61-3" ("references")
+- "RULE-ROAD-61-1-PERMIT" → "RULE-ROAD-61-1" ("references")
+- "RULE-ROAD-61-1-PERMIT" → "RULE-ROAD-61-1" ("supportedBy")
+- "RULE-ROAD-DEC-55-1" → "RULE-ROAD-61-3" ("references")
+- "RULE-ROAD-61-3" → "RULE-ROAD-DEC-55-1" ("delegates")

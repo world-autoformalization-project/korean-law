@@ -479,5 +479,41 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "KR_75_DELEGATION",
+    "description": "구체적 위임을 인정하면 시설 종류 수권 및 일반 시행 경로가 성립함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "decreePublicationDate": "2026-08-28"
+        }
+      },
+      "facts": {
+        "decreeNoSpecialCommencement": true,
+        "decreeConcernsRoadFacilityKinds": true,
+        "roadDecreePublished": true
+      },
+      "slotInputs": {
+        "KR-SLOT-75-SPECIFIC": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-75": "true",
+          "RULE-ROAD-61-3": "true",
+          "RULE-ROAD-61-3-ISSUE": "true",
+          "RULE-ROAD-61-3-START": "true"
+        },
+        "judgments": {
+          "institutionalFact:road_decree_in_force(decree)": "true"
+        }
+      }
+    }
   }
 ]

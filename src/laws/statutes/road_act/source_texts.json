@@ -1,0 +1,24 @@
+[
+  {
+    "articlePath": "제6장 도로의 점용 제61조 제1항",
+    "effectiveFrom": "2025-08-01",
+    "effectiveTo": null,
+    "id": "ROAD-ART-61-1",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ROAD",
+    "statuteTitle": "도로법",
+    "verbatimHash": "4835d0a9640cb49d73de50d72e9728c55de0bc0ec4a9cf4eea8b86387e39bd71",
+    "verbatimText": "① 공작물ㆍ물건, 그 밖의 시설을 신설ㆍ개축ㆍ변경 또는 제거하거나 그 밖의 사유로 도로(도로구역을 포함한다. 이하 이 장에서 같다)를 점용하려는 자는 도로관리청의 허가를 받아야 한다. 허가받은 기간을 연장하거나 허가받은 사항을 변경(허가받은 사항 외에 도로 구조나 교통안전에 위험이 되는 물건을 새로 설치하는 행위를 포함한다)하려는 때에도 같다."
+  },
+  {
+    "articlePath": "제6장 도로의 점용 제61조 제3항",
+    "effectiveFrom": "2025-08-01",
+    "effectiveTo": null,
+    "id": "ROAD-ART-61-3",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ROAD",
+    "statuteTitle": "도로법",
+    "verbatimHash": "48b361a0513331b8ab50373d9c6f84be02f0a132262dea67dc6bb240e6075184",
+    "verbatimText": "③ 제1항에 따라 허가를 받아 도로를 점용할 수 있는 공작물ㆍ물건, 그 밖의 시설의 종류와 허가의 기준 등에 관하여 필요한 사항은 대통령령으로 정한다."
+  }
+]
