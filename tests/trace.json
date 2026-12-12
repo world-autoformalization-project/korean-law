@@ -132,6 +132,16 @@
   ],
   "RULE-CIVIL-141": [
     {
+      "phrase": "처음부터",
+      "path": "/scopedEffect/beginsEvent",
+      "expected": "civilActDate"
+    },
+    {
+      "phrase": "취소된 법률행위",
+      "path": "/scopedEffect/occursEvent",
+      "expected": "cancellationReceiptDate"
+    },
+    {
       "phrase": "취소된 법률행위",
       "path": "/pre/args/0/args/0",
       "expected": "civil_act_cancelled"

@@ -19,3 +19,5 @@
 [헌법 제49조](../../docs/semantics/assembly-vote.md)는 동일한 명부로 출석정족수와 찬성정족수를 각각 계산하고 가부동수를 구별한다.
 
 [민법상 상속과 대습](../../docs/semantics/succession.md)은 상속인별 가중치와 피대습자 몫 안에서의 분배를 분리한다.
+
+제141조의 소급무효는 [기록 시점에 따른 효력 조회](../../docs/semantics/civil-cancellation.md)로 당사자 사이에 한해 확인한다.
