@@ -11,4 +11,8 @@ def evidenceBasis : Signature :=
 def chargedFactsEstablished : Signature :=
   ⟨"charged_facts_established",[⟨"defendant",.party⟩,⟨"chargedFacts",.scope⟩],by decide⟩
 
+/-- A legal assessment of this case, independent of the sufficiency of proof. -/
+def legallyNotCrime : Signature :=
+  ⟨"cpa_325_case_not_criminal",chargedFactsEstablished.fields,chargedFactsEstablished.rolesUnique⟩
+
 end LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts

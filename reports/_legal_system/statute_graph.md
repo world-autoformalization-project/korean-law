@@ -240,6 +240,7 @@
 - "RULE-HL-8-1" → "RULE-HL-DEC-10-11-2023" ("delegates")
 - "RULE-HL-DEC-10-11-2021" → "RULE-HL-8-1" ("references")
 - "RULE-HL-8-1" → "RULE-HL-DEC-10-11-2021" ("delegates")
+- "RULE-CA-14" → "RULE-CA-13" ("references")
 - "RULE-CPA-307-2" → "RULE-CPA-307-1" ("references")
 - "RULE-CPA-325" → "RULE-CPA-307-2" ("references")
 - "RULE-KR-49-PASS" → "RULE-KR-49-QUORUM" ("references")

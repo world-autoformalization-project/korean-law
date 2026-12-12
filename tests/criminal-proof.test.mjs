@@ -6,9 +6,18 @@ const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? "
 const slot = "CPA-SLOT-307-2-CHARGED-FACTS";
 const proved = { kind: "proved", std: "beyondReasonableDoubt" };
 const failed = { ...proved, kind: "unproven", burdenBearer: "defendant" };
-const merits = { criminalMeritsDecisionDue: true, chargedCaseNotCrime: false, chargedFactsBasedOnEvidence: true };
+const merits = { criminalMeritsDecisionDue: true, chargedFactsBasedOnEvidence: true };
+const ca13 = "ca_13_unawareness_exception";
+const ca14 = "ca_14_negligence_penalty";
+const cpa325 = "cpa_325_case_not_criminal";
+const stip = (predicateId, value) => ({
+  key: { kind: "institutionalFact", predicateId, args: predicateId === cpa325
+    ? ["defendant", "chargedFacts"] : ["defendant", "chargedAct", "offenceElement"] },
+  value: String(value)
+});
+const timeline = { asOf: "2026-06-01", events: { criminalActDate: "2026-04-03" } };
 const review = (evidence, facts = merits, options = {}) => {
-  const input = JSON.stringify({ timeline: { asOf: "2026-06-01" }, procedure: "openRecord",
+  const input = JSON.stringify({ timeline, procedure: "openRecord", stipulatedJudgments: [stip(cpa325, false)],
     facts, slotInputs: { [slot]: evidence }, ...options }) + "\n";
   return JSON.parse(execFileSync(exe, [], { input, encoding: "utf8" }));
 };
@@ -19,16 +28,17 @@ test("A boolean or a reassigned burden cannot replace proof of charged facts", (
   assert.ok(review(true).error);
   const omitted = review("undecided");
   assert.deepEqual(layers(omitted.rules["RULE-CPA-325"]), ["unknown", "unknown", "unknown"]);
-  assert.equal(path(omitted, "RULE-CPA-307-2").evidenceReferences[0].reference.present, false);
+  assert.equal(path(omitted, "RULE-CPA-307-2").evidenceReferences.find(e => e.reference.key === slot).reference.present, false);
   for (const evidence of [failed, { ...proved, std: "highProbability" }, { ...proved, std: "primaFacie" }]) {
     const out = review(evidence);
-    const e = path(out, "RULE-CPA-307-2").evidenceReferences[0].reference;
+    const e = path(out, "RULE-CPA-307-2").evidenceReferences.find(e => e.reference.key === slot).reference;
     assert.equal(e.epistemic, "unknown");
     assert.equal(e.requiredStandard, "beyondReasonableDoubt");
     assert.equal(e.riskFallsOn, "prosecutor");
     assert.deepEqual(layers(out.rules["RULE-CPA-307-2"]), ["unknown", "false", "false"]);
     assert.deepEqual(layers(out.rules["RULE-CPA-325"]), ["unknown", "true", "true"]);
-    assert.equal(path(out, "RULE-CPA-325").premises[0].negative, true);
+    assert.ok(path(out, "RULE-CPA-325").premises.some(p =>
+      p.negative && p.key.args[0] === "charged_facts_established"));
     assert.equal(out.rules["RULE-CPA-325"].effect.action, "pronounce_acquittal_by_judgment");
   }
   const contrary = review({ ...proved, kind: "disproved" });
@@ -41,22 +51,22 @@ test("evidence basis, legal noncriminality and merits stage vary independently",
   assert.equal(unsupported["RULE-CPA-307-1"].pleadingClosure, "false");
   assert.equal(unsupported["RULE-CPA-307-2"].pleadingClosure, "false");
   assert.equal(unsupported["RULE-CPA-325"].pleadingClosure, "true");
-  const legal = review(proved, { ...merits, chargedCaseNotCrime: true }).rules;
+  const legal = review(proved, merits, { stipulatedJudgments: [stip(cpa325, true)] }).rules;
   assert.equal(legal["RULE-CPA-307-2"].pleadingClosure, "true");
   assert.equal(legal["RULE-CPA-325"].effect.kind, "duty");
   assert.equal(review(proved).rules["RULE-CPA-325"].effect, null);
   assert.equal(review(failed, { ...merits, criminalMeritsDecisionDue: false }).rules["RULE-CPA-325"].pleadingClosure, "false");
-  assert.equal(review(failed, merits, { timeline: { asOf: "2007-12-31" } }).rules["RULE-CPA-325"], undefined);
+  assert.equal(review(failed, merits, { timeline: { asOf: "2007-12-31" }, stipulatedJudgments: [] }).rules["RULE-CPA-325"], undefined);
 });
 
 test("special law and negligent causation are necessary, neither entails punishment", () => {
   const facts = { criminalElementUnawarenessFound: true };
-  const run = (special, negligence, criminalActDate = "2021-12-09") => review(undefined,
-    { ...facts, criminalSpecialProvisionApplies: special }, {
+  const run = (special, negligence, criminalActDate = "2021-12-09") => review(undefined, facts, {
+      stipulatedJudgments: special === undefined ? [] : [stip(ca13, special), stip(ca14, special)],
       procedure: "civilPleading", timeline: { asOf: "2026-06-01", events: { criminalActDate } },
       slotInputs: { "CA-SLOT-14-NEGLECT": negligence }
     }).rules;
-  assert.equal(run(false, proved, "2021-12-08")["RULE-CA-13"], undefined);
+  assert.equal(run(undefined, proved, "2021-12-08")["RULE-CA-13"], undefined);
   assert.equal(run(undefined, proved)["RULE-CA-13"].pleadingClosure, "unknown");
   assert.equal(run(false, proved)["RULE-CA-13"].effect.polarity, "refrain");
   assert.equal(run(false, proved)["RULE-CA-14"].pleadingClosure, "false");
@@ -93,4 +103,71 @@ test("criminal age and justified defense are independent paths to one duty", () 
     assert.equal(rejected.rules["RULE-CA-21-1"].pleadingClosure, "false");
     assert.equal(rejected.rules["RULE-CA-9"].pleadingClosure, "true");
   }
+});
+
+test("a legal assessment is distinct from a factual observation and from proof of guilt", () => {
+  for (const old of [true, false, proved, {...proved, std: "primaFacie"}]) {
+    assert.match(review(proved, {...merits, chargedCaseNotCrime:old}, {stipulatedJudgments:[]}).error, /retired fact: chargedCaseNotCrime/);
+    assert.match(review(proved, {...merits, criminalSpecialProvisionApplies:old}).error, /retired fact: criminalSpecialProvisionApplies/);
+  }
+  {
+    const out = review(proved, merits, {stipulatedJudgments:[]});
+    assert.deepEqual(layers(out.rules["RULE-CPA-325"]), Array(3).fill("unknown"));
+    assert.deepEqual(out.rules["RULE-CPA-325"].stipulationDependencies, []);
+    assert.ok(!out.coverageGaps.some(g => g.key.args[0] === cpa325));
+  }
+  for (const [assessment, expected] of [[false,"false"], [true,"true"], ["unknown","unknown"]]) {
+    const result = review(proved, merits, {stipulatedJudgments:[stip(cpa325, assessment)]});
+    assert.deepEqual(layers(result.rules["RULE-CPA-325"]), Array(3).fill(expected));
+    assert.equal(result.rules["RULE-CPA-325"].stipulationDependencies[0].args[0], cpa325);
+    assert.equal(result.rules["RULE-CPA-307-2"].adjudicative, "true");
+  }
+  const other = stip(cpa325, true);
+  other.key.args[0] = "otherDefendant";
+  assert.match(review(proved, merits, {stipulatedJudgments:[other]}).error, /non-stipulable/);
+  // Neither an acquittal for want of proof nor an undetermined legal view needs to invent facts.
+  assert.equal(review(failed, merits, {stipulatedJudgments:[]}).rules["RULE-CPA-325"].adjudicative, "true");
+});
+
+test("an exception to Article 13 cannot serve as the negligence provision in Article 14", () => {
+  const run = (assessments, found=true) => review(undefined, {
+    criminalElementUnawarenessFound:found
+  }, {slotInputs:{"CA-SLOT-14-NEGLECT":proved}, stipulatedJudgments:assessments}).rules;
+  const verify = (rules,a,b) => {
+    assert.deepEqual(layers(rules["RULE-CA-13"]), Array(3).fill(a));
+    assert.deepEqual(layers(rules["RULE-CA-14"]), Array(3).fill(b));
+  };
+  verify(run([]), "unknown","unknown");
+  verify(run([stip(cpa325,true)]), "unknown","unknown");
+  verify(run([stip(ca13,true)]), "false","unknown");
+  verify(run([stip(ca13,false)]), "true","false");
+  verify(run([stip(ca14,true)]), "unknown","unknown");
+  verify(run([stip(ca13,true),stip(ca14,false)]), "false","false");
+  verify(run([stip(ca13,true),stip(ca14,true)]), "false","true");
+  verify(run([stip(ca13,true),stip(ca14,true)],false), "false","false");
+  verify(run([stip(ca13,false),stip(ca14,true)]), "true","false");
+  const absent = review(undefined, {}, {stipulatedJudgments:[stip(ca13,false)]});
+  assert.equal(absent.rules["RULE-CA-13"].epistemic,"unknown");
+});
+
+test("alleged dates must be visible and cannot postdate an adjudication", () => {
+  const facts = {...merits, completedAgeAtActYears:13, defendedOwnInterest:true,
+    criminalElementUnawarenessFound:true};
+  const check = (timeline, expected) => {
+    const r = review(undefined, facts, {timeline, stipulatedJudgments:[stip(ca13,false),stip(cpa325,true)],
+      slotInputs: { [slot]:proved, "CA-SLOT-21-1-PRESENT":proved, "CA-SLOT-21-1-UNLAWFUL":proved,
+        "CA-SLOT-21-1-REASONABLE":proved }}).rules;
+    for (const id of ["CA-9","CA-13","CA-21-1","CPA-307-1","CPA-307-2","CPA-325"])
+      assert.deepEqual(layers(r["RULE-"+id]),Array(3).fill(expected),id);
+  };
+  const asOf = "2026-06-01";
+  check({asOf}, "unknown");
+  check({...timeline, recorded:{criminalActDate:"2026-06-02"}}, "unknown");
+  check({asOf, events:{criminalActDate:"2026-06-02"}}, "false");
+  check({asOf, events:{criminalActDate:asOf}}, "true");
+  const old = review(proved,merits,{timeline:{asOf, events:{criminalActDate:"2021-12-08"}}}).rules;
+  assert.equal(old["RULE-CA-9"],undefined);
+  assert.equal(old["RULE-CPA-307-2"].epistemic,"true");
+  const future = review(failed, merits, {timeline:{asOf, events:{criminalActDate:"2026-06-02"}}});
+  assert.equal(future.rules["RULE-CPA-325"].adjudicative,"false");
 });

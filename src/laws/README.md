@@ -39,3 +39,5 @@
 [헌법상 입법·탄핵](../../docs/semantics/constitutional-institutions.md)은 기관의 권한과 개별 행사, 정족수와 실제 결정을 구별한다.
 
 [미성년자의 처분](../../docs/semantics/civil-capacity.md)에서 처분 허락 사실과 허락 범위 판단은 별도 입력이다.
+
+[형사법의 전제](../../docs/semantics/criminal-proof.md)에서 범죄사실의 증명과 그 사실의 법적 평가를 따로 취급한다.

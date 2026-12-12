@@ -480,82 +480,92 @@
   "RULE-CA-13": [
     {
       "phrase": "인식하지 못한",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "criminalElementUnawarenessFound"
     },
     {
       "phrase": "예외로 한다",
-      "path": "/pre/args/1/op",
+      "path": "/pre/args/1/args/1/op",
       "expected": "not"
     },
     {
       "phrase": "벌하지 아니한다",
       "path": "/effect/polarity",
       "expected": "refrain"
+    },
+    {
+      "phrase": "법률에 특별한 규정이 있는 경우",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0",
+      "expected": "ca_13_unawareness_exception"
     }
   ],
   "RULE-CA-14": [
     {
       "phrase": "주의(注意)를 게을리하여",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "CA-SLOT-14-NEGLECT"
     },
     {
       "phrase": "법률에 특별한 규정이 있는 경우에만",
-      "path": "/pre/args/1/args/1/args/0",
-      "expected": "criminalSpecialProvisionApplies"
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "ca_14_negligence_penalty"
     }
   ],
   "RULE-CPA-307-1": [
     {
       "phrase": "증거에 의하여야",
-      "path": "/pre/args/0",
+      "path": "/pre/args/1/args/0",
       "expected": "chargedFactsBasedOnEvidence"
     }
   ],
   "RULE-CPA-307-2": [
     {
       "phrase": "범죄사실의 인정",
-      "path": "/pre/args/0/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0/args/0",
       "expected": "evidence_basis"
     },
     {
       "phrase": "합리적인 의심이 없는 정도",
-      "path": "/pre/args/1/args/3",
+      "path": "/pre/args/1/args/1/args/3",
       "expected": "beyondReasonableDoubt"
     }
   ],
   "RULE-CPA-325": [
     {
       "phrase": "범죄로 되지 아니하거나",
-      "path": "/pre/args/1/op",
+      "path": "/pre/args/1/args/1/op",
       "expected": "or"
     },
     {
       "phrase": "증명이 없는",
-      "path": "/pre/args/1/args/1/op",
+      "path": "/pre/args/1/args/1/args/1/op",
       "expected": "not"
     },
     {
       "phrase": "범죄사실의 증명",
-      "path": "/pre/args/1/args/1/args/0/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
       "expected": "charged_facts_established"
     },
     {
       "phrase": "판결로써 무죄를 선고하여야",
       "path": "/effect/action",
       "expected": "pronounce_acquittal_by_judgment"
+    },
+    {
+      "phrase": "피고사건이 범죄로 되지 아니하거나",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0",
+      "expected": "cpa_325_case_not_criminal"
     }
   ],
   "RULE-CA-9": [
     {
       "phrase": "14세되지 아니한",
-      "path": "/pre/args/0",
+      "path": "/pre/args/1/args/0",
       "expected": "lt"
     },
     {
       "phrase": "14세",
-      "path": "/pre/args/2/args/0",
+      "path": "/pre/args/1/args/2/args/0",
       "expected": 14
     },
     {
@@ -567,22 +577,22 @@
   "RULE-CA-21-1": [
     {
       "phrase": "현재의",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "CA-SLOT-21-1-PRESENT"
     },
     {
       "phrase": "부당한 침해",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "CA-SLOT-21-1-UNLAWFUL"
     },
     {
       "phrase": "자기 또는 타인",
-      "path": "/pre/args/1/args/1/args/0/op",
+      "path": "/pre/args/1/args/1/args/1/args/0/op",
       "expected": "or"
     },
     {
       "phrase": "상당한 이유",
-      "path": "/pre/args/1/args/1/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
       "expected": "CA-SLOT-21-1-REASONABLE"
     },
     {
