@@ -488,29 +488,91 @@ private theorem supported_eq (p : CoreProgram) (pos neg : List Bool) (j : Nat) :
     simp [List.any_eq_true, List.mem_filter, rebuts_eq]
   simp only [eq, active_any, Bool.and_assoc]
 
+/-- Only rules declaring rebuttals can defeat a path at any rank. -/
+private def rebutters (attackers : List CoreRule) :=
+  attackers.filter (fun r => !r.rebuts.isEmpty)
+
+private theorem rebuts_filtered (attackers : List CoreRule) (j rank : Nat) :
+    rebuts (rebutters attackers) j rank = rebuts attackers j rank := by
+  simp only [rebuts, rebutters, List.any_filter]
+  apply congrArg (List.any _)
+  funext r
+  cases h : r.rebuts <;> simp
+
+/-- The lattice remains a list. Only repeated lookups within this step
+    use an array, with the same total out-of-domain value. -/
+private theorem bit_eq (state : List Bool) (i : Nat) :
+    (state.toArray[i]?).getD false = getBool state i := by
+  rw [List.getElem?_toArray]
+  induction state generalizing i with
+  | nil => simp [getBool]
+  | cons _ _ ih =>
+    cases i with
+    | zero => simp [getBool]
+    | succ i => simpa [getBool] using ih i
+
+/-- Resolve judgment leaves at their current polarity. Other atoms and
+    all procedural choices still go through the reference evaluator. -/
+private def bindJudgments (n : Nat) (pos neg : Array Bool)
+    (negative : Bool) : CoreCond → CoreCond
+  | .atom (.judgment j) =>
+    let v := if negative then (neg[n+j]?).getD false else (pos[n+j]?).getD false
+    .cConst (.ok (if v then .tTrue else .tFalse))
+  | .nand a b => .nand (bindJudgments n pos neg (!negative) a) (bindJudgments n pos neg (!negative) b)
+  | c => c
+
+private theorem bind_eval (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
+    (who : String) (pos neg : List Bool) (b : Bool) (c : CoreCond) :
+    evalCondPolarity p e l who b pos neg (bindJudgments p.rules.length pos.toArray neg.toArray b c) =
+      evalCondPolarity p e l who b pos neg c := by
+  induction c generalizing b with
+  | cConst => rfl
+  | atom a =>
+    cases a <;> first | rfl | simp only [bindJudgments, evalCondPolarity, evalAtomPolarity, bit_eq]
+  | nand a b ha hb => simp only [bindJudgments, evalCondPolarity, ha, hb]
+
+private def boundRule (n : Nat) (pos neg : Array Bool) (r : CoreRule) : CoreRule :=
+  { r with pre := bindJudgments n pos neg false r.pre, exc := r.exc.map (bindJudgments n pos neg true) }
+
+private theorem bound_active (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
+    (r : CoreRule) (pos neg : List Bool) (u : Bool) :
+    ruleBodyActive p e l u (boundRule p.rules.length pos.toArray neg.toArray r) pos neg =
+    ruleBodyActive p e l u r pos neg := by
+  unfold ruleBodyActive
+  cases h : r.exc <;> simp only [boundRule, h, Option.map, bind_eval]
+
 private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (upper : Bool) (pos neg : List Bool) : List Bool :=
   let n := prog.rules.length
   let rules := prog.rules.toArray
+  let posBits := pos.toArray
+  let negBits := neg.toArray
   let attackers := activeRules prog.rules neg
   let excluded := defeats attackers
-  let established := supported (activeRules prog.rules pos) attackers
+  let challenges := rebutters attackers
+  let established := supported (activeRules prog.rules pos) challenges
   mkBoolList (n + prog.judgments.length) fun idx =>
     if idx < n then
       match rules[idx]? with
       | none => false
-      | some r => ruleBodyActive prog env layer upper r pos neg && !excluded.contains idx
+      | some r =>
+        ruleBodyActive prog env layer upper (boundRule n posBits negBits r) pos neg &&
+          !excluded.contains idx
     else
       let j := idx - n
       match env.stipulated j with
       | none => established.contains j
       | some v =>
         (if upper then canBeTrue v else isDefTrue v) &&
-          (!rebuts attackers j 0 || established.contains j)
+          (!rebuts challenges j 0 || established.contains j)
 
 @[csimp] theorem stepProgram_eq_indexed : @stepProgram = @stepIndexed := by
   funext p e l upper pos neg
-  simp only [stepIndexed, stepProgram, List.getElem?_toArray, defeats_eq, supported_eq, rebuts_eq]
+  have hs : supported (activeRules p.rules pos) (rebutters (activeRules p.rules neg)) =
+      supported (activeRules p.rules pos) (activeRules p.rules neg) := by
+    simp only [supported, rebuts_filtered]
+  simp only [stepIndexed, stepProgram, List.getElem?_toArray, bound_active, defeats_eq,
+    hs, supported_eq, rebuts_filtered, rebuts_eq]
 
 /-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)
     and `Γ_U = stepProgram true` (may).

@@ -157,6 +157,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Index judgment reads and active objections while retaining the step-wise equality proof and kernel-checked sensitivity example.
 - Run each group of legal fixtures in bounded batches and verify every response count.
 - Kept all four protected CI checks and routed the hooks and protocol checks through the native build tools.
 - Moved all registered statutory definitions and evaluation to Lean with a JSONL interface, separated optional Rust interpretation, and switched CI and hooks to the native build.
