@@ -1,4 +1,4 @@
-# 민법 (법률행위의 취소와 임대차) 원문 대조
+# 민법 (법률행위의 취소, 임대차, 상속) 원문 대조
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
@@ -186,6 +186,111 @@
 - 도출 제도적 사실 lease_formed(tenant, landlord)
 - 해석 선택 [modelingAssumption] 약정 → 성립을 주장하는 임차인을 두 약정의 증명책임자로 둠 (임차인 청구 모형에서 요건별 증명책임을 고정)
 - 대조 항목 ‘사용, 수익’ → `/effect/action` = `use_and_profit_leased_property` · 검토 대기
+
+## RULE-CIVIL-1001 · 제5편 제1장 제1001조 (대습상속) — 상속할 직계비속 또는 형제자매의 순위를 갈음하는 직계비속
+
+> 전조제1항제1호와 제3호에 의하여 상속인이 될 직계비속 또는 형제자매가 상속개시전에 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 때에는 그 직계비속이 사망하거나 상속인이 되지 못한 사람의 순위에 갈음하여 상속인이 된다.
+
+원문 CIVIL-ART-1001 · SHA-256 97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 (((기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 또는 (제1004조에 따른 상속결격 (predecessorDisqualified1004 · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 제1004조의2에 따라 상속인이 되지 못함 (predecessorLostRight1004_2 · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 1(scalar)))
+- 예외 없음
+- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
+- 도출 제도적 사실 descendants_take_predecessor_rank(civilSubstitutes, predecessor)
+- 해석 선택 [modelingAssumption] 상속개시전에 → 사망일이 앞서거나 같은 날 선사망이 확인된 경우에 인정 (같은 날 발생한 두 사건의 선후가 미정이면 일자만으로 판단하지 않음)
+- 해석 선택 [modelingAssumption] 상속인이 될 → 순위, 결격과 상속권 상실은 별도 확인한 사실로 받음 (친족 명칭만으로 순위나 자격을 추론하지 않고 포기를 결격과 구분)
+- 대조 항목 ‘직계비속 또는 형제자매’ → `/pre/args/0/args/1/args/0/op` = `or` · 검토 대기
+- 대조 항목 ‘상속개시전에 사망’ → `/pre/args/1/args/0/args/0/args/0/args/0/nextDay/keys/0` = `predecessorDeathDate` · 검토 대기
+- 대조 항목 ‘제1004조’ → `/pre/args/1/args/0/args/1/args/0/args/0` = `predecessorDisqualified1004` · 검토 대기
+- 대조 항목 ‘제1004조의2’ → `/pre/args/1/args/0/args/1/args/1/args/0` = `predecessorLostRight1004_2` · 검토 대기
+- 대조 항목 ‘그 직계비속’ → `/pre/args/1/args/1/args/1/args/1/0` = `descendant` · 검토 대기
+
+## RULE-CIVIL-1003-2 · 제5편 제1장 제1003조 제2항 (배우자의 상속순위) — 상속개시 전 사망한 피대습자의 배우자 자격
+
+> ②제1001조의 경우에 상속개시전에 사망한 사람의 배우자는 동조의 규정에 의한 상속인과 동순위로 공동상속인이 되고 그 상속인이 없는 때에는 단독상속인이 된다.
+
+원문 CIVIL-ART-1003-2 · SHA-256 5d8399c34a3316a221b33e3a472c585943a40c5903add674187a80a114d6f0ea
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 ((successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 ((피상속인의 직계비속으로서 상속할 사람이었음 (wouldInheritAsDescendant · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 피상속인의 형제자매로서 상속할 사람이었음 (wouldInheritAsSibling · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨 (substitutesSameBranch · 증명도 highProbability · 부담 heir · 역할 constitutive))) 그리고 ((기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 그리고 명단 civilSubstitutes의 ["spouse"] 소속 인원 ≥ 1(scalar)))
+- 예외 없음
+- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 []
+- 도출 제도적 사실 predeceased_spouse_substitutes(civilSubstitutes, predecessor)
+- 해석 선택 [modelingAssumption] 상속개시전에 사망한 사람의 배우자 → 선사망을 확인한 경우에만 해당 배우자의 대습 자격을 인정 (직계비속 유무와 관계없이 공통되는 자격만 도출하며 결격이나 상속권 상실만으로 인정하지 않음)
+- 대조 항목 ‘상속개시전에 사망한’ → `/pre/args/1/args/0/args/0/args/0/nextDay/byEvent` = `successionOpeningDate` · 검토 대기
+- 대조 항목 ‘배우자’ → `/roster/unique/0` = `spouse` · 검토 대기
+
+## RULE-CIVIL-1009-1 · 제5편 제1장 제1009조 제1항 (법정상속분) — 배우자 가산이 없는 동순위 공동상속인의 균분
+
+> ①동순위의 상속인이 수인인 때에는 그 상속분은 균분으로 한다.
+
+원문 CIVIL-ART-1009-1 · SHA-256 1c8aa691f48647f434f58fdec90e3df700c2eac9e401e8f026317e5f3ee2e732
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 (명단의 공동상속인이 동순위임 (coheirsSameRank · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 (명단 civilCoheirs의 ["peer"] 소속 인원 ≥ 2(scalar) 그리고 명단 civilCoheirs의 ["spouse"] 소속 인원 = 0(scalar))))
+- 예외 없음
+- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
+- 명단 civilCoheirs · 분류 ["peer","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["peer",1],["spouse",1]]
+- 도출 제도적 사실 equal_statutory_shares(estate)
+- 해석 선택 [modelingAssumption] 균분 → 배우자 없는 명단에서 비배우자 각자의 가중치를 1로 둠 (배우자가 함께 상속하는 경우 제2항에서 비배우자의 균분과 배우자 가산을 함께 산출)
+- 대조 항목 ‘동순위’ → `/pre/args/1/args/0/args/0` = `coheirsSameRank` · 검토 대기
+- 대조 항목 ‘수인’ → `/pre/args/1/args/1/args/0/args/2/args/0` = `2` · 검토 대기
+- 대조 항목 ‘균분’ → `/roster/weights/0` = `["peer",1]` · 검토 대기
+
+## RULE-CIVIL-1009-2 · 제5편 제1장 제1009조 제2항 (법정상속분) — 직계비속 또는 직계존속과 공동상속하는 배우자의 가산
+
+> ②피상속인의 배우자의 상속분은 직계비속과 공동으로 상속하는 때에는 직계비속의 상속분의 5할을 가산하고, 직계존속과 공동으로 상속하는 때에는 직계존속의 상속분의 5할을 가산한다.
+
+원문 CIVIL-ART-1009-2 · SHA-256 62a65c46d7e2566f0d5a38711ae5a6b4c2939d7f2dc836a29786d3b20bcd72e9
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 (successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지) 그리고 (명단의 공동상속인이 동순위임 (coheirsSameRank · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 (((비배우자 전원이 피상속인의 직계비속 (peersAreDescendants · 증명도 highProbability · 부담 heir · 역할 constitutive) 또는 비배우자 전원이 피상속인의 직계존속 (peersAreAscendants · 증명도 highProbability · 부담 heir · 역할 constitutive)) 그리고 부정((비배우자 전원이 피상속인의 직계비속 (peersAreDescendants · 증명도 highProbability · 부담 heir · 역할 constitutive) 그리고 비배우자 전원이 피상속인의 직계존속 (peersAreAscendants · 증명도 highProbability · 부담 heir · 역할 constitutive)))) 그리고 (명단 civilCoheirs의 ["peer"] 소속 인원 ≥ 1(scalar) 그리고 명단 civilCoheirs의 ["spouse"] 소속 인원 ≥ 1(scalar)))))
+- 예외 없음
+- 시간 효과 successionOpeningDate 기준 0~0개월 전 구간에 successionOpeningDate 발생(평가일까지)
+- 명단 civilCoheirs · 분류 ["peer","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["peer",2],["spouse",3]]
+- 도출 제도적 사실 statutory_shares_with_spouse(estate)
+- 해석 선택 [modelingAssumption] 공동으로 상속 → 비배우자의 직계비속·직계존속 두 분류 중 정확히 하나만 성립해야 함 (같은 명단을 직계비속과 직계존속 양쪽으로 입력한 경우 지분 산출을 막음)
+- 해석 선택 [modelingAssumption] 5할을 가산 → 직계혈족 한 사람의 가중치 2에 대해 배우자 한 사람의 가중치 3 (균분의 기준을 유지하면서 분모를 전체 가중치 합으로 두어 절사 없이 지분을 표시)
+- 대조 항목 ‘직계비속’ → `/pre/args/1/args/1/args/0/args/0/args/0/args/0` = `peersAreDescendants` · 검토 대기
+- 대조 항목 ‘직계존속’ → `/pre/args/1/args/1/args/0/args/0/args/1/args/0` = `peersAreAscendants` · 검토 대기
+- 대조 항목 ‘5할을 가산’ → `/roster/weights` = `[["peer",2],["spouse",3]]` · 검토 대기
+- 대조 항목 ‘배우자’ → `/roster/unique/0` = `spouse` · 검토 대기
+
+## RULE-CIVIL-1010-1 · 제5편 제1장 제1010조 제1항 (대습상속분) — 피대습자 몫을 기준으로 하는 대습상속분
+
+> ① 제1001조에 의하여 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람에 갈음하여 상속인이 된 사람의 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분에 의한다.
+
+원문 CIVIL-ART-1010-1 · SHA-256 86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 제도적 사실 descendants_take_predecessor_rank(civilSubstitutes, predecessor)
+- 예외 없음
+- 도출 제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor)
+- 해석 선택 [modelingAssumption] 사람의 상속분에 의한다 → 해당 피대습자의 상속분을 배분 기준으로 지정 (다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음)
+- 대조 항목 ‘제1001조’ → `/pre/args/0/args/0` = `descendants_take_predecessor_rank` · 검토 대기
+- 대조 항목 ‘사람의 상속분에 의한다’ → `/conclusions/0/args/0` = `limited_to_predecessor_share` · 검토 대기
+
+## RULE-CIVIL-1010-2 · 제5편 제1장 제1010조 제2항 (대습상속분) — 피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분
+
+> ② 전항의 경우에 사망하거나 제1004조 또는 제1004조의2에 따라 상속인이 되지 못한 사람의 직계비속이 수인인 때에는 그 상속분은 사망하거나 상속인이 되지 못한 사람의 상속분의 한도에서 제1009조에 의하여 이를 정한다. 제1003조제2항의 경우에도 또한 같다.
+
+원문 CIVIL-ART-1010-2 · SHA-256 d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee
+
+- 적용 기준 successionOpeningDate · 2026-03-17부터 미정까지(종료일 제외)
+- 요건 ((제도적 사실 limited_to_predecessor_share(civilSubstitutes, predecessor) 그리고 (명단 civilSubstitutes의 ["descendant"] 소속 인원 ≥ 2(scalar) 그리고 (명단 civilSubstitutes의 ["spouse"] 소속 인원 = 0(scalar) 또는 (기준일(successionOpeningDate)이 predecessorDeathDate의 익일 0시 이후(해당 시각 포함) 또는 (predecessorDeathDate이(가) successionOpeningDate 당일 또는 그 이전 그리고 (successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전 그리고 같은 날 피대습자가 상속개시보다 먼저 사망했음 (predecessorDiedEarlierSameDay · 증명도 highProbability · 부담 heir · 역할 constitutive))))))) 또는 제도적 사실 predeceased_spouse_substitutes(civilSubstitutes, predecessor))
+- 예외 없음
+- 시간 효과 successionOpeningDate이(가) predecessorDeathDate 당일 또는 그 이전
+- 명단 civilSubstitutes · 분류 ["descendant","spouse"] · 단일 구성원 분류 ["spouse"] · 지분 가중치 [["descendant",2],["spouse",3]]
+- 도출 제도적 사실 relative_shares_within_predecessor_share(civilSubstitutes, predecessor)
+- 해석 선택 [modelingAssumption] 제1009조에 의하여 → 직계비속에게 균분하고 공동상속하는 배우자에게 5할 가산 (제1009조와 같은 비율을 피대습자 한 사람의 몫에만 적용하고 전체 재산 지분으로 환산하지 않음)
+- 해석 선택 [modelingAssumption] 제1003조제2항의 경우에도 또한 같다 → 배우자 경로는 직계비속의 수와 무관하게 적용 (배우자와 직계비속 한 명의 공동상속 및 배우자 단독상속을 모두 포함)
+- 대조 항목 ‘상속분의 한도’ → `/pre/args/0/args/0/args/0/args/0` = `limited_to_predecessor_share` · 검토 대기
+- 대조 항목 ‘직계비속이 수인’ → `/pre/args/0/args/1/args/0/args/2/args/0` = `2` · 검토 대기
+- 대조 항목 ‘제1009조’ → `/roster/weights` = `[["descendant",2],["spouse",3]]` · 검토 대기
+- 대조 항목 ‘제1003조제2항의 경우에도 또한 같다’ → `/pre/args/1/args/0/args/0` = `predeceased_spouse_substitutes` · 검토 대기
 
 # 주택임대차보호법 원문 대조
 

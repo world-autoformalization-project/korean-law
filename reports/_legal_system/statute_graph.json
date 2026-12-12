@@ -6,6 +6,41 @@
       "RULE-CIVIL-140"
     ],
     [
+      "RULE-CIVIL-1003-2",
+      "references",
+      "RULE-CIVIL-1001"
+    ],
+    [
+      "RULE-CIVIL-1009-2",
+      "references",
+      "RULE-CIVIL-1009-1"
+    ],
+    [
+      "RULE-CIVIL-1010-1",
+      "references",
+      "RULE-CIVIL-1001"
+    ],
+    [
+      "RULE-CIVIL-1010-2",
+      "references",
+      "RULE-CIVIL-1010-1"
+    ],
+    [
+      "RULE-CIVIL-1010-2",
+      "references",
+      "RULE-CIVIL-1003-2"
+    ],
+    [
+      "RULE-CIVIL-1010-2",
+      "references",
+      "RULE-CIVIL-1009-1"
+    ],
+    [
+      "RULE-CIVIL-1010-2",
+      "references",
+      "RULE-CIVIL-1009-2"
+    ],
+    [
       "RULE-HL-3-1",
       "references",
       "RULE-CIVIL-618"
@@ -1759,6 +1794,1202 @@
       "source": "CIVIL-ART-618",
       "temporal": null,
       "title": "민법 일반 임대차의 의의 및 성립 효력",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1001조 (대습상속)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "사망일이 앞서거나 같은 날 선사망이 확인된 경우에 인정",
+          "phrase": "상속개시전에",
+          "rationale": "같은 날 발생한 두 사건의 선후가 미정이면 일자만으로 판단하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "순위, 결격과 상속권 상실은 별도 확인한 사실로 받음",
+          "phrase": "상속인이 될",
+          "rationale": "친족 명칭만으로 순위나 자격을 추론하지 않고 포기를 결격과 구분",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "descendants_take_predecessor_rank",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1001",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "successionOpeningDate",
+                      "expiry": "successionOpeningDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "wouldInheritAsDescendant",
+                          "피상속인의 직계비속으로서 상속할 사람이었음",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "wouldInheritAsSibling",
+                          "피상속인의 형제자매로서 상속할 사람이었음",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "substitutesSameBranch",
+                      "명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨",
+                      "highProbability",
+                      "heir",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "nextDay": {
+                              "byEvent": "successionOpeningDate",
+                              "keys": [
+                                "predecessorDeathDate"
+                              ]
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "predecessorDeathDate",
+                                  "later": "successionOpeningDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "successionOpeningDate",
+                                      "later": "predecessorDeathDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "predecessorDiedEarlierSameDay",
+                                  "같은 날 피대습자가 상속개시보다 먼저 사망했음",
+                                  "highProbability",
+                                  "heir",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "predecessorDisqualified1004",
+                          "제1004조에 따른 상속결격",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "predecessorLostRight1004_2",
+                          "제1004조의2에 따라 상속인이 되지 못함",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "ge",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "descendant"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": []
+      },
+      "sha256": "97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0",
+      "source": "CIVIL-ART-1001",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "successionOpeningDate",
+          "later": "predecessorDeathDate"
+        }
+      },
+      "title": "상속할 직계비속 또는 형제자매의 순위를 갈음하는 직계비속",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1003조 제2항 (배우자의 상속순위)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "선사망을 확인한 경우에만 해당 배우자의 대습 자격을 인정",
+          "phrase": "상속개시전에 사망한 사람의 배우자",
+          "rationale": "직계비속 유무와 관계없이 공통되는 자격만 도출하며 결격이나 상속권 상실만으로 인정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "predeceased_spouse_substitutes",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1003-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "window": {
+                      "endMonths": 0,
+                      "event": "successionOpeningDate",
+                      "expiry": "successionOpeningDate",
+                      "startMonths": 0
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "wouldInheritAsDescendant",
+                          "피상속인의 직계비속으로서 상속할 사람이었음",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "wouldInheritAsSibling",
+                          "피상속인의 형제자매로서 상속할 사람이었음",
+                          "highProbability",
+                          "heir",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "substitutesSameBranch",
+                      "명단이 해당 피대습자 한 사람의 직계비속과 배우자에 한정됨",
+                      "highProbability",
+                      "heir",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "nextDay": {
+                          "byEvent": "successionOpeningDate",
+                          "keys": [
+                            "predecessorDeathDate"
+                          ]
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "predecessorDeathDate",
+                              "later": "successionOpeningDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "successionOpeningDate",
+                                  "later": "predecessorDeathDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "predecessorDiedEarlierSameDay",
+                              "같은 날 피대습자가 상속개시보다 먼저 사망했음",
+                              "highProbability",
+                              "heir",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "ge",
+                  {
+                    "args": [
+                      "civilSubstitutes",
+                      [
+                        "spouse"
+                      ]
+                    ],
+                    "op": "count"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1001"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": []
+      },
+      "sha256": "5d8399c34a3316a221b33e3a472c585943a40c5903add674187a80a114d6f0ea",
+      "source": "CIVIL-ART-1003-2",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "successionOpeningDate",
+          "later": "predecessorDeathDate"
+        }
+      },
+      "title": "상속개시 전 사망한 피대습자의 배우자 자격",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1009조 제1항 (법정상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "배우자 없는 명단에서 비배우자 각자의 가중치를 1로 둠",
+          "phrase": "균분",
+          "rationale": "배우자가 함께 상속하는 경우 제2항에서 비배우자의 균분과 배우자 가산을 함께 산출",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "equal_statutory_shares",
+            [
+              "estate"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1009-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "successionOpeningDate",
+                  "expiry": "successionOpeningDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "coheirsSameRank",
+                  "명단의 공동상속인이 동순위임",
+                  "highProbability",
+                  "heir",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "civilCoheirs",
+                          [
+                            "peer"
+                          ]
+                        ],
+                        "op": "count"
+                      },
+                      {
+                        "args": [
+                          2,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          "civilCoheirs",
+                          [
+                            "spouse"
+                          ]
+                        ],
+                        "op": "count"
+                      },
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "peer",
+          "spouse"
+        ],
+        "id": "civilCoheirs",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "peer",
+            1
+          ],
+          [
+            "spouse",
+            1
+          ]
+        ]
+      },
+      "sha256": "1c8aa691f48647f434f58fdec90e3df700c2eac9e401e8f026317e5f3ee2e732",
+      "source": "CIVIL-ART-1009-1",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "successionOpeningDate",
+          "expiry": "successionOpeningDate",
+          "startMonths": 0
+        }
+      },
+      "title": "배우자 가산이 없는 동순위 공동상속인의 균분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1009조 제2항 (법정상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "비배우자의 직계비속·직계존속 두 분류 중 정확히 하나만 성립해야 함",
+          "phrase": "공동으로 상속",
+          "rationale": "같은 명단을 직계비속과 직계존속 양쪽으로 입력한 경우 지분 산출을 막음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "직계혈족 한 사람의 가중치 2에 대해 배우자 한 사람의 가중치 3",
+          "phrase": "5할을 가산",
+          "rationale": "균분의 기준을 유지하면서 분모를 전체 가중치 합으로 두어 절사 없이 지분을 표시",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "statutory_shares_with_spouse",
+            [
+              "estate"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1009-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "successionOpeningDate",
+                  "expiry": "successionOpeningDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "coheirsSameRank",
+                  "명단의 공동상속인이 동순위임",
+                  "highProbability",
+                  "heir",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "peersAreDescendants",
+                              "비배우자 전원이 피상속인의 직계비속",
+                              "highProbability",
+                              "heir",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "peersAreAscendants",
+                              "비배우자 전원이 피상속인의 직계존속",
+                              "highProbability",
+                              "heir",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "peersAreDescendants",
+                                  "비배우자 전원이 피상속인의 직계비속",
+                                  "highProbability",
+                                  "heir",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  "peersAreAscendants",
+                                  "비배우자 전원이 피상속인의 직계존속",
+                                  "highProbability",
+                                  "heir",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "ge",
+                          {
+                            "args": [
+                              "civilCoheirs",
+                              [
+                                "peer"
+                              ]
+                            ],
+                            "op": "count"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          "ge",
+                          {
+                            "args": [
+                              "civilCoheirs",
+                              [
+                                "spouse"
+                              ]
+                            ],
+                            "op": "count"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1009-1"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "peer",
+          "spouse"
+        ],
+        "id": "civilCoheirs",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "peer",
+            2
+          ],
+          [
+            "spouse",
+            3
+          ]
+        ]
+      },
+      "sha256": "62a65c46d7e2566f0d5a38711ae5a6b4c2939d7f2dc836a29786d3b20bcd72e9",
+      "source": "CIVIL-ART-1009-2",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "successionOpeningDate",
+          "expiry": "successionOpeningDate",
+          "startMonths": 0
+        }
+      },
+      "title": "직계비속 또는 직계존속과 공동상속하는 배우자의 가산",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1010조 제1항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 피대습자의 상속분을 배분 기준으로 지정",
+          "phrase": "사람의 상속분에 의한다",
+          "rationale": "다른 피대습자의 몫과 상속재산 전체를 이 명단의 분모에 포함하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "limited_to_predecessor_share",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "descendants_take_predecessor_rank",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "judgment"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1001"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "86a5b4b5b4e10cbe9b61d55b897dc6751307c83136f476f9b0c484b83965d76b",
+      "source": "CIVIL-ART-1010-1",
+      "temporal": null,
+      "title": "피대습자 몫을 기준으로 하는 대습상속분",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "successionOpeningDate",
+      "article": "제5편 제1장 제1010조 제2항 (대습상속분)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "직계비속에게 균분하고 공동상속하는 배우자에게 5할 가산",
+          "phrase": "제1009조에 의하여",
+          "rationale": "제1009조와 같은 비율을 피대습자 한 사람의 몫에만 적용하고 전체 재산 지분으로 환산하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "배우자 경로는 직계비속의 수와 무관하게 적용",
+          "phrase": "제1003조제2항의 경우에도 또한 같다",
+          "rationale": "배우자와 직계비속 한 명의 공동상속 및 배우자 단독상속을 모두 포함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "relative_shares_within_predecessor_share",
+            [
+              "civilSubstitutes",
+              "predecessor"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-1010-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "limited_to_predecessor_share",
+                      [
+                        "civilSubstitutes",
+                        "predecessor"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ge",
+                      {
+                        "args": [
+                          "civilSubstitutes",
+                          [
+                            "descendant"
+                          ]
+                        ],
+                        "op": "count"
+                      },
+                      {
+                        "args": [
+                          2,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              "civilSubstitutes",
+                              [
+                                "spouse"
+                              ]
+                            ],
+                            "op": "count"
+                          },
+                          {
+                            "args": [
+                              0,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "nextDay": {
+                                  "byEvent": "successionOpeningDate",
+                                  "keys": [
+                                    "predecessorDeathDate"
+                                  ]
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "predecessorDeathDate",
+                                      "later": "successionOpeningDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "successionOpeningDate",
+                                          "later": "predecessorDeathDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      "predecessorDiedEarlierSameDay",
+                                      "같은 날 피대습자가 상속개시보다 먼저 사망했음",
+                                      "highProbability",
+                                      "heir",
+                                      "constitutive"
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "predeceased_spouse_substitutes",
+                  [
+                    "civilSubstitutes",
+                    "predecessor"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "heir",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-1010-1",
+        "RULE-CIVIL-1003-2",
+        "RULE-CIVIL-1009-1",
+        "RULE-CIVIL-1009-2"
+      ],
+      "regime": "civilFlexible",
+      "roster": {
+        "classes": [
+          "descendant",
+          "spouse"
+        ],
+        "id": "civilSubstitutes",
+        "unique": [
+          "spouse"
+        ],
+        "weights": [
+          [
+            "descendant",
+            2
+          ],
+          [
+            "spouse",
+            3
+          ]
+        ]
+      },
+      "sha256": "d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee",
+      "source": "CIVIL-ART-1010-2",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "successionOpeningDate",
+          "later": "predecessorDeathDate"
+        }
+      },
+      "title": "피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분",
       "to": null,
       "validity": null
     },

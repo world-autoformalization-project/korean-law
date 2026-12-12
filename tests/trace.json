@@ -639,5 +639,138 @@
       "path": "/conclusions/0/args/0",
       "expected": "assembly_motion_rejected_on_tie"
     }
+  ],
+  "RULE-CIVIL-1001": [
+    {
+      "phrase": "직계비속 또는 형제자매",
+      "path": "/pre/args/0/args/1/args/0/op",
+      "expected": "or"
+    },
+    {
+      "phrase": "상속개시전에 사망",
+      "path": "/pre/args/1/args/0/args/0/args/0/args/0/nextDay/keys/0",
+      "expected": "predecessorDeathDate"
+    },
+    {
+      "phrase": "제1004조",
+      "path": "/pre/args/1/args/0/args/1/args/0/args/0",
+      "expected": "predecessorDisqualified1004"
+    },
+    {
+      "phrase": "제1004조의2",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0",
+      "expected": "predecessorLostRight1004_2"
+    },
+    {
+      "phrase": "그 직계비속",
+      "path": "/pre/args/1/args/1/args/1/args/1/0",
+      "expected": "descendant"
+    }
+  ],
+  "RULE-CIVIL-1003-2": [
+    {
+      "phrase": "상속개시전에 사망한",
+      "path": "/pre/args/1/args/0/args/0/args/0/nextDay/byEvent",
+      "expected": "successionOpeningDate"
+    },
+    {
+      "phrase": "배우자",
+      "path": "/roster/unique/0",
+      "expected": "spouse"
+    }
+  ],
+  "RULE-CIVIL-1009-1": [
+    {
+      "phrase": "동순위",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "coheirsSameRank"
+    },
+    {
+      "phrase": "수인",
+      "path": "/pre/args/1/args/1/args/0/args/2/args/0",
+      "expected": 2
+    },
+    {
+      "phrase": "균분",
+      "path": "/roster/weights/0",
+      "expected": [
+        "peer",
+        1
+      ]
+    }
+  ],
+  "RULE-CIVIL-1009-2": [
+    {
+      "phrase": "직계비속",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0/args/0",
+      "expected": "peersAreDescendants"
+    },
+    {
+      "phrase": "직계존속",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/1/args/0",
+      "expected": "peersAreAscendants"
+    },
+    {
+      "phrase": "5할을 가산",
+      "path": "/roster/weights",
+      "expected": [
+        [
+          "peer",
+          2
+        ],
+        [
+          "spouse",
+          3
+        ]
+      ]
+    },
+    {
+      "phrase": "배우자",
+      "path": "/roster/unique/0",
+      "expected": "spouse"
+    }
+  ],
+  "RULE-CIVIL-1010-1": [
+    {
+      "phrase": "제1001조",
+      "path": "/pre/args/0/args/0",
+      "expected": "descendants_take_predecessor_rank"
+    },
+    {
+      "phrase": "사람의 상속분에 의한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "limited_to_predecessor_share"
+    }
+  ],
+  "RULE-CIVIL-1010-2": [
+    {
+      "phrase": "상속분의 한도",
+      "path": "/pre/args/0/args/0/args/0/args/0",
+      "expected": "limited_to_predecessor_share"
+    },
+    {
+      "phrase": "직계비속이 수인",
+      "path": "/pre/args/0/args/1/args/0/args/2/args/0",
+      "expected": 2
+    },
+    {
+      "phrase": "제1009조",
+      "path": "/roster/weights",
+      "expected": [
+        [
+          "descendant",
+          2
+        ],
+        [
+          "spouse",
+          3
+        ]
+      ]
+    },
+    {
+      "phrase": "제1003조제2항의 경우에도 또한 같다",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "predeceased_spouse_substitutes"
+    }
   ]
 }
