@@ -19,3 +19,5 @@ import LexKernel.CrossDomainTests
 import LexKernel.SensitivityTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
+import LexKernel.ExpressiveBoundary
+import LexKernel.Refinement

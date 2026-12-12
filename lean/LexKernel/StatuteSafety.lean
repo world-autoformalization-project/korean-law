@@ -36,7 +36,7 @@ theorem renewal_window_cannot_be_bypassed
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   have pre := h.1
-  simp only [RULE_HL_6_3_1, Program.lower, dates, Bool.or_true, ↓reduceIte,
+  simp only [RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, outside] at pre
   have bad := (possible_and pre).1
@@ -53,7 +53,7 @@ theorem implied_renewal_after_expiry (d : Date)
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at active
   have pre := active.1
-  simp only [RULE_HL_6_1, Program.lower, present, Bool.or_true, ↓reduceIte,
+  simp only [RULE_HL_6_1, Program.lower, Program.guardSelected, present, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact] at pre
   have h := (possible_and pre).1
@@ -187,7 +187,7 @@ theorem renewal_unproven_defenses
   have months : aiGe (amount m) (amount 2) = .ok .tFalse := by
     simp [aiGe, aiLe, amount, ApproxResult.ok, ApproxInt.exact, hm, show ¬ 2 ≤ m by omega]
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
-    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, Program.lower, dates, Bool.or_true, ↓reduceIte,
+    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, evalAtomPolarity, window, compareAmounts, ValueExpr.eval, used, owed,
     count, months, evidence, demand, fraud, comp, sub, damage, lost, demolition, v1, e1, v2, e2]

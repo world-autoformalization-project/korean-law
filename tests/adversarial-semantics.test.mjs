@@ -143,3 +143,19 @@ test("a decree amount is guaranteed only if the parent Art. 8 claim survives exc
     assert.equal(distribution.boundEffects.some(e => e.rule === "RULE-HL-DEC-10-11-2023"), status === "true");
   }
 });
+
+test("Art. 3(4) reports the guard change that retracts a provisional summary", () => {
+  const facts = {hasOpposingPower:true, ownershipTransferred:true};
+  const run = (extra, stipulatedJudgments = []) => {
+    const out = evaluate({timeline, facts:{...facts,...extra}, stipulatedJudgments});
+    const path = out.judgments.flatMap(j => j.paths).find(p => p.rule === "RULE-HL-3-4");
+    return [out.rules[path.rule].epistemic, path.guardSelections[0]];
+  };
+  const [base, summary] = run({});
+  assert.deepEqual([base, summary.branch, summary.present], ["true", "fallback", []]);
+  const [next, detail] = run({housingDelivered:true});
+  assert.deepEqual([next, detail.branch, detail.present], ["unknown", "detailed", ["housingDelivered"]]);
+  const key = {kind:"institutionalFact", predicateId:"opposing_power", args:["tenant","house"]};
+  const [agreed, explicit] = run({housingDelivered:true}, [{key,value:"true"}]);
+  assert.deepEqual([agreed, explicit.branch, explicit.stipulations[0].args[0]], ["true", "detailed", "opposing_power"]);
+});

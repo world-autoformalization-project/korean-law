@@ -14,13 +14,25 @@ def truth : Truth3 → Json
 private def occurrences (c : Case) (negative : Bool) : ConditionExpr → List (ConditionExpr × Bool)
   | .both a b | .either a b => occurrences c negative a ++ occurrences c negative b
   | .guarded keys a b =>
-    let stipulated := a.leaves.any fun
-      | .judgment k => (c.stipulations.lookup k.canonical).isSome
-      | _ => false
-    if stipulated || keys.any c.present then occurrences c negative a else occurrences c negative b
+    if Program.guardSelected c keys a then occurrences c negative a else occurrences c negative b
   | .neg a => occurrences c (!negative) a
   | .clause _ a => occurrences c negative a
   | atom => [(atom,negative)]
+
+/-- Report only reachable switches. The selected branch is part of the
+    comparison context when checking information growth across cases. -/
+private def switches (c : Case) : ConditionExpr → List Json
+  | .both a b | .either a b => switches c a ++ switches c b
+  | .neg a | .clause _ a => switches c a
+  | .guarded keys a b =>
+    let selected := Program.guardSelected c keys a
+    let stipulated := a.leaves.filterMap fun
+      | .judgment k => if (c.stipulations.lookup k.canonical).isSome then some (judgment k.canonical) else none
+      | _ => none
+    Json.mkObj [("branch",.str (if selected then "detailed" else "fallback")),
+      ("keys",toJson keys), ("present",toJson (keys.filter c.present)),
+      ("stipulations",toJson stipulated)] :: (if selected then switches c a else switches c b)
+  | _ => []
 
 private def proof (ctx : Justification.Context) (key : EvidenceRef) (v : Option (EpistemicStatus String))
     (required : Option ProofStandard) (party : Option String) : Json :=
@@ -94,6 +106,7 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     ("sourceReferences",toJson a.sourceReferences), ("inferenceRule",.str a.inference),
     ("interpretiveAssumptions",toJson a.assumptions), ("attacks",toJson (attacks.map Prod.fst)),
     ("evidenceReferences",toJson evidenceRefs),
+    ("guardSelections",toJson (switches c r.pre ++ (r.exc.map (switches c)).getD [])),
     ("applicableContext",.mkObj [("issue",.str ctx.issue),("stage",.str ctx.stage),
       ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)]),
     ("premises",toJson (premises.map fun (key,neg,producer) =>

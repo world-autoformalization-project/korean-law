@@ -244,6 +244,12 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     return (k, (missing.map (·.source.id)).eraseDups)
   return ⟨rules,keys,tables,uncovered⟩
 
+/-- A fallback is provisional. Explicit evidence or stipulation selects the detailed formula. -/
+def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
+  (a.leaves.any fun
+    | .judgment k => (c.stipulations.lookup k.canonical).isSome
+    | _ => false) || ks.any c.present
+
 def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
   | .fact k _ std bearer role =>
@@ -263,10 +269,7 @@ def Program.lower (p : Program) (c : Case) (layer : EvalLayer) (proponent : Stri
   | .both a b => .cAnd (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)
   | .either a b => .cOr (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)
   | .guarded ks a b =>
-    let stipulated := a.leaves.any fun
-      | .judgment k => (c.stipulations.lookup k.canonical).isSome
-      | _ => false
-    if stipulated || ks.any c.present then p.lower c layer proponent negative a
+    if Program.guardSelected c ks a then p.lower c layer proponent negative a
     else p.lower c layer proponent negative b
   | .clause _ a => p.lower c layer proponent negative a
 
