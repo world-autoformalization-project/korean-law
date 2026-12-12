@@ -457,3 +457,9 @@ test("typed officer, office and motion follow service into the suspension path",
   later.timeline = {...later.timeline, events:{...later.timeline.events, impeachmentServiceDate:undefined}};
   check(later, {"65-3":"unknown"});
 });
+
+test("detailed actor evidence first applicable after return cannot authorize the return",()=>{
+  const req=patch(bill,{facts:{billReturnByImpeachedOfficer:false,billReturnAlternativeAuthorized:false}});
+  req.timeline.evidenceFrom={billReturnByImpeachedOfficer:"2026-03-18",billReturnAlternativeAuthorized:"2026-03-18"};
+  check(req,{"53-2":"unknown"});
+});

@@ -43,3 +43,4 @@ import LexKernel.ObligationTests
 import LexKernel.ProfileTests
 import LexKernel.EnactmentTests
 import LexKernel.SlotEvidenceTests
+import LexKernel.EnactmentConstitutionTests

@@ -1334,6 +1334,11 @@
   ],
   "RULE-KR-53-2": [
     {
+      "phrase": "재의를 요구할 수 있다",
+      "path": "/pre/args/0/args/1/args/0/action",
+      "expected": "request_reconsideration_of_bill"
+    },
+    {
       "phrase": "이의서를 붙여",
       "path": "/pre/args/1/args/1/args/1/args/0/args/0",
       "expected": "billReturnedWithWrittenObjection"
@@ -1380,18 +1385,18 @@
   ],
   "RULE-KR-53-4": [
     {
-      "phrase": "전과 같은 의결",
-      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
-      "expected": "billRevoteSameText"
+      "phrase": "재의에 붙이고",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "bill_reconsidered"
     },
     {
       "phrase": "재적의원 과반수의 출석",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "gt"
     },
     {
       "phrase": "출석의원 3분의 2 이상",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/2/args/1",
+      "path": "/pre/args/1/args/1/args/1/args/2/args/1",
       "expected": 2
     },
     {
@@ -1401,6 +1406,11 @@
     }
   ],
   "RULE-KR-53-5": [
+    {
+      "phrase": "제1항의 기간 내에",
+      "path": "/conclusions/1/args/0",
+      "expected": "initial_promulgation_deadline_missed"
+    },
     {
       "phrase": "공포나",
       "path": "/pre/args/1/args/1/args/1/args/2/args/0",
@@ -1479,8 +1489,8 @@
     },
     {
       "phrase": "공포한 날",
-      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0/args/0",
-      "expected": "official_authority_suspended"
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "law_promulgated"
     }
   ],
   "RULE-KR-65-1": [
@@ -1827,6 +1837,69 @@
       "phrase": "수 없다",
       "path": "/conclusions/1/args/0/polarity",
       "expected": "refrain"
+    }
+  ],
+  "RULE-KR-53-1-PUBLISH": [
+    {
+      "phrase": "15일 이내에",
+      "path": "/pre/args/1/args/0/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 16
+    },
+    {
+      "phrase": "대통령이 공포한다",
+      "path": "/pre/args/0/args/1/args/0/action",
+      "expected": "promulgate_passed_bill"
+    },
+    {
+      "phrase": "공포한다",
+      "path": "/exerciseAt",
+      "expected": "billPromulgationDate"
+    }
+  ],
+  "RULE-KR-53-4-RECONSIDER": [
+    {
+      "phrase": "전과 같은 의결",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "billRevoteSameText"
+    },
+    {
+      "phrase": "재의에 붙이고",
+      "path": "/exerciseAt",
+      "expected": "billRevoteDate"
+    }
+  ],
+  "RULE-KR-53-6-PUBLISH": [
+    {
+      "phrase": "대통령은",
+      "path": "/pre/args/0/args/1/args/0/actor",
+      "expected": "president"
+    },
+    {
+      "phrase": "확정된 법률",
+      "path": "/pre/args/0/args/1/args/0/action",
+      "expected": "promulgate_confirmed_law"
+    },
+    {
+      "phrase": "공포하여야 한다",
+      "path": "/exerciseAt",
+      "expected": "billPromulgationDate"
+    }
+  ],
+  "RULE-KR-53-6-SPEAKER-PUBLISH": [
+    {
+      "phrase": "국회의장이",
+      "path": "/pre/args/0/args/1/args/0/actor",
+      "expected": "speaker"
+    },
+    {
+      "phrase": "이를 공포한다",
+      "path": "/pre/args/1/args/0",
+      "expected": "billPromulgatedBySpeaker"
+    },
+    {
+      "phrase": "공포한다",
+      "path": "/exerciseAt",
+      "expected": "billPromulgationDate"
     }
   ]
 }

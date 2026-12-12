@@ -22,6 +22,15 @@ def partialOrAmendedReturn : Signature :=
 def reconsiderationRequested : Signature :=
   ⟨"reconsideration_requested",[⟨"bill",.action⟩],by decide⟩
 
+def billReconsidered : Signature :=
+  ⟨"bill_reconsidered",[⟨"bill",.action⟩],by decide⟩
+
+def initialPromulgationDeadlineMissed : Signature :=
+  ⟨"initial_promulgation_deadline_missed",[⟨"bill",.action⟩],by decide⟩
+
+def lawPromulgated : Signature :=
+  ⟨"law_promulgated",[⟨"bill",.action⟩],by decide⟩
+
 def lawConfirmedOnRevote : Signature :=
   ⟨"law_confirmed_on_revote",[⟨"bill",.action⟩],by decide⟩
 
