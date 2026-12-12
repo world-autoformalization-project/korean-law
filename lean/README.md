@@ -70,3 +70,5 @@
 [복수 상한](../docs/semantics/relations.md)의 독립 배분과 공통 귀속 검사는 Application/Allocation.lean이 수행한다.
 
 [효력 범위 조회](../docs/semantics/transitions.md)는 기록일 현재 개별 주결론이 지정한 법률관계와 과거 기준일에 적용되는지 확인한다.
+
+[유형이 있는 관계](../docs/semantics/relations.md)의 개체·역할과 유한 양화는 Semantics/Grounding.lean에서 기존 판단과 조건식으로 전개한다.
