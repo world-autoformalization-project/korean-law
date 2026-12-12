@@ -24,6 +24,12 @@ const waiting = {"AL-SLOT-18-2-URGENT":no,"AL-SLOT-18-2-UNABLE":no,"AL-SLOT-18-2
 const bypass = {"AL-SLOT-18-3-SIMILAR":no,"AL-SLOT-18-3-LINKED":no,"AL-SLOT-18-3-STAGED":no};
 
 test("sixty completed days require evidence of a pending appeal and a matching ground", () => {
+  const prior = evaluate("WAIT",{asOf:"2026-01-05",slots:waiting,events:{
+    dispositionDate:"2025-10-29",dispositionKnownDate:"2025-10-31",
+    administrativeAppealDate:"2025-11-03",annulmentFilingDate:"2026-01-05"
+  }});
+  assert.equal(prior(2),"true");
+  assert.equal(prior("2-FILED"),"true");
   const d = opts => evaluate("WAIT",{slots:waiting,...opts});
   assert.equal(d({asOf:"2026-08-10"})(2),"false");
   assert.equal(d({asOf:"2026-08-11"})(2),"true");

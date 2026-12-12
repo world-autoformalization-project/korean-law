@@ -301,6 +301,28 @@ test("the administrative cure adapts the missed clock, retaining cause, dates an
   assert.equal(third(undefined).state(applied),"unknown");
 });
 
+test("the administrative referral cannot fill a missing civil edition at removal", () => {
+  const original = start => evaluate("8_CURE",{asOf:"2025-03-05",
+    events:{dispositionDate:"2024-10-01",dispositionKnownDate:"2024-10-11",cureObstacleEndedDate:start}});
+  const gap = original("2025-02-28");
+  assert.equal(gap.state("AL-8-2-BASIS"),"true");
+  assert.equal(gap.rule("CIVPROC-173-1-START"),undefined);
+  assert.ok(gap.gaps.some(g=>g.excludedSourceVersions.includes("CIVPROC-ART-173-1")));
+  const covered = original("2025-03-01");
+  for (const id of ["AL-8-2-CURE-APPLIED","AL-8-2-EXCLUSION-APPLIED"]) {
+    if (gap.rule(id)) assert.equal(gap.state(id),"unknown");
+    assert.equal(covered.state(id),"true");
+  }
+  const across = asOf => evaluate("8_CURE",{asOf,events:{
+    dispositionDate:"2025-08-20",dispositionKnownDate:"2025-09-02",cureObstacleEndedDate:"2025-12-15"
+  }});
+  assert.equal(across("2026-01-14").state("AL-8-2-CURE-APPLIED"),"true");
+  assert.equal(across("2026-01-15").state("AL-8-2-CURE-APPLIED"),"false");
+  const atStart = asOf => evaluate("8_CURE",{asOf,events:{dispositionDate:"2021-03-22"}});
+  assert.equal(atStart("2021-03-22").rule("ADMIN-15-RECORD"),undefined);
+  assert.equal(atStart("2021-03-23").state("ADMIN-15-RECORD"),"true");
+});
+
 test("the cure checks the particular peremptory clock on the actual filing date", () => {
   const applied = "AL-8-2-CURE-APPLIED";
   const original = (date,cause,extension=false) => evaluate("8_CURE",{

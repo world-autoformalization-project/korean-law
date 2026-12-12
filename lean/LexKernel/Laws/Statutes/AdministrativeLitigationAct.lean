@@ -7,10 +7,10 @@ namespace LexKernel.Laws.Statutes.AdministrativeLitigationAct
 open Administration
 
 private def para1 : Source :=
-  ⟨"AL-ART-20-1","제20조 제1항",⟨2026,5,12⟩,none,
+  ⟨"AL-ART-20-1","제20조 제1항",⟨2017,7,26⟩,none,
     "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9"⟩
 private def para2 : Source :=
-  ⟨"AL-ART-20-2","제20조 제2항",⟨2026,5,12⟩,none,
+  ⟨"AL-ART-20-2","제20조 제2항",⟨2017,7,26⟩,none,
     "5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568"⟩
 private def separate := some "행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함"
 
@@ -193,7 +193,7 @@ def RULE_AL_20_2 : 규범 where
 def RULE_AL_20_3 : 규범 where
   id := "RULE-AL-20-3"
   title := "취소소송의 90일 기간은 불변기간임"
-  source := ⟨"AL-ART-20-3","제20조 제3항",⟨2026,5,12⟩,none,
+  source := ⟨"AL-ART-20-3","제20조 제3항",⟨2017,7,26⟩,none,
     "778d336c9f3fb4f860a9dd0c06f775d4874ac013b3161b98d737cf10fc6180e4"⟩
   category := .constitutive
   regime := .literalOnly

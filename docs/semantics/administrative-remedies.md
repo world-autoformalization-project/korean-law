@@ -1,6 +1,6 @@
 # 행정처분의 효력과 취소소송 기간
 
-[행정기본법 제15조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0015&lsiSeq=269955&urlMode=lsScJoRltInfoR)는 2025년 9월 19일 시행 판본, [행정소송법 제20조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033135725)는 2026년 5월 12일 시행 판본을 사용한다. 날짜는 수록 범위의 시작일이다. 이전 판본과 특별법은 검토 범위 밖이다.
+[행정기본법 제15조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0015&lsiSeq=269955&urlMode=lsScJoRltInfoR)는 [2021년 3월 23일 제정본과 부칙 제1조](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=230457)에서 공포일 시행을 확인했다. 제15조는 시행 유예 조문에 포함되지 않았고 2025년 9월 19일 시행본과 문언이 같다. 행정소송법 제8조 제2항, 제18조와 [제20조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033135725)는 [2017년 7월 26일](https://www.law.go.kr/LSW/lsInfoP.do?efYd=20170726&lsiSeq=195052)과 [2026년 5월 12일](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285913) 시행본의 여덟 항이 일치한다. 각 조문의 수록 범위는 앞선 시행일부터 시작한다. 그 전의 판본과 특별법은 별도로 검토해야 한다.
 
 ## 처분의 존재, 통용과 처음부터 무효
 
@@ -73,3 +73,5 @@
 `RULE-AL-8-2-CURE-APPLIED`는 기간 조건 외에 사유 소멸일의 도래와 해당 당사자의 무귀책을 요구한다. `RULE-AL-8-2-EXCLUSION-APPLIED`는 제172조 적용 배제만 다룬다. 실제 추완의 효력이나 본안 재판의 결과는 판단하지 않는다.
 
 같은 `missedAct`에 대해 [경로 선택](../../lean/LexKernel/Laws/CureTarget.lean)을 공유한다. 민사소송행위의 불변기간 도과, 취소소송 제기, 제3자 재심청구 중 둘 이상을 같은 행위로 긍정한 기록은 어느 경로에서도 수용하지 않는다. 다른 경로를 다투는 자료가 있으면 그 부정을 확인한다. 제소하지 않았다는 진술이 이미 도래한 제소일과 함께 들어오면 추완 근거로 삼지 않는다. 미래의 예정일은 분리한다. 재심기간 도과는 준수의 증명 실패만으로 인정하지 않고 동일한 기간 조건을 도과 주장의 극성으로도 검토한다. [교차 검사](../../tests/procedural-cure.test.mjs)는 개별 경로와 공통 결론을 함께 확인한다.
+
+제8조 제2항의 시행본만으로는 추완이 가능하다고 판단할 수 없다. 사유 소멸일이 2025년 3월 1일 전이면 이식한 민사소송법 제173조가 그 날짜를 포괄하지 않는다. 이후의 조회에도 이 공백을 보존한다.

@@ -6,7 +6,7 @@ namespace LexKernel.Laws.Statutes.Administration.Cure
 open CivilProcedureAct
 
 private def art8_2 : Source :=
-  ⟨"AL-ART-8-2","제8조 제2항",⟨2026,5,12⟩,none,
+  ⟨"AL-ART-8-2","제8조 제2항",⟨2017,7,26⟩,none,
     "e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002"⟩
 private def split := some "특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함"
 

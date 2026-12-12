@@ -14,7 +14,7 @@ def reviewPending := ConditionExpr.guarded ["reviewDecisionDate"]
 def RULE_AL_18_1 : 규범 where
   id := "RULE-AL-18-1"
   title := "다른 법률의 재결 전치 규정이 없는 경우의 직접 제소"
-  source := ⟨"AL-ART-18-1","제18조 제1항",⟨2026,5,12⟩,none,
+  source := ⟨"AL-ART-18-1","제18조 제1항",⟨2017,7,26⟩,none,
     "47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d"⟩
   category := .constitutive
   regime := .literalOnly
@@ -30,7 +30,7 @@ def RULE_AL_18_1 : 규범 where
 def RULE_AL_18_4 : 규범 where
   id := "RULE-AL-18-4"
   title := "필요적 전치의 예외사유에 관한 소명 기준"
-  source := ⟨"AL-ART-18-4","제18조 제4항",⟨2026,5,12⟩,none,
+  source := ⟨"AL-ART-18-4","제18조 제4항",⟨2017,7,26⟩,none,
     "e58d3fc09ec7682af6e3df5381f4bccef6ef3a1199a9749654450d950d0bfafe"⟩
   category := .evidentiary
   regime := .literalOnly
@@ -51,7 +51,7 @@ private def split := some "기준일의 전치 예외와 실제 제소 당시의
 def RULE_AL_18_2 : 규범 where
   id := "RULE-AL-18-2"
   title := "심판청구 후 재결을 기다리지 않아도 되는 경우"
-  source := ⟨"AL-ART-18-2","제18조 제2항",⟨2026,5,12⟩,none,
+  source := ⟨"AL-ART-18-2","제18조 제2항",⟨2017,7,26⟩,none,
     "6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd"⟩
   category := .constitutive
   regime := .literalOnly
@@ -83,7 +83,7 @@ private def changedAfterHearing :=
 def RULE_AL_18_3 : 규범 where
   id := "RULE-AL-18-3"
   title := "심판청구 자체를 생략할 수 있는 경우"
-  source := ⟨"AL-ART-18-3","제18조 제3항",⟨2026,5,12⟩,none,
+  source := ⟨"AL-ART-18-3","제18조 제3항",⟨2017,7,26⟩,none,
     "6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc"⟩
   category := .constitutive
   regime := .literalOnly

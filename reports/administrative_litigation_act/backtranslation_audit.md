@@ -8,7 +8,7 @@
 
 원문 AL-ART-18-1 · SHA-256 47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 부정(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction)))
 - 예외 없음
 - 도출 제도적 사실 annulment_review_optional_under_article_18_1(plaintiff, disposition, annulmentAction)
@@ -22,7 +22,7 @@
 
 원문 AL-ART-18-2 · SHA-256 6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 (이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 (administrativeAppealDate ≤ 평가일 그리고 (주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 ((administrativeAppealDate + 61일 ≤ 평가일 그리고 청구일과 재결 부재에 관한 소명 자료가 있음 (reviewDelayShown · 증명도 primaFacie · 부담 plaintiff)) 또는 (미결 판단 집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음 (AL-SLOT-18-2-URGENT · primaFacie · 부담 plaintiff) 또는 (미결 판단 법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음 (AL-SLOT-18-2-UNABLE · primaFacie · 부담 plaintiff) 또는 미결 판단 재결을 거치지 않을 그 밖의 정당한 사유가 있음 (AL-SLOT-18-2-OTHER · primaFacie · 부담 plaintiff)))))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction)
@@ -43,7 +43,7 @@
 
 원문 AL-ART-18-3 · SHA-256 6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 (주 분기 선택 조건 [관찰(administrativeAppealDate) 중 하나라도 기록에 있음]에 해당하면 [부정(administrativeAppealDate ≤ 평가일)], 그 밖에는 [부정(이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled))] 그리고 ((adminSimilarDecisionDate ≤ 평가일 그리고 미결 판단 해당 재결이 동종사건에 관한 행정심판의 기각재결임 (AL-SLOT-18-3-SIMILAR · primaFacie · 부담 plaintiff)) 또는 ((adminLinkedDecisionDate ≤ 평가일 그리고 (미결 판단 내용상 관련된 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-LINKED · primaFacie · 부담 plaintiff) 또는 미결 판단 같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-STAGED · primaFacie · 부담 plaintiff))) 또는 (((adminHearingClosedDate + 1일 ≤ dispositionDate 또는 (adminHearingClosedDate이(가) dispositionDate 당일 또는 그 이전 그리고 (dispositionDate이(가) adminHearingClosedDate 당일 또는 그 이전 그리고 같은 날 사실심의 변론종결 후에 처분을 변경함 (adminChangedLaterSameDay · 증명도 primaFacie · 부담 plaintiff)))) 그리고 행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함 (adminChangedSuit · 증명도 primaFacie · 부담 plaintiff)) 또는 처분청이 행정심판을 거칠 필요가 없다고 잘못 알림 (adminIncorrectBypassNotice · 증명도 primaFacie · 부담 plaintiff))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction)
@@ -65,7 +65,7 @@
 
 원문 AL-ART-18-4 · SHA-256 e58d3fc09ec7682af6e3df5381f4bccef6ef3a1199a9749654450d950d0bfafe
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction))
 - 예외 없음
 - 도출 제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)
@@ -78,7 +78,7 @@
 
 원문 AL-ART-18-2 · SHA-256 6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-18-2의 지지 경로로 성립한 판단 (제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction)))
 - 예외 없음
 - 지위 개시 당시 요건 annulmentFilingDate
@@ -94,7 +94,7 @@
 
 원문 AL-ART-18-3 · SHA-256 6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-18-3의 지지 경로로 성립한 판단 (제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction)))
 - 예외 없음
 - 지위 개시 당시 요건 annulmentFilingDate
@@ -110,7 +110,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (administrativeAppealDate ≤ 평가일 그리고 ((주 분기 선택 조건 [판단(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction)) 중 하나라도 값에 합의함]에 해당하면 [(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction) 또는 제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable))], 그 밖에는 [제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable)] 또는 행정청이 행정심판청구가 가능하다고 잘못 알림 (incorrectAppealNotice)) 그리고 미결 판단 청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨 (AL-SLOT-20-1-REVIEW · highProbability · 부담 plaintiff))))
 - 예외 없음
 - 도출 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)
@@ -129,7 +129,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 (부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 주 분기 선택 조건 [관찰(dispositionKnownDate) 중 하나라도 기록에 있음]에 해당하면 [(dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 부정(dispositionKnownDate ≤ 평가일))], 그 밖에는 [기준일까지 해당 원고가 처분등이 있음을 알지 못함 (dispositionNotKnown)]))
 - 예외 없음
 - 도출 제도적 사실 annulment_disposition_knowledge_pending(plaintiff, disposition, annulmentAction)
@@ -143,7 +143,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-20-1-UNAWARE의 지지 경로로 성립한 판단 (제도적 사실 annulment_disposition_knowledge_pending(plaintiff, disposition, annulmentAction)))
 - 예외 없음
 - 지위 개시 당시 요건 annulmentFilingDate
@@ -159,7 +159,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 부정(reviewServiceDate ≤ 평가일))], 그 밖에는 [((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])) 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))])))
 - 예외 없음
 - 도출 제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction)
@@ -173,7 +173,7 @@
 
 원문 AL-ART-20-2 · SHA-256 5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])))
 - 예외 없음
 - 도출 제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction)
@@ -187,7 +187,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (부정(주 분기 선택 조건 [관찰(dispositionKnownDate) 중 하나라도 기록에 있음]에 해당하면 [(dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 부정(dispositionKnownDate ≤ 평가일))], 그 밖에는 [기준일까지 해당 원고가 처분등이 있음을 알지 못함 (dispositionNotKnown)]) 그리고 (dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 (dispositionKnownDate ≤ 평가일 그리고 부정((dispositionKnownDate ≤ 평가일 그리고 (부정(dispositionKnownDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd)))))))) 또는 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 부정(reviewServiceDate ≤ 평가일))], 그 밖에는 [((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])) 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]))) 그리고 (((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 (reviewServiceDate ≤ 평가일 그리고 부정((reviewServiceDate ≤ 평가일 그리고 (부정(reviewServiceDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd))))))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)
@@ -200,7 +200,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 RULE-AL-20-1-ELAPSED의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)))
 - 예외 없음
 - 지위 개시 당시 요건 annulmentFilingDate
@@ -216,7 +216,7 @@
 
 원문 AL-ART-20-2 · SHA-256 5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate ≤ 평가일 그리고 부정((부정(dispositionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd))))) 또는 (RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)]))) 그리고 ((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 (reviewDecisionDate ≤ 평가일 그리고 부정((부정(reviewDecisionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)))))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_year_elapsed(plaintiff, disposition, annulmentAction)
@@ -229,7 +229,7 @@
 
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate이(가) dispositionKnownDate 당일 또는 그 이전 그리고 (dispositionKnownDate ≤ 평가일 그리고 (부정(dispositionKnownDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd))))) 또는 ((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 부정(reviewServiceDate ≤ 평가일))], 그 밖에는 [((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)])) 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]))) 그리고 (((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전) 그리고 (reviewServiceDate ≤ 평가일 그리고 (부정(reviewServiceDate + 91일 ≤ 평가일) 또는 (90일 말일의 토요일·공휴일 연장 및 조정 말일 확인 (shortPeriodExtended) 그리고 평가일 ≤ annulmentShortAdjustedEnd)))))) 또는 (RULE-AL-20-1-PENDING의 지지 경로로 성립한 판단 (제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction)) 그리고 미결 판단 재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침 (AL-SLOT-20-1-EARLY · highProbability · 부담 plaintiff)))))
 - 예외 없음
 - 도출 제도적 사실 annulment_in_ninety_days(plaintiff, disposition, annulmentAction)
@@ -247,7 +247,7 @@
 
 원문 AL-ART-20-2 · SHA-256 5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate ≤ 평가일 그리고 ((부정(dispositionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 미결 판단 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음 (AL-SLOT-20-2-CAUSE · highProbability · 부담 plaintiff)))) 또는 ((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)]))) 그리고 ((dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전) 그리고 (reviewDecisionDate ≤ 평가일 그리고 ((부정(reviewDecisionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 미결 판단 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음 (AL-SLOT-20-2-CAUSE · highProbability · 부담 plaintiff)))))) 또는 (RULE-AL-20-2-PENDING의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction)) 그리고 미결 판단 재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침 (AL-SLOT-20-2-EARLY · highProbability · 부담 plaintiff)))))
 - 예외 없음
 - 도출 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction)
@@ -266,7 +266,7 @@
 
 원문 AL-ART-20-3 · SHA-256 778d336c9f3fb4f860a9dd0c06f775d4874ac013b3161b98d737cf10fc6180e4
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit))
 - 예외 없음
 - 도출 제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction)
@@ -279,7 +279,7 @@
 
 원문 AL-ART-20-2 · SHA-256 5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 처분을 대상으로 하는 취소소송 (annulmentSuit) 그리고 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (RULE-AL-20-1의 지지 경로로 성립한 판단 (제도적 사실 annulment_in_ninety_days(plaintiff, disposition, annulmentAction)) 그리고 RULE-AL-20-2의 지지 경로로 성립한 판단 (제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction)))))
 - 예외 없음
 - 지위 개시 당시 요건 annulmentFilingDate
@@ -760,7 +760,7 @@
 
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (미결 판단 이 불변기간의 추후보완에 특별한 규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있음 (AL-SLOT-8-CURE · highProbability · 부담 cureApplicant) 그리고 (해당 당사자가 이 소송행위의 원래 불변기간을 실제로 놓침 (adminCureActMissed) 그리고 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 (RULE-AL-20-3의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction)) 그리고 (RULE-AL-20-1-ELAPSED의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)) 그리고 주 분기 선택 조건 [관찰(annulmentFilingDate) 중 하나라도 기록에 있음]에 해당하면 [((이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))) 또는 (부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 그리고 부정(annulmentFilingDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(annulmentFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 또는 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))))], 그 밖에는 [1(scalar) = 1(scalar)]]))) 또는 ((추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ((RULE-AL-31-3의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(RULE-AL-31-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty))) 그리고 부정(((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty)) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 (미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty) 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd))))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd)))))))) 그리고 주 분기 선택 조건 [관찰(adminRetrialDate) 중 하나라도 기록에 있음]에 해당하면 [((이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))) 또는 (부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 그리고 부정(adminRetrialDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(adminRetrialFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 또는 (이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))))], 그 밖에는 [1(scalar) = 1(scalar)]])))))
 - 예외 없음
 - 도출 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
@@ -775,7 +775,7 @@
 
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
-- 적용 기준 cureObstacleEndedDate · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct)
@@ -790,7 +790,7 @@
 
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
-- 적용 기준 cureObstacleEndedDate · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct))
 - 예외 없음
 - 도출 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct)
@@ -895,7 +895,7 @@
 
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
-- 적용 기준 cureObstacleEndedDate · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))))))
 - 예외 없음
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
@@ -912,7 +912,7 @@
 
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
-- 적용 기준 cureObstacleEndedDate · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)))
 - 예외 없음
 - 도출 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
