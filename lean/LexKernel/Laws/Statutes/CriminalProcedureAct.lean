@@ -74,12 +74,58 @@ def RULE_CPA_423 : 규범 where
     {phrase := "원판결의 법원", choice := "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함"
      rationale := "청구의 당부 및 재심개시와 관할을 분리함"}]
 
+private def directForum := ConditionExpr.clause "forum"
+  (.supportedBy RULE_CPA_423.id Concepts.retrialForum.template)
+
+def RULE_CPA_434_1 : 규범 where
+  id := "RULE-CPA-434-1"
+  title := "재심청구 전체가 이유 없다고 인정한 법원의 기각결정 의무"
+  source := ⟨"CPA-ART-434-1","제434조 제1항",⟨2024,2,13⟩,none,
+    "c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd"⟩
+  regime := .criminalStrict
+  category := .conduct
+  proponent := "court"
+  pre := directForum 그리고
+    사실 "retrialMeritsDecisionDue" "이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음" 그리고
+    사실 "retrialCourtFoundNoReason" "이 법원이 이 재심청구 전체에 이유가 없다고 인정함"
+  primary := Concepts.dismissalDue.template
+  additional := [.position (.duty "originalCourt" "retrialApplicant"
+    {id := "dismiss_groundless_retrial_by_order",scopes := [⟨"originalCourt","retrial",true,none⟩]})]
+  references := [RULE_CPA_423.id]
+  interpretiveCommitments := [
+    {phrase := "이유없다고 인정한 때", choice := "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함"
+     rationale := "특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음"},
+    {phrase := "결정으로 기각", choice := "청구인에 대한 법원의 기각결정 의무를 표시함"
+     rationale := "의무의 발생만으로 실제 결정을 도출하지 않음"}]
+
+def RULE_CPA_434_2 : 규범 where
+  id := "RULE-CPA-434-2"
+  title := "이유 없다는 기각결정 뒤 동일한 이유의 재심청구 제한"
+  source := ⟨"CPA-ART-434-2","제434조 제2항",⟨2024,2,13⟩,none,
+    "6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6"⟩
+  anchor := "retrialDismissalDate"
+  regime := .criminalStrict
+  category := .constitutive
+  proponent := "court"
+  pre := directForum 그리고
+    .temporal (.onOrBefore "retrialRequestDate" "retrialDismissalDate") 그리고
+    .temporal (.dayLE (.event "retrialDismissalDate") .asOf) 그리고
+    사실 "effectiveReasonDismissal" "이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨" 그리고
+    .slot sameReason
+  primary := Concepts.repeatBar.template
+  references := [RULE_CPA_423.id,RULE_CPA_434_1.id]
+  interpretiveCommitments := [
+    {phrase := "전항의 결정", choice := "이유 없다는 실제 기각결정의 존재·효력을 확인함"
+     rationale := "재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음"},
+    {phrase := "누구든지 동일한 이유", choice := "청구인의 동일성을 요구하지 않고 같은 판결에 대한 이유의 동일성을 별도로 심사함"
+     rationale := "새로운 이유나 사정 변경에까지 제한을 전파하지 않음",status := .openForPlane2}]
+
 def statute : StatutePackage where
   lawPath := "statutes/criminal_procedure_act"
   title := "형사소송법"
   statuteId := "KR-LAW-CRIMINAL-PROCEDURE-ACT"
   inputs := [.retired "chargedCaseNotCrime" ["cpa_325_case_not_criminal"]]
   stipulable := [Concepts.legallyNotCrime.template]
-  rules := [RULE_CPA_307_1, RULE_CPA_307_2, RULE_CPA_325, RULE_CPA_423]
+  rules := [RULE_CPA_307_1, RULE_CPA_307_2, RULE_CPA_325, RULE_CPA_423,RULE_CPA_434_1,RULE_CPA_434_2]
 
 end LexKernel.Laws.Statutes.CriminalProcedureAct

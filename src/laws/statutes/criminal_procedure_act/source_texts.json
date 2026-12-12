@@ -42,5 +42,27 @@
     "effectiveTo": null,
     "verbatimText": "재심의 청구는 원판결의 법원이 관할한다.",
     "verbatimHash": "8e68e3f5c010939129db5cf511e60565f7a7c41b52c2076f8d36c896aa85e3bc"
+  },
+  {
+    "id": "CPA-ART-434-1",
+    "statuteId": "KR-LAW-CRIMINAL-PROCEDURE-ACT",
+    "statuteTitle": "형사소송법",
+    "articlePath": "제434조 제1항",
+    "rank": "statute",
+    "effectiveFrom": "2024-02-13",
+    "effectiveTo": null,
+    "verbatimText": "①재심의 청구가 이유없다고 인정한 때에는 결정으로 기각하여야 한다.",
+    "verbatimHash": "c127c021ef94c42f62090f782b4b3c0b444c81f41e26ad076d86c5e41c65bffd"
+  },
+  {
+    "id": "CPA-ART-434-2",
+    "statuteId": "KR-LAW-CRIMINAL-PROCEDURE-ACT",
+    "statuteTitle": "형사소송법",
+    "articlePath": "제434조 제2항",
+    "rank": "statute",
+    "effectiveFrom": "2024-02-13",
+    "effectiveTo": null,
+    "verbatimText": "②전항의 결정이 있는 때에는 누구든지 동일한 이유로써 다시 재심을 청구하지 못한다.",
+    "verbatimHash": "6d02d3a41e7d4e34661acd76ca99a320fa9979911198b7ccc7ad35944b7741b6"
   }
 ]

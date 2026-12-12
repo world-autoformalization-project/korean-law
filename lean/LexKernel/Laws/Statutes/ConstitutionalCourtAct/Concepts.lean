@@ -20,5 +20,9 @@ def retrialInvoked : Signature :=
     ⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
 def adaptedProcedure : Signature :=
   ⟨"criminal_retrial_procedure_applies",[⟨"conviction",.action⟩,⟨"retrial",.action⟩],by decide⟩
+def refersDismissal : Signature :=
+  ⟨"constitutional_retrial_refers_dismissal",retrialInvoked.fields,retrialInvoked.rolesUnique⟩
+def refersRepeat : Signature :=
+  ⟨"constitutional_retrial_refers_repeat_bar",retrialInvoked.fields,retrialInvoked.rolesUnique⟩
 
 end LexKernel.Laws.Statutes.ConstitutionalCourtAct.Concepts
