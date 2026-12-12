@@ -1,4 +1,5 @@
 import LexKernel.Laws.Statutes.HousingLease.Sources
+import LexKernel.Laws.Statutes.HousingLease.Termination
 import LexKernel.Laws.Statutes.HousingLease.Slots
 import LexKernel.Laws.Statutes.HousingLease.Amounts
 
@@ -32,7 +33,7 @@ def RULE_HL_4_2 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (사실 "leaseEnded" "임대차기간 만료·종료"
+  pre := (endedLease
     그리고 사실 "depositUnreturned" "보증금 미반환")
   primary := .position (.immunity "tenant" "landlord"
     { id := "statutory_lease_continuation_until_deposit_return" })
@@ -94,17 +95,19 @@ def RULE_HL_6_2_1 : 규범 where
   regime := .protectiveTeleological
   mandatory := true
   proponent := "tenant"
-  pre := .clause "renewal" (.guarded ["leaseExpiryDate"]
-      (impliedRenewal 그리고 .temporal (.nextDay ["leaseExpiryDate"] (some "terminationNoticeReceiptDate")))
-      impliedRenewal) 그리고
-    사실 "tenantSentTerminationNotice" "임차인의 계약해지 통지 임대인 도달" 그리고
-    .temporal (.elapsed "terminationNoticeReceiptDate" 3)
+  transition := some termination
+  anchor := termination.event
+  pre := termination.condition (.clause "renewal" (.guarded ["leaseExpiryDate"]
+      (termination.authorization 그리고 .temporal (.nextDay ["leaseExpiryDate"] (some termination.event)))
+      termination.authorization)) "임차인의 계약해지 통지 임대인 도달"
   category := .constitutive
-  primary := .institution "renewed_lease_terminated" ["tenant","landlord","house"]
-  references := ["RULE-HL-6-1","RULE-HL-6-2"]
+  primary := terminatedLease
+  references := ["RULE-HL-6-1","RULE-HL-6-2",termination.power]
   overrides := [⟨"RULE-HL-6-2", .exclude, .notwithstandingClause⟩]
   coupledArticleJustification := some "제6조의2 제1항(묵시적 갱신 임차인의 계약해지 통지권)과 제2항(도달 후 3개월 경과 효력 발생)은 단일 해지 형성권의 행사와 시간적 효력 발생 시점"
   interpretiveCommitments := [
+    { phrase := "통지를 받은 날부터", choice := "해지 효력 규칙은 도달일에 시행 중인 조문을 적용", rationale := "도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음" },
+    { phrase := "해지", choice := "당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용", rationale := "같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존" },
     { phrase := "계약이 갱신된 경우", choice := "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함", rationale := "통지 권능과 행사 결과의 시점 구별" },
     { phrase := "통지를 받은 날부터 3개월이 지나면"
       choice := "민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용"
@@ -164,6 +167,11 @@ def RULE_HL_6_3_4 : 규범 where
   primary := .position (.power "tenant" "landlord"
     { id := "notify_lease_termination" })
   references := ["RULE-HL-6_3-1","RULE-HL-6_2-1"]
+  adaptedGrantEvent := some "renewalDemandDate"
+  interpretiveCommitments := [
+    { phrase := "제1항에 따라 갱신되는 임대차"
+      choice := "갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존"
+      rationale := "일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음" }]
   mutatis := some ⟨"RULE-HL-6_2-1", "RULE-HL-6_3-4-DERIVED", "renewal", "RULE-HL-6_3-1"⟩
 
 def RULE_HL_6_3_5 : 규범 where

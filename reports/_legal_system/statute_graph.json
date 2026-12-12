@@ -112,6 +112,16 @@
     ],
     [
       "RULE-HL-6_2-1",
+      "references",
+      "RULE-HL-6_2-NOTICE"
+    ],
+    [
+      "RULE-HL-6_2-1",
+      "supportedBy",
+      "RULE-HL-6_2-NOTICE"
+    ],
+    [
+      "RULE-HL-6_2-1",
       "exclude",
       "RULE-HL-6-2"
     ],
@@ -173,6 +183,11 @@
     [
       "RULE-HL-6_3-4-DERIVED",
       "references",
+      "RULE-HL-6_3-4"
+    ],
+    [
+      "RULE-HL-6_3-4-DERIVED",
+      "supportedBy",
       "RULE-HL-6_3-4"
     ],
     [
@@ -861,13 +876,52 @@
         "args": [
           {
             "args": [
-              "leaseEnded",
-              "임대차 종료",
-              null,
-              null,
-              null
+              [
+                "terminationNoticeReceiptDate"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "leaseEnded",
+                      "임대차기간 만료·종료",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "renewed_lease_terminated",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "leaseEnded",
+                  "임대차기간 만료·종료",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "guarded"
           },
           {
             "args": [
@@ -928,7 +982,7 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "종료·미반환 자료가 모두 생략된 경우 접수 및 소명 판단 사용",
+          "choice": "종료·미반환·해지 통지 도달일 자료가 모두 생략된 경우 접수 및 소명 판단 사용",
           "phrase": "소명하여야 한다",
           "rationale": "명시된 요건 사실과 요약 입력의 충돌 방지",
           "status": "modelingAssumption"
@@ -985,19 +1039,59 @@
             "args": [
               [
                 "leaseEnded",
-                "depositUnreturned"
+                "depositUnreturned",
+                "terminationNoticeReceiptDate"
               ],
               {
                 "args": [
                   {
                     "args": [
-                      "leaseEnded",
-                      "임대차 종료",
-                      null,
-                      null,
-                      null
+                      [
+                        "terminationNoticeReceiptDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "leaseEnded",
+                              "임대차기간 만료·종료",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "renewed_lease_terminated",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "leaseEnded",
+                          "임대차기간 만료·종료",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
                     ],
-                    "op": "fact"
+                    "op": "guarded"
                   },
                   {
                     "args": [
@@ -1655,13 +1749,52 @@
         "args": [
           {
             "args": [
-              "leaseEnded",
-              "임대차기간 만료·종료",
-              null,
-              null,
-              null
+              [
+                "terminationNoticeReceiptDate"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "leaseEnded",
+                      "임대차기간 만료·종료",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "renewed_lease_terminated",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "leaseEnded",
+                  "임대차기간 만료·종료",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "guarded"
           },
           {
             "args": [
@@ -2066,12 +2199,24 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "terminationNoticeReceiptDate",
       "article": "제6조의2 제1항·제2항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
       "commitments": [
+        {
+          "choice": "해지 효력 규칙은 도달일에 시행 중인 조문을 적용",
+          "phrase": "통지를 받은 날부터",
+          "rationale": "도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용",
+          "phrase": "해지",
+          "rationale": "같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함",
           "phrase": "계약이 갱신된 경우",
@@ -2134,63 +2279,22 @@
                     "args": [
                       {
                         "args": [
-                          [
-                            "leaseExpiryDate",
-                            "HL-SLOT-6-3-MATERIAL-BREACH",
-                            "landlordNoticeDate",
-                            "landlordNotifiedIn6To2Months",
-                            "tenantNotifiedBefore2Months",
-                            "overdueRentMonths"
-                          ],
+                          "RULE-HL-6_2-NOTICE",
                           {
                             "args": [
                               {
-                                "args": [
-                                  "implied_lease_renewal",
-                                  [
-                                    "tenant",
-                                    "landlord",
-                                    "house"
-                                  ]
-                                ],
-                                "op": "institution"
+                                "action": "notify_lease_termination",
+                                "actor": "tenant",
+                                "counterparty": "landlord",
+                                "kind": "power",
+                                "polarity": "do",
+                                "qualifiers": []
                               }
                             ],
-                            "op": "judgment"
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      "implied_lease_renewal",
-                                      [
-                                        "tenant",
-                                        "landlord",
-                                        "house"
-                                      ]
-                                    ],
-                                    "op": "institution"
-                                  }
-                                ],
-                                "op": "judgment"
-                              },
-                              {
-                                "args": [
-                                  "renewedByImpliedRenewal",
-                                  "제6조 제1항에 따른 묵시적 갱신 성립",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "or"
+                            "op": "position"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "supportedBy"
                       },
                       {
                         "args": [
@@ -2210,63 +2314,22 @@
                   },
                   {
                     "args": [
-                      [
-                        "leaseExpiryDate",
-                        "HL-SLOT-6-3-MATERIAL-BREACH",
-                        "landlordNoticeDate",
-                        "landlordNotifiedIn6To2Months",
-                        "tenantNotifiedBefore2Months",
-                        "overdueRentMonths"
-                      ],
+                      "RULE-HL-6_2-NOTICE",
                       {
                         "args": [
                           {
-                            "args": [
-                              "implied_lease_renewal",
-                              [
-                                "tenant",
-                                "landlord",
-                                "house"
-                              ]
-                            ],
-                            "op": "institution"
+                            "action": "notify_lease_termination",
+                            "actor": "tenant",
+                            "counterparty": "landlord",
+                            "kind": "power",
+                            "polarity": "do",
+                            "qualifiers": []
                           }
                         ],
-                        "op": "judgment"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "implied_lease_renewal",
-                                  [
-                                    "tenant",
-                                    "landlord",
-                                    "house"
-                                  ]
-                                ],
-                                "op": "institution"
-                              }
-                            ],
-                            "op": "judgment"
-                          },
-                          {
-                            "args": [
-                              "renewedByImpliedRenewal",
-                              "제6조 제1항에 따른 묵시적 갱신 성립",
-                              null,
-                              null,
-                              null
-                            ],
-                            "op": "fact"
-                          }
-                        ],
-                        "op": "or"
+                        "op": "position"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "supportedBy"
                   }
                 ],
                 "op": "guarded"
@@ -2309,7 +2372,8 @@
       "rebuts": [],
       "references": [
         "RULE-HL-6-1",
-        "RULE-HL-6-2"
+        "RULE-HL-6-2",
+        "RULE-HL-6_2-NOTICE"
       ],
       "regime": "protectiveTeleological",
       "sha256": "8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1",
@@ -2322,6 +2386,19 @@
       },
       "title": "묵시적 갱신 후 해지 효력 발생",
       "to": null,
+      "transition": {
+        "act": "notify_lease_termination",
+        "actor": "tenant",
+        "afterMonths": 3,
+        "event": "terminationNoticeReceiptDate",
+        "exercise": "tenantSentTerminationNotice",
+        "jurisdiction": "KR",
+        "lawful": null,
+        "objectId": "house",
+        "observed": "leaseEnded",
+        "power": "RULE-HL-6_2-NOTICE",
+        "recipient": "landlord"
+      },
       "validity": null
     },
     {
@@ -2825,6 +2902,7 @@
       "validity": null
     },
     {
+      "adaptedGrantEvent": "renewalDemandDate",
       "anchor": "asOf",
       "article": "제6조의3 제4항",
       "authorizes": [],
@@ -2837,7 +2915,14 @@
         "qualifiers": []
       },
       "category": "competence",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존",
+          "phrase": "제1항에 따라 갱신되는 임대차",
+          "rationale": "일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -4060,12 +4145,24 @@
       "validity": "LexKernel.LegalValidity.void"
     },
     {
-      "anchor": "asOf",
+      "anchor": "terminationNoticeReceiptDate",
       "article": "제6조의3 제4항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
       "commitments": [
+        {
+          "choice": "해지 효력 규칙은 도달일에 시행 중인 조문을 적용",
+          "phrase": "통지를 받은 날부터",
+          "rationale": "도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용",
+          "phrase": "해지",
+          "rationale": "같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함",
           "phrase": "계약이 갱신된 경우",
@@ -4118,13 +4215,65 @@
         "args": [
           {
             "args": [
-              "renewedByDemand",
-              "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
-              null,
-              null,
-              null
+              [
+                "renewalDemandDate"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      "RULE-HL-6_3-4",
+                      {
+                        "args": [
+                          {
+                            "action": "notify_lease_termination",
+                            "actor": "tenant",
+                            "counterparty": "landlord",
+                            "kind": "power",
+                            "polarity": "do",
+                            "qualifiers": []
+                          }
+                        ],
+                        "op": "position"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "renewalDemandDate",
+                          "later": "terminationNoticeReceiptDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  "RULE-HL-6_3-4",
+                  {
+                    "args": [
+                      {
+                        "action": "notify_lease_termination",
+                        "actor": "tenant",
+                        "counterparty": "landlord",
+                        "kind": "power",
+                        "polarity": "do",
+                        "qualifiers": []
+                      }
+                    ],
+                    "op": "position"
+                  }
+                ],
+                "op": "supportedBy"
+              }
             ],
-            "op": "fact"
+            "op": "guarded"
           },
           {
             "args": [
@@ -4174,6 +4323,19 @@
       },
       "title": "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) (준용 전개)",
       "to": null,
+      "transition": {
+        "act": "notify_lease_termination",
+        "actor": "tenant",
+        "afterMonths": 3,
+        "event": "terminationNoticeReceiptDate",
+        "exercise": "tenantSentTerminationNotice",
+        "jurisdiction": "KR",
+        "lawful": null,
+        "objectId": "house",
+        "observed": "leaseEnded",
+        "power": "RULE-HL-6_3-4",
+        "recipient": "landlord"
+      },
       "validity": null
     },
     {

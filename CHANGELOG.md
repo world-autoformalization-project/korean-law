@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Connect lease termination to registration and continuation through an institutional judgment.
 - Compare acquisition and exercise dates in adapted institutional transitions.
 - Add scoped institutional acts, typed power grants and dated transition records in Lean.
 - Separate the Article 11 deposit threshold judgment from opposition, exclusion and amount rules.

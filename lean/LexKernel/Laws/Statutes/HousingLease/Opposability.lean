@@ -1,4 +1,5 @@
 import LexKernel.Laws.Statutes.HousingLease.Sources
+import LexKernel.Laws.Statutes.HousingLease.Termination
 import LexKernel.Laws.Statutes.HousingLease.Slots
 import LexKernel.Laws.Statutes.HousingLease.Amounts
 
@@ -73,7 +74,7 @@ def RULE_HL_3_3_1_APPLY : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (사실 "leaseEnded" "임대차 종료"
+  pre := (endedLease
     그리고 사실 "depositUnreturned" "보증금 미반환"
     그리고 .fact "causePrimaFacieShown" "신청 이유 및 원인 사실 소명 (PrimaFacie)" (some .primaFacie) (some "tenant") (some .constitutive))
   primary := .position (.power "tenant" "court"
@@ -90,15 +91,15 @@ def RULE_HL_3_3_1_ORDER : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["leaseEnded","depositUnreturned"]
-      (사실 "leaseEnded" "임대차 종료" 그리고 사실 "depositUnreturned" "보증금 미반환" 그리고
+  pre := (.guarded ["leaseEnded","depositUnreturned",termination.event]
+      (endedLease 그리고 사실 "depositUnreturned" "보증금 미반환" 그리고
        사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
       (사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
     그리고 .fact "causePrimaFacieShown" "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)" (some .primaFacie) (some "tenant") (some .constitutive))
   primary := .position (.power "court" "landlord"
     { id := "issue_leasehold_registration_order" })
   references := ["RULE-HL-3_3-1-APPLY"]
-  interpretiveCommitments := [{ phrase := "소명하여야 한다", choice := "종료·미반환 자료가 모두 생략된 경우 접수 및 소명 판단 사용", rationale := "명시된 요건 사실과 요약 입력의 충돌 방지" }]
+  interpretiveCommitments := [{ phrase := "소명하여야 한다", choice := "종료·미반환·해지 통지 도달일 자료가 모두 생략된 경우 접수 및 소명 판단 사용", rationale := "명시된 요건 사실과 요약 입력의 충돌 방지" }]
   coupledArticleJustification := some "제3조의3 제1·2항에 따른 임차인의 적법한 신청과 소명 확인 시 관할 법원이 가지는 재판·발령 권한을 임차인의 신청권과 분리 모델링"
 
 def RULE_HL_3_3_5_ACQUIRE : 규범 where
