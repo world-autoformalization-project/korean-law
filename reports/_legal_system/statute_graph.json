@@ -1593,14 +1593,7 @@
       "regime": "civilFlexible",
       "sha256": "9118040600386af15100153189cfd346f4d057a5d4371b49ecd12fad6fa2f48c",
       "source": "CIVIL-ART-111-1",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "cancellationReceiptDate",
-          "expiry": "cancellationReceiptDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "취소 의사표시의 도달",
       "to": null,
       "validity": null
@@ -2116,14 +2109,7 @@
       "regime": "civilFlexible",
       "sha256": "d0d3585404d4139ddeebca075546db9be6176a6318eb0db63b41c49bc88bbf3f",
       "source": "CIVIL-ART-140",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "미성년자의 동의 흠결 또는 착오·사기·강박을 이유로 한 취소권자",
       "to": null,
       "validity": null
@@ -2868,12 +2854,7 @@
       "regime": "civilFlexible",
       "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
       "source": "CIVIL-ART-142",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "civilActDate",
-          "later": "cancellationReceiptDate"
-        }
-      },
+      "temporal": null,
       "title": "미성년자의 동의 흠결에 따른 취소권 행사",
       "to": null,
       "validity": null
@@ -3164,12 +3145,7 @@
       "regime": "civilFlexible",
       "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
       "source": "CIVIL-ART-142",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "civilActDate",
-          "later": "cancellationReceiptDate"
-        }
-      },
+      "temporal": null,
       "title": "착오에 따른 취소권 행사",
       "to": null,
       "validity": null
@@ -3460,12 +3436,7 @@
       "regime": "civilFlexible",
       "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
       "source": "CIVIL-ART-142",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "civilActDate",
-          "later": "cancellationReceiptDate"
-        }
-      },
+      "temporal": null,
       "title": "사기·강박에 따른 취소권 행사",
       "to": null,
       "validity": null
@@ -3831,12 +3802,7 @@
       },
       "sha256": "97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0",
       "source": "CIVIL-ART-1001",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "successionOpeningDate",
-          "later": "predecessorDeathDate"
-        }
-      },
+      "temporal": null,
       "title": "상속할 직계비속 또는 형제자매의 순위를 갈음하는 직계비속",
       "to": null,
       "validity": null
@@ -4054,12 +4020,7 @@
       },
       "sha256": "5d8399c34a3316a221b33e3a472c585943a40c5903add674187a80a114d6f0ea",
       "source": "CIVIL-ART-1003-2",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "successionOpeningDate",
-          "later": "predecessorDeathDate"
-        }
-      },
+      "temporal": null,
       "title": "상속개시 전 사망한 피대습자의 배우자 자격",
       "to": null,
       "validity": null
@@ -4215,14 +4176,7 @@
       },
       "sha256": "1c8aa691f48647f434f58fdec90e3df700c2eac9e401e8f026317e5f3ee2e732",
       "source": "CIVIL-ART-1009-1",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "successionOpeningDate",
-          "expiry": "successionOpeningDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "배우자 가산이 없는 동순위 공동상속인의 균분",
       "to": null,
       "validity": null
@@ -4451,14 +4405,7 @@
       },
       "sha256": "62a65c46d7e2566f0d5a38711ae5a6b4c2939d7f2dc836a29786d3b20bcd72e9",
       "source": "CIVIL-ART-1009-2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "successionOpeningDate",
-          "expiry": "successionOpeningDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "직계비속 또는 직계존속과 공동상속하는 배우자의 가산",
       "to": null,
       "validity": null
@@ -4917,12 +4864,7 @@
       },
       "sha256": "d32d552e7f6da1b382505540efd73b817a68b326bb85c5b4611d14e52a0ad5ee",
       "source": "CIVIL-ART-1010-2",
-      "temporal": {
-        "onOrBefore": {
-          "earlier": "successionOpeningDate",
-          "later": "predecessorDeathDate"
-        }
-      },
+      "temporal": null,
       "title": "피대습자의 몫 안에서 직계비속 또는 배우자의 대습상속분",
       "to": null,
       "validity": null
@@ -5078,21 +5020,7 @@
       "regime": "civilFlexible",
       "sha256": "7d0fd026a8446073a092aec7cd76341275b65723ab337a01c7f3deab06a4d321",
       "source": "CIVIL-ADD-21454-2",
-      "temporal": {
-        "dayLE": {
-          "days": 0,
-          "earlier": {
-            "fixed": {
-              "date": "2026-03-17"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "civilLossConductDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "시행 전 개시된 상속에 대한 상속권 상실 관련 개정규정의 적용",
       "to": null,
       "validity": null
@@ -5282,14 +5210,7 @@
       },
       "sha256": "97e9444de7372293bafde6a9172c5426ef9e595a26d70dc0654f7ea4b9fc68a0",
       "source": "CIVIL-ART-1001",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "successionOpeningDate",
-          "expiry": "successionOpeningDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "부칙에 따라 상속권 상실자의 순위를 갈음하는 직계비속",
       "to": null,
       "validity": null
@@ -5751,14 +5672,7 @@
       "regime": "civilFlexible",
       "sha256": "7b1385db0588f2c58cc85d04a52da5f7708c63ac8e3d8ed70f23ad4d9611c11e",
       "source": "CIVIL-ART-4-1960",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "성년기 도달의 종전 기준",
       "to": "2013-07-01",
       "validity": null
@@ -5851,14 +5765,7 @@
       "regime": "civilFlexible",
       "sha256": "01afc46e3b228ff24dc5062d238cf74a0b7cbe1676a1f039b43aabcdb2ac175b",
       "source": "CIVIL-ART-4-2013",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "성년 도달 기준",
       "to": null,
       "validity": null
@@ -5941,14 +5848,7 @@
       "regime": "civilFlexible",
       "sha256": "778919cd238bbcf0975c9adf9fde61b3a6d12c93ceb141495ab9c0b4fa278d8a",
       "source": "CIVIL-ART-826_2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "혼인에 따른 성년의제",
       "to": null,
       "validity": null
@@ -6106,14 +6006,7 @@
       "regime": "civilFlexible",
       "sha256": "07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc",
       "source": "CIVIL-ART-6",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "처분 허락 범위 안의 독자 처분",
       "to": null,
       "validity": null
@@ -6303,14 +6196,7 @@
       "regime": "civilFlexible",
       "sha256": "6eca6c2334268b166624e12d3a2042070da0008adcbca33f025dbbaf3c72e4be",
       "source": "CIVIL-ART-5-1",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "미성년자 법률행위의 동의 요건",
       "to": null,
       "validity": null
@@ -6588,14 +6474,7 @@
       "regime": "civilFlexible",
       "sha256": "88344ea0385fc4db5d60b30a430949992dead6a91063837d37bd4003ba700f8a",
       "source": "CIVIL-ART-17-1",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "미성년자의 행위능력에 관한 속임수",
       "to": null,
       "validity": null
@@ -6758,14 +6637,7 @@
       "regime": "civilFlexible",
       "sha256": "c9058bfa742c471fa608907a67f0ef44ad978fa1d8afae64374d4cb03a90d8c7",
       "source": "CIVIL-ART-17-2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civilActDate",
-          "expiry": "civilActDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "미성년자의 법정대리인 동의에 관한 속임수",
       "to": null,
       "validity": null
@@ -7131,14 +7003,7 @@
       "regime": "civilFlexible",
       "sha256": "2c751af279ff5204642fb46f6e04523350eadfef359a442a5624f2c462bc8e68",
       "source": "CIVIL-ADD-10429-2-2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "civil10429FirstEventDate",
-          "expiry": "civil10429FirstEventDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "시행 후 최초 후견 개시 또는 임의후견감독인 선임",
       "to": null,
       "validity": null
@@ -7904,15 +7769,7 @@
       "regime": "protectiveTeleological",
       "sha256": "92f0d69730fc45acc5b5e3f69b17bada54adf3223e5694331ddfeabd683f1495",
       "source": "HL-ART-3-1",
-      "temporal": {
-        "nextDay": {
-          "byEvent": null,
-          "keys": [
-            "housingDeliveryDate",
-            "residentRegistrationDate"
-          ]
-        }
-      },
+      "temporal": null,
       "title": "대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)",
       "to": null,
       "validity": "LexKernel.LegalValidity.relativeValid true"
@@ -9459,14 +9316,7 @@
       "regime": "protectiveTeleological",
       "sha256": "1af50e519863c9ddcb3edaa16065aa49bfdf8560ab20a0bd43f45b35bf612dbf",
       "source": "HL-ART-6-1-3",
-      "temporal": {
-        "window": {
-          "endMonths": 2,
-          "event": "landlordNoticeDate",
-          "expiry": "leaseExpiryDate",
-          "startMonths": 6
-        }
-      },
+      "temporal": null,
       "title": "묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)",
       "to": null,
       "validity": null
@@ -9789,12 +9639,7 @@
       "regime": "protectiveTeleological",
       "sha256": "8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1",
       "source": "HL-ART-6_2-1-2",
-      "temporal": {
-        "elapsed": {
-          "event": "terminationNoticeReceiptDate",
-          "months": 3
-        }
-      },
+      "temporal": null,
       "title": "묵시적 갱신 후 해지 효력 발생",
       "to": null,
       "transition": {
@@ -10300,14 +10145,7 @@
       "regime": "protectiveTeleological",
       "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
       "source": "HL-ART-6_3-1-2",
-      "temporal": {
-        "window": {
-          "endMonths": 2,
-          "event": "renewalDemandDate",
-          "expiry": "leaseExpiryDate",
-          "startMonths": 6
-        }
-      },
+      "temporal": null,
       "title": "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)",
       "to": null,
       "validity": null
@@ -11194,12 +11032,7 @@
       "regime": "protectiveTeleological",
       "sha256": "20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9",
       "source": "HL-ART-7-1-2",
-      "temporal": {
-        "elapsed": {
-          "event": "lastRentAgreementOrIncreaseDate",
-          "months": 12
-        }
-      },
+      "temporal": null,
       "title": "차임·보증금 증액청구권 (1년 제한 · 5% 법정 상한 및 시·도 조례 하향 상한)",
       "to": null,
       "validity": null
@@ -11726,12 +11559,7 @@
       "regime": "protectiveTeleological",
       "sha256": "c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404",
       "source": "HL-ART-6_3-4",
-      "temporal": {
-        "elapsed": {
-          "event": "terminationNoticeReceiptDate",
-          "months": 3
-        }
-      },
+      "temporal": null,
       "title": "계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) (준용 전개)",
       "to": null,
       "transition": {
@@ -13784,21 +13612,7 @@
       "regime": "literalOnly",
       "sha256": "b78abca48f25762849c4eb7a9cea0c966bf36128d6c657c49c7bf477028d4690",
       "source": "KR-ART-53-1",
-      "temporal": {
-        "dayLE": {
-          "days": 0,
-          "earlier": {
-            "fixed": {
-              "date": "1988-02-25"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billVoteDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "국회의 일반 의결을 거쳐 정부에 이송된 법률안의 공포 원칙",
       "to": null,
       "validity": null
@@ -13935,17 +13749,7 @@
       "regime": "literalOnly",
       "sha256": "1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06",
       "source": "KR-ART-53-2",
-      "temporal": {
-        "dayLE": {
-          "days": 16,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": "asOf"
-        }
-      },
+      "temporal": null,
       "title": "이의 있는 법률안 전부의 재의 요구 권능",
       "to": null,
       "validity": null
@@ -14447,21 +14251,7 @@
       "regime": "literalOnly",
       "sha256": "1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06",
       "source": "KR-ART-53-2",
-      "temporal": {
-        "dayLE": {
-          "days": 1,
-          "earlier": {
-            "event": {
-              "key": "impeachmentDecisionDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billReturnDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "이의서를 붙인 환부와 재의 요구",
       "to": null,
       "validity": null
@@ -14874,14 +14664,7 @@
       },
       "sha256": "8a02486430a244ce59d7d2264a0662832a0579503bd7cb50da3da7818895d48c",
       "source": "KR-ART-53-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "billRevoteDate",
-          "expiry": "billRevoteDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "재의에서 원안 재의결로 법률 확정",
       "to": null,
       "validity": null
@@ -15059,21 +14842,7 @@
       "regime": "literalOnly",
       "sha256": "2a68d302dc660ade39d9ade7bb5116c77f201eab1db750e79597a96e318c7770",
       "source": "KR-ART-53-5",
-      "temporal": {
-        "dayLE": {
-          "days": 16,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "대통령의 공포와 재의 요구 없이 기간이 지난 법률안의 확정",
       "to": null,
       "validity": null
@@ -15535,21 +15304,7 @@
       "regime": "literalOnly",
       "sha256": "9b7c420bd0f78cfd271ee0e9c470a58e3211fb25f0018766906be7fe7c982659",
       "source": "KR-ART-53-6",
-      "temporal": {
-        "dayLE": {
-          "days": 22,
-          "earlier": {
-            "event": {
-              "key": "billGovernmentReceiptDate"
-            }
-          },
-          "later": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          }
-        }
-      },
+      "temporal": null,
       "title": "5일의 공포 기한이 지난 뒤 국회의장의 공포",
       "to": null,
       "validity": null
@@ -16217,17 +15972,7 @@
       "regime": "literalOnly",
       "sha256": "f6b17dfc43adf583de7f9e77d4a587645eada5f12d04af251e22b0e9bea64f3f",
       "source": "KR-ART-53-7",
-      "temporal": {
-        "dayLE": {
-          "days": 21,
-          "earlier": {
-            "event": {
-              "key": "billPromulgationDate"
-            }
-          },
-          "later": "asOf"
-        }
-      },
+      "temporal": null,
       "title": "특별규정이 없는 공포 법률의 효력 발생",
       "to": null,
       "validity": null
@@ -16693,14 +16438,7 @@
       },
       "sha256": "e0677caaf18c7a2029d710d92487374c9be1b74def7f6fa80ab5df22feaa89aa",
       "source": "KR-ART-65-2",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentVoteDate",
-          "expiry": "impeachmentVoteDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵소추안의 발의와 의결 정족수 충족",
       "to": null,
       "validity": null
@@ -16952,14 +16690,7 @@
       "regime": "literalOnly",
       "sha256": "53a90e378359847c5263ad989d733dd7a7dd0e08d2a0772198e803c594b61c52",
       "source": "KR-ART-65-3",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentDecisionDate",
-          "expiry": "impeachmentDecisionDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵소추 의결 후 심판 전 권한행사의 정지",
       "to": null,
       "validity": null
@@ -17121,14 +16852,7 @@
       "regime": "literalOnly",
       "sha256": "f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e",
       "source": "KR-ART-65-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "impeachmentDecisionDate",
-          "expiry": "impeachmentDecisionDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "탄핵결정에 따른 파면과 민사·형사책임 불면제",
       "to": null,
       "validity": null
@@ -17663,14 +17387,7 @@
       "regime": "literalOnly",
       "sha256": "bbe6a345aa6d31b86c51f9e92125170e23546d7588fde924e6e3ed1e87514c40",
       "source": "KR-ART-111-4",
-      "temporal": {
-        "window": {
-          "endMonths": 0,
-          "event": "courtPresidentConsentDate",
-          "expiry": "courtPresidentConsentDate",
-          "startMonths": 0
-        }
-      },
+      "temporal": null,
       "title": "국회 동의를 받은 재판관의 헌법재판소장 임명 권능",
       "to": null,
       "validity": null

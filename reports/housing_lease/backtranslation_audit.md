@@ -11,7 +11,6 @@
 - 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
 - 요건 (주택 인도 완료 (housingDelivered) 그리고 (전입신고 완료 (주민등록 간주) (residentRegistrationFiled) 그리고 기준일(평가일)이 housingDeliveryDate, residentRegistrationDate 중 가장 늦은 날의 익일 0시 이후(해당 시각 포함)))
 - 예외 없음
-- 시간 효과 기준일(평가일)이 housingDeliveryDate, residentRegistrationDate 중 가장 늦은 날의 익일 0시 이후(해당 시각 포함)
 - 도출 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party
 - 도출 법률행위 효력 lease · relativeValid true
 - 도출 제도적 사실 opposing_power(tenant, house)
@@ -151,7 +150,6 @@
 - 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
 - 요건 ["leaseExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(기준일(평가일)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함) 그리고 (부정(["landlordNoticeDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months))))], 그 밖에는 [(부정(["landlordNoticeDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months)))]
 - 예외 (overdueRentMonths(months) ≥ 2(months) 또는 미결 판단 임차인으로서의 의무를 현저히 위반한 경우 (HL-SLOT-6-3-MATERIAL-BREACH · highProbability · 부담 landlord))
-- 시간 효과 leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)
 - 도출 제도적 사실 implied_lease_renewal(tenant, landlord, house)
 - 간주 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다
 - 공통 원문 사유 제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외
@@ -182,7 +180,6 @@
 - 적용 기준 terminationNoticeReceiptDate · 2008-03-21부터 미정까지(종료일 제외)
 - 요건 (["leaseExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(RULE-HL-6_2-NOTICE의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination) 그리고 기준일(terminationNoticeReceiptDate)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함))], 그 밖에는 [RULE-HL-6_2-NOTICE의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination)] [renewal] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
 - 예외 없음
-- 시간 효과 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)
 - 상태 전이 RULE-HL-6_2-NOTICE의 권능으로 tenant → landlord · 대상 house · 관할 KR · 행위 notify_lease_termination (tenantSentTerminationNotice) · terminationNoticeReceiptDate부터 3개월 · 관찰 leaseEnded · 적법성 미지정
 - 도출 제도적 사실 renewed_lease_terminated(tenant, landlord, house)
 - 공통 원문 사유 제6조의2 제1항(묵시적 갱신 임차인의 계약해지 통지권)과 제2항(도달 후 3개월 경과 효력 발생)은 단일 해지 형성권의 행사와 시간적 효력 발생 시점
@@ -218,7 +215,6 @@
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
 - 요건 (["leaseExpiryDate","renewalDemandDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 renewalDemandDate 발생(평가일까지)], 그 밖에는 [(monthsBeforeExpiry(months) ≥ 2(months) 그리고 monthsBeforeExpiry(months) ≤ 6(months))] 그리고 (renewalUsedCount(scalar) < 1(scalar) 그리고 임차인 계약갱신 요구 행사 (tenantDemandedRenewal)))
 - 예외 (overdueRentMonths(months) ≥ 2(months) 또는 (2호: 거짓·부정 임차 (fraudulentLease) 또는 (3호: 합의 상당 보상 제공 (agreedCompensation) 또는 (4호: 무단 전대 (unauthorizedSublease) 또는 (5호: 고의·중과실 파손 (grossNegligenceDamage) 또는 (6호: 목적물 멸실 (housingDestroyed) 또는 (7호: 적법 철거·재건축 (demolitionOrReconstruction) 또는 (미결 판단 임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우 (HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE · highProbability · 부담 landlord) 또는 미결 판단 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유 (HL-SLOT-6_3-1-9-SERIOUS-REASON · highProbability · 부담 landlord)))))))))
-- 시간 효과 leaseExpiryDate 기준 6~2개월 전 구간에 renewalDemandDate 발생(평가일까지)
 - 도출 지위 권능 · tenant → landlord · 작위 renew_lease_for_two_years_once (maxUses=1, durationYears=2)
 - 공통 원문 사유 제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도
 - 적용 배제 RULE-HL-6-1 · notwithstandingClause
@@ -280,7 +276,6 @@
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
 - 요건 ((미결 판단 조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때 (HL-SLOT-7-1-INAPPROPRIATE-RENT · highProbability · 부담 $proponent) 그리고 ["lastRentAgreementOrIncreaseDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)], 그 밖에는 [monthsSinceLastIncrease(months) ≥ 12(months)]) 그리고 ["currentRentWon","requestedRentWon"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(requestedRentWon(won) ≥ currentRentWon(won) 그리고 requestedRentWon(won) ≤ (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간))], 그 밖에는 [(requestedIncreaseRatioPct(scalar) ≥ 0(scalar) 그리고 requestedIncreaseRatioPct(scalar) × 100bp ≤ localOrdinanceCapBps 부재 확인 시 500(bps), 존재 시 최솟값(500(bps), localOrdinanceCapBps(bps)), 미입력 시 두 값의 구간)])
 - 예외 없음
-- 시간 효과 lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)
 - 도출 지위 권능 · landlord → tenant · 작위 increase_rent_within_5_percent_cap (maxFractionDenominator=20, waitYears=1)
 - 산식 maxRentAfterIncreaseWon = (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간)
 - 산식 maxRentIncreaseWon = localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간
@@ -337,7 +332,6 @@
 - 적용 기준 terminationNoticeReceiptDate · 2020-07-31부터 미정까지(종료일 제외)
 - 요건 (["renewalDemandDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination) 그리고 renewalDemandDate이(가) terminationNoticeReceiptDate 당일 또는 그 이전)], 그 밖에는 [RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination)] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
 - 예외 없음
-- 시간 효과 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)
 - 상태 전이 RULE-HL-6_3-4의 권능으로 tenant → landlord · 대상 house · 관할 KR · 행위 notify_lease_termination (tenantSentTerminationNotice) · terminationNoticeReceiptDate부터 3개월 · 관찰 leaseEnded · 적법성 미지정
 - 도출 제도적 사실 renewed_lease_terminated(tenant, landlord, house)
 - 원규칙 RULE-HL-6_2-1

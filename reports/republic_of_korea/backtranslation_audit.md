@@ -66,7 +66,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 ((제49조 일반 의결 안건이 이 법률안임 (assemblyMotionIsBill) 그리고 ["courtPresidentConsentMotion"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(일반 표결의 안건이 해당 후보자의 임명동의안임 (courtPresidentConsentMotion))], 그 밖에는 [0(scalar) = 0(scalar)]) 그리고 (제도적 사실 assembly_motion_passed(assembly, motion) 그리고 (billGovernmentReceiptDate 기준 0~0개월 전 구간에 billGovernmentReceiptDate 발생(평가일까지) 그리고 (billVoteDate이(가) billGovernmentReceiptDate 당일 또는 그 이전 그리고 1988-02-25 ≤ billVoteDate))))
 - 예외 없음
-- 시간 효과 1988-02-25 ≤ billVoteDate
 - 도출 제도적 사실 passed_bill_received(bill, government)
 - 도출 지위 의무 · president → assembly · 작위 promulgate_unless_returned (withinDays=15)
 - 해석 선택 [modelingAssumption] 국회에서 의결된 법률안 → 제49조 일반 의결을 거친 법률안 한 건의 의결일과 정부 이송일을 확인함 (이 헌법 시행 전 의결, 다른 의안의 가결이나 아직 이송되지 않은 법률안에 공포 기한을 적용하지 않음)
@@ -84,7 +83,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 passed_bill_received(bill, government) 그리고 (대통령이 해당 법률안에 이의가 있음 (billObjection) 그리고 부정(billGovernmentReceiptDate + 16일 ≤ 평가일)))
 - 예외 없음
-- 시간 효과 billGovernmentReceiptDate + 16일 ≤ 평가일
 - 도출 지위 권능 · president → assembly · 작위 request_reconsideration_of_bill
 - 공통 원문 사유 재의 요구의 권능과 이미 행사한 요구의 기한·형식을 다른 시점에서 검사함
 - 해석 선택 [modelingAssumption] 재의를 요구할 수 있다 → 정부 이송과 이의를 전제로 15일 말일까지의 권능을 확인함 (대통령직의 권능과 특정인의 실제 행사 가능성을 분리함)
@@ -101,7 +99,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 passed_bill_received(bill, government) 그리고 (대통령이 해당 법률안에 이의가 있음 (billObjection) 그리고 ((billGovernmentReceiptDate이(가) billReturnDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billReturnDate) 그리고 billReturnDate 기준 0~0개월 전 구간에 billReturnDate 발생(평가일까지))) 그리고 (이의서를 붙여 국회로 환부하고 재의를 요구함 (billReturnedWithWrittenObjection) 그리고 (부정(제도적 사실 partial_or_amended_return(bill)) 그리고 (["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billReturnDate이(가) billPromulgationDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ["impeachmentVoteDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","billReturnByImpeachedOfficer","billReturnAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(billReturnDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer))) 또는 ((부정(재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 재의 요구 권한이 확인됨 (billReturnAlternativeAuthorized)) 또는 (재의 요구 행위자가 이 탄핵소추 대상자와 동일함 (billReturnByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (부정(제도적 사실 official_authority_suspended(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate + 1일 ≤ billReturnDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))))))], 그 밖에는 [0(scalar) = 0(scalar)]))))))
 - 예외 없음
-- 시간 효과 impeachmentDecisionDate + 1일 ≤ billReturnDate
 - 도출 제도적 사실 reconsideration_requested(bill)
 - 공통 원문 사유 재의 요구의 권능과 이미 행사한 요구의 기한·형식을 다른 시점에서 검사함
 - 해석 선택 [modelingAssumption] 기간내에 → 수령일부터 15일 기한 말일까지 원안 전부를 환부한 재의 요구의 행사 여부를 확인함 (폐회 중에도 같은 조건을 적용하고 환부일 당시의 기한 준수를 나중에도 조회함)
@@ -148,7 +145,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 reconsideration_requested(bill) 그리고 (billReturnDate이(가) billRevoteDate 당일 또는 그 이전 그리고 (billRevoteDate 기준 0~0개월 전 구간에 billRevoteDate 발생(평가일까지) 그리고 (전과 같은 법률안으로 재의결 (billRevoteSameText) 그리고 (명단 billRevoteMembers의 ["yes","no","abstain"] 소속 인원 > 명단 billRevoteMembers의 ["absent"] 소속 인원 그리고 명단 billRevoteMembers의 ["yes"] 소속 인원 ≥ 명단 billRevoteMembers의 ["no","abstain"] 소속 인원 × 2)))))
 - 예외 없음
-- 시간 효과 billRevoteDate 기준 0~0개월 전 구간에 billRevoteDate 발생(평가일까지)
 - 명단 billRevoteMembers · 분류 ["yes","no","abstain","absent"] · 단일 구성원 분류 [] · 지분 가중치 []
 - 도출 제도적 사실 law_confirmed_on_revote(bill)
 - 공통 원문 사유 제4항 수리 후 재의 의무와 재의결에 의한 확정을 나누어 확인함
@@ -167,7 +163,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 passed_bill_received(bill, government) 그리고 (billGovernmentReceiptDate + 16일 ≤ 평가일 그리고 (["billReturnDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 16일 ≤ billReturnDate], 그 밖에는 [15일 기한 내 재의 요구 없음 (noBillReturnWithin15Days)] 그리고 ["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 16일 ≤ billPromulgationDate], 그 밖에는 [15일 기한 내 공포 없음 (noBillPublicationWithin15Days)])))
 - 예외 없음
-- 시간 효과 billGovernmentReceiptDate + 16일 ≤ billPromulgationDate
 - 도출 제도적 사실 law_confirmed_by_inaction(bill)
 - 해석 선택 [modelingAssumption] 공포나 재의의 요구를 하지 아니한 때 → 15일 기한의 말일 다음 날부터 두 부작위를 각각 확인함 (사건일이 있으면 그 날짜를 우선하고 누락만으로 부작위를 확정하지 않음)
 - 대조 항목 ‘공포나’ → `/pre/args/1/args/1/args/1/args/2/args/0` = `noBillPublicationWithin15Days` · 검토 대기
@@ -200,7 +195,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 confirmed_law_requires_promulgation(bill) 그리고 ((((제도적 사실 law_confirmed_on_revote(bill) 그리고 (billRevoteDate이(가) confirmedBillReceiptDate 당일 또는 그 이전 그리고 confirmedBillReceiptDate 기준 0~0개월 전 구간에 confirmedBillReceiptDate 발생(평가일까지))) 그리고 (confirmedBillReceiptDate + 6일 ≤ 평가일 그리고 ["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [confirmedBillReceiptDate + 6일 ≤ billPromulgationDate], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (제도적 사실 law_confirmed_by_inaction(bill) 그리고 (billGovernmentReceiptDate + 22일 ≤ 평가일 그리고 ["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 22일 ≤ billPromulgationDate], 그 밖에는 [0(scalar) = 0(scalar)]))) 그리고 별도 5일 기한 내 대통령 공포가 없었음 (noPresidentialPublicationWithin5Days)))
 - 예외 없음
-- 시간 효과 billGovernmentReceiptDate + 22일 ≤ billPromulgationDate
 - 도출 지위 권능 · speaker → assembly · 작위 promulgate_law
 - 도출 지위 의무 · speaker → assembly · 작위 promulgate_law
 - 공통 원문 사유 같은 제6항에서 대통령의 즉시 공포 의무와 별도 기한 경과 후 국회의장의 공포를 나누어 확인함
@@ -219,7 +213,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 ((billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지) 그리고 ((부정(이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker)) 그리고 (["impeachmentVoteDate","impeachmentDecisionDate","impeachingPresident","otherImpeachableOfficer","impeachmentStillPending","impeachmentGranted","billPublicationByImpeachedOfficer","billPublicationAlternativeAuthorized"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(billPromulgationDate + 1일 ≤ impeachmentVoteDate 또는 ((1988-02-25 ≤ impeachmentVoteDate 그리고 부정(제도적 사실 impeachment_resolution(assembly, officer))) 또는 ((부정(법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer)) 그리고 소추 대상자와 다른 행위자에게 당시 법률 공포 권한이 확인됨 (billPublicationAlternativeAuthorized)) 또는 (법률 공포 행위자가 이 탄핵소추 대상자와 동일함 (billPublicationByImpeachedOfficer) 그리고 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (부정(제도적 사실 official_authority_suspended(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate + 1일 ≤ billPromulgationDate 그리고 부정(해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))))))))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ((제도적 사실 passed_bill_received(bill, government) 그리고 ((billGovernmentReceiptDate이(가) billPromulgationDate 당일 또는 그 이전 그리고 (부정(billGovernmentReceiptDate + 16일 ≤ billPromulgationDate) 그리고 billPromulgationDate 기준 0~0개월 전 구간에 billPromulgationDate 발생(평가일까지))) 그리고 ["billReturnDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 16일 ≤ billReturnDate], 그 밖에는 [15일 기한 내 재의 요구 없음 (noBillReturnWithin15Days)])) 또는 (((제도적 사실 law_confirmed_on_revote(bill) 그리고 (billRevoteDate이(가) confirmedBillReceiptDate 당일 또는 그 이전 그리고 confirmedBillReceiptDate 기준 0~0개월 전 구간에 confirmedBillReceiptDate 발생(평가일까지))) 그리고 confirmedBillReceiptDate이(가) billPromulgationDate 당일 또는 그 이전) 또는 (제도적 사실 law_confirmed_by_inaction(bill) 그리고 billGovernmentReceiptDate + 16일 ≤ billPromulgationDate))))) 또는 (이 법률의 공포 주체가 국회의장임 (billPromulgatedBySpeaker) 그리고 지위 권능 · speaker → assembly · 작위 promulgate_law))) 그리고 (효력 발생일의 특별규정이 없음 (noSpecialCommencement) 그리고 billPromulgationDate + 21일 ≤ 평가일))
 - 예외 없음
-- 시간 효과 billPromulgationDate + 21일 ≤ 평가일
 - 도출 제도적 사실 promulgated_law_in_force(bill)
 - 해석 선택 [modelingAssumption] 공포한 날로부터 20일을 경과함으로써 → 공포 당일을 빼고 20일이 경과한 다음 날부터 효력이 발생함 (대통령직을 통한 공포는 소추 사건 병합 시 공포일의 행사 자격을 환부와 별도로 확인함)
 - 대조 항목 ‘특별한 규정이 없는 한’ → `/pre/args/1/args/0/args/0` = `noSpecialCommencement` · 검토 대기
@@ -250,7 +243,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 ((1988-02-25 ≤ impeachmentVoteDate 그리고 impeachmentVoteDate 기준 0~0개월 전 구간에 impeachmentVoteDate 발생(평가일까지)) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther","unsignedYes","unsignedOther"] 소속 인원 > 0(scalar) 그리고 (((부정(대통령에 대한 탄핵소추 (impeachingPresident)) 그리고 제65조 제1항의 대통령 외 공무원에 해당함 (otherImpeachableOfficer)) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther"] 소속 인원 × 2 ≥ 명단 impeachmentMembers의 ["unsignedYes","unsignedOther"] 소속 인원 그리고 명단 impeachmentMembers의 ["signedYes","unsignedYes"] 소속 인원 > 명단 impeachmentMembers의 ["signedOther","unsignedOther"] 소속 인원)) 또는 (대통령에 대한 탄핵소추 (impeachingPresident) 그리고 (명단 impeachmentMembers의 ["signedYes","signedOther"] 소속 인원 > 명단 impeachmentMembers의 ["unsignedYes","unsignedOther"] 소속 인원 그리고 명단 impeachmentMembers의 ["signedYes","unsignedYes"] 소속 인원 ≥ 명단 impeachmentMembers의 ["signedOther","unsignedOther"] 소속 인원 × 2)))))
 - 예외 없음
-- 시간 효과 impeachmentVoteDate 기준 0~0개월 전 구간에 impeachmentVoteDate 발생(평가일까지)
 - 명단 impeachmentMembers · 분류 ["signedYes","signedOther","unsignedYes","unsignedOther"] · 단일 구성원 분류 [] · 지분 가중치 []
 - 도출 제도적 사실 impeachment_resolution(assembly, officer)
 - 공통 원문 사유 제2항의 형식상 소추 의결과 제1항의 실체적 근거까지 확인한 권능 행사를 구분
@@ -285,7 +277,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 impeachment_resolution(assembly, officer) 그리고 ["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 부정(impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지)))], 그 밖에는 [기준일 현재 탄핵심판이 끝나지 않음 (impeachmentStillPending)])
 - 예외 없음
-- 시간 효과 impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지)
 - 도출 지위 무권능 · officer → state · 작위 exercise_official_authority
 - 도출 제도적 사실 official_authority_suspended(officer)
 - 해석 선택 [modelingAssumption] 탄핵심판이 있을 때까지 → 소추 의결일부터 심판일 전날까지 정지로 표시하고 심판일 미입력 시 계속 중인지 확인함 (심판 결과와 정지의 종기를 구별하고 일자만으로 당일 선후를 추정하지 않음)
@@ -302,7 +293,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 ((RULE-KR-111-1-2의 지지 경로로 성립한 판단 (지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment) 그리고 제도적 사실 impeachment_concurrence_threshold(officer)) 그리고 (impeachmentVoteDate이(가) impeachmentDecisionDate 당일 또는 그 이전 그리고 (impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지) 그리고 해당 공직자에 대하여 탄핵 인용결정이 선고됨 (impeachmentGranted))))
 - 예외 없음
-- 시간 효과 impeachmentDecisionDate 기준 0~0개월 전 구간에 impeachmentDecisionDate 발생(평가일까지)
 - 도출 제도적 사실 removed_from_office(officer)
 - 도출 제도적 사실 no_civil_exemption_from_impeachment(officer)
 - 도출 제도적 사실 no_criminal_exemption_from_impeachment(officer)
@@ -373,7 +363,6 @@
 - 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
 - 요건 (["assemblyMotionIsBill"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(제49조 일반 의결 안건이 이 법률안임 (assemblyMotionIsBill))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 (일반 표결의 안건이 해당 후보자의 임명동의안임 (courtPresidentConsentMotion) 그리고 (소장 임명동의 대상자가 이미 헌법재판소 재판관임 (courtPresidentIsJustice) 그리고 (제도적 사실 assembly_motion_passed(assembly, motion) 그리고 (1988-02-25 ≤ courtPresidentConsentDate 그리고 courtPresidentConsentDate 기준 0~0개월 전 구간에 courtPresidentConsentDate 발생(평가일까지))))))
 - 예외 없음
-- 시간 효과 courtPresidentConsentDate 기준 0~0개월 전 구간에 courtPresidentConsentDate 발생(평가일까지)
 - 도출 지위 권능 · president → candidate · 작위 appoint_constitutional_court_president
 - 해석 선택 [modelingAssumption] 국회의 동의 → 동의안에 일반 의결 요건이 적용되고 이 헌법 시행 이후 동의일이 도래한 경우를 연결함 (재판관 자격과 국회 동의가 있어도 대통령의 실제 임명은 별도로 확인해야 함)
 - 대조 항목 ‘재판관 중에서’ → `/pre/args/1/args/1/args/0/args/0` = `courtPresidentIsJustice` · 검토 대기

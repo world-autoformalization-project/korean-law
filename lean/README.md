@@ -106,3 +106,5 @@ Grounding.Signature.template names the slots in a registered declaration. A conc
 [Law vocabulary](../docs/semantics/vocabulary.md) separates signatures from rule conditions and keeps a common concept in one module when statutes and decrees exchange it.
 
 Historical grants exclude future anchors. Transition state is local to the ordered parties, object, jurisdiction and result. A supplied observation shared by distinct scopes is ambiguous and rejected. See [transitions](../docs/semantics/transitions.md).
+
+The exported `temporal` field is the rule’s declared effect. Dates inside `pre` and `exc` retain their logical scope. A test of an elapsed interval under a negation or alternative never supplies an effect.
