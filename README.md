@@ -30,4 +30,4 @@ npm run harness:strict
 echo '{"timeline":{"asOf":"2026-04-30","events":{"terminationNoticeReceiptDate":"2026-01-31"}},"facts":{"renewedByImpliedRenewal":true,"tenantSentTerminationNotice":true}}' | node scripts/run.mjs eval
 ```
 
-[Lean 입력·결과](lean/README.md) · [Rust 도구](rust/README.md) · [법령 작성](docs/LAW_PORTING_PROCEDURE.md) · [해석](src/interpretive/README.md) · [TLA+](tla/README.md) · [검증 범위와 이전 안내](docs/semantics/backend-conformance.md) · [이관표](docs/MIGRATION_COVERAGE.md) · [적대적 감사](docs/ADVERSARIAL_AUDIT.md) · [원문 대조](reports/_legal_system/backtranslation_audit.md) · [기여](CONTRIBUTING.md) · [변경 이력](CHANGELOG.md)
+[Lean 입력·결과](lean/README.md) · [Rust 도구](rust/README.md) · [법령 작성](docs/LAW_PORTING_PROCEDURE.md) · [해석](src/interpretive/README.md) · [TLA+](tla/README.md) · [검증 범위와 이전 안내](docs/semantics/backend-conformance.md) · [이관표](docs/MIGRATION_COVERAGE.md) · [구조 개선과 검증 범위](docs/STRUCTURAL_REVIEW.md) · [적대적 감사](docs/ADVERSARIAL_AUDIT.md) · [원문 대조](reports/_legal_system/backtranslation_audit.md) · [기여](CONTRIBUTING.md) · [변경 이력](CHANGELOG.md)
