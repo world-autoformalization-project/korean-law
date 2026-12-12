@@ -34,6 +34,7 @@ private def initialDuty : ObligationSpec where
     { (Concepts.presidential "promulgate_unless_returned" "bill").action true with qualifiers := [("withinDays","15")]}
   objectId := "bill"
   jurisdiction := "KR"
+  accrual := some {trigger := {event := receipt}, onExpiry := .unresolved, violationAfter := some 16}
   performances := [firstPublication,laterPublication]
   releases := [⟨"RULE-KR-53-2",requested⟩,speakerPublication]
   violation := some ("RULE-KR-53-5",missed)
@@ -145,6 +146,7 @@ private def reconsiderDuty : ObligationSpec where
   duty := .duty "assembly" "president" (Concepts.reconsider.action true)
   objectId := "bill"
   jurisdiction := "KR"
+  accrual := some {trigger := {event := returned}, onExpiry := .unresolved}
   performances := [⟨"RULE-KR-53-4-RECONSIDER",reconsidered⟩]
 
 def RULE_KR_53_4_DUTY : 규범 where
@@ -161,6 +163,9 @@ def RULE_KR_53_4_DUTY : 규범 where
   additional := [reconsiderPower]
   obligation := some reconsiderDuty
   references := [RULE_KR_53_2.id]
+  interpretiveCommitments := [
+    {phrase := "재의의 요구", choice := "적법한 환부일을 재의 의무 발생일로 둠"
+     rationale := "뒤의 재표결과 그 결과를 발생 요건에 섞지 않음"}]
 
 def RULE_KR_53_4_RECONSIDER : 규범 where
   id := "RULE-KR-53-4-RECONSIDER"
@@ -255,6 +260,9 @@ private def laterDuty : ObligationSpec where
   duty := .duty "president" "assembly" ((Concepts.presidential "promulgate_without_delay" "bill").action true)
   objectId := "bill"
   jurisdiction := "KR"
+  accrual := some {
+    trigger := {event := receipt, days := 16}, onExpiry := .unresolved
+    alternative := some {event := returned, withinDays := 15, trigger := {event := revote}}}
   performances := [laterPublication]
   releases := [speakerPublication]
 
@@ -272,6 +280,9 @@ def RULE_KR_53_6 : 규범 where
   additional := [immediate,laterPower]
   obligation := some laterDuty
   references := [RULE_KR_53_4.id,RULE_KR_53_5.id]
+  interpretiveCommitments := [
+    {phrase := "확정된 법률", choice := "기한 내 환부 기록이 있으면 재의결일, 그 밖에는 정부 수령 16일 뒤의 확정 여부를 검사함"
+     rationale := "기한 도과 또는 재표결 일자만으로 확정되었다고 보지 않고 각 경로의 요건도 확인함"}]
 
 private def speakerPower := Concepts.speakerPublication.template "assembly"
 private def retransferred := 판단 confirmedAgain 그리고 byDate revote again 그리고 occurred again
@@ -279,6 +290,9 @@ private def speakerDuty : ObligationSpec where
   duty := .duty "speaker" "assembly" (Concepts.speakerPublication.action true)
   objectId := "bill"
   jurisdiction := "KR"
+  accrual := some {
+    trigger := {event := receipt, days := 22}, onExpiry := .unresolved
+    alternative := some {event := returned, withinDays := 15, trigger := {event := again, days := 6}}}
   performances := [speakerPublication]
   releases := [laterPublication]
 
