@@ -64,6 +64,16 @@
       "RULE-CIVIL-17-2",
       "exclude",
       "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-770-1",
+      "references",
+      "RULE-CIVIL-768"
+    ],
+    [
+      "RULE-CIVIL-770-2",
+      "references",
+      "RULE-CIVIL-768"
     ]
   ],
   "module": {
@@ -74,7 +84,7 @@
     "statuteId": "KR-LAW-CIVIL-CODE",
     "stipulable": [],
     "tables": [],
-    "title": "민법 (미성년자의 능력, 법률행위의 취소, 임대차, 상속)"
+    "title": "민법 (미성년자의 능력, 법률행위의 취소, 임대차, 혈족, 상속)"
   },
   "rules": [
     {
@@ -3870,6 +3880,426 @@
         }
       },
       "title": "미성년자의 법정대리인 동의에 관한 속임수",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제4편 제1장 제768조 (혈족의 정의)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "기준일에 인정된 자녀에서 부모로의 관계를 한 세대 이상 따라감",
+          "phrase": "직계존속과 직계비속",
+          "rationale": "관계의 성립 자체를 별도로 확인하고 자기 자신을 제외함",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "부모 한 명 이상을 공유하면 형제자매이고 비직계 두 사람이 직계존속을 공유하면 방계로 봄",
+          "phrase": "형제자매",
+          "rationale": "공통 직계존속에서 두 갈래로 이어지는 경로로 형제자매와 양쪽의 직계비속을 포괄함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "blood_relative",
+            [
+              "self",
+              "relative"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-768",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "pathQuery/civilParent/forward",
+              "상대방이 자기의 직계존속",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "pathQuery/civilParent/reverse",
+                  "상대방이 자기의 직계비속",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "pathQuery/civilParent/common",
+                  "자기와 상대방에게 공통의 직계존속이 있음",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "self",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "f962ad4fad1ecc93aa18a7b602b422ed72718746ee197f580ab1b122662d0954",
+      "source": "CIVIL-ART-768",
+      "temporal": null,
+      "title": "직계 또는 방계 혈족의 성립",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제4편 제1장 제770조 제1항 (혈족의 촌수의 계산)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "직계 경로에서 부모와 자녀 사이를 1로 세고 최단 세수와 제시된 촌수를 비교함",
+          "phrase": "그 세수를 정한다",
+          "rationale": "경로가 여럿이면 가장 가까운 관계 한 건만 확인함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "lineal_degree_matches",
+            [
+              "self",
+              "relative",
+              "bloodDegree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-770-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "blood_relative",
+                  [
+                    "self",
+                    "relative"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "pathQuery/civilParent/forward",
+                      "상대방이 자기의 직계존속",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          "bloodDegree",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          "pathQuery/civilParent/forwardDistance",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "pathQuery/civilParent/reverse",
+                      "상대방이 자기의 직계비속",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          "bloodDegree",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          "pathQuery/civilParent/reverseDistance",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "self",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-768"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "3d9b2a3b693bccf717710349770db84cb815e98a031709d4d78830368b816e3f",
+      "source": "CIVIL-ART-770-1",
+      "temporal": null,
+      "title": "직계혈족의 촌수 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제4편 제1장 제770조 제2항 (혈족의 촌수의 계산)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "두 사람 사이에 직계 경로가 없을 때에만 공통 직계존속을 거친 경로를 사용함",
+          "phrase": "방계혈족",
+          "rationale": "직계 관계에서 그보다 윗세대도 공유하는 경우의 중복을 막음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "하나의 공통 직계존속까지 양쪽 세수를 더하고 가장 작은 합과 제시된 촌수를 비교함",
+          "phrase": "통산하여",
+          "rationale": "공통 직계존속별 합을 구분하고 여러 경로의 세수를 중복하여 합산하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "collateral_degree_matches",
+            [
+              "self",
+              "relative",
+              "bloodDegree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-770-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "blood_relative",
+                  [
+                    "self",
+                    "relative"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "pathQuery/civilParent/forward",
+                          "상대방이 자기의 직계존속",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "pathQuery/civilParent/reverse",
+                          "상대방이 자기의 직계비속",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "pathQuery/civilParent/common",
+                      "자기와 상대방에게 공통의 직계존속이 있음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          "bloodDegree",
+                          "scalar"
+                        ],
+                        "op": "input"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "pathQuery/civilParent/firstLeg",
+                              "scalar"
+                            ],
+                            "op": "input"
+                          },
+                          {
+                            "args": [
+                              "pathQuery/civilParent/secondLeg",
+                              "scalar"
+                            ],
+                            "op": "input"
+                          }
+                        ],
+                        "op": "add"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "self",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-768"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "eef81ac371997e2371c2935aa71782f6edcfacd811d395e7483f7f9975fd6b7d",
+      "source": "CIVIL-ART-770-2",
+      "temporal": null,
+      "title": "방계혈족의 촌수 확인",
       "to": null,
       "validity": null
     }

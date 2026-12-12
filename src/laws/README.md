@@ -23,3 +23,5 @@
 제141조의 소급무효는 [기록 시점에 따른 효력 조회](../../docs/semantics/civil-cancellation.md)로 당사자 사이에 한해 확인한다.
 
 [민법상 성년과 미성년자 동의](../../docs/semantics/civil-capacity.md)는 행위일별 제4조 연혁과 제5조·제6조·제17조·제826조의2를 조합한다.
+
+[혈족과 촌수](../../docs/semantics/kinship.md)는 민법 제768조와 제770조를 유한 친자관계에 적용한다.
