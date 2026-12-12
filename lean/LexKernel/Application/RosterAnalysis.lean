@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Completion
 import LexKernel.Application.Evaluate
 
 /-! Exact over the unknown memberships of one closed roster. Evidence,
@@ -5,47 +6,7 @@ import LexKernel.Application.Evaluate
 namespace LexKernel.Application.RosterAnalysis
 open Lean Semantics
 
-abbrev Assignment := List (String × Bool)
-
-def assignments : List String → List Assignment
-  | [] => [[]]
-  | id :: rest =>
-    let tail := assignments rest
-    tail.map ((id,false) :: ·) ++ tail.map ((id,true) :: ·)
-
-theorem assignments_length (ids : List String) :
-    (assignments ids).length = 2 ^ ids.length := by
-  induction ids with
-  | nil => rfl
-  | cons id ids ih =>
-    simp only [assignments, List.length_append, List.length_map, List.length_cons,
-      ih, Nat.pow_succ, Nat.mul_two]
-
-/-- Coverage in input order, including the empty assignment. -/
-theorem mem_assignments (ids : List String) (a : Assignment) :
-    a ∈ assignments ids ↔ a.map Prod.fst = ids := by
-  induction ids generalizing a with
-  | nil => simp [assignments]
-  | cons id ids ih =>
-    cases a with
-    | nil => simp [assignments]
-    | cons pair rest =>
-      rcases pair with ⟨k,b⟩
-      cases b <;> simp [assignments, ih, eq_comm] <;> exact and_comm
-
-theorem assignments_unique (ids : List String) : (assignments ids).Nodup := by
-  induction ids with
-  | nil => simp [assignments]
-  | cons id ids ih =>
-    unfold List.Nodup at *
-    rw [assignments, List.pairwise_append, List.pairwise_map, List.pairwise_map]
-    refine ⟨ih.imp ?_, ih.imp ?_, ?_⟩
-    · intro a b h; simp [h]
-    · intro a b h; simp [h]
-    · intro a ha b hb
-      obtain ⟨_,_,rfl⟩ := List.mem_map.mp ha
-      obtain ⟨_,_,rfl⟩ := List.mem_map.mp hb
-      simp
+export Completion (Assignment assignments assignments_length mem_assignments assignments_unique)
 
 structure Sample where
   choices : Assignment
@@ -93,6 +54,7 @@ private def layer (rows : List Sample) (value : Sample → Truth3) : Json :=
     | [(key,_)] => key
     | _ => "mixed"
   .mkObj [("consensus",.str consensus),
+    ("common",(Completion.agreed (rows.map value)).map truth |>.getD .null),
     ("counts",.mkObj (buckets.map fun (key,xs) => (key,toJson xs.length))),
     ("witnesses",.mkObj witnesses)]
 

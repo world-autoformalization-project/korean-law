@@ -1,0 +1,44 @@
+# 지정한 증거 가정의 비교
+
+한 사건에서 **바꿀 슬롯과 허용할 조합**을 지정한다. 이 비교는 모형의 출력에 관한 것이다. 어느 증거가 실제로 제출될지, 어느 결론이 법적으로 타당한지는 정하지 않는다.
+
+## 한 사건에서 실행하기
+
+저장소 루트에서 `node scripts/run.mjs eval`의 표준 입력으로 다음 한 줄을 보낸다. 해석 제안이 섞이지 않도록 기본 strict 모드만 허용한다.
+
+```json
+{"timeline":{"asOf":"2026-04-01","events":{"leaseExpiryDate":"2026-08-31","renewalDemandDate":"2026-04-01"}},"facts":{"renewedByDemand":false,"tenantDemandedRenewal":true,"renewalUsedCount":0,"maxRentPeriodsInArrearsByDemand":0},"slotAnalysis":{"rule":"RULE-HL-6_3-1","slots":["HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON"],"assignments":[[true,false],[false,true]]}}
+```
+
+이 [등록 규칙](../../lean/LexKernel/Laws/Statutes/HousingLease/Renewal.lean)의 현재 인식 층은 미정이며 민사 종결에서는 규칙이 채택된다. 두 행은 각각 하나의 거절 사유가 증명되었다고 가정하므로 두 행 모두 규칙이 채택되지 않는다. 둘 중 하나만 성립한다는 제한은 예시의 가정이다. 다른 거절 사유까지 부정 증거로 채우고 두 열을 독립적으로 보충하면 둘 다 거짓인 행에서 채택된다. [CLI 검사](../../tests/slot-analysis.test.mjs)는 각 행을 직접 입력한 결과와 대조한다.
+
+| 입력 | 비교 범위 |
+|---|---|
+| `assignments` 생략 | 선택한 열의 불리언 곱 전체. 독립은 조합에 별도 제한이 없다는 뜻이다. |
+| 명시한 행 | 열 순서와 일치하는 완전한 불리언 벡터만 검사한다. 상관관계를 추정하지 않는다. |
+| `assignments: []` | 가정이 하나도 없다. 공통값은 null이다. |
+| `slots: []`이고 행 생략 | 빈 배정 한 개로 원래 사건을 다시 평가한다. |
+
+[입력 검사](../../lean/LexKernel/Ports/SlotAnalysis.lean)는 최대 5개 열과 32개 행을 허용한다. 열이나 행의 중복, 잘못된 너비, 미등록 열, 이미 증명도에 도달한 값의 대체는 오류다. 기록일 이후에 적용되거나 공개되는 자료가 있는 열도 거절한다. 단일 사건만 지원하며 공동 평가, 관계 배분, 규범 심사, 명단 보충과 함께 쓰지 않는다.
+
+## 무엇이 변하는가
+
+[실행기](../../lean/LexKernel/Application/SlotAnalysis.lean)는 미입력, 명시적 미결, 증명도 미달의 긍정·부정, 명시적 증명 실패를 `slots[].basis`로 구분한다. 각 행은 이 열들에만 최고 증명도의 긍정·부정 증거를 가정한다. 원래 자료의 적용일과 공개일을 유지한다. 날짜가 없는 새 가정은 사건 전 기간에 적용된다. 가정한 값이 원자료의 증명력을 인증하지 않는다.
+
+판본 선택은 날짜가 같아 공유할 수 있다. 분기와 과거 발생일의 전제, 순환·공격의 고정점, 합의와 전이 검사는 각 행에서 다시 계산한다. 합의와 모순되거나 전이 검사를 통과하지 못한 행은 `rows[].error`로 보존하고 공통값 계산에서 제외한다. 이 거부는 해당 모형의 입력 검사에 한정된다. `inputContradictions`는 원래 평가와 같은 경고이며 자동 배제하지 않는다. 통과한 행이 현실에서 가능하거나 모든 개념이 일관된다는 보장은 없다.
+
+`current`는 원래 판정이다. `rows[].decision`은 각 행의 인식·재판·종결 층에서 다음 세 값을 보인다.
+
+- `rule`은 지목한 규칙의 채택 여부다.
+- `support`는 해당 생산자가 주결론을 지지하는지 나타낸다.
+- `judgment`는 다른 생산자를 포함한 공통 판단이다.
+
+`summary`의 `values`는 통과한 행에서 실제로 나온 값의 목록이다. 참과 거짓이 모두 있는 경우, 한쪽과 미정만 있는 경우, 미정만 있는 경우를 구별한다. `common`은 모든 행이 참 또는 거짓에 일치하면 그 결론이고, 그 밖에는 미정이다. 통과한 행이 하나도 없으면 null이다. 입력 자체가 빈 경우와 모든 행이 거부된 경우는 `rows`에서 구분한다. [반례](../../lean/LexKernel/CompletionTests.lean)는 부정 순환이 남는 경우, 이전 판본에서 근거를 읽는 경우와 하나의 지지 경로만 달라지는 경우를 포함한다.
+
+## 보존되는 범위
+
+[Completion](../../lean/LexKernel/Semantics/Completion.lean)의 `agreed_spec`은 통과한 행이 있을 때 보고된 공통값이 정보 순서에서 모든 값의 최대 하한임을 보인다. `agreed_pair`와 `agreed_append`는 [두 판단의 공통 정보](../../lean/LexKernel/Semantics/SharedSupport.lean)를 임의의 유한 목록으로 확장한다. `checked_iff`는 확정값 v의 보고에 성공한 증인이 있으며 모든 성공한 평가가 v여야 한다는 필요충분조건이다. `invariant_iff`에 따라 이 조건은 비어 있지 않은 모든 하위 범위에서 v가 보존되는 것과 동치다. 한 행만 있는 범위도 포함한다.
+
+이 정리는 가정의 범위를 좁힐 때 적용한다. 원래 사건이 가정 집합에 포함되거나 그 값이 유지된다고 전제하지 않는다. 입력 추가로 상세 분기가 선택되거나 절차상 증명 실패를 교체하면 기존의 확정값도 철회될 수 있다. [재컴파일 보존](../EXPRESSIVE_BOUNDARY.md)의 전제를 따로 확인한다.
+
+기존 [sensitivity](../../lean/LexKernel/Semantics/Analysis.lean)는 기록일에 미정인 모든 슬롯을 공급한 상태에서 도달 가능한 최대 12개 슬롯의 두 극을 비교한다. 기록일에 숨겨진 값도 미입력으로 본다. 이 분석은 각 행의 합의·전이 검사를 따로 수행하지 않으며 절차 종결의 규칙 채택만 비교한다. `DETERMINED_ACTIVE`와 `DETERMINED_INACTIVE`는 이 범위에서의 일치다. `current`와 다를 수 있다. `critical`은 양극의 평가가 달라지는 열이며 존재 여부 자체가 분기 선택에 미치는 효과까지 측정하지 않는다.

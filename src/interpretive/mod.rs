@@ -103,6 +103,10 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
         !nested || !fields.contains_key("normReview"),
         "nested normReview"
     );
+    ensure!(
+        !nested || !fields.contains_key("slotAnalysis"),
+        "nested slotAnalysis"
+    );
     if let Some(rows) = fields.get("relations") {
         ensure!(!nested, "nested relations");
         for key in fields.keys() {
@@ -129,6 +133,7 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                     | "pathQuery"
                     | "effectQuery"
                     | "rosterAnalysis"
+                    | "slotAnalysis"
                     | "units"
                     | "facts"
                     | "procedure"
@@ -374,6 +379,10 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
         return query(&case);
     }
     prepare(&case, false)?;
+    ensure!(
+        mode == Mode::Strict || case.get("slotAnalysis").is_none(),
+        "slotAnalysis requires strict mode"
+    );
     let strict = query(&case)?;
     if strict.get("error").is_some() {
         return Ok(strict);
