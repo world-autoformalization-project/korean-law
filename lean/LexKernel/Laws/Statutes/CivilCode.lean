@@ -1,4 +1,5 @@
 import LexKernel.Laws.Statutes.CivilCode.Cancellation
+import LexKernel.Laws.Statutes.CivilCode.Succession
 
 namespace LexKernel.Laws.Statutes.CivilCode
 
@@ -24,9 +25,8 @@ def RULE_CIVIL_618 : 규범 where
 
 def statute : StatutePackage where
   lawPath := "statutes/civil_code"
-  title := "민법 (법률행위의 취소와 임대차)"
+  title := "민법 (법률행위의 취소, 임대차, 상속)"
   statuteId := "KR-LAW-CIVIL-CODE"
-  rules := cancellationRules ++ [
-    RULE_CIVIL_618]
+  rules := cancellationRules ++ [RULE_CIVIL_618] ++ successionRules
 
 end LexKernel.Laws.Statutes.CivilCode

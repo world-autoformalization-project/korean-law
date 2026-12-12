@@ -17,3 +17,5 @@
 [형사법](../../docs/semantics/criminal-proof.md)은 불처벌 근거, 증거에 의한 사실인정과 증명 부족에 따른 무죄 선고 의무를 구분한다.
 
 [헌법 제49조](../../docs/semantics/assembly-vote.md)는 동일한 명부로 출석정족수와 찬성정족수를 각각 계산하고 가부동수를 구별한다.
+
+[민법상 상속과 대습](../../docs/semantics/succession.md)은 상속인별 가중치와 피대습자 몫 안에서의 분배를 분리한다.

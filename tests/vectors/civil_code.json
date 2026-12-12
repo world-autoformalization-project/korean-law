@@ -153,5 +153,110 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "CIVIL_COHERITANCE",
+    "description": "피상속인의 배우자와 동순위 직계비속 두 명이 공동상속하는 경우 배우자에게 5할을 가산한다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "successionOpeningDate": "2026-04-10"
+        }
+      },
+      "facts": {
+        "coheirsSameRank": true,
+        "peersAreDescendants": true,
+        "peersAreAscendants": false
+      },
+      "rosters": {
+        "civilCoheirs": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "A",
+              "class": "peer",
+              "included": true
+            },
+            {
+              "id": "B",
+              "class": "peer",
+              "included": true
+            },
+            {
+              "id": "S",
+              "class": "spouse",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-1009-1": "false",
+          "RULE-CIVIL-1009-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:statutory_shares_with_spouse(estate)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "CIVIL_SUBSTITUTION",
+    "description": "상속개시 전 사망한 형제자매의 직계비속 두 명과 배우자에게 피대습자 몫 안에서 지분을 배분한다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "successionOpeningDate": "2026-04-10",
+          "predecessorDeathDate": "2026-04-09"
+        }
+      },
+      "facts": {
+        "wouldInheritAsDescendant": false,
+        "wouldInheritAsSibling": true,
+        "substitutesSameBranch": true,
+        "predecessorDisqualified1004": false,
+        "predecessorLostRight1004_2": false
+      },
+      "rosters": {
+        "civilSubstitutes": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "A",
+              "class": "descendant",
+              "included": true
+            },
+            {
+              "id": "B",
+              "class": "descendant",
+              "included": true
+            },
+            {
+              "id": "S",
+              "class": "spouse",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-CIVIL-1001": "true",
+          "RULE-CIVIL-1003-2": "true",
+          "RULE-CIVIL-1010-1": "true",
+          "RULE-CIVIL-1010-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:relative_shares_within_predecessor_share(civilSubstitutes,predecessor)": "true"
+        }
+      }
+    }
   }
 ]

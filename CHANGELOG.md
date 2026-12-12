@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Port Civil Code arts. 1001, 1003(2), 1009 and 1010 using role counts and rational share bounds.
 - Model Constitution art. 49 with a single roll of yes, no, abstaining and absent members.
 - Port Criminal Act arts. 9, 13, 14, 21(1) and Criminal Procedure Act arts. 307 and 325.
 - Prove finite three-valued expressibility and epistemic refinement across compatible recompilations, with branch changes exposed in support paths.
