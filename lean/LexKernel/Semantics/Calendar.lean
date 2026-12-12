@@ -70,6 +70,7 @@ def TemporalEffect.holds (t : EventTimeline) : TemporalEffect → Option Bool
     let dates ← keys.mapM t.event
     guard (!dates.isEmpty)
     return dates.all (·.lt reference)
+  | .onOrBefore earlier later => do return (← t.event earlier).le (← t.event later)
   | .elapsed k n => do return ((← t.event k).elapsed n).le t.asOf
   | .window k e a b => do
     let d ← t.event k

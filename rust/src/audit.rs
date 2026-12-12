@@ -201,6 +201,13 @@ fn temporal(t: &V) -> Result<String> {
             "기준일({reference})이 {start}의 익일 0시 이후(해당 시각 포함)"
         ));
     }
+    if let Some(v) = t.get("onOrBefore") {
+        return Ok(format!(
+            "{}이(가) {} 당일 또는 그 이전",
+            nonblank(&v["earlier"])?,
+            nonblank(&v["later"])?
+        ));
+    }
     if let Some(v) = t.get("elapsed") {
         return Ok(format!(
             "{}부터 {}개월 경과 (초일 불산입)",
@@ -651,6 +658,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
         if !r["temporal"].is_null() {
             out += &format!("- 시간 효과 {}\n", temporal(&r["temporal"])?);
         }
+        if let Some(k) = r.get("adaptedGrantEvent") {
+            out += &format!("- 준용 권능 취득 사건 {}\n", nonblank(k)?);
+        }
         if let Some(spec) = r.get("transition") {
             out += &format!(
                 "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
@@ -716,6 +726,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                         Some(
                             "pre"
                                 | "transition"
+                                | "adaptedGrantEvent"
                                 | "exc"
                                 | "effect"
                                 | "temporal"
