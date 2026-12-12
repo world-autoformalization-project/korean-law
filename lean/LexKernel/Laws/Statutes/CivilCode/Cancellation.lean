@@ -123,9 +123,17 @@ def RULE_CIVIL_141 : 규범 where
   anchor := "cancellationReceiptDate"
   pre := 판단 cancelled
   primary := .validity "civil_act_between_parties" .void
+  scopedEffect := some {
+    persons := ["declarant","counterparty"]
+    objectId := "civilAct"
+    jurisdiction := "KR"
+    beginsEvent := "civilActDate"
+    occursEvent := "cancellationReceiptDate" }
   additional := [.institution "civil_act_void_from_inception" ["declarant","counterparty","civilAct"]]
   fiction := some "취소된 행위의 당사자 사이에서 원행위 시점부터 무효로 봄"
   interpretiveCommitments := [
+    { phrase := "처음부터", choice := "취소 도달이 확인된 기록에서 원행위일 이후의 당사자 사이 효력을 조회"
+      rationale := "원행위 당시의 당사자와 취소를 행사한 대리인 또는 승계인을 구별하고 과거 기록을 변경하지 않음" },
     { phrase := "처음부터 무효", choice := "원행위의 당사자 사이 효력과 소급의제를 함께 표시"
       rationale := "제삼자에 대한 대항 여부와 제한능력자의 상환 한도는 이 결론에서 도출하지 않음" }]
 

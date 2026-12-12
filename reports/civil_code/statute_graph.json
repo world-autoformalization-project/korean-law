@@ -1040,6 +1040,12 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "취소 도달이 확인된 기록에서 원행위일 이후의 당사자 사이 효력을 조회",
+          "phrase": "처음부터",
+          "rationale": "원행위 당시의 당사자와 취소를 행사한 대리인 또는 승계인을 구별하고 과거 기록을 변경하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
           "choice": "원행위의 당사자 사이 효력과 소급의제를 함께 표시",
           "phrase": "처음부터 무효",
           "rationale": "제삼자에 대한 대항 여부와 제한능력자의 상환 한도는 이 결론에서 도출하지 않음",
@@ -1104,6 +1110,16 @@
       "rebuts": [],
       "references": [],
       "regime": "civilFlexible",
+      "scopedEffect": {
+        "beginsEvent": "civilActDate",
+        "jurisdiction": "KR",
+        "objectId": "civilAct",
+        "occursEvent": "cancellationReceiptDate",
+        "persons": [
+          "declarant",
+          "counterparty"
+        ]
+      },
       "sha256": "c7305576f0df7fad5a4045745f3c8b64045f1095d2b7de7c60bfeb78c1bc4fe1",
       "source": "CIVIL-ART-141",
       "temporal": null,

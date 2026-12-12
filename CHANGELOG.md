@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Declare the Civil Code art. 141 effect between the original parties from the legal act date.
 - Project a primary judgment over a declared personal, object, territorial and temporal scope.
 - Support concurrent aggregate cap schemes sharing a scope and preserve singleton output.
 - Enumerate membership assignments for up to eight uncertain members of a closed roster and preserve base WFS results.

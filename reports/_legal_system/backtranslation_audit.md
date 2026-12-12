@@ -132,11 +132,15 @@
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
 - 요건 제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)
 - 예외 없음
+- 주결론의 효력 범위 ["declarant","counterparty"] · 대상 civilAct · 관할 KR · 효력 기산 사건 civilActDate · 발생 사건 cancellationReceiptDate
 - 도출 법률행위 효력 civil_act_between_parties · void
 - 도출 제도적 사실 civil_act_void_from_inception(declarant, counterparty, civilAct)
 - 간주 취소된 행위의 당사자 사이에서 원행위 시점부터 무효로 봄
 - 공통 원문 사유 같은 조문에서 소급무효와 제한능력자의 조건부 상환책임을 각각 심사
+- 해석 선택 [modelingAssumption] 처음부터 → 취소 도달이 확인된 기록에서 원행위일 이후의 당사자 사이 효력을 조회 (원행위 당시의 당사자와 취소를 행사한 대리인 또는 승계인을 구별하고 과거 기록을 변경하지 않음)
 - 해석 선택 [modelingAssumption] 처음부터 무효 → 원행위의 당사자 사이 효력과 소급의제를 함께 표시 (제삼자에 대한 대항 여부와 제한능력자의 상환 한도는 이 결론에서 도출하지 않음)
+- 대조 항목 ‘처음부터’ → `/scopedEffect/beginsEvent` = `civilActDate` · 검토 대기
+- 대조 항목 ‘취소된 법률행위’ → `/scopedEffect/occursEvent` = `cancellationReceiptDate` · 검토 대기
 - 대조 항목 ‘취소된 법률행위’ → `/pre/args/0/args/0` = `civil_act_cancelled` · 검토 대기
 - 대조 항목 ‘무효’ → `/conclusions/0/args/1` = `void` · 검토 대기
 - 대조 항목 ‘처음부터’ → `/conclusions/1/args/0` = `civil_act_void_from_inception` · 검토 대기
