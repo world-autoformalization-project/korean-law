@@ -181,6 +181,8 @@
 | RULE-AL-30-2-DUTY | 제30조 제2항 | 제도적 사실 administrative_reconsideration_duty(disposition, part, judicialAct, agency, priorApplication, applicant)<br>지위 의무 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication] |
 | RULE-AL-30-2-AUTHORITY | 제30조 제2항 | 지위 권능 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication] |
 | RULE-AL-30-2-PERFORM | 제30조 제2항 | 제도적 사실 administrative_reconsideration_performed(disposition, part, judicialAct, agency, priorApplication, applicant) |
+| RULE-AL-5-RETRIAL | 제5조 | 제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-5-PERIOD | 제5조 | 제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-31-1 | 제31조 제1항 | 제도적 사실 administrative_third_party_retrial_ground(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-31-2 | 제31조 제2항 | 제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-31-3 | 제31조 제3항 | 제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty) |
@@ -575,10 +577,18 @@
 - "RULE-AL-30-2-AUTHORITY" → "RULE-AL-30-2-DUTY" ("supportedBy")
 - "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("references")
 - "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("supportedBy")
+- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1" ("references")
+- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-5-PERIOD" → "RULE-AL-5-RETRIAL" ("references")
+- "RULE-AL-5-PERIOD" → "RULE-AL-5-RETRIAL" ("supportedBy")
 - "RULE-AL-31-1" → "RULE-AL-29-1" ("references")
 - "RULE-AL-31-1" → "RULE-AL-29-1" ("supportedBy")
 - "RULE-AL-31-2" → "RULE-AL-29-1" ("references")
+- "RULE-AL-31-2" → "RULE-AL-5-RETRIAL" ("references")
+- "RULE-AL-31-2" → "RULE-AL-5-PERIOD" ("references")
 - "RULE-AL-31-2" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-31-2" → "RULE-AL-5-PERIOD" ("supportedBy")
+- "RULE-AL-31-2" → "RULE-AL-5-RETRIAL" ("supportedBy")
 - "RULE-AL-31-3" → "RULE-AL-29-1" ("references")
 - "RULE-AL-31-3" → "RULE-AL-31-2" ("references")
 - "RULE-AL-31-3" → "RULE-AL-29-1" ("supportedBy")

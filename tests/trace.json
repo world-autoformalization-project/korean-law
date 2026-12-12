@@ -2296,6 +2296,30 @@
       "expected": "administrative_disposition_operative"
     }
   ],
+  "RULE-AL-5-RETRIAL": [
+    {
+      "phrase": "국외에서의",
+      "path": "/pre/args/1/args/0",
+      "expected": "AL-SLOT-5-RETRIAL"
+    },
+    {
+      "phrase": "제3자에 의한 재심청구",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_third_party_retrial_abroad"
+    }
+  ],
+  "RULE-AL-5-PERIOD": [
+    {
+      "phrase": "제3자에 의한 재심청구",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-5-RETRIAL"
+    },
+    {
+      "phrase": "30일에서 60일로",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 61
+    }
+  ],
   "RULE-AL-18-1": [
     {
       "phrase": "다른 법률",

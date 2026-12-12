@@ -2,6 +2,10 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.Administration.Judgments
 
+def art5 : Source :=
+  ⟨"AL-ART-5", "제5조", ⟨2026,5,12⟩, none,
+    "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4"⟩
+
 def art23_2 : Source :=
   ⟨"AL-ART-23-2", "제23조 제2항", ⟨2026,5,12⟩, none,
     "e56cf9ea77f7fa95358b2418282501438e93e6ad740be1cd60a1b3a8fffd3479"⟩
