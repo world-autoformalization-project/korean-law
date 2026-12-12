@@ -160,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Reject cross-stage reuse of a factual, slot or quantity key with a different declaration in a shared case.
 - Keep a change unresolved when the evidence and procedural decision disagree, while retaining independently established blockers.
 - Carry the identified bill, application or seat through the obligation record without replacing the separate exercise identifier.
 - Apply retroactive effects to the persons and act bound by the same institutional conclusion.

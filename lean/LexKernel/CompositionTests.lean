@@ -181,7 +181,7 @@ private def datedShadow : Case :=
 #guard reject zeroBalance datedShadow
 
 -- Both stages use the same visible record. Exact as-of onset is inclusive.
-private def ordinary := consumer "ordinary" (.fact "eligible" "eligibility")
+private def ordinary := consumer "ordinary" (.fact "eligible" "eligible")
 private def current (date : Date) := do
   let start := fun (k : String) => if k == "eligible" then some date else none
   let c := {(sample (some false)) with evidenceFrom := start}
@@ -189,4 +189,34 @@ private def current (date : Date) := do
   return (r.closure.ruleTruth 0,r.closure.ruleTruth 1)
 #guard (current ⟨2026,3,1⟩).toOption == some (.tTrue,.tTrue)
 #guard (current ⟨2026,3,2⟩).toOption == some (.tUnknown,.tUnknown)
+
+-- A single evidence record must keep its meanings when cut into stages.
+private def sourceQuestion (q : ConditionExpr) := { producer with pre := q }
+private def targetQuestion (q : ConditionExpr) := consumer "target" q
+private def staged (q r : ConditionExpr) :=
+  Composition.run (pkg [sourceQuestion q]) (pkg [targetQuestion r]) (sample none) {}
+
+private def incompatible (q r : ConditionExpr) :=
+  (checkedRules (pkg [sourceQuestion q,targetQuestion r])).toOption.isNone &&
+  (staged q r).toOption.isNone && (staged r q).toOption.isNone
+
+private def payment : ConditionExpr := .fact "eligible" "payment received"
+private def notice : ConditionExpr := .fact "eligible" "notice received"
+private def paid : ConditionExpr := .slot ⟨"issue","paid","creditor",.highProbability⟩
+private def amt : ConditionExpr := .cmp (u := .won) .gt (.input "n") (.const 0)
+#guard incompatible payment notice
+#guard incompatible paid (.slot ⟨"issue","paid","debtor",.highProbability⟩)
+#guard incompatible paid (.slot ⟨"issue","paid","creditor",.primaFacie⟩)
+#guard incompatible paid (.fact "issue" "paid")
+#guard incompatible amt (.fact "n" "paid")
+#guard incompatible amt (.cmp (u := .months) .gt (.input "n") (.const 0))
+#guard (staged payment (.fact "eligible" "payment received" (some .primaFacie))).toOption.isSome
+#guard (staged payment (.fact "separate" "payment received")).toOption.isSome
+#guard (staged paid paid).toOption.isSome
+#guard (staged amt amt).toOption.isSome
+
+private def dormant := {producer with source := {producer.source with startDate := ⟨2030,1,1⟩}}
+#guard (Composition.run (pkg [dormant]) (pkg [targetQuestion notice]) (sample none) {}).toOption.isNone
+#guard (Composition.run (pkg [dormant]) (pkg [targetQuestion producer.pre]) (sample none) {}).toOption.isSome
+
 end LexKernel.CompositionTests

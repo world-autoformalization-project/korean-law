@@ -162,6 +162,7 @@ structure Result where
   states : List StateOrigin
   consumer : Program
   input : Case
+  consistent : checkSharedObservations (producer.editions ++ consumer.editions) = .ok ()
   transferred : delivered sourceCase records input awards states = true
   closure : RefEvalResult
   decided : sourceDecision = producer.historyDecision sourceCase
@@ -284,12 +285,13 @@ def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
   let states ← certify (plan.states.mapM (observe p c records.val))
   let input ← transfer raw c records.val awards.val states.val
   let q ← buildProgram consumers input.val
+  let schema ← certify (checkSharedObservations (p.editions ++ q.editions))
   validate p.editions q.editions [] []
   validate q.editions p.editions (awards.val.flatMap fun a =>
     [a.origin.port.address "award",a.origin.port.address "principal"]) (states.val.map (·.port.address))
   let result := q.historyDecision input.val
   let _ ← q.transitions input.val result.closure
-  return ⟨c,plan,p,d,records.val,awards.val,states.val,q,input.val,input.property,
+  return ⟨c,plan,p,d,records.val,awards.val,states.val,q,input.val,schema.property,input.property,
     result.closure,rfl,records.property,awards.property,states.property,rfl⟩
 
 end LexKernel.Composition
