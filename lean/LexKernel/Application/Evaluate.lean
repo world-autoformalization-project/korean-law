@@ -56,6 +56,7 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
   let a := r.act
   let q := r.query c.timeline.asOf
   Json.mkObj ([("rule",.str r.rule), ("spec",toJson r.spec), ("result",judgment r.result),
+    ("stateIdentity",toJson r.identity),
     ("establishes",toJson a.establishes),
     ("knownFrom",toJson ((a.knownFrom.orElse (fun _ => a.occurred)).map Date.iso)),
     ("occurred",toJson (a.occurred.map Date.iso)), ("scheduledFrom",toJson (a.scope.begins.map Date.iso)),

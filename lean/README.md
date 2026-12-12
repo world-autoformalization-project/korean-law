@@ -158,3 +158,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [제도 변경](../docs/semantics/enactment.md)은 증거와 절차 양쪽에서 확인된 내용만 공통 판단으로 옮깁니다. 한쪽에서만 나온 부정은 확정 거절로 기록하지 않습니다.
 
 [단계 조합](../docs/semantics/composition.md)에서는 비활성 판본까지 포함해 공통 관찰의 의미가 일치하는지 검증하고 결과에 증명을 포함합니다.
+
+[상태 전이](../docs/semantics/transitions.md)는 법령의 수권 역할과 실제 행사자·상대방·객체를 나누어 기록합니다.

@@ -198,8 +198,11 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
   for r in rules do
     if r.effectiveUntil.any (fun k => isBlankString k || k == "asOf") then
       throw ("invalid end event: " ++ r.id)
-    if r.transition.isNone && (r.terminatesState || r.effectiveUntil.isSome ||
+    if r.transition.isNone && (r.boundTransition.isSome || r.terminatesState || r.effectiveUntil.isSome ||
         !r.supersedes.isEmpty) then throw ("missing transition: " ++ r.id)
+    if let some x := r.boundTransition then
+      if [x.actor,x.recipient,x.objectId].any isBlankString then
+        throw ("empty transition identity: " ++ r.id)
     if r.permanentSupersession && r.supersedes.isEmpty then
       throw ("permanent supersession requires a target: " ++ r.id)
     unless r.supersedes.eraseDups == r.supersedes do throw ("duplicate replacement: " ++ r.id)
@@ -210,6 +213,7 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
       unless id != r.id && target.rank.level ≤ r.rank.level &&
           r.primary.canonical == target.primary.canonical && s.observed == t.observed &&
           s.actor == t.actor && s.recipient == t.recipient && s.objectId == t.objectId &&
+          r.boundTransition == target.boundTransition &&
           s.jurisdiction == t.jurisdiction do throw ("incompatible supersession: " ++ r.id)
   unless acyclicEffects replacements.length replacements do throw "cyclic supersession"
 
