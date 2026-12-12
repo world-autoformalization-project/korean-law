@@ -141,3 +141,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 `Program.OriginTable`은 동일한 실행 프로그램 안에서 근거 경로 순서를 공유한다. 판본이나 시점이 달라지면 해당 프로그램의 표를 사용하며 원래 근거 목록과의 동일성을 Lean이 검사한다.
 
 준용 원문에 우선관계가 있는 경우에만 `MutatisMutandis.newOverrideTarget`에 대체할 규칙을 지정한다. 원문에 해당 관계가 없으면 `none`으로 둔다.
+
+판결에 따른 효력 종료는 `Cessation.Policy`로 등록된 근거에서만 읽는다. `Cessation.close`는 평가 사본의 시간 범위를 줄이며 출처와 판단 내용은 보존한다.
