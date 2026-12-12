@@ -454,7 +454,8 @@
                             "op": "cmp"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       },
                       {
                         "args": [
@@ -497,7 +498,8 @@
                             "op": "not"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "and"

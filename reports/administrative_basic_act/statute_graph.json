@@ -231,7 +231,8 @@
                     "op": "cmp"
                   }
                 ],
-                "op": "guarded"
+                "op": "guarded",
+                "stipulationKeys": []
               }
             ],
             "op": "or"
@@ -553,7 +554,20 @@
                         "op": "cmp"
                       }
                     ],
-                    "op": "guarded"
+                    "op": "guarded",
+                    "stipulationKeys": [
+                      {
+                        "args": [
+                          "administrative_court_cancelled_part",
+                          [
+                            "disposition",
+                            "part",
+                            "judicialAct"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ]
                   },
                   {
                     "args": [
@@ -609,7 +623,8 @@
                             "op": "fact"
                           }
                         ],
-                        "op": "guarded"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       },
                       {
                         "args": [
@@ -665,7 +680,8 @@
                                 "op": "fact"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           },
                           {
                             "args": [
@@ -699,7 +715,8 @@
                                 "op": "fact"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
                         "op": "and"

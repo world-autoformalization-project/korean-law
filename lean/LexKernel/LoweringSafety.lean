@@ -61,9 +61,14 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]
   | clause _ a ih => exact ih negative
   | guarded keys a b ha hb =>
-    simp only [Program.lower, Program.sourceFormula, Program.guardSelected, ha, hb]
+    have selected : a.stipulationKeys.any (fun k => (c.stipulations.lookup k).isSome) =
+        (a.leaves.any fun | .judgment k => (c.stipulations.lookup k.canonical).isSome | _ => false) := by
+      rw [ConditionExpr.stipulationKeys, List.any_filterMap]
+      apply congrArg (List.any a.leaves)
+      funext x
+      cases x <;> rfl
+    simp only [Program.lower, Program.sourceFormula, Program.guardSelected, selected, ha, hb]
     rw [Bool.or_comm, apply_ite Formula.compile]
-    rfl
 
 /-- Bare facts receive exactly the same reading across parties and
     polarities. No higher layer can supply a missing allocation. -/

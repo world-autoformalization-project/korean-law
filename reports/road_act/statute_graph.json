@@ -411,7 +411,8 @@
                                             "op": "cmp"
                                           }
                                         ],
-                                        "op": "guarded"
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       },
                                       {
                                         "args": [
@@ -517,7 +518,8 @@
                                                             "op": "or"
                                                           }
                                                         ],
-                                                        "op": "guarded"
+                                                        "op": "guarded",
+                                                        "stipulationKeys": []
                                                       }
                                                     ],
                                                     "op": "and"
@@ -571,7 +573,8 @@
                                                 "op": "cmp"
                                               }
                                             ],
-                                            "op": "guarded"
+                                            "op": "guarded",
+                                            "stipulationKeys": []
                                           }
                                         ],
                                         "op": "and"
@@ -746,7 +749,8 @@
                                                             "op": "fact"
                                                           }
                                                         ],
-                                                        "op": "guarded"
+                                                        "op": "guarded",
+                                                        "stipulationKeys": []
                                                       }
                                                     ],
                                                     "op": "or"
@@ -778,10 +782,25 @@
                                             "op": "cmp"
                                           }
                                         ],
-                                        "op": "guarded"
+                                        "op": "guarded",
+                                        "stipulationKeys": [
+                                          {
+                                            "args": [
+                                              "impeachment_resolution",
+                                              [
+                                                "assembly",
+                                                "officer",
+                                                "office",
+                                                "impeachmentMotion"
+                                              ]
+                                            ],
+                                            "op": "institution"
+                                          }
+                                        ]
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   }
                                 ],
                                 "op": "and"
@@ -953,7 +972,8 @@
                                                         "op": "fact"
                                                       }
                                                     ],
-                                                    "op": "guarded"
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
                                                   }
                                                 ],
                                                 "op": "or"
@@ -985,13 +1005,42 @@
                                         "op": "cmp"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": [
+                                      {
+                                        "args": [
+                                          "impeachment_resolution",
+                                          [
+                                            "assembly",
+                                            "officer",
+                                            "office",
+                                            "impeachmentMotion"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ]
                                   }
                                 ],
-                                "op": "guarded"
+                                "op": "guarded",
+                                "stipulationKeys": []
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": [
+                              {
+                                "args": [
+                                  "impeachment_resolution",
+                                  [
+                                    "assembly",
+                                    "officer",
+                                    "office",
+                                    "impeachmentMotion"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ]
                           },
                           {
                             "args": [
@@ -1066,7 +1115,8 @@
                                     "op": "and"
                                   }
                                 ],
-                                "op": "guarded"
+                                "op": "guarded",
+                                "stipulationKeys": []
                               },
                               {
                                 "args": [
@@ -1275,7 +1325,8 @@
                                                                                                 "op": "fact"
                                                                                               }
                                                                                             ],
-                                                                                            "op": "guarded"
+                                                                                            "op": "guarded",
+                                                                                            "stipulationKeys": []
                                                                                           }
                                                                                         ],
                                                                                         "op": "or"
@@ -1472,7 +1523,21 @@
                                                                                 "op": "not"
                                                                               }
                                                                             ],
-                                                                            "op": "guarded"
+                                                                            "op": "guarded",
+                                                                            "stipulationKeys": [
+                                                                              {
+                                                                                "args": [
+                                                                                  "impeachment_resolution",
+                                                                                  [
+                                                                                    "assembly",
+                                                                                    "officer",
+                                                                                    "office",
+                                                                                    "impeachmentMotion"
+                                                                                  ]
+                                                                                ],
+                                                                                "op": "institution"
+                                                                              }
+                                                                            ]
                                                                           }
                                                                         ],
                                                                         "op": "or"
@@ -1519,7 +1584,32 @@
                                                         "op": "cmp"
                                                       }
                                                     ],
-                                                    "op": "guarded"
+                                                    "op": "guarded",
+                                                    "stipulationKeys": [
+                                                      {
+                                                        "args": [
+                                                          "impeachment_resolution",
+                                                          [
+                                                            "assembly",
+                                                            "officer",
+                                                            "office",
+                                                            "impeachmentMotion"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "official_authority_suspended",
+                                                          [
+                                                            "officer",
+                                                            "office",
+                                                            "impeachmentMotion"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
+                                                    ]
                                                   },
                                                   {
                                                     "args": [
@@ -1600,7 +1690,8 @@
                                                             "op": "or"
                                                           }
                                                         ],
-                                                        "op": "guarded"
+                                                        "op": "guarded",
+                                                        "stipulationKeys": []
                                                       }
                                                     ],
                                                     "op": "and"
@@ -1640,7 +1731,43 @@
                                         "op": "not"
                                       }
                                     ],
-                                    "op": "guarded"
+                                    "op": "guarded",
+                                    "stipulationKeys": [
+                                      {
+                                        "args": [
+                                          "impeachment_resolution",
+                                          [
+                                            "assembly",
+                                            "officer",
+                                            "office",
+                                            "impeachmentMotion"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      },
+                                      {
+                                        "args": [
+                                          "official_authority_suspended",
+                                          [
+                                            "officer",
+                                            "office",
+                                            "impeachmentMotion"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      },
+                                      {
+                                        "args": [
+                                          "acting_presidency_started",
+                                          [
+                                            "president",
+                                            "substitute",
+                                            "actingTerm"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ]
                                   },
                                   {
                                     "args": [
@@ -1813,7 +1940,8 @@
                                                                 "op": "fact"
                                                               }
                                                             ],
-                                                            "op": "guarded"
+                                                            "op": "guarded",
+                                                            "stipulationKeys": []
                                                           }
                                                         ],
                                                         "op": "or"
@@ -2010,7 +2138,21 @@
                                                 "op": "not"
                                               }
                                             ],
-                                            "op": "guarded"
+                                            "op": "guarded",
+                                            "stipulationKeys": [
+                                              {
+                                                "args": [
+                                                  "impeachment_resolution",
+                                                  [
+                                                    "assembly",
+                                                    "officer",
+                                                    "office",
+                                                    "impeachmentMotion"
+                                                  ]
+                                                ],
+                                                "op": "institution"
+                                              }
+                                            ]
                                           }
                                         ],
                                         "op": "or"
@@ -2047,7 +2189,32 @@
                                 "op": "not"
                               }
                             ],
-                            "op": "guarded"
+                            "op": "guarded",
+                            "stipulationKeys": [
+                              {
+                                "args": [
+                                  "impeachment_resolution",
+                                  [
+                                    "assembly",
+                                    "officer",
+                                    "office",
+                                    "impeachmentMotion"
+                                  ]
+                                ],
+                                "op": "institution"
+                              },
+                              {
+                                "args": [
+                                  "official_authority_suspended",
+                                  [
+                                    "officer",
+                                    "office",
+                                    "impeachmentMotion"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ]
                           }
                         ],
                         "op": "not"

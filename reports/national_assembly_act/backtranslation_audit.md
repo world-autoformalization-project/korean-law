@@ -33,7 +33,7 @@
 원문 NA-ART-134-2 · SHA-256 9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07
 
 - 적용 기준 impeachmentServiceDate · 2018-04-17부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentServiceDate 당일 또는 그 이전 그리고 (impeachmentServiceDate ≤ 평가일 그리고 (["impeachmentDecisionDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [impeachmentServiceDate이(가) impeachmentDecisionDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 ["impeachmentServiceDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [0(scalar) = 0(scalar)], 그 밖에는 [부정(기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed))]))))
+- 요건 (제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) 그리고 (impeachmentVoteDate이(가) impeachmentServiceDate 당일 또는 그 이전 그리고 (impeachmentServiceDate ≤ 평가일 그리고 (주 분기 선택 조건 [관찰(impeachmentDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [impeachmentServiceDate이(가) impeachmentDecisionDate 당일 또는 그 이전], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(impeachmentServiceDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 0(scalar)], 그 밖에는 [부정(기준일까지 이 소추의결서가 송달되지 않음 (impeachmentNotServed))]))))
 - 예외 없음
 - 도출 제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion)
 - 공통 원문 사유 같은 송달로 인한 정지 기산과 해당 임명권자에게 발생하는 두 금지의 적용 대상을 구별함

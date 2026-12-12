@@ -441,12 +441,23 @@ def buildProgram (packages : List StatutePackage) (c : Case)
 def Case.deferred (c : Case) (k : String) : Bool :=
   (c.evidenceFrom k).any (c.timeline.asOf.lt ·)
 
+/-- A stipulated public judgment can select a detailed branch. A private
+    named support path is never a stipulable judgment. The audit exports this
+    exact set, independently of whether a particular API admits a stipulation. -/
+def ConditionExpr.stipulationKeys (a : ConditionExpr) : List Judgment :=
+  a.leaves.filterMap fun | .judgment k => some k.canonical | _ => none
+
 /-- A fallback is provisional. A dated but not yet applicable detail
     remains unknown instead of silently selecting a different actor. -/
 def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
-  (a.leaves.any fun
-    | .judgment k => (c.stipulations.lookup k.canonical).isSome
-    | _ => false) || (ks.any c.present || ks.any c.deferred)
+  a.stipulationKeys.any (fun k => (c.stipulations.lookup k).isSome) ||
+    (ks.any c.present || ks.any c.deferred)
+
+theorem Program.guardSelected_iff (c : Case) (ks : List String) (a : ConditionExpr) :
+    guardSelected c ks a = true ↔
+      (∃ k ∈ a.stipulationKeys, (c.stipulations.lookup k).isSome = true) ∨
+      (∃ k ∈ ks, c.present k = true) ∨ (∃ k ∈ ks, c.deferred k = true) := by
+  simp only [guardSelected, Bool.or_eq_true, List.any_eq_true]
 
 /-- A historical duty reference reads the creation path, even if its
     producer has since expired. Other conclusions still need current support. -/
