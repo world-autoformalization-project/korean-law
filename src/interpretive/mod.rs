@@ -206,24 +206,26 @@ impl Evidence {
         )
     }
 
-    fn annotate(&self, output: &mut V, deps: &V) -> Result<()> {
+    fn annotate(&self, output: &mut V) -> Result<()> {
         let mut affected = vec![];
         let mut asserted = vec![];
-        for dep in array(deps)? {
+        for dep in array(&output["slotDependencies"])? {
             let key = text(dep)?;
             if self.applied.contains(key) {
-                affected.push(key);
+                affected.push(key.to_owned());
             }
             if self.caller.contains(key) {
-                asserted.push(key);
+                asserted.push(key.to_owned());
             }
         }
+        let stipulated = !array(&output["stipulationDependencies"])?.is_empty();
+        output["callerStipulationDependent"] = json!(stipulated);
         output["heuristicDependent"] = json!(!affected.is_empty());
         output["callerSlotDependent"] = json!(!asserted.is_empty());
-        output["effectiveAuthorityCeiling"] = if !affected.is_empty() {
-            json!(AGGREGATION.name())
-        } else if !asserted.is_empty() {
+        output["effectiveAuthorityCeiling"] = if stipulated || !asserted.is_empty() {
             V::Null
+        } else if !affected.is_empty() {
+            json!(AGGREGATION.name())
         } else {
             json!(Authority::StatutoryText.name())
         };
@@ -233,6 +235,36 @@ impl Evidence {
         if !asserted.is_empty() {
             output["callerSlots"] = json!(asserted);
         }
+        Ok(())
+    }
+
+    // The dependency union remains useful for auditing. Only successful
+    // support witnesses from Lean can establish an independent alternative.
+    fn annotate_judgment(&self, judgment: &mut V) -> Result<()> {
+        self.annotate(judgment)?;
+        judgment["conservativeAuthorityCeiling"] = judgment["effectiveAuthorityCeiling"].clone();
+        let established = judgment["pleadingClosure"] == "true";
+        let mut justified = vec![];
+        let mut statutory = false;
+        let mut caller = false;
+        for path in judgment["paths"].as_array_mut().context("judgment paths")? {
+            self.annotate(path)?;
+            if established && path["supportTruth"] == "true" {
+                justified.push(path["rule"].clone());
+                statutory |= path["effectiveAuthorityCeiling"] == Authority::StatutoryText.name();
+                caller |= path["effectiveAuthorityCeiling"].is_null();
+            } else {
+                path["effectiveAuthorityCeiling"] = V::Null;
+            }
+        }
+        judgment["effectiveAuthorityCeiling"] = if statutory {
+            json!(Authority::StatutoryText.name())
+        } else if caller || justified.is_empty() || judgment["stipulated"] == "true" {
+            V::Null
+        } else {
+            json!(AGGREGATION.name())
+        };
+        judgment["justifiedBy"] = V::Array(justified);
         Ok(())
     }
 }
@@ -270,7 +302,7 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
         if mode == Mode::Exploratory {
             compare(r, &strict["rules"][id]);
         }
-        evidence.annotate(r, &r["slotDependencies"].clone())?;
+        evidence.annotate(r)?;
     }
     for (i, j) in out["judgments"]
         .as_array_mut()
@@ -283,7 +315,7 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
         if mode == Mode::Exploratory {
             compare(j, baseline);
         }
-        evidence.annotate(j, &j["slotDependencies"].clone())?;
+        evidence.annotate_judgment(j)?;
     }
     if out["sensitivity"] != strict["sensitivity"] {
         out["strictSensitivity"] = strict["sensitivity"].clone();
@@ -300,7 +332,15 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
         let single = query(row)?;
         let mut evidence = Evidence::default();
         let provenance = evidence.apply(row, &single, mode)?;
-        changed |= !evidence.applied.is_empty();
+        let single = if evidence.applied.is_empty() {
+            single
+        } else {
+            changed = true;
+            query(row)?
+        };
+        if single.get("error").is_some() {
+            return Ok(single);
+        }
         relations.push(json!({"id":row["id"],"interpretation":provenance}));
         by_id.insert(text(&row["id"])?.to_owned(), (evidence, single));
     }
@@ -327,8 +367,10 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
         let (evidence, single) = by_id
             .get(text(&effect["relation"])?)
             .context("unknown relation")?;
-        let id = text(&effect["rule"])?;
-        evidence.annotate(effect, &single["rules"][id]["slotDependencies"])
+        let rule = &single["rules"][text(&effect["rule"])?];
+        effect["slotDependencies"] = rule["slotDependencies"].clone();
+        effect["stipulationDependencies"] = rule["stipulationDependencies"].clone();
+        evidence.annotate(effect)
     };
     for key in ["boundEffects", "boundValidities"] {
         for effect in out[key].as_array_mut().context("bound conclusions")? {

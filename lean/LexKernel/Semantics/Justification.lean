@@ -1,0 +1,165 @@
+import LexKernel.Semantics.Dependencies
+
+/-! Arguments use the same well-founded evaluator as statutory rules. -/
+namespace LexKernel.Semantics.Justification
+
+structure Context where
+  issue : String
+  stage : String
+  deriving DecidableEq, Repr
+
+inductive EvidenceRef where
+  | fact (key : String)
+  | slot (key : String)
+  deriving DecidableEq, Repr
+
+structure Burden where
+  context : Context
+  proposition : EvidenceRef
+  party : String
+  standard : Option ProofStandard
+  deriving DecidableEq, Repr
+
+structure Finding where
+  epistemic : Truth3
+  riskFallsOn : Option String
+  deriving DecidableEq, Repr
+
+/-- Only for a positive allegation whose proponent must discharge this burden.
+    A failed application does not entail the opposite substantive proposition. -/
+def Finding.established (f : Finding) : Truth3 :=
+  if f.riskFallsOn.isSome then .tFalse else f.epistemic
+
+def Burden.assess (b : Burden) : Option (EpistemicStatus String) → Finding
+  | none => ⟨.tUnknown, none⟩
+  | some v =>
+    let t := v.resolvesTo3Opt b.standard
+    ⟨t, if t == .tUnknown then some b.party else none⟩
+
+def assess (schedule : List Burden) (ctx : Context) (key : EvidenceRef)
+    (e : Option (EpistemicStatus String)) : Except String Finding := do
+  let [b] := schedule.filter (fun b => b.context == ctx && b.proposition == key)
+    | throw "missing or ambiguous burden"
+  if isBlankString b.party then throw "empty burden bearer"
+  return b.assess e
+
+theorem failed_proof_preserves_uncertainty (b : Burden) (e : EpistemicStatus String)
+    (h : e.resolvesTo3Opt b.standard = .tUnknown) :
+    b.assess (some e) = ⟨.tUnknown, some b.party⟩ := by
+  simp [Burden.assess, h]
+
+/-- One node per inference and conclusion. Several nodes may share a conclusion. -/
+structure Argument where
+  id : String
+  conclusion : Judgment
+  inference : String
+  premises : List Judgment := []
+  sourceReferences : List String := []
+  assumptions : List Commitment := []
+  evidenceReferences : List EvidenceRef := []
+
+inductive Target where
+  | premise (key : Judgment)
+  | conclusion (key : Judgment)
+  | inference (name : String)
+  deriving Repr, DecidableEq
+
+def Target.hits (a : Argument) : Target → Bool
+  | .premise key => a.premises.any (·.canonical == key.canonical)
+  | .conclusion key => a.conclusion.canonical == key.canonical
+  | .inference name => a.inference == name
+
+structure Attack where
+  attacker : String
+  target : Target
+
+structure Preference where
+  context : Context
+  stronger : String
+  weaker : String
+  ground : String
+
+def grounded (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
+  ps.any fun p => p.context == ctx && p.stronger == a && p.weaker == b && !isBlankString p.ground
+
+/-- Contradictory or absent grounds never manufacture a tie-break. -/
+def prefer (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
+  grounded ctx ps a b && !grounded ctx ps b a
+
+theorem prefer_asymmetric (ctx : Context) (ps : List Preference) (a b : String)
+    (h : prefer ctx ps a b = true) : prefer ctx ps b a = false := by
+  unfold prefer at *
+  cases e : grounded ctx ps b a <;> simp_all
+
+structure Dispute where
+  arguments : List Argument
+  attacks : List Attack
+  preferences : List Preference := []
+  burdens : List Burden := []
+  evidence : List (EvidenceRef × EpistemicStatus String) := []
+
+/-- Conjunctive argument network. An attack only operates if its own
+    argument survives. A preference can block an attack, never add support. -/
+def Dispute.compile (d : Dispute) (ctx : Context) : Except String CoreProgram := do
+  let ids := d.arguments.map (·.id)
+  unless ids.eraseDups == ids && !ids.any isBlankString do throw "ambiguous argument"
+  let keys := (d.arguments.map (·.conclusion.canonical)).eraseDups
+  for a in d.arguments do
+    unless a.premises.all (fun k => keys.contains k.canonical) do throw "missing premise"
+    if isBlankString a.inference then throw "empty inference"
+  for edge in d.attacks do
+    unless ids.contains edge.attacker && d.arguments.any (edge.target.hits ·) do throw "unbound attack"
+  for pref in d.preferences do
+    unless ids.contains pref.stronger && ids.contains pref.weaker && pref.stronger != pref.weaker &&
+      !isBlankString pref.ground do throw "invalid preference"
+  let indexed := d.arguments.zip (List.range ids.length)
+  let inputs := d.evidence.map Prod.fst
+  unless inputs.eraseDups == inputs do throw "ambiguous evidence"
+  let rows ← d.arguments.mapM fun a => do
+    let findings ← a.evidenceReferences.mapM fun k => assess d.burdens ctx k (d.evidence.lookup k)
+    let asserted := findings.foldl (fun v f => k3And2 v f.established) Truth3.tTrue
+    let pre := a.premises.foldl (fun acc k =>
+      acc.cAnd (.atom (.judgment (keys.indexOf k.canonical)))) (CoreCond.cConst (.ok asserted))
+    let defeats := indexed.filterMap fun (b,i) =>
+      if d.attacks.any (fun edge => edge.attacker == a.id && edge.target.hits b) &&
+          !prefer ctx d.preferences b.id a.id then some i else none
+    return ({
+      id := a.id, rankLevel := 0, proponent := a.id, pre, exc := none,
+      conclusions := [keys.indexOf a.conclusion.canonical], excludes := defeats,
+      invalidates := [], rebuts := [] } : CoreRule)
+  return ⟨rows, keys.map Judgment.ir⟩
+
+def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except String Truth3 := do
+  let prog ← d.compile ctx
+  unless prog.judgments.contains key.ir do throw "unbound conclusion"
+  let result := refEvalProgram prog {factVal := fun _ => .ok .tUnknown} .epistemic
+  return result.judgmentTruth prog (prog.judgments.indexOf key.ir)
+
+/-- Include rebuttals of this path without borrowing alternative producers. -/
+def supportNode (p : Program) (producer : Nat) (r : StatutoryRule) (k : Judgment) : Nat :=
+  let path := (r.id,k.canonical)
+  if p.origins.contains path then p.rules.length + p.keys.length + p.origins.indexOf path
+  else producer
+
+/-- Reachability is computed on the actual compiled guards. A stipulation can
+    be discharged by a successful producer that neither reads another assertion
+    nor circles back through this same stipulation. Never switch to a different
+    fallback branch merely by deleting the stipulation and re-lowering. -/
+def stipulationDependencies (p : Program) (c : Case) (d : Decision)
+    (compiled : CoreProgram) (graph : List (List SignedNode)) : Nat → List Judgment :=
+  if c.stipulations.isEmpty then fun _ => []
+  else
+    let public := c.stipulations.map fun (k,_) => (p.rules.length + p.keys.indexOf k.canonical,k)
+    let reaches := fun node =>
+      let visited := reachable graph (fun _ => true) (node,false)
+      public.filterMap fun (j,k) => if visited.any (·.1 == j) then some k else none
+    let indexed := p.rules.zip (List.range p.rules.length)
+    let independent := public.filterMap fun (j,k) =>
+      if d.closure.ruleTruth j == .tTrue && indexed.any (fun (r,i) =>
+        let path := supportNode p i r k
+        p.supportTruth d.closure r k == .tTrue && (reaches path).isEmpty &&
+          !(slotDependencies compiled graph path).any (fun s => (c.slot s).isSome))
+      then some k else none
+    fun node => (reaches node).filter (fun k => !independent.contains k)
+
+end LexKernel.Semantics.Justification

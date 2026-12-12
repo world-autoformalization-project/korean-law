@@ -1,16 +1,11 @@
 import LexKernel.Ports.Export
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
-import LexKernel.Semantics.Dependencies
 import LexKernel.Semantics.Transitions
+import LexKernel.Application.Justification
 
 namespace LexKernel.Application
 open Lean Semantics Ports
-
-def truth : Truth3 → Json
-  | .tTrue => .str "true"
-  | .tFalse => .str "false"
-  | .tUnknown => .str "unknown"
 
 def resultAmount (v : Amount) : Json :=
   match v.val with
@@ -76,6 +71,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
   let compiled := p.compile c procedural
   let epistemic := p.compile c .epistemic
   let graph := compiled.graph
+  let stipulated := Justification.stipulationDependencies p c d compiled graph
   let mut results := []
   for (r,i) in indexed do
     let active := d.closure.ruleTruth i == Truth3.tTrue
@@ -95,6 +91,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
     let outcome := Json.mkObj (layerValues d i ++ [
       ("slotDependencies",toJson (slotDependencies compiled graph i)),
+      ("stipulationDependencies",toJson ((stipulated i).map judgment)),
       ("normValid",truth normValid),
       ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
       ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
@@ -111,14 +108,13 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
       let (r,i) := pair
       if r.claims.contains k then
-        let attacks : List String := indexed.filterMap fun (attack : StatutoryRule × Nat) =>
-          let (a,n) := attack
-          if a.rebuts.any (·.canonical == k) && a.rank.level >= r.rank.level &&
-             d.closure.ruleTruth n == Truth3.tTrue then some a.id else none
-        some (Json.mkObj [("rule",.str r.id), ("rebuttedBy",toJson attacks),
-          ("supportTruth",truth (p.supportTruth d.closure r k)), ("ruleTruth",truth (d.closure.ruleTruth i))])
+        some (justificationPath p c d compiled graph stipulated k r i)
       else none
-    Json.mkObj (layerValues d (p.rules.length + j) ++ [("key",judgment k), ("slotDependencies",toJson (slotDependencies compiled graph (p.rules.length + j))), ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
+    let node := p.rules.length + j
+    Json.mkObj (layerValues d node ++ [("key",judgment k),
+      ("slotDependencies",toJson (slotDependencies compiled graph node)),
+      ("stipulationDependencies",toJson ((stipulated node).map judgment)),
+      ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
     | some id => analysis p c id
     | none => pure Json.null
