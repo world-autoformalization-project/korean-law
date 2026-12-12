@@ -12,6 +12,12 @@
 
 `npm run harness:strict`가 현재 빌드와 생성 파일 일치 여부를 검사합니다. [상세 검사 단계](../../src/harness/README.md)를 참고하세요. `reports/harness_report.json`에는 규칙 수, 대조 항목 수, BFS 상태 수, 최초 반례가 들어갑니다. 이 파일은 CI의 성공 증명서로 사용하지 않습니다.
 
+## 컴파일 이후의 보장
+
+[CompiledSafety](../../lean/LexKernel/CompiledSafety.lean)의 `Program.compile_wf`와 `Program.environment_wf`는 실제 컴파일러와 사건 환경이 고정점 정리의 전제를 충족함을 보입니다. `Program.compiled_partiality`는 **동일한 프로그램의 환경 구체화**에 대한 결과입니다. 사건 시점 변경으로 법령이 교체되거나 조건식의 분기가 바뀌면 이 정리의 전제를 다시 확인해야 합니다.
+
+[구조적 검증표](../STRUCTURAL_REVIEW.md)는 등록 법령의 실행 검사와 합성 사례를 구별합니다. [배분 대조](../../tests/relational-refinement.test.mjs)는 두 인터페이스의 일치와 미정 구간의 보존을 각각 확인합니다. 두 인터페이스는 같은 Lean 실행기를 사용합니다.
+
 ## 이전 경계
 
 이전 공개 TypeScript 모듈을 호출하던 코드는 [JSONL 계약](../../lean/README.md)으로 전환합니다. 추가 엔진은 Rust에 있습니다. Node는 명령 실행과 독립 테스트만 담당합니다.
