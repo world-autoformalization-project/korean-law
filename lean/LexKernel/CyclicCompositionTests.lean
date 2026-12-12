@@ -252,6 +252,60 @@ private def answers := [Truth3.tUnknown,.tTrue,.tFalse]
   ((f.trial input (fun i => if i.val == 0 then x else y)).toOption.map
     fun v => (Array.ofFn v).toList) == some [y,x]
 
+-- Certify the support projection of the small real pair independently.
+-- The test enumerates the tiny reference table to construct a witness.
+-- The local solver itself gets only that proof (erased) and two singleton lists.
+private abbrev PairIndex := (samePair false).Index
+private def otherIndex (i : PairIndex) : PairIndex :=
+  if i.val == 0 then ⟨1,by decide⟩ else ⟨0,by decide⟩
+
+private def coords (x y : Truth3) : (samePair false).Values :=
+  fun i => if i.val = 0 then x else y
+
+private def swapOK (x y : Truth3) : Bool :=
+  match (samePair false).trial input (coords x y) with
+  | .ok v => decide (∀ i, v i = coords x y (otherIndex i))
+  | .error _ => false
+
+private theorem swaps (h : (answers.all fun x => answers.all (swapOK x)) = true)
+    (z : (samePair false).Values) :
+    (samePair false).trial input z = .ok (fun i => z (otherIndex i)) := by
+  let a : PairIndex := ⟨0,by decide⟩
+  let b : PairIndex := ⟨1,by decide⟩
+  have covers (t : Truth3) : t ∈ answers := by cases t <;> simp [answers]
+  have ok := List.all_eq_true.mp (List.all_eq_true.mp h _ (covers (z a))) _ (covers (z b))
+  have eq : coords (z a) (z b) = z := by
+    funext i
+    have hi : i.val < 2 := i.isLt
+    by_cases zero : i.val = 0
+    · rw [coords, if_pos zero]
+      exact congrArg z (show a = i from Fin.ext zero.symm)
+    · have one : i.val = 1 := by omega
+      rw [coords, if_neg zero]
+      exact congrArg z (show b = i from Fin.ext one.symm)
+  unfold swapOK at ok
+  rw [eq] at ok
+  cases he : (samePair false).trial input z with
+  | error e => simp [he] at ok
+  | ok v =>
+    simp only [he,decide_eq_true_eq] at ok
+    exact congrArg Except.ok (funext ok)
+
+private def sparse (budget : Nat) : Option (List Truth3) := do
+  if h : (answers.all fun x => answers.all (swapOK x)) = true then
+    have localProof : (samePair false).Local input (fun i => [otherIndex i]) := by
+      intro i x y hx z same
+      rw [swaps h] at hx
+      cases hx
+      exact ⟨_,swaps h z,(same _ (List.mem_singleton_self _)).symm⟩
+    let s ← ((samePair false).solveLocal input _ localProof budget).toOption
+    return (Array.ofFn s.value).toList
+  none
+
+#guard sparse 6 == some [.tUnknown,.tUnknown]
+#guard (sparse 5).isNone
+#guard (values (samePair false) 6).isNone
+
 private def directPair (withSeed split : Bool) := do
   let rhs := ConditionExpr.judgment (node "a")
   let copy := rule "b" (if withSeed then .either seed.pre rhs else rhs)

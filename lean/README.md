@@ -126,3 +126,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다.
 
 [규범 변경](../docs/semantics/enactment.md)은 검토된 판본과 제도적 행위의 근거 경로를 연결한다. `Enactment.run`은 지정 시점까지의 시행·교체·폐지 이력을 계산하고, 판본이 확정되면 별개 사건을 다시 컴파일해 판단한다.
+
+[출력별 순환 의존성](../docs/semantics/cyclic-composition.md)을 증명하면 Feedback.solveLocal로 출력별 검증 표를 사용할 수 있다.
