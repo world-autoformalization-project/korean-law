@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prove numeric expression enclosure and fixed-point consistency for compiled programs.
 - Report uncovered table-backed judgments and preserve uncertainty across all decision layers.
 - Documented the Lean authoring workflow, semantic guarantees, independent adversarial review and migration limits.
 - Verified compiled lease conditions in Lean and added regression cases for notice deadlines, renewal defenses, and effective dates.

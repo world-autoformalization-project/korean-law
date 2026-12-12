@@ -36,3 +36,7 @@
 - `relations`에 각 사건과 `id`, `scope`를 함께 넣으면 동일 주택별 공동 상한을 배분합니다. `openWorld` 기본값은 `true`입니다. `roleBindings`의 역할별 개체 ID로 판정 후 지위를 구체화합니다. 바인딩하지 않은 역할은 관계마다 구분합니다. `boundEffects`와 `boundValidities`에 지위와 행위 효력을 각각 모읍니다. 명단이 완전할 때만 `false`를 사용합니다. 공동 상한 불일치와 중복 ID는 오류입니다.
 
 `lexkernel export`는 감사용 `lexkernel/1` 전체 트리를 출력합니다. 커널에 파일 I/O, 해석 플러그인, 법령명에 의존하는 분기를 넣지 마세요.
+
+## 실행 경로의 증명 범위
+
+`CompiledSafety.lean`은 수치식의 부분정보 평가가 관측값을 보존하는 구체화 결과를 포함함을 증명합니다. `Program.compiled_convergence`는 컴파일된 두 층의 고정점 일관성을, `compiled_partiality`는 같은 프로그램과 분기 선택에서 입력 환경을 구체화할 때 확정된 인식적 판단이 유지됨을 증명합니다. 법령 버전이나 분기가 달라지는 재컴파일에는 이 정리를 적용할 수 없습니다.
