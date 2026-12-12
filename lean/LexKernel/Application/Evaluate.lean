@@ -55,13 +55,15 @@ def checkedDecision (p : Program) (c : Case) : Except String Decision := do
 private def transitionJson (c : Case) (records : List TransitionRecord) (r : TransitionRecord) : Json :=
   let a := r.act
   let q := r.query c.timeline.asOf
-  Json.mkObj [("rule",.str r.rule), ("spec",toJson r.spec), ("result",judgment r.result),
+  Json.mkObj ([("rule",.str r.rule), ("spec",toJson r.spec), ("result",judgment r.result),
     ("establishes",toJson a.establishes),
     ("knownFrom",toJson ((a.knownFrom.orElse (fun _ => a.occurred)).map Date.iso)),
     ("occurred",toJson (a.occurred.map Date.iso)), ("scheduledFrom",toJson (a.scope.begins.map Date.iso)),
     ("power",truth a.power), ("exercise",truth a.exercise), ("lawful",truth a.lawful),
     ("valid",truth (a.valid q.knownAt)), ("effective",truth (a.effective q)),
-    ("state",truth (r.state c records))]
+    ("state",truth (r.state c records))] ++
+    (if r.supersedes.isEmpty then [] else [("supersedes",toJson r.supersedes)]) ++
+    (if r.effectiveUntil.isSome then [("effectiveUntil",toJson (a.scope.ends.map Date.iso))] else []))
 
 private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : StatutoryRule)
     (spec : ScopedEffectSpec) (query : EffectQuery) : Json :=

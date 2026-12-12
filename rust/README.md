@@ -26,3 +26,5 @@ The CLI forwards optional quantity units to Lean. The statute scaffolder accepts
 작성한 JSON을 `node scripts/run.mjs review RULE-CIVIL-5-2 --check`의 표준 입력으로 전달한다. 전체 Lean 내보내기, 조문 연결, 등록 검사 벡터가 바뀌면 다른 조문 변경도 포함해 재검토가 필요하다. 검사 시 비교표도 다시 만들어 대조한다. 실행 바이너리나 외부 사실의 동일성까지 보증하지 않는다. 한 규칙을 직접 지목한 사례가 없을 수 있다.
 
 성공은 현재 자료와 검토 형식이 일치한다는 의미다. 검토자 신원과 자격, 법률적 동등성은 확인하지 않는다. 검토 의견은 원문이나 규칙, 보고서의 `humanReview` 상태를 변경하지 않는다.
+
+Transition comparisons include an optional exclusive end event and the IDs of any displaced effects declared by the law.

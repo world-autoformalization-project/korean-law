@@ -5,12 +5,12 @@ namespace LexKernel.History
 /-- A dated candidate for one state, after checking scope, record time
     and authority. Simultaneous opposite changes have no implicit priority. -/
 structure Change where
-  occurred : Option Date
+  effectiveFrom : Option Date
   establishes : Bool
   effective : Truth3
 
 private def definite (e : Change) (value : Bool) :=
-  e.establishes == value && e.effective == .tTrue && e.occurred.isSome
+  e.establishes == value && e.effective == .tTrue && e.effectiveFrom.isSome
 
 /-- A possible last writer survives unless a strictly later definite event
     fixes the opposite state. A missing date never suppresses another event. -/
@@ -19,7 +19,7 @@ def possible (prior : Truth3) (changes : List Change) (value : Bool) : Bool :=
   let persists := prior != (if value then Truth3.tFalse else .tTrue) && !changes.any opposite
   persists || changes.any fun x =>
     x.establishes == value && x.effective != .tFalse && !changes.any fun y =>
-      opposite y && (x.occurred.any fun a => y.occurred.any fun b => a.lt b)
+      opposite y && (x.effectiveFrom.any fun a => y.effectiveFrom.any fun b => a.lt b)
 
 def holdsAt (prior : Truth3) (changes : List Change) : Truth3 :=
   match possible prior changes true, possible prior changes false with
@@ -53,5 +53,33 @@ theorem later_termination (prior : Truth3) (a b : Date) (before : a.lt b = true)
     holdsAt prior [⟨some a,true,.tTrue⟩,⟨some b,false,.tTrue⟩] = .tFalse := by
   have rev : b.lt a = false := by simp [Date.lt] at *; omega
   simp [holdsAt,possible,definite,before,rev]; rfl
+
+/-- An applicable replacement removes a named contribution, not the event
+    that created it. Each active replacement has its own displacement effect:
+    replacing its state value does not implicitly reinstate older effects. -/
+structure Effect where
+  id : String
+  change : Change
+  supersedes : List String := []
+
+def Effect.remaining (all : List Effect) (e : Effect) : Change :=
+  let replaces := fun (r : Effect) => r.supersedes.contains e.id
+  let active := if all.any (fun r => replaces r && definite r.change r.change.establishes)
+    then Truth3.tTrue
+    else if all.any (fun r => replaces r && r.change.effective != .tFalse)
+      then .tUnknown else .tFalse
+  {e.change with effective := k3And2 e.change.effective (k3Not active)}
+
+def state (prior : Truth3) (effects : List Effect) :=
+  holdsAt prior (effects.map (Effect.remaining effects))
+
+theorem state_order_irrelevant (prior : Truth3) {xs ys : List Effect} (h : xs.Perm ys) :
+    state prior xs = state prior ys := by
+  have same : Effect.remaining xs = Effect.remaining ys := by
+    funext e
+    simp only [Effect.remaining, any_perm h]
+  unfold state
+  rw [same]
+  exact declaration_order_irrelevant _ (h.map _)
 
 end LexKernel.History

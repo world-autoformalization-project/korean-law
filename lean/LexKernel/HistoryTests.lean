@@ -113,4 +113,44 @@ example : delayed.effective ⟨feb,feb,"A","asset","J"⟩ = .tFalse ∧
     delayed.effective ⟨feb,mar,"A","asset","J"⟩ = .tTrue ∧
     History.holdsAt .tTrue [⟨none,false,.tUnknown⟩] = .tUnknown := by decide
 
+-- The January act takes effect on March 2. A February termination
+-- controls the interim state but does not cancel this future effect by default.
+private def scheduled :=
+  let s := {spec with afterMonths := 2}
+  {start with transition := some s, pre := s.condition s.authorization "exercised"}
+private def timeline (asOf : Date) (untilDate : Option Date := none) : Case :=
+  {input feb with timeline := ⟨asOf,fun k =>
+    if k == "receipt" then some jan else if k == "end" then some feb
+    else if k == "until" then untilDate else none⟩}
+private def state (rules : List StatutoryRule) (c : Case) :=
+  (run (grant :: rules) c).toOption.map Prod.snd
+private def replace := {stop with supersedes := [scheduled.id]}
+#guard state [scheduled,stop] (timeline mar) == some .tFalse
+#guard state [scheduled,stop] (timeline mar.next) == some .tTrue
+#guard state [stop,scheduled] (timeline apr) == some .tTrue
+#guard state [replace,scheduled] (timeline apr) == some .tFalse
+#guard state [scheduled,replace] (timeline apr) == some .tFalse
+#guard state [scheduled,replace] (input jan) == none
+
+private def limited := {scheduled with effectiveUntil := some "until"}
+#guard state [limited,stop] (timeline mar.next (some apr)) == some .tTrue
+#guard state [limited,stop] (timeline apr (some apr)) == some .tFalse
+#guard state [limited,stop] (timeline apr) == some .tUnknown
+#guard state [limited,stop] (timeline apr (some feb)) == none
+private def temporary := {replace with effectiveUntil := some "until"}
+#guard state [scheduled,temporary] (timeline apr (some apr)) == some .tTrue
+#guard state [scheduled,temporary] (timeline apr) == some .tUnknown
+#guard state [scheduled,temporary] {timeline apr (some apr) with
+  recorded := fun k => if k == "until" then some apr.next else none} == some .tUnknown
+
+-- Only the specified contribution disappears. An independent later start survives.
+private def independent := change "another" false
+#guard state [scheduled,replace,independent] {timeline apr with timeline := ⟨apr,fun k =>
+    if k == "another" then some mar else (timeline apr).timeline.event k⟩} == some .tTrue
+#guard state [scheduled,{stop with supersedes := ["missing"]}] (timeline apr) == none
+#guard state [scheduled,{stop with supersedes := [stop.id]}] (timeline apr) == none
+#guard state [{scheduled with supersedes := [stop.id]},replace] (timeline apr) == none
+#guard state [scheduled,{replace with rank := .presidentialDecree}] (timeline apr) == none
+#guard state [scheduled,{replace with primary := .institution "another" []}] (timeline apr) == none
+
 end LexKernel.HistoryTests

@@ -121,11 +121,39 @@ def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool
   | .either x y | .guarded _ x y => s.requiresGrant x && s.requiresGrant y
   | _ => false
 
+/-- Repeatedly remove sinks. Every remaining edge must be accounted for
+    before accepting even a currently inactive supersession declaration. -/
+private def acyclicEffects : Nat → List StatutoryRule → Bool
+  | 0, rs => rs.isEmpty
+  | n+1, rs =>
+    let ids := rs.map (·.id)
+    let next := rs.filter fun r => r.supersedes.any ids.contains
+    next.isEmpty || (next.length < rs.length && acyclicEffects n next)
+
+private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
+  let replacements := rules.filter (!·.supersedes.isEmpty)
+  for r in rules do
+    if r.effectiveUntil.any (fun k => isBlankString k || k == "asOf") then
+      throw ("invalid end event: " ++ r.id)
+    if r.transition.isNone && (r.terminatesState || r.effectiveUntil.isSome ||
+        !r.supersedes.isEmpty) then throw ("missing transition: " ++ r.id)
+    unless r.supersedes.eraseDups == r.supersedes do throw ("duplicate replacement: " ++ r.id)
+    for id in r.supersedes do
+      let some target := rules.find? (·.id == id) | throw ("unknown replaced effect: " ++ id)
+      let some s := r.transition | throw ("missing transition: " ++ r.id)
+      let some t := target.transition | throw ("not a state effect: " ++ id)
+      unless id != r.id && target.rank.level ≤ r.rank.level &&
+          r.primary.canonical == target.primary.canonical && s.observed == t.observed &&
+          s.actor == t.actor && s.recipient == t.recipient && s.objectId == t.objectId &&
+          s.jurisdiction == t.jurisdiction do throw ("incompatible supersession: " ++ r.id)
+  unless acyclicEffects replacements.length replacements do throw "cyclic supersession"
+
 /-- Validate the same expanded declarations for both execution and export. -/
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   unless ids.eraseDups == ids do throw "duplicate rule"
+  checkEffects rules
   let leaves := rules.flatMap StatutoryRule.leaves
   checkSlotSchema (leaves.filterMap fun | .slot s => some s | _ => none)
   let inputs := rules.flatMap StatutoryRule.inputs
@@ -136,7 +164,6 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
-    if r.terminatesState && r.transition.isNone then throw ("missing transition: " ++ r.id)
     if let some s := r.scopedEffect then
       let events := [s.beginsEvent,s.occursEvent]
       if s.persons.isEmpty || s.persons.eraseDups != s.persons || events.contains "asOf" ||
