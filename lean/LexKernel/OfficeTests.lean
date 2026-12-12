@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Specialize
 import LexKernel.NormativeIR.Office
 import LexKernel.Semantics.Transitions
 
@@ -57,5 +58,34 @@ private def check (e : Exercise) (day : Nat) (a := mandates)
    {suspension with seat := {seat with institution := ⟨"another company"⟩}},
    {suspension with act := some {id := "rescind"}},
    {suspension with context := some ⟨"contract-B"⟩}]} == some (.tTrue,.tTrue)
+
+-- A mandate for the requested exercise cannot repair an unrelated grant.
+private def wrongSeat := {principal with power := {sign with
+  seat := {seat with office := ⟨"auditor"⟩}}}
+private def wrongMatter := {principal with power := {sign with context := ⟨"contract-B"⟩}}
+private def authorizedElsewhere (e : Exercise) : Authority :=
+  {holders := [e.specific (사실 "tenure" "director in office")]}
+
+#guard (check wrongSeat 2 (authorizedElsewhere wrongSeat)).isNone
+#guard (check wrongMatter 2 (authorizedElsewhere wrongMatter)).isNone
+#guard (sign.position "client").ir != (wrongMatter.power.position "client").ir
+#guard (sign.position "client").canonical != (wrongSeat.power.position "client").canonical
+#guard sign.position "client" != sign.template "client"
+#guard sign.action.flip.flip == sign.action
+
+theorem canonical_identity (p q : Power) (a b : String) :
+    (p.position a).canonical = (q.position b).canonical ↔ p = q ∧ a = b :=
+  Power.identity p q a b
+
+private def bind (scope object : String) :=
+  Grounding.bindAction scope [⟨"contract-A",.action,object⟩]
+
+theorem bound_identity (s t x y : String) :
+    bind s x (sign.action true) = bind t y (sign.action true) ↔ s = t ∧ x = y := by
+  simp [bind,Grounding.bindAction,Power.action,sign,List.find?]
+
+#guard bind "a" "x" sign.action == sign.action
+#guard bind "b" "y" (bind "a" "x" (sign.action true)) == bind "a" "x" (sign.action true)
+#guard Grounding.bindAction "a" [⟨"contract-A",.party,"x"⟩] (sign.action true) == sign.action true
 
 end LexKernel.OfficeTests

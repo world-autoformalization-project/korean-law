@@ -48,7 +48,8 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
         bindings (← checkedCase false row) unresolved
     return ← Application.distribution Laws.registry rows (← (optional j "openWorld" (.bool true)).getBool?)
   let (c,paths) ← withPathQuery j (← checkedCase fixture j)
-  let (laws,c) ← Grounding.specialize (← groundingKeys Laws.profiles j) Laws.registry c
+  let (pairs,binding) ← groundingInput Laws.profiles j
+  let (laws,c) ← Grounding.specialize pairs Laws.registry c binding
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
   let target ← match j.getObjVal? "sensitivity" with
     | .ok t => some <$> t.getStr?

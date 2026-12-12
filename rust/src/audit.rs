@@ -58,6 +58,28 @@ fn judgment(node: &V) -> Result<String> {
             if !qualifiers.is_empty() {
                 label += &format!(" ({})", qualifiers.join(", "));
             }
+            if let Some(scopes) = p.get("scopes") {
+                for scope in array(scopes)? {
+                    let variable = scope["parameter"]
+                        .as_bool()
+                        .context("invalid scope parameter")?;
+                    label += &format!(
+                        " [직위 {} · {} {}",
+                        nonblank(&scope["office"])?,
+                        if variable { "대상 변수" } else { "대상" },
+                        nonblank(&scope["context"])?
+                    );
+                    if !scope["instance"].is_null() {
+                        let [case, object] = array(&scope["instance"])?.as_slice() else {
+                            bail!("bad scope binding")
+                        };
+                        ensure!(variable, "concrete scope rebound");
+                        label +=
+                            &format!(" · 사건 {} · 대상 {}", nonblank(case)?, nonblank(object)?);
+                    }
+                    label += "]";
+                }
+            }
             label
         }
         ("institution", [predicate, terms]) => {
@@ -905,6 +927,18 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
 mod conclusion_tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn scoped_power_retains_office_and_instance() {
+        let mut j = json!({"op":"position","args":[{"kind":"power","actor":"a","counterparty":"b",
+            "polarity":"do","action":"publish","qualifiers":[],"scopes":[
+                {"office":"speaker","context":"bill","parameter":true,"instance":["A","3"]}]}]});
+        assert!(judgment(&j)
+            .unwrap()
+            .contains("직위 speaker · 대상 변수 bill · 사건 A · 대상 3"));
+        j["args"][0]["scopes"][0]["parameter"] = json!(false);
+        assert!(judgment(&j).is_err());
+    }
 
     #[test]
     fn projection_follows_first_position_even_after_institution() {

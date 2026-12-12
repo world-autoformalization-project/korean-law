@@ -1,6 +1,25 @@
+import LexKernel.NormativeIR.Grounding
 import LexKernel.Semantics.Compile
 
 namespace LexKernel.Grounding
+
+/-- A concrete context is never a variable. Reapplying a substitution cannot
+    move a bound action to another matter. -/
+def bindAction (scope : String) (args : List Argument) (t : ActionTerm) : ActionTerm :=
+  {t with scopes := t.scopes.map fun s =>
+    if s.parameter && s.instanceKey.isNone then
+      match args.find? (fun a => a.kind == .action && a.role == s.context) with
+      | some a => {s with instanceKey := some (scope,a.id)}
+      | none => s
+    else s}
+
+theorem bind_correlative (scope : String) (args : List Argument) (p : Position) :
+    p.correlative.mapAction (bindAction scope args) =
+      (p.mapAction (bindAction scope args)).correlative := by cases p <;> rfl
+
+theorem bind_opposite (scope : String) (args : List Argument) (p : Position) :
+    p.opposite.mapAction (bindAction scope args) =
+      (p.mapAction (bindAction scope args)).opposite := by cases p <;> rfl
 
 private def transform (subst : Judgment → Judgment) : ConditionExpr → ConditionExpr
   | .judgment k => .judgment (subst k)
@@ -15,12 +34,21 @@ private def transform (subst : Judgment → Judgment) : ConditionExpr → Condit
 /-- Perform one simultaneous substitution before rule expansion, producer
     checking and WFS compilation. Rule IDs and statutory source text stay fixed. -/
 def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage)
-    (c : Case) : Except String (List StatutePackage × Case) := do
-  if pairs.isEmpty then return (laws,c)
+    (c : Case) (binding : Option (String × List Argument) := none) : Except String (List StatutePackage × Case) := do
+  if pairs.isEmpty && binding.isNone then return (laws,c)
   let used := laws.flatMap fun l => l.stipulable ++ l.rules.flatMap fun r =>
     r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
       | _ => none
+  let bind := match binding with
+    | none => id
+    | some (scope,args) => bindAction scope args
+  let positions := used.eraseDups.filterMap fun
+    | .position p =>
+      let q := p.mapAction bind
+      if p == q then none else some (Judgment.position p, Judgment.position q)
+    | _ => none
+  let pairs := pairs ++ positions
   for (source,target) in pairs do
     unless used.contains source do throw "unregistered grounding template"
     if used.contains target || c.stipulations.any (·.1 == target) then
@@ -31,6 +59,7 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
   let event := fun (e : DutyEvent) => {e with result := key e.result}
   let obligation := fun (s : ObligationSpec) =>
     {s with
+      duty := s.duty.mapAction bind
       performances := s.performances.map event, releases := s.releases.map event
       violation := s.violation.map fun (id,k) => (id,key k)}
   let rule := fun (r : StatutoryRule) =>

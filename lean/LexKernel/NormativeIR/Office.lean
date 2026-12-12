@@ -16,8 +16,24 @@ structure Power where
   act : ActionTerm
   context : Entity .action
 
+/-- Prefixing preserves nested context, polarity and all user qualifiers. -/
+def Power.action (p : Power) (parameter := false) : ActionTerm :=
+  {p.act with scopes := ⟨p.seat.office.id,p.context.id,parameter,none⟩ :: p.act.scopes}
+
 def Power.position (p : Power) (subject : String) : Judgment :=
-  .position (.power p.seat.institution.id subject p.act)
+  .position (.power p.seat.institution.id subject p.action)
+
+def Power.templatePosition (p : Power) (subject : String) : Position :=
+  .power p.seat.institution.id subject (p.action true)
+
+def Power.template (p : Power) (subject : String) : Judgment :=
+  .position (p.templatePosition subject)
+
+theorem Power.identity (p q : Power) (a b : String) :
+    p.position a = q.position b ↔ p = q ∧ a = b := by
+  rcases p with ⟨⟨⟨_⟩,⟨_⟩⟩,⟨_,_,_,_⟩,⟨_⟩⟩
+  rcases q with ⟨⟨⟨_⟩,⟨_⟩⟩,⟨_,_,_,_⟩,⟨_⟩⟩
+  simp [position,action,and_assoc,and_left_comm,and_comm]
 
 structure Exercise where
   power : Power

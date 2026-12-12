@@ -22,10 +22,16 @@ def positionParts : Position → String × String × String × ActionTerm
   | .immunity a b t => ("immunity",a,b,t)
   | .disability a b t => ("disability",a,b,t)
 
+def ActionScope.json (s : ActionScope) : Json :=
+  .mkObj [("office",.str s.office),("context",.str s.context),
+    ("parameter",toJson s.parameter),("instance",toJson s.instanceKey)]
+
 def Judgment.ir : Judgment → JudgmentKeyIR
   | .position p =>
     let (kind,a,b,act) := positionParts (canonicalPosition p)
-    .juralPosition kind a b (toJson (act.id,act.refrain,act.qualifiers)).compress
+    let key := toJson (act.id,act.refrain,act.qualifiers)
+    let scopedKey := Json.arr #[key,toJson (act.scopes.map ActionScope.json)]
+    .juralPosition kind a b (if act.scopes.isEmpty then key else scopedKey).compress
   | .institution id args => .institutionalFact id args
   | .validity a k => .actValidity (toJson (a,reprStr k)).compress
 
@@ -169,6 +175,17 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   unless ids.eraseDups == ids do throw "duplicate rule"
   checkEffects rules
   let leaves := rules.flatMap StatutoryRule.leaves
+  let targets := leaves.filterMap fun
+    | .judgment k | .supportedBy _ k => some k
+    | _ => none
+  for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
+      packages.flatMap (·.stipulable) do
+    if let .position p := k then
+      let (_,a,b,act) := positionParts p
+      for scope in act.scopes do
+        if [a,b,act.id,scope.office,scope.context].any isBlankString ||
+            scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
+          throw "invalid action scope"
   checkObservationSchema leaves (rules.flatMap StatutoryRule.inputs)
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
