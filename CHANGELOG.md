@@ -168,6 +168,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Check the chronology of administrative appeals, decisions, service and annulment filings, including the pending-review exception.
 - Extend verified historical coverage of administrative filings while preserving the separate civil cure boundary.
 - Select the version of Article 47 at the constitutional decision and extend the verified criminal retrial source intervals.
 - Require the direct effect of a cancellation when assessing the third party’s administrative retrial request across editions.

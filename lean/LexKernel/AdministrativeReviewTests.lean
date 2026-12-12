@@ -41,4 +41,41 @@ private def review (competent linked observed : Bool) (annulled := false)
 #guard (review true true false false 19 true).toOption == some (.tTrue,.tTrue,.tFalse,.tTrue)
 #guard (review true true false false 17 true).toOption == some (.tTrue,.tFalse,.tFalse,.tFalse)
 
+open Semantics
+
+private theorem andFalse (x : ApproxResult ApproxBool) :
+    abAnd x (.ok .tFalse) = .ok .tFalse ∧ abAnd (.ok .tFalse) x = .ok .tFalse := by
+  rcases x with ⟨_|⟨_|_|_⟩,e⟩ <;> cases e <;> exact ⟨rfl,rfl⟩
+
+private theorem evalConst (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (who : String)
+    (n : Bool) (x y : List Bool) (v : ApproxResult ApproxBool) :
+    evalCondPolarity p e l who n x y (.cConst v) = v := rfl
+
+/-- The actual lowered condition, for arbitrary evidence, layer and WFS bounds. -/
+private def check (p : Program) (c : Case) (l : EvalLayer) (x y : List Bool) (e : ConditionExpr) :=
+  evalCondPolarity (p.compile c l) (p.environment c) l "plaintiff" false x y
+    (p.lower c l "plaintiff" false e)
+
+/-- Even a later decision date or an explicit assertion of no decision cannot
+    establish a pending decision after documented service. -/
+theorem served_excludes_pending (p : Program) (c : Case) (l : EvalLayer) (x y : List Bool)
+    (d : Date) (h : c.timeline.event "reviewServiceDate" = some d)
+    (le : d.dayIndex ≤ c.timeline.asOf.dayIndex) :
+    check p c l x y reviewPending = .ok .tFalse := by
+  have sel (a : ConditionExpr) : Program.guardSelected c ["reviewServiceDate"] a = true := by
+    apply (Program.guardSelected_iff ..).mpr
+    exact .inr (.inl ⟨"reviewServiceDate",by simp,by simp [Case.present,h]⟩)
+  have arrived : TemporalEffect.holds c.timeline (.dayLE (.event "reviewServiceDate") .asOf) =
+      some true := by simp [TemporalEffect.holds,DatePoint.resolve,h,le]
+  simp only [check,reviewPending,servicePending,since,Program.lower,sel,if_true,arrived,
+    eval_cAnd,eval_cNot,evalConst,optBoolToTruth3,show abNot (.ok .tTrue) = .ok .tFalse from rfl,
+    (andFalse _).1,(andFalse _).2]
+
+theorem premature_appeal_excluded (p : Program) (c : Case) (l : EvalLayer) (x y : List Bool)
+    (h : TemporalEffect.holds c.timeline (.onOrBefore "dispositionDate" "administrativeAppealDate") =
+      some false) :
+    check p c l x y RULE_AL_20_1_APPEAL.pre = .ok .tFalse := by
+  simp only [check,RULE_AL_20_1_APPEAL,appealRequested,Program.lower,h,
+    eval_cAnd,evalConst,optBoolToTruth3,(andFalse _).1,(andFalse _).2]
+
 end LexKernel.AdministrativeReviewTests

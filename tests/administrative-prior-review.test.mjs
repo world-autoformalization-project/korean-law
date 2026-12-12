@@ -8,7 +8,7 @@ const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation
 const yes = {kind:"proved",std:"primaFacie"};
 const no = {...yes,kind:"disproved"};
 const open = {kind:"unproven",std:"primaFacie",burdenBearer:"plaintiff"};
-function evaluate(name, {facts,slots,events,asOf,mandatory = "true"} = {}) {
+function evaluateReview(name, {facts,slots,events,asOf,mandatory = "true"} = {}) {
   const q = structuredClone(samples.find(x => x.vectorId === "AL_18_" + name).request);
   Object.assign(q.facts,facts);
   q.slotInputs = {...q.slotInputs,...slots};
@@ -17,7 +17,11 @@ function evaluate(name, {facts,slots,events,asOf,mandatory = "true"} = {}) {
   q.stipulatedJudgments[0].value = mandatory;
   const row = JSON.parse(execFileSync(exe,[],{input:JSON.stringify(q)+"\n",maxBuffer:8e6}));
   assert.equal(row.error,undefined);
-  return (n,layer = "epistemic") => row.rules["RULE-AL-18-"+n][layer];
+  return (n,layer = "epistemic") => row.rules["RULE-AL-"+n][layer];
+}
+function evaluate(name, opts) {
+  const result = evaluateReview(name, opts);
+  return (n,layer) => result("18-"+n,layer);
 }
 
 const waiting = {"AL-SLOT-18-2-URGENT":no,"AL-SLOT-18-2-UNABLE":no,"AL-SLOT-18-2-OTHER":no};
@@ -79,4 +83,85 @@ test("omitting an appeal has distinct related decisions, changes of disposition 
   assert.equal(d({},{adminIncorrectBypassNotice:open})(3,"pleadingClosure"),"false");
   const later = d({administrativeAppealDate:"2026-08-01"},{adminIncorrectBypassNotice:yes});
   assert.equal(later("3-FILED"),"false");
+});
+
+test("the review route requires this disposition and a request by the reference date, even before suit", () => {
+  for (const [facts,events,want] of [
+    [{annulmentSuit:false},{},false],
+    [{annulmentSuit:undefined},{},"unknown"],
+    [{dispositionObserved:false},{},false],
+    [{dispositionObserved:undefined},{},"unknown"],
+    [{},{administrativeAppealDate:"2026-05-01"},false],
+    [{},{administrativeAppealDate:"2026-06-01"},true],
+    [{},{administrativeAppealDate:"2026-08-11"},true],
+    [{},{administrativeAppealDate:"2026-08-12"},false],
+    [{},{administrativeAppealDate:undefined},"unknown"],
+    [{},{dispositionDate:undefined},"unknown"],
+    [{administrativeAppealFiled:false},{},false],
+    [{administrativeAppealFiled:undefined},{},"unknown"]
+  ]) {
+    const result = evaluateReview("WAIT",{facts:{annulmentFiled:false,...facts},
+      events:{annulmentFilingDate:undefined,...events}});
+    assert.equal(result("20-1-APPEAL"),String(want),JSON.stringify({facts,events}));
+    assert.equal(result("20-2-PENDING"),String(want));
+  }
+});
+
+test("a decision may precede service, but a pending decision cannot survive service", () => {
+  const past = "2026-08-10", today = "2026-08-11", next = "2026-08-17";
+  const early = {"AL-SLOT-20-1-EARLY":{kind:"proved",std:"highProbability"},
+    "AL-SLOT-20-2-EARLY":{kind:"proved",std:"highProbability"}};
+  // decision, service, summary evidence, decision pending, service pending
+  for (const [reviewDecisionDate,reviewServiceDate,facts,decision,service] of [
+    [undefined,undefined,{},true,true],
+    [undefined,past,{},false,false],
+    [undefined,today,{reviewNotServed:true},false,false],
+    [next,past,{},false,false],
+    [next,today,{},false,false],
+    [next,"2026-08-12",{},false,false],
+    [next,next,{},true,true],
+    [today,next,{},false,true],
+    [today,today,{},false,false],
+    [past,undefined,{},false,"unknown"],
+    [past,undefined,{reviewNotServed:true},false,true],
+    [undefined,undefined,{reviewNotServed:false},false,false],
+    [undefined,undefined,{reviewNotDecided:undefined,reviewNotServed:true},"unknown",true],
+    [undefined,next,{reviewNotDecided:undefined},"unknown",true],
+    [undefined,next,{},true,true],
+    ["2026-06-05",next,{},false,false]
+  ]) {
+    const events = {reviewDecisionDate,reviewServiceDate};
+    const result = evaluateReview("WAIT",{facts,events,slots:early});
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      for (const [rule,want] of [["18-2",decision],["18-2-FILED",decision],
+        ["20-2-PENDING",decision],["20-1-PENDING",service],["20-1-APPEAL",true]]) {
+        assert.equal(result(rule,layer),String(want),JSON.stringify({rule,layer,events,facts}));
+      }
+    }
+    if (reviewDecisionDate === next && service === false) {
+      assert.equal(result("20-2"),"false");
+      assert.equal(result("20-2-FILED"),"false");
+    }
+  }
+  const served = evaluateReview("WAIT",{events:{reviewServiceDate:past},slots:early});
+  assert.equal(served("20-2"),"unknown");
+  assert.equal(served("20-2-ELAPSED"),"unknown");
+  assert.equal(served("20-2-FILED"),"unknown");
+});
+
+test("a later decision or service does not replace the timeline at filing", () => {
+  const result = evaluateReview("WAIT",{asOf:"2026-09-01",events:{
+    reviewDecisionDate:"2026-08-12",reviewServiceDate:"2026-08-13"}});
+  assert.equal(result("18-2"),"false");
+  assert.equal(result("18-2-FILED"),"true");
+  assert.equal(result("20-1"),"true");
+  assert.equal(result("20-2"),"true");
+  assert.equal(result("20-2-FILED"),"unknown");
+  for (const key of ["reviewServiceDate","reviewDecisionDate"]) {
+    const same = evaluate("BYPASS",{events:{[key]:"2026-08-11"}});
+    assert.equal(same("3-FILED"),"false");
+    const later = evaluate("BYPASS",{asOf:"2026-09-01",events:{[key]:"2026-08-12"}});
+    assert.equal(later(3),"false");
+    assert.equal(later("3-FILED"),"true");
+  }
 });

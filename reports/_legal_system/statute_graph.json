@@ -1661,6 +1661,16 @@
       "RULE-AL-18-3"
     ],
     [
+      "RULE-AL-20-1-APPEAL",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-APPEAL",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
       "RULE-AL-20-1-UNAWARE",
       "references",
       "RULE-ADMIN-15-RECORD"
@@ -40727,9 +40737,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "실제 심판청구 후 재결 전의 예외만 판단함",
+          "choice": "처분일 이후의 실제 심판청구부터 재결일 전까지를 확인함",
           "phrase": "재결을 거치지 아니하고",
-          "rationale": "심판청구 자체를 생략할 수 있는 경우는 제3항에서 별도로 판단함",
+          "rationale": "이미 정본을 송달받았다면 미재결로 보지 않음. 미송달만으로 재결 부재를 추론하지 않음",
           "status": "modelingAssumption"
         },
         {
@@ -40797,29 +40807,29 @@
             "args": [
               {
                 "args": [
-                  "administrativeAppealFiled",
-                  "이 처분에 관한 행정심판청구가 있었음",
-                  null,
-                  null,
-                  null
-                ],
-                "op": "fact"
-              },
-              {
-                "args": [
                   {
                     "args": [
-                      {
-                        "onOrBefore": {
-                          "earlier": "dispositionDate",
-                          "later": "administrativeAppealDate"
-                        }
-                      }
+                      "administrativeAppealFiled",
+                      "이 처분에 관한 행정심판청구가 있었음",
+                      null,
+                      null,
+                      null
                     ],
-                    "op": "temporal"
+                    "op": "fact"
                   },
                   {
                     "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "dispositionDate",
+                              "later": "administrativeAppealDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
                       {
                         "args": [
                           {
@@ -40835,14 +40845,64 @@
                           }
                         ],
                         "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "reviewDecisionDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "reviewDecisionDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              "reviewNotDecided",
+                              "기준일까지 이 심판에 재결이 없음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
                       },
                       {
                         "args": [
+                          [
+                            "reviewServiceDate"
+                          ],
                           {
                             "args": [
-                              [
-                                "reviewDecisionDate"
-                              ],
                               {
                                 "args": [
                                   {
@@ -40852,7 +40912,7 @@
                                           "days": 0,
                                           "earlier": {
                                             "event": {
-                                              "key": "reviewDecisionDate"
+                                              "key": "reviewServiceDate"
                                             }
                                           },
                                           "later": "asOf"
@@ -40866,33 +40926,15 @@
                               },
                               {
                                 "args": [
-                                  "reviewNotDecided",
-                                  "기준일까지 이 심판에 재결이 없음",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "guarded",
-                            "stipulationKeys": []
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
+                                  [
+                                    "reviewDecisionDate"
+                                  ],
                                   {
                                     "args": [
                                       {
-                                        "dayLE": {
-                                          "days": 61,
-                                          "earlier": {
-                                            "event": {
-                                              "key": "administrativeAppealDate"
-                                            }
-                                          },
-                                          "later": "asOf"
+                                        "onOrBefore": {
+                                          "earlier": "reviewDecisionDate",
+                                          "later": "reviewServiceDate"
                                         }
                                       }
                                     ],
@@ -40900,62 +40942,184 @@
                                   },
                                   {
                                     "args": [
-                                      "reviewDelayShown",
-                                      "청구일과 재결 부재에 관한 소명 자료가 있음",
-                                      "primaFacie",
-                                      "plaintiff",
-                                      null
+                                      "eq",
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
                                     ],
-                                    "op": "fact"
+                                    "op": "cmp"
                                   }
                                 ],
-                                "op": "and"
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              [
+                                "reviewNotServed"
+                              ],
+                              {
+                                "args": [
+                                  "reviewNotServed",
+                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
                               },
                               {
                                 "args": [
                                   {
                                     "args": [
-                                      "AL-SLOT-18-2-URGENT",
-                                      "집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음",
-                                      "plaintiff",
-                                      "primaFacie"
-                                    ],
-                                    "op": "slot"
-                                  },
-                                  {
-                                    "args": [
+                                      [
+                                        "reviewDecisionDate"
+                                      ],
                                       {
                                         "args": [
-                                          "AL-SLOT-18-2-UNABLE",
-                                          "법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음",
-                                          "plaintiff",
-                                          "primaFacie"
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "reviewDecisionDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
                                         ],
-                                        "op": "slot"
+                                        "op": "not"
                                       },
                                       {
                                         "args": [
-                                          "AL-SLOT-18-2-OTHER",
-                                          "재결을 거치지 않을 그 밖의 정당한 사유가 있음",
-                                          "plaintiff",
-                                          "primaFacie"
+                                          "reviewNotDecided",
+                                          "기준일까지 이 심판에 재결이 없음",
+                                          null,
+                                          null,
+                                          null
                                         ],
-                                        "op": "slot"
+                                        "op": "fact"
                                       }
                                     ],
-                                    "op": "or"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  },
+                                  {
+                                    "args": [
+                                      "reviewNotServed",
+                                      "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
                                   }
                                 ],
                                 "op": "or"
                               }
                             ],
-                            "op": "or"
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
-                        "op": "and"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 61,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "administrativeAppealDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "reviewDelayShown",
+                              "청구일과 재결 부재에 관한 소명 자료가 있음",
+                              "primaFacie",
+                              "plaintiff",
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "AL-SLOT-18-2-URGENT",
+                              "집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음",
+                              "plaintiff",
+                              "primaFacie"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "AL-SLOT-18-2-UNABLE",
+                                  "법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음",
+                                  "plaintiff",
+                                  "primaFacie"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  "AL-SLOT-18-2-OTHER",
+                                  "재결을 거치지 않을 그 밖의 정당한 사유가 있음",
+                                  "plaintiff",
+                                  "primaFacie"
+                                ],
+                                "op": "slot"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
                   }
                 ],
                 "op": "and"
@@ -40991,7 +41155,7 @@
         {
           "choice": "이 처분에 심판청구를 하지 않은 경우만 다룸",
           "phrase": "제기함이 없이",
-          "rationale": "동종사건 또는 관련 처분의 재결일을 이 사건의 청구일로 쓰지 않음",
+          "rationale": "이 심판의 재결이나 정본 송달이 이미 확인되면 청구 생략을 인정하지 않음. 동종사건이나 관련 처분의 재결은 구별함",
           "status": "modelingAssumption"
         },
         {
@@ -41059,48 +41223,307 @@
             "args": [
               {
                 "args": [
-                  [
-                    "administrativeAppealDate"
-                  ],
                   {
                     "args": [
+                      [
+                        "administrativeAppealDate"
+                      ],
                       {
                         "args": [
                           {
-                            "dayLE": {
-                              "days": 0,
-                              "earlier": {
-                                "event": {
-                                  "key": "administrativeAppealDate"
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "administrativeAppealDate"
+                                    }
+                                  },
+                                  "later": "asOf"
                                 }
-                              },
-                              "later": "asOf"
-                            }
+                              }
+                            ],
+                            "op": "temporal"
                           }
                         ],
-                        "op": "temporal"
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "administrativeAppealFiled",
+                              "이 처분에 관한 행정심판청구가 있었음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "not"
                       }
                     ],
-                    "op": "not"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   },
                   {
                     "args": [
                       {
                         "args": [
-                          "administrativeAppealFiled",
-                          "이 처분에 관한 행정심판청구가 있었음",
-                          null,
-                          null,
-                          null
+                          [
+                            "reviewDecisionDate",
+                            "reviewNotDecided"
+                          ],
+                          {
+                            "args": [
+                              [
+                                "reviewDecisionDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "reviewDecisionDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "reviewNotDecided",
+                                  "기준일까지 이 심판에 재결이 없음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
                         ],
-                        "op": "fact"
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          [
+                            "reviewServiceDate",
+                            "reviewNotServed"
+                          ],
+                          {
+                            "args": [
+                              [
+                                "reviewServiceDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "reviewServiceDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "reviewDecisionDate"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "reviewDecisionDate",
+                                              "later": "reviewServiceDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "reviewNotServed"
+                                  ],
+                                  {
+                                    "args": [
+                                      "reviewNotServed",
+                                      "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          [
+                                            "reviewDecisionDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "reviewDecisionDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              "reviewNotDecided",
+                                              "기준일까지 이 심판에 재결이 없음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": []
+                                      },
+                                      {
+                                        "args": [
+                                          "reviewNotServed",
+                                          "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
-                    "op": "not"
+                    "op": "and"
                   }
                 ],
-                "op": "guarded",
-                "stipulationKeys": []
+                "op": "and"
               },
               {
                 "args": [
@@ -41611,9 +42034,9 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "청구 가능성 또는 오고지와 실제 청구를 요구하고 청구기간 등 적용 전제는 원고 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "대상 처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 요구함. 청구기간 등은 원고 부담의 고도 개연성 슬롯으로 둠",
           "phrase": "행정심판청구가 있은 때",
-          "rationale": "청구를 접수했다는 사실만으로 기산점을 옮기지 않음",
+          "rationale": "특례의 전제와 뒤따르는 재결·송달의 기산일을 분리함. 실제 제소 여부는 제소일 판단에서 확인함",
           "status": "modelingAssumption"
         }
       ],
@@ -41650,31 +42073,84 @@
         "args": [
           {
             "args": [
-              "administrativeAppealFiled",
-              "이 처분에 관한 행정심판청구가 있었음",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  "RULE-ADMIN-15-RECORD",
+                  {
+                    "args": [
+                      "administrative_disposition_recorded",
+                      [
+                        "agency",
+                        "recipient",
+                        "disposition"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "annulmentSuit",
+                  "이 처분을 대상으로 하는 취소소송",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           },
           {
             "args": [
               {
                 "args": [
                   {
-                    "dayLE": {
-                      "days": 0,
-                      "earlier": {
-                        "event": {
-                          "key": "administrativeAppealDate"
-                        }
+                    "args": [
+                      "administrativeAppealFiled",
+                      "이 처분에 관한 행정심판청구가 있었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "dispositionDate",
+                              "later": "administrativeAppealDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
                       },
-                      "later": "asOf"
-                    }
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "administrativeAppealDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
                   }
                 ],
-                "op": "temporal"
+                "op": "and"
               },
               {
                 "args": [
@@ -41775,7 +42251,9 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
       "regime": "literalOnly",
       "sha256": "018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9",
       "source": "AL-ART-20-1",
@@ -42140,14 +42618,43 @@
                 "args": [
                   {
                     "args": [
+                      [
+                        "reviewDecisionDate"
+                      ],
                       {
-                        "onOrBefore": {
-                          "earlier": "dispositionDate",
-                          "later": "administrativeAppealDate"
-                        }
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "administrativeAppealDate",
+                              "later": "reviewDecisionDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
                       }
                     ],
-                    "op": "temporal"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   },
                   {
                     "args": [
@@ -42156,49 +42663,6 @@
                       ],
                       {
                         "args": [
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "administrativeAppealDate",
-                                          "later": "reviewDecisionDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  }
-                                ],
-                                "op": "and"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "onOrBefore": {
-                                      "earlier": "reviewDecisionDate",
-                                      "later": "reviewServiceDate"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              }
-                            ],
-                            "op": "and"
-                          },
                           {
                             "args": [
                               {
@@ -42219,90 +42683,55 @@
                               }
                             ],
                             "op": "not"
+                          },
+                          {
+                            "args": [
+                              [
+                                "reviewDecisionDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "reviewDecisionDate",
+                                      "later": "reviewServiceDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
                           }
                         ],
                         "op": "and"
                       },
                       {
                         "args": [
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "RULE-AL-20-1-APPEAL",
-                                  {
-                                    "args": [
-                                      "annulment_after_review",
-                                      [
-                                        "plaintiff",
-                                        "disposition",
-                                        "annulmentAction"
-                                      ]
-                                    ],
-                                    "op": "institution"
-                                  }
-                                ],
-                                "op": "supportedBy"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      [
-                                        "reviewDecisionDate"
-                                      ],
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "dayLE": {
-                                                  "days": 0,
-                                                  "earlier": {
-                                                    "event": {
-                                                      "key": "reviewDecisionDate"
-                                                    }
-                                                  },
-                                                  "later": "asOf"
-                                                }
-                                              }
-                                            ],
-                                            "op": "temporal"
-                                          }
-                                        ],
-                                        "op": "not"
-                                      },
-                                      {
-                                        "args": [
-                                          "reviewNotDecided",
-                                          "기준일까지 이 심판에 재결이 없음",
-                                          null,
-                                          null,
-                                          null
-                                        ],
-                                        "op": "fact"
-                                      }
-                                    ],
-                                    "op": "guarded",
-                                    "stipulationKeys": []
-                                  }
-                                ],
-                                "op": "and"
-                              }
-                            ],
-                            "op": "and"
-                          },
+                          [
+                            "reviewNotServed"
+                          ],
                           {
                             "args": [
                               "reviewNotServed",
@@ -42312,9 +42741,65 @@
                               null
                             ],
                             "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "reviewDecisionDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "reviewDecisionDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "reviewNotDecided",
+                                      "기준일까지 이 심판에 재결이 없음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              },
+                              {
+                                "args": [
+                                  "reviewNotServed",
+                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "or"
                           }
                         ],
-                        "op": "or"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "guarded",
@@ -42438,17 +42923,6 @@
                 "args": [
                   {
                     "args": [
-                      {
-                        "onOrBefore": {
-                          "earlier": "dispositionDate",
-                          "later": "administrativeAppealDate"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
-                  },
-                  {
-                    "args": [
                       [
                         "reviewDecisionDate"
                       ],
@@ -42482,6 +42956,155 @@
                           null
                         ],
                         "op": "fact"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": []
+                  },
+                  {
+                    "args": [
+                      [
+                        "reviewServiceDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "reviewServiceDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              [
+                                "reviewDecisionDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "reviewDecisionDate",
+                                      "later": "reviewServiceDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          [
+                            "reviewNotServed"
+                          ],
+                          {
+                            "args": [
+                              "reviewNotServed",
+                              "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "reviewDecisionDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "reviewDecisionDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      "reviewNotDecided",
+                                      "기준일까지 이 심판에 재결이 없음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              },
+                              {
+                                "args": [
+                                  "reviewNotServed",
+                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "guarded",
@@ -42843,14 +43466,43 @@
                                 "args": [
                                   {
                                     "args": [
+                                      [
+                                        "reviewDecisionDate"
+                                      ],
                                       {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
+                                        "args": [
+                                          {
+                                            "onOrBefore": {
+                                              "earlier": "administrativeAppealDate",
+                                              "later": "reviewDecisionDate"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              1,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
                                       }
                                     ],
-                                    "op": "temporal"
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   },
                                   {
                                     "args": [
@@ -42859,49 +43511,6 @@
                                       ],
                                       {
                                         "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "onOrBefore": {
-                                                          "earlier": "dispositionDate",
-                                                          "later": "administrativeAppealDate"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "op": "temporal"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "onOrBefore": {
-                                                          "earlier": "administrativeAppealDate",
-                                                          "later": "reviewDecisionDate"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "op": "temporal"
-                                                  }
-                                                ],
-                                                "op": "and"
-                                              },
-                                              {
-                                                "args": [
-                                                  {
-                                                    "onOrBefore": {
-                                                      "earlier": "reviewDecisionDate",
-                                                      "later": "reviewServiceDate"
-                                                    }
-                                                  }
-                                                ],
-                                                "op": "temporal"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          },
                                           {
                                             "args": [
                                               {
@@ -42922,90 +43531,55 @@
                                               }
                                             ],
                                             "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "reviewDecisionDate"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "reviewDecisionDate",
+                                                      "later": "reviewServiceDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "eq",
+                                                  {
+                                                    "args": [
+                                                      1,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      1,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "guarded",
+                                            "stipulationKeys": []
                                           }
                                         ],
                                         "op": "and"
                                       },
                                       {
                                         "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
-                                                  "RULE-AL-20-1-APPEAL",
-                                                  {
-                                                    "args": [
-                                                      "annulment_after_review",
-                                                      [
-                                                        "plaintiff",
-                                                        "disposition",
-                                                        "annulmentAction"
-                                                      ]
-                                                    ],
-                                                    "op": "institution"
-                                                  }
-                                                ],
-                                                "op": "supportedBy"
-                                              },
-                                              {
-                                                "args": [
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "onOrBefore": {
-                                                          "earlier": "dispositionDate",
-                                                          "later": "administrativeAppealDate"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "op": "temporal"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      [
-                                                        "reviewDecisionDate"
-                                                      ],
-                                                      {
-                                                        "args": [
-                                                          {
-                                                            "args": [
-                                                              {
-                                                                "dayLE": {
-                                                                  "days": 0,
-                                                                  "earlier": {
-                                                                    "event": {
-                                                                      "key": "reviewDecisionDate"
-                                                                    }
-                                                                  },
-                                                                  "later": "asOf"
-                                                                }
-                                                              }
-                                                            ],
-                                                            "op": "temporal"
-                                                          }
-                                                        ],
-                                                        "op": "not"
-                                                      },
-                                                      {
-                                                        "args": [
-                                                          "reviewNotDecided",
-                                                          "기준일까지 이 심판에 재결이 없음",
-                                                          null,
-                                                          null,
-                                                          null
-                                                        ],
-                                                        "op": "fact"
-                                                      }
-                                                    ],
-                                                    "op": "guarded",
-                                                    "stipulationKeys": []
-                                                  }
-                                                ],
-                                                "op": "and"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          },
+                                          [
+                                            "reviewNotServed"
+                                          ],
                                           {
                                             "args": [
                                               "reviewNotServed",
@@ -43015,9 +43589,65 @@
                                               null
                                             ],
                                             "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  [
+                                                    "reviewDecisionDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "reviewDecisionDate"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "reviewNotDecided",
+                                                      "기준일까지 이 심판에 재결이 없음",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
+                                              },
+                                              {
+                                                "args": [
+                                                  "reviewNotServed",
+                                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "or"
                                           }
                                         ],
-                                        "op": "or"
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       }
                                     ],
                                     "op": "guarded",
@@ -43039,29 +43669,13 @@
                               {
                                 "args": [
                                   {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "administrativeAppealDate",
-                                          "later": "reviewDecisionDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
+                                    "onOrBefore": {
+                                      "earlier": "administrativeAppealDate",
+                                      "later": "reviewDecisionDate"
+                                    }
                                   }
                                 ],
-                                "op": "and"
+                                "op": "temporal"
                               },
                               {
                                 "args": [
@@ -43526,17 +44140,6 @@
                                 "args": [
                                   {
                                     "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
                                       [
                                         "reviewDecisionDate"
                                       ],
@@ -43574,6 +44177,155 @@
                                     ],
                                     "op": "guarded",
                                     "stipulationKeys": []
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "reviewServiceDate"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "reviewServiceDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "reviewDecisionDate"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "onOrBefore": {
+                                                      "earlier": "reviewDecisionDate",
+                                                      "later": "reviewServiceDate"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  "eq",
+                                                  {
+                                                    "args": [
+                                                      1,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      1,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "guarded",
+                                            "stipulationKeys": []
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "reviewNotServed"
+                                          ],
+                                          {
+                                            "args": [
+                                              "reviewNotServed",
+                                              "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  [
+                                                    "reviewDecisionDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "reviewDecisionDate"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "reviewNotDecided",
+                                                      "기준일까지 이 심판에 재결이 없음",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
+                                              },
+                                              {
+                                                "args": [
+                                                  "reviewNotServed",
+                                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": []
+                                      }
+                                    ],
+                                    "op": "guarded",
+                                    "stipulationKeys": []
                                   }
                                 ],
                                 "op": "and"
@@ -43589,29 +44341,13 @@
                           {
                             "args": [
                               {
-                                "args": [
-                                  {
-                                    "onOrBefore": {
-                                      "earlier": "dispositionDate",
-                                      "later": "administrativeAppealDate"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "onOrBefore": {
-                                      "earlier": "administrativeAppealDate",
-                                      "later": "reviewDecisionDate"
-                                    }
-                                  }
-                                ],
-                                "op": "temporal"
+                                "onOrBefore": {
+                                  "earlier": "administrativeAppealDate",
+                                  "later": "reviewDecisionDate"
+                                }
                               }
                             ],
-                            "op": "and"
+                            "op": "temporal"
                           },
                           {
                             "args": [
@@ -43976,14 +44712,43 @@
                                     "args": [
                                       {
                                         "args": [
+                                          [
+                                            "reviewDecisionDate"
+                                          ],
                                           {
-                                            "onOrBefore": {
-                                              "earlier": "dispositionDate",
-                                              "later": "administrativeAppealDate"
-                                            }
+                                            "args": [
+                                              {
+                                                "onOrBefore": {
+                                                  "earlier": "administrativeAppealDate",
+                                                  "later": "reviewDecisionDate"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
                                           }
                                         ],
-                                        "op": "temporal"
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       },
                                       {
                                         "args": [
@@ -43992,49 +44757,6 @@
                                           ],
                                           {
                                             "args": [
-                                              {
-                                                "args": [
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "args": [
-                                                          {
-                                                            "onOrBefore": {
-                                                              "earlier": "dispositionDate",
-                                                              "later": "administrativeAppealDate"
-                                                            }
-                                                          }
-                                                        ],
-                                                        "op": "temporal"
-                                                      },
-                                                      {
-                                                        "args": [
-                                                          {
-                                                            "onOrBefore": {
-                                                              "earlier": "administrativeAppealDate",
-                                                              "later": "reviewDecisionDate"
-                                                            }
-                                                          }
-                                                        ],
-                                                        "op": "temporal"
-                                                      }
-                                                    ],
-                                                    "op": "and"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "onOrBefore": {
-                                                          "earlier": "reviewDecisionDate",
-                                                          "later": "reviewServiceDate"
-                                                        }
-                                                      }
-                                                    ],
-                                                    "op": "temporal"
-                                                  }
-                                                ],
-                                                "op": "and"
-                                              },
                                               {
                                                 "args": [
                                                   {
@@ -44055,90 +44777,55 @@
                                                   }
                                                 ],
                                                 "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  [
+                                                    "reviewDecisionDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "reviewDecisionDate",
+                                                          "later": "reviewServiceDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "eq",
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
                                               }
                                             ],
                                             "op": "and"
                                           },
                                           {
                                             "args": [
-                                              {
-                                                "args": [
-                                                  {
-                                                    "args": [
-                                                      "RULE-AL-20-1-APPEAL",
-                                                      {
-                                                        "args": [
-                                                          "annulment_after_review",
-                                                          [
-                                                            "plaintiff",
-                                                            "disposition",
-                                                            "annulmentAction"
-                                                          ]
-                                                        ],
-                                                        "op": "institution"
-                                                      }
-                                                    ],
-                                                    "op": "supportedBy"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      {
-                                                        "args": [
-                                                          {
-                                                            "onOrBefore": {
-                                                              "earlier": "dispositionDate",
-                                                              "later": "administrativeAppealDate"
-                                                            }
-                                                          }
-                                                        ],
-                                                        "op": "temporal"
-                                                      },
-                                                      {
-                                                        "args": [
-                                                          [
-                                                            "reviewDecisionDate"
-                                                          ],
-                                                          {
-                                                            "args": [
-                                                              {
-                                                                "args": [
-                                                                  {
-                                                                    "dayLE": {
-                                                                      "days": 0,
-                                                                      "earlier": {
-                                                                        "event": {
-                                                                          "key": "reviewDecisionDate"
-                                                                        }
-                                                                      },
-                                                                      "later": "asOf"
-                                                                    }
-                                                                  }
-                                                                ],
-                                                                "op": "temporal"
-                                                              }
-                                                            ],
-                                                            "op": "not"
-                                                          },
-                                                          {
-                                                            "args": [
-                                                              "reviewNotDecided",
-                                                              "기준일까지 이 심판에 재결이 없음",
-                                                              null,
-                                                              null,
-                                                              null
-                                                            ],
-                                                            "op": "fact"
-                                                          }
-                                                        ],
-                                                        "op": "guarded",
-                                                        "stipulationKeys": []
-                                                      }
-                                                    ],
-                                                    "op": "and"
-                                                  }
-                                                ],
-                                                "op": "and"
-                                              },
+                                              [
+                                                "reviewNotServed"
+                                              ],
                                               {
                                                 "args": [
                                                   "reviewNotServed",
@@ -44148,9 +44835,65 @@
                                                   null
                                                 ],
                                                 "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "reviewDecisionDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 0,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "reviewDecisionDate"
+                                                                    }
+                                                                  },
+                                                                  "later": "asOf"
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "reviewNotDecided",
+                                                          "기준일까지 이 심판에 재결이 없음",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "reviewNotServed",
+                                                      "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "or"
                                               }
                                             ],
-                                            "op": "or"
+                                            "op": "guarded",
+                                            "stipulationKeys": []
                                           }
                                         ],
                                         "op": "guarded",
@@ -44172,29 +44915,13 @@
                                   {
                                     "args": [
                                       {
-                                        "args": [
-                                          {
-                                            "onOrBefore": {
-                                              "earlier": "dispositionDate",
-                                              "later": "administrativeAppealDate"
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "onOrBefore": {
-                                              "earlier": "administrativeAppealDate",
-                                              "later": "reviewDecisionDate"
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
+                                        "onOrBefore": {
+                                          "earlier": "administrativeAppealDate",
+                                          "later": "reviewDecisionDate"
+                                        }
                                       }
                                     ],
-                                    "op": "and"
+                                    "op": "temporal"
                                   },
                                   {
                                     "args": [
@@ -44607,17 +45334,6 @@
                                     "args": [
                                       {
                                         "args": [
-                                          {
-                                            "onOrBefore": {
-                                              "earlier": "dispositionDate",
-                                              "later": "administrativeAppealDate"
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
-                                      },
-                                      {
-                                        "args": [
                                           [
                                             "reviewDecisionDate"
                                           ],
@@ -44655,6 +45371,155 @@
                                         ],
                                         "op": "guarded",
                                         "stipulationKeys": []
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "reviewServiceDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "dayLE": {
+                                                          "days": 0,
+                                                          "earlier": {
+                                                            "event": {
+                                                              "key": "reviewServiceDate"
+                                                            }
+                                                          },
+                                                          "later": "asOf"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  [
+                                                    "reviewDecisionDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "onOrBefore": {
+                                                          "earlier": "reviewDecisionDate",
+                                                          "later": "reviewServiceDate"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "eq",
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "reviewNotServed"
+                                              ],
+                                              {
+                                                "args": [
+                                                  "reviewNotServed",
+                                                  "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "reviewDecisionDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 0,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "reviewDecisionDate"
+                                                                    }
+                                                                  },
+                                                                  "later": "asOf"
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "reviewNotDecided",
+                                                          "기준일까지 이 심판에 재결이 없음",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "reviewNotServed",
+                                                      "기준일까지 이 심판의 재결서 정본이 송달되지 않음",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "or"
+                                              }
+                                            ],
+                                            "op": "guarded",
+                                            "stipulationKeys": []
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": []
                                       }
                                     ],
                                     "op": "and"
@@ -44670,29 +45535,13 @@
                               {
                                 "args": [
                                   {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "dispositionDate",
-                                          "later": "administrativeAppealDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "onOrBefore": {
-                                          "earlier": "administrativeAppealDate",
-                                          "later": "reviewDecisionDate"
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
+                                    "onOrBefore": {
+                                      "earlier": "administrativeAppealDate",
+                                      "later": "reviewDecisionDate"
+                                    }
                                   }
                                 ],
-                                "op": "and"
+                                "op": "temporal"
                               },
                               {
                                 "args": [

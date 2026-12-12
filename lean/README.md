@@ -184,3 +184,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [위헌결정의 효력](../docs/semantics/constitutional-review.md)과 재심청구는 각각의 기준일에 맞는 판본으로 검토합니다.
 
 [취소소송 기간과 추완](../docs/semantics/administrative-remedies.md)의 연혁 검사는 처분 기록과 장애 사유 소멸일에 적용되는 판본을 구별합니다.
+
+[전치 절차](../docs/semantics/administrative-remedies.md)는 재결일과 재결서 송달일을 구분하고 실제 제소일에도 당시의 전치 요건을 확인합니다.

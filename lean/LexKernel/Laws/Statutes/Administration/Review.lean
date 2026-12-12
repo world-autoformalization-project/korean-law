@@ -5,11 +5,30 @@ open Administration
 
 def annulmentTarget := ConditionExpr.supportedBy AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id recorded.template 그리고
   사실 "annulmentSuit" "이 처분을 대상으로 하는 취소소송"
-def orderedAppeal := ConditionExpr.temporal (.onOrBefore "dispositionDate" "administrativeAppealDate")
-def appealed := 사실 "administrativeAppealFiled" "이 처분에 관한 행정심판청구가 있었음"
-def reviewPending := ConditionExpr.guarded ["reviewDecisionDate"]
-  (.neg (.temporal (.dayLE (.event "reviewDecisionDate") .asOf)))
-  (사실 "reviewNotDecided" "기준일까지 이 심판에 재결이 없음")
+def since (event : String) := ConditionExpr.temporal (.dayLE (.event event) .asOf)
+private def appealed := 사실 "administrativeAppealFiled" "이 처분에 관한 행정심판청구가 있었음"
+def appealRequested := appealed 그리고
+  .temporal (.onOrBefore "dispositionDate" "administrativeAppealDate") 그리고 since "administrativeAppealDate"
+
+def decisionOrder := ConditionExpr.temporal (.onOrBefore "administrativeAppealDate" "reviewDecisionDate")
+def serviceOrder := ConditionExpr.temporal (.onOrBefore "reviewDecisionDate" "reviewServiceDate")
+
+/-- Missing downstream evidence cannot defeat a separately established absence.
+    When both dates are supplied, they must be in order even before either arrives. -/
+private def ifKnown (keys : List String) (condition : ConditionExpr) : ConditionExpr :=
+  .guarded keys condition (.cmp (u := .scalar) .eq (.const 1) (.const 1))
+
+private def beforeDecision := ConditionExpr.guarded ["reviewDecisionDate"]
+  (.neg (since "reviewDecisionDate")) (사실 "reviewNotDecided" "기준일까지 이 심판에 재결이 없음")
+private def notServed := 사실 "reviewNotServed" "기준일까지 이 심판의 재결서 정본이 송달되지 않음"
+
+/-- An actual service rules out a pending decision. Absence of service alone
+    says nothing about the date of the decision. -/
+def servicePending := ConditionExpr.guarded ["reviewServiceDate"]
+  (.neg (since "reviewServiceDate") 그리고 ifKnown ["reviewDecisionDate"] serviceOrder)
+  (.guarded ["reviewNotServed"] notServed (beforeDecision 또는 notServed))
+def reviewPending := beforeDecision 그리고 servicePending
+def awaitingService := ifKnown ["reviewDecisionDate"] decisionOrder 그리고 servicePending
 
 def RULE_AL_18_1 : 규범 where
   id := "RULE-AL-18-1"
@@ -43,7 +62,6 @@ def RULE_AL_18_4 : 규범 where
      rationale := "소명의 필요성과 개별 사유가 실제로 소명되었는지를 구별함"}]
 
 private def showing := ConditionExpr.supportedBy RULE_AL_18_4.id showingRequired.template
-private def since (event : String) := ConditionExpr.temporal (.dayLE (.event event) .asOf)
 private def shown (key label : String) : ConditionExpr :=
   .fact key label (some .primaFacie) (some "plaintiff")
 private def split := some "기준일의 전치 예외와 실제 제소 당시의 예외를 구분함"
@@ -57,23 +75,24 @@ def RULE_AL_18_2 : 규범 where
   regime := .literalOnly
   proponent := "plaintiff"
   coupledArticleJustification := split
-  pre := showing 그리고 appealed 그리고 orderedAppeal 그리고 since "administrativeAppealDate" 그리고
-    reviewPending 그리고
+  pre := showing 그리고 appealRequested 그리고 reviewPending 그리고
     ((pastDue "administrativeAppealDate" 60 그리고
       shown "reviewDelayShown" "청구일과 재결 부재에 관한 소명 자료가 있음") 또는
      .slot urgentLoss 또는 .slot unableToDecide 또는 .slot otherReviewCause)
   primary := withoutDecision.template
   references := [RULE_AL_18_4.id]
   interpretiveCommitments := [
-    {phrase := "재결을 거치지 아니하고", choice := "실제 심판청구 후 재결 전의 예외만 판단함"
-     rationale := "심판청구 자체를 생략할 수 있는 경우는 제3항에서 별도로 판단함"},
+    {phrase := "재결을 거치지 아니하고", choice := "처분일 이후의 실제 심판청구부터 재결일 전까지를 확인함"
+     rationale := "이미 정본을 송달받았다면 미재결로 보지 않음. 미송달만으로 재결 부재를 추론하지 않음"},
     {phrase := "60일이 지나도", choice := "청구일을 제외한 60일이 지난 뒤 재결이 없는지를 확인함"
      rationale := "기간의 경과와 미재결 자료를 모두 요구함. 나머지 세 사유에는 60일을 적용하지 않음"},
     {phrase := "그 밖의 정당한 사유", choice := "원고의 소명이 필요한 별도 판단으로 둠"
      rationale := "제소기간에 관한 정당한 사유와 공유하지 않음",status := .openForPlane2}]
 
-private def noAppeal := ConditionExpr.guarded ["administrativeAppealDate"]
-  (.neg (since "administrativeAppealDate")) (.neg appealed)
+private def noAppeal :=
+  ConditionExpr.guarded ["administrativeAppealDate"] (.neg (since "administrativeAppealDate")) (.neg appealed) 그리고
+  ifKnown ["reviewDecisionDate","reviewNotDecided"] beforeDecision 그리고
+  ifKnown ["reviewServiceDate","reviewNotServed"] servicePending
 private def changedAfterHearing :=
   pastDue "adminHearingClosedDate" 0 (.event "dispositionDate") 또는
   (.temporal (.onOrBefore "adminHearingClosedDate" "dispositionDate") 그리고
@@ -100,7 +119,7 @@ def RULE_AL_18_3 : 규범 where
   references := [RULE_AL_18_4.id]
   interpretiveCommitments := [
     {phrase := "제기함이 없이", choice := "이 처분에 심판청구를 하지 않은 경우만 다룸"
-     rationale := "동종사건 또는 관련 처분의 재결일을 이 사건의 청구일로 쓰지 않음"},
+     rationale := "이 심판의 재결이나 정본 송달이 이미 확인되면 청구 생략을 인정하지 않음. 동종사건이나 관련 처분의 재결은 구별함"},
     {phrase := "변론종결후", choice := "처분일은 변경된 처분의 날짜이며 같은 날은 별도 선후 자료를 요구함"
      rationale := "시간 순서만으로 변경된 처분에 대한 소송인지 추론하지 않음"},
     {phrase := "거칠 필요가 없다고", choice := "처분청의 전치 불필요 오고지를 별도로 확인함"
