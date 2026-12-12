@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Use the law and available evidence at each exercise, freeze earlier acts before evaluating later ones and query effective state independently of declaration order.
 - Keep objections to an inference warrant independent from preference between interpretations.
 - Compile typed relation signatures and identifiers into judgments with injectivity proofs.
 - Report source-only authority and direct interpretation commitments independently.

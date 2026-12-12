@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Dependencies
+import LexKernel.Semantics.Transitions
 
 /-! Arguments use the same well-founded evaluator as statutory rules. -/
 namespace LexKernel.Semantics.Justification
@@ -167,7 +167,8 @@ def supportNode (p : Program) (producer : Nat) (r : StatutoryRule) (k : Judgment
     nor circles back through this same stipulation. Never switch to a different
     fallback branch merely by deleting the stipulation and re-lowering. -/
 def stipulationDependencies (p : Program) (c : Case) (d : Decision)
-    (compiled : CoreProgram) (graph : List (List SignedNode)) : Nat → List Judgment :=
+    (compiled : CoreProgram) (graph : List (List SignedNode))
+    (prior : Nat → HistoricalInputs := fun _ => {}) : Nat → List Judgment :=
   if c.stipulations.isEmpty then fun _ => []
   else
     let public := c.stipulations.map fun (k,_) => (p.rules.length + p.keys.indexOf k.canonical,k)
@@ -179,8 +180,10 @@ def stipulationDependencies (p : Program) (c : Case) (d : Decision)
       if d.closure.ruleTruth j == .tTrue && indexed.any (fun (r,i) =>
         let path := supportNode p i r k
         p.supportTruth d.closure r k == .tTrue && (reaches path).isEmpty &&
-          !(slotDependencies compiled graph path).any (fun s => (c.slot s).isSome))
+          (prior path).stipulations.isEmpty &&
+          !(slotDependencies compiled graph path ++ (prior path).slots).any (fun s => (c.slot s).isSome))
       then some k else none
-    fun node => (reaches node).filter (fun k => !independent.contains k)
+    fun node => ((reaches node).filter (fun k => !independent.contains k) ++
+      (prior node).stipulations).eraseDups
 
 end LexKernel.Semantics.Justification

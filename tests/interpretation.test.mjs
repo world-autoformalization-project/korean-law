@@ -69,6 +69,22 @@ test("authority follows the weakest factor and aggregation, with transitive depe
   assert.deepEqual(expired.interpretation.proposals,[]);
 });
 
+test("withheld proposal factors and caller slots match omission in every mode", () => {
+  for (const args of [[], ["--interpretive"], ["--explore"]]) {
+    const hidden = scenario({ priorFalseRefusalHistory: true, cpiOrTaxChangePct: 9 });
+    hidden.timeline.disclosed = { priorFalseRefusalHistory: "2026-06-02", [residence]: "2026-06-02" };
+    hidden.timeline.evidenceFrom = { cpiOrTaxChangePct: "2026-06-02" };
+    hidden.slotInputs = { [residence]: { kind: "disproved", std: "highProbability" } };
+    const visible = structuredClone(hidden);
+    visible.timeline.asOf = "2026-06-02";
+    const [baseline, masked, after] = batch(args, [scenario(), hidden, visible]);
+    assert.deepEqual(masked, baseline);
+    assert.deepEqual(after.interpretation.callerAssertions, [residence]);
+    assert.equal(after.interpretation.proposals[0].evidence.kind, "disproved");
+    assert.equal(after.interpretation.proposals[1].evidence.kind, "proved");
+  }
+});
+
 test("explicit caller evidence and undecided both block proposals",()=>{
   const [manual,open] = batch(["--explore"],[evidence,"undecided"].map(value=>({
     ...scenario(), slotInputs:{[residence]:value},

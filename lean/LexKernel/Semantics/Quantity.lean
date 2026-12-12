@@ -26,6 +26,27 @@ structure Case where
   stipulations : List (Judgment × Truth3) := []
   procedure : Procedure := .civilPleading
   rosters : List (String × Roster) := []
+  recorded : String → Option Date := fun _ => none
+  /-- Undated observations are assertions for the whole case. -/
+  evidenceFrom : String → Option Date := fun _ => none
+
+  /-- First appearance of an observation in the record, independently of its onset. -/
+  disclosed : String → Option Date := fun _ => none
+
+/-- Normalize before selecting sources or guards. Explicitly withheld records
+    are indistinguishable from absent inputs. Scheduled dates without a later
+    record date remain available to prospective comparisons. -/
+def Case.atRecord (c : Case) : Case :=
+  let later := c.timeline.asOf.lt
+  let visible := fun k => !((c.evidenceFrom k).any later || (c.disclosed k).any later)
+  let event := fun k => if (c.recorded k).any later then none else c.timeline.event k
+  {c with
+    timeline := ⟨c.timeline.asOf,event⟩
+    recorded := fun k => if (event k).isSome then c.recorded k else none
+    fact := fun k => if visible k then c.fact k else none
+    slot := fun k => if visible k then c.slot k else none
+    evidenceFrom := fun k => if visible k then c.evidenceFrom k else none
+    disclosed := fun k => if visible k then c.disclosed k else none}
 
 def Case.present (c : Case) (key : String) : Bool :=
   (c.fact key).isSome || (c.timeline.event key).isSome || (c.slot key).isSome

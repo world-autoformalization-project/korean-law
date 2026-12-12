@@ -1,4 +1,5 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Dependencies
+import LexKernel.Semantics.History
 
 namespace LexKernel
 open Semantics
@@ -55,9 +56,11 @@ structure InstitutionalAct where
   formalities : Truth3 := .tTrue
   support : Truth3 := .tTrue
   establishes : Bool := true
+  knownFrom : Option Date := none
 
 def InstitutionalAct.valid (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
-  k3And [e.power, e.exercise, e.formalities, optBoolToTruth3 (e.occurred.map (·.le knownAt))]
+  if e.knownFrom.any (knownAt.lt ·) then .tFalse else
+    k3And [e.power, e.exercise, e.formalities, optBoolToTruth3 (e.occurred.map (·.le knownAt))]
 
 def InstitutionalAct.effective (e : InstitutionalAct) (q : StateQuery) : Truth3 :=
   if e.scope.matches q then
@@ -91,7 +94,7 @@ theorem before_event_unchanged (e : InstitutionalAct) (before : InstitutionalSta
     e.applyTo before q = before q := by
   have invalid : e.valid q.knownAt = .tFalse := by
     simp only [InstitutionalAct.valid, atDate, Option.map, future, optBoolToTruth3, k3And]
-    cases e.exercise <;> cases e.power <;> cases e.formalities <;> rfl
+    split <;> first | rfl | cases e.exercise <;> cases e.power <;> cases e.formalities <;> rfl
   have stopped (x : Truth3) : k3And2 .tFalse x = .tFalse := by cases x <;> rfl
   simp only [InstitutionalAct.applyTo, InstitutionalAct.effective, invalid, k3And, stopped]
   cases e.scope.matches q <;> cases e.establishes <;> cases before q <;> rfl
@@ -105,6 +108,128 @@ private def Program.preTruth (p : Program) (c : Case) (result : RefEvalResult)
   if isDefTrue (eval result.lower result.upper) then .tTrue
   else if canBeTrue (eval result.upper result.lower) then .tUnknown else .tFalse
 
+/-- Re-select editions at exercise. Scheduled dates (e.g. a future expiry)
+    remain available for comparisons. Only explicitly later records are hidden. -/
+private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
+  let event := c.timeline.event
+  let visible := fun k => !(c.evidenceFrom k).any (date.lt ·)
+  let atCase := {c with
+    timeline := ⟨date,event⟩
+    fact := fun k => if visible k then c.fact k else none
+    slot := fun k => if visible k then c.slot k else none}
+  let source := if p.editions.isEmpty then p.rules else p.editions
+  let rules := source.filter fun r =>
+    let d := atCase.anchor r.anchor
+    r.source.startDate.le d && (r.source.endDate.map (d.lt ·)).getD true
+  let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
+    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
+  let uncovered := coverageAt p.tables source rules keys p.closedSlice
+  ({p with rules,keys,uncovered},atCase)
+
+/-- The provenance of frozen premises is independent of present-day producers. -/
+structure HistoricalInputs where
+  slots : List String := []
+  stipulations : List Judgment := []
+
+private structure AtExercise where
+  power : Truth3
+  exercise : Truth3
+  inputs : HistoricalInputs := {}
+
+/-- Delay, exceptions and attacks stay in the evaluation-date fixed point. -/
+private def Program.compileAt (p : Program) (c : Case) (layer : EvalLayer)
+    (prior : List (String × AtExercise)) : CoreProgram :=
+  let compiled := p.compile c layer
+  if prior.isEmpty then compiled else
+    {compiled with rules := (compiled.rules.zip p.rules).map fun (row,r) =>
+      match prior.lookup r.id, r.pre with
+      | some a, .both _ (.both _ delay) =>
+        {row with pre := .cAnd (.cConst (.ok a.power)) (.cAnd (.cConst (.ok a.exercise)) (p.lower c layer r.proponent false delay))}
+      | _,_ => row}
+
+private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
+    (prior : List (String × AtExercise)) (nodes : List SignedNode) : HistoricalInputs :=
+  let earlier := nodes.filterMap fun (i,_) => do
+    let row ← compiled.rules[i]?
+    return (← prior.lookup row.id).inputs
+  let slots := nodes.flatMap fun (i,_) =>
+    match compiled.rules[i]? with
+    | some row => row.pre.slots ++ (row.exc.map CoreCond.slots).getD []
+    | none => []
+  let stips := c.stipulations.filterMap fun (k,_) => do
+    guard (p.keys.contains k.canonical &&
+      nodes.any (·.1 == p.rules.length + p.keys.indexOf k.canonical))
+    return k
+  ⟨(slots ++ earlier.flatMap (·.slots)).eraseDups,
+   (stips ++ earlier.flatMap (·.stipulations)).eraseDups⟩
+
+/-- One WFS per distinct earlier date. Each batch sees exactly the same
+    previously fixed premises. The transition syntax enforces a delay of
+    at least one day, including for a zero-month interval. -/
+private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
+    (trace := false) : List (String × AtExercise) := Id.run do
+  let source := if p.editions.isEmpty then p.rules else p.editions
+  let events := source.filterMap fun r => r.transition.map fun s => (r,s.event)
+  let mut prior : List (String × AtExercise) := []
+  let mut dated := []
+  for (r,k) in events do
+    if (c.timeline.event k).any (c.timeline.asOf.lt ·) then
+      prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
+    else if let some date := c.timeline.event k then
+      if date.lt c.timeline.asOf then dated := (date,r) :: dated
+  for date in (dated.map Prod.fst).eraseDups.mergeSort Date.le do
+    let (old,input) := p.atOccurrence c date
+    let compiled := old.compileAt input layer prior
+    let env := old.environment input
+    let fixed := refEvalProgram compiled env layer
+    let graph := if trace then compiled.graph else []
+    let previous := prior
+    for (day,r) in dated do
+      if day != date then continue
+      let .both power (.both exercise _) := r.pre | continue
+      if !old.rules.any (·.id == r.id) then
+        prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
+        continue
+      let cond := old.lower input layer r.proponent false power
+      let status := fun body =>
+        let eval := fun a b => evalCondPolarity compiled env layer r.proponent false a b body
+        if isDefTrue (eval fixed.lower fixed.upper) then Truth3.tTrue
+        else if canBeTrue (eval fixed.upper fixed.lower) then .tUnknown else .tFalse
+      let inputs := if trace then
+          let nodes := (cond.dependencies compiled false).flatMap (reachable graph (fun _ => true))
+          let inherited := old.pastInputs input compiled previous nodes
+          {inherited with slots := (cond.slots ++ inherited.slots).eraseDups}
+        else {}
+      let exercised := status (old.lower input layer r.proponent false exercise)
+      prior := (r.id,⟨status cond,exercised,inputs⟩) :: prior
+  return prior
+
+def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
+  let c := c.atRecord
+  p.compileAt c layer (p.authorities c layer)
+
+/-- Preserve historical inputs even if their earlier source expired or a
+    different producer independently proves the same proposition today. -/
+def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
+    CoreProgram × (Nat → HistoricalInputs) :=
+  let c := c.atRecord
+  if !p.rules.any (·.transition.isSome) then (p.compile c layer,fun _ => {}) else
+  let prior := p.authorities c layer true
+  let compiled := p.compileAt c layer prior
+  if prior.isEmpty then (compiled,fun _ => {}) else
+    let graph := compiled.graph
+    (compiled,fun i =>
+      let inherited := (reachable graph (fun _ => true) (i,false)).filterMap fun (j,_) => do
+        let r ← p.rules[j]?
+        return (← prior.lookup r.id).inputs
+      ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩)
+
+def Program.historyDecision (p : Program) (c : Case) : Decision :=
+  let c := c.atRecord
+  let run := fun l => refEvalProgram (p.historyLayer c l) (p.environment c) l
+  let adj := run .adjudicative
+  ⟨run .epistemic,adj,if c.procedure == .civilPleading then run .pleadingClosure else adj⟩
+
 structure TransitionRecord where
   rule : String
   spec : TransitionSpec
@@ -117,16 +242,20 @@ def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :
 /-- Fold only records for the same legal state. Each act checks the scope
     of its own authority, so independent paths remain distinct. -/
 def TransitionRecord.state (r : TransitionRecord) (c : Case) (records : List TransitionRecord) : Truth3 :=
-  let prior := ((evidence c r.spec.observed).map (·.resolvesTo3Opt none)).getD .tUnknown
+  let prior := ((evidence c.atRecord r.spec.observed).map (·.resolvesTo3Opt none)).getD .tUnknown
   let related := records.filter (fun x => x.result.canonical == r.result.canonical &&
     x.spec.observed == r.spec.observed)
-  let state := related.foldl (fun acc x => x.act.applyTo acc) (fun _ => prior)
-  state (r.query c.timeline.asOf)
+  let q := r.query c.timeline.asOf
+  History.holdsAt prior (related.map fun x =>
+    ⟨x.act.occurred,x.act.establishes,x.act.effective q⟩)
 
 /-- Reuse the actual WFS authority clause, including historical guards and
     producer-specific rebuttals. A transition never writes into the fact map. -/
 def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     Except String (List TransitionRecord) := do
+  let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
+  let c := c.atRecord
+  let powers := p.authorities c layer
   let mut records := []
   for r in p.rules do
     let some s := r.transition | continue
@@ -137,15 +266,20 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
       occurrence.map (·.elapsed s.afterMonths),none⟩
     let lawful := (s.lawful.bind (evidence c)).map (·.resolvesTo3Opt none)
     let act : InstitutionalAct := {
-      scope, occurred := occurrence, lawful := lawful.getD .tUnknown
-      power := p.preTruth c result r.proponent power
-      exercise := p.preTruth c result r.proponent exercise
+      scope, occurred := occurrence, knownFrom := c.recorded s.event, lawful := lawful.getD .tUnknown
+      power := if occurrence.isNone then .tUnknown else
+        ((powers.lookup r.id).map (·.power)).getD (p.preTruth c result r.proponent power)
+      exercise := ((powers.lookup r.id).map (·.exercise)).getD (p.preTruth c result r.proponent exercise)
+      establishes := !r.terminatesState
       support := p.supportTruth result r r.primary }
     let record : TransitionRecord := ⟨r.id,s,act,r.primary⟩
-    if act.effective (record.query c.timeline.asOf) == .tTrue &&
-        (evidence c s.observed).any (fun e => e.resolvesTo3Opt none == .tFalse) then
-      throw ("state observation contradicts established transition: " ++ s.observed)
     records := record :: records
+  for record in records do
+    let some seen := evidence c record.spec.observed | continue
+    let current := record.state c records
+    let given := seen.resolvesTo3Opt none
+    if current != .tUnknown && given != .tUnknown && current != given then
+      throw ("state observation contradicts established transition: " ++ record.spec.observed)
   return records.reverse
 
 end LexKernel

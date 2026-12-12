@@ -81,7 +81,8 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     of the rule at once. Support status is read from the finished WFS result. -/
 def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CoreProgram)
     (graph : List (List SignedNode)) (stipulated : Nat → List Judgment)
-    (k : Judgment) (r : StatutoryRule) (i : Nat) : Json :=
+    (k : Judgment) (r : StatutoryRule) (i : Nat)
+    (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
   let leaves := occurrences c false r.pre ++ (r.exc.map (occurrences c true)).getD []
@@ -114,6 +115,6 @@ def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CorePr
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
       | .normValid id => some id | _ => none)),
     ("stipulationDependencies",toJson ((stipulated path).map judgment)),
-    ("slotDependencies",toJson (slotDependencies compiled graph path))]
+    ("slotDependencies",toJson ((slotDependencies compiled graph path ++ (prior path).slots).eraseDups))]
 
 end LexKernel.Application

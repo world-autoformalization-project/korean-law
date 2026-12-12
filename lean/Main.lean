@@ -44,6 +44,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
   let result ← Application.evaluate Laws.registry c slice target view
+  let result ← withRecordVisibility j c result
   let .ok query := j.getObjVal? "rosterAnalysis" | return result
   for (k,_) in ← fields query do
     unless ["roster","rule"].contains k do throw ("unknown rosterAnalysis field: " ++ k)

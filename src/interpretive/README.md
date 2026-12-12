@@ -36,3 +36,5 @@
 effectiveAuthorityCeiling은 해당 경로가 의존하는 출처의 상한이다. authorityScope는 sourceOnly다. 개별 경로의 interpretationReview는 직접 선언된 해석 전제의 상태를 나열하고 자연어와의 법적 동등성 검토를 별도로 남긴다. 다른 규칙에 의존하는 경우 해당 규칙의 지지 경로도 함께 검토해야 한다. 사실의 진위나 법적 결론 전체에 대한 인증을 나타내지 않는다.
 
 배분의 boundEffects와 boundValidities에서 supportContext는 개별 사건 또는 공동 집단 및 실제로 사용한 관계 ID를 기록한다. 동일한 대표 ID를 쓰더라도 해당 생산 규칙이 공유 근거에 포함된 경우에만 그 집단에서 의존성을 조회한다.
+
+날짜가 지정된 자료는 Lean이 기록 기준일에 허용한 관찰만 제안에 사용한다. 제안의 효력은 사용한 관찰의 가장 늦은 적용 시작일보다 앞서지 않는다. [기록 기준일과 적용일](../../docs/semantics/transitions.md)을 참조한다.

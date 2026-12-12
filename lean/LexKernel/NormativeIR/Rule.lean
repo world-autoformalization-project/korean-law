@@ -207,6 +207,7 @@ structure StatutoryRule where
   exc : Option ConditionExpr := none
   primary : Judgment
   transition : Option TransitionSpec := none
+  terminatesState : Bool := false
   scopedEffect : Option ScopedEffectSpec := none
   grouping : Option Grouping := none
   roster : Option RosterSpec := none

@@ -92,13 +92,13 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
       some (BoundRule.mk row.id row.scope rule.id (bindEffects bind (program.established decision.closure rule)))
     else none
   let dependencies := fun id =>
-    let compiled := p.compile c (if c.procedure == .civilPleading then .pleadingClosure else .adjudicative)
+    let (compiled,prior) := p.historyTrace c (if c.procedure == .civilPleading then .pleadingClosure else .adjudicative)
     let graph := compiled.graph
-    let stip := Justification.stipulationDependencies p c d compiled graph
+    let stip := Justification.stipulationDependencies p c d compiled graph prior
     let origins := if id == r.id then id :: r.delegatedFrom.toList.map (·.parentId) else [id]
     let nodes := origins.map ids.indexOf
     Json.mkObj [("relation",.str row.id),
-      ("slotDependencies",toJson ((nodes.flatMap (slotDependencies compiled graph)).eraseDups)),
+      ("slotDependencies",toJson ((nodes.flatMap (fun i => slotDependencies compiled graph i ++ (prior i).slots)).eraseDups)),
       ("stipulationDependencies",toJson ((nodes.flatMap stip).eraseDups.map judgment))]
   return ⟨status,claim,limit,active.filter (fun a => !(shared a.rule)),active.filter (shared ·.rule),r.id,dependencies⟩
 

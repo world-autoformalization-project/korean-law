@@ -79,6 +79,9 @@ structure Program where
   tables : List BiTemporalTable
   /-- A missing version of a table-backed producer is a gap in this corpus. -/
   uncovered : List (Judgment × List String) := []
+  /-- All source editions permitted by this request, prior to temporal selection. -/
+  editions : List StatutoryRule := []
+  closedSlice : Bool := false
 
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
@@ -133,6 +136,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
     checkRosterDecl r
+    if r.terminatesState && r.transition.isNone then throw ("missing transition: " ++ r.id)
     if let some s := r.scopedEffect then
       let events := [s.beginsEvent,s.occursEvent]
       if s.persons.isEmpty || s.persons.eraseDups != s.persons || events.contains "asOf" ||
@@ -213,8 +217,21 @@ def evidence (c : Case) (k : String) : Option (EpistemicStatus String) :=
   | some (.flag false) => some (.disproved .beyondReasonableDoubt)
   | _ => none
 
+/-- A partial historical series is an evidence gap. Explicit test slices
+    intentionally close their boundary. Both selections use the same policy. -/
+def coverageAt (tables : List BiTemporalTable) (allRules rules : List StatutoryRule)
+    (keys : List Judgment) (closedSlice : Bool) : List (Judgment × List String) :=
+  let tableSources := (tables.flatMap (·.rows)).map (·.sourceRecordId)
+  if closedSlice then [] else keys.filterMap fun k => do
+    guard (!rules.any (fun r => r.claims.contains k))
+    let missing := allRules.filter fun r =>
+      tableSources.contains r.source.id && r.claims.contains k
+    guard (!missing.isEmpty)
+    return (k, (missing.map (·.source.id)).eraseDups)
+
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
+  let c := c.atRecord
   let allRules ← checkedRules packages
   let rules := allRules.filter fun r =>
     let d := c.anchor r.anchor
@@ -238,16 +255,9 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   let keys := (rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let tables := packages.flatMap (·.tables)
-  -- Do not mistake a partial historical series for a negative finding.
-  -- A test slice intentionally isolates its producers and has a closed boundary.
-  let tableSources := (tables.flatMap (·.rows)).map (·.sourceRecordId)
-  let uncovered := if !slice.isEmpty then [] else keys.filterMap fun k => do
-    guard (!rules.any (fun r => r.claims.contains k))
-    let missing := allRules.filter fun r =>
-      tableSources.contains r.source.id && r.claims.contains k
-    guard (!missing.isEmpty)
-    return (k, (missing.map (·.source.id)).eraseDups)
-  return ⟨rules,keys,tables,uncovered⟩
+  let uncovered := coverageAt tables allRules rules keys (!slice.isEmpty)
+  return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
+    !slice.isEmpty⟩
 
 /-- A fallback is provisional. Explicit evidence or stipulation selects the detailed formula. -/
 def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
