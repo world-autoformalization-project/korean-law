@@ -126,7 +126,10 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
   let source := if p.editions.isEmpty then p.rules else p.editions
   let rules := source.filter fun r =>
     let d := atCase.anchor r.anchor
-    r.source.startDate.le d && (r.source.endDate.map (d.lt ·)).getD true
+    -- A scheduled event may select a text for a prospective query. Its
+    -- commencement must still precede or coincide with this exercise.
+    r.source.startDate.le date && r.source.startDate.le d &&
+      (r.source.endDate.map (d.lt ·)).getD true
   let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let uncovered := coverageAt source rules keys p.closedSlice
@@ -140,8 +143,9 @@ def Program.supportGaps (p : Program) (c : Case) : List (String × Judgment) :=
     | .supportedBy id k => if q.missingOrigin id k then some (id,k.canonical) else none
     | _ => none
   (p.rules.flatMap fun r =>
-    let q := match r.exerciseAt.bind c.timeline.event with
-      | some date => if date.lt c.timeline.asOf then (p.atOccurrence c date).1 else p
+    let event := r.exerciseAt.orElse fun _ => r.transition.map (·.event)
+    let q := match event.bind c.timeline.event with
+      | some date => if date.le c.timeline.asOf then (p.atOccurrence c date).1 else p
       | none => p
     missing q r.pre ++ (r.exc.map (missing p)).getD []).eraseDups
 
@@ -163,7 +167,7 @@ private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise)
   unless r.source.startDate.le date && (r.source.endDate.map (date.lt ·)).getD true do
     return if r.closedHistory then .tFalse else .tUnknown
   if date.lt c.timeline.asOf then return (prior.map (·.power)).getD .tUnknown
-  none
+  prior.map (·.power)
 
 /-- Delay, exceptions and attacks stay in the evaluation-date fixed point. -/
 private def Program.compileAt (p : Program) (c : Case) (layer : EvalLayer)
@@ -201,13 +205,17 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
   let source := if p.editions.isEmpty then p.rules else p.editions
   let events := source.filterMap fun r =>
     (r.exerciseAt.orElse fun _ => r.transition.map (·.event)).map (r,·)
+  -- Normally today's fixed point already evaluates today's exercises.
+  -- A future-anchored edition in it requires the same filtered batch as a
+  -- past day. All exercises in that batch still see one common fixed point.
+  let projected := p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate)
   let mut prior : List (String × AtExercise) := []
   let mut dated := []
   for (r,k) in events do
     if (c.timeline.event k).any (c.timeline.asOf.lt ·) then
       prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
     else if let some date := c.timeline.event k then
-      if date.lt c.timeline.asOf then dated := (date,r) :: dated
+      if date.lt c.timeline.asOf || projected then dated := (date,r) :: dated
   for date in (dated.map Prod.fst).eraseDups.mergeSort Date.le do
     let (old,input) := p.atOccurrence c date
     let compiled := old.compileAt input layer prior
@@ -279,12 +287,18 @@ def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :
 def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Effect :=
   ⟨r.rule,⟨r.act.scope.begins,r.act.establishes,r.act.effective q⟩,r.supersedes⟩
 
+/-- Matching the querying participant alone would let an A→C change
+    determine the state of A→B. Both ordered roles are part of the key. -/
+def TransitionRecord.sameState (a b : TransitionRecord) : Bool :=
+  a.result.canonical == b.result.canonical && a.spec.observed == b.spec.observed &&
+    a.spec.actor == b.spec.actor && a.spec.recipient == b.spec.recipient &&
+    a.spec.objectId == b.spec.objectId && a.spec.jurisdiction == b.spec.jurisdiction
+
 /-- Fold only records for the same legal state. Each act checks the scope
     of its own authority, so independent paths remain distinct. -/
 def TransitionRecord.state (r : TransitionRecord) (c : Case) (records : List TransitionRecord) : Truth3 :=
   let prior := ((evidence c.atRecord r.spec.observed).map (·.resolvesTo3Opt none)).getD .tUnknown
-  let related := records.filter (fun x => x.result.canonical == r.result.canonical &&
-    x.spec.observed == r.spec.observed)
+  let related := records.filter r.sameState
   let q := r.query c.timeline.asOf
   History.state prior (related.map (TransitionRecord.effect q))
 
@@ -324,6 +338,8 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     records := record :: records
   for record in records do
     let some seen := evidence c record.spec.observed | continue
+    if records.any (fun x => x.spec.observed == record.spec.observed && !record.sameState x) then
+      throw ("ambiguous state observation: " ++ record.spec.observed)
     let current := record.state c records
     let given := seen.resolvesTo3Opt none
     if current != .tUnknown && given != .tUnknown && current != given then

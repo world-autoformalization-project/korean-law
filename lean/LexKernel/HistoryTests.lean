@@ -208,4 +208,35 @@ private def succession (date : Date) (reverse : Bool) : Except String Truth3 := 
 #guard (succession mar true).toOption == some .tFalse
 #guard (succession mar false).toOption == some .tFalse
 
+-- A scheduled event may be used to compare dates, but may not select
+-- a later edition to supply a power at an earlier exercise.
+private def scheduledGrant := {late with anchor := "end"}
+private def scheduledOpen := {incomplete with anchor := "end"}
+private def sameDay := {input mar with timeline := ⟨feb,(input mar).timeline.event⟩}
+#guard immediateCase scheduledGrant (input mar) == some (.tFalse,[])
+#guard immediateCase scheduledOpen (input mar) == some (.tUnknown,[grant.id])
+#guard immediateCase scheduledGrant sameDay == some (.tFalse,[])
+#guard immediateCase scheduledOpen sameDay == some (.tUnknown,[grant.id])
+#guard (run [scheduledGrant,start]).toOption == some (.tFalse,.tUnknown)
+#guard (run [scheduledGrant,start] sameDay).toOption == some (.tFalse,.tUnknown)
+private def scheduledComparison :=
+  {grant with anchor := "end", pre := .temporal (.nextDay ["receipt"] (some "end"))}
+#guard immediateCase scheduledComparison sameDay == some (.tTrue,[])
+#guard immediateCase scheduledComparison (input mar) == some (.tTrue,[])
+
+-- Matching only actor or participant membership mixes distinct legal relations.
+private def otherStop (a b : String) : List StatutoryRule :=
+  let g := {grant with id := "otherGrant", primary := .position (.power a b {id := "change"})}
+  let s := {spec with power := g.id, event := "end", actor := a, recipient := b}
+  [g,{stop with transition := some s, pre := s.condition s.authorization "exercised"}]
+
+#guard (run ([grant,start] ++ otherStop "A" "C")).toOption == some (.tTrue,.tTrue)
+#guard (run (otherStop "C" "A" ++ [grant,start])).toOption == some (.tTrue,.tTrue)
+#guard (run ([grant,start] ++ otherStop "B" "A")).toOption == some (.tTrue,.tTrue)
+#guard (run ([grant,start] ++ otherStop "A" "B")).toOption == some (.tTrue,.tFalse)
+-- Even consistent-looking prior observations may not be shared across scopes.
+private def observed := {input apr.next with fact := fun _ => some (.flag true)}
+#guard (run ([grant,start] ++ otherStop "A" "B") observed).toOption == some (.tTrue,.tTrue)
+#guard (run ([grant,start] ++ otherStop "A" "C") observed).toOption == none
+
 end LexKernel.HistoryTests

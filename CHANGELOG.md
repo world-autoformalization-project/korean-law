@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Reject ambiguous cross-party state observations and future grants at exercise time.
 - Consolidate the existing institutional judgments of six modules into five scoped vocabularies, with shared housing statute and decree signatures.
 - Connect registered relation templates to typed instances and scope-sensitive identities.
 - Allow statutory thresholds and recorded events in the same inclusive day comparison.
