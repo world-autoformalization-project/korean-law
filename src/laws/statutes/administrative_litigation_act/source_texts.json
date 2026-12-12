@@ -240,5 +240,16 @@
     "statuteTitle": "행정소송법",
     "verbatimHash": "9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495",
     "verbatimText": "③제2항의 규정에 의한 기간은 불변기간으로 한다."
+  },
+  {
+    "articlePath": "제41조",
+    "effectiveFrom": "2017-07-26",
+    "effectiveTo": null,
+    "id": "AL-ART-41",
+    "rank": "statute",
+    "statuteId": "KR-LAW-ADMIN-LITIGATION",
+    "statuteTitle": "행정소송법",
+    "verbatimHash": "1fbeb10d4bd669c268294ccd945f453fc728ccd7b83ece19384fdfa916a314b4",
+    "verbatimText": "당사자소송에 관하여 법령에 제소기간이 정하여져 있는 때에는 그 기간은 불변기간으로 한다."
   }
 ]

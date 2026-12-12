@@ -51129,6 +51129,93 @@
     },
     {
       "anchor": "asOf",
+      "article": "제41조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "이 당사자소송에 적용되는 해당 법정 제소기간을 외부 법률판단으로 확인함",
+          "phrase": "법령에 제소기간이 정하여져 있는 때",
+          "rationale": "해당 법령의 미검토를 기간 부재로 취급하지 않음. 취소소송과 제3자 재심의 일수나 기산점을 적용하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_party_action_period_peremptory",
+            [
+              "plaintiff",
+              "partyAction",
+              "statutoryPeriod"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-41",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "adminPartyAction",
+              "이 원고의 해당 소송이 행정상 당사자소송임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "administrative_party_action_period_set_by_law",
+                  [
+                    "plaintiff",
+                    "partyAction",
+                    "statutoryPeriod"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "plaintiff",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "1fbeb10d4bd669c268294ccd945f453fc728ccd7b83ece19384fdfa916a314b4",
+      "source": "AL-ART-41",
+      "temporal": null,
+      "title": "당사자소송에 관하여 법령으로 정해진 제소기간의 불변기간 성질",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
