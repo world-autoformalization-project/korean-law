@@ -73,7 +73,15 @@ test("a missing non-table edition leaves both the public power and named grant o
   };
   const before = run("2026-03-16");
   const gap = before.coverageGaps.find(g=>g.excludedSourceVersions.includes("CIVIL-ART-140"));
-  assert.deepEqual(before.supportGaps,[{key:gap.key,producer:"RULE-CIVIL-140"}]);
+  const byOrigin = id => before.supportGaps.find(g => g.producer === "RULE-CIVIL-" + id);
+  assert.equal(before.supportGaps.length,3);
+  assert.deepEqual(byOrigin("140"),{key:gap.key,producer:"RULE-CIVIL-140"});
+  for (const [id, cause] of [["109-1","MISTAKE"],["110-1","INDUCEMENT"]]) {
+    const key = byOrigin(id).key;
+    assert.equal(key.args[0],"typed/v1");
+    assert.equal(key.args[1][6],cause);
+    assert.equal(key.args[1][9],"CIVIL-ART-" + id);
+  }
   const power = before.judgments.find(j=>JSON.stringify(j.key)===JSON.stringify(gap.key));
   for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
     assert.equal(power[layer],"unknown");

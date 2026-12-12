@@ -1,5 +1,6 @@
 import LexKernel.Laws.Statutes.CivilCode.Concepts
 import LexKernel.Laws.Statutes.CivilCode.Agency
+import LexKernel.Laws.Statutes.CivilCode.Capacity
 
 namespace LexKernel.Laws.Statutes.CivilCode
 
@@ -18,6 +19,7 @@ def RULE_CIVIL_109_1 : 규범 where
   anchor := "civilActDate"
   pre := .slot materialMistake 그리고 .neg (.slot grossNegligence)
   primary := Concepts.mistakeGround.template
+  additional := [Concepts.groundKey .mistake CIVIL_ART_109_1]
   interpretiveCommitments := [
     { phrase := "중대한 과실", choice := "상대방 부담의 부정 요건으로 둠"
       rationale := "명시적인 증명 실패와 미입력을 구별하고 미입력만으로 단서가 해소되지 않게 함" }]
@@ -46,32 +48,65 @@ def RULE_CIVIL_110_1 : 규범 where
   proponent := "canceller"
   anchor := "civilActDate"
   pre := (.slot inducedByFraud 또는 .slot inducedByDuress) 그리고
-    판단 Concepts.thirdPartyRestrictionCleared.template
+    .supportedBy RULE_CIVIL_110_2.id RULE_CIVIL_110_2.primary
+  references := [RULE_CIVIL_110_2.id]
   primary := Concepts.fraudOrDuressGround.template
+  additional := [Concepts.groundKey .inducement CIVIL_ART_110_1]
   interpretiveCommitments := [
     { phrase := "사기나 강박", choice := "상대방 있는 의사표시 한 건과 원인 제공자 한 명을 심사"
       rationale := "행위자가 제삼자인 경우 제2항의 판단 없이는 취소원인을 확정하지 않음" }]
 
-private def actingPersonally :=
-  asserted "cancellerIsDeclarant" "해당 표의자 본인" 또는
-  asserted "cancellerIsSuccessor" "해당 표의자의 승계인"
+/-- Pair a cause with the one declaration that can establish it. -/
+private structure Origin where
+  id : String
+  cause : Concepts.CancellationCause
+  rule : StatutoryRule
+  label : String
+
+private def minority : Origin where
+  id := "RULE-CIVIL-142-MINOR"
+  cause := .minor
+  rule := RULE_CIVIL_5_2
+  label := "미성년자의 동의 흠결"
+
+private def mistake : Origin where
+  id := "RULE-CIVIL-142-MISTAKE"
+  cause := .mistake
+  rule := RULE_CIVIL_109_1
+  label := "착오"
+
+private def inducement : Origin where
+  id := "RULE-CIVIL-142-INDUCEMENT"
+  cause := .inducement
+  rule := RULE_CIVIL_110_1
+  label := "사기·강박"
+
+private def otherOrigins := [mistake,inducement]
+private def origins := minority :: otherOrigins
+
+private def Origin.ground (o : Origin) : ConditionExpr :=
+  .supportedBy o.rule.id (Concepts.groundKey o.cause o.rule.source)
+
+private def anyOrigin (condition : Origin → ConditionExpr) : ConditionExpr :=
+  otherOrigins.foldr (fun o rest => .either (condition o) rest) (condition minority)
 
 def RULE_CIVIL_140 : 규범 where
   id := "RULE-CIVIL-140"
-  title := "착오·사기·강박을 이유로 한 취소권자"
+  title := "미성년자의 동의 흠결 또는 착오·사기·강박을 이유로 한 취소권자"
   source := CIVIL_ART_140
   regime := .civilFlexible
   category := .competence
   proponent := "canceller"
   anchor := "civilActDate"
-  pre := (판단 Concepts.mistakeGround.template 또는 판단 Concepts.fraudOrDuressGround.template) 그리고
+  pre := anyOrigin Origin.ground 그리고
     (actingPersonally 또는 authorizedAgent) 그리고
     asserted "cancellationPowerPreserved" "추인·기간 경과 등으로 인한 취소권 소멸 없음" 그리고
     .temporal (.window "civilActDate" "civilActDate" 0 0)
   primary := cancellationPower
+  references := origins.map (·.rule.id)
   interpretiveCommitments := [
-    { phrase := "취소할 수 있는 법률행위", choice := "기준일까지 행해진 행위에 관하여 행사 직전의 권능을 검사"
-      rationale := "제한능력을 독립 원인으로 삼지 않고 추인과 취소권 기간은 별도 확인을 요구" }]
+    { phrase := "취소할 수 있는 법률행위", choice := "한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사"
+      rationale := "미성년자의 동의 흠결도 포함하며 포괄적 취소에 관해 추인과 취소권 기간은 별도 확인을 요구" }]
 
 def RULE_CIVIL_111_1 : 규범 where
   id := "RULE-CIVIL-111-1"
@@ -88,22 +123,50 @@ def RULE_CIVIL_111_1 : 규범 where
     { phrase := "도달한 때", choice := "상대방에게 실제 도달한 날짜를 양 끝으로 삼은 0개월 구간을 검사"
       rationale := "발송만으로는 부족하며 도달 당일을 포함하고 미래 도달은 제외" }]
 
-def RULE_CIVIL_142 : 규범 where
-  id := "RULE-CIVIL-142"
-  title := "확정된 상대방에 대한 취소권 행사"
+private def separateExercises :=
+  some "제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단"
+
+private def exercise (o : Origin) : 규범 where
+  id := o.id
+  title := o.label ++ "에 따른 취소권 행사"
   source := CIVIL_ART_142
+  coupledArticleJustification := separateExercises
   regime := .civilFlexible
   category := .constitutive
   proponent := "canceller"
   anchor := "cancellationReceiptDate"
-  pre := .supportedBy RULE_CIVIL_140.id cancellationPower 그리고
+  exerciseAt := some "cancellationReceiptDate"
+  pre := .supportedBy RULE_CIVIL_140.id cancellationPower 그리고 o.ground 그리고
     asserted "civilCounterpartyDetermined" "법률행위의 상대방이 확정됨" 그리고
-    ((actingPersonally 그리고 판단 noticeReceived) 또는 판단 representedNotice) 그리고
+    ((actingPersonally 그리고 .supportedBy RULE_CIVIL_111_1.id noticeReceived) 또는
+      .supportedBy RULE_CIVIL_114_1.id representedNotice) 그리고
     .temporal (.onOrBefore "civilActDate" "cancellationReceiptDate")
-  primary := Concepts.cancelled.template
+  primary := Concepts.cancellationKey o.cause o.rule.source
+  references := [RULE_CIVIL_140.id,o.rule.id,RULE_CIVIL_111_1.id,RULE_CIVIL_114_1.id]
   interpretiveCommitments := [
     { phrase := "상대방이 확정한 경우", choice := "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사"
-      rationale := "같은 날의 선후는 일 단위에서 구별하지 않으며 상대방 미확정 경로는 범위 밖" }]
+      rationale := "도달 당시 권능과 해당 원인을 확인하며 같은 날의 선후와 상대방 미확정 경로는 범위 밖" }]
+
+private def exercised (o : Origin) : ConditionExpr :=
+  .supportedBy (exercise o).id (exercise o).primary
+
+def RULE_CIVIL_142 : 규범 where
+  id := "RULE-CIVIL-142"
+  title := "확정된 상대방에 대한 취소권 행사"
+  source := CIVIL_ART_142
+  coupledArticleJustification := separateExercises
+  regime := .civilFlexible
+  category := .constitutive
+  proponent := "canceller"
+  anchor := "cancellationReceiptDate"
+  pre := anyOrigin exercised
+  primary := Concepts.cancelled.template
+  references := origins.map (·.id)
+  interpretiveCommitments := [
+    { phrase := "그 취소", choice := "포괄적 취소의 원인별 행사 중 하나 이상이 성립하면 취소를 인정"
+      rationale := "개별 원인을 구별해 제삼자에 대한 대항 제한을 다른 경로로 확장하지 않음" }]
+
+private def cancelled := ConditionExpr.supportedBy RULE_CIVIL_142.id RULE_CIVIL_142.primary
 
 private def separateRestitution := some "같은 조문에서 소급무효와 제한능력자의 조건부 상환책임을 각각 심사"
 
@@ -116,7 +179,8 @@ def RULE_CIVIL_141 : 규범 where
   category := .constitutive
   proponent := "canceller"
   anchor := "cancellationReceiptDate"
-  pre := 판단 Concepts.cancelled.template
+  references := [RULE_CIVIL_142.id]
+  pre := cancelled
   primary := .validity "civil_act_between_parties" .void
   scopedEffect := some {
     persons := ["declarant","counterparty"]
@@ -140,19 +204,22 @@ def RULE_CIVIL_141_RESTITUTION : 규범 where
   regime := .civilFlexible
   proponent := "counterparty"
   anchor := "cancellationReceiptDate"
-  pre := 판단 Concepts.cancelled.template 그리고
-    .fact "declarantHadLimitedCapacity" "원행위 당시 표의자가 제한능력자였음"
-      (some .highProbability) (some "counterparty") (some .constitutive) 그리고
+  references := [RULE_CIVIL_142.id,minority.id]
+  pre := cancelled 그리고
+    (.fact "declarantHadLimitedCapacity" "원행위 당시 표의자가 제한능력자였음"
+      (some .highProbability) (some "counterparty") (some .constitutive) 또는 exercised minority) 그리고
     .fact "declarantReceivedBenefit" "해당 행위로 표의자가 상대방으로부터 이익을 받음"
       (some .highProbability) (some "counterparty") (some .constitutive) 그리고
     .slot retainedBenefit
   primary := .position (.duty "declarant" "counterparty" {id := "restore_only_retained_benefit"})
   interpretiveCommitments := [
+    { phrase := "제한능력자", choice := "독립된 관찰 또는 미성년을 이유로 성립한 취소로 원행위자의 제한능력을 확인"
+      rationale := "부정 관찰 하나로 원인별 행사를 소거하지 않으며 충돌 여부는 요건별 기록을 대조" },
     { phrase := "이익이 현존하는 한도", choice := "상환을 구하는 상대방이 요건을 증명하면 현존이익 한도 내의 상환의무만 도출"
       rationale := "제한능력자인 원행위자와 취소권 행사자를 구별하고 현존이익의 가액은 산정하지 않음" }]
 
-private def protection (ground : Judgment) (goodFaith : Slot) : ConditionExpr :=
-  판단 Concepts.cancelled.template 그리고 판단 ground 그리고 .slot protectedThirdParty 그리고 .slot goodFaith
+private def protection (o : Origin) (goodFaith : Slot) : ConditionExpr :=
+  cancelled 그리고 exercised o 그리고 .slot protectedThirdParty 그리고 .slot goodFaith
 
 private def immunity (action : String) : Judgment :=
   .position (.immunity "thirdParty" "canceller" {id := action})
@@ -169,7 +236,8 @@ def RULE_CIVIL_109_2 : 규범 where
   category := .competence
   proponent := "thirdParty"
   anchor := "cancellationReceiptDate"
-  pre := protection Concepts.mistakeGround.template mistakeGoodFaith
+  references := [RULE_CIVIL_142.id,mistake.id]
+  pre := protection mistake mistakeGoodFaith
   primary := immunity "assert_mistake_cancellation"
   interpretiveCommitments := [protectionChoice]
 
@@ -181,13 +249,14 @@ def RULE_CIVIL_110_3 : 규범 where
   category := .competence
   proponent := "thirdParty"
   anchor := "cancellationReceiptDate"
-  pre := protection Concepts.fraudOrDuressGround.template inducementGoodFaith
+  references := [RULE_CIVIL_142.id,inducement.id]
+  pre := protection inducement inducementGoodFaith
   primary := immunity "assert_inducement_cancellation"
   interpretiveCommitments := [protectionChoice]
 
 def cancellationRules := [
   RULE_CIVIL_109_1, RULE_CIVIL_109_2, RULE_CIVIL_110_1, RULE_CIVIL_110_2,
   RULE_CIVIL_110_3, RULE_CIVIL_111_1, RULE_CIVIL_114_1, RULE_CIVIL_140,
-  RULE_CIVIL_141, RULE_CIVIL_141_RESTITUTION, RULE_CIVIL_142]
+  RULE_CIVIL_141, RULE_CIVIL_141_RESTITUTION, RULE_CIVIL_142] ++ origins.map exercise
 
 end LexKernel.Laws.Statutes.CivilCode

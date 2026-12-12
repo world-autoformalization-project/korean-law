@@ -1,7 +1,272 @@
 {
   "edges": [
     [
+      "RULE-CIVIL-109-2",
+      "references",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-109-2",
+      "references",
+      "RULE-CIVIL-142-MISTAKE"
+    ],
+    [
+      "RULE-CIVIL-109-2",
+      "supportedBy",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-109-2",
+      "supportedBy",
+      "RULE-CIVIL-142-MISTAKE"
+    ],
+    [
+      "RULE-CIVIL-110-1",
+      "references",
+      "RULE-CIVIL-110-2"
+    ],
+    [
+      "RULE-CIVIL-110-1",
+      "supportedBy",
+      "RULE-CIVIL-110-2"
+    ],
+    [
+      "RULE-CIVIL-110-3",
+      "references",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-110-3",
+      "references",
+      "RULE-CIVIL-142-INDUCEMENT"
+    ],
+    [
+      "RULE-CIVIL-110-3",
+      "supportedBy",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-110-3",
+      "supportedBy",
+      "RULE-CIVIL-142-INDUCEMENT"
+    ],
+    [
+      "RULE-CIVIL-114-1",
+      "references",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-114-1",
+      "supportedBy",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "references",
+      "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "references",
+      "RULE-CIVIL-109-1"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "references",
+      "RULE-CIVIL-110-1"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "supportedBy",
+      "RULE-CIVIL-109-1"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "supportedBy",
+      "RULE-CIVIL-110-1"
+    ],
+    [
+      "RULE-CIVIL-140",
+      "supportedBy",
+      "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-141",
+      "references",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-141",
+      "supportedBy",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-141-RESTITUTION",
+      "references",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-141-RESTITUTION",
+      "references",
+      "RULE-CIVIL-142-MINOR"
+    ],
+    [
+      "RULE-CIVIL-141-RESTITUTION",
+      "supportedBy",
+      "RULE-CIVIL-142"
+    ],
+    [
+      "RULE-CIVIL-141-RESTITUTION",
+      "supportedBy",
+      "RULE-CIVIL-142-MINOR"
+    ],
+    [
       "RULE-CIVIL-142",
+      "references",
+      "RULE-CIVIL-142-MINOR"
+    ],
+    [
+      "RULE-CIVIL-142",
+      "references",
+      "RULE-CIVIL-142-MISTAKE"
+    ],
+    [
+      "RULE-CIVIL-142",
+      "references",
+      "RULE-CIVIL-142-INDUCEMENT"
+    ],
+    [
+      "RULE-CIVIL-142",
+      "supportedBy",
+      "RULE-CIVIL-142-INDUCEMENT"
+    ],
+    [
+      "RULE-CIVIL-142",
+      "supportedBy",
+      "RULE-CIVIL-142-MINOR"
+    ],
+    [
+      "RULE-CIVIL-142",
+      "supportedBy",
+      "RULE-CIVIL-142-MISTAKE"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "references",
+      "RULE-CIVIL-140"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "references",
+      "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "references",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "references",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "supportedBy",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "supportedBy",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "supportedBy",
+      "RULE-CIVIL-140"
+    ],
+    [
+      "RULE-CIVIL-142-MINOR",
+      "supportedBy",
+      "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "references",
+      "RULE-CIVIL-140"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "references",
+      "RULE-CIVIL-109-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "references",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "references",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "supportedBy",
+      "RULE-CIVIL-109-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "supportedBy",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "supportedBy",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-MISTAKE",
+      "supportedBy",
+      "RULE-CIVIL-140"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "references",
+      "RULE-CIVIL-140"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "references",
+      "RULE-CIVIL-110-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "references",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "references",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "supportedBy",
+      "RULE-CIVIL-110-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "supportedBy",
+      "RULE-CIVIL-111-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
+      "supportedBy",
+      "RULE-CIVIL-114-1"
+    ],
+    [
+      "RULE-CIVIL-142-INDUCEMENT",
       "supportedBy",
       "RULE-CIVIL-140"
     ],
@@ -165,6 +430,24 @@
             ]
           ],
           "op": "institution"
+        },
+        {
+          "args": [
+            "typed/v1",
+            [
+              "rescission_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "MISTAKE",
+              "source",
+              "scope",
+              "CIVIL-ART-109-1"
+            ]
+          ],
+          "op": "institution"
         }
       ],
       "conflicts": [],
@@ -294,6 +577,7 @@
         "args": [
           {
             "args": [
+              "RULE-CIVIL-142",
               {
                 "args": [
                   "civil_act_cancelled",
@@ -306,23 +590,42 @@
                 "op": "institution"
               }
             ],
-            "op": "judgment"
+            "op": "supportedBy"
           },
           {
             "args": [
               {
                 "args": [
+                  "RULE-CIVIL-142-MISTAKE",
                   {
                     "args": [
-                      "voidable_for_mistake",
+                      "typed/v1",
                       [
-                        "civilAct"
+                        "civil_act_cancelled_by_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "MISTAKE",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-109-1",
+                        "canceller",
+                        "party",
+                        "canceller",
+                        "counterparty",
+                        "party",
+                        "counterparty",
+                        "receipt",
+                        "time",
+                        "cancellationReceiptDate"
                       ]
                     ],
                     "op": "institution"
                   }
                 ],
-                "op": "judgment"
+                "op": "supportedBy"
               },
               {
                 "args": [
@@ -357,7 +660,10 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-142",
+        "RULE-CIVIL-142-MISTAKE"
+      ],
       "regime": "civilFlexible",
       "sha256": "284b130e2e7e62201cbfc2a7a5e6c023634fd81c4061cb2cc8659ccc443a3b47",
       "source": "CIVIL-ART-109-2",
@@ -386,6 +692,24 @@
             "voidable_for_fraud_or_duress",
             [
               "civilAct"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "typed/v1",
+            [
+              "rescission_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "INDUCEMENT",
+              "source",
+              "scope",
+              "CIVIL-ART-110-1"
             ]
           ],
           "op": "institution"
@@ -434,6 +758,7 @@
           },
           {
             "args": [
+              "RULE-CIVIL-110-2",
               {
                 "args": [
                   "third_party_inducement_restriction_cleared",
@@ -445,7 +770,7 @@
                 "op": "institution"
               }
             ],
-            "op": "judgment"
+            "op": "supportedBy"
           }
         ],
         "op": "and"
@@ -454,7 +779,9 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-110-2"
+      ],
       "regime": "civilFlexible",
       "sha256": "4c5fefcfc6e79e85d3149b1ec4e28beecc3e5c6f3ffe75b4f4a00c43ef471d30",
       "source": "CIVIL-ART-110-1",
@@ -632,6 +959,7 @@
         "args": [
           {
             "args": [
+              "RULE-CIVIL-142",
               {
                 "args": [
                   "civil_act_cancelled",
@@ -644,23 +972,42 @@
                 "op": "institution"
               }
             ],
-            "op": "judgment"
+            "op": "supportedBy"
           },
           {
             "args": [
               {
                 "args": [
+                  "RULE-CIVIL-142-INDUCEMENT",
                   {
                     "args": [
-                      "voidable_for_fraud_or_duress",
+                      "typed/v1",
                       [
-                        "civilAct"
+                        "civil_act_cancelled_by_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "INDUCEMENT",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-110-1",
+                        "canceller",
+                        "party",
+                        "canceller",
+                        "counterparty",
+                        "party",
+                        "counterparty",
+                        "receipt",
+                        "time",
+                        "cancellationReceiptDate"
                       ]
                     ],
                     "op": "institution"
                   }
                 ],
-                "op": "judgment"
+                "op": "supportedBy"
               },
               {
                 "args": [
@@ -695,7 +1042,10 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-142",
+        "RULE-CIVIL-142-INDUCEMENT"
+      ],
       "regime": "civilFlexible",
       "sha256": "85f95621d42196ab54fffc174372b076b334715096973e858e9c769c2fdbf42d",
       "source": "CIVIL-ART-110-3",
@@ -845,7 +1195,7 @@
               {
                 "args": [
                   "cancellerIsAgent",
-                  "해당 표의자의 대리인",
+                  "이번 표시에 표의자의 대리인 자격으로 행위",
                   "highProbability",
                   "canceller",
                   "constitutive"
@@ -854,12 +1204,52 @@
               },
               {
                 "args": [
-                  "CIVIL-SLOT-CANCELLATION-AUTHORITY",
-                  "해당 취소가 대리권 범위에 속함",
-                  "canceller",
-                  "highProbability"
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "cancellerIsDeclarant",
+                          "이번 표시에 표의자 본인 자격으로 행위",
+                          "highProbability",
+                          "canceller",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "cancellerIsSuccessor",
+                              "이번 표시에 승계인 자격으로 행위",
+                              "highProbability",
+                              "canceller",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                          "해당 취소가 대리권 범위에 속함",
+                          "canceller",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               }
             ],
             "op": "and"
@@ -878,6 +1268,7 @@
               },
               {
                 "args": [
+                  "RULE-CIVIL-111-1",
                   {
                     "args": [
                       "cancellation_notice_received",
@@ -890,7 +1281,7 @@
                     "op": "institution"
                   }
                 ],
-                "op": "judgment"
+                "op": "supportedBy"
               }
             ],
             "op": "and"
@@ -902,7 +1293,9 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-111-1"
+      ],
       "regime": "civilFlexible",
       "sha256": "53febbeab635a3bb499af4ea0fff33b9a3a80296aad70dc84ba25a2718338cd9",
       "source": "CIVIL-ART-114-1",
@@ -926,9 +1319,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "기준일까지 행해진 행위에 관하여 행사 직전의 권능을 검사",
+          "choice": "한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사",
           "phrase": "취소할 수 있는 법률행위",
-          "rationale": "제한능력을 독립 원인으로 삼지 않고 추인과 취소권 기간은 별도 확인을 요구",
+          "rationale": "미성년자의 동의 흠결도 포함하며 포괄적 취소에 관해 추인과 취소권 기간은 별도 확인을 요구",
           "status": "modelingAssumption"
         }
       ],
@@ -983,31 +1376,80 @@
             "args": [
               {
                 "args": [
+                  "RULE-CIVIL-109-1",
                   {
                     "args": [
-                      "voidable_for_mistake",
+                      "typed/v1",
                       [
-                        "civilAct"
+                        "rescission_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "MISTAKE",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-109-1"
                       ]
                     ],
                     "op": "institution"
                   }
                 ],
-                "op": "judgment"
+                "op": "supportedBy"
               },
               {
                 "args": [
                   {
                     "args": [
-                      "voidable_for_fraud_or_duress",
-                      [
-                        "civilAct"
-                      ]
+                      "RULE-CIVIL-110-1",
+                      {
+                        "args": [
+                          "typed/v1",
+                          [
+                            "rescission_ground",
+                            "civilAct",
+                            "action",
+                            "civilAct",
+                            "cause",
+                            "scope",
+                            "INDUCEMENT",
+                            "source",
+                            "scope",
+                            "CIVIL-ART-110-1"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
                     ],
-                    "op": "institution"
+                    "op": "supportedBy"
+                  },
+                  {
+                    "args": [
+                      "RULE-CIVIL-5-2",
+                      {
+                        "args": [
+                          "typed/v1",
+                          [
+                            "rescission_ground",
+                            "civilAct",
+                            "action",
+                            "civilAct",
+                            "cause",
+                            "scope",
+                            "MINOR",
+                            "source",
+                            "scope",
+                            "CIVIL-ART-5-2"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
                   }
                 ],
-                "op": "judgment"
+                "op": "or"
               }
             ],
             "op": "or"
@@ -1020,33 +1462,93 @@
                     "args": [
                       {
                         "args": [
-                          "cancellerIsDeclarant",
-                          "해당 표의자 본인",
-                          "highProbability",
-                          "canceller",
-                          "constitutive"
+                          {
+                            "args": [
+                              "cancellerIsAgent",
+                              "이번 표시에 표의자의 대리인 자격으로 행위",
+                              "highProbability",
+                              "canceller",
+                              "constitutive"
+                            ],
+                            "op": "fact"
+                          }
                         ],
-                        "op": "fact"
+                        "op": "not"
                       },
                       {
                         "args": [
-                          "cancellerIsSuccessor",
-                          "해당 표의자의 승계인",
-                          "highProbability",
-                          "canceller",
-                          "constitutive"
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cancellerIsDeclarant",
+                                  "이번 표시에 표의자 본인 자격으로 행위",
+                                  "highProbability",
+                                  "canceller",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "cancellerIsSuccessor",
+                                      "이번 표시에 승계인 자격으로 행위",
+                                      "highProbability",
+                                      "canceller",
+                                      "constitutive"
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cancellerIsSuccessor",
+                                  "이번 표시에 승계인 자격으로 행위",
+                                  "highProbability",
+                                  "canceller",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "cancellerIsDeclarant",
+                                      "이번 표시에 표의자 본인 자격으로 행위",
+                                      "highProbability",
+                                      "canceller",
+                                      "constitutive"
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          }
                         ],
-                        "op": "fact"
+                        "op": "or"
                       }
                     ],
-                    "op": "or"
+                    "op": "and"
                   },
                   {
                     "args": [
                       {
                         "args": [
                           "cancellerIsAgent",
-                          "해당 표의자의 대리인",
+                          "이번 표시에 표의자의 대리인 자격으로 행위",
                           "highProbability",
                           "canceller",
                           "constitutive"
@@ -1055,12 +1557,52 @@
                       },
                       {
                         "args": [
-                          "CIVIL-SLOT-CANCELLATION-AUTHORITY",
-                          "해당 취소가 대리권 범위에 속함",
-                          "canceller",
-                          "highProbability"
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cancellerIsDeclarant",
+                                  "이번 표시에 표의자 본인 자격으로 행위",
+                                  "highProbability",
+                                  "canceller",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "cancellerIsSuccessor",
+                                      "이번 표시에 승계인 자격으로 행위",
+                                      "highProbability",
+                                      "canceller",
+                                      "constitutive"
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                                  "해당 취소가 대리권 범위에 속함",
+                                  "canceller",
+                                  "highProbability"
+                                ],
+                                "op": "slot"
+                              }
+                            ],
+                            "op": "and"
+                          }
                         ],
-                        "op": "slot"
+                        "op": "and"
                       }
                     ],
                     "op": "and"
@@ -1106,7 +1648,11 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-5-2",
+        "RULE-CIVIL-109-1",
+        "RULE-CIVIL-110-1"
+      ],
       "regime": "civilFlexible",
       "sha256": "d0d3585404d4139ddeebca075546db9be6176a6318eb0db63b41c49bc88bbf3f",
       "source": "CIVIL-ART-140",
@@ -1118,7 +1664,7 @@
           "startMonths": 0
         }
       },
-      "title": "착오·사기·강박을 이유로 한 취소권자",
+      "title": "미성년자의 동의 흠결 또는 착오·사기·강박을 이유로 한 취소권자",
       "to": null,
       "validity": null
     },
@@ -1180,6 +1726,7 @@
       "overrides": [],
       "pre": {
         "args": [
+          "RULE-CIVIL-142",
           {
             "args": [
               "civil_act_cancelled",
@@ -1192,13 +1739,15 @@
             "op": "institution"
           }
         ],
-        "op": "judgment"
+        "op": "supportedBy"
       },
       "proponent": "canceller",
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-142"
+      ],
       "regime": "civilFlexible",
       "scopedEffect": {
         "beginsEvent": "civilActDate",
@@ -1231,6 +1780,12 @@
       },
       "category": "conduct",
       "commitments": [
+        {
+          "choice": "독립된 관찰 또는 미성년을 이유로 성립한 취소로 원행위자의 제한능력을 확인",
+          "phrase": "제한능력자",
+          "rationale": "부정 관찰 하나로 원인별 행사를 소거하지 않으며 충돌 여부는 요건별 기록을 대조",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "상환을 구하는 상대방이 요건을 증명하면 현존이익 한도 내의 상환의무만 도출",
           "phrase": "이익이 현존하는 한도",
@@ -1287,6 +1842,7 @@
         "args": [
           {
             "args": [
+              "RULE-CIVIL-142",
               {
                 "args": [
                   "civil_act_cancelled",
@@ -1299,19 +1855,57 @@
                 "op": "institution"
               }
             ],
-            "op": "judgment"
+            "op": "supportedBy"
           },
           {
             "args": [
               {
                 "args": [
-                  "declarantHadLimitedCapacity",
-                  "원행위 당시 표의자가 제한능력자였음",
-                  "highProbability",
-                  "counterparty",
-                  "constitutive"
+                  {
+                    "args": [
+                      "declarantHadLimitedCapacity",
+                      "원행위 당시 표의자가 제한능력자였음",
+                      "highProbability",
+                      "counterparty",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "RULE-CIVIL-142-MINOR",
+                      {
+                        "args": [
+                          "typed/v1",
+                          [
+                            "civil_act_cancelled_by_ground",
+                            "civilAct",
+                            "action",
+                            "civilAct",
+                            "cause",
+                            "scope",
+                            "MINOR",
+                            "source",
+                            "scope",
+                            "CIVIL-ART-5-2",
+                            "canceller",
+                            "party",
+                            "canceller",
+                            "counterparty",
+                            "party",
+                            "counterparty",
+                            "receipt",
+                            "time",
+                            "cancellationReceiptDate"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "supportedBy"
+                  }
                 ],
-                "op": "fact"
+                "op": "or"
               },
               {
                 "args": [
@@ -1347,7 +1941,10 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-142",
+        "RULE-CIVIL-142-MINOR"
+      ],
       "regime": "civilFlexible",
       "sha256": "c7305576f0df7fad5a4045745f3c8b64045f1095d2b7de7c60bfeb78c1bc4fe1",
       "source": "CIVIL-ART-141",
@@ -1364,9 +1961,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사",
-          "phrase": "상대방이 확정한 경우",
-          "rationale": "같은 날의 선후는 일 단위에서 구별하지 않으며 상대방 미확정 경로는 범위 밖",
+          "choice": "포괄적 취소의 원인별 행사 중 하나 이상이 성립하면 취소를 인정",
+          "phrase": "그 취소",
+          "rationale": "개별 원인을 구별해 제삼자에 대한 대항 제한을 다른 경로로 확장하지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -1384,7 +1981,7 @@
         }
       ],
       "conflicts": [],
-      "coupled": null,
+      "coupled": "제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단",
       "delegation": null,
       "derivedFrom": null,
       "effect": null,
@@ -1393,6 +1990,192 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-142",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-142-MISTAKE",
+              {
+                "args": [
+                  "typed/v1",
+                  [
+                    "civil_act_cancelled_by_ground",
+                    "civilAct",
+                    "action",
+                    "civilAct",
+                    "cause",
+                    "scope",
+                    "MISTAKE",
+                    "source",
+                    "scope",
+                    "CIVIL-ART-109-1",
+                    "canceller",
+                    "party",
+                    "canceller",
+                    "counterparty",
+                    "party",
+                    "counterparty",
+                    "receipt",
+                    "time",
+                    "cancellationReceiptDate"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVIL-142-INDUCEMENT",
+                  {
+                    "args": [
+                      "typed/v1",
+                      [
+                        "civil_act_cancelled_by_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "INDUCEMENT",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-110-1",
+                        "canceller",
+                        "party",
+                        "canceller",
+                        "counterparty",
+                        "party",
+                        "counterparty",
+                        "receipt",
+                        "time",
+                        "cancellationReceiptDate"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  "RULE-CIVIL-142-MINOR",
+                  {
+                    "args": [
+                      "typed/v1",
+                      [
+                        "civil_act_cancelled_by_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "MINOR",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-5-2",
+                        "canceller",
+                        "party",
+                        "canceller",
+                        "counterparty",
+                        "party",
+                        "counterparty",
+                        "receipt",
+                        "time",
+                        "cancellationReceiptDate"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-142-MINOR",
+        "RULE-CIVIL-142-MISTAKE",
+        "RULE-CIVIL-142-INDUCEMENT"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
+      "source": "CIVIL-ART-142",
+      "temporal": null,
+      "title": "확정된 상대방에 대한 취소권 행사",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제142조 (취소의 상대방)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사",
+          "phrase": "상대방이 확정한 경우",
+          "rationale": "도달 당시 권능과 해당 원인을 확인하며 같은 날의 선후와 상대방 미확정 경로는 범위 밖",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "typed/v1",
+            [
+              "civil_act_cancelled_by_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "MINOR",
+              "source",
+              "scope",
+              "CIVIL-ART-5-2",
+              "canceller",
+              "party",
+              "canceller",
+              "counterparty",
+              "party",
+              "counterparty",
+              "receipt",
+              "time",
+              "cancellationReceiptDate"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "cancellationReceiptDate",
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-142-MINOR",
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1424,16 +2207,40 @@
             "args": [
               {
                 "args": [
-                  "civilCounterpartyDetermined",
-                  "법률행위의 상대방이 확정됨",
-                  "highProbability",
-                  "canceller",
-                  "constitutive"
+                  "RULE-CIVIL-5-2",
+                  {
+                    "args": [
+                      "typed/v1",
+                      [
+                        "rescission_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "MINOR",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-5-2"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
                 ],
-                "op": "fact"
+                "op": "supportedBy"
               },
               {
                 "args": [
+                  {
+                    "args": [
+                      "civilCounterpartyDetermined",
+                      "법률행위의 상대방이 확정됨",
+                      "highProbability",
+                      "canceller",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
                   {
                     "args": [
                       {
@@ -1442,34 +2249,117 @@
                             "args": [
                               {
                                 "args": [
-                                  "cancellerIsDeclarant",
-                                  "해당 표의자 본인",
-                                  "highProbability",
-                                  "canceller",
-                                  "constitutive"
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cancellerIsAgent",
+                                          "이번 표시에 표의자의 대리인 자격으로 행위",
+                                          "highProbability",
+                                          "canceller",
+                                          "constitutive"
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsDeclarant",
+                                              "이번 표시에 표의자 본인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsSuccessor",
+                                                  "이번 표시에 승계인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsSuccessor",
+                                              "이번 표시에 승계인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsDeclarant",
+                                                  "이번 표시에 표의자 본인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
                                 ],
-                                "op": "fact"
+                                "op": "and"
                               },
                               {
                                 "args": [
-                                  "cancellerIsSuccessor",
-                                  "해당 표의자의 승계인",
-                                  "highProbability",
-                                  "canceller",
-                                  "constitutive"
+                                  "RULE-CIVIL-111-1",
+                                  {
+                                    "args": [
+                                      "cancellation_notice_received",
+                                      [
+                                        "canceller",
+                                        "counterparty",
+                                        "civilAct"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
                                 ],
-                                "op": "fact"
+                                "op": "supportedBy"
                               }
                             ],
-                            "op": "or"
+                            "op": "and"
                           },
                           {
                             "args": [
+                              "RULE-CIVIL-114-1",
                               {
                                 "args": [
-                                  "cancellation_notice_received",
+                                  "cancellation_notice_attributed_to_principal",
                                   [
-                                    "canceller",
+                                    "declarant",
                                     "counterparty",
                                     "civilAct"
                                   ]
@@ -1477,40 +2367,24 @@
                                 "op": "institution"
                               }
                             ],
-                            "op": "judgment"
+                            "op": "supportedBy"
                           }
                         ],
-                        "op": "and"
+                        "op": "or"
                       },
                       {
                         "args": [
                           {
-                            "args": [
-                              "cancellation_notice_attributed_to_principal",
-                              [
-                                "declarant",
-                                "counterparty",
-                                "civilAct"
-                              ]
-                            ],
-                            "op": "institution"
+                            "onOrBefore": {
+                              "earlier": "civilActDate",
+                              "later": "cancellationReceiptDate"
+                            }
                           }
                         ],
-                        "op": "judgment"
+                        "op": "temporal"
                       }
                     ],
-                    "op": "or"
-                  },
-                  {
-                    "args": [
-                      {
-                        "onOrBefore": {
-                          "earlier": "civilActDate",
-                          "later": "cancellationReceiptDate"
-                        }
-                      }
-                    ],
-                    "op": "temporal"
+                    "op": "and"
                   }
                 ],
                 "op": "and"
@@ -1525,7 +2399,12 @@
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
-      "references": [],
+      "references": [
+        "RULE-CIVIL-140",
+        "RULE-CIVIL-5-2",
+        "RULE-CIVIL-111-1",
+        "RULE-CIVIL-114-1"
+      ],
       "regime": "civilFlexible",
       "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
       "source": "CIVIL-ART-142",
@@ -1535,7 +2414,599 @@
           "later": "cancellationReceiptDate"
         }
       },
-      "title": "확정된 상대방에 대한 취소권 행사",
+      "title": "미성년자의 동의 흠결에 따른 취소권 행사",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제142조 (취소의 상대방)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사",
+          "phrase": "상대방이 확정한 경우",
+          "rationale": "도달 당시 권능과 해당 원인을 확인하며 같은 날의 선후와 상대방 미확정 경로는 범위 밖",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "typed/v1",
+            [
+              "civil_act_cancelled_by_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "MISTAKE",
+              "source",
+              "scope",
+              "CIVIL-ART-109-1",
+              "canceller",
+              "party",
+              "canceller",
+              "counterparty",
+              "party",
+              "counterparty",
+              "receipt",
+              "time",
+              "cancellationReceiptDate"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "cancellationReceiptDate",
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-142-MISTAKE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-140",
+              {
+                "args": [
+                  {
+                    "action": "cancel_civil_act",
+                    "actor": "canceller",
+                    "counterparty": "counterparty",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": []
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVIL-109-1",
+                  {
+                    "args": [
+                      "typed/v1",
+                      [
+                        "rescission_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "MISTAKE",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-109-1"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilCounterpartyDetermined",
+                      "법률행위의 상대방이 확정됨",
+                      "highProbability",
+                      "canceller",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cancellerIsAgent",
+                                          "이번 표시에 표의자의 대리인 자격으로 행위",
+                                          "highProbability",
+                                          "canceller",
+                                          "constitutive"
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsDeclarant",
+                                              "이번 표시에 표의자 본인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsSuccessor",
+                                                  "이번 표시에 승계인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsSuccessor",
+                                              "이번 표시에 승계인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsDeclarant",
+                                                  "이번 표시에 표의자 본인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  "RULE-CIVIL-111-1",
+                                  {
+                                    "args": [
+                                      "cancellation_notice_received",
+                                      [
+                                        "canceller",
+                                        "counterparty",
+                                        "civilAct"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              "RULE-CIVIL-114-1",
+                              {
+                                "args": [
+                                  "cancellation_notice_attributed_to_principal",
+                                  [
+                                    "declarant",
+                                    "counterparty",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "supportedBy"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "civilActDate",
+                              "later": "cancellationReceiptDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-140",
+        "RULE-CIVIL-109-1",
+        "RULE-CIVIL-111-1",
+        "RULE-CIVIL-114-1"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
+      "source": "CIVIL-ART-142",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "civilActDate",
+          "later": "cancellationReceiptDate"
+        }
+      },
+      "title": "착오에 따른 취소권 행사",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제142조 (취소의 상대방)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사",
+          "phrase": "상대방이 확정한 경우",
+          "rationale": "도달 당시 권능과 해당 원인을 확인하며 같은 날의 선후와 상대방 미확정 경로는 범위 밖",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "typed/v1",
+            [
+              "civil_act_cancelled_by_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "INDUCEMENT",
+              "source",
+              "scope",
+              "CIVIL-ART-110-1",
+              "canceller",
+              "party",
+              "canceller",
+              "counterparty",
+              "party",
+              "counterparty",
+              "receipt",
+              "time",
+              "cancellationReceiptDate"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제142조의 한 표시를 취소 원인별로 심사하고 성립한 경로를 모아 당사자 사이의 취소를 판단",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "cancellationReceiptDate",
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-142-INDUCEMENT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-140",
+              {
+                "args": [
+                  {
+                    "action": "cancel_civil_act",
+                    "actor": "canceller",
+                    "counterparty": "counterparty",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": []
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "RULE-CIVIL-110-1",
+                  {
+                    "args": [
+                      "typed/v1",
+                      [
+                        "rescission_ground",
+                        "civilAct",
+                        "action",
+                        "civilAct",
+                        "cause",
+                        "scope",
+                        "INDUCEMENT",
+                        "source",
+                        "scope",
+                        "CIVIL-ART-110-1"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "supportedBy"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilCounterpartyDetermined",
+                      "법률행위의 상대방이 확정됨",
+                      "highProbability",
+                      "canceller",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cancellerIsAgent",
+                                          "이번 표시에 표의자의 대리인 자격으로 행위",
+                                          "highProbability",
+                                          "canceller",
+                                          "constitutive"
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsDeclarant",
+                                              "이번 표시에 표의자 본인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsSuccessor",
+                                                  "이번 표시에 승계인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cancellerIsSuccessor",
+                                              "이번 표시에 승계인 자격으로 행위",
+                                              "highProbability",
+                                              "canceller",
+                                              "constitutive"
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cancellerIsDeclarant",
+                                                  "이번 표시에 표의자 본인 자격으로 행위",
+                                                  "highProbability",
+                                                  "canceller",
+                                                  "constitutive"
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  "RULE-CIVIL-111-1",
+                                  {
+                                    "args": [
+                                      "cancellation_notice_received",
+                                      [
+                                        "canceller",
+                                        "counterparty",
+                                        "civilAct"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              "RULE-CIVIL-114-1",
+                              {
+                                "args": [
+                                  "cancellation_notice_attributed_to_principal",
+                                  [
+                                    "declarant",
+                                    "counterparty",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "supportedBy"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          {
+                            "onOrBefore": {
+                              "earlier": "civilActDate",
+                              "later": "cancellationReceiptDate"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVIL-140",
+        "RULE-CIVIL-110-1",
+        "RULE-CIVIL-111-1",
+        "RULE-CIVIL-114-1"
+      ],
+      "regime": "civilFlexible",
+      "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
+      "source": "CIVIL-ART-142",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "civilActDate",
+          "later": "cancellationReceiptDate"
+        }
+      },
+      "title": "사기·강박에 따른 취소권 행사",
       "to": null,
       "validity": null
     },
@@ -3656,9 +5127,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "행위 당시 본인이 주장할 수 있는 취소 원인만 표시",
+          "choice": "행위 당시의 동의 흠결을 출전과 함께 취소 원인으로 표시",
           "phrase": "취소할 수 있다",
-          "rationale": "실제 행사와 도달, 사후 추인 및 기간 경과는 별도 검토",
+          "rationale": "권능과 도달은 제140조와 제142조에서 확인하고 추인 및 기간 경과는 별도 입력",
           "status": "modelingAssumption"
         },
         {
@@ -3674,6 +5145,24 @@
             "voidable_for_minor_consent",
             [
               "civilAct"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "typed/v1",
+            [
+              "rescission_ground",
+              "civilAct",
+              "action",
+              "civilAct",
+              "cause",
+              "scope",
+              "MINOR",
+              "source",
+              "scope",
+              "CIVIL-ART-5-2"
             ]
           ],
           "op": "institution"

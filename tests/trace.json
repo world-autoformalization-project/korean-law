@@ -14,13 +14,18 @@
       "phrase": "중대한 과실",
       "path": "/pre/args/1/args/0/args/0",
       "expected": "CIVIL-SLOT-GROSS-NEGLIGENCE"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/conclusions/1/args/1/6",
+      "expected": "MISTAKE"
     }
   ],
   "RULE-CIVIL-109-2": [
     {
       "phrase": "전항",
-      "path": "/pre/args/1/args/0/args/0/args/0",
-      "expected": "voidable_for_mistake"
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVIL-142-MISTAKE"
     },
     {
       "phrase": "선의",
@@ -43,6 +48,11 @@
       "phrase": "취소할 수 있다",
       "path": "/conclusions/0/args/0",
       "expected": "voidable_for_fraud_or_duress"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/conclusions/1/args/1/6",
+      "expected": "INDUCEMENT"
     }
   ],
   "RULE-CIVIL-110-2": [
@@ -70,8 +80,8 @@
   "RULE-CIVIL-110-3": [
     {
       "phrase": "전2항",
-      "path": "/pre/args/1/args/0/args/0/args/0",
-      "expected": "voidable_for_fraud_or_duress"
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVIL-142-INDUCEMENT"
     },
     {
       "phrase": "선의",
@@ -99,7 +109,7 @@
   "RULE-CIVIL-114-1": [
     {
       "phrase": "권한내에서",
-      "path": "/pre/args/0/args/1/args/0",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/0",
       "expected": "CIVIL-SLOT-CANCELLATION-AUTHORITY"
     },
     {
@@ -121,13 +131,18 @@
     },
     {
       "phrase": "승계인",
-      "path": "/pre/args/1/args/0/args/0/args/1/args/0",
+      "path": "/pre/args/1/args/0/args/0/args/1/args/1/args/0/args/0",
       "expected": "cancellerIsSuccessor"
     },
     {
       "phrase": "취소할 수 있다",
       "path": "/effect/kind",
       "expected": "power"
+    },
+    {
+      "phrase": "제한능력자",
+      "path": "/pre/args/0/args/1/args/1/args/0",
+      "expected": "RULE-CIVIL-5-2"
     }
   ],
   "RULE-CIVIL-141": [
@@ -143,7 +158,7 @@
     },
     {
       "phrase": "취소된 법률행위",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0",
       "expected": "civil_act_cancelled"
     },
     {
@@ -160,8 +175,13 @@
   "RULE-CIVIL-141-RESTITUTION": [
     {
       "phrase": "제한능력자",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0/args/0",
       "expected": "declarantHadLimitedCapacity"
+    },
+    {
+      "phrase": "제한능력자",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "RULE-CIVIL-142-MINOR"
     },
     {
       "phrase": "이익이 현존하는 한도",
@@ -176,19 +196,14 @@
   ],
   "RULE-CIVIL-142": [
     {
-      "phrase": "취소할 수 있는",
-      "path": "/pre/args/0/args/0",
-      "expected": "RULE-CIVIL-140"
+      "phrase": "그 취소",
+      "path": "/pre/op",
+      "expected": "or"
     },
     {
-      "phrase": "상대방이 확정한",
-      "path": "/pre/args/1/args/0/args/0",
-      "expected": "civilCounterpartyDetermined"
-    },
-    {
-      "phrase": "상대방에 대한 의사표시",
-      "path": "/pre/args/1/args/1/args/0/args/0/args/1/args/0/args/0",
-      "expected": "cancellation_notice_received"
+      "phrase": "그 취소",
+      "path": "/conclusions/0/args/0",
+      "expected": "civil_act_cancelled"
     }
   ],
   "RULE-CIVIL-618": [
@@ -863,6 +878,11 @@
       "phrase": "취소할 수 있다",
       "path": "/conclusions/0/args/0",
       "expected": "voidable_for_minor_consent"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/conclusions/1/args/1/6",
+      "expected": "MINOR"
     }
   ],
   "RULE-CIVIL-17-1": [
@@ -1040,6 +1060,87 @@
       "phrase": "사람의 상속분에 의한다",
       "path": "/conclusions/0/args/0",
       "expected": "sole_descendant_takes_predecessor_share"
+    }
+  ],
+  "RULE-CIVIL-142-MISTAKE": [
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-140"
+    },
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVIL-109-1"
+    },
+    {
+      "phrase": "상대방이 확정한",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "civilCounterpartyDetermined"
+    },
+    {
+      "phrase": "상대방에 대한 의사표시",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/1/args/0",
+      "expected": "RULE-CIVIL-111-1"
+    },
+    {
+      "phrase": "그 취소",
+      "path": "/conclusions/0/args/1/6",
+      "expected": "MISTAKE"
+    }
+  ],
+  "RULE-CIVIL-142-INDUCEMENT": [
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-140"
+    },
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVIL-110-1"
+    },
+    {
+      "phrase": "상대방이 확정한",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "civilCounterpartyDetermined"
+    },
+    {
+      "phrase": "상대방에 대한 의사표시",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/1/args/0",
+      "expected": "RULE-CIVIL-111-1"
+    },
+    {
+      "phrase": "그 취소",
+      "path": "/conclusions/0/args/1/6",
+      "expected": "INDUCEMENT"
+    }
+  ],
+  "RULE-CIVIL-142-MINOR": [
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-140"
+    },
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "RULE-CIVIL-5-2"
+    },
+    {
+      "phrase": "상대방이 확정한",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "civilCounterpartyDetermined"
+    },
+    {
+      "phrase": "상대방에 대한 의사표시",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/1/args/0",
+      "expected": "RULE-CIVIL-111-1"
+    },
+    {
+      "phrase": "그 취소",
+      "path": "/conclusions/0/args/1/6",
+      "expected": "MINOR"
     }
   ]
 }

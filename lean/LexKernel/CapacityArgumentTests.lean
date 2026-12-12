@@ -123,6 +123,7 @@ private def fraud : Case := {
     if ["thirdPartyInduced","counterpartyKnewInducement","cancellerIsDeclarant",
         "cancellationPowerPreserved","cancellationDirectedToCounterparty",
         "civilCounterpartyDetermined"].contains k then some (.flag true)
+    else if ["cancellerIsAgent","cancellerIsSuccessor"].contains k then some (.flag false)
     else record.fact k
   slot := fun k =>
     if [capacityTrick.id,inducedByFraud.id,protectedThirdParty.id,inducementGoodFaith.id,
@@ -141,6 +142,21 @@ private def protectedPath (source : StatutoryRule) := do
 #guard (resolveCase both fraud ctx loop [{license with
   producer := RULE_CIVIL_110_3.id
   key := RULE_CIVIL_109_2.primary}]).toOption.isNone
+
+-- Even an explicit alternative for the exact typed ground cannot impersonate
+-- §5(2). Use same-day receipt so the authority and argument share one WFS.
+private def typedAlternative := do
+  let key := Concepts.groundKey .minor CIVIL_ART_5_2
+  let c := {fraud with
+    timeline := ⟨⟨2026,5,1⟩,fraud.timeline.event⟩
+    slot := fun k => if [inducedByFraud.id,inducedByDuress.id].contains k then
+      some (.disproved .highProbability) else fraud.slot k}
+  let r ← resolveCase both c ctx {arguments := [{alternate with conclusion := key}],attacks := []}
+    [{supply with permission := .supply key}]
+  return [← r.lookup .pleadingClosure key, ← r.support .pleadingClosure ground.id key,
+    ← r.status .pleadingClosure RULE_CIVIL_140.id, ← r.status .pleadingClosure RULE_CIVIL_142.id,
+    ← r.status .pleadingClosure RULE_CIVIL_141.id]
+#guard typedAlternative.toOption == some [.tTrue,.tFalse,.tFalse,.tFalse,.tFalse]
 
 -- A named statutory path can itself read a public premise exposed to an
 -- alternative producer. A final support check alone misses this dependence.
