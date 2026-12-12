@@ -861,6 +861,15 @@
       "mandatory": true,
       "mutatis": null,
       "obligation": {
+        "accrual": {
+          "alternative": null,
+          "onExpiry": "unresolved",
+          "trigger": {
+            "days": 0,
+            "event": "billGovernmentReceiptDate"
+          },
+          "violationAfter": 16
+        },
         "duty": {
           "action": "promulgate_unless_returned",
           "actor": "president",
@@ -5492,7 +5501,14 @@
         ]
       },
       "category": "conduct",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "적법한 환부일을 재의 의무 발생일로 둠",
+          "phrase": "재의의 요구",
+          "rationale": "뒤의 재표결과 그 결과를 발생 요건에 섞지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -5566,6 +5582,15 @@
       "mandatory": true,
       "mutatis": null,
       "obligation": {
+        "accrual": {
+          "alternative": null,
+          "onExpiry": "unresolved",
+          "trigger": {
+            "days": 0,
+            "event": "billReturnDate"
+          },
+          "violationAfter": null
+        },
         "duty": {
           "action": "reconsider_bill",
           "actor": "assembly",
@@ -6200,7 +6225,14 @@
         ]
       },
       "category": "conduct",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "기한 내 환부 기록이 있으면 재의결일, 그 밖에는 정부 수령 16일 뒤의 확정 여부를 검사함",
+          "phrase": "확정된 법률",
+          "rationale": "기한 도과 또는 재표결 일자만으로 확정되었다고 보지 않고 각 경로의 요건도 확인함",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -6283,6 +6315,22 @@
       "mandatory": true,
       "mutatis": null,
       "obligation": {
+        "accrual": {
+          "alternative": {
+            "event": "billReturnDate",
+            "trigger": {
+              "days": 0,
+              "event": "billRevoteDate"
+            },
+            "withinDays": 15
+          },
+          "onExpiry": "unresolved",
+          "trigger": {
+            "days": 16,
+            "event": "billGovernmentReceiptDate"
+          },
+          "violationAfter": null
+        },
         "duty": {
           "action": "promulgate_without_delay",
           "actor": "president",
@@ -6506,6 +6554,22 @@
       "mandatory": true,
       "mutatis": null,
       "obligation": {
+        "accrual": {
+          "alternative": {
+            "event": "billReturnDate",
+            "trigger": {
+              "days": 6,
+              "event": "confirmedBillReceiptDate"
+            },
+            "withinDays": 15
+          },
+          "onExpiry": "unresolved",
+          "trigger": {
+            "days": 22,
+            "event": "billGovernmentReceiptDate"
+          },
+          "violationAfter": null
+        },
         "duty": {
           "action": "promulgate_law",
           "actor": "speaker",

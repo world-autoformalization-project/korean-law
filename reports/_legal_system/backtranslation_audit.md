@@ -1354,6 +1354,7 @@
 - 요건 ((제49조 일반 의결 안건이 이 법률안임 (assemblyMotionIsBill) 그리고 ["courtPresidentConsentMotion"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [부정(일반 표결의 안건이 해당 후보자의 임명동의안임 (courtPresidentConsentMotion))], 그 밖에는 [0(scalar) = 0(scalar)]) 그리고 (제도적 사실 assembly_motion_passed(assembly, motion) 그리고 (billGovernmentReceiptDate 기준 0~0개월 전 구간에 billGovernmentReceiptDate 발생(평가일까지) 그리고 (billVoteDate이(가) billGovernmentReceiptDate 당일 또는 그 이전 그리고 1988-02-25 ≤ billVoteDate))))
 - 예외 없음
 - 추적 의무 지위 의무 · president → assembly · 작위 promulgate_unless_returned (withinDays=15) [직위 presidency · 대상 변수 bill] · 대상 bill · 관할 KR
+- 발생 기준 billGovernmentReceiptDate + 0일 · 판본 종료 후 unresolved · 위반 확인 경과일 16
 - 이행 경로 RULE-KR-53-1-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 이행 경로 RULE-KR-53-6-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 별도 소멸 경로 RULE-KR-53-2 · 제도적 사실 reconsideration_requested(bill)
@@ -1366,6 +1367,8 @@
 - 해석 선택 [modelingAssumption] 국회에서 의결된 법률안 → 제49조 일반 의결을 거친 법률안 한 건의 의결일과 정부 이송일을 확인함 (이 헌법 시행 전 의결, 다른 의안의 가결이나 아직 이송되지 않은 법률안에 공포 기한을 적용하지 않음)
 - 해석 선택 [modelingAssumption] 15일 이내 → 정부 수령일에 행사할 수 있고 수령일은 일수에서 제외하여 15일 뒤까지 허용함 (날짜 단위로 계산하며 이 조의 각 기간에서 주말·공휴일로 말일을 연장하지 않음)
 - 해석 선택 [modelingAssumption] 대통령이 공포한다 → 유효한 환부 또는 의장 공포로 처음 의무가 해소되고 대통령의 늦은 공포는 기한 위반과 함께 기록함 (공포 의무의 발생과 지금도 이행해야 하는지, 기한 안에 이행했는지를 구분함)
+- 대조 항목 ‘15일 이내’ → `/obligation/accrual/violationAfter` = `16` · 검토 대기
+- 대조 항목 ‘정부에 이송되어’ → `/obligation/accrual/trigger/event` = `billGovernmentReceiptDate` · 검토 대기
 - 대조 항목 ‘국회에서 의결된 법률안’ → `/pre/args/1/args/0/args/0/args/0` = `assembly_motion_passed` · 검토 대기
 - 대조 항목 ‘정부에 이송되어’ → `/pre/args/1/args/1/args/0/args/0/window/event` = `billGovernmentReceiptDate` · 검토 대기
 - 대조 항목 ‘15일 이내’ → `/conclusions/1/args/0/qualifiers/0/1` = `15` · 검토 대기
@@ -1447,10 +1450,13 @@
 - 요건 제도적 사실 reconsideration_requested(bill)
 - 예외 없음
 - 추적 의무 지위 의무 · assembly → president · 작위 reconsider_bill [직위 plenary · 대상 변수 bill] · 대상 bill · 관할 KR
+- 발생 기준 billReturnDate + 0일 · 판본 종료 후 unresolved · 위반 확인 경과일 null
 - 이행 경로 RULE-KR-53-4-RECONSIDER · 제도적 사실 bill_reconsidered(bill)
 - 도출 지위 의무 · assembly → president · 작위 reconsider_bill [직위 plenary · 대상 변수 bill]
 - 도출 지위 권능 · assembly → president · 작위 reconsider_bill [직위 plenary · 대상 변수 bill]
 - 공통 원문 사유 제4항 재의 의무와 재표결 실시, 재의결에 의한 확정을 나누어 확인함
+- 해석 선택 [modelingAssumption] 재의의 요구 → 적법한 환부일을 재의 의무 발생일로 둠 (뒤의 재표결과 그 결과를 발생 요건에 섞지 않음)
+- 대조 항목 ‘재의의 요구’ → `/obligation/accrual/trigger/event` = `billReturnDate` · 검토 대기
 - 대조 항목 ‘재의의 요구’ → `/pre/args/0/args/0` = `reconsideration_requested` · 검토 대기
 - 대조 항목 ‘재의에 붙이고’ → `/conclusions/0/args/0/action` = `reconsider_bill` · 검토 대기
 
@@ -1517,12 +1523,17 @@
 - 요건 (제도적 사실 law_confirmed_on_revote(bill) 또는 제도적 사실 law_confirmed_by_inaction(bill))
 - 예외 없음
 - 추적 의무 지위 의무 · president → assembly · 작위 promulgate_without_delay [직위 presidency · 대상 변수 bill] · 대상 bill · 관할 KR
+- 발생 기준 billGovernmentReceiptDate + 16일 · 판본 종료 후 unresolved · 위반 확인 경과일 null
+- 15일 내 billReturnDate 기록 시 발생 기준 billRevoteDate + 0일
 - 이행 경로 RULE-KR-53-6-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 별도 소멸 경로 RULE-KR-53-6-SPEAKER-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 도출 지위 의무 · president → assembly · 작위 promulgate_without_delay [직위 presidency · 대상 변수 bill]
 - 도출 제도적 사실 confirmed_law_requires_promulgation(bill)
 - 도출 지위 권능 · president → assembly · 작위 promulgate_confirmed_law [직위 presidency · 대상 변수 bill]
 - 공통 원문 사유 같은 제6항에서 대통령의 즉시 공포 의무와 별도 기한 경과 후 국회의장의 공포를 나누어 확인함
+- 해석 선택 [modelingAssumption] 확정된 법률 → 기한 내 환부 기록이 있으면 재의결일, 그 밖에는 정부 수령 16일 뒤의 확정 여부를 검사함 (기한 도과 또는 재표결 일자만으로 확정되었다고 보지 않고 각 경로의 요건도 확인함)
+- 대조 항목 ‘제5항’ → `/obligation/accrual/trigger/days` = `16` · 검토 대기
+- 대조 항목 ‘제4항’ → `/obligation/accrual/alternative/trigger/event` = `billRevoteDate` · 검토 대기
 - 대조 항목 ‘제4항’ → `/pre/args/0/args/0/args/0` = `law_confirmed_on_revote` · 검토 대기
 - 대조 항목 ‘제5항’ → `/pre/args/1/args/0/args/0` = `law_confirmed_by_inaction` · 검토 대기
 - 대조 항목 ‘지체없이 공포하여야 한다’ → `/conclusions/0/args/0/action` = `promulgate_without_delay` · 검토 대기
@@ -1537,6 +1548,8 @@
 - 요건 (RULE-KR-53-6의 지지 경로로 성립한 판단 (지위 의무 · president → assembly · 작위 promulgate_without_delay [직위 presidency · 대상 변수 bill]) 그리고 ((((제도적 사실 law_confirmed_on_revote(bill) 그리고 (billRevoteDate이(가) confirmedBillReceiptDate 당일 또는 그 이전 그리고 confirmedBillReceiptDate 기준 0~0개월 전 구간에 confirmedBillReceiptDate 발생(평가일까지))) 그리고 (confirmedBillReceiptDate + 6일 ≤ 평가일 그리고 ["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [confirmedBillReceiptDate + 6일 ≤ billPromulgationDate], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (제도적 사실 law_confirmed_by_inaction(bill) 그리고 (billGovernmentReceiptDate + 22일 ≤ 평가일 그리고 ["billPromulgationDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [billGovernmentReceiptDate + 22일 ≤ billPromulgationDate], 그 밖에는 [0(scalar) = 0(scalar)]))) 그리고 별도 5일 기한 내 대통령 공포가 없었음 (noPresidentialPublicationWithin5Days)))
 - 예외 없음
 - 추적 의무 지위 의무 · speaker → assembly · 작위 promulgate_law [직위 assemblySpeaker · 대상 변수 bill] · 대상 bill · 관할 KR
+- 발생 기준 billGovernmentReceiptDate + 22일 · 판본 종료 후 unresolved · 위반 확인 경과일 null
+- 15일 내 billReturnDate 기록 시 발생 기준 confirmedBillReceiptDate + 6일
 - 이행 경로 RULE-KR-53-6-SPEAKER-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 별도 소멸 경로 RULE-KR-53-6-PUBLISH · 제도적 사실 law_promulgated(bill)
 - 도출 지위 권능 · speaker → assembly · 작위 promulgate_law [직위 assemblySpeaker · 대상 변수 bill]
@@ -1544,6 +1557,8 @@
 - 공통 원문 사유 같은 제6항에서 대통령의 즉시 공포 의무와 별도 기한 경과 후 국회의장의 공포를 나누어 확인함
 - 해석 선택 [modelingAssumption] 5일 이내에 → 재이송일 또는 최초 수령 16일 뒤의 부작위 확정일을 제외하고 5일이 지나면 국회의장이 공포함 (기산 원인이 다르므로 재의결일을 정부 이송일로 간주하지 않음)
 - 해석 선택 [modelingAssumption] 지체없이 → 별도 5일은 의장 권능의 발생 기준으로만 사용함 (대통령의 지체 여부를 이 기간으로 확정하거나 권능 이전을 추론하지 않음)
+- 대조 항목 ‘5일 이내에’ → `/obligation/accrual/alternative/trigger/days` = `6` · 검토 대기
+- 대조 항목 ‘5일 이내에’ → `/obligation/accrual/trigger/days` = `22` · 검토 대기
 - 대조 항목 ‘5일 이내에’ → `/pre/args/1/args/1/args/0` = `noPresidentialPublicationWithin5Days` · 검토 대기
 - 대조 항목 ‘국회의장이’ → `/conclusions/0/args/0/actor` = `speaker` · 검토 대기
 - 대조 항목 ‘5일 이내에’ → `/pre/args/1/args/0/args/0/args/1/args/0/args/0/dayLE/days` = `6` · 검토 대기

@@ -1300,6 +1300,16 @@
   ],
   "RULE-KR-53-1": [
     {
+      "phrase": "15일 이내",
+      "path": "/obligation/accrual/violationAfter",
+      "expected": 16
+    },
+    {
+      "phrase": "정부에 이송되어",
+      "path": "/obligation/accrual/trigger/event",
+      "expected": "billGovernmentReceiptDate"
+    },
+    {
       "phrase": "국회에서 의결된 법률안",
       "path": "/pre/args/1/args/0/args/0/args/0",
       "expected": "assembly_motion_passed"
@@ -1374,6 +1384,11 @@
   "RULE-KR-53-4-DUTY": [
     {
       "phrase": "재의의 요구",
+      "path": "/obligation/accrual/trigger/event",
+      "expected": "billReturnDate"
+    },
+    {
+      "phrase": "재의의 요구",
       "path": "/pre/args/0/args/0",
       "expected": "reconsideration_requested"
     },
@@ -1434,6 +1449,16 @@
   ],
   "RULE-KR-53-6": [
     {
+      "phrase": "제5항",
+      "path": "/obligation/accrual/trigger/days",
+      "expected": 16
+    },
+    {
+      "phrase": "제4항",
+      "path": "/obligation/accrual/alternative/trigger/event",
+      "expected": "billRevoteDate"
+    },
+    {
       "phrase": "제4항",
       "path": "/pre/args/0/args/0/args/0",
       "expected": "law_confirmed_on_revote"
@@ -1450,6 +1475,16 @@
     }
   ],
   "RULE-KR-53-6-SPEAKER": [
+    {
+      "phrase": "5일 이내에",
+      "path": "/obligation/accrual/alternative/trigger/days",
+      "expected": 6
+    },
+    {
+      "phrase": "5일 이내에",
+      "path": "/obligation/accrual/trigger/days",
+      "expected": 22
+    },
     {
       "phrase": "5일 이내에",
       "path": "/pre/args/1/args/1/args/0",

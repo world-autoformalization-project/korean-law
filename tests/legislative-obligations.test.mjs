@@ -135,3 +135,31 @@ test("a later identification of the actor cannot reinstate a default exercise", 
   assert.deepEqual(selected.deferred, Object.keys(facts));
   assert.deepEqual(selected.present, []);
 });
+
+test("creation and breach use the evidence applicable at their own checkpoints", () => {
+  const late = evaluate(27, { facts: open, evidenceFrom: { assemblyMotionIsBill: day(3) } });
+  assert.equal(late.rule("1"), "true");
+  assert.equal(late.duty("1").triggerDate, day(2));
+  assert.equal(late.duty("1").created, "unknown");
+  assert.equal(late.rule("5"), "unknown");
+  assert.equal(late.duty("1").violationCheckpoint, day(18));
+  const delayed = evaluate(27, { facts: open, evidenceFrom: { noBillPublicationWithin15Days: day(19) } });
+  assert.equal(delayed.rule("5"), "true");
+  assert.equal(delayed.duty("1").violated, "unknown");
+  assert.equal(delayed.duty("6").created, "unknown");
+  assert.equal(delayed.duty("1").accrual.onExpiry, "unresolved");
+});
+
+test("revote and silence use distinct confirmation and speaker trigger dates", () => {
+  const ordinary = evaluate(28, { facts: silence });
+  assert.equal(ordinary.duty("6").triggerDate, day(18));
+  assert.equal(ordinary.duty("6-SPEAKER").triggerDate, day(24));
+  const second = evaluate(28, { returned: true, events: { confirmedBillReceiptDate: day(20) }, facts: silence });
+  assert.equal(second.duty("4-DUTY").triggerDate, day(17));
+  assert.equal(second.duty("6").triggerDate, day(19));
+  assert.equal(second.duty("6-SPEAKER").triggerDate, day(26));
+  assert.equal(second.duty("6-SPEAKER").outstanding, "true");
+  const late = evaluate(28, { events: { billReturnDate: day(18) }, facts: silence });
+  assert.equal(late.duty("6-SPEAKER").triggerDate, day(24));
+  assert.equal(late.duty("6-SPEAKER").outstanding, "true");
+});
