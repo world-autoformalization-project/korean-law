@@ -61,6 +61,7 @@ abbrev Money := ValueExpr .won
 
 inductive TemporalEffect where
   | nextDay (keys : List String) (byEvent : Option String := none)
+  | onOrBefore (earlier later : String)
   | elapsed (event : String) (months : Nat)
   | window (expiry event : String) (startMonths endMonths : Nat)
   | duration (months : Nat)
@@ -187,6 +188,8 @@ structure StatutoryRule where
   authorizes : List String := []
   outputs : List (String × Money) := []
   mutatis : Option MutatisMutandis := none
+  /-- Optional evidence of when the substituted grant arose. -/
+  adaptedGrantEvent : Option String := none
   interpretiveCommitments : List Commitment := []
   coupledArticleJustification : Option String := none
   fiction : Option String := none

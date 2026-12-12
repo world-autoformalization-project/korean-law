@@ -47,6 +47,8 @@ def ConditionExpr.leaves : ConditionExpr → List ConditionExpr
 def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
   let mut expanded := rules
   for r in rules do
+    if r.adaptedGrantEvent.isSome && r.mutatis.isNone then
+      throw s!"{r.id}: missing adaptation for dated grant"
     if let some spec := r.mutatis then
       let some target := rules.find? (·.id == spec.targetRuleId)
         | throw s!"{r.id}: unresolved reference"
@@ -55,7 +57,14 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
       unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
         throw s!"{r.id}: missing or ambiguous clause"
       let transition := target.transition.map fun s => {s with power := r.id}
-      let replacement := (transition.map TransitionSpec.authorization).getD r.pre
+      let replacement ← match transition, r.adaptedGrantEvent with
+        | some s, some k => do
+          if isBlankString k then throw s!"{r.id}: empty grant event"
+          pure <| ConditionExpr.guarded [k]
+            (.both s.authorization (.temporal (.onOrBefore k s.event))) s.authorization
+        | none, some _ => throw s!"{r.id}: dated grant requires a transition"
+        | some s, none => pure s.authorization
+        | none, none => pure r.pre
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
         derivedFrom := some target.id, transition

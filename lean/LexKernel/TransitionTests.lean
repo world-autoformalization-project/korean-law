@@ -18,6 +18,16 @@ private def feb : Date := ⟨2026,2,1⟩
 private def mar : Date := ⟨2026,3,1⟩
 private def apr : Date := ⟨2026,4,1⟩
 
+theorem event_order_reflects_observations (t : EventTimeline) (a b : Date)
+    (ha : t.event "grant" = some a) (hb : t.event "receipt" = some b) :
+    (TemporalEffect.onOrBefore "grant" "receipt").holds t = some (a.le b) := by
+  simp [TemporalEffect.holds, ha, hb]
+
+theorem event_order_requires_observation (t : EventTimeline)
+    (ha : t.event "grant" = none) :
+    (TemporalEffect.onOrBefore "grant" "receipt").holds t = none := by
+  simp [TemporalEffect.holds, ha]
+
 private def cancellation : InstitutionalAct where
   scope := ⟨["A","B"], "contract", "J", some jan, none⟩
   occurred := some mar
