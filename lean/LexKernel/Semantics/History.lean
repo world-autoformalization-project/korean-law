@@ -61,12 +61,13 @@ structure Effect where
   id : String
   change : Change
   supersedes : List String := []
+  displacement : Truth3
 
 def Effect.remaining (all : List Effect) (e : Effect) : Change :=
   let replaces := fun (r : Effect) => r.supersedes.contains e.id
-  let active := if all.any (fun r => replaces r && definite r.change r.change.establishes)
+  let active := if all.any (fun r => replaces r && r.displacement == .tTrue && r.change.effectiveFrom.isSome)
     then Truth3.tTrue
-    else if all.any (fun r => replaces r && r.change.effective != .tFalse)
+    else if all.any (fun r => replaces r && r.displacement != .tFalse)
       then .tUnknown else .tFalse
   {e.change with effective := k3And2 e.change.effective (k3Not active)}
 

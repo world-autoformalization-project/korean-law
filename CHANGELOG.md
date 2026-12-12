@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Allow a named displacement to outlast the replacing state only when explicitly declared and effective at onset.
 - Compare the engine with 60 Korean publications, distinguishing abstract, text and bibliographic coverage.
 - Validate operation and direction when a warrant supplies a public judgment or challenges a statutory path.
 - Check identified presidential actors separately from the timing of an impeachment vote.

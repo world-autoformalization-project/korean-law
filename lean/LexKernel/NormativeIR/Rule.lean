@@ -229,6 +229,8 @@ structure StatutoryRule where
   effectiveUntil : Option String := none
   /-- Named state effects displaced while this replacement applies. -/
   supersedes : List String := []
+  /-- Preserve a displacement that took effect at onset after the new state expires. -/
+  permanentSupersession : Bool := false
   scopedEffect : Option ScopedEffectSpec := none
   grouping : Option Grouping := none
   roster : Option RosterSpec := none

@@ -79,6 +79,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     (if r.terminatesState then [("terminatesState",.bool true)] else []) ++
     (r.exerciseAt.toList.map fun k => ("exerciseAt",.str k)) ++
     (r.effectiveUntil.toList.map fun k => ("effectiveUntil",.str k)) ++
+    (if r.permanentSupersession then [("permanentSupersession",toJson true)] else []) ++
     (if r.supersedes.isEmpty then [] else [("supersedes",toJson r.supersedes)]) ++
     (r.transition.toList.map fun s => ("transition",toJson s)) ++
     (r.adaptedGrantEvent.toList.map fun k => ("adaptedGrantEvent",.str k))

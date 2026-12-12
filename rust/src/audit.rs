@@ -727,6 +727,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
         if let Some(end) = r.get("effectiveUntil") {
             out += &format!("- 효력 종료 사건 {} (종료일 제외)\n", nonblank(end)?);
         }
+        if r["permanentSupersession"] == true {
+            out += "- 대체 효력 발생 후 원래 효과는 종기에도 회복되지 않음\n";
+        }
         if let Some(ids) = r.get("supersedes") {
             out += &format!(
                 "- 상태 효과 대체 {}\n",
@@ -795,6 +798,7 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                                 | "exerciseAt"
                                 | "effectiveUntil"
                                 | "supersedes"
+                                | "permanentSupersession"
                                 | "scopedEffect"
                                 | "roster"
                                 | "grouping"
