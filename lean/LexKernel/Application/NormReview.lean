@@ -22,20 +22,30 @@ structure ReviewRecord where
   edition : Cessation.Edition
   input : Case
 
+def reviewFinding (laws : List StatutePackage) (paths : List Cessation.Path)
+    (asOf : Date) (row : ReviewRecord) : Except String Cessation.Finding := do
+  let recorded := row.input.timeline.asOf
+  unless recorded.le asOf do throw "future review record"
+  unless row.input.stipulations.isEmpty && (row.input.timeline.event "asOf").isNone do
+    throw "stipulated judgment or shadowed review cutoff"
+  let o ← resolveReview laws row.input paths row.edition
+  if h : o.endDate.all (fun d => Date.parse d.iso == some d) = true then
+    return Cessation.Finding.mk row.id row.edition recorded o h
+  else throw "invalid review boundary"
+
 def normReviews (laws : List StatutePackage) (paths : List Cessation.Path) (asOf : Date)
     (records : List ReviewRecord) :
     Except String (List StatutePackage × List Cessation.Finding) := do
   unless Date.parse asOf.iso == some asOf do throw "invalid review cutoff"
-  let findings ← records.mapM fun row => do
-    let recorded := row.input.timeline.asOf
-    unless recorded.le asOf do throw "future review record"
-    unless row.input.stipulations.isEmpty && (row.input.timeline.event "asOf").isNone do
-      throw "stipulated judgment or shadowed review cutoff"
-    let o ← resolveReview laws row.input paths row.edition
-    if h : o.endDate.all (fun d => Date.parse d.iso == some d) = true then
-      return Cessation.Finding.mk row.id row.edition recorded o h
-    else throw "invalid review boundary"
+  let findings ← records.mapM (reviewFinding laws paths asOf)
   return (← Cessation.projectMany laws findings,findings)
+
+def reviewedEditions (laws : List StatutePackage) (e : Cessation.Edition) : List Json :=
+  laws.flatMap fun m => m.rules.filterMap fun r => do
+    guard (e.matches m r)
+    return Json.mkObj [("rule",.str r.id),("anchor",.str r.anchor),
+      ("sourceId",.str r.source.id),("fromInclusive",.str r.source.startDate.iso),
+      ("sha256",.str r.source.sha256),("untilExclusive",toJson (r.source.endDate.map Date.iso))]
 
 /-- This operation consumes only the registered paths. It cannot import a
     replacement rule, a cutoff date, a truth value or a judgment from JSON. -/
@@ -45,11 +55,7 @@ def normReview (laws : List StatutePackage) (c : Case) (paths : List Cessation.P
   let e := Cessation.Edition.mk target editionFrom
   let o ← resolveReview laws c paths e
   let revised ← Cessation.project laws target (some o) editionFrom
-  let changed := revised.flatMap fun m => m.rules.filterMap fun r => do
-    guard (e.matches m r)
-    return Json.mkObj [("rule",.str r.id),("anchor",.str r.anchor),
-      ("sourceId",.str r.source.id),("fromInclusive",.str r.source.startDate.iso),
-      ("sha256",.str r.source.sha256),("untilExclusive",toJson (r.source.endDate.map Date.iso))]
+  let changed := reviewedEditions revised e
   return (revised,Json.mkObj [("producer",.str o.producer),
     ("statuteId",.str target.statute),("sourceId",toJson target.source),
     ("boundary",toJson (o.endDate.map Date.iso)),("recordDate",.str c.timeline.asOf.iso),("editions",toJson changed)])

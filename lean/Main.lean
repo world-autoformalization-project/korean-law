@@ -1,6 +1,5 @@
 import LexKernel.Application.Enactment
-import LexKernel.Application.NormReview
-import LexKernel.Ports.NormReview
+import LexKernel.Application.ReviewBatch
 import LexKernel.Ports.Joint
 import LexKernel.Application.Occupancy
 import LexKernel.Ports.Grounding
@@ -27,7 +26,26 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
       unless known.any (fun | .slot s => s.id == id | _ => false) do throw ("unknown slot: " ++ id)
   return c
 
+private def groundedCase (registry : List StatutePackage) (j : Json) (c : Case) :
+    Except String ReviewBatch.Prepared := do
+  let (pairs,binding) ← groundingInput Laws.profiles j
+  let (laws,c) ← Grounding.specialize pairs registry c binding Laws.partyConstraints
+  return (laws,c,binding)
+
+private def reviewBatch (j : Json) : Except String Json := do
+  let prepare := fun record => do groundedCase Laws.registry record (← checkedCase false record)
+  let (rows,dispute,asOf) ← ReviewBatch.parse Laws.registry Laws.reviewPolicy prepare j
+  let raw ← checkedCase false dispute
+  let (revised,records) ← Application.ReviewBatch.execute Laws.registry Laws.reviewPolicy asOf rows
+  let (laws,c,_) ← groundedCase revised dispute raw
+  let result ← Application.evaluate laws c [] none (← parseEffectQuery dispute)
+  return .mkObj [("asOf",.str asOf.iso),("normReviews",toJson records),
+    ("dispute",← withRecordVisibility dispute c result)]
+
 def request (fixture : Bool) (j : Json) : Except String Json := do
+  if (j.getObjVal? "normReviews").isOk then
+    if fixture then throw "normReviews requires complete statutory assessments"
+    return ← reviewBatch j
   if (j.getObjVal? "normReview").isOk && (fixture ||
       ["joint","relations","sensitivity","pathQuery","rosterAnalysis"].any (fun k => (j.getObjVal? k).isOk)) then
     throw "normReview requires one complete statutory assessment"
@@ -45,7 +63,8 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
-      if (row.getObjVal? "normReview").isOk then throw "normReview requires a single case"
+      if (row.getObjVal? "normReview").isOk || (row.getObjVal? "normReviews").isOk then
+        throw "normReview requires a single case"
       if (row.getObjVal? "grounding").isOk then throw "grounding requires a single case"
       if (row.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
       if (← parseEffectQuery row).isSome then throw "effectQuery requires a single case"

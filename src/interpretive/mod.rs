@@ -363,6 +363,16 @@ fn compare(out: &mut V, baseline: &V) {
 type Kernel<'a> = dyn FnMut(&V) -> Result<V> + 'a;
 
 pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+    // A dossier has separate records and a separate dispute. Never pool
+    // evidence or propose a slot across their independently grounded scopes.
+    if let Some(rows) = case.get("normReviews") {
+        ensure!(mode == Mode::Strict, "normReviews requires strict mode");
+        for row in array(rows)? {
+            prepare(&row["record"], false)?;
+        }
+        prepare(&case["dispute"], true)?;
+        return query(&case);
+    }
     prepare(&case, false)?;
     let strict = query(&case)?;
     if strict.get("error").is_some() {
