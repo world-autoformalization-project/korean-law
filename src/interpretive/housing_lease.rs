@@ -8,21 +8,23 @@ use std::collections::BTreeSet;
 #[derive(Clone, Copy)]
 pub(super) enum Method {
     ResidenceScorecard,
-    RentThreshold,
+    RentIncrease,
+    RentReduction,
 }
 
 impl Method {
     pub(super) fn slot(self) -> &'static str {
         match self {
             Self::ResidenceScorecard => "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
-            Self::RentThreshold => "HL-SLOT-7-1-INAPPROPRIATE-RENT",
+            Self::RentIncrease => "HL-SLOT-7-1-INCREASE",
+            Self::RentReduction => "HL-SLOT-7-1-REDUCTION",
         }
     }
 
     pub(super) fn name(self) -> &'static str {
         match self {
             Self::ResidenceScorecard => "countScorecard",
-            Self::RentThreshold => "deterministicThreshold",
+            Self::RentIncrease | Self::RentReduction => "deterministicThreshold",
         }
     }
 }
@@ -82,26 +84,41 @@ pub(super) fn proposals(f: &V, available: &BTreeSet<&str>) -> Result<Vec<Proposa
         });
     }
     let metrics = [("cpiOrTaxChangePct", 3), ("marketRentDivergencePct", 5)];
-    if available.contains(Method::RentThreshold.slot())
+    if (available.contains(Method::RentIncrease.slot())
+        || available.contains(Method::RentReduction.slot()))
         && metrics.iter().any(|(k, _)| f.get(*k).is_some())
     {
         let mut factors = vec![];
         let mut passes = false;
+        let mut positive = false;
+        let mut negative = false;
         for (key, threshold) in metrics {
             let Some(value) = f.get(key) else { continue };
             let Some(n) = value.as_i64() else {
                 anyhow::bail!("expected signed 64-bit integer factor {key}")
             };
+            positive |= n > 0;
+            negative |= n < 0;
             passes |= n.unsigned_abs() >= threshold;
             factors.push(json!({"name":key,"value":n,"absoluteThreshold":threshold,
                 "sourceTier":SourceTier::PluginInternal.name(),"factorAuthority":Authority::ModelingAssumption.name()}));
         }
+        // Each signed factor must agree on direction. Neither zero alone
+        // nor opposing movements nominate an assessment for either party.
+        let (method, bearer) = match (positive, negative) {
+            (true, false) => (Method::RentIncrease, "landlord"),
+            (false, true) => (Method::RentReduction, "tenant"),
+            _ => return Ok(out),
+        };
+        if !available.contains(method.slot()) {
+            return Ok(out);
+        }
         out.push(Proposal {
-            method:Method::RentThreshold, factor_authority:Authority::ModelingAssumption,
+            method, factor_authority:Authority::ModelingAssumption,
             factors:json!(metrics.map(|(k,_)| &f[k])), evaluated:factors,
             reference:"주택임대차보호법 제7조 제1항",
-            warning:"물가·조세 변동 3%와 시세 괴리 5%는 실험적 임계값입니다.",
-            evidence:json!({"kind":if passes{"proved"}else{"unproven"},"std":"highProbability","burdenBearer":"$proponent"}),
+            warning:"양수는 증액, 음수는 감액으로 보고 물가·조세 변동 3%와 시세 괴리 5%를 쓰는 실험적 가정입니다.",
+            evidence:json!({"kind":if passes{"proved"}else{"unproven"},"std":"highProbability","burdenBearer":bearer}),
         });
     }
     Ok(out)

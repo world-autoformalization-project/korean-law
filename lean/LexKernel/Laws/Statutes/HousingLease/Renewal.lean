@@ -58,16 +58,19 @@ def RULE_HL_6_1 : 규범 where
   proponent := "tenant"
   pre := .guarded ["leaseExpiryDate"]
     (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noTimelyNotice) noTimelyNotice
-  exc := some ((.cmp (u := .months) .ge (.input "overdueRentMonths") (.const 2)
+  exc := some ((.cmp (u := .scalar) .ge (.input "rentPeriodsInArrearsAtExpiry") (.const 2)
       또는 .slot HL_SLOT_6_3_MATERIAL_BREACH))
   references := ["RULE-HL-4-1"]
-  interpretiveCommitments := [{ phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "날짜 단위에서 만료 전 의제 방지" }]
+  interpretiveCommitments := [
+    { phrase := "2기의 차임액에 달하도록 연체", choice := "만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교"
+      rationale := "달력상의 연체 기간 및 이미 해소된 연체 이력과 구별" },
+    { phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "날짜 단위에서 만료 전 의제 방지" }]
   fiction := some "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
   primary := Concepts.impliedRenewal.template
   coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
 
 private def impliedRenewal : ConditionExpr :=
-  .guarded ["leaseExpiryDate",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"]
+  .guarded ["leaseExpiryDate",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
     (판단 Concepts.impliedRenewal.template)
     ((판단 Concepts.impliedRenewal.template
       또는 사실 "renewedByImpliedRenewal" "제6조 제1항에 따른 묵시적 갱신 성립"))
@@ -139,13 +142,13 @@ def RULE_HL_6_3_1 : 규범 where
         그리고 .cmp (u := .months) .le (.input "monthsBeforeExpiry") (.const 6)))
     그리고 .cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)
     그리고 사실 "tenantDemandedRenewal" "임차인 계약갱신 요구 행사")
-  exc := some ((.cmp (u := .months) .ge (.input "overdueRentMonths") (.const 2)
-      또는 사실 "fraudulentLease" "2호: 거짓·부정 임차"
-      또는 사실 "agreedCompensation" "3호: 합의 상당 보상 제공"
-      또는 사실 "unauthorizedSublease" "4호: 무단 전대"
-      또는 사실 "grossNegligenceDamage" "5호: 고의·중과실 파손"
-      또는 사실 "housingDestroyed" "6호: 목적물 멸실"
-      또는 사실 "demolitionOrReconstruction" "7호: 적법 철거·재건축"
+  exc := some ((.cmp (u := .scalar) .ge (.input "maxRentPeriodsInArrearsByDemand") (.const 2)
+      또는 .slot dishonestLease
+      또는 .slot adequateCompensation
+      또는 .slot subleaseWithoutConsent
+      또는 .slot culpableDamage
+      또는 .slot purposeDefeatedByLoss
+      또는 .slot recoveryForRebuilding
       또는 .slot HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE
       또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
   primary := .position (.power "tenant" "landlord"
@@ -153,6 +156,11 @@ def RULE_HL_6_3_1 : 규범 where
   references := ["RULE-HL-6-1","RULE-HL-7-1"]
   overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩]
   enumeration := some .exhaustive
+  interpretiveCommitments := [
+    { phrase := "차임을 연체한 사실이 있는 경우", choice := "갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교"
+      rationale := "각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인" },
+    { phrase := "다음 각 호의 어느 하나", choice := "제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분"
+      rationale := "단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음", status := .openForPlane2 }]
   coupledArticleJustification := some "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도"
 
 def RULE_HL_6_3_4 : 규범 where

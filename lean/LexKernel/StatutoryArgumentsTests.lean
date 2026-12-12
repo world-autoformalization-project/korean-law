@@ -12,7 +12,8 @@ private def record : Case where
     if ["housingDeliveryDate","residentRegistrationDate"].contains k then some ⟨2026,4,1⟩ else none⟩
   fact k :=
     if ["housingDelivered","residentRegistrationFiled","ownershipTransferred",
-        "leaseholdRegistrationCompleted","isPriorRegisteredTenant"].contains k then some (.flag true)
+        "leaseholdRegistrationCompleted","registrationNamesTenant","isPriorRegisteredTenant"].contains k then some (.flag true)
+    else if k == "subsequentToLeaseholdRegOrder" then some (.flag false)
     else if k == "claim" then some (.evidence (.proved .primaFacie)) else none
   slot _ := none
 
@@ -69,10 +70,12 @@ private def risks (c : Case) := do
 private def supply : Dispute :=
   {arguments := [{objection with conclusion := shared}], attacks := []}
 private def supplyResult := do
-  let c := {record with fact := (fun k =>
-    if ["housingDelivered","leaseholdRegistrationCompleted"].contains k then some (.flag false)
-    else if ["clauseUnfavorableToTenant","clauseViolatesHousingLeaseAct"].contains k then some (.flag true)
-    else record.fact k)}
+  let c := {record with
+    fact := fun k =>
+      if ["housingDelivered","leaseholdRegistrationCompleted"].contains k then some (.flag false)
+      else record.fact k
+    slot := fun k => if [unfavorableClause.id,contraryClause.id].contains k then
+      some (.proved .highProbability) else none}
   let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
   let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared⟩]
   return [← r.status .epistemic downstream.id, ← r.support .epistemic original.id shared,
@@ -136,7 +139,8 @@ private def stale := do
 private def procedure (mode : Procedure) := do
   let acq := RULE_HL_3_3_5_ACQUIRE
   let c := {record with procedure := mode, fact := fun k =>
-    if k == "isPriorRegisteredTenant" then some (.flag false) else record.fact k}
+    if k == "isPriorRegisteredTenant" then some (.flag false)
+    else if k == "subsequentToLeaseholdRegOrder" then none else record.fact k}
   let p ← buildProgram Laws.registry c [acq.id]
   let .position pos := acq.primary | throw "expected position"
   let a := {objection with premises := [.position pos.correlative]}

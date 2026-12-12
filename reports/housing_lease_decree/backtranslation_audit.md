@@ -40,7 +40,7 @@
 
 - 적용 기준 earliestMortgageDate · 2023-02-21부터 미정까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
-- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
@@ -66,7 +66,7 @@
 
 - 적용 기준 earliestMortgageDate · 2021-05-11부터 2023-02-21까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
-- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)

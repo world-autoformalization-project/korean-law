@@ -32,7 +32,7 @@ test("a caller cannot shift the Civil Code Art. 618 formation burden to an inven
 test("termination requires the notice power at receipt and the full three-month delay", () => {
   const facts = {
     renewedByDemand: false, tenantDemandedRenewal: false, tenantSentTerminationNotice: true,
-    landlordNotifiedIn6To2Months: false, tenantNotifiedBefore2Months: false, overdueRentMonths: 0
+    landlordNotifiedIn6To2Months: false, tenantNotifiedBefore2Months: false, rentPeriodsInArrearsAtExpiry: 0
   };
   for (const [receipt, asOf, expected] of [
     ["2026-01-01", "2026-06-01", "false"],

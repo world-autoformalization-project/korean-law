@@ -723,7 +723,7 @@
 원문 HL-ART-3-4 · SHA-256 d01353ed5f2dceaafb5adfacd4be622745dcee25d62f6f412693b0c3755afaf8
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 opposing_power(tenant, house)], 그 밖에는 [(제도적 사실 opposing_power(tenant, house) 또는 대항력 구비 (hasOpposingPower))] 그리고 임차주택 양도 (ownershipTransferred))
+- 요건 (["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 opposing_power(tenant, house)], 그 밖에는 [(제도적 사실 opposing_power(tenant, house) 또는 심사 대상 임차인의 해당 주택에 대한 대항력 구비 (hasOpposingPower))] 그리고 임차주택 양도 (ownershipTransferred))
 - 예외 없음
 - 도출 지위 의무 · transferee → tenant · 작위 assume_landlord_position_and_return_deposit
 - 간주 임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다
@@ -736,7 +736,7 @@
 원문 HL-ART-3_2-2 · SHA-256 019df6f673a08a05989ebaead9e821602c9c5b1d9736197fc91624dd4dc2b67f
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 opposing_power(tenant, house)], 그 밖에는 [(제도적 사실 opposing_power(tenant, house) 또는 제3조 제1항 대항요건 구비 (hasOpposingPower))] 그리고 (임대차계약증서 확정일자 구비 (hasFixedDate) 그리고 경매 또는 공매 개시 (auctionOrPublicSale)))
+- 요건 (["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 opposing_power(tenant, house)], 그 밖에는 [(제도적 사실 opposing_power(tenant, house) 또는 심사 대상 임차인의 해당 주택에 대한 대항력 구비 (hasOpposingPower))] 그리고 (임대차계약증서 확정일자 구비 (hasFixedDate) 그리고 경매 또는 공매 개시 (auctionOrPublicSale)))
 - 예외 없음
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 priority_deposit_repayment_over_junior_creditors
 - 대조 항목 ‘확정일자’ → `/effect/action` = `priority_deposit_repayment_over_junior_creditors` · 검토 대기
@@ -748,7 +748,7 @@
 원문 HL-ART-3_3-1-2 · SHA-256 afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 신청 이유 및 원인 사실 소명 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive)))
+- 요건 (["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 임차권등기명령 신청 이유 및 원인 사실 소명 (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive)))
 - 예외 없음
 - 도출 지위 권능 · tenant → court · 작위 initiate_leasehold_registration_proceeding
 - 공통 원문 사유 제3조의3 제1항(임차인의 신청권)과 제2항(신청 이유·원인사실 소명 요건)은 단일 절차적 신청 권능의 불가분 요건
@@ -761,7 +761,7 @@
 원문 HL-ART-3_3-1-2 · SHA-256 afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (["leaseEnded","depositUnreturned","terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)))], 그 밖에는 [임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)] 그리고 신청 이유 및 원인 사실 소명 확인 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive))
+- 요건 (["leaseEnded","depositUnreturned","terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)))], 그 밖에는 [임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)] 그리고 임차권등기명령 신청 이유 및 원인 사실 소명 (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive))
 - 예외 없음
 - 도출 지위 권능 · court → landlord · 작위 issue_leasehold_registration_order
 - 공통 원문 사유 제3조의3 제1·2항에 따른 임차인의 적법한 신청과 소명 확인 시 관할 법원이 가지는 재판·발령 권한을 임차인의 신청권과 분리 모델링
@@ -775,13 +775,16 @@
 원문 HL-ART-3_3-5 · SHA-256 e2cb841ca46687d363ba9aebccd3c9a6bc565d8399ab1afe1d634cd96e2fbe10
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (임차권등기명령 집행에 따른 임차권등기 완료 (leaseholdRegistrationCompleted) 그리고 부정(임차권등기 이전 대항력·우선변제권 기취득 여부 (isPriorRegisteredTenant)))
-- 예외 임차권등기 완료 이후 해당 주택을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
+- 요건 (심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료 (leaseholdRegistrationCompleted) 그리고 (그 등기가 심사 대상 임차인과 해당 임대차에 관한 것임 (registrationNamesTenant) 그리고 부정(등기 이전 해당 임차인의 대항력·우선변제권 기취득 여부 (isPriorRegisteredTenant))))
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 도출 지위 면책 · tenant → thirdParty · 작위 acquire_opposing_and_priority_via_registration
 - 도출 법률행위 효력 lease · relativeValid true
 - 도출 제도적 사실 opposing_power(tenant, house)
 - 도출 제도적 사실 priority_repayment_qualification(tenant, house)
+- 해석 선택 [modelingAssumption] 임차권등기를 마치면 → 해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외 (전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분)
+- 해석 선택 [modelingAssumption] 이미 대항력이나 우선변제권을 취득한 경우 → 양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사 (하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토)
 - 대조 항목 ‘임차권등기를 마치면’ → `/effect/action` = `acquire_opposing_and_priority_via_registration` · 검토 대기
+- 대조 항목 ‘임차권등기를 마치면’ → `/pre/args/1/args/0/args/0` = `registrationNamesTenant` · 검토 대기
 
 ## RULE-HL-3_3-5-PRESERVE · 제3조의3 제5항 — 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)
 
@@ -790,12 +793,15 @@
 원문 HL-ART-3_3-5 · SHA-256 e2cb841ca46687d363ba9aebccd3c9a6bc565d8399ab1afe1d634cd96e2fbe10
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (임차권등기명령 집행 완료 (leaseholdRegistrationCompleted) 그리고 임차권등기 이전 이미 대항력·우선변제권을 취득한 임차인 (isPriorRegisteredTenant))
-- 예외 없음
+- 요건 (심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료 (leaseholdRegistrationCompleted) 그리고 (그 등기가 심사 대상 임차인과 해당 임대차에 관한 것임 (registrationNamesTenant) 그리고 등기 이전 해당 임차인의 대항력·우선변제권 기취득 여부 (isPriorRegisteredTenant)))
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 도출 지위 면책 · tenant → thirdParty · 작위 preserve_opposing_and_priority_after_move_out
 - 도출 제도적 사실 opposing_power(tenant, house)
 - 도출 제도적 사실 priority_repayment_qualification(tenant, house)
+- 해석 선택 [modelingAssumption] 임차권등기를 마치면 → 해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외 (전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분)
+- 해석 선택 [modelingAssumption] 이미 대항력이나 우선변제권을 취득한 경우 → 양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사 (하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토)
 - 대조 항목 ‘대항력’ → `/effect/action` = `preserve_opposing_and_priority_after_move_out` · 검토 대기
+- 대조 항목 ‘임차권등기를 마치면’ → `/pre/args/1/args/0/args/0` = `registrationNamesTenant` · 검토 대기
 
 ## RULE-HL-3_3-6 · 제3조의3 제6항 — 임차권등기 완료 주택의 후속 임차인 제8조 최우선변제권 배제 (제3조의3 제6항)
 
@@ -804,12 +810,13 @@
 원문 HL-ART-3_3-6 · SHA-256 18205f176028a73aeab858879f6f88e86a3dc4f01b90eb3699a8b634421fa89c
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (임차권등기명령 집행 완료 주택 (leaseholdRegistrationCompleted) 그리고 임차권등기 완료 이후 임차한 후속 임차인 (subsequentToLeaseholdRegOrder))
+- 요건 (심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료 (leaseholdRegistrationCompleted) 그리고 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder))
 - 예외 없음
 - 도출 지위 무권리 · tenant → auctionCourt · 작위 super_priority_deposit_repayment
 - 반박 제도적 사실 super_priority_eligible(tenant, house)
 - 적용 배제 RULE-HL-8-1 · lexSpecialis
 - 대조 항목 ‘권리가 없다’ → `/effect/kind` = `noRight` · 검토 대기
+- 대조 항목 ‘그 이후에’ → `/pre/args/1/args/0` = `subsequentToLeaseholdRegOrder` · 검토 대기
 
 ## RULE-HL-4-1 · 제4조 제1항 — 최단 존속기간 2년 간주 및 임차인 비대칭 유효 주장권 (제4조 제1항)
 
@@ -847,13 +854,15 @@
 
 - 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
 - 요건 ["leaseExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(기준일(평가일)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함) 그리고 (부정(["landlordNoticeDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months))))], 그 밖에는 [(부정(["landlordNoticeDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months)))]
-- 예외 (overdueRentMonths(months) ≥ 2(months) 또는 미결 판단 임차인으로서의 의무를 현저히 위반한 경우 (HL-SLOT-6-3-MATERIAL-BREACH · highProbability · 부담 landlord))
+- 예외 (rentPeriodsInArrearsAtExpiry(scalar) ≥ 2(scalar) 또는 미결 판단 임차인으로서의 의무를 현저히 위반한 경우 (HL-SLOT-6-3-MATERIAL-BREACH · highProbability · 부담 landlord))
 - 도출 제도적 사실 implied_lease_renewal(tenant, landlord, house)
 - 간주 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다
 - 공통 원문 사유 제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외
+- 해석 선택 [modelingAssumption] 2기의 차임액에 달하도록 연체 → 만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교 (달력상의 연체 기간 및 이미 해소된 연체 이력과 구별)
 - 해석 선택 [modelingAssumption] 그 기간이 끝난 때 → 만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용 (날짜 단위에서 만료 전 의제 방지)
 - 대조 항목 ‘다시 임대차한 것으로 본다’ → `/conclusions/0/args/0` = `implied_lease_renewal` · 검토 대기
 - 대조 항목 ‘그 기간이 끝난 때’ → `/pre/args/1/args/0/args/0/nextDay/keys/0` = `leaseExpiryDate` · 검토 대기
+- 대조 항목 ‘2기의 차임액에 달하도록 연체’ → `/exc/args/0/args/1/args/0` = `rentPeriodsInArrearsAtExpiry` · 검토 대기
 
 ## RULE-HL-6-2 · 제6조 제2항 — 묵시적 갱신 임대차의 존속기간 2년 간주 (제6조 제2항)
 
@@ -862,7 +871,7 @@
 원문 HL-ART-6-2 · SHA-256 415aae597a1feef45cd367ebdf94d3f9b3f85da934a0ef37b1ce6c9682364df0
 
 - 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
-- 요건 ["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
+- 요건 ["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
 - 예외 없음
 - 시간 효과 존속기간 24개월
 - 도출 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term
@@ -898,7 +907,7 @@
 원문 HL-ART-6_2-1-2 · SHA-256 8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1
 
 - 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
-- 요건 ["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
+- 요건 ["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
 - 예외 없음
 - 도출 지위 권능 · tenant → landlord · 작위 notify_lease_termination
 - 공통 원문 사유 공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건
@@ -912,11 +921,20 @@
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
 - 요건 (["leaseExpiryDate","renewalDemandDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [leaseExpiryDate 기준 6~2개월 전 구간에 renewalDemandDate 발생(평가일까지)], 그 밖에는 [(monthsBeforeExpiry(months) ≥ 2(months) 그리고 monthsBeforeExpiry(months) ≤ 6(months))] 그리고 (renewalUsedCount(scalar) < 1(scalar) 그리고 임차인 계약갱신 요구 행사 (tenantDemandedRenewal)))
-- 예외 (overdueRentMonths(months) ≥ 2(months) 또는 (2호: 거짓·부정 임차 (fraudulentLease) 또는 (3호: 합의 상당 보상 제공 (agreedCompensation) 또는 (4호: 무단 전대 (unauthorizedSublease) 또는 (5호: 고의·중과실 파손 (grossNegligenceDamage) 또는 (6호: 목적물 멸실 (housingDestroyed) 또는 (7호: 적법 철거·재건축 (demolitionOrReconstruction) 또는 (미결 판단 임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우 (HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE · highProbability · 부담 landlord) 또는 미결 판단 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유 (HL-SLOT-6_3-1-9-SERIOUS-REASON · highProbability · 부담 landlord)))))))))
+- 예외 (maxRentPeriodsInArrearsByDemand(scalar) ≥ 2(scalar) 또는 (미결 판단 거짓이나 그 밖의 부정한 방법으로 임차함 (HL-SLOT-6_3-1-2-DISHONEST-LEASE · highProbability · 부담 landlord) 또는 (미결 판단 서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함 (HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION · highProbability · 부담 landlord) 또는 (미결 판단 임대인의 동의 없이 주택의 전부 또는 일부를 전대함 (HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT · highProbability · 부담 landlord) 또는 (미결 판단 임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함 (HL-SLOT-6_3-1-5-CULPABLE-DAMAGE · highProbability · 부담 landlord) 또는 (미결 판단 주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함 (HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS · highProbability · 부담 landlord) 또는 (미결 판단 제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함 (HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING · highProbability · 부담 landlord) 또는 (미결 판단 임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우 (HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE · highProbability · 부담 landlord) 또는 미결 판단 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유 (HL-SLOT-6_3-1-9-SERIOUS-REASON · highProbability · 부담 landlord)))))))))
 - 도출 지위 권능 · tenant → landlord · 작위 renew_lease_for_two_years_once (maxUses=1, durationYears=2)
 - 공통 원문 사유 제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도
 - 적용 배제 RULE-HL-6-1 · notwithstandingClause
+- 해석 선택 [modelingAssumption] 차임을 연체한 사실이 있는 경우 → 갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교 (각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인)
+- 해석 선택 [openForPlane2] 다음 각 호의 어느 하나 → 제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분 (단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음)
 - 대조 항목 ‘1회’ → `/effect/qualifiers/0/1` = `1` · 검토 대기
+- 대조 항목 ‘차임을 연체한 사실’ → `/exc/args/0/args/1/args/0` = `maxRentPeriodsInArrearsByDemand` · 검토 대기
+- 대조 항목 ‘부정한 방법’ → `/exc/args/1/args/0/args/0` = `HL-SLOT-6_3-1-2-DISHONEST-LEASE` · 검토 대기
+- 대조 항목 ‘상당한 보상’ → `/exc/args/1/args/1/args/0/args/0` = `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION` · 검토 대기
+- 대조 항목 ‘동의 없이’ → `/exc/args/1/args/1/args/1/args/0/args/0` = `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT` · 검토 대기
+- 대조 항목 ‘중대한 과실’ → `/exc/args/1/args/1/args/1/args/1/args/0/args/0` = `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE` · 검토 대기
+- 대조 항목 ‘목적을 달성하지 못할’ → `/exc/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS` · 검토 대기
+- 대조 항목 ‘점유를 회복할 필요’ → `/exc/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` · 검토 대기
 
 ## RULE-HL-6_3-4 · 제6조의3 제4항 — 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항)
 
@@ -972,14 +990,16 @@
 원문 HL-ART-7-1-2 · SHA-256 20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 ((미결 판단 조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때 (HL-SLOT-7-1-INAPPROPRIATE-RENT · highProbability · 부담 $proponent) 그리고 ["lastRentAgreementOrIncreaseDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)], 그 밖에는 [monthsSinceLastIncrease(months) ≥ 12(months)]) 그리고 ["currentRentWon","requestedRentWon"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(requestedRentWon(won) ≥ currentRentWon(won) 그리고 requestedRentWon(won) ≤ (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간))], 그 밖에는 [(requestedIncreaseRatioPct(scalar) ≥ 0(scalar) 그리고 requestedIncreaseRatioPct(scalar) × 100bp ≤ localOrdinanceCapBps 부재 확인 시 500(bps), 존재 시 최솟값(500(bps), localOrdinanceCapBps(bps)), 미입력 시 두 값의 구간)])
+- 요건 ((미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함 (HL-SLOT-7-1-INCREASE · highProbability · 부담 landlord) 그리고 ["lastRentAgreementOrIncreaseDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)], 그 밖에는 [monthsSinceLastIncrease(months) ≥ 12(months)]) 그리고 ["currentRentWon","requestedRentWon"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(requestedRentWon(won) ≥ currentRentWon(won) 그리고 requestedRentWon(won) ≤ (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간))], 그 밖에는 [(requestedIncreaseRatioPct(scalar) ≥ 0(scalar) 그리고 requestedIncreaseRatioPct(scalar) × 100bp ≤ localOrdinanceCapBps 부재 확인 시 500(bps), 존재 시 최솟값(500(bps), localOrdinanceCapBps(bps)), 미입력 시 두 값의 구간)])
 - 예외 없음
 - 도출 지위 권능 · landlord → tenant · 작위 increase_rent_within_5_percent_cap (maxFractionDenominator=20, waitYears=1)
 - 산식 maxRentAfterIncreaseWon = (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간)
 - 산식 maxRentIncreaseWon = localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간
 - 공통 원문 사유 제7조 제1항(증액청구권·1년 제한)과 제2항(20분의 1 법정 상한 및 시·도 조례 하향 상한)은 단일 증액 형성권의 요건과 정량 한도
+- 해석 선택 [openForPlane2] 적절하지 아니하게 된 때 → 증액 방향의 부적정성은 임대인의 별도 평가 슬롯으로 심사 (감액 근거의 확정을 증액의 근거로 사용하지 않음)
 - 해석 선택 [modelingAssumption] 약정한 차임이나 보증금의 20분의 1의 금액을 초과하지 못한다 → 원 단위 미만 버림(divFloor)을 상한으로 채택하고, 시·도 조례 상한(bps)이 있으면 법정 5% 범위 내에서 하향 캡 적용 (상한 '초과 금지' 문언과 제2항 단서('본문의 범위에서 조례로 달리 정할 수 있다')를 정수 연산으로 정확히 반영)
 - 대조 항목 ‘20분의 1’ → `/outputs/maxRentIncreaseWon/args/1/args/1` = `20` · 검토 대기
+- 대조 항목 ‘적절하지 아니하게 된 때’ → `/pre/args/0/args/0/args/0` = `HL-SLOT-7-1-INCREASE` · 검토 대기
 
 ## RULE-HL-7-1-REDUCE · 제7조 제1항·제2항 — 차임·보증금 감액청구권 (제7조 제1항 — 1년·5% 제한 미적용)
 
@@ -988,11 +1008,13 @@
 원문 HL-ART-7-1-2 · SHA-256 20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 (미결 판단 조세·공과금·경제사정 변동으로 약정 차임·보증금이 적절하지 아니하게 된 때 (HL-SLOT-7-1-INAPPROPRIATE-RENT · highProbability · 부담 $proponent) 그리고 장래 차임·보증금 감액 청구 의사표시 (requestingRentReduction))
+- 요건 (미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함 (HL-SLOT-7-1-REDUCTION · highProbability · 부담 tenant) 그리고 장래 차임·보증금 감액 청구 의사표시 (requestingRentReduction))
 - 예외 없음
 - 도출 지위 권능 · tenant → landlord · 작위 reduce_rent_or_deposit
 - 공통 원문 사유 제7조 제1항 전단의 양당사자 증감청구권 중 제1항 후단(1년 제한)과 제2항(5% 상한)이 적용되지 않는 감액청구권을 증액청구권과 분리 모델링
+- 해석 선택 [openForPlane2] 적절하지 아니하게 된 때 → 감액 방향의 부적정성은 임차인의 별도 평가 슬롯으로 심사 (증액의 근거나 청구 의사만으로 감액 필요성을 확정하지 않음)
 - 대조 항목 ‘증감’ → `/effect/action` = `reduce_rent_or_deposit` · 검토 대기
+- 대조 항목 ‘적절하지 아니하게 된 때’ → `/pre/args/0/args/0` = `HL-SLOT-7-1-REDUCTION` · 검토 대기
 
 ## RULE-HL-8-1 · 제8조 제1항·제3항 — 소액임차인 최우선변제권 (대통령령 위임 근거 조항)
 
@@ -1002,7 +1024,7 @@
 
 - 적용 기준 asOf · 2015-01-06부터 미정까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 ["depositWon","region","earliestMortgageDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 decree_threshold_met(tenant, house)], 그 밖에는 [정량 입력 부재 시에만 제공된 기준 판단 사용 (withinDecreeSmallTenantThreshold)])
-- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_deposit_repayment
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
 - 공통 원문 사유 제8조 제1항(소액임차인 최우선변제권)과 제3항(범위·기준 대통령령 위임 근거)은 단일 모법 수권 규범
@@ -1015,11 +1037,14 @@
 원문 HL-ART-10 · SHA-256 31024732e84d0b5e335a91aee7511125f6c14095487ce8a93c046ce11e4cf6e4
 
 - 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
-- 요건 (주택임대차보호법 위반 약정 (clauseViolatesHousingLeaseAct) 그리고 임차인에게 불리한 약정 (clauseUnfavorableToTenant))
+- 요건 (미결 판단 해당 약정이 주택임대차보호법을 위반함 (HL-SLOT-10-CONTRARY · highProbability · 부담 tenant) 그리고 미결 판단 해당 약정이 임차인에게 불리함 (HL-SLOT-10-UNFAVORABLE · highProbability · 부담 tenant))
 - 예외 없음
 - 도출 지위 무권능 · landlord → tenant · 작위 enforce_tenant_unfavorable_waiver
 - 도출 법률행위 효력 tenant_unfavorable_waiver · void
+- 해석 선택 [openForPlane2] 임차인에게 불리한 것 → 법 위반과 불리함을 임차인 측 별도 평가 슬롯으로 심사 (한 판단으로 다른 판단을 대신하지 않음)
 - 대조 항목 ‘효력이 없다’ → `/validity` = `LexKernel.LegalValidity.void` · 검토 대기
+- 대조 항목 ‘이 법에 위반된 약정’ → `/pre/args/0/args/0` = `HL-SLOT-10-CONTRARY` · 검토 대기
+- 대조 항목 ‘임차인에게 불리한 것’ → `/pre/args/1/args/0` = `HL-SLOT-10-UNFAVORABLE` · 검토 대기
 
 ## RULE-HL-6_3-4-DERIVED · 제6조의3 제4항 — 계약갱신요구권 갱신 임대차의 해지에 관한 제6조의2 준용 (제6조의3 제4항) (준용 전개)
 
@@ -1085,7 +1110,7 @@
 
 - 적용 기준 earliestMortgageDate · 2023-02-21부터 미정까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
-- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)
@@ -1111,7 +1136,7 @@
 
 - 적용 기준 earliestMortgageDate · 2021-05-11부터 2023-02-21까지(종료일 제외)
 - 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
-- 예외 제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제 (subsequentToLeaseholdRegOrder)
+- 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)
 - 도출 제도적 사실 super_priority_eligible(tenant, house)

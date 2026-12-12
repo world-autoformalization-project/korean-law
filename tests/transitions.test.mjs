@@ -39,7 +39,7 @@ for (const [id, facts, producer] of [
 }
 test("an earlier receipt cannot borrow a power acquired later", () => {
   const facts = { landlordNotifiedIn6To2Months: false, tenantNotifiedBefore2Months: false,
-    tenantDemandedRenewal: false, overdueRentMonths: 0 };
+    tenantDemandedRenewal: false, rentPeriodsInArrearsAtExpiry: 0 };
   const out = evaluate(request("2026-09-01", facts, { leaseExpiryDate: "2026-02-01" }));
   assert.equal(out.rules["RULE-HL-6_2-NOTICE"].pleadingClosure, "true");
   const t = transition(out, implied);

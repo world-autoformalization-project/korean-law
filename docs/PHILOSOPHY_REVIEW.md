@@ -38,7 +38,7 @@
 
 ```jsonl
 {"timeline":{"asOf":"2026-06-01"},"facts":{"agreedRentPayment":true,"agreedUseAndProfit":{"kind":"unproven","std":"highProbability","burdenBearer":"bogus"}}}
-{"timeline":{"asOf":"2026-06-01","events":{"leaseExpiryDate":"2026-05-31","terminationNoticeReceiptDate":"2026-01-01"}},"facts":{"renewedByDemand":false,"tenantDemandedRenewal":false,"landlordNotifiedIn6To2Months":false,"tenantNotifiedBefore2Months":false,"overdueRentMonths":0,"tenantSentTerminationNotice":true}}
+{"timeline":{"asOf":"2026-06-01","events":{"leaseExpiryDate":"2026-05-31","terminationNoticeReceiptDate":"2026-01-01"}},"facts":{"renewedByDemand":false,"tenantDemandedRenewal":false,"landlordNotifiedIn6To2Months":false,"tenantNotifiedBefore2Months":false,"rentPeriodsInArrearsAtExpiry":0,"tenantSentTerminationNotice":true}}
 ```
 
 1. **증명 실패와 반대 사실.** 첫 입력에서 `RULE-CIVIL-618`은 증거 층 미정, 재판 층 참이었다. [부담 계산](../lean/LexKernel/Core.lean)이 주장자와 다른 임의의 이름을 상대방으로 읽었다. 부담의 귀속을 규칙의 해당 위치에 명시하거나 허용된 역할을 확인한다. 상대방의 입증 실패가 낳은 절차상 승소는 다른 사건에서 재사용할 사실의 증명이 될 수 없다.

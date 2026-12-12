@@ -11,7 +11,7 @@ function evaluate(facts, options = {}, mode = "exploratory") {
   return result;
 }
 const renewal = {
-  tenantDemandedRenewal:true, monthsBeforeExpiry:3, renewalUsedCount:0, overdueRentMonths:0,
+  tenantDemandedRenewal:true, monthsBeforeExpiry:3, renewalUsedCount:0, maxRentPeriodsInArrearsByDemand:0, rentPeriodsInArrearsAtExpiry:0,
   landlordConcreteResidencePlan:true, workplaceOrSchoolProximity:true,
 };
 const notify = out => out.judgments.find(j => j.key.args[0]?.action === "notify_lease_termination");

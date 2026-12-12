@@ -5,13 +5,13 @@ import { execFileSync, spawnSync } from "node:child_process";
 const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
 const residence = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
 const renewal = "RULE-HL-6_3-1";
-const rent = "HL-SLOT-7-1-INAPPROPRIATE-RENT";
+const reduction = "HL-SLOT-7-1-REDUCTION";
 const evidence = {kind:"proved", std:"highProbability"};
 const scenario = (more = {}) => ({
   timeline: {asOf:"2026-06-01"},
   facts: {
     renewedByDemand:false, monthsBeforeExpiry:3, renewalUsedCount:0,
-    overdueRentMonths:0, tenantDemandedRenewal:true,
+    maxRentPeriodsInArrearsByDemand:0, tenantDemandedRenewal:true,
     landlordConcreteResidencePlan:true, workplaceOrSchoolProximity:true,
     ...more,
   },
@@ -29,7 +29,7 @@ test("strict and interpretive both withhold internal aggregations", () => {
     const p = out.interpretation;
     assert.equal(p.mode,mode);
     assert.deepEqual(p.applied,[]);
-    assert.deepEqual(p.downgradedSlotIds,[residence,rent]);
+    assert.deepEqual(p.downgradedSlotIds,[residence,reduction]);
     for (const proposal of p.proposals) {
       assert.equal(proposal.status,"withheldByMode");
       assert.equal(proposal.sourceTier,"pluginInternal");

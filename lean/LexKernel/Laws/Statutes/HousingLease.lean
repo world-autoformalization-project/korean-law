@@ -7,9 +7,18 @@ namespace LexKernel.Laws.Statutes.HousingLease
 
 def statute : StatutePackage where
   inputs := [
+    .retired "overdueRentMonths" ["rentPeriodsInArrearsAtExpiry","maxRentPeriodsInArrearsByDemand"],
+    .retired "fraudulentLease" ["HL-SLOT-6_3-1-2-DISHONEST-LEASE"],
+    .retired "agreedCompensation" ["HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION"],
+    .retired "unauthorizedSublease" ["HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT"],
+    .retired "grossNegligenceDamage" ["HL-SLOT-6_3-1-5-CULPABLE-DAMAGE"],
+    .retired "housingDestroyed" ["HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS"],
+    .retired "demolitionOrReconstruction" ["HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING"],
+    .retired "clauseViolatesHousingLeaseAct" ["HL-SLOT-10-CONTRARY"],
+    .retired "clauseUnfavorableToTenant" ["HL-SLOT-10-UNFAVORABLE"],
     .ratio "HL-IC-RENT-RATIO-CONSISTENCY" "currentRentWon" "requestedRentWon" "requestedIncreaseRatioPct" 50,
     .nonnegative "HL-IC-NON-NEGATIVE-VALUES" ["currentRentWon","requestedRentWon","localOrdinanceCapBps",
-      "overdueRentMonths","renewalUsedCount","monthsBeforeExpiry","monthsSinceLastIncrease",
+      "maxRentPeriodsInArrearsByDemand","rentPeriodsInArrearsAtExpiry","renewalUsedCount","monthsBeforeExpiry","monthsSinceLastIncrease",
       "contractTermMonths","monthlyConvertedRentWon","actualDamagesWon"],
     .redundant "HL-IC-ART7-DATE-VS-MONTHS" ["lastRentAgreementOrIncreaseDate"] ["monthsSinceLastIncrease"],
     .redundant "HL-IC-ART6_3-DATE-VS-MONTHS" ["leaseExpiryDate","renewalDemandDate"] ["monthsBeforeExpiry"]]

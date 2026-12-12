@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Observations
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Termination
@@ -37,10 +38,10 @@ def RULE_HL_3_4 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"]
+  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
       (판단 Concepts.opposingPower.template)
       ((판단 Concepts.opposingPower.template
-        또는 사실 "hasOpposingPower" "대항력 구비"))
+        또는 Observations.opposition))
     그리고 사실 "ownershipTransferred" "임차주택 양도")
   primary := .position (.duty "transferee" "tenant"
     { id := "assume_landlord_position_and_return_deposit" })
@@ -56,10 +57,10 @@ def RULE_HL_3_2_2 : 규범 where
   category := .conduct
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"]
+  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
       (판단 Concepts.opposingPower.template)
       ((판단 Concepts.opposingPower.template
-        또는 사실 "hasOpposingPower" "제3조 제1항 대항요건 구비"))
+        또는 Observations.opposition))
     그리고 사실 "hasFixedDate" "임대차계약증서 확정일자 구비"
     그리고 사실 "auctionOrPublicSale" "경매 또는 공매 개시")
   primary := .position (.claim "tenant" "auctionCourt"
@@ -77,7 +78,7 @@ def RULE_HL_3_3_1_APPLY : 규범 where
   proponent := "tenant"
   pre := (endedLease
     그리고 사실 "depositUnreturned" "보증금 미반환"
-    그리고 .fact "causePrimaFacieShown" "신청 이유 및 원인 사실 소명 (PrimaFacie)" (some .primaFacie) (some "tenant") (some .constitutive))
+    그리고 Observations.registrationCause)
   primary := .position (.power "tenant" "court"
     { id := "initiate_leasehold_registration_proceeding" })
   references := ["RULE-HL-3-1","RULE-HL-3_2-2"]
@@ -96,12 +97,18 @@ def RULE_HL_3_3_1_ORDER : 규범 where
       (endedLease 그리고 사실 "depositUnreturned" "보증금 미반환" 그리고
        사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
       (사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
-    그리고 .fact "causePrimaFacieShown" "신청 이유 및 원인 사실 소명 확인 (PrimaFacie)" (some .primaFacie) (some "tenant") (some .constitutive))
+    그리고 Observations.registrationCause)
   primary := .position (.power "court" "landlord"
     { id := "issue_leasehold_registration_order" })
   references := ["RULE-HL-3_3-1-APPLY"]
   interpretiveCommitments := [{ phrase := "소명하여야 한다", choice := "종료·미반환·해지 통지 도달일 자료가 모두 생략된 경우 접수 및 소명 판단 사용", rationale := "명시된 요건 사실과 요약 입력의 충돌 방지" }]
   coupledArticleJustification := some "제3조의3 제1·2항에 따른 임차인의 적법한 신청과 소명 확인 시 관할 법원이 가지는 재판·발령 권한을 임차인의 신청권과 분리 모델링"
+
+private def registrationScope : List Commitment := [
+  { phrase := "임차권등기를 마치면", choice := "해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외"
+    rationale := "전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분" },
+  { phrase := "이미 대항력이나 우선변제권을 취득한 경우", choice := "양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사"
+    rationale := "하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토" }]
 
 def RULE_HL_3_3_5_ACQUIRE : 규범 where
   id := "RULE-HL-3_3-5-ACQUIRE"
@@ -112,9 +119,9 @@ def RULE_HL_3_3_5_ACQUIRE : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (사실 "leaseholdRegistrationCompleted" "임차권등기명령 집행에 따른 임차권등기 완료"
-    그리고 .neg (사실 "isPriorRegisteredTenant" "임차권등기 이전 대항력·우선변제권 기취득 여부"))
-  exc := some (사실 "subsequentToLeaseholdRegOrder" "임차권등기 완료 이후 해당 주택을 임차한 후속 임차인")
+  pre := Observations.registration 그리고 Observations.namedTenant 그리고 .neg Observations.priorRights
+  exc := some Observations.subsequentTenant
+  interpretiveCommitments := registrationScope
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "acquire_opposing_and_priority_via_registration" })
   references := ["RULE-HL-3_3-1-ORDER","RULE-HL-3-1","RULE-HL-3_2-2"]
@@ -129,8 +136,9 @@ def RULE_HL_3_3_5_PRESERVE : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (사실 "leaseholdRegistrationCompleted" "임차권등기명령 집행 완료"
-    그리고 사실 "isPriorRegisteredTenant" "임차권등기 이전 이미 대항력·우선변제권을 취득한 임차인")
+  pre := Observations.registration 그리고 Observations.namedTenant 그리고 Observations.priorRights
+  exc := some Observations.subsequentTenant
+  interpretiveCommitments := registrationScope
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "preserve_opposing_and_priority_after_move_out" })
   references := ["RULE-HL-3_3-1-ORDER","RULE-HL-3-1","RULE-HL-3_2-2"]
@@ -145,8 +153,8 @@ def RULE_HL_3_3_6 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "auctionCourt"
-  pre := (사실 "leaseholdRegistrationCompleted" "임차권등기명령 집행 완료 주택"
-    그리고 사실 "subsequentToLeaseholdRegOrder" "임차권등기 완료 이후 임차한 후속 임차인")
+  pre := (Observations.registration
+    그리고 Observations.subsequentTenant)
   primary := .position (.noRight "tenant" "auctionCourt"
     { id := "super_priority_deposit_repayment" })
   references := ["RULE-HL-3_3-5-ACQUIRE","RULE-HL-3_3-5-PRESERVE","RULE-HL-8-1"]

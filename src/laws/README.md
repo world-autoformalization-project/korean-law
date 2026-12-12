@@ -41,3 +41,5 @@
 [미성년자의 처분](../../docs/semantics/civil-capacity.md)에서 처분 허락 사실과 허락 범위 판단은 별도 입력이다.
 
 [형사법의 전제](../../docs/semantics/criminal-proof.md)에서 범죄사실의 증명과 그 사실의 법적 평가를 따로 취급한다.
+
+[주택임대차의 입력 구분](../../docs/semantics/housing-context.md)은 등기 당사자, 연체의 시기, 증액과 감액의 평가를 분리한다.

@@ -464,7 +464,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null
@@ -719,7 +719,7 @@
       "exc": {
         "args": [
           "subsequentToLeaseholdRegOrder",
-          "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제",
+          "그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인",
           null,
           null,
           null
