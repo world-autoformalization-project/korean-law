@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Use typed ports to supply downstream statutory rules with operative allocation and state results from a preceding program.
 - Use the law and available evidence at each exercise, freeze earlier acts before evaluating later ones and query effective state independently of declaration order.
 - Keep objections to an inference warrant independent from preference between interpretations.
 - Compile typed relation signatures and identifiers into judgments with injectivity proofs.

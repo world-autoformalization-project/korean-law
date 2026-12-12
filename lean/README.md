@@ -76,3 +76,5 @@
 [추론 근거 공격](../docs/semantics/justification.md)은 맥락별 선호의 적용 범위를 독립적인 논증별로 검사한다.
 
 [사건 이력](../docs/semantics/transitions.md)은 행사 당시 권능과 자료의 적용일·기록일을 구별한다.
+
+[규칙 간 결과 전달](../docs/semantics/composition.md)은 선행 법령의 배분액과 상태를 후속 법령에서 사용하는 Lean API다.
