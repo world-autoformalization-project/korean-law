@@ -16,7 +16,7 @@
 
 `primary`와 `additional`은 한 규칙이 지지하는 비어 있지 않은 결론 목록입니다. `.institution`은 제도적 사실, `.position`은 지위, `.validity`는 지정된 행위의 효력입니다. `.normValid`는 조건에서만 조회할 수 있습니다. `.judgment`는 결론의 지지 여부를, `.supportedBy`는 특정 규칙에서 그 결론으로 가는 경로를 조회합니다.
 
-`그리고`, `또는`, `.neg`는 [NAND 한 종류](LexKernel/Semantics/JudgmentIR.lean)로 컴파일됩니다. [표현력 정리](LexKernel/Expressiveness.lean)와 [법령 조건식의 보존 증명](LexKernel/LoweringSafety.lean)은 비교용 명세로 동치를 검사합니다.
+`그리고`, `또는`, `.neg`는 [NAND 한 종류](LexKernel/Semantics/JudgmentIR.lean)로 컴파일됩니다. [표현력 정리](LexKernel/Expressiveness.lean)와 [법령 조건식의 보존 증명](LexKernel/LoweringSafety.lean)은 비교용 명세로 동치를 검사합니다. [법령별 안전성](LexKernel/StatuteSafety.lean)은 실제 컴파일한 규칙의 요건과 예외를 검사합니다.
 
 ## JSONL
 
