@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Replay powers, transitions and accrued obligations at each evidentiary layer and expose all three readings.
 - Classify a statutory filing period for an identified party action without presuming its duration or start.
 - Distinguish a duty to dismiss an unfounded criminal retrial application from the recorded decision and a same-ground repeat bar.
 - Resolve the forum for a specific criminal retrial application independently of whether its substantive ground succeeds.

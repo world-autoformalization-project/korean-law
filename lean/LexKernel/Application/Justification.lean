@@ -85,7 +85,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
-  let date := r.premiseDate.bind c.timeline.event
+  let date := (r.premiseDate.orElse fun _ => r.transition.map (·.event)).bind c.timeline.event
   let atAct := match date with
     | some d => if d.lt c.timeline.asOf then c.atExercise d else c
     | none => c
@@ -109,8 +109,11 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     let ref ← evidenceRef input ctx r leaf
     return Json.mkObj [("negative",toJson neg),("reference",ref)]
   let evidenceRefs := refs atAct required ++ refs c exceptions
+  let support := fun result => truth (p.supportTruth result r k)
   .mkObj [("rule",.str a.id),("rebuttedBy",toJson rebutted),
-    ("supportTruth",truth (p.supportTruth d.closure r k)), ("ruleTruth",truth (d.closure.ruleTruth i)),
+    ("supportTruth",support d.closure), ("ruleTruth",truth (d.closure.ruleTruth i)),
+    ("supportByLayer",.mkObj [("epistemic",support d.epistemic),("adjudicative",support d.adjudicative),
+      ("pleadingClosure",support d.closure)]),
     ("sourceReferences",toJson a.sourceReferences), ("inferenceRule",.str a.inference),
     ("interpretiveAssumptions",toJson a.assumptions), ("attacks",toJson (attacks.map Prod.fst)),
     ("evidenceReferences",toJson evidenceRefs),
@@ -118,6 +121,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("applicableContext",.mkObj ([("issue",.str ctx.issue),("stage",.str ctx.stage),
       ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)] ++
       (r.establishedAt.toList.map fun _ => ("establishedAt",toJson (date.map Date.iso))) ++
+      (r.transition.toList.map fun _ => ("exerciseAt",toJson (date.map Date.iso))) ++
       (r.exerciseAt.toList.map fun _ => ("exerciseAt",toJson (date.map Date.iso))))),
     ("premises",toJson (premises.map fun (key,neg,producer) =>
       Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),

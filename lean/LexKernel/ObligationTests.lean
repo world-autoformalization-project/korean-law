@@ -200,4 +200,42 @@ private def periods (n : Nat) (reused := false) : Except String
 #guard (history openLoan {accrued with accrual := some {
   trigger := {event := "asOf"}, onExpiry := .survives}}).toOption.isNone
 
+-- Distinct dates for creation, expiry, breach, and late performance.
+-- The same below-threshold proof may be assigned different risks.
+private def risks (who : String) := ConditionExpr.fact "risk" "risk" (some .highProbability) (some who)
+private def dutyLayers (atOrigin : Bool) (withPayment := false) (c := openLoan) :
+    Except String (List (Truth3 × Truth3 × Truth3 × Truth3)) := do
+  let debt := window accrued
+  let original := if atOrigin then {debt with pre := .both debt.pre (risks "borrower")} else debt
+  let payment := {transfer with pre := .both transfer.pre (risks "creditor")}
+  let violation := {late with exc := some (.fact "excuse" "excuse")}
+  let row := if withPayment then record (some 10) else c
+  let row := {row with fact := fun k =>
+    if k == "risk" then some (.evidence (.proved .primaFacie)) else row.fact k}
+  let p ← buildProgram [Enactment.untilDate (packageOf [original]) (some (day 5)),
+    packageOf [grant,payment,violation]] row
+  let h := p.effectLayers row
+  [h.epistemic,h.adjudicative,h.closure].mapM fun layer => do
+    let [d] := layer.obligations | throw "one obligation expected"
+    return (d.created,d.outstanding,d.discharged,d.violated.getD .tFalse)
+
+#guard (dutyLayers true).toOption == some [
+  (.tUnknown,.tUnknown,.tFalse,.tUnknown),(.tTrue,.tTrue,.tFalse,.tUnknown),
+  (.tTrue,.tTrue,.tFalse,.tTrue)]
+#guard (dutyLayers false true).toOption == some [
+  (.tTrue,.tUnknown,.tUnknown,.tUnknown),(.tTrue,.tTrue,.tFalse,.tUnknown),
+  (.tTrue,.tTrue,.tFalse,.tTrue)]
+#guard (dutyLayers true false {openLoan with
+    evidenceFrom := fun k => if k == "risk" then some (day 3) else none}).toOption ==
+  some (List.replicate 3 (.tUnknown,.tUnknown,.tFalse,.tUnknown))
+
+private def trigger (response : Option Nat) : Option Date :=
+  let a : Accrual := {
+    trigger := {event := "initial",days := 6},onExpiry := .survives
+    alternative := some {event := "response",withinDays := 5,trigger := {event := "alternate"}}}
+  a.date ⟨day 20,fun k => if k == "initial" then some (day 2)
+    else if k == "alternate" then some (day 10) else response.map day⟩
+
+#guard [none,some 1,some 2,some 7,some 8].map trigger == [8,8,10,10,8].map (some ∘ day)
+
 end LexKernel.ObligationTests

@@ -162,4 +162,9 @@ test("revote and silence use distinct confirmation and speaker trigger dates", (
   const late = evaluate(28, { events: { billReturnDate: day(18) }, facts: silence });
   assert.equal(late.duty("6-SPEAKER").triggerDate, day(24));
   assert.equal(late.duty("6-SPEAKER").outstanding, "true");
+  const early = evaluate(28, { returned: true,
+    events: { billReturnDate: day(1), confirmedBillReceiptDate: day(20) }, facts: silence });
+  assert.equal(early.duty("6").triggerDate, day(18));
+  assert.equal(early.duty("6-SPEAKER").triggerDate, day(24));
+  assert.equal(early.duty("6").created, "false");
 });

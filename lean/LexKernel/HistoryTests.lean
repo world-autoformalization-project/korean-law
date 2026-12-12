@@ -301,4 +301,44 @@ private def alternateGrant := {grant with id := "anotherGrant"}
 #guard (supportQueries [alternateGrant,{expired with closedHistory := true},start]).toOption ==
   some [.tTrue,.tFalse,.tFalse,.tFalse,.tFalse]
 
+-- The only power source expired in March. An unresolved factual objection
+-- at the February exercise is closed solely by the civil policy.
+private def layerState (c : Case) (g := expired) (act := start) :
+    Except String (List (Truth3 × Truth3 × Truth3 × Truth3)) := do
+  let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules := [g,act]}] c
+  let layers := p.effectLayers c
+  [layers.epistemic,layers.adjudicative,layers.closure].mapM fun e => do
+    let [r] ← e.transitions | throw "expected transition"
+    return (r.act.power,r.act.exercise,r.act.support,r.state c [r])
+
+private def unsettled := {expired with exc := some (.fact "objection" "objection")}
+private def undecided := (Truth3.tUnknown,Truth3.tTrue,Truth3.tUnknown,Truth3.tUnknown)
+private def accepted := (Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tTrue)
+
+#guard (layerState (input mar) unsettled).toOption == some [undecided,undecided,accepted]
+#guard (layerState {input mar with procedure := .openRecord} unsettled).toOption ==
+  some [undecided,undecided,undecided]
+
+-- The actor bears the risk of failing to prove exercise. That denial
+-- cannot establish that the state itself is absent.
+private def charged := {start with pre := .both spec.authorization (.both
+  (.fact spec.exercise "exercise" (some .highProbability) (some "A"))
+  (.temporal (.elapsed spec.event 0)))}
+private def weak := {input mar with
+  fact := fun k => if k == "exercised" then some (.evidence (.proved .primaFacie)) else (input mar).fact k}
+private def denied := (Truth3.tTrue,Truth3.tFalse,Truth3.tFalse,Truth3.tUnknown)
+#guard (layerState weak expired charged).toOption ==
+  some [(.tTrue,.tUnknown,.tUnknown,.tUnknown),denied,denied]
+#guard (layerState {weak with evidenceFrom := fun k =>
+  if k == "exercised" then some mar else none} expired charged).toOption ==
+  some (List.replicate 3 (.tTrue,.tUnknown,.tUnknown,.tUnknown))
+
+-- The grant existed in February, but the transition rule itself is only
+-- covered from March. Its current text cannot resolve that historical gap.
+private def laterText := {start with anchor := "asOf",source := incomplete.source}
+#guard (layerState (input mar) grant laterText).toOption ==
+  some (List.replicate 3 (.tUnknown,.tUnknown,.tUnknown,.tUnknown))
+#guard (layerState (input mar) grant {laterText with closedHistory := true}).toOption ==
+  some (List.replicate 3 (.tFalse,.tUnknown,.tFalse,.tUnknown))
+
 end LexKernel.HistoryTests

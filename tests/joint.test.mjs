@@ -76,6 +76,11 @@ test("one program uses the exact vote, service and office at each bill and appoi
     assert.equal(entry.objectId,"seat-"+id);
     assert.deepEqual(entry.duty.scopes[0].instance,["appoint-"+id,"act-"+id]);
     assert.equal(entry.performances[0].path.rule,key("appoint-"+id,"RULE-KR-111-2-EXERCISE"));
+    for (const layer of Object.values(entry.layers)) {
+      assert.equal(layer.outstanding,id === "J" ? "true" : "false");
+      assert.deepEqual(layer.performances[0].path,entry.performances[0].path);
+      assert.equal(layer.performances[0].occurred,id === "J" ? "2026-02-10" : "2026-02-09");
+    }
   }
   for (const id of ["B","C","D"]) {
     const entry=q.obligations.find(o=>o.rule===key("law-"+id,"RULE-KR-53-1"));

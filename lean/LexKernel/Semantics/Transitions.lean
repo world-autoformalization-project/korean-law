@@ -103,9 +103,8 @@ theorem before_event_unchanged (e : InstitutionalAct) (before : InstitutionalSta
   cases e.scope.matches q <;> cases e.establishes <;> cases before q <;> rfl
 
 /-- Evaluate an occurrence at the same bounds and polarity as a prerequisite. -/
-private def Program.preTruth (p : Program) (c : Case) (result : RefEvalResult)
+private def Program.preTruth (p : Program) (c : Case) (l : EvalLayer) (result : RefEvalResult)
     (who : String) (a : ConditionExpr) : Truth3 :=
-  let l := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
   let cond := p.lower c l who false a
   let eval := fun x y => evalCondPolarity (p.compile c l) (p.environment c) l who false x y cond
   if isDefTrue (eval result.lower result.upper) then .tTrue
@@ -239,7 +238,7 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
-    (trace := false) (trackDuties := false) : Replay := Id.run do
+    (trace := false) : Replay := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
   let events := source.filterMap fun r =>
     (r.premiseDate.orElse fun _ => r.transition.map (·.event)).map (r,·)
@@ -255,7 +254,7 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     else if let some date := c.timeline.event k then
       if date.lt c.timeline.asOf || projected then dated := (date,r) :: dated
   let extra := (p.dutyRules.flatMap fun (_,_,a) =>
-    (a.date c.timeline).toList ++ (if trackDuties then (a.checkpoint c.timeline).toList else []))
+    (a.date c.timeline).toList ++ (a.checkpoint c.timeline).toList)
     |>.filter fun d => d.lt c.timeline.asOf || (projected && d == c.timeline.asOf)
   let mut history : Replay := {}
   for date in (dated.map Prod.fst ++ extra).eraseDups.mergeSort Date.le do
@@ -284,7 +283,8 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
         | none, .both a (.both b _) => some (a,b)
         | _,_ => none) | continue
       if !old.rules.any (·.id == r.id) then
-        let absent := if r.premiseDate.isSome && !r.closedHistory then Truth3.tUnknown else .tFalse
+        -- A delay in the effect does not close a gap in the text at exercise.
+        let absent := if r.closedHistory then Truth3.tFalse else .tUnknown
         prior := (r.id,{power := absent, exercise := .tUnknown}) :: prior
         continue
       let cond := old.lower input layer r.proponent false power
@@ -306,10 +306,13 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
 def Program.historyPremises (p : Program) (c : Case) (layer : EvalLayer) : Program :=
   p.withAccruals c.atRecord.timeline (p.authorities c.atRecord layer)
 
-def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
+private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram × Replay :=
   let c := c.atRecord
   let h := p.authorities c layer
-  (p.withAccruals c.timeline h).compileAt c layer h.prior
+  ((p.withAccruals c.timeline h).compileAt c layer h.prior,h)
+
+def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
+  (p.replayLayer c layer).1
 
 /-- Preserve historical inputs even if their earlier source expired or a
     different producer independently proves the same proposition today. -/
@@ -373,11 +376,12 @@ def TransitionRecord.state (r : TransitionRecord) (c : Case) (records : List Tra
 
 /-- Reuse the actual WFS authority clause, including historical guards and
     producer-specific rebuttals. A transition never writes into the fact map. -/
-def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
+private def Program.projectTransitions (p : Program) (c : Case) (layer : EvalLayer)
+    (result : RefEvalResult) (h : Replay) :
     Except String (List TransitionRecord) := do
-  let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-  let c := c.atRecord
-  let powers := (p.authorities c layer).prior
+  unless p.rules.any (·.transition.isSome) do return []
+  let powers := h.prior
+  let current := p.withAccruals c.timeline h
   let mut records := []
   for r in p.rules do
     let some s := r.transition | continue
@@ -398,9 +402,12 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     let lawful := (s.lawful.bind (evidence c)).map (·.resolvesTo3Opt none)
     let act : InstitutionalAct := {
       scope, occurred := occurrence, knownFrom := c.recorded s.event, lawful := lawful.getD .tUnknown
-      power := if occurrence.isNone then .tUnknown else
-        ((powers.lookup r.id).map (·.power)).getD (p.preTruth c result r.proponent power)
-      exercise := ((powers.lookup r.id).map (·.exercise)).getD (p.preTruth c result r.proponent exercise)
+      power := if occurrence.isNone then .tUnknown else match powers.lookup r.id with
+        | some past => past.power
+        | none => current.preTruth c layer result r.proponent power
+      exercise := match powers.lookup r.id with
+        | some past => past.exercise
+        | none => current.preTruth c layer result r.proponent exercise
       endUnknown := r.effectiveUntil.isSome && untilDate.isNone
       establishes := !r.terminatesState
       support := p.supportTruth result r r.primary }
@@ -418,14 +425,11 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
 
 /-- Retain dated origins from expired editions. A declaration lacking an
     accrual event can only give a present-tense assessment. -/
-def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
+private def Program.projectObligations (p : Program) (c : Case) (result : RefEvalResult) (h : Replay) :
     List ObligationRecord :=
   let source := if p.editions.isEmpty then p.rules else p.editions
   if !source.any (·.obligation.isSome) then [] else
-  let c := c.atRecord
   let now := c.timeline.asOf
-  let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-  let h := p.authorities c layer false true
   let current : DutyDay := ⟨p,c,result⟩
   let snapshot := fun d => (h.days.lookup d).orElse fun _ => if d == now then some current else none
   source.filterMap fun r => do
@@ -475,5 +479,74 @@ def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
       expiry := s.accrual.bind (·.onExpiry.change r.source.endDate now)
       principal := origin.bind (·.won r.id s.amountKey)
       transfers := s.transfers.map fun x => (x,contribution x.path) }
+
+def Procedure.closureLayer (procedure : Procedure) :=
+  if procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
+
+/-- Compatibility projection for callers holding the operative fixed point.
+    Use `effectsAt` for a layer-specific query. -/
+def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
+    Except String (List TransitionRecord) :=
+  if !p.rules.any (·.transition.isSome) then .ok [] else
+  let c := c.atRecord
+  let l := c.procedure.closureLayer
+  p.projectTransitions c l result (p.authorities c l)
+
+/-- Compatibility projection for callers holding the operative fixed point. -/
+def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
+    List ObligationRecord :=
+  let source := if p.editions.isEmpty then p.rules else p.editions
+  if !source.any (·.obligation.isSome) then [] else
+  let c := c.atRecord
+  p.projectObligations c result (p.authorities c c.procedure.closureLayer)
+
+/-- The effective layer governs every exercise, accrual, checkpoint and
+    present support query. A caller never supplies a second fixed point. -/
+structure HistoryEffects where
+  layer : EvalLayer
+  compiled : CoreProgram
+  result : RefEvalResult
+  transitions : Except String (List TransitionRecord)
+  obligations : List ObligationRecord
+
+private def Program.replayEffects (p : Program) (c : Case) (l : EvalLayer) : HistoryEffects :=
+  let c := c.atRecord
+  let (compiled,h) := p.replayLayer c l
+  let result := refEvalProgram compiled (p.environment c) l
+  ⟨l,compiled,result,p.projectTransitions c l result h,p.projectObligations c result h⟩
+
+def Program.effectsAt (p : Program) (c : Case) (layer : EvalLayer) : HistoryEffects :=
+  p.replayEffects c (match layer with
+    | .pleadingClosure => c.procedure.closureLayer
+    | other => other)
+
+structure EffectLayers where
+  epistemic : HistoryEffects
+  adjudicative : HistoryEffects
+  closure : HistoryEffects
+
+def EffectLayers.decision (e : EffectLayers) : Decision :=
+  ⟨e.epistemic.result,e.adjudicative.result,e.closure.result⟩
+
+/-- Share one replay per effective layer even when the final policy is open. -/
+def Program.effectLayers (p : Program) (c : Case) : EffectLayers :=
+  let adj := p.replayEffects c .adjudicative
+  ⟨p.replayEffects c .epistemic,adj,
+    if c.procedure == .civilPleading then p.replayEffects c .pleadingClosure else adj⟩
+
+theorem Program.effectLayers_decision (p : Program) (c : Case) :
+    (p.effectLayers c).decision = p.historyDecision c := by
+  unfold Program.effectLayers Program.historyDecision
+  dsimp only [EffectLayers.decision, Case.atRecord]
+  split <;> rfl
+
+theorem Program.closure_effects (p : Program) (c : Case) :
+    (p.effectLayers c).closure = p.effectsAt c .pleadingClosure := by
+  simp only [Program.effectLayers, Program.effectsAt, Procedure.closureLayer]
+  split <;> rfl
+
+theorem Program.open_effects (p : Program) (c : Case) (h : c.procedure = .openRecord) :
+    p.effectsAt c .pleadingClosure = p.effectsAt c .adjudicative := by
+  simp [Program.effectsAt, Procedure.closureLayer,h]
 
 end LexKernel
