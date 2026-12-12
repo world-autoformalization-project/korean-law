@@ -2,7 +2,12 @@
 
 | 규칙 | 근거 | 효과 |
 |---|---|---|
+| RULE-AL-18-1 | 제18조 제1항 | 제도적 사실 annulment_review_optional_under_article_18_1(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1-APPEAL | 제20조 제1항 | 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1-PENDING | 제20조 제1항 | 제도적 사실 annulment_service_pending(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-2-PENDING | 제20조 제2항 | 제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-1-ELAPSED | 제20조 제1항 | 제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction) |
+| RULE-AL-20-2-ELAPSED | 제20조 제2항 | 제도적 사실 annulment_year_elapsed(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-1 | 제20조 제1항 | 제도적 사실 annulment_in_ninety_days(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-2 | 제20조 제2항 | 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction) |
 | RULE-AL-20-3 | 제20조 제3항 | 제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction) |
@@ -29,14 +34,36 @@
 | RULE-AL-29-2-LIFT-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-30-3-APPLIED | 제30조 제3항 | 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant) |
 
+- "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-18-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-1-PENDING" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-1-PENDING" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1-PENDING" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-2-PENDING" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-2-PENDING" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-2-PENDING" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-2-PENDING" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-1-ELAPSED" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-1-ELAPSED" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-1-ELAPSED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-1-ELAPSED" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-2-ELAPSED" → "RULE-ADMIN-15-RECORD" ("references")
+- "RULE-AL-20-2-ELAPSED" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-2-ELAPSED" → "RULE-ADMIN-15-RECORD" ("supportedBy")
+- "RULE-AL-20-2-ELAPSED" → "RULE-AL-20-1-APPEAL" ("supportedBy")
 - "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-1" → "RULE-AL-20-1-PENDING" ("references")
 - "RULE-AL-20-1" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-20-1" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-1" → "RULE-AL-20-1-PENDING" ("supportedBy")
 - "RULE-AL-20-2" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-2" → "RULE-AL-20-1-APPEAL" ("references")
+- "RULE-AL-20-2" → "RULE-AL-20-2-PENDING" ("references")
 - "RULE-AL-20-2" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-20-2" → "RULE-AL-20-1-APPEAL" ("supportedBy")
+- "RULE-AL-20-2" → "RULE-AL-20-2-PENDING" ("supportedBy")
 - "RULE-AL-20-3" → "RULE-ADMIN-15-RECORD" ("references")
 - "RULE-AL-20-3" → "RULE-AL-20-1" ("references")
 - "RULE-AL-20-3" → "RULE-ADMIN-15-RECORD" ("supportedBy")

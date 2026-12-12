@@ -2296,6 +2296,18 @@
       "expected": "administrative_disposition_operative"
     }
   ],
+  "RULE-AL-18-1": [
+    {
+      "phrase": "다른 법률",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "annulment_review_required_by_other_act"
+    },
+    {
+      "phrase": "거치지 아니하고",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_review_optional_under_article_18_1"
+    }
+  ],
   "RULE-AL-20-1-APPEAL": [
     {
       "phrase": "행정심판청구가 있은 때",
@@ -2318,6 +2330,44 @@
       "expected": "AL-SLOT-20-1-REVIEW"
     }
   ],
+  "RULE-AL-20-1-PENDING": [
+    {
+      "phrase": "재결서의 정본을 송달받은 날",
+      "path": "/pre/args/1/args/1/args/1/args/0/0",
+      "expected": "reviewServiceDate"
+    },
+    {
+      "phrase": "기산한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_service_pending"
+    }
+  ],
+  "RULE-AL-20-2-PENDING": [
+    {
+      "phrase": "裁決이 있은 날",
+      "path": "/pre/args/1/args/1/args/1/args/0/0",
+      "expected": "reviewDecisionDate"
+    },
+    {
+      "phrase": "裁決이 있은 날",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_review_decision_pending"
+    }
+  ],
+  "RULE-AL-20-1-ELAPSED": [
+    {
+      "phrase": "90일 이내",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_ninety_days_elapsed"
+    }
+  ],
+  "RULE-AL-20-2-ELAPSED": [
+    {
+      "phrase": "1년",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_year_elapsed"
+    }
+  ],
   "RULE-AL-20-1": [
     {
       "phrase": "안 날부터",
@@ -2331,24 +2381,34 @@
     },
     {
       "phrase": "재결서의 정본을 송달받은 날",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
       "expected": "reviewServiceDate"
+    },
+    {
+      "phrase": "송달받은 날부터",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-20-1-EARLY"
     }
   ],
   "RULE-AL-20-2": [
     {
       "phrase": "1년",
-      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/0/elapsed/months",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/0/args/0/elapsed/months",
       "expected": 12
     },
     {
       "phrase": "裁決이 있은 날",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
       "expected": "reviewDecisionDate"
     },
     {
+      "phrase": "裁決이 있은 날",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-20-2-EARLY"
+    },
+    {
       "phrase": "정당한 사유",
-      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/0",
       "expected": "AL-SLOT-20-2-CAUSE"
     }
   ],

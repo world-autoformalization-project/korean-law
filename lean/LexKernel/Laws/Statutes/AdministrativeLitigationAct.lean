@@ -36,9 +36,53 @@ private def target := ConditionExpr.supportedBy AdministrativeBasicAct.RULE_ADMI
 private def appeal := ConditionExpr.supportedBy RULE_AL_20_1_APPEAL.id appealRoute.template
 
 private def available (date : String) := ConditionExpr.temporal (.dayLE (.event date) .asOf)
-private def reviewSequence :=
-  ConditionExpr.temporal (.onOrBefore "dispositionDate" "administrativeAppealDate") 그리고
+private def orderedAppeal := ConditionExpr.temporal (.onOrBefore "dispositionDate" "administrativeAppealDate")
+private def reviewSequence := orderedAppeal 그리고
   .temporal (.onOrBefore "administrativeAppealDate" "reviewDecisionDate")
+private def serviceSequence := reviewSequence 그리고
+  .temporal (.onOrBefore "reviewDecisionDate" "reviewServiceDate")
+private def knowledgeSequence := ConditionExpr.temporal (.onOrBefore "dispositionDate" "dispositionKnownDate")
+
+def RULE_AL_18_1 : 규범 where
+  id := "RULE-AL-18-1"
+  title := "다른 법률의 재결 전치 규정이 없는 경우의 직접 제소"
+  source := ⟨"AL-ART-18-1","제18조 제1항",⟨2026,5,12⟩,none,
+    "47abc617235ffacf0de45e188e05b56d3fc14bc9265593fe89d6b25a93c8461d"⟩
+  category := .constitutive
+  regime := .literalOnly
+  proponent := "plaintiff"
+  pre := target 그리고 .neg (판단 reviewRequired.template)
+  primary := reviewOptional.template
+  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id]
+  interpretiveCommitments := [
+    {phrase := "다른 법률", choice := "이 사건의 재결 전치 규정은 외부 법률판단으로 확인함"
+     rationale := "다른 법률의 미검토를 규정 부재로 보지 않음. 이 항의 적용 여부로 기간 준수나 소송 적법성을 정하지 않음"
+     status := .openForPlane2}]
+
+private def clock (id title : String) (source : Source) (condition : ConditionExpr)
+    (result : Judgment) : 규범 where
+  id := id
+  title := title
+  source := source
+  coupledArticleJustification := separate
+  category := .constitutive
+  regime := .literalOnly
+  proponent := "plaintiff"
+  pre := target 그리고 condition
+  primary := result
+  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
+
+private def waitingDecision := appeal 그리고 orderedAppeal 그리고
+  .guarded ["reviewDecisionDate"] (.neg (available "reviewDecisionDate"))
+    (사실 "reviewNotDecided" "기준일까지 이 심판에 재결이 없음")
+private def waitingService := appeal 그리고 orderedAppeal 그리고
+  .guarded ["reviewServiceDate"] (serviceSequence 그리고 .neg (available "reviewServiceDate"))
+    (waitingDecision 또는 사실 "reviewNotServed" "기준일까지 이 심판의 재결서 정본이 송달되지 않음")
+
+def RULE_AL_20_1_PENDING : 규범 := clock "RULE-AL-20-1-PENDING"
+  "심판 특례상 90일 기산 전" para1 waitingService shortPending.template
+def RULE_AL_20_2_PENDING : 규범 := clock "RULE-AL-20-2-PENDING"
+  "심판 특례상 1년 기산 전" para2 waitingDecision longPending.template
 
 /-- An exceptional calendar day needs independent verification. Once
     ordinary time has elapsed, silence about the calendar remains unknown. -/
@@ -49,6 +93,13 @@ private def ninety (event : String) :=
   available event 그리고 (.neg (pastDue event 90) 또는
     extension "annulmentShortAdjustedEnd" "shortPeriodExtended" "90일 말일의 토요일·공휴일 연장 및 조정 말일 확인")
 
+private def shortExpired (event : String) := available event 그리고 .neg (ninety event)
+
+def RULE_AL_20_1_ELAPSED : 규범 := clock "RULE-AL-20-1-ELAPSED"
+  "조정 말일을 반영한 90일 도과" para1
+  ((.neg appeal 그리고 knowledgeSequence 그리고 shortExpired "dispositionKnownDate") 또는
+   (appeal 그리고 .neg waitingService 그리고 serviceSequence 그리고 shortExpired "reviewServiceDate")) shortElapsed.template
+
 def RULE_AL_20_1 : 규범 where
   id := "RULE-AL-20-1"
   title := "안 날 또는 재결서 정본 송달일부터 90일 요건"
@@ -58,21 +109,30 @@ def RULE_AL_20_1 : 규범 where
   regime := .literalOnly
   proponent := "plaintiff"
   pre := target 그리고
-    ((.neg appeal 그리고 .temporal (.onOrBefore "dispositionDate" "dispositionKnownDate") 그리고
-      ninety "dispositionKnownDate") 또는
-     (appeal 그리고 reviewSequence 그리고 .temporal (.onOrBefore "reviewDecisionDate" "reviewServiceDate") 그리고
-      ninety "reviewServiceDate"))
+    ((.neg appeal 그리고 knowledgeSequence 그리고 ninety "dispositionKnownDate") 또는
+     (appeal 그리고 .neg waitingService 그리고 serviceSequence 그리고 ninety "reviewServiceDate") 또는
+     (.supportedBy RULE_AL_20_1_PENDING.id shortPending.template 그리고 .slot earlyService))
   primary := shortPeriod.template
-  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
+  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id,RULE_AL_20_1_PENDING.id]
   interpretiveCommitments := [
     {phrase := "90일 이내"
      choice := "초일을 빼고 90일째까지 인정하며 토요일·공휴일 연장은 검토한 말일을 별도 입력함"
-     rationale := "연장 여부가 없으면 통상 기간 경과 후 미정으로 남김. 송달 전 제소는 이 경로에서 판단하지 않음"}]
+     rationale := "연장 여부가 없으면 통상 기간 경과 후 미정으로 남김"},
+    {phrase := "송달받은 날부터", choice := "송달 전 제소에 기산 유예가 미치는지는 원고 부담의 고도 개연성 슬롯으로 둠"
+     rationale := "기산 전에는 기간 도과나 전치 요건 충족을 추론하지 않음",status := .openForPlane2}]
+
+private def annualWindow (event : String) := ConditionExpr.neg (.temporal (.elapsed event 12)) 또는
+  extension "annulmentLongAdjustedEnd" "longPeriodExtended" "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인"
+
+private def longExpired (event : String) := available event 그리고 .neg (annualWindow event)
+
+def RULE_AL_20_2_ELAPSED : 규범 := clock "RULE-AL-20-2-ELAPSED"
+  "정당한 사유와 독립된 1년 도과" para2
+  ((.neg appeal 그리고 longExpired "dispositionDate") 또는
+   (appeal 그리고 .neg waitingDecision 그리고 reviewSequence 그리고 longExpired "reviewDecisionDate")) longElapsed.template
 
 private def year (event : String) :=
-  available event 그리고 (.neg (.temporal (.elapsed event 12)) 또는
-    extension "annulmentLongAdjustedEnd" "longPeriodExtended" "1년 말일의 토요일·공휴일 연장 및 조정 말일 확인" 또는
-    .slot justification)
+  available event 그리고 (annualWindow event 또는 .slot justification)
 
 def RULE_AL_20_2 : 규범 where
   id := "RULE-AL-20-2"
@@ -84,13 +144,16 @@ def RULE_AL_20_2 : 규범 where
   proponent := "plaintiff"
   pre := target 그리고
     ((.neg appeal 그리고 year "dispositionDate") 또는
-      (appeal 그리고 reviewSequence 그리고 year "reviewDecisionDate"))
+      (appeal 그리고 .neg waitingDecision 그리고 reviewSequence 그리고 year "reviewDecisionDate") 또는
+      (.supportedBy RULE_AL_20_2_PENDING.id longPending.template 그리고 .slot earlyDecision))
   primary := longPeriod.template
-  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id]
+  references := [AdministrativeBasicAct.RULE_ADMIN_15_RECORD.id,RULE_AL_20_1_APPEAL.id,RULE_AL_20_2_PENDING.id]
   interpretiveCommitments := [
     {phrase := "1년"
      choice := "초일을 빼고 12개월이 경과하기 전까지 인정하며 토요일·공휴일 연장은 검토한 말일로 받음"
      rationale := "90일 기간의 인지일·송달일과 이 항의 처분일·재결일을 구별함"},
+    {phrase := "裁決이 있은 날부터", choice := "재결 전 제소의 보호 여부는 원고 부담의 고도 개연성 슬롯으로 둠"
+     rationale := "재결일이 오지 않은 상태와 이미 1년이 지난 상태를 구별함",status := .openForPlane2},
     {phrase := "정당한 사유"
      choice := "원고 부담의 고도 개연성 슬롯으로 두고 이 항의 1년 요건에만 적용함"
      rationale := "그 사유만으로 제1항의 90일 요건을 면제하지 않음"}]
@@ -135,7 +198,9 @@ def statute : StatutePackage where
   lawPath := "statutes/administrative_litigation_act"
   title := "행정소송법"
   statuteId := "KR-LAW-ADMIN-LITIGATION"
-  rules := [RULE_AL_20_1_APPEAL,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
+  stipulable := [reviewRequired.template]
+  rules := [RULE_AL_18_1,RULE_AL_20_1_APPEAL,RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
+    RULE_AL_20_1_ELAPSED,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,RULE_AL_20_3,RULE_AL_20_2_FILED] ++
     Judgments.effects ++ Judgments.agencies ++ Judgments.retrial
 
 end LexKernel.Laws.Statutes.AdministrativeLitigationAct

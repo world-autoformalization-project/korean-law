@@ -96,3 +96,38 @@ test("a recorded appeal alone cannot renew expired clocks", () => {
     [late(undefined), {"AL-20-1-APPEAL":"unknown","AL-20-1":"unknown","AL-20-2":"unknown","AL-20-2-FILED":"unknown"}]
   ]);
 });
+
+test("prior review, pending periods and the filing-date assessment are independent", () => {
+  const route = {administrativeAppealFiled:true,administrativeAppealAvailable:true,incorrectAppealNotice:false};
+  const events = {administrativeAppealDate:"2026-06-15",reviewDecisionDate:"2026-08-10",reviewServiceDate:"2026-08-15"};
+  const req = (date, mandatory, when = {}, facts = {}, slots = {}) => ({
+    ...ordinary(date, {...events,...when}, {...route,...facts}, slots),
+    stipulatedJudgments:mandatory === undefined ? [] : [{
+      key:{kind:"institutionalFact",predicateId:"annulment_review_required_by_other_act",
+        args:["plaintiff","disposition","annulmentAction"]}, value:String(mandatory)
+    }]
+  });
+  const early = {"AL-SLOT-20-1-EARLY":proof(),"AL-SLOT-20-2-EARLY":proof()};
+  const pending = {"AL-20-1-PENDING":true,"AL-20-2-PENDING":true,
+    "AL-20-1-ELAPSED":false,"AL-20-2-ELAPSED":false,"AL-20-2-FILED":"unknown"};
+  const noDates = {reviewDecisionDate:undefined,reviewServiceDate:undefined};
+  check([
+    [req("2026-06-12",false),{"AL-18-1":true,"AL-20-2-FILED":true}],
+    [req("2026-07-01",false),{...pending,"AL-18-1":true}],
+    [req("2026-07-01",true),{...pending,"AL-18-1":false}],
+    [req("2026-07-01"),{...pending,"AL-18-1":"unknown"}],
+    [req("2026-07-01",false,noDates,{reviewNotDecided:true}),pending],
+    [req("2026-07-01",false,noDates),{"AL-20-1-PENDING":"unknown","AL-20-2-PENDING":"unknown",
+      "AL-20-1-ELAPSED":"unknown","AL-20-2-ELAPSED":"unknown"}],
+    [req("2026-07-01",true,{}, {},early),{"AL-18-1":false,"AL-20-2-FILED":true}],
+    [req("2026-08-11",false),{...pending,"AL-20-2-PENDING":false,"AL-20-2":true}],
+    [req("2026-08-15",false),{"AL-20-1-PENDING":false,"AL-20-2-FILED":true}],
+    [req("2026-08-17",false,{annulmentFilingDate:"2026-07-01"}),{"AL-20-1":true,
+      "AL-20-2":true,"AL-20-2-FILED":"unknown"}],
+    [req("2026-11-16",false,{}, {},early),{"AL-20-1-PENDING":false,"AL-20-1-ELAPSED":true,
+      "AL-20-2-FILED":false}],
+    [ordinary("2027-06-02",{dispositionKnownDate:"2027-05-15"},{},{"AL-SLOT-20-2-CAUSE":proof()}),
+      {"AL-20-2-ELAPSED":true,"AL-20-2":true,"AL-20-2-FILED":true}],
+    [ordinary("2026-09-02",{},{shortPeriodExtended:undefined}),{"AL-20-1-ELAPSED":"unknown"}]
+  ]);
+});
