@@ -32,3 +32,4 @@ import LexKernel.StatutoryArgumentsTests
 import LexKernel.ReachabilityTests
 import LexKernel.CyclicCompositionTests
 import LexKernel.Semantics.JointResolution
+import LexKernel.CapacityArgumentTests
