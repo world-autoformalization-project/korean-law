@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Exercise burden, dispute, quorum and scoped effects together in a synthetic Lean case.
 - Apply the recorded household clause to both decree editions before eligibility and distribution.
 - Model finite relations with uncertain membership, open populations and grouped allocation.
 - Record justification paths, distinguish attacks and evaluate contextual arguments with the Lean fixed point.
