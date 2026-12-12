@@ -97,6 +97,11 @@
   ],
   "RULE-HL-6_2-1": [
     {
+      "phrase": "통지를 받은 날부터 3개월이 지나면",
+      "path": "/transition/afterMonths",
+      "expected": 3
+    },
+    {
       "phrase": "계약이 갱신된 경우",
       "path": "/pre/args/0/args/1/args/1/args/1/args/0/nextDay/byEvent",
       "expected": "terminationNoticeReceiptDate"
@@ -136,6 +141,11 @@
       "phrase": "임대차의 해지에 관하여는",
       "path": "/conclusions/0/args/0/action",
       "expected": "notify_lease_termination"
+    },
+    {
+      "phrase": "제1항에 따라 갱신되는 임대차",
+      "path": "/adaptedGrantEvent",
+      "expected": "renewalDemandDate"
     }
   ],
   "RULE-HL-6_3-5": [
@@ -191,6 +201,11 @@
     }
   ],
   "RULE-HL-6_3-4-DERIVED": [
+    {
+      "phrase": "준용한다",
+      "path": "/transition/power",
+      "expected": "RULE-HL-6_3-4"
+    },
     {
       "phrase": "준용한다",
       "path": "/derivedFrom",

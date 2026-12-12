@@ -69,7 +69,7 @@
 원문 HL-ART-3_3-1-2 · SHA-256 afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (임대차 종료 (leaseEnded) 그리고 (보증금 미반환 (depositUnreturned) 그리고 신청 이유 및 원인 사실 소명 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive)))
+- 요건 (["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 신청 이유 및 원인 사실 소명 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive)))
 - 예외 없음
 - 도출 지위 권능 · tenant → court · 작위 initiate_leasehold_registration_proceeding
 - 공통 원문 사유 제3조의3 제1항(임차인의 신청권)과 제2항(신청 이유·원인사실 소명 요건)은 단일 절차적 신청 권능의 불가분 요건
@@ -82,11 +82,11 @@
 원문 HL-ART-3_3-1-2 · SHA-256 afdf06f23dce7337665505404ef868a86b1ea28595f2a40ba1211c9fe2058bc1
 
 - 적용 기준 asOf · 2013-08-13부터 미정까지(종료일 제외)
-- 요건 (["leaseEnded","depositUnreturned"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차 종료 (leaseEnded) 그리고 (보증금 미반환 (depositUnreturned) 그리고 임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)))], 그 밖에는 [임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)] 그리고 신청 이유 및 원인 사실 소명 확인 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive))
+- 요건 (["leaseEnded","depositUnreturned","terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 (보증금 미반환 (depositUnreturned) 그리고 임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)))], 그 밖에는 [임차인의 임차권등기명령 신청 접수 (leaseholdRegApplicationFiled)] 그리고 신청 이유 및 원인 사실 소명 확인 (PrimaFacie) (causePrimaFacieShown · 증명도 primaFacie · 부담 tenant · 역할 constitutive))
 - 예외 없음
 - 도출 지위 권능 · court → landlord · 작위 issue_leasehold_registration_order
 - 공통 원문 사유 제3조의3 제1·2항에 따른 임차인의 적법한 신청과 소명 확인 시 관할 법원이 가지는 재판·발령 권한을 임차인의 신청권과 분리 모델링
-- 해석 선택 [modelingAssumption] 소명하여야 한다 → 종료·미반환 자료가 모두 생략된 경우 접수 및 소명 판단 사용 (명시된 요건 사실과 요약 입력의 충돌 방지)
+- 해석 선택 [modelingAssumption] 소명하여야 한다 → 종료·미반환·해지 통지 도달일 자료가 모두 생략된 경우 접수 및 소명 판단 사용 (명시된 요건 사실과 요약 입력의 충돌 방지)
 - 대조 항목 ‘소명’ → `/effect/action` = `issue_leasehold_registration_order` · 검토 대기
 
 ## RULE-HL-3_3-5-ACQUIRE · 제3조의3 제5항 — 임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)
@@ -154,7 +154,7 @@
 원문 HL-ART-4-2 · SHA-256 5a6891f404e12c7440e80b636bc4d013c82b06db805f9ce9cf13a63588b96443
 
 - 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
-- 요건 (임대차기간 만료·종료 (leaseEnded) 그리고 보증금 미반환 (depositUnreturned))
+- 요건 (["terminationNoticeReceiptDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(임대차기간 만료·종료 (leaseEnded) 또는 제도적 사실 renewed_lease_terminated(tenant, landlord, house))], 그 밖에는 [임대차기간 만료·종료 (leaseEnded)] 그리고 보증금 미반환 (depositUnreturned))
 - 예외 없음
 - 도출 지위 면책 · tenant → landlord · 작위 statutory_lease_continuation_until_deposit_return
 - 간주 임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다
@@ -197,15 +197,19 @@
 
 원문 HL-ART-6_2-1-2 · SHA-256 8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1
 
-- 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
-- 요건 (["leaseExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))] 그리고 기준일(terminationNoticeReceiptDate)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함))], 그 밖에는 [["leaseExpiryDate","HL-SLOT-6-3-MATERIAL-BREACH","landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]] [renewal] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
+- 적용 기준 terminationNoticeReceiptDate · 2008-03-21부터 미정까지(종료일 제외)
+- 요건 (["leaseExpiryDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(RULE-HL-6_2-NOTICE의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination) 그리고 기준일(terminationNoticeReceiptDate)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함))], 그 밖에는 [RULE-HL-6_2-NOTICE의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination)] [renewal] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
 - 예외 없음
 - 시간 효과 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)
+- 상태 전이 RULE-HL-6_2-NOTICE의 권능으로 tenant → landlord · 대상 house · 관할 KR · 행위 notify_lease_termination (tenantSentTerminationNotice) · terminationNoticeReceiptDate부터 3개월 · 관찰 leaseEnded · 적법성 미지정
 - 도출 제도적 사실 renewed_lease_terminated(tenant, landlord, house)
 - 공통 원문 사유 제6조의2 제1항(묵시적 갱신 임차인의 계약해지 통지권)과 제2항(도달 후 3개월 경과 효력 발생)은 단일 해지 형성권의 행사와 시간적 효력 발생 시점
 - 적용 배제 RULE-HL-6-2 · notwithstandingClause
+- 해석 선택 [modelingAssumption] 통지를 받은 날부터 → 해지 효력 규칙은 도달일에 시행 중인 조문을 적용 (도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음)
+- 해석 선택 [modelingAssumption] 해지 → 당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용 (같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존)
 - 해석 선택 [modelingAssumption] 계약이 갱신된 경우 → 묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함 (통지 권능과 행사 결과의 시점 구별)
 - 해석 선택 [modelingAssumption] 통지를 받은 날부터 3개월이 지나면 → 민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용 (90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택)
+- 대조 항목 ‘통지를 받은 날부터 3개월이 지나면’ → `/transition/afterMonths` = `3` · 검토 대기
 - 대조 항목 ‘계약이 갱신된 경우’ → `/pre/args/0/args/1/args/1/args/1/args/0/nextDay/byEvent` = `terminationNoticeReceiptDate` · 검토 대기
 - 대조 항목 ‘3개월’ → `/pre/args/1/args/1/args/0/elapsed/months` = `3` · 검토 대기
 - 대조 항목 ‘그 효력이 발생한다’ → `/conclusions/0/args/0` = `renewed_lease_terminated` · 검토 대기
@@ -247,9 +251,12 @@
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
 - 요건 제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차 (renewedByDemand)
 - 예외 없음
+- 준용 권능 취득 사건 renewalDemandDate
 - 도출 지위 권능 · tenant → landlord · 작위 notify_lease_termination
+- 해석 선택 [modelingAssumption] 제1항에 따라 갱신되는 임대차 → 갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존 (일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음)
 - 대조 항목 ‘준용한다’ → `/mutatis/targetRuleId` = `RULE-HL-6_2-1` · 검토 대기
 - 대조 항목 ‘임대차의 해지에 관하여는’ → `/conclusions/0/args/0/action` = `notify_lease_termination` · 검토 대기
+- 대조 항목 ‘제1항에 따라 갱신되는 임대차’ → `/adaptedGrantEvent` = `renewalDemandDate` · 검토 대기
 
 ## RULE-HL-6_3-5 · 제6조의3 제5항·제6항 — 제3자 임대에 따른 손해배상 책임
 
@@ -345,15 +352,19 @@
 
 원문 HL-ART-6_3-4 · SHA-256 c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404
 
-- 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 (제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차 (renewedByDemand) 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
+- 적용 기준 terminationNoticeReceiptDate · 2020-07-31부터 미정까지(종료일 제외)
+- 요건 (["renewalDemandDate"] 중 하나라도 제공되거나 주 분기의 판단에 합의가 있으면 [(RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination) 그리고 renewalDemandDate이(가) terminationNoticeReceiptDate 당일 또는 그 이전)], 그 밖에는 [RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination)] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
 - 예외 없음
 - 시간 효과 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)
+- 상태 전이 RULE-HL-6_3-4의 권능으로 tenant → landlord · 대상 house · 관할 KR · 행위 notify_lease_termination (tenantSentTerminationNotice) · terminationNoticeReceiptDate부터 3개월 · 관찰 leaseEnded · 적법성 미지정
 - 도출 제도적 사실 renewed_lease_terminated(tenant, landlord, house)
 - 원규칙 RULE-HL-6_2-1
 - 적용 배제 RULE-HL-6_3-1 · notwithstandingClause
+- 해석 선택 [modelingAssumption] 통지를 받은 날부터 → 해지 효력 규칙은 도달일에 시행 중인 조문을 적용 (도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음)
+- 해석 선택 [modelingAssumption] 해지 → 당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용 (같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존)
 - 해석 선택 [modelingAssumption] 계약이 갱신된 경우 → 묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함 (통지 권능과 행사 결과의 시점 구별)
 - 해석 선택 [modelingAssumption] 통지를 받은 날부터 3개월이 지나면 → 민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용 (90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택)
+- 대조 항목 ‘준용한다’ → `/transition/power` = `RULE-HL-6_3-4` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-HL-6_2-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0/elapsed/months` = `3` · 검토 대기
 - 대조 항목 ‘임대차의 해지에 관하여는’ → `/conclusions/0/args/0` = `renewed_lease_terminated` · 검토 대기

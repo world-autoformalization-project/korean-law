@@ -845,6 +845,7 @@
       "ruleIds": [
         "RULE-HL-6-1",
         "RULE-HL-6-2",
+        "RULE-HL-6_2-NOTICE",
         "RULE-HL-6_2-1"
       ],
       "timeline": {
