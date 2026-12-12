@@ -23,7 +23,16 @@ const request=(facts={},events={},asOf="2026-06-01")=>({facts,timeline:{asOf,eve
 const judgment=(out,name)=>out.judgments.find(x=>x.key.op==="institution"&&x.key.args[0]===name);
 
 const vectors=readdirSync("tests/vectors").flatMap(f=>JSON.parse(readFileSync("tests/vectors/"+f)));
-const actual=batch(kernel,["--fixture"],vectors.map(v=>v.request));
+// Each full-record response grows with the registry. Bound each invocation
+// independently so adding a statute does not overflow a single fixture run.
+const actual=[];
+const batchSize=16;
+for(let offset=0;offset<vectors.length;offset+=batchSize) {
+  const chunk=vectors.slice(offset,offset+batchSize);
+  const rows=batch(kernel,["--fixture"],chunk.map(v=>v.request));
+  assert.equal(rows.length,chunk.length,"fixture response count at "+offset);
+  actual.push(...rows);
+}
 test("preserved fixtures and unique identities",()=>{
   assert.ok(vectors.filter(v=>v.ruleId).length>=31);
   assert.ok(vectors.filter(v=>!v.ruleId).length>=5);
