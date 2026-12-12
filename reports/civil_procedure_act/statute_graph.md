@@ -2,6 +2,8 @@
 
 | 규칙 | 근거 | 효과 |
 |---|---|---|
+| RULE-CIVPROC-173-1 | 제173조 제1항 | 제도적 사실 procedural_cure_available(cureApplicant, missedAct) |
+| RULE-CIVPROC-173-2 | 제173조 제2항 | 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct) |
 | RULE-CIVPROC-498-BAR | 제498조 | 제도적 사실 civil_finality_bar(decision, claim) |
 | RULE-CIVPROC-498 | 제498조 | 제도적 사실 civil_final_judgment(decision, claim) |
 | RULE-CIVPROC-216-1 | 제216조 제1항 | 제도적 사실 civil_operative_scope(decision, claim) |
@@ -19,6 +21,7 @@
 | RULE-CIVPROC-218-4-2-APPLIED | 제218조 제4항 | 제도적 사실 civil_succession_presumed_later(decision, claim, affected) |
 | RULE-CIVPROC-218-4-3-APPLIED | 제218조 제4항 | 제도적 사실 civil_effect_reaches_person(decision, claim, affected) |
 
+- "RULE-CIVPROC-173-2" → "RULE-CIVPROC-173-1" ("references")
 - "RULE-CIVPROC-498" → "RULE-CIVPROC-498-BAR" ("references")
 - "RULE-CIVPROC-216-1" → "RULE-CIVPROC-498" ("references")
 - "RULE-CIVPROC-216-1" → "RULE-CIVPROC-498" ("supportedBy")

@@ -2,6 +2,14 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.CivilProcedureAct
 
+def CIVPROC_ART_173_1 : Source :=
+  ⟨"CIVPROC-ART-173-1", "제173조 제1항", ⟨2026,10,2⟩, none,
+    "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786"⟩
+
+def CIVPROC_ART_173_2 : Source :=
+  ⟨"CIVPROC-ART-173-2", "제173조 제2항", ⟨2026,10,2⟩, none,
+    "0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe"⟩
+
 def CIVPROC_ART_216_1 : Source :=
   ⟨"CIVPROC-ART-216-1", "제216조 제1항", ⟨2026,10,2⟩, none,
     "cc2420fed42ff6e03008197d3d5af73c01f612d055e718ee90547969f9e8b225"⟩

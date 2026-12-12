@@ -1,4 +1,4 @@
-# 확정판결의 기판력과 가집행의 인적 범위
+# 민사소송의 추후보완, 기판력과 가집행의 인적 범위
 
 [민사소송법 제216조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1027304865), [제218조](https://www.law.go.kr/lsLinkProc.do?joNo=021800&lsClsCd=L&lsId=001700&lsNm=%EB%AF%BC%EC%82%AC%EC%86%A1%EB%B2%95&mode=4), [제498조](https://www.law.go.kr/LSW/lsInfoP.do?efYd=20261002&lsiSeq=290113)를 사용한다. 법률 제21993호 시행본을 기준으로 2026년 10월 2일 이후 선고한 국내 민사판결 중 상소 가능한 부분 하나를 다룬다. 시행일은 이식 판본의 경계이며 각 조문이 처음 생긴 날을 뜻하지 않는다. 원문은 [조항별 기록](../../src/laws/statutes/civil_procedure_act/source_texts.json)에 보존했다.
 
@@ -15,3 +15,11 @@
 `civil_res_judicata`는 같은 당사자 범위와 동일한 쟁점에 관해 후소에서 전소 판단과 저촉되는 판단을 할 수 없는 범위를 나타낸다. 전소 판단의 내용이나 후소 승패는 출력하지 않는다. 시점 사이에 법률관계가 달라진 경우 등 쟁점 동일성은 `CIVPROC-216-IDENTITY`에서 별도 판단한다. [후속 판단 실험](../../lean/LexKernel/CivilProcedureTests.lean)은 같은 반대 자료가 있어도 확정과 구속 여부에 따라 반대 판단이 가능한지가 달라지는 가상 사례다. 같은 파일의 `set_off_limit`은 실제 원화 출력식이 어느 쪽 금액도 넘지 않음을 보인다.
 
 상소 포기·취하, 상급심의 재판 결과, 재심, 외국재판의 승인, 집행정지와 후소 판결 형식은 이 범위에서 도출하지 않는다. 슬롯의 질문과 증명 기준, 같은 날의 순서와 미진술 처리에는 별도 법률 검토가 필요하다. [CLI 경계 검사](../../tests/civil-procedure.test.mjs)를 함께 확인한다.
+
+## 불변기간을 놓친 소송행위의 추후보완
+
+[민사소송법 제173조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0173&lsiSeq=290113&urlMode=lsScJoRltInfoR)의 [규칙](../../lean/LexKernel/Laws/Statutes/CivilProcedureAct/Cure.lean)은 2026년 10월 2일 이후 장애 사유가 없어진 사건을 다룬다. `proceduralCure` 프로필로 당사자 `cureApplicant`와 놓친 소송행위 `missedAct`를 고른다. 민사소송의 해당 불변기간을 지키지 못한 기록은 `civilPeremptoryMissed`와 검토한 원래 말일 `civilPeremptoryLastDay`로 확인한다.
+
+기간을 지킬 수 없었던 사유가 그 당사자에게 책임 없는지는 `CIVPROC-173-UNAVOIDABLE`에서 판단한다. 장애가 없어진 `cureObstacleEndedDate`를 제외하여 14일째까지, 그때 당사자가 외국에 있었다면 30일째까지를 검토한다. `curePartyAbroadAtRemoval`은 그 시점의 소재를 나타낸다. 말일의 휴일 연장은 `cureTwoWeeksExtended`와 `cureTwoWeeksAdjustedEnd`, 또는 `cureThirtyExtended`와 `cureThirtyAdjustedEnd`로 확인한다. 법원이 기간을 늘이거나 부가기간을 정하는 제172조의 적용은 제173조 제2항에서 배제한다.
+
+이 결과는 조회일의 추후보완 가능성이다. 실제 보완, 놓친 행위의 적법성 또는 확정판결의 효력 변화까지 판단하지 않는다.

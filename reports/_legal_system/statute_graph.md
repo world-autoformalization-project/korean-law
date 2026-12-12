@@ -123,6 +123,8 @@
 | RULE-NA-134-1 | 제11장 탄핵소추 제134조 제1항 | 지위 의무 · speaker → legislationAndJudiciaryChairAsProsecutor · 작위 serve_impeachment_resolution (document=정본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → constitutionalCourt · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → officer · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → agencyHead · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office) |
 | RULE-NA-134-2 | 제11장 탄핵소추 제134조 제2항 | 제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion) |
 | RULE-NA-134-2-PROHIBITIONS | 제11장 탄핵소추 제134조 제2항 | 지위 의무 · appointingAuthority → state · 부작위 receive_resignation (motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · appointingAuthority → state · 부작위 dismiss_impeached_officer (motion=impeachmentMotion, officer=officer, office=office) |
+| RULE-CIVPROC-173-1 | 제173조 제1항 | 제도적 사실 procedural_cure_available(cureApplicant, missedAct) |
+| RULE-CIVPROC-173-2 | 제173조 제2항 | 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct) |
 | RULE-CIVPROC-498-BAR | 제498조 | 제도적 사실 civil_finality_bar(decision, claim) |
 | RULE-CIVPROC-498 | 제498조 | 제도적 사실 civil_final_judgment(decision, claim) |
 | RULE-CIVPROC-216-1 | 제216조 제1항 | 제도적 사실 civil_operative_scope(decision, claim) |
@@ -425,6 +427,7 @@
 - "RULE-NA-134-2" → "RULE-KR-65-2" ("references")
 - "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("references")
 - "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("supportedBy")
+- "RULE-CIVPROC-173-2" → "RULE-CIVPROC-173-1" ("references")
 - "RULE-CIVPROC-498" → "RULE-CIVPROC-498-BAR" ("references")
 - "RULE-CIVPROC-216-1" → "RULE-CIVPROC-498" ("references")
 - "RULE-CIVPROC-216-1" → "RULE-CIVPROC-498" ("supportedBy")

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model the civil opportunity to cure under Article 173 and the exclusion of Article 172, including an independent assessment of the cause.
 - Distinguish the overseas short period for third-party retrial requests from the unchanged long period under Administrative Litigation Act Articles 5 and 31.
 - Scope the binding force of stays under Administrative Litigation Act Article 23(6) to the relevant agencies and operative part.
 - Model the Article 18 exceptions to prior administrative review and require a separate showing of each alternative ground.

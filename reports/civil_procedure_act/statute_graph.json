@@ -1,6 +1,11 @@
 {
   "edges": [
     [
+      "RULE-CIVPROC-173-2",
+      "references",
+      "RULE-CIVPROC-173-1"
+    ],
+    [
       "RULE-CIVPROC-498",
       "references",
       "RULE-CIVPROC-498-BAR"
@@ -212,6 +217,481 @@
     "title": "민사소송법"
   },
   "rules": [
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제173조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
+          "phrase": "책임질 수 없는 사유",
+          "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
+          "status": "openForPlane2"
+        },
+        {
+          "choice": "사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함",
+          "phrase": "그 사유가 없어진 날부터",
+          "rationale": "불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "사유 소멸 당시 해당 당사자의 소재를 확인함",
+          "phrase": "외국에 있던 당사자",
+          "rationale": "주소·거소, 신청 시점의 체류와 구분함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_available",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-173-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "CIVPROC-173-UNAVOIDABLE",
+              "당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음",
+              "cureApplicant",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "event": {
+                          "key": "cureObstacleEndedDate"
+                        }
+                      },
+                      "later": "asOf"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  "period",
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "civilPeremptoryMissed",
+                              "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 1,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "civilPeremptoryLastDay"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 15,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "cureObstacleEndedDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "curePartyAbroadAtRemoval",
+                                              "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 31,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "cureObstacleEndedDate"
+                                                        }
+                                                      },
+                                                      "later": "asOf"
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "cureThirtyExtended",
+                                                  "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": "asOf",
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "cureThirtyAdjustedEnd"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "cureTwoWeeksExtended",
+                                          "2주 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": "asOf",
+                                              "later": {
+                                                "event": {
+                                                  "key": "cureTwoWeeksAdjustedEnd"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "curePartyAbroadAtRemoval",
+                                      "사유가 없어진 당시 이 당사자가 외국에 있었음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 31,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "cureObstacleEndedDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "cureThirtyExtended",
+                                              "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 0,
+                                                  "earlier": "asOf",
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "cureThirtyAdjustedEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "clause"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786",
+      "source": "CIVPROC-ART-173-1",
+      "temporal": null,
+      "title": "불변기간을 놓친 당사자의 소송행위 추후보완 가능성",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cureObstacleEndedDate",
+      "article": "제173조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",
+          "phrase": "제1항의 기간",
+          "rationale": "원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "procedural_cure_excludes_court_adjustment",
+            [
+              "cureApplicant",
+              "missedAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-10-02",
+      "id": "RULE-CIVPROC-173-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "cureObstacleEndedDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              "missed",
+              {
+                "args": [
+                  {
+                    "args": [
+                      "civilPeremptoryMissed",
+                      "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 1,
+                          "earlier": {
+                            "event": {
+                              "key": "civilPeremptoryLastDay"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "clause"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "cureApplicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-CIVPROC-173-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "0f9555cc77a4f814ac6c056c132fc2a6dd8f9bdb6c3a2775f3c289f4713568fe",
+      "source": "CIVPROC-ART-173-2",
+      "temporal": null,
+      "title": "추후보완 기간에 대한 제172조 적용 배제",
+      "to": null,
+      "validity": null
+    },
     {
       "anchor": "asOf",
       "article": "제498조",

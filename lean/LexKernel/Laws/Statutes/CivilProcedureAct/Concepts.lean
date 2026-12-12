@@ -3,6 +3,13 @@ import LexKernel.NormativeIR.Profile
 namespace LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
 open Grounding
 
+def cure (name : String) : Signature :=
+  ⟨name,[⟨"cureApplicant",.party⟩,⟨"missedAct",.action⟩],by decide⟩
+
+def cureAvailable := cure "procedural_cure_available"
+def noCourtAdjustment := cure "procedural_cure_excludes_court_adjustment"
+def cureProfile : Profile := ⟨"proceduralCure",[cureAvailable,noCourtAdjustment]⟩
+
 private def instrument (name : String) : Signature :=
   ⟨name,[⟨"decision",.action⟩,⟨"claim",.right⟩],by decide⟩
 
