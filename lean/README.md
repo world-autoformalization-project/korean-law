@@ -130,3 +130,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [출력별 순환 의존성](../docs/semantics/cyclic-composition.md)을 증명하면 Feedback.solveLocal로 출력별 검증 표를 사용할 수 있다.
 
 [절차별 증명](../docs/semantics/burden-of-proof.md)은 명시적으로 연결한 관측 자료만 공유하고 각 절차에서 판단을 독립적으로 계산한다.
+
+[발생일](../docs/semantics/transitions.md) 전제는 establishedAt으로 지정한다. 권능 행사는 독립 수권을 요구하는 exerciseAt으로만 선언한다.

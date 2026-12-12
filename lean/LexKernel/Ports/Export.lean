@@ -65,6 +65,7 @@ private def optionalFields (r : StatutoryRule) : List (String × Json) :=
     r.grouping.map fun g => ("grouping",toJson g),
     r.scopedEffect.map fun spec => ("scopedEffect",toJson spec),
     if r.terminatesState then some ("terminatesState",.bool true) else none,
+    r.establishedAt.map fun k => ("establishedAt",.str k),
     r.exerciseAt.map fun k => ("exerciseAt",.str k),
     r.obligation.map fun s => ("obligation",obligation s),
     r.effectiveUntil.map fun k => ("effectiveUntil",.str k),

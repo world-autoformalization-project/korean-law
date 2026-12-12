@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Freeze institutional status premises at a triggering event without introducing a fictitious exercise of power.
 - Check a bounded institutional safety model and require counterexamples for eight deliberately faulty transitions.
 - Compare alternative procedural reasons for the same appointment dispute in a revisable interpretive fixture.
 - Replay a named observation and its dates under separately declared slot policies without sharing adjudicated outcomes.
