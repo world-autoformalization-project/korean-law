@@ -1,5 +1,122 @@
 [
   {
+    "vectorId": "AL_18_WAIT",
+    "description": "심판청구 후 60일이 지나도록 재결이 없음을 소명함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-11",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "administrativeAppealDate": "2026-06-11",
+          "annulmentFilingDate": "2026-08-11"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": true,
+        "administrativeAppealAvailable": true,
+        "incorrectAppealNotice": false,
+        "reviewNotDecided": true,
+        "reviewDelayShown": {
+          "kind": "proved",
+          "std": "primaFacie"
+        }
+      },
+      "slotInputs": {
+        "AL-SLOT-20-1-REVIEW": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "annulment_review_required_by_other_act",
+            "args": [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-18-1": "false",
+          "RULE-AL-18-2": "true",
+          "RULE-AL-18-3": "false",
+          "RULE-AL-18-4": "true",
+          "RULE-AL-18-2-FILED": "true",
+          "RULE-AL-18-3-FILED": "false"
+        },
+        "judgments": {
+          "institutionalFact:annulment_review_exception_showing_required(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_18_BYPASS",
+    "description": "전치가 필요 없다는 잘못된 안내를 소명하여 심판청구를 생략함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-08-11",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-11"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "incorrectAppealNotice": false,
+        "adminIncorrectBypassNotice": {
+          "kind": "proved",
+          "std": "primaFacie"
+        }
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "annulment_review_required_by_other_act",
+            "args": [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-18-1": "false",
+          "RULE-AL-18-2": "false",
+          "RULE-AL-18-3": "true",
+          "RULE-AL-18-4": "true",
+          "RULE-AL-18-2-FILED": "false",
+          "RULE-AL-18-3-FILED": "true"
+        },
+        "judgments": {
+          "institutionalFact:annulment_review_exception_showing_required(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_20_PAST",
     "description": "현재는 90일이 지났어도 당시 소는 기간 안에 제기됨.",
     "request": {
