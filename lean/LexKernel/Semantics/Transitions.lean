@@ -279,13 +279,21 @@ structure TransitionRecord where
   act : InstitutionalAct
   result : Judgment
   supersedes : List String := []
+  /-- Preserve a displacement that took effect at onset after the new state expires. -/
+  permanentSupersession : Bool := false
   effectiveUntil : Option String := none
 
 def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :=
   ⟨atDate,atDate,r.spec.actor,r.spec.objectId,r.spec.jurisdiction⟩
 
 def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Effect :=
-  ⟨r.rule,⟨r.act.scope.begins,r.act.establishes,r.act.effective q⟩,r.supersedes⟩
+  let effective := r.act.effective q
+  -- Query onset only if reached. Retain record time, unknown end, and empty intervals.
+  let displacement := match r.act.scope.begins with
+    | some d => if r.permanentSupersession && d.le q.asOf then
+        r.act.effective {q with asOf := d} else effective
+    | none => effective
+  ⟨r.rule,⟨r.act.scope.begins,r.act.establishes,effective⟩,r.supersedes,displacement⟩
 
 /-- Matching the querying participant alone would let an A→C change
     determine the state of A→B. Both ordered roles are part of the key. -/
@@ -334,7 +342,7 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
       endUnknown := r.effectiveUntil.isSome && untilDate.isNone
       establishes := !r.terminatesState
       support := p.supportTruth result r r.primary }
-    let record : TransitionRecord := ⟨r.id,s,act,r.primary,r.supersedes,r.effectiveUntil⟩
+    let record : TransitionRecord := ⟨r.id,s,act,r.primary,r.supersedes,r.permanentSupersession,r.effectiveUntil⟩
     records := record :: records
   for record in records do
     let some seen := evidence c record.spec.observed | continue

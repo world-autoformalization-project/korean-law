@@ -140,6 +140,8 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
       throw ("invalid end event: " ++ r.id)
     if r.transition.isNone && (r.terminatesState || r.effectiveUntil.isSome ||
         !r.supersedes.isEmpty) then throw ("missing transition: " ++ r.id)
+    if r.permanentSupersession && r.supersedes.isEmpty then
+      throw ("permanent supersession requires a target: " ++ r.id)
     unless r.supersedes.eraseDups == r.supersedes do throw ("duplicate replacement: " ++ r.id)
     for id in r.supersedes do
       let some target := rules.find? (·.id == id) | throw ("unknown replaced effect: " ++ id)

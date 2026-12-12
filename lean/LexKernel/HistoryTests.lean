@@ -143,6 +143,15 @@ private def temporary := {replace with effectiveUntil := some "until"}
 #guard state [scheduled,temporary] {timeline apr (some apr) with
   recorded := fun k => if k == "until" then some apr.next else none} == some .tUnknown
 
+private def absent (c : Case) : Case :=
+  {c with fact := fun k => if k == "status" then some (.flag false) else c.fact k}
+private def permanent := {temporary with permanentSupersession := true}
+#guard state [scheduled,permanent] (timeline apr (some apr)) == some .tUnknown
+#guard state [permanent,scheduled] (absent (timeline apr.next (some apr))) == some .tFalse
+#guard state [scheduled,permanent] (timeline apr (some feb.next)) == some .tTrue
+#guard state [scheduled,permanent] (timeline apr) == some .tUnknown
+#guard state [scheduled,{stop with permanentSupersession := true}] (timeline apr) == none
+
 -- Only the specified contribution disappears. An independent later start survives.
 private def independent := change "another" false
 #guard state [scheduled,replace,independent] {timeline apr with timeline := ⟨apr,fun k =>

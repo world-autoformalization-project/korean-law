@@ -93,7 +93,7 @@ The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest path
 
 [Typed declarations](LexKernel/NormativeIR/Grounding.lean) expose signatures and binding to law packages. The compiler, finite relations and their preservation proofs remain in [Grounding](LexKernel/Semantics/Grounding.lean). A signature fixes the roles and sorts. Distinct acts still need distinct input identifiers.
 
-[State effects](../docs/semantics/transitions.md) have a start and optional exclusive end. An active superseding effect displaces only its named contributions. Authority remains assessed at occurrence.
+[State effects](../docs/semantics/transitions.md) have a start and optional exclusive end. Supersession targets named contributions and can persist beyond a replacement’s exclusive end if explicitly declared. Authority remains assessed at occurrence.
 
 [Repartition](LexKernel/Semantics/Decomposition.lean) preserves ordered compiler inputs. Crossing a stage boundary requires a separate proof. Feedback.solveMonotone uses a proof about the actual trial function for the current case.
 

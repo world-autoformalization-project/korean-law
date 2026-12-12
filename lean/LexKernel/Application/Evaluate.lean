@@ -62,7 +62,9 @@ private def transitionJson (c : Case) (records : List TransitionRecord) (r : Tra
     ("power",truth a.power), ("exercise",truth a.exercise), ("lawful",truth a.lawful),
     ("valid",truth (a.valid q.knownAt)), ("effective",truth (a.effective q)),
     ("state",truth (r.state c records))] ++
-    (if r.supersedes.isEmpty then [] else [("supersedes",toJson r.supersedes)]) ++
+    (if r.permanentSupersession then [("permanentSupersession",toJson true)] else []) ++
+    (if r.supersedes.isEmpty then [] else [("supersedes",toJson r.supersedes),
+      ("displacement",truth (r.effect q).displacement)]) ++
     (if r.effectiveUntil.isSome then [("effectiveUntil",toJson (a.scope.ends.map Date.iso))] else []))
 
 private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : StatutoryRule)
