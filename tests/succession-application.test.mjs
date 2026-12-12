@@ -15,6 +15,39 @@ const run = change => {
 };
 const sole = "1010-1-SOLE-LOSS-PRIOR";
 const special = "ADD-21454-2";
+test("the amendment clock stays independent of the opening and the conduct",()=>{
+  const paths=[special,"1001-LOSS-PRIOR","1010-1-LOSS-PRIOR",sole];
+  for (const [recorded,expected] of [["2026-03-17","true"],["2026-03-18","unknown"]]) {
+    const r=run(c=>{
+      c.timeline.asOf="2026-03-17";
+      c.timeline.recorded={successionOpeningDate:recorded};
+    });
+    for (const id of paths) {
+      assert.equal(r(id).anchor,"2026-03-17");
+      assert.equal(r(id).anchorDefaulted,false);
+      assert.equal(r(id).epistemic,expected);
+    }
+    if(expected==="unknown") {
+      assert.equal(r(sole).shares,undefined);
+      assert.equal(r("1010-1-SOLE").epistemic,"unknown");
+    }
+  }
+  // An unavailable opening cannot overcome affirmative evidence that
+  // conduct falls outside the special provision.
+  const late=run(c=>{
+    delete c.timeline.events.successionOpeningDate;
+    c.timeline.events.civilLossConductDate="2026-03-17";
+  });
+  for (const id of paths) assert.equal(late(id).epistemic,"false");
+  // Ordinary post-commencement successions do not need the special slot.
+  const ordinary=run(c=>{
+    c.timeline.events={successionOpeningDate:"2026-03-17"};
+    delete c.slotInputs;
+  });
+  assert.equal(ordinary("1010-1-SOLE").epistemic,"true");
+  for (const id of paths) assert.equal(ordinary(id).epistemic,"false");
+});
+
 test("Act 21454 separates commencement, opening, conduct and legal loss",()=>{
   for (const [opening,expected] of [["2024-04-24","false"],["2024-04-25","true"],["2026-03-16","true"],["2026-03-17","false"],[undefined,"unknown"]]){
     const r = run(c=>c.timeline.events.successionOpeningDate=opening);

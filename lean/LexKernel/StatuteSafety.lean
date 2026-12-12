@@ -232,6 +232,28 @@ private theorem certain_and {a b : ApproxResult ApproxBool}
   rcases a with ⟨_|⟨_ | _ | _⟩,ea⟩ <;> rcases b with ⟨_|⟨_ | _ | _⟩,eb⟩ <;>
     cases ea <;> cases eb <;> revert h <;> decide
 
+/-- No dispute over additional conditions, procedural default or choice
+    of fixed-point bounds can certify a missing or out-of-period event. -/
+theorem prior_application_requires_period (s : Laws.PriorApplication)
+    (row : p.rules[i]? = some s.select.rule)
+    (active : p.compiledBody c i l false pos neg = true) :
+    (TemporalEffect.dayLE (.fixed s.earliest) (.event s.event)).holds c.timeline = some true ∧
+    (TemporalEffect.dayLE (.fixed s.authority.source.startDate) (.event s.event)).holds c.timeline =
+      some false := by
+  simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
+    Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true, Laws.PriorApplication.select,
+    Laws.PriorApplication.before, Program.lower, eval_cAnd, evalCondPolarity,
+    abAnd_true, neg_twice, Bool.false_eq_true, Bool.not_not] at active
+  obtain ⟨lo,more⟩ := certain_and active.1
+  have hi := (certain_and more).1
+  constructor
+  · revert lo
+    generalize (TemporalEffect.dayLE (.fixed s.earliest) (.event s.event)).holds c.timeline = v
+    rcases v with _ | (_ | _) <;> decide
+  · revert hi
+    generalize (TemporalEffect.dayLE (.fixed s.authority.source.startDate) (.event s.event)).holds c.timeline = v
+    rcases v with _ | (_ | _) <;> decide
+
 private theorem certain_or_false {a b : ApproxResult ApproxBool}
     (h : isDefFalse (abOr a b) = true) :
     isDefFalse a = true ∧ isDefFalse b = true := by
