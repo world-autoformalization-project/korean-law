@@ -51,6 +51,7 @@ def profiles : List Profile := [
   ⟨"proceduralCure",Statutes.CivilProcedureAct.Concepts.cureTerms ++
     [cureAbroad,cureBasis,cureAdapted,cureExclusion]⟩,
   Statutes.Administration.Judgments.profile,
+  ⟨"administrativePartyAction",[partyPeriodSet,partyPeriodFixed]⟩,
   ⟨"administrativeAction",[recorded, operative, voidInitially, reviewRequired, reviewOptional,
     showingRequired, withoutDecision, withoutAppeal, filedWithoutDecision, filedWithoutAppeal,
     appealRoute, knowledgePending, filedBeforeKnowledge, shortPending, longPending,

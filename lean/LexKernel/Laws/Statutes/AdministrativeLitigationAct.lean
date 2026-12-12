@@ -226,15 +226,31 @@ def RULE_AL_20_2_FILED : 규범 where
      choice := "같은 처분에 관한 두 기간의 적용 결과를 실제 제소일의 기록에서 함께 확인함"
      rationale := "그 뒤에 기간이 지났다는 사실로 과거 제소의 기간 준수 여부를 바꾸지 않음. 다른 소송요건은 별도임"}]
 
+def RULE_AL_41 : 규범 where
+  id := "RULE-AL-41"
+  title := "당사자소송에 관하여 법령으로 정해진 제소기간의 불변기간 성질"
+  source := ⟨"AL-ART-41","제41조",⟨2017,7,26⟩,none,
+    "1fbeb10d4bd669c268294ccd945f453fc728ccd7b83ece19384fdfa916a314b4"⟩
+  category := .constitutive
+  regime := .literalOnly
+  proponent := "plaintiff"
+  pre := 사실 "adminPartyAction" "이 원고의 해당 소송이 행정상 당사자소송임" 그리고
+    판단 partyPeriodSet.template
+  primary := partyPeriodFixed.template
+  interpretiveCommitments := [
+    {phrase := "법령에 제소기간이 정하여져 있는 때", choice := "이 당사자소송에 적용되는 해당 법정 제소기간을 외부 법률판단으로 확인함"
+     rationale := "해당 법령의 미검토를 기간 부재로 취급하지 않음. 취소소송과 제3자 재심의 일수나 기산점을 적용하지 않음"
+     status := .openForPlane2}]
+
 def statute : StatutePackage where
   lawPath := "statutes/administrative_litigation_act"
   title := "행정소송법"
   statuteId := "KR-LAW-ADMIN-LITIGATION"
-  stipulable := [reviewRequired.template]
+  stipulable := [reviewRequired.template,partyPeriodSet.template]
   rules := priorReview ++ [RULE_AL_20_1_APPEAL,RULE_AL_20_1_UNAWARE,RULE_AL_20_1_FILED_BEFORE_KNOWLEDGE,
     RULE_AL_20_1_PENDING,RULE_AL_20_2_PENDING,
     RULE_AL_20_1_ELAPSED,RULE_AL_20_1_FILED_LATE,RULE_AL_20_2_ELAPSED,RULE_AL_20_1,RULE_AL_20_2,
     RULE_AL_20_3,RULE_AL_20_2_FILED] ++ Judgments.effects ++ Judgments.agencies ++ Judgments.retrial ++
-    Cure.rules RULE_AL_20_3 RULE_AL_20_1_ELAPSED RULE_AL_20_1_FILED_LATE
+    Cure.rules RULE_AL_20_3 RULE_AL_20_1_ELAPSED RULE_AL_20_1_FILED_LATE ++ [RULE_AL_41]
 
 end LexKernel.Laws.Statutes.AdministrativeLitigationAct

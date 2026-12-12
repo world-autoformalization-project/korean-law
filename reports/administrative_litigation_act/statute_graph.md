@@ -53,6 +53,7 @@
 | RULE-AL-8-2-BASIS | 제8조 제2항 | 제도적 사실 administrative_cure_basis(cureApplicant, missedAct) |
 | RULE-AL-8-2-CURE | 제8조 제2항 | 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct) |
 | RULE-AL-8-2-EXCLUSION | 제8조 제2항 | 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct) |
+| RULE-AL-41 | 제41조 | 제도적 사실 administrative_party_action_period_peremptory(plaintiff, partyAction, statutoryPeriod) |
 | RULE-AL-29-2-STAY-2017-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-2-LIFT-2017-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-2-STAY-APPLIED | 제29조 제2항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |

@@ -798,6 +798,21 @@
 - 해석 선택 [modelingAssumption] 준용한다 → 대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함 (원래 소송행위의 기간에 적용할 규정은 별도임)
 - 대조 항목 ‘특별한 규정이 없는 사항’ → `/pre/args/0` = `RULE-AL-8-2-BASIS` · 검토 대기
 
+## RULE-AL-41 · 제41조 — 당사자소송에 관하여 법령으로 정해진 제소기간의 불변기간 성질
+
+> 당사자소송에 관하여 법령에 제소기간이 정하여져 있는 때에는 그 기간은 불변기간으로 한다.
+
+원문 AL-ART-41 · SHA-256 1fbeb10d4bd669c268294ccd945f453fc728ccd7b83ece19384fdfa916a314b4
+
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (이 원고의 해당 소송이 행정상 당사자소송임 (adminPartyAction) 그리고 제도적 사실 administrative_party_action_period_set_by_law(plaintiff, partyAction, statutoryPeriod))
+- 예외 없음
+- 도출 제도적 사실 administrative_party_action_period_peremptory(plaintiff, partyAction, statutoryPeriod)
+- 해석 선택 [openForPlane2] 법령에 제소기간이 정하여져 있는 때 → 이 당사자소송에 적용되는 해당 법정 제소기간을 외부 법률판단으로 확인함 (해당 법령의 미검토를 기간 부재로 취급하지 않음. 취소소송과 제3자 재심의 일수나 기산점을 적용하지 않음)
+- 대조 항목 ‘당사자소송’ → `/pre/args/0/args/0` = `adminPartyAction` · 검토 대기
+- 대조 항목 ‘법령에 제소기간이 정하여져 있는 때’ → `/pre/args/1/args/0/args/0` = `administrative_party_action_period_set_by_law` · 검토 대기
+- 대조 항목 ‘불변기간’ → `/conclusions/0/args/0` = `administrative_party_action_period_peremptory` · 검토 대기
+
 ## RULE-AL-29-2-STAY-2017-APPLIED · 제29조 제2항 — 제23조 집행정지결정의 제3자 효력 준용 (준용 전개)
 
 > ②제1항의 규정은 제23조의 규정에 의한 집행정지의 결정 또는 제24조의 규정에 의한 그 집행정지결정의 취소결정에 준용한다.

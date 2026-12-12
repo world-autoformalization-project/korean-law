@@ -3150,6 +3150,23 @@
       "expected": "administrative_retrial_periods_peremptory"
     }
   ],
+  "RULE-AL-41": [
+    {
+      "phrase": "당사자소송",
+      "path": "/pre/args/0/args/0",
+      "expected": "adminPartyAction"
+    },
+    {
+      "phrase": "법령에 제소기간이 정하여져 있는 때",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "administrative_party_action_period_set_by_law"
+    },
+    {
+      "phrase": "불변기간",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_party_action_period_peremptory"
+    }
+  ],
   "RULE-CCA-47-1": [
     {
       "phrase": "위헌결정",

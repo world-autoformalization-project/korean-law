@@ -1445,5 +1445,46 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "AL_41_PARTY",
+    "description": "이 당사자소송에 적용할 법정 제소기간이 따로 확인된 경우 그 성질만 판단함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-12",
+        "events": {}
+      },
+      "facts": {
+        "adminPartyAction": true,
+        "annulmentSuit": false,
+        "adminThirdParty": false
+      },
+      "stipulatedJudgments": [
+        {
+          "key": {
+            "kind": "institutionalFact",
+            "predicateId": "administrative_party_action_period_set_by_law",
+            "args": [
+              "plaintiff",
+              "partyAction",
+              "statutoryPeriod"
+            ]
+          },
+          "value": "true"
+        }
+      ]
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-41": "true",
+          "RULE-AL-20-3": "false",
+          "RULE-AL-31-3": "false"
+        },
+        "judgments": {
+          "institutionalFact:administrative_party_action_period_peremptory(plaintiff,partyAction,statutoryPeriod)": "true"
+        }
+      }
+    }
   }
 ]

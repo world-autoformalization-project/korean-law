@@ -1,9 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
 const proof = (kind = "proved") => ({ kind, std: "highProbability" });
+
+test("article 41 recognizes only the legal period for the specified party action", () => {
+  const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation_act.json"));
+  const sample = samples.find(v => v.vectorId==="AL_41_PARTY").request;
+  const ask = (value,adminPartyAction=true,grounding) => {
+    const req = structuredClone(sample);
+    req.facts.adminPartyAction = adminPartyAction;
+    req.grounding = grounding;
+    if (value === undefined) delete req.stipulatedJudgments;
+    else req.stipulatedJudgments[0].value = value;
+    const out = JSON.parse(execFileSync(exe,[],{input:JSON.stringify(req)+"\n",maxBuffer:8e6}));
+    assert.equal(out.error,undefined);
+    for (const key of ["20-3","31-3","5-RETRIAL","8-2-CURE-APPLIED"]) {
+      assert.notEqual(out.rules["RULE-AL-"+key].epistemic,"true");
+    }
+    return out.rules["RULE-AL-41"];
+  };
+  assert.equal(ask(undefined).epistemic,"unknown");
+  assert.equal(ask("false").epistemic,"false");
+  assert.equal(ask("true",false).epistemic,"false");
+  assert.equal(ask("true").epistemic,"true");
+  const row = ask("true",true,{profile:"administrativePartyAction",scope:"action1",bindings:[
+    {role:"plaintiff",kind:"party",id:"P"},
+    {role:"partyAction",kind:"action",id:"claim1"},
+    {role:"statutoryPeriod",kind:"scope",id:"period1"}
+  ]});
+  assert.equal(row.stipulationDependencies[0].args[1][0],"administrative_party_action_period_set_by_law");
+  assert.deepEqual(row.conclusions[0].args[1],[
+    "administrative_party_action_period_peremptory","caseScope","scope","action1",
+    "plaintiff","party","P","partyAction","action","claim1","statutoryPeriod","scope","period1"
+  ]);
+});
 const ordinary = (asOf, events = {}, facts = {}, slots = {}) => ({
   timeline: { asOf, events: {
     dispositionDate: "2026-06-01", dispositionKnownDate: "2026-06-03",

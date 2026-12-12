@@ -32,6 +32,12 @@ def longPeriod := litigation "annulment_annual_limit_satisfied"
 def fixedPeriod := litigation "annulment_ninety_days_peremptory"
 def timelyFiling := litigation "annulment_filed_in_time"
 
+private def partyPeriod (name : String) : Signature :=
+  ⟨name,[⟨"plaintiff",.party⟩,⟨"partyAction",.action⟩,⟨"statutoryPeriod",.scope⟩],by decide⟩
+
+def partyPeriodSet := partyPeriod "administrative_party_action_period_set_by_law"
+def partyPeriodFixed := partyPeriod "administrative_party_action_period_peremptory"
+
 private def cure (name : String) : Signature :=
   ⟨name,[⟨"cureApplicant",.party⟩,⟨"missedAct",.action⟩],by decide⟩
 
