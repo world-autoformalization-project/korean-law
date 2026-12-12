@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prove finite reachability for paths of arbitrary length and project uncertain party relations into Lean cases.
 - Resolve authorized arguments and enacted paths in a shared well-founded program for each procedural layer.
 - Port the two civil majority thresholds and the consent, permission, marriage and deception rules for minors.
 - Keep missing statutory editions open for ordinary judgments and named support paths, including historical replay.
