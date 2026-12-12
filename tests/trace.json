@@ -1345,7 +1345,7 @@
     },
     {
       "phrase": "대통령은",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
       "expected": "official_authority_suspended"
     }
   ],
@@ -1479,7 +1479,7 @@
     },
     {
       "phrase": "공포한 날",
-      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
       "expected": "official_authority_suspended"
     }
   ],

@@ -14286,35 +14286,15 @@
                                       {
                                         "args": [
                                           {
-                                            "dayLE": {
-                                              "days": 1,
-                                              "earlier": {
-                                                "event": {
-                                                  "key": "billReturnDate"
-                                                }
-                                              },
-                                              "later": {
-                                                "event": {
-                                                  "key": "impeachmentVoteDate"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
-                                      },
-                                      {
-                                        "args": [
-                                          {
                                             "args": [
                                               {
                                                 "args": [
                                                   {
                                                     "dayLE": {
-                                                      "days": 0,
+                                                      "days": 1,
                                                       "earlier": {
-                                                        "fixed": {
-                                                          "date": "1988-02-25"
+                                                        "event": {
+                                                          "key": "billReturnDate"
                                                         }
                                                       },
                                                       "later": {
@@ -14332,56 +14312,55 @@
                                                   {
                                                     "args": [
                                                       {
-                                                        "args": [
-                                                          "impeachment_resolution",
-                                                          [
-                                                            "assembly",
-                                                            "officer"
-                                                          ]
-                                                        ],
-                                                        "op": "institution"
+                                                        "dayLE": {
+                                                          "days": 0,
+                                                          "earlier": {
+                                                            "fixed": {
+                                                              "date": "1988-02-25"
+                                                            }
+                                                          },
+                                                          "later": {
+                                                            "event": {
+                                                              "key": "impeachmentVoteDate"
+                                                            }
+                                                          }
+                                                        }
                                                       }
                                                     ],
-                                                    "op": "judgment"
-                                                  }
-                                                ],
-                                                "op": "not"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          },
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
+                                                    "op": "temporal"
+                                                  },
                                                   {
                                                     "args": [
                                                       {
                                                         "args": [
-                                                          "billReturnByImpeachedOfficer",
-                                                          "재의 요구 행위자가 이 탄핵소추 대상자와 동일함",
-                                                          null,
-                                                          null,
-                                                          null
+                                                          {
+                                                            "args": [
+                                                              "impeachment_resolution",
+                                                              [
+                                                                "assembly",
+                                                                "officer"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
                                                         ],
-                                                        "op": "fact"
+                                                        "op": "judgment"
                                                       }
                                                     ],
                                                     "op": "not"
-                                                  },
-                                                  {
-                                                    "args": [
-                                                      "billReturnAlternativeAuthorized",
-                                                      "소추 대상자와 다른 행위자에게 당시 재의 요구 권한이 확인됨",
-                                                      null,
-                                                      null,
-                                                      null
-                                                    ],
-                                                    "op": "fact"
                                                   }
                                                 ],
                                                 "op": "and"
-                                              },
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "billReturnByImpeachedOfficer",
+                                                "billReturnAlternativeAuthorized"
+                                              ],
                                               {
                                                 "args": [
                                                   {
@@ -14396,45 +14375,150 @@
                                                   },
                                                   {
                                                     "args": [
+                                                      "impeachingPresident",
+                                                      "대통령에 대한 탄핵소추",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              },
+                                              {
+                                                "args": [
+                                                  "eq",
+                                                  {
+                                                    "args": [
+                                                      0,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      0,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "guarded"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "billReturnByImpeachedOfficer",
+                                                      "재의 요구 행위자가 이 탄핵소추 대상자와 동일함",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  "billReturnAlternativeAuthorized",
+                                                  "소추 대상자와 다른 행위자에게 당시 재의 요구 권한이 확인됨",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "billReturnByImpeachedOfficer",
+                                                  "재의 요구 행위자가 이 탄핵소추 대상자와 동일함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "impeachingPresident",
+                                                      "대통령에 대한 탄핵소추",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  },
+                                                  {
+                                                    "args": [
                                                       {
                                                         "args": [
-                                                          "impeachingPresident",
-                                                          "대통령에 대한 탄핵소추",
-                                                          null,
-                                                          null,
-                                                          null
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "official_authority_suspended",
+                                                                  [
+                                                                    "officer"
+                                                                  ]
+                                                                ],
+                                                                "op": "institution"
+                                                              }
+                                                            ],
+                                                            "op": "judgment"
+                                                          }
                                                         ],
-                                                        "op": "fact"
+                                                        "op": "not"
                                                       },
                                                       {
                                                         "args": [
                                                           {
                                                             "args": [
                                                               {
-                                                                "args": [
-                                                                  {
-                                                                    "args": [
-                                                                      "official_authority_suspended",
-                                                                      [
-                                                                        "officer"
-                                                                      ]
-                                                                    ],
-                                                                    "op": "institution"
-                                                                  }
-                                                                ],
-                                                                "op": "judgment"
+                                                                "onOrBefore": {
+                                                                  "earlier": "impeachmentVoteDate",
+                                                                  "later": "impeachmentDecisionDate"
+                                                                }
                                                               }
                                                             ],
-                                                            "op": "not"
+                                                            "op": "temporal"
                                                           },
                                                           {
                                                             "args": [
                                                               {
                                                                 "args": [
                                                                   {
-                                                                    "onOrBefore": {
-                                                                      "earlier": "impeachmentVoteDate",
-                                                                      "later": "impeachmentDecisionDate"
+                                                                    "dayLE": {
+                                                                      "days": 1,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "impeachmentDecisionDate"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "billReturnDate"
+                                                                        }
+                                                                      }
                                                                     }
                                                                   }
                                                                 ],
@@ -14444,41 +14528,16 @@
                                                                 "args": [
                                                                   {
                                                                     "args": [
-                                                                      {
-                                                                        "dayLE": {
-                                                                          "days": 1,
-                                                                          "earlier": {
-                                                                            "event": {
-                                                                              "key": "impeachmentDecisionDate"
-                                                                            }
-                                                                          },
-                                                                          "later": {
-                                                                            "event": {
-                                                                              "key": "billReturnDate"
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      }
+                                                                      "impeachmentGranted",
+                                                                      "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                                      null,
+                                                                      null,
+                                                                      null
                                                                     ],
-                                                                    "op": "temporal"
-                                                                  },
-                                                                  {
-                                                                    "args": [
-                                                                      {
-                                                                        "args": [
-                                                                          "impeachmentGranted",
-                                                                          "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
-                                                                          null,
-                                                                          null,
-                                                                          null
-                                                                        ],
-                                                                        "op": "fact"
-                                                                      }
-                                                                    ],
-                                                                    "op": "not"
+                                                                    "op": "fact"
                                                                   }
                                                                 ],
-                                                                "op": "and"
+                                                                "op": "not"
                                                               }
                                                             ],
                                                             "op": "and"
@@ -14493,7 +14552,7 @@
                                                 "op": "and"
                                               }
                                             ],
-                                            "op": "or"
+                                            "op": "and"
                                           }
                                         ],
                                         "op": "or"
@@ -15709,35 +15768,15 @@
                                   {
                                     "args": [
                                       {
-                                        "dayLE": {
-                                          "days": 1,
-                                          "earlier": {
-                                            "event": {
-                                              "key": "billPromulgationDate"
-                                            }
-                                          },
-                                          "later": {
-                                            "event": {
-                                              "key": "impeachmentVoteDate"
-                                            }
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  },
-                                  {
-                                    "args": [
-                                      {
                                         "args": [
                                           {
                                             "args": [
                                               {
                                                 "dayLE": {
-                                                  "days": 0,
+                                                  "days": 1,
                                                   "earlier": {
-                                                    "fixed": {
-                                                      "date": "1988-02-25"
+                                                    "event": {
+                                                      "key": "billPromulgationDate"
                                                     }
                                                   },
                                                   "later": {
@@ -15755,56 +15794,55 @@
                                               {
                                                 "args": [
                                                   {
-                                                    "args": [
-                                                      "impeachment_resolution",
-                                                      [
-                                                        "assembly",
-                                                        "officer"
-                                                      ]
-                                                    ],
-                                                    "op": "institution"
+                                                    "dayLE": {
+                                                      "days": 0,
+                                                      "earlier": {
+                                                        "fixed": {
+                                                          "date": "1988-02-25"
+                                                        }
+                                                      },
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "impeachmentVoteDate"
+                                                        }
+                                                      }
+                                                    }
                                                   }
                                                 ],
-                                                "op": "judgment"
-                                              }
-                                            ],
-                                            "op": "not"
-                                          }
-                                        ],
-                                        "op": "and"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
+                                                "op": "temporal"
+                                              },
                                               {
                                                 "args": [
                                                   {
                                                     "args": [
-                                                      "billPublicationByImpeachedOfficer",
-                                                      "법률 공포 행위자가 이 탄핵소추 대상자와 동일함",
-                                                      null,
-                                                      null,
-                                                      null
+                                                      {
+                                                        "args": [
+                                                          "impeachment_resolution",
+                                                          [
+                                                            "assembly",
+                                                            "officer"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
                                                     ],
-                                                    "op": "fact"
+                                                    "op": "judgment"
                                                   }
                                                 ],
                                                 "op": "not"
-                                              },
-                                              {
-                                                "args": [
-                                                  "billPublicationAlternativeAuthorized",
-                                                  "소추 대상자와 다른 행위자에게 당시 법률 공포 권한이 확인됨",
-                                                  null,
-                                                  null,
-                                                  null
-                                                ],
-                                                "op": "fact"
                                               }
                                             ],
                                             "op": "and"
-                                          },
+                                          }
+                                        ],
+                                        "op": "or"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "billPublicationByImpeachedOfficer",
+                                            "billPublicationAlternativeAuthorized"
+                                          ],
                                           {
                                             "args": [
                                               {
@@ -15819,45 +15857,150 @@
                                               },
                                               {
                                                 "args": [
+                                                  "impeachingPresident",
+                                                  "대통령에 대한 탄핵소추",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "guarded"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "billPublicationByImpeachedOfficer",
+                                                  "법률 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              "billPublicationAlternativeAuthorized",
+                                              "소추 대상자와 다른 행위자에게 당시 법률 공포 권한이 확인됨",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "billPublicationByImpeachedOfficer",
+                                              "법률 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "impeachingPresident",
+                                                  "대통령에 대한 탄핵소추",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
                                                   {
                                                     "args": [
-                                                      "impeachingPresident",
-                                                      "대통령에 대한 탄핵소추",
-                                                      null,
-                                                      null,
-                                                      null
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "official_authority_suspended",
+                                                              [
+                                                                "officer"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
+                                                        ],
+                                                        "op": "judgment"
+                                                      }
                                                     ],
-                                                    "op": "fact"
+                                                    "op": "not"
                                                   },
                                                   {
                                                     "args": [
                                                       {
                                                         "args": [
                                                           {
-                                                            "args": [
-                                                              {
-                                                                "args": [
-                                                                  "official_authority_suspended",
-                                                                  [
-                                                                    "officer"
-                                                                  ]
-                                                                ],
-                                                                "op": "institution"
-                                                              }
-                                                            ],
-                                                            "op": "judgment"
+                                                            "onOrBefore": {
+                                                              "earlier": "impeachmentVoteDate",
+                                                              "later": "impeachmentDecisionDate"
+                                                            }
                                                           }
                                                         ],
-                                                        "op": "not"
+                                                        "op": "temporal"
                                                       },
                                                       {
                                                         "args": [
                                                           {
                                                             "args": [
                                                               {
-                                                                "onOrBefore": {
-                                                                  "earlier": "impeachmentVoteDate",
-                                                                  "later": "impeachmentDecisionDate"
+                                                                "dayLE": {
+                                                                  "days": 1,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "impeachmentDecisionDate"
+                                                                    }
+                                                                  },
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "billPromulgationDate"
+                                                                    }
+                                                                  }
                                                                 }
                                                               }
                                                             ],
@@ -15867,41 +16010,16 @@
                                                             "args": [
                                                               {
                                                                 "args": [
-                                                                  {
-                                                                    "dayLE": {
-                                                                      "days": 1,
-                                                                      "earlier": {
-                                                                        "event": {
-                                                                          "key": "impeachmentDecisionDate"
-                                                                        }
-                                                                      },
-                                                                      "later": {
-                                                                        "event": {
-                                                                          "key": "billPromulgationDate"
-                                                                        }
-                                                                      }
-                                                                    }
-                                                                  }
+                                                                  "impeachmentGranted",
+                                                                  "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                                  null,
+                                                                  null,
+                                                                  null
                                                                 ],
-                                                                "op": "temporal"
-                                                              },
-                                                              {
-                                                                "args": [
-                                                                  {
-                                                                    "args": [
-                                                                      "impeachmentGranted",
-                                                                      "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
-                                                                      null,
-                                                                      null,
-                                                                      null
-                                                                    ],
-                                                                    "op": "fact"
-                                                                  }
-                                                                ],
-                                                                "op": "not"
+                                                                "op": "fact"
                                                               }
                                                             ],
-                                                            "op": "and"
+                                                            "op": "not"
                                                           }
                                                         ],
                                                         "op": "and"
@@ -15916,7 +16034,7 @@
                                             "op": "and"
                                           }
                                         ],
-                                        "op": "or"
+                                        "op": "and"
                                       }
                                     ],
                                     "op": "or"
