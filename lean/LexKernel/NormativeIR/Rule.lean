@@ -96,9 +96,17 @@ structure Slot where
   standard : ProofStandard := .highProbability
   deriving Repr
 
+/-- Which assignment, if any, is authorized when the legislature or
+    model author has supplied neither a party nor a procedural role? -/
+inductive FactFallback where
+  | leaveOpen
+  | fromRecord
+  deriving DecidableEq, Repr
+
 inductive ConditionExpr where
   | fact (key label : String) (standard : Option ProofStandard := none)
       (bearer : Option String := none) (role : Option BurdenRoleIR := none)
+      (fallback : FactFallback := .leaveOpen)
   | slot (s : Slot)
   | judgment (key : Judgment)
   | normValid (ruleId : String)

@@ -131,7 +131,7 @@ theorem comparison_nonempty (c : Case) (ts : List BiTemporalTable) (op : CmpOp)
 theorem Program.lower_wf (p : Program) (c : Case) (l : EvalLayer)
     (who : String) (n : Bool) (e : ConditionExpr) : (p.lower c l who n e).wf := by
   induction e generalizing n with
-  | fact _ _ _ _ _ | temporal _ | absent _ => exact Or.inl rfl
+  | fact _ _ _ _ _ _ | temporal _ | absent _ => exact Or.inl rfl
   | slot _ | judgment _ | normValid _ => exact True.intro
   | supportedBy _ _ =>
     rw [Program.lower]

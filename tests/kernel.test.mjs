@@ -268,11 +268,11 @@ test("evidence metadata cannot launder heuristic provenance",()=>{
   }
 });
 
-test("unassigned burdens admit procedural roles but reject invented parties", () => {
+test("a named procedural party cannot supply an unallocated burden", () => {
   const facts = burdenBearer => request({leaseEnded:{kind:"unproven",std:"highProbability",burdenBearer}, depositUnreturned:true});
   assert.match(evaluate(facts("bogus")).error, /unknown burden bearer/);
-  assert.equal(evaluate(facts("$proponent")).rules["RULE-HL-4-2"].adjudicative,"false");
-  assert.equal(evaluate(facts("$opponent")).rules["RULE-HL-4-2"].adjudicative,"true");
+  assert.equal(evaluate(facts("$proponent")).rules["RULE-HL-4-2"].adjudicative,"unknown");
+  assert.equal(evaluate(facts("$opponent")).rules["RULE-HL-4-2"].adjudicative,"unknown");
 });
 
 test("implied renewal and its notice power begin after the last lease day",()=>{

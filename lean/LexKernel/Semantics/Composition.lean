@@ -246,8 +246,8 @@ private def validate (here other : List StatutoryRule) (amounts states : List St
       if reserved k && (u != .won || !amounts.contains k) then throw "unbound amount port"
     for leaf in r.leaves do
       match leaf with
-      | .fact k _ std bearer role =>
-        if reserved k && (!states.contains k || std.isSome || bearer.isSome || role.isSome) then
+      | .fact k _ std bearer role fallback =>
+        if reserved k && (!states.contains k || std.isSome || bearer.isSome || role.isSome || fallback != .leaveOpen) then
           throw "unbound or reclassified state port"
       | .supportedBy id k =>
         if foreignIds.contains id || foreignKeys.contains k.canonical then

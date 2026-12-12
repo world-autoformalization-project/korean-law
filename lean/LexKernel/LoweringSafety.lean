@@ -16,13 +16,13 @@ open Semantics Expressiveness
     references are observed later, at each pair of WFS bounds. -/
 noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer) (who : String)
     (negative : Bool) : ConditionExpr → Formula
-  | .fact k _ standard bearer role =>
+  | .fact k _ standard bearer role fallback =>
     .constant (.ok (match evidence c k with
       | none => .tUnknown
       | some e => match l with
         | .epistemic => e.resolvesTo3Opt standard
         | .adjudicative | .pleadingClosure =>
-          e.evalAdjudicative standard bearer who .preconditions negative (role.map burdenRoleIRToCore)))
+          fallback.assess e standard bearer role who negative))
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
@@ -49,7 +49,7 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     (who : String) (negative : Bool) (e : ConditionExpr) :
     p.lower c l who negative e = (p.sourceFormula c l who negative e).compile := by
   induction e generalizing negative with
-  | fact k _ _ _ _ =>
+  | fact k _ _ _ _ _ =>
     simp only [Program.lower, Program.sourceFormula, Formula.compile]
     cases evidence c k <;> cases l <;> rfl
   | slot _ | judgment _ | normValid _ | absent _ | cmp _ _ _ | temporal _ => rfl
@@ -64,6 +64,31 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     simp only [Program.lower, Program.sourceFormula, Program.guardSelected, ha, hb]
     rw [Bool.or_comm, apply_ite Formula.compile]
     rfl
+
+/-- Bare facts receive exactly the same reading across parties and
+    polarities. No higher layer can supply a missing allocation. -/
+theorem Program.unassigned_reading (p : Program) (c : Case) (l : EvalLayer)
+    (who k label : String) (std : Option ProofStandard) (negative : Bool) :
+    p.lower c l who negative (.fact k label std) =
+      .cConst (.ok (((evidence c k).map (·.resolvesTo3Opt std)).getD .tUnknown)) := by
+  simp only [Program.lower]
+  cases evidence c k <;> cases l <;> rfl
+
+/-- At any two bounds, an unallocated observation cannot establish both
+    the positive and negative literal, even for opposing proponents. -/
+theorem Program.unassigned_consistent (p : Program) (c : Case) (l : EvalLayer)
+    (a b k label : String) (std : Option ProofStandard) (x y x' y' : List Bool) :
+    let v := fun (who : String) (pos neg : List Bool) (e : ConditionExpr) =>
+      evalCondPolarity (p.compile c l) (p.environment c) l who false pos neg
+        (p.lower c l who false e)
+    let fact := ConditionExpr.fact k label std
+    isDefTrue (v a x y fact) = true → isDefTrue (v b x' y' (.neg fact)) = false := by
+  dsimp only
+  rw [show p.lower c l b false (.neg (.fact k label std)) =
+      (p.lower c l b true (.fact k label std)).cNot from rfl]
+  rw [eval_cNot, unassigned_reading, unassigned_reading]
+  simp only [evalCondPolarity]
+  cases ((evidence c k).map (·.resolvesTo3Opt std)).getD .tUnknown <;> decide
 
 /-- All components of the result agree, even when arithmetic can fail.
     The input polarity applies to both fact specialization and WFS lookup. -/

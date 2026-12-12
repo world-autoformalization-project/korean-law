@@ -142,7 +142,8 @@ fn render(v: &V) -> Result<String> {
     Ok(match text(&v["op"])? {
         "fact" => {
             let mut details = vec![s(0)];
-            for (i, name) in [(2, "증명도"), (3, "부담"), (4, "역할")] {
+            for (i, name) in [(2, "증명도"), (3, "부담"), (4, "역할"), (5, "부담 배정")]
+            {
                 if !a[i].is_null() {
                     details.push(format!("{name} {}", s(i)));
                 }

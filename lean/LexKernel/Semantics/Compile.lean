@@ -299,7 +299,9 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
         throw ("inconsistent transition declaration: " ++ r.id)
     for leaf in r.leaves do
       match leaf with
-      | .fact key _ _ (some who) role =>
+      | .fact key _ _ bearer role .fromRecord =>
+        if bearer.isSome || role.isSome then throw ("ambiguous burden source: " ++ key)
+      | .fact key _ _ (some who) role .leaveOpen =>
         if isBlankString who then throw ("empty static burden bearer: " ++ key)
         if let some assignment := role then
           let proponent := who == "$proponent" || who == r.proponent
@@ -387,7 +389,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     for leaf in r.leaves do
       if let .normValid id := leaf then
         unless rules.any (·.id == id) do throw ("unavailable norm: " ++ id)
-      if let .fact key _ _ bearer role := leaf then
+      if let .fact key _ _ bearer role _ := leaf then
         if (c.fact key).isSome && (evidence c key).isNone then throw ("expected boolean evidence: " ++ key)
         if let some (.unproven who _) := evidence c key then
           if bearer.isNone && role.isNone && !r.acceptsBearer who then
@@ -422,13 +424,28 @@ def Program.resolvedOrigin (p : Program) (id : String) (k : Judgment) : Option T
   (p.accrued.lookup (id,k.canonical)).orElse fun _ =>
     if p.missingOrigin id k then some .tUnknown else none
 
+/-- A caller can report whose proof failed without being authorized to
+    decide who bears the procedural risk of that failure. -/
+def FactFallback.party (policy : FactFallback) (bearer : Option String)
+    (e : Option (EpistemicStatus String)) : Option String :=
+  resolveEffectiveBearer bearer (match policy,e with
+    | .fromRecord, some (.unproven who _) => some who
+    | _, _ => none)
+
+def FactFallback.assess (policy : FactFallback) (e : EpistemicStatus String)
+    (standard : Option ProofStandard) (bearer : Option String) (role : Option BurdenRoleIR)
+    (proponent : String) (negative : Bool) : Truth3 :=
+  let party := policy.party bearer (some e)
+  if party.isNone && role.isNone then e.resolvesTo3Opt standard
+  else e.evalAdjudicative standard party proponent .preconditions negative (role.map burdenRoleIRToCore)
+
 @[nospecialize] def Program.lower (p : Program) [table : p.OriginTable] (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
-  | .fact k _ std bearer role =>
+  | .fact k _ std bearer role fallback =>
     let v := match evidence c k with
       | none => Truth3.tUnknown
       | some e => if layer == .epistemic then e.resolvesTo3Opt std else
-          e.evalAdjudicative std bearer proponent .preconditions negative (role.map burdenRoleIRToCore)
+          fallback.assess e std bearer role proponent negative
     .cConst (.ok v)
   | .slot s => .atom (.slot s.id s.standard s.bearer none)
   | .supportedBy id k =>
