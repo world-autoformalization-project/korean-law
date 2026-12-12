@@ -181,7 +181,27 @@ fn render(v: &V) -> Result<String> {
         x => bail!("unsupported IR node: {x}"),
     })
 }
+fn day_point(point: &V) -> Result<&str> {
+    if point == "asOf" {
+        return Ok("평가일");
+    }
+    if let Some(v) = point.get("fixed") {
+        return date(&v["date"]);
+    }
+    nonblank(&point["event"]["key"])
+}
+
 fn temporal(t: &V) -> Result<String> {
+    if let Some(v) = t.get("dayLE") {
+        let a = day_point(&v["earlier"])?;
+        let b = day_point(&v["later"])?;
+        let n = v["days"].as_u64().context("day offset")?;
+        return Ok(if n == 0 {
+            format!("{a} ≤ {b}")
+        } else {
+            format!("{a} + {n}일 ≤ {b}")
+        });
+    }
     if let Some(v) = t.get("nextDay") {
         let keys = array(&v["keys"])?
             .iter()
@@ -902,6 +922,11 @@ mod conclusion_tests {
         assert!(render(&rule["pre"]).unwrap().contains("issued"));
         rule["pre"]["args"][1]["args"][1]["args"][0] = json!("revoked");
         assert!(check_nodes(&rule, &rules, &Index::new()).is_err());
+        let point = json!({"dayLE":{"earlier":{"fixed":{"date":"2024-04-25"}},"later":{"event":{"key":"opening"}},"days":0}});
+        assert_eq!(temporal(&point).unwrap(), "2024-04-25 ≤ opening");
+        let elapsed =
+            json!({"dayLE":{"earlier":{"event":{"key":"received"}},"later":"asOf","days":15}});
+        assert_eq!(temporal(&elapsed).unwrap(), "received + 15일 ≤ 평가일");
         let t = json!({"nextDay":{"keys":["expiry"],"byEvent":"receipt"}});
         assert!(temporal(&t).unwrap().contains("receipt"));
     }

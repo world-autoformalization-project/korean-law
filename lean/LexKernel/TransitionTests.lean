@@ -28,6 +28,20 @@ theorem event_order_requires_observation (t : EventTimeline)
     (TemporalEffect.onOrBefore "grant" "receipt").holds t = none := by
   simp [TemporalEffect.holds, ha]
 
+private def days (a b : Date) (n : Nat) :=
+  (TemporalEffect.dayLE (.fixed a) .asOf n).holds ⟨b,fun _ => none⟩
+#guard days ⟨2024,2,28⟩ ⟨2024,3,1⟩ 2 == some true
+#guard days ⟨2025,2,28⟩ ⟨2025,3,1⟩ 2 == some false
+#guard days ⟨2025,2,29⟩ ⟨2025,3,1⟩ 0 == none
+#guard days ⟨2025,12,20⟩ ⟨2026,1,4⟩ 15 == some true
+#guard days ⟨2025,12,20⟩ ⟨2026,1,3⟩ 15 == some false
+#guard days jan jan 0 == some true
+
+theorem fixed_bound_requires_event (t : EventTimeline) (k : String) (d : Date)
+    (h : t.event k = none) :
+    (TemporalEffect.dayLE (.event k) (.fixed d)).holds t = none := by
+  simp [TemporalEffect.holds,DatePoint.resolve,h]
+
 private def cancellation : InstitutionalAct where
   scope := ⟨["A","B"], "contract", "J", some jan, none⟩
   occurred := some mar

@@ -98,3 +98,5 @@ The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest path
 [Repartition](LexKernel/Semantics/Decomposition.lean) preserves ordered compiler inputs. Crossing a stage boundary requires a separate proof. Feedback.solveMonotone uses a proof about the actual trial function for the current case.
 
 [Exercise-time checks](../docs/semantics/transitions.md) bind a named power and the complete exercise premise to the recorded event. A later grant cannot authorize a past exercise.
+
+TemporalEffect.dayLE compares two calendar dates with an optional displacement in days. DatePoint.fixed cannot be overridden by case input. DatePoint.event uses the visible record, and DatePoint.asOf uses the current evaluation cutoff.

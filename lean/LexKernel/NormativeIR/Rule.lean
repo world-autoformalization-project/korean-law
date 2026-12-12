@@ -60,7 +60,22 @@ inductive ValueExpr : Dimension → Type where
 
 abbrev Money := ValueExpr .won
 
+def Date.iso (d : Date) : String :=
+  let pad := fun (n : Nat) => if n < 10 then "0" ++ toString n else toString n
+  String.mk (List.replicate (4 - (toString d.year).length) '0') ++
+    s!"{d.year}-{pad d.month}-{pad d.day}"
+
+instance : ToJson Date := ⟨fun d => .str d.iso⟩
+
+/-- The same day comparison accepts immutable statutory dates and observed events. -/
+inductive DatePoint where
+  | fixed (date : Date)
+  | event (key : String)
+  | asOf
+  deriving Repr, ToJson
+
 inductive TemporalEffect where
+  | dayLE (earlier later : DatePoint) (days : Nat := 0)
   | nextDay (keys : List String) (byEvent : Option String := none)
   | onOrBefore (earlier later : String)
   | elapsed (event : String) (months : Nat)
