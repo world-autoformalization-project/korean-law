@@ -1,4 +1,5 @@
 import LexKernel.Ports.CaseInput
+import LexKernel.Ports.StrictJson
 import LexKernel.Semantics.Justification
 
 /-! Isolated input for contextual argument networks. Descriptive text never
@@ -100,23 +101,6 @@ def parse (j : Json) : Except String Request := do
   distinct (prefs.map fun p => (p.context,p.stronger,p.weaker)) "preference"
   return ⟨← parseContext j, ← textField j "question", ← strings j "facts", sources, args, attacks, prefs⟩
 
-/-- On valid JSON each colon outside a string denotes exactly one object field.
-    Lean's JSON map folds duplicate keys, including escaped spellings. Comparing
-    field counts before and after serialization detects that information loss. -/
-private def fieldCount (line : String) : Nat := Id.run do
-  let mut quoted := false
-  let mut escaped := false
-  let mut count := 0
-  for c in line.data do
-    if escaped then escaped := false
-    else if c == '\\' then escaped := true
-    else if c == '"' then quoted := !quoted
-    else if !quoted && c == ':' then count := count + 1
-  return count
-
-def parseLine (line : String) : Except String Request := do
-  let j ← Json.parse line
-  unless fieldCount line == fieldCount j.compress do throw "duplicate JSON field"
-  parse j
+def parseLine (line : String) : Except String Request := StrictJson.parse line >>= parse
 
 end LexKernel.Ports.Arguments

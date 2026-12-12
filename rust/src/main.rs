@@ -6,13 +6,14 @@ mod port;
 mod projections;
 mod protocol;
 mod review;
+mod strict_json;
 #[cfg(test)]
 mod tests;
 use anyhow::{bail, ensure, Context, Result};
 use interpretive::Mode;
 use serde_json::{json, Value as V};
 use std::{
-    io::{self, BufRead, Write},
+    io::{self, BufRead, Read, Write},
     process::{Command, Stdio},
 };
 
@@ -43,7 +44,7 @@ fn evaluate(mode: Mode) -> Result<()> {
     for line in io::stdin().lock().lines() {
         let line = line?;
         let mut execute = || -> Result<V> {
-            let case: V = serde_json::from_str(&line)?;
+            let case = strict_json::parse(&line)?;
             interpretive::evaluate(case, mode, &mut |request| {
                 writeln!(input, "{request}")?;
                 Ok(serde_json::from_str(
@@ -80,7 +81,9 @@ fn main() -> Result<()> {
             audit::validate(&ir)?;
             if args[0] == "review" {
                 let annotation = if args.len() == 3 {
-                    Some(serde_json::from_reader(io::stdin().lock())?)
+                    let mut raw = String::new();
+                    io::stdin().lock().read_to_string(&mut raw)?;
+                    Some(strict_json::parse(&raw)?)
                 } else {
                     None
                 };

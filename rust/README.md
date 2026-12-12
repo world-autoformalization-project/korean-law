@@ -2,6 +2,7 @@
 
 `lexctl` runs at the checkout root. `main.rs` composes Lean subprocesses, file access and the isolated interpretation adapter. The pinned dependency graph is in `Cargo.lock`.
 
+- [strict_json.rs](src/strict_json.rs) rejects duplicate field names in evaluation requests and review sheets before interpreting the decoded input. Repeating a field name in separate objects is allowed.
 - `eval` forwards JSONL to the Lean executable. `eval --explore` applies proposals only to unspecified slots and compares rule outcomes with a separate strict run.
 - `check` loads the Lean export and source records, checks authorization and overrides, verifies hashes, compares the reviewed expression pointers and checks deterministic reports and TLA+ files. `sync` writes the same projections after validation.
 - `audit.rs` operates on values. `projections.rs` owns filesystem effects. `protocol.rs` evaluates a finite protocol definition by breadth-first search and emits TLC inputs. Keep statutory decisions in Lean.
