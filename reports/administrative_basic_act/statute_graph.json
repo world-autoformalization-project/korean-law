@@ -1,0 +1,601 @@
+{
+  "edges": [
+    [
+      "RULE-ADMIN-15-RECORD",
+      "references",
+      "RULE-ROAD-61-1-PERMIT"
+    ],
+    [
+      "RULE-ADMIN-15-RECORD",
+      "supportedBy",
+      "RULE-ROAD-61-1-PERMIT"
+    ],
+    [
+      "RULE-ADMIN-15-VOID",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15-VOID",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "references",
+      "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "supportedBy",
+      "RULE-ADMIN-15-RECORD"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/administrative_basic_act",
+    "statuteId": "KR-LAW-ADMIN-BASIC",
+    "stipulable": [],
+    "tables": [],
+    "title": "행정기본법"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제15조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "처분이 있은 날과 처분의 존재를 확인함. 도로점용허가 경로는 기관·수신인·처분의 동일성을 요구하고 허가일보다 늦은 처분일은 별도 도달 확인을 요구함",
+          "phrase": "처분은",
+          "rationale": "권능의 입증이 부족해도 별도 관찰에 따른 처분의 존재를 판단할 수 있음. 도달과 처분일 검토는 입력의 전제임",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_disposition_recorded",
+            [
+              "agency",
+              "recipient",
+              "disposition"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-09-19",
+      "id": "RULE-ADMIN-15-RECORD",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "dispositionDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "dispositionObserved",
+                  "외부에 표시된 이 처분을 독립적으로 확인함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  [
+                    "sameRoadPermit"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "sameRoadPermit",
+                          "해당 기관·수신인·처분이 이 도로점용허가와 일치함",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "roadPermitDate",
+                                  "later": "dispositionDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "dispositionDate",
+                                          "later": "roadPermitDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      "laterPermitDelivery",
+                                      "이 허가가 허가일 뒤 지정한 처분일에 도달함을 확인함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "or"
+                              },
+                              {
+                                "args": [
+                                  "RULE-ROAD-61-1-PERMIT",
+                                  {
+                                    "args": [
+                                      "road_occupation_permit_issued",
+                                      [
+                                        "roadAuthority",
+                                        "applicant",
+                                        "facility",
+                                        "roadApplication"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "supportedBy"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          0,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "agency",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-1-PERMIT"
+      ],
+      "regime": "literalOnly",
+      "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",
+      "source": "ADMIN-ART-15",
+      "temporal": null,
+      "title": "처분의 존재 및 기준일 도래",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제15조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "처음부터 무효라는 판단은 다투는 자 부담의 고도 개연성 슬롯으로 둠",
+          "phrase": "무효인 처분",
+          "rationale": "개별 처분의 위법이나 수권 경로 실패만으로 무효를 단정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_disposition_void_initially",
+            [
+              "agency",
+              "recipient",
+              "disposition"
+            ]
+          ],
+          "op": "institution"
+        },
+        {
+          "args": [
+            "disposition",
+            "void"
+          ],
+          "op": "validity"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-09-19",
+      "id": "RULE-ADMIN-15-VOID",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ADMIN-15-RECORD",
+              {
+                "args": [
+                  "administrative_disposition_recorded",
+                  [
+                    "agency",
+                    "recipient",
+                    "disposition"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "ADMIN-SLOT-15-NULLITY",
+              "처분이 처음부터 무효임",
+              "challenger",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "challenger",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",
+      "source": "ADMIN-ART-15",
+      "temporal": null,
+      "title": "무효인 처분의 처음부터 효력 불발생",
+      "to": null,
+      "validity": "LexKernel.LegalValidity.void"
+    },
+    {
+      "anchor": "asOf",
+      "article": "제15조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "취소·철회의 권한과 효력일 및 기타 소멸일을 분리하여 각 효력일 전날까지만 통용을 인정함",
+          "phrase": "소멸되기 전까지는",
+          "rationale": "부분 소멸, 효력정지, 소급 범위는 별도 검토하며 제소나 제소기간 경과만으로 효과를 바꾸지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "처분의 적법성과 구별하고 무효 여부 미정은 그대로 보존함",
+          "phrase": "유효한 것으로 통용된다",
+          "rationale": "단서의 입증 부족만으로 처음부터 효력이 있다고 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_disposition_operative",
+            [
+              "agency",
+              "recipient",
+              "disposition"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-09-19",
+      "id": "RULE-ADMIN-15",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ADMIN-15-RECORD",
+              {
+                "args": [
+                  "administrative_disposition_recorded",
+                  [
+                    "agency",
+                    "recipient",
+                    "disposition"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "ADMIN-SLOT-15-NULLITY",
+                      "처분이 처음부터 무효임",
+                      "challenger",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "annulmentEffectiveDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 1,
+                                  "earlier": "asOf",
+                                  "later": {
+                                    "event": {
+                                      "key": "annulmentEffectiveDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "competentAnnulment",
+                                  "해당 소멸 행위를 한 기관에 권한이 있음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "noAnnulment",
+                          "기준일까지 취소 없음",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "withdrawalEffectiveDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 1,
+                                      "earlier": "asOf",
+                                      "later": {
+                                        "event": {
+                                          "key": "withdrawalEffectiveDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "competentWithdrawal",
+                                      "해당 소멸 행위를 한 기관에 권한이 있음",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              "noWithdrawal",
+                              "기준일까지 철회 없음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "guarded"
+                      },
+                      {
+                        "args": [
+                          [
+                            "dispositionExpiryDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 1,
+                                  "earlier": "asOf",
+                                  "later": {
+                                    "event": {
+                                      "key": "dispositionExpiryDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "noOtherExpiry",
+                              "기준일까지 기간 만료 등 다른 소멸 사유 없음",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "guarded"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "agency",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ADMIN-15-RECORD"
+      ],
+      "regime": "literalOnly",
+      "sha256": "7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e",
+      "source": "ADMIN-ART-15",
+      "temporal": null,
+      "title": "행정처분이 현재 유효한 것으로 통용되는지 여부",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.Administration.Concepts
 import LexKernel.Laws.Statutes.CivilProcedureAct.Concepts
 import LexKernel.NormativeIR.Profile
 import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
@@ -10,7 +11,7 @@ import LexKernel.Laws.Statutes.RoadAct.Concepts
 import LexKernel.Laws.Statutes.PromulgationAct
 
 namespace LexKernel.Laws
-open Grounding
+open Grounding Statutes.Administration
 open Constitution.RepublicOfKorea.Concepts Statutes.CivilCode.Concepts
 open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.CriminalProcedureAct.Concepts
 
@@ -18,6 +19,8 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
   Statutes.CivilProcedureAct.Concepts.profile,
+  ⟨"administrativeAction",[recorded, operative, voidInitially, appealRoute, shortPeriod,
+    longPeriod, fixedPeriod, timelyFiling]⟩,
   ⟨"roadDecree",[Statutes.PromulgationAct.decreeWaitingPeriod, Statutes.RoadAct.Concepts.decreePublished,
     Statutes.RoadAct.Concepts.decreeInForce]⟩,
   ⟨"roadPermit",[Statutes.RoadAct.Concepts.listedKind, Statutes.RoadAct.Concepts.permitIssued]⟩,

@@ -2244,5 +2244,126 @@
       "path": "/pre/args/0/args/1/args/0",
       "expected": "civilProvisionalEnforcement"
     }
+  ],
+  "RULE-ADMIN-15-RECORD": [
+    {
+      "phrase": "처분은",
+      "path": "/pre/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "dispositionDate"
+    },
+    {
+      "phrase": "처분은",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "dispositionObserved"
+    }
+  ],
+  "RULE-ADMIN-15-VOID": [
+    {
+      "phrase": "무효인 처분",
+      "path": "/pre/args/1/args/0",
+      "expected": "ADMIN-SLOT-15-NULLITY"
+    },
+    {
+      "phrase": "처음부터",
+      "path": "/conclusions/1/args/1",
+      "expected": "void"
+    }
+  ],
+  "RULE-ADMIN-15": [
+    {
+      "phrase": "취소",
+      "path": "/pre/args/1/args/1/args/0/args/0/0",
+      "expected": "annulmentEffectiveDate"
+    },
+    {
+      "phrase": "철회",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/0",
+      "expected": "withdrawalEffectiveDate"
+    },
+    {
+      "phrase": "기간의 경과",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/0",
+      "expected": "dispositionExpiryDate"
+    },
+    {
+      "phrase": "유효한 것으로 통용된다",
+      "path": "/conclusions/0/args/0",
+      "expected": "administrative_disposition_operative"
+    }
+  ],
+  "RULE-AL-20-1-APPEAL": [
+    {
+      "phrase": "행정심판청구가 있은 때",
+      "path": "/pre/args/0/args/0",
+      "expected": "administrativeAppealFiled"
+    },
+    {
+      "phrase": "잘못 알린 경우",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0",
+      "expected": "incorrectAppealNotice"
+    },
+    {
+      "phrase": "행정심판청구가 있은 때",
+      "path": "/pre/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "administrativeAppealDate"
+    },
+    {
+      "phrase": "행정심판청구가 있은 때",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-20-1-REVIEW"
+    }
+  ],
+  "RULE-AL-20-1": [
+    {
+      "phrase": "안 날부터",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "dispositionKnownDate"
+    },
+    {
+      "phrase": "90일 이내",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 91
+    },
+    {
+      "phrase": "재결서의 정본을 송달받은 날",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "reviewServiceDate"
+    }
+  ],
+  "RULE-AL-20-2": [
+    {
+      "phrase": "1년",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/0/elapsed/months",
+      "expected": 12
+    },
+    {
+      "phrase": "裁決이 있은 날",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key",
+      "expected": "reviewDecisionDate"
+    },
+    {
+      "phrase": "정당한 사유",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-20-2-CAUSE"
+    }
+  ],
+  "RULE-AL-20-3": [
+    {
+      "phrase": "불변기간",
+      "path": "/conclusions/0/args/0",
+      "expected": "annulment_ninety_days_peremptory"
+    }
+  ],
+  "RULE-AL-20-2-FILED": [
+    {
+      "phrase": "제기하지 못한다",
+      "path": "/establishedAt",
+      "expected": "annulmentFilingDate"
+    },
+    {
+      "phrase": "취소소송은",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "RULE-AL-20-2"
+    }
   ]
 }

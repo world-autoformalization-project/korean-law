@@ -40,7 +40,7 @@ private def publish : Case where
   slot k := if k == Constitution.RepublicOfKorea.decreeSpecificity.id then some (.proved .highProbability)
     else none
 
-private def request : Case where
+def request : Case where
   timeline := ⟨⟨2026,9,21⟩,fun k => if k == "roadPermitDate" then some decree.date else none⟩
   fact k := if ["newPrivateRoadOccupation","roadFacilityIsLamp","competentRoadAuthority","roadPermitIssued"].contains k
     then some (.flag true) else none
@@ -49,12 +49,16 @@ private def request : Case where
 private def deny (c : Case) (key : String) :=
   {c with fact := fun k => if k == key then some (.flag false) else c.fact k}
 
-private def evaluate (application : Case) (issuance := publish) (bill := vote) := do
+def proceedings (application : Case) (additional : List StatutePackage)
+    (issuance := publish) (bill := vote) := do
   let plan : Plan := {
     authorities := [Constitution.RepublicOfKorea.statute,NationalAssemblyAct.statute,PromulgationAct.statute]
-    standing := []
+    standing := additional
     measures := [decree,law] }
-  let result ← run plan [(← decree.key,issuance),(← law.key,bill)] application
+  run plan [(← decree.key,issuance),(← law.key,bill)] application
+
+private def evaluate (application : Case) (issuance := publish) (bill := vote) := do
+  let result ← proceedings application [] issuance bill
   let permit := match result.downstream with
     | none => none
     | some a =>

@@ -1,0 +1,195 @@
+[
+  {
+    "vectorId": "AL_20_PAST",
+    "description": "현재는 90일이 지났어도 당시 소는 기간 안에 제기됨.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1": "false",
+          "RULE-AL-20-2": "true",
+          "RULE-AL-20-3": "true",
+          "RULE-AL-20-2-FILED": "true"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_in_time(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_20_YEAR",
+    "description": "뒤늦게 알았더라도 처분일부터 1년이 지났고 정당한 사유도 없음.",
+    "request": {
+      "timeline": {
+        "asOf": "2027-06-02",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2027-05-15",
+          "annulmentFilingDate": "2027-06-02"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-20-2-CAUSE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1": "true",
+          "RULE-AL-20-2": "false",
+          "RULE-AL-20-3": "true",
+          "RULE-AL-20-2-FILED": "false"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_in_time(plaintiff,disposition,annulmentAction)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_20_CAUSE",
+    "description": "정당한 사유가 있으므로 1년 요건의 예외에 해당함.",
+    "request": {
+      "timeline": {
+        "asOf": "2027-06-02",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2027-05-15",
+          "annulmentFilingDate": "2027-06-02"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-20-2-CAUSE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1": "true",
+          "RULE-AL-20-2": "true",
+          "RULE-AL-20-3": "true",
+          "RULE-AL-20-2-FILED": "true"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_in_time(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_20_NOTICE",
+    "description": "행정청의 오고지 후 심판청구를 한 경우 정본 송달일이 90일의 기준임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-03",
+          "annulmentFilingDate": "2026-08-25",
+          "administrativeAppealDate": "2026-06-15",
+          "reviewDecisionDate": "2026-08-10",
+          "reviewServiceDate": "2026-08-15"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noWithdrawal": true,
+        "noOtherExpiry": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": true,
+        "shortPeriodExtended": false,
+        "longPeriodExtended": false,
+        "administrativeAppealAvailable": false,
+        "incorrectAppealNotice": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-20-1-REVIEW": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-20-1": "true",
+          "RULE-AL-20-2": "true",
+          "RULE-AL-20-3": "true",
+          "RULE-AL-20-2-FILED": "true"
+        },
+        "judgments": {
+          "institutionalFact:annulment_filed_in_time(plaintiff,disposition,annulmentAction)": "true"
+        }
+      }
+    }
+  }
+]
