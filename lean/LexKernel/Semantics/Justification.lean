@@ -157,16 +157,16 @@ def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except Stri
   (← d.resolveAll ctx).lookup key
 
 /-- Include rebuttals of this path without borrowing alternative producers. -/
-def supportNode (p : Program) (producer : Nat) (r : StatutoryRule) (k : Judgment) : Nat :=
+@[nospecialize] def supportNode (p : Program) [table : p.OriginTable] (producer : Nat) (r : StatutoryRule) (k : Judgment) : Nat :=
   let path := (r.id,k.canonical)
-  if p.origins.contains path then p.rules.length + p.keys.length + p.origins.indexOf path
+  if table.paths.contains path then p.rules.length + p.keys.length + table.paths.indexOf path
   else producer
 
 /-- Reachability is computed on the actual compiled guards. A stipulation can
     be discharged by a successful producer that neither reads another assertion
     nor circles back through this same stipulation. Never switch to a different
     fallback branch merely by deleting the stipulation and re-lowering. -/
-def stipulationDependencies (p : Program) (c : Case) (d : Decision)
+@[nospecialize] def stipulationDependencies (p : Program) [p.OriginTable] (c : Case) (d : Decision)
     (compiled : CoreProgram) (graph : List (List SignedNode))
     (prior : Nat → HistoricalInputs := fun _ => {}) : Nat → List Judgment :=
   if c.stipulations.isEmpty then fun _ => []

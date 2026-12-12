@@ -99,11 +99,8 @@ private def scopedEffectJson (p : Program) (c : Case) (d : Decision) (r : Statut
     ("jurisdiction",.str query.jurisdiction), ("support",truth support),
     ("applies",truth (spec.applies t support query))]
 
-def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
-    (sensitivity : Option String := none) (query : Option EffectQuery := none) : Except String Json := do
-  let c := c.atRecord
-  if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
-  let p ← buildProgram laws c slice
+@[nospecialize] private def render (laws : List StatutePackage) (p : Program) [p.OriginTable] (c : Case)
+    (sensitivity : Option String) (query : Option EffectQuery) : Except String Json := do
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
   let (d,transitions) ← decisionWithTransitions p c
   let env := p.environment c
@@ -180,5 +177,12 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     ("transitions",toJson (transitions.map (transitionJson c transitions))),
     ("obligations",toJson ((p.obligations c d.closure).map obligationJson)),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+
+def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
+    (sensitivity : Option String := none) (query : Option EffectQuery := none) : Except String Json := do
+  let c := c.atRecord
+  if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
+  let p ← buildProgram laws c slice
+  render laws p c sensitivity query
 
 end LexKernel.Application

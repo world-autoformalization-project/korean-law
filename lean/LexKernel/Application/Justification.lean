@@ -80,7 +80,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
 
 /-- Attach the producer to its public proposition, never to every conclusion
     of the rule at once. Support status is read from the finished WFS result. -/
-def justificationPath (p : Program) (c : Case) (d : Decision) (compiled : CoreProgram)
+@[nospecialize] def justificationPath (p : Program) [p.OriginTable] (c : Case) (d : Decision) (compiled : CoreProgram)
     (graph : List (List SignedNode)) (stipulated : Nat → List Judgment)
     (k : Judgment) (r : StatutoryRule) (i : Nat)
     (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
