@@ -1,0 +1,364 @@
+{
+  "edges": [
+    [
+      "RULE-KR-49-PASS",
+      "references",
+      "RULE-KR-49-QUORUM"
+    ],
+    [
+      "RULE-KR-49-TIE",
+      "references",
+      "RULE-KR-49-QUORUM"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "constitution/republic_of_korea",
+    "statuteId": "KR-CONSTITUTION",
+    "stipulable": [],
+    "tables": [],
+    "title": "대한민국헌법"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제3장 국회 제49조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "특별규정 부재를 확인한 한 건의 표결을 입력",
+          "phrase": "특별한 규정이 없는 한",
+          "rationale": "특별규정 검토 누락을 일반 정족수의 적용 근거로 삼지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "출석자가 결석자보다 많은지 비교",
+          "phrase": "재적의원 과반수의 출석",
+          "rationale": "표결 당시 재적의원 명단에서 각 의원은 한 분류에만 속함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "assembly_ordinary_quorum",
+            [
+              "assembly",
+              "motion"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "한 조문의 출석정족수, 가결 요건, 동수 부결 의제를 별도 판단으로 추적",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1988-02-25",
+      "id": "RULE-KR-49-QUORUM",
+      "level": 6,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "assemblyOrdinaryVote",
+              "헌법 또는 법률에 특별한 규정이 없는 표결",
+              null,
+              "assembly",
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "gt",
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "yes",
+                    "no",
+                    "abstain"
+                  ]
+                ],
+                "op": "count"
+              },
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "absent"
+                  ]
+                ],
+                "op": "count"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "assembly",
+      "protectedParty": null,
+      "rank": "constitution",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "roster": {
+        "classes": [
+          "yes",
+          "no",
+          "abstain",
+          "absent"
+        ],
+        "id": "assemblyMembers",
+        "unique": [],
+        "weights": []
+      },
+      "sha256": "9bb71d086533dae5d462b21d977813d0f65adb5f67c872b45998769d7ea93d14",
+      "source": "KR-ART-49",
+      "temporal": null,
+      "title": "일반 의결의 재적의원 과반수 출석",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3장 국회 제49조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "찬성 수가 반대와 기권의 합보다 커야 함",
+          "phrase": "출석의원 과반수의 찬성",
+          "rationale": "기권한 출석의원도 출석의원 수에 포함함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "assembly_motion_passed",
+            [
+              "assembly",
+              "motion"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "한 조문의 출석정족수, 가결 요건, 동수 부결 의제를 별도 판단으로 추적",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1988-02-25",
+      "id": "RULE-KR-49-PASS",
+      "level": 6,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "assembly_ordinary_quorum",
+                  [
+                    "assembly",
+                    "motion"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              "gt",
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "yes"
+                  ]
+                ],
+                "op": "count"
+              },
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "no",
+                    "abstain"
+                  ]
+                ],
+                "op": "count"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "assembly",
+      "protectedParty": null,
+      "rank": "constitution",
+      "rebuts": [],
+      "references": [
+        "RULE-KR-49-QUORUM"
+      ],
+      "regime": "literalOnly",
+      "roster": {
+        "classes": [
+          "yes",
+          "no",
+          "abstain",
+          "absent"
+        ],
+        "id": "assemblyMembers",
+        "unique": [],
+        "weights": []
+      },
+      "sha256": "9bb71d086533dae5d462b21d977813d0f65adb5f67c872b45998769d7ea93d14",
+      "source": "KR-ART-49",
+      "temporal": null,
+      "title": "일반 의결의 출석의원 과반수 찬성",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제3장 국회 제49조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "출석정족수가 충족된 표결에서 찬성과 반대 수가 같은 경우로 한정",
+          "phrase": "가부동수",
+          "rationale": "기권은 가부 양쪽에서 제외하고 전원 기권도 수적 동수로 처리",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "assembly_motion_rejected_on_tie",
+            [
+              "assembly",
+              "motion"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "한 조문의 출석정족수, 가결 요건, 동수 부결 의제를 별도 판단으로 추적",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": "가부동수인 때에는 부결된 것으로 본다.",
+      "from": "1988-02-25",
+      "id": "RULE-KR-49-TIE",
+      "level": 6,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "assembly_ordinary_quorum",
+                  [
+                    "assembly",
+                    "motion"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              "eq",
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "yes"
+                  ]
+                ],
+                "op": "count"
+              },
+              {
+                "args": [
+                  "assemblyMembers",
+                  [
+                    "no"
+                  ]
+                ],
+                "op": "count"
+              }
+            ],
+            "op": "cmp"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "assembly",
+      "protectedParty": null,
+      "rank": "constitution",
+      "rebuts": [],
+      "references": [
+        "RULE-KR-49-QUORUM"
+      ],
+      "regime": "literalOnly",
+      "roster": {
+        "classes": [
+          "yes",
+          "no",
+          "abstain",
+          "absent"
+        ],
+        "id": "assemblyMembers",
+        "unique": [],
+        "weights": []
+      },
+      "sha256": "9bb71d086533dae5d462b21d977813d0f65adb5f67c872b45998769d7ea93d14",
+      "source": "KR-ART-49",
+      "temporal": null,
+      "title": "일반 의결의 가부동수 부결 의제",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

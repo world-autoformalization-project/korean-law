@@ -565,5 +565,79 @@
       "path": "/effect/polarity",
       "expected": "refrain"
     }
+  ],
+  "RULE-KR-49-QUORUM": [
+    {
+      "phrase": "헌법 또는 법률에 특별한 규정이 없는 한",
+      "path": "/pre/args/0/args/0",
+      "expected": "assemblyOrdinaryVote"
+    },
+    {
+      "phrase": "재적의원 과반수",
+      "path": "/pre/args/1/args/0",
+      "expected": "gt"
+    },
+    {
+      "phrase": "출석",
+      "path": "/pre/args/1/args/1/args/1",
+      "expected": [
+        "yes",
+        "no",
+        "abstain"
+      ]
+    },
+    {
+      "phrase": "재적의원",
+      "path": "/pre/args/1/args/2/args/1",
+      "expected": [
+        "absent"
+      ]
+    }
+  ],
+  "RULE-KR-49-PASS": [
+    {
+      "phrase": "재적의원 과반수의 출석",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "assembly_ordinary_quorum"
+    },
+    {
+      "phrase": "출석의원 과반수",
+      "path": "/pre/args/1/args/0",
+      "expected": "gt"
+    },
+    {
+      "phrase": "찬성",
+      "path": "/pre/args/1/args/1/args/1",
+      "expected": [
+        "yes"
+      ]
+    },
+    {
+      "phrase": "출석의원",
+      "path": "/pre/args/1/args/2/args/1",
+      "expected": [
+        "no",
+        "abstain"
+      ]
+    }
+  ],
+  "RULE-KR-49-TIE": [
+    {
+      "phrase": "가부동수",
+      "path": "/pre/args/1/args/0",
+      "expected": "eq"
+    },
+    {
+      "phrase": "가부동수",
+      "path": "/pre/args/1/args/2/args/1",
+      "expected": [
+        "no"
+      ]
+    },
+    {
+      "phrase": "부결된 것으로 본다",
+      "path": "/conclusions/0/args/0",
+      "expected": "assembly_motion_rejected_on_tie"
+    }
   ]
 }

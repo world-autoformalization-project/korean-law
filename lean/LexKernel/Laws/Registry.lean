@@ -1,3 +1,4 @@
+import LexKernel.Laws.Constitution.RepublicOfKorea
 import LexKernel.Laws.Statutes.CriminalAct
 import LexKernel.Laws.Statutes.CriminalProcedureAct
 import LexKernel.Laws.Statutes.CivilCode
@@ -7,7 +8,7 @@ import LexKernel.Laws.Decrees.HousingLeaseDecree
 namespace LexKernel.Laws
 
 def registry : List StatutePackage :=
-  [Statutes.CivilCode.statute, Statutes.HousingLease.statute, Decrees.HousingLeaseDecree.statute, Statutes.CriminalAct.statute, Statutes.CriminalProcedureAct.statute]
+  [Statutes.CivilCode.statute, Statutes.HousingLease.statute, Decrees.HousingLeaseDecree.statute, Statutes.CriminalAct.statute, Statutes.CriminalProcedureAct.statute, Constitution.RepublicOfKorea.statute]
 
 open Statutes.HousingLease Decrees.HousingLeaseDecree
 
