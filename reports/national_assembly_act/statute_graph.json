@@ -1,0 +1,727 @@
+{
+  "edges": [
+    [
+      "RULE-NA-134-1",
+      "references",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-NA-134-2",
+      "references",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-NA-134-2-PROHIBITIONS",
+      "references",
+      "RULE-NA-134-2"
+    ],
+    [
+      "RULE-NA-134-2-PROHIBITIONS",
+      "supportedBy",
+      "RULE-NA-134-2"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/national_assembly_act",
+    "statuteId": "KR-LAW-NATIONAL-ASSEMBLY-ACT",
+    "stipulable": [],
+    "tables": [],
+    "title": "국회법"
+  },
+  "rules": [
+    {
+      "anchor": "impeachmentVoteDate",
+      "article": "제11장 탄핵소추 제134조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "serve_impeachment_resolution",
+        "actor": "legislationAndJudiciaryChairAsProsecutor",
+        "counterparty": "speaker",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "document",
+            "정본"
+          ],
+          [
+            "timing",
+            "withoutDelay"
+          ],
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "국회의장의 송달 의무 발생을 문서 종류와 수신자별로 표시하고 이행 시한을 일수로 환산하지 않음",
+          "phrase": "지체 없이",
+          "rationale": "정본 한 경로와 등본 세 경로의 송달 방식·도달·지체 여부를 의결만으로 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "serve_impeachment_resolution",
+              "actor": "speaker",
+              "counterparty": "legislationAndJudiciaryChairAsProsecutor",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "document",
+                  "정본"
+                ],
+                [
+                  "timing",
+                  "withoutDelay"
+                ],
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            {
+              "action": "serve_impeachment_resolution",
+              "actor": "speaker",
+              "counterparty": "constitutionalCourt",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "document",
+                  "등본"
+                ],
+                [
+                  "timing",
+                  "withoutDelay"
+                ],
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            {
+              "action": "serve_impeachment_resolution",
+              "actor": "speaker",
+              "counterparty": "officer",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "document",
+                  "등본"
+                ],
+                [
+                  "timing",
+                  "withoutDelay"
+                ],
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            {
+              "action": "serve_impeachment_resolution",
+              "actor": "speaker",
+              "counterparty": "agencyHead",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": [
+                [
+                  "document",
+                  "등본"
+                ],
+                [
+                  "timing",
+                  "withoutDelay"
+                ],
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "serve_impeachment_resolution",
+        "actor": "speaker",
+        "counterparty": "legislationAndJudiciaryChairAsProsecutor",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "document",
+            "정본"
+          ],
+          [
+            "timing",
+            "withoutDelay"
+          ],
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-04-17",
+      "id": "RULE-NA-134-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "serve_impeachment_resolution",
+        "actor": "speaker",
+        "counterparty": "legislationAndJudiciaryChairAsProsecutor",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": [
+          [
+            "document",
+            "정본"
+          ],
+          [
+            "timing",
+            "withoutDelay"
+          ],
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "judgment"
+      },
+      "proponent": "assembly",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-KR-65-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "b1b42d209d032e3be3b93212c61de6a15056a70884979b8e3711e5d04c87d422",
+      "source": "NA-ART-134-1",
+      "temporal": null,
+      "title": "탄핵소추 의결에 따른 국회의장의 소추의결서 정본·등본 송달 의무 발생",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "impeachmentServiceDate",
+      "article": "제11장 탄핵소추 제134조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "해당 의결 이후 정지 효력의 요건을 갖춘 송달일을 입력하고 그날을 포함함",
+          "phrase": "소추의결서가 송달되었을 때",
+          "rationale": "송달 대상별 도달의 효력과 당일 시각은 판정하지 않으며 의결일로 송달일을 대신하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "정지 개시 원인만 이식하고 종기는 헌법 제65조 제3항으로 확인함",
+          "phrase": "소추된 사람의 권한 행사는 정지되며",
+          "rationale": "권한행사 정지의 종기를 임명권자의 행위 제한에 그대로 적용하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "impeachment_resolution_served",
+            [
+              "officer",
+              "office",
+              "impeachmentMotion"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "같은 송달로 인한 정지 기산과 해당 임명권자에게 발생하는 두 금지의 적용 대상을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-04-17",
+      "id": "RULE-NA-134-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "impeachment_resolution",
+                  [
+                    "assembly",
+                    "officer",
+                    "office",
+                    "impeachmentMotion"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "impeachmentVoteDate",
+                      "later": "impeachmentServiceDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "impeachmentServiceDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "impeachmentDecisionDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "impeachmentServiceDate",
+                                  "later": "impeachmentDecisionDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded"
+                      },
+                      {
+                        "args": [
+                          [
+                            "impeachmentServiceDate"
+                          ],
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  0,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "impeachmentNotServed",
+                                  "기준일까지 이 소추의결서가 송달되지 않음",
+                                  null,
+                                  null,
+                                  null
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "not"
+                          }
+                        ],
+                        "op": "guarded"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "assembly",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-KR-65-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07",
+      "source": "NA-ART-134-2",
+      "temporal": null,
+      "title": "소추의결서 송달에 따른 권한행사 정지의 기산",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "impeachmentServiceDate",
+      "article": "제11장 탄핵소추 제134조 제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "receive_resignation",
+        "actor": "state",
+        "counterparty": "appointingAuthority",
+        "kind": "claim",
+        "polarity": "refrain",
+        "qualifiers": [
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "소추된 사람의 해당 직위에 관한 임명권자를 별도로 확인하고 국가에 대한 부작위 의무로 표시함",
+          "phrase": "임명권자는",
+          "rationale": "선출직 등 모든 직위에 임명권자가 존재한다고 가정하거나 개인적 청구권을 도출하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "송달에 따라 서로 다른 두 금지가 발생한 사실을 표시함",
+          "phrase": "사직원을 접수하거나 소추된 사람을 해임할 수 없다",
+          "rationale": "금지의 종기, 실제 위반, 사직·해임의 효력 또는 당연무효를 이 문언만으로 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "receive_resignation",
+              "actor": "appointingAuthority",
+              "counterparty": "state",
+              "kind": "duty",
+              "polarity": "refrain",
+              "qualifiers": [
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            {
+              "action": "dismiss_impeached_officer",
+              "actor": "appointingAuthority",
+              "counterparty": "state",
+              "kind": "duty",
+              "polarity": "refrain",
+              "qualifiers": [
+                [
+                  "motion",
+                  "impeachmentMotion"
+                ],
+                [
+                  "officer",
+                  "officer"
+                ],
+                [
+                  "office",
+                  "office"
+                ]
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "같은 송달로 인한 정지 기산과 해당 임명권자에게 발생하는 두 금지의 적용 대상을 구별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "receive_resignation",
+        "actor": "appointingAuthority",
+        "counterparty": "state",
+        "kind": "duty",
+        "polarity": "refrain",
+        "qualifiers": [
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-04-17",
+      "id": "RULE-NA-134-2-PROHIBITIONS",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "receive_resignation",
+        "actor": "appointingAuthority",
+        "counterparty": "state",
+        "kind": "privilege",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "motion",
+            "impeachmentMotion"
+          ],
+          [
+            "officer",
+            "officer"
+          ],
+          [
+            "office",
+            "office"
+          ]
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-NA-134-2",
+              {
+                "args": [
+                  "impeachment_resolution_served",
+                  [
+                    "officer",
+                    "office",
+                    "impeachmentMotion"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "appointsImpeachedOfficer",
+              "해당 소추 대상 직위에 관하여 이 주체가 임명권자임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "state",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-NA-134-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "9fab826e4a50ad3e4bf2f8bdae4cbdd93e0ebf534ffb7041445a2c227a3e0c07",
+      "source": "NA-ART-134-2",
+      "temporal": null,
+      "title": "송달에 따른 임명권자의 사직원 접수 금지와 해임 금지 발생",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

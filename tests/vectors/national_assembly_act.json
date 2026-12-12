@@ -1,0 +1,86 @@
+[
+  {
+    "vectorId": "NA_134_AWAITING_SERVICE",
+    "description": "가결 다음 날 송달 예정이므로 아직 권한행사는 정지되지 않음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-01",
+        "events": {
+          "impeachmentVoteDate": "2026-03-01",
+          "impeachmentServiceDate": "2026-03-02"
+        }
+      },
+      "facts": {
+        "impeachingPresident": true,
+        "impeachmentStillPending": true
+      },
+      "rosters": {
+        "impeachmentMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m",
+              "class": "signedYes",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-65-2": "true",
+          "RULE-NA-134-1": "true",
+          "RULE-NA-134-2": "false",
+          "RULE-NA-134-2-PROHIBITIONS": "false",
+          "RULE-KR-65-3": "false"
+        },
+        "judgments": {
+          "institutionalFact:impeachment_resolution_served(officer,office,impeachmentMotion)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "NA_134_SERVED_OFFICER",
+    "description": "공직자에 대한 소추의결서가 송달된 날 임명권자의 사직원 접수·해임 금지도 발생한다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-02",
+        "events": {
+          "impeachmentVoteDate": "2026-03-01",
+          "impeachmentServiceDate": "2026-03-02"
+        }
+      },
+      "facts": {
+        "impeachingPresident": false,
+        "otherImpeachableOfficer": true,
+        "impeachmentStillPending": true,
+        "appointsImpeachedOfficer": true
+      },
+      "rosters": {
+        "impeachmentMembers": {
+          "openWorld": false,
+          "rows": [
+            { "id": "m", "class": "signedYes", "included": true }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-65-2": "true",
+          "RULE-NA-134-1": "true",
+          "RULE-NA-134-2": "true",
+          "RULE-NA-134-2-PROHIBITIONS": "true",
+          "RULE-KR-65-3": "true"
+        },
+        "judgments": {
+          "institutionalFact:impeachment_resolution_served(officer,office,impeachmentMotion)": "true"
+        }
+      }
+    }
+  }
+]

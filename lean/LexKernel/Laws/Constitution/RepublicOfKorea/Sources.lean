@@ -46,6 +46,10 @@ def KR_ART_65_4 : Source :=
   ⟨"KR-ART-65-4", "제3장 국회 제65조 제4항", ⟨1988, 2, 25⟩, none,
     "f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e"⟩
 
+def KR_ART_71 : Source :=
+  ⟨"KR-ART-71", "제4장 정부 제1절 대통령 제71조", ⟨1988, 2, 25⟩, none,
+    "431214927ee90595c0e383854f73250de6134c405b70a7c34268b24ce6c7dcc4"⟩
+
 def KR_ART_111_1 : Source :=
   ⟨"KR-ART-111-1", "제6장 헌법재판소 제111조 제1항", ⟨1988, 2, 25⟩, none,
     "8fd721513c84ef290c35e3d6d1b2c259901af878a870e03ead40622cb3e301e8"⟩
@@ -53,6 +57,10 @@ def KR_ART_111_1 : Source :=
 def KR_ART_111_2 : Source :=
   ⟨"KR-ART-111-2", "제6장 헌법재판소 제111조 제2항", ⟨1988, 2, 25⟩, none,
     "c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79"⟩
+
+def KR_ART_111_3 : Source :=
+  ⟨"KR-ART-111-3", "제6장 헌법재판소 제111조 제3항", ⟨1988, 2, 25⟩, none,
+    "3f40243fd2136ecc7e957b9867722e957895d91f49ddfd0837d8c872e7873728"⟩
 
 def KR_ART_111_4 : Source :=
   ⟨"KR-ART-111-4", "제6장 헌법재판소 제111조 제4항", ⟨1988, 2, 25⟩, none,

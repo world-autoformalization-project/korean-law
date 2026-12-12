@@ -1,4 +1,4 @@
-import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
+import LexKernel.Laws.Constitution.RepublicOfKorea.Appointment
 import LexKernel.Laws.Constitution.RepublicOfKorea.Sources
 import LexKernel.Laws.Constitution.RepublicOfKorea.Slots
 
@@ -85,32 +85,15 @@ def RULE_KR_65_3 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "assembly"
-  pre := 판단 adopted 그리고
+  pre := 판단 adopted 그리고 .supportedBy "RULE-NA-134-2" Concepts.resolutionServed.template 그리고
     .guarded [decision] (ordered 그리고 .neg (reached decision))
       (사실 "impeachmentStillPending" "기준일 현재 탄핵심판이 끝나지 않음")
   primary := .position (.disability "officer" "state" {id := "exercise_official_authority"})
   additional := [Concepts.officialAuthoritySuspended.template]
-  references := [RULE_KR_65_2.id]
+  references := [RULE_KR_65_2.id,"RULE-NA-134-2"]
   interpretiveCommitments := [
-    {phrase := "탄핵심판이 있을 때까지", choice := "소추 의결일부터 심판일 전날까지 정지로 표시하고 심판일 미입력 시 계속 중인지 확인함"
-     rationale := "심판 결과와 정지의 종기를 구별하고 일자만으로 당일 선후를 추정하지 않음"}]
-
-/-- Identity is act-specific. Check the act date even if the inquiry is later. -/
-def presidentialExerciseAt (event actLabel sameActor otherAuthority : String) : ConditionExpr :=
-  let same := 사실 sameActor (actLabel ++ " 행위자가 이 탄핵소추 대상자와 동일함")
-  let other := 사실 otherAuthority ("소추 대상자와 다른 행위자에게 당시 " ++ actLabel ++ " 권한이 확인됨")
-  let beforeVote := ConditionExpr.temporal (.dayLE (.event event) (.event vote) 1)
-  let released := .neg (판단 Concepts.officialAuthoritySuspended.template) 그리고
-    ordered 그리고 .temporal (.dayLE (.event decision) (.event event) 1) 그리고 .neg granted
-  -- Without actor evidence, retain the office-level assumption for an unaffected act.
-  let assumedOffice := ConditionExpr.cmp (u := .scalar) .eq (.const 0) (.const 0)
-  let presidentAct := ConditionExpr.guarded [sameActor,otherAuthority] (same 그리고 president) assumedOffice
-  let unaffected := beforeVote 또는 (inScope 그리고 .neg (판단 adopted))
-  .guarded [vote,decision,"impeachingPresident","otherImpeachableOfficer","impeachmentStillPending",
-      "impeachmentGranted",sameActor,otherAuthority]
-    ((unaffected 그리고 presidentAct) 또는
-      (.neg same 그리고 other) 또는 (same 그리고 president 그리고 released))
-    assumedOffice
+    {phrase := "탄핵심판이 있을 때까지", choice := "소추 의결 후 국회법상 송달일부터 심판일 전날까지 정지로 표시하고 심판일 미입력 시 계속 중인지 확인함"
+     rationale := "정지의 종기와 복귀를 구별하고 인용되지 않은 심판일의 다음 날부터 동일인의 행사를 인정함"}]
 
 private def jurisdiction : Judgment :=
   .position (.power "constitutionalCourt" "officer" {id := "adjudicate_impeachment"})
@@ -138,30 +121,11 @@ private def size : ValueExpr .scalar := .count court.id court.classes
 private def credentials := 사실 "justicesQualifiedAndAppointed" "명단 전원이 법관 자격을 갖추고 대통령이 임명한 재판관"
 private def full := Concepts.fullConstitutionalCourt.template
 
-private def composition := some "개별 재판관의 임명 권능과 재판소 정원 충족의 판단 단위가 다름"
-
-def RULE_KR_111_2_APPOINT : 규범 where
-  id := "RULE-KR-111-2-APPOINT"
-  title := "헌법재판소 재판관에 대한 대통령의 임명 권능"
-  source := KR_ART_111_2
-  coupledArticleJustification := composition
-  rank := .constitution
-  regime := .literalOnly
-  category := .competence
-  proponent := "president"
-  pre := 사실 "justiceCandidateQualified" "후보자에게 법관 자격이 있음" 그리고
-    사실 "justiceSeatAvailable" "해당 재판관 자리에 임명이 가능함" 그리고
-    사실 "justiceSelectionSatisfied" "해당 후보자와 자리에 필요한 선출·지명 절차의 충족 여부가 별도로 확인됨"
-  primary := .position (.power "president" "candidate" {id := "appoint_constitutional_justice"})
-  interpretiveCommitments := [
-    {phrase := "재판관은 대통령이 임명한다", choice := "임명 가능한 자리와 해당 후보자의 자격·선정 절차를 별도로 확인함"
-     rationale := "대통령직의 권능으로 한정하며 특정인의 권한행사 가능성은 별도로 확인함"}]
-
 def RULE_KR_111_2 : 규범 where
   id := "RULE-KR-111-2"
   title := "법관 자격과 대통령 임명을 갖춘 재판관 9인의 구성"
   source := KR_ART_111_2
-  coupledArticleJustification := composition
+  coupledArticleJustification := compositionScope
   rank := .constitution
   regime := .literalOnly
   category := .constitutive
@@ -232,6 +196,6 @@ def RULE_KR_65_4 : 규범 where
      rationale := "민사·형사책임의 실제 성립은 각 요건에 따라 따로 심사함"}]
 
 def impeachmentRules := [RULE_KR_65_1,RULE_KR_65_2,RULE_KR_65_2_EXERCISE,
-  RULE_KR_65_3,RULE_KR_65_4,RULE_KR_111_1_2,RULE_KR_111_2_APPOINT,RULE_KR_111_2,RULE_KR_111_4,RULE_KR_113_1]
+  RULE_KR_65_3,RULE_KR_65_4,RULE_KR_111_1_2,RULE_KR_111_2,RULE_KR_111_4,RULE_KR_113_1]
 
 end LexKernel.Laws.Constitution.RepublicOfKorea

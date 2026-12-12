@@ -10,6 +10,7 @@ const example = id => examples.find(v => v.vectorId === id).request;
 const bill = example("KR_53_REVOTE");
 const pending = example("KR_65_PENDING");
 const decided = example("KR_113_REMOVAL");
+const appointment = example("KR_71_APPOINT");
 const roll = classes => ({openWorld:false,
   rows:classes.map((kind,i)=>({id:"m"+i,class:kind,included:true}))});
 const patch = (req,{facts,events,asOf,rosters}={}) => ({
@@ -22,7 +23,7 @@ function check(req,expected) {
   }));
   assert.equal(out.error,undefined);
   for (const [id,v] of Object.entries(expected)) {
-    const r=out.rules["RULE-KR-"+id];
+    const r=out.rules[id.startsWith("RULE-") ? id : "RULE-KR-"+id];
     for (const layer of ["epistemic","adjudicative","pleadingClosure"])
       assert.equal(r[layer],String(v),id+" "+layer);
   }
@@ -79,13 +80,13 @@ test("six concurrences are necessary, distinct from a complete court of nine",()
 test("a single ordinary motion cannot be both a bill and consent to appointment",()=>{
   const consent=patch(bill,{events:{courtPresidentConsentDate:"2026-03-01"},facts:{assemblyMotionIsBill:false,courtPresidentConsentMotion:true,
     courtPresidentIsJustice:true,justiceCandidateQualified:true,justiceSeatAvailable:true,
-    justiceSelectionSatisfied:true}});
+    justiceElectedByAssembly:true},rosters:{justiceSeats:roll(["assemblyCandidate"])}});
   check(consent,{"111-4":true,"111-2-APPOINT":true,"53-1":false});
   check(patch(consent,{events:{courtPresidentConsentDate:undefined}}),{"111-4":"unknown"});
   for(const date of ["1988-02-24","2026-03-20"])
     check(patch(consent,{events:{courtPresidentConsentDate:date}}),{"111-4":false});
   check(patch(consent,{facts:{assemblyOrdinaryVote:false}}),{"111-4":false});
-  check(patch(consent,{facts:{justiceSelectionSatisfied:false,courtPresidentIsJustice:false}}),
+  check(patch(consent,{facts:{justiceElectedByAssembly:false,courtPresidentIsJustice:false}}),
     {"111-2-APPOINT":false,"111-4":false});
   check(patch(consent,{facts:{assemblyMotionIsBill:true}}),{"111-4":false,"53-1":false});
 });
@@ -205,9 +206,10 @@ test("an inquiry today cannot bring an earlier vote inside this edition",()=>{
 });
 
 test("institutional powers survive, a particular suspended actor cannot exercise them",()=>{
-  const mixed=patch(bill,{asOf:"2026-03-17",events:pending.timeline.events,rosters:pending.rosters,
+  const mixed=patch(bill,{asOf:"2026-03-17",events:pending.timeline.events,
+    rosters:{...pending.rosters,justiceSeats:roll(["assemblyCandidate"])},
     facts:{...pending.facts,justiceCandidateQualified:true,justiceSeatAvailable:true,
-      justiceSelectionSatisfied:true}});
+      justiceElectedByAssembly:true}});
   check(mixed,{"65-3":true,"111-2-APPOINT":true,"53-2-POWER":true,"53-2":"unknown"});
   const same=patch(mixed,{facts:{billReturnByImpeachedOfficer:true}});
   check(same,{"65-3":true,"53-2":false});
@@ -245,9 +247,23 @@ test("a later or failed impeachment vote cannot supply an actor's authority to r
   }
 });
 
+test("ending the proceedings cannot establish reinstatement without the outcome and date",()=>{
+  const closed=patch(bill,{events:pending.timeline.events,rosters:pending.rosters,
+    facts:{...pending.facts,impeachmentStillPending:false,billReturnByImpeachedOfficer:true}});
+  for(const [impeachmentGranted,expected] of [[true,false],[false,"unknown"],[undefined,"unknown"]]) {
+    check(patch(closed,{facts:{impeachmentGranted}}),
+      {"65-3":false,"53-2":expected,"53-4":expected});
+  }
+  for(const [impeachmentDecisionDate,expected] of [["2026-03-16",true],
+    ["2026-03-17",false],["2026-03-18",false]]) {
+    check(patch(closed,{events:{impeachmentDecisionDate},facts:{impeachmentGranted:false}}),
+      {"53-2":expected,"53-4":expected});
+  }
+});
+
 test("presidential publication before a vote still needs the identified alternate's own authority",()=>{
   const law=patch(bill,{asOf:"2026-04-07",rosters:pending.rosters,events:{
-    impeachmentVoteDate:"2026-03-18",billPromulgationDate:"2026-03-17",
+    impeachmentVoteDate:"2026-03-18",impeachmentServiceDate:"2026-03-18",billPromulgationDate:"2026-03-17",
     billReturnDate:undefined,billRevoteDate:undefined},facts:{...pending.facts,
     billPromulgatedBySpeaker:false,noBillReturnWithin15Days:true,noSpecialCommencement:true,
     billReturnedWithWrittenObjection:false,billPublicationByImpeachedOfficer:false}});
@@ -258,7 +274,7 @@ test("presidential publication before a vote still needs the identified alternat
 
 test("a later suspension leaves the earlier return intact and affects publication separately",()=>{
   const published=patch(bill,{asOf:"2026-04-30",rosters:pending.rosters,events:{
-    impeachmentVoteDate:"2026-03-18",confirmedBillReceiptDate:"2026-03-20",
+    impeachmentVoteDate:"2026-03-18",impeachmentServiceDate:"2026-03-18",confirmedBillReceiptDate:"2026-03-20",
     billPromulgationDate:"2026-03-21"},facts:{...pending.facts,billReturnByImpeachedOfficer:true,
       billPromulgatedBySpeaker:false,noSpecialCommencement:true}});
   check(published,{"65-3":true,"53-2":true,"53-4":true,"53-7":"unknown"});
@@ -270,4 +286,174 @@ test("a later suspension leaves the earlier return intact and affects publicatio
   check(patch(published,{events:{billPromulgationDate:"2026-03-19"},
     facts:{billPublicationByImpeachedOfficer:false,billPublicationAlternativeAuthorized:true}}),
     {"53-7":false});
+});
+
+test("a later service preserves a prior return, even when the later inquiry sees suspension",()=>{
+  const mixed=patch(bill,{asOf:"2026-03-20",events:{impeachmentVoteDate:"2026-03-15",
+    impeachmentServiceDate:"2026-03-18"},facts:{...pending.facts,billReturnByImpeachedOfficer:true},
+    rosters:pending.rosters});
+  check(patch(mixed,{asOf:"2026-03-17"}),
+    {"65-2":true,"RULE-NA-134-2":false,"65-3":false,"53-2":true});
+  check(mixed,{"RULE-NA-134-2":true,"65-3":true,"53-2":true});
+  check(patch(mixed,{events:{impeachmentServiceDate:"2026-03-17"}}),{"65-3":true,"53-2":false});
+  const missing=patch(mixed,{events:{impeachmentServiceDate:undefined}});
+  check(missing,{"65-2":true,"RULE-NA-134-2":"unknown","65-3":"unknown","53-2":"unknown"});
+  check(patch(missing,{facts:{impeachmentNotServed:true}}),{"65-3":false,"53-2":true});
+  check(patch(mixed,{events:{impeachmentServiceDate:"2026-03-14"}}),{"RULE-NA-134-2":false,"65-3":false});
+  check(patch(decided,{events:{impeachmentServiceDate:"2026-06-02"}}),{"RULE-NA-134-2":false});
+});
+
+test("the service edition starts on 2018-04-17 and a missing earlier edition is open",()=>{
+  const req=patch(pending,{events:{impeachmentVoteDate:"2018-04-16",impeachmentServiceDate:"2018-04-16"}});
+  const out=check(req,{"65-2":true,"65-3":"unknown"});
+  assert.equal(out.rules["RULE-NA-134-2"],undefined);
+  check(patch(req,{events:{impeachmentServiceDate:"2018-04-17"}}),{"RULE-NA-134-2":true,"65-3":true});
+});
+
+test("an unrelated office needs no presidential actor identity for return or publication",()=>{
+  const other=patch(bill,{asOf:"2026-04-30",events:{...pending.timeline.events,
+    confirmedBillReceiptDate:"2026-03-19",billPromulgationDate:"2026-03-20"},
+    rosters:pending.rosters,facts:{...pending.facts,impeachingPresident:false,otherImpeachableOfficer:true,
+      billPromulgatedBySpeaker:false,noSpecialCommencement:true}});
+  check(other,{"65-2":true,"65-3":true,"53-2":true,"53-7":true});
+  check(patch(other,{facts:{billReturnByImpeachedOfficer:true}}),{"53-2":false});
+});
+
+test("acting authority needs a trigger, the eligible officer in order, a term and scope",()=>{
+  check(appointment,{"71":true,"111-2-EXERCISE":true});
+  const minister=patch(appointment,{facts:{substituteIsPrimeMinister:false,
+    substituteIsCouncilMember:true,substituteNextInOrder:true}});
+  check(minister,{"71":false,"111-2-EXERCISE":false});
+  const next=patch(minister,{facts:{primeMinisterAvailable:false}});
+  check(next,{"71":true,"111-2-EXERCISE":true});
+  check(patch(next,{facts:{substituteNextInOrder:false}}),{"71":false});
+  const unable=patch(appointment,{facts:{presidencyVacant:false}});
+  check(unable,{"71":"unknown","111-2-EXERCISE":"unknown"});
+  for(const kind of ["proved","disproved"]) {
+    const v=kind==="proved";
+    check({...unable,slotInputs:{"KR-SLOT-71-INABILITY":{kind,std:"highProbability"}}},
+      {"71":v,"111-2-EXERCISE":v});
+  }
+  for(const justiceAppointmentDate of ["2026-02-28","2026-03-04"]) {
+    check(patch(appointment,{events:{justiceAppointmentDate}}),{"71":true,"111-2-EXERCISE":false});
+  }
+  check(patch(appointment,{events:{actingPresidencyEnd:undefined}}),{"71":true,"111-2-EXERCISE":"unknown"});
+  for(const key of ["appoint_constitutional_justice.bySubstitute","appoint_constitutional_justice.inActingScope"])
+    check(patch(appointment,{facts:{[key]:false,justiceAppointmentAlternativeAuthorized:true}}),
+      {"71":true,"111-2-APPOINT":true,"111-2-EXERCISE":false});
+});
+
+test("acting scope for return cannot supply scope to promulgate or appoint",()=>{
+  const law=patch(bill,{asOf:"2026-04-30",events:{actingPresidencyStart:"2026-03-10",
+    actingPresidencyEnd:"2026-03-25",confirmedBillReceiptDate:"2026-03-20",billPromulgationDate:"2026-03-21"},
+    facts:{presidencyVacant:true,substituteIsPrimeMinister:true,primeMinisterAvailable:true,
+      "request_reconsideration_of_bill.bySubstitute":true,"request_reconsideration_of_bill.inActingScope":true,
+      "promulgate_law.bySubstitute":true,billPromulgatedBySpeaker:false,noSpecialCommencement:true}});
+  check(law,{"71":true,"53-2":true,"53-7":"unknown"});
+  check(patch(law,{facts:{"promulgate_law.inActingScope":true}}),{"53-7":true});
+  check(patch(law,{facts:{"promulgate_law.inActingScope":false}}),{"53-7":false});
+  check(patch(law,{events:{actingPresidencyStart:"2026-03-18"}}),{"71":true,"53-2":false});
+  check(patch(law,{facts:{...pending.facts,billReturnByImpeachedOfficer:true},
+    events:pending.timeline.events,rosters:pending.rosters}),{"65-3":true,"53-2":false});
+});
+
+test("a reversed term cannot authorize either actor, an unknown end cannot prove restoration",()=>{
+  for(const start of ["2026-03-04","2026-03-05"]) for(const assumed of [false,true]) {
+    const invalid=patch(appointment,{events:{actingPresidencyStart:start},
+      facts:{"appoint_constitutional_justice.bySubstitute":assumed}});
+    check(invalid,{"71":false,"111-2-EXERCISE":false});
+  }
+  for(const assumed of [false,true]) {
+    const noEnd=patch(appointment,{events:{actingPresidencyEnd:undefined},
+      facts:{actingPresidencyContinues:false,"appoint_constitutional_justice.bySubstitute":assumed}});
+    check(noEnd,{"71":true,"111-2-EXERCISE":"unknown"});
+  }
+});
+
+test("a Prime Minister's own suspension needs both service and scope to affect substitution",()=>{
+  const pm=patch(appointment,{rosters:pending.rosters,
+    facts:{...pending.facts,impeachingPresident:false,otherImpeachableOfficer:true,
+      justiceAppointmentByImpeachedOfficer:true},
+    events:{impeachmentVoteDate:"2026-03-02",impeachmentServiceDate:"2026-03-04"}});
+  check(pm,{"65-3":true,"71":true,"111-2-EXERCISE":true});
+  const served=patch(pm,{events:{impeachmentServiceDate:"2026-03-03"}});
+  check(served,{"65-3":true,"111-2-EXERCISE":"unknown"});
+  for(const kind of ["proved","disproved"]) {
+    check({...served,slotInputs:{"KR-SLOT-71-SUSPENSION":{kind,std:"highProbability"}}},
+      {"111-2-EXERCISE":kind==="disproved"});
+  }
+});
+
+test("the three routes have separate quotas, evidence and appointment duties",()=>{
+  const seats=(classes,changes={})=>patch(appointment,
+    {rosters:{justiceSeats:roll(classes)},facts:changes});
+  const current=["assembly","assembly","chiefJustice","chiefJustice","residual","residual"];
+  for(const [route,key] of [["assembly","justiceElectedByAssembly"],["chiefJustice","justiceNominatedByChief"],
+    ["residual","justiceChosenByPresident"]]) {
+    const full=[...current,...["assembly","chiefJustice","residual"].map(r=>r===route?r+"Candidate":r)];
+    const out=check(seats(full,{[key]:true}),{"111-3":true,"111-2-APPOINT":true,
+      "111-3-DUTY":route!=="residual","111-2-EXERCISE":true});
+    const duty = out.obligations.find(x => x.rule === "RULE-KR-111-3-DUTY");
+    assert.equal(duty.created, String(route !== "residual"));
+    assert.equal(duty.discharged, String(route !== "residual"));
+    assert.equal(duty.outstanding, "false");
+    assert.equal(duty.violated, null);
+    assert.equal(out.rules["RULE-KR-111-2-APPOINT"].effect.kind,"power");
+    if(route!=="residual") assert.equal(out.rules["RULE-KR-111-3-DUTY"].effect.kind,"duty");
+    check(seats(full,{[key]:false}),{"111-3":false,"111-2-APPOINT":false,"111-3-DUTY":false});
+    check(seats([route,route,route,route+"Candidate"],{[key]:true}),{"111-3":false});
+  }
+  check(seats(["assemblyCandidate","chiefJusticeCandidate"]),{"111-3":false});
+  check(patch(appointment,{rosters:{justiceSeats:{...appointment.rosters.justiceSeats,openWorld:true}}}),
+    {"111-3":"unknown","111-2-APPOINT":"unknown","111-3-DUTY":"unknown"});
+  check(patch(appointment,{facts:{justiceCandidateQualified:false}}),
+    {"111-3":true,"111-2-APPOINT":false,"111-3-DUTY":false,"111-2-EXERCISE":false});
+  check(patch(appointment,{facts:{justiceAppointmentRecorded:false}}),
+    {"111-2-APPOINT":true,"111-3-DUTY":true,"111-2-EXERCISE":false});
+});
+
+test("acting authority uses evidence applicable at the start, not a later appointment",()=>{
+  const onset="2026-03-01", after="2026-03-02";
+  for(const key of ["presidencyVacant","substituteIsPrimeMinister","primeMinisterAvailable"]) {
+    const delayed=patch(appointment);
+    delayed.timeline.evidenceFrom={[key]:after};
+    check(delayed,{"71":"unknown","111-2-APPOINT":true,"111-2-EXERCISE":"unknown"});
+    const timely=patch(appointment);
+    timely.timeline.evidenceFrom={[key]:onset};
+    check(timely,{"71":true,"111-2-EXERCISE":true});
+    const disclosed=patch(appointment);
+    disclosed.timeline.disclosed={[key]:after};
+    check(disclosed,{"71":true,"111-2-EXERCISE":true});
+  }
+  const cabinet=patch(appointment,{facts:{substituteIsPrimeMinister:false,primeMinisterAvailable:false,
+    substituteIsCouncilMember:true,substituteNextInOrder:true}});
+  cabinet.timeline.evidenceFrom={substituteNextInOrder:after};
+  check(cabinet,{"71":"unknown","111-2-EXERCISE":"unknown"});
+  const unable=patch(appointment,{facts:{presidencyVacant:false}});
+  unable.slotInputs={"KR-SLOT-71-INABILITY":{kind:"proved",std:"highProbability"}};
+  unable.timeline.evidenceFrom={"KR-SLOT-71-INABILITY":after};
+  check(unable,{"71":"unknown","111-2-EXERCISE":"unknown"});
+  const scope=patch(appointment);
+  scope.timeline.evidenceFrom={"appoint_constitutional_justice.inActingScope":after};
+  check(scope,{"71":true,"111-2-EXERCISE":true});
+});
+
+test("typed officer, office and motion follow service into the suspension path", () => {
+  const inCase = (motion, office = "P") => ({...pending, grounding:{
+    scope:"term", profile:"impeachment", bindings:[
+      {role:"assembly", kind:"party", id:"NA"}, {role:"officer",kind:"party",id:"person"},
+      {role:"office",kind:"scope",id:office}, {role:"impeachmentMotion",kind:"action",id:motion}
+    ]
+  }});
+  const decision = row => check(row, {"65-3":true, "RULE-NA-134-2":true});
+  const [a,b,c] = [inCase("first"), inCase("second"), inCase("first","P2")].map(decision);
+  for (const rule of ["RULE-KR-65-2","RULE-NA-134-2","RULE-KR-65-3"]) {
+    const keys = r => r.rules[rule].conclusions.filter(k=>k.args[0]==="typed/v1");
+    assert.ok(keys(a).length);
+    assert.notDeepEqual(keys(a),keys(b));
+    assert.notDeepEqual(keys(a),keys(c));
+  }
+  const later = inCase("second");
+  later.timeline = {...later.timeline, events:{...later.timeline.events, impeachmentServiceDate:undefined}};
+  check(later, {"65-3":"unknown"});
 });

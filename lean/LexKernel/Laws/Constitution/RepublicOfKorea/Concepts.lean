@@ -34,28 +34,47 @@ def confirmedLawRequiresPromulgation : Signature :=
 def promulgatedLawInForce : Signature :=
   ⟨"promulgated_law_in_force",[⟨"bill",.action⟩],by decide⟩
 
+private def resolution (name : String) : Signature :=
+  ⟨name,[⟨"assembly",.party⟩,⟨"officer",.party⟩,⟨"office",.scope⟩,⟨"impeachmentMotion",.action⟩],by decide⟩
+
+private def impeachment (name : String) : Signature :=
+  ⟨name,[⟨"officer",.party⟩,⟨"office",.scope⟩,⟨"impeachmentMotion",.action⟩],by decide⟩
+
 def impeachmentResolution : Signature :=
-  ⟨"impeachment_resolution",[⟨"assembly",.party⟩,⟨"officer",.party⟩],by decide⟩
+  resolution "impeachment_resolution"
 
 def impeachmentExerciseSupported : Signature :=
-  ⟨"impeachment_exercise_supported",[⟨"assembly",.party⟩,⟨"officer",.party⟩],by decide⟩
+  resolution "impeachment_exercise_supported"
+
+def resolutionServed : Signature :=
+  impeachment "impeachment_resolution_served"
 
 def officialAuthoritySuspended : Signature :=
-  ⟨"official_authority_suspended",[⟨"officer",.party⟩],by decide⟩
+  impeachment "official_authority_suspended"
 
 def fullConstitutionalCourt : Signature :=
   ⟨"full_constitutional_court",[⟨"constitutionalCourt",.party⟩],by decide⟩
 
 def impeachmentConcurrenceThreshold : Signature :=
-  ⟨"impeachment_concurrence_threshold",[⟨"officer",.party⟩],by decide⟩
+  impeachment "impeachment_concurrence_threshold"
 
 def removedFromOffice : Signature :=
-  ⟨"removed_from_office",[⟨"officer",.party⟩],by decide⟩
+  impeachment "removed_from_office"
 
 def noCivilExemptionFromImpeachment : Signature :=
-  ⟨"no_civil_exemption_from_impeachment",[⟨"officer",.party⟩],by decide⟩
+  impeachment "no_civil_exemption_from_impeachment"
 
 def noCriminalExemptionFromImpeachment : Signature :=
-  ⟨"no_criminal_exemption_from_impeachment",[⟨"officer",.party⟩],by decide⟩
+  impeachment "no_criminal_exemption_from_impeachment"
+
+def actingPresidency : Signature :=
+  ⟨"acting_presidency_started",[⟨"president",.party⟩,⟨"substitute",.party⟩,⟨"actingTerm",.scope⟩],by decide⟩
+
+def justiceSelected : Signature :=
+  ⟨"justice_selection_supported",[⟨"candidate",.party⟩,⟨"justiceSeat",.scope⟩],by decide⟩
+
+def justiceAppointed : Signature :=
+  ⟨"justice_appointment_supported",[⟨"candidate",.party⟩,⟨"justiceSeat",.scope⟩,
+    ⟨"justiceAppointment",.action⟩],by decide⟩
 
 end LexKernel.Laws.Constitution.RepublicOfKorea.Concepts

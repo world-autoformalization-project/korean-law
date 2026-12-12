@@ -1345,7 +1345,7 @@
     },
     {
       "phrase": "대통령은",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0/args/0",
       "expected": "official_authority_suspended"
     }
   ],
@@ -1479,7 +1479,7 @@
     },
     {
       "phrase": "공포한 날",
-      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0/args/0",
       "expected": "official_authority_suspended"
     }
   ],
@@ -1542,13 +1542,18 @@
     },
     {
       "phrase": "탄핵심판이 있을 때까지",
-      "path": "/pre/args/1/args/0/0",
+      "path": "/pre/args/1/args/1/args/0/0",
       "expected": "impeachmentDecisionDate"
     },
     {
       "phrase": "권한행사가 정지된다",
       "path": "/conclusions/0/args/0/kind",
       "expected": "disability"
+    },
+    {
+      "phrase": "권한행사가 정지된다",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "impeachment_resolution_served"
     }
   ],
   "RULE-KR-65-4": [
@@ -1653,6 +1658,175 @@
       "phrase": "탄핵의 결정",
       "path": "/pre/args/0/args/0",
       "expected": "justicesQualifiedAndAppointed"
+    }
+  ],
+  "RULE-NA-134-2": [
+    {
+      "phrase": "소추의결서",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "impeachment_resolution"
+    },
+    {
+      "phrase": "송달되었을 때",
+      "path": "/pre/args/1/args/0/args/0/onOrBefore/later",
+      "expected": "impeachmentServiceDate"
+    },
+    {
+      "phrase": "권한 행사는 정지되며",
+      "path": "/conclusions/0/args/0",
+      "expected": "impeachment_resolution_served"
+    }
+  ],
+  "RULE-KR-71": [
+    {
+      "phrase": "대통령이 궐위",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "presidencyVacant"
+    },
+    {
+      "phrase": "사고로 인하여 직무를 수행할 수 없을 때",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "KR-SLOT-71-INABILITY"
+    },
+    {
+      "phrase": "국무총리",
+      "path": "/pre/args/1/args/0/args/0/args/1/args/0",
+      "expected": "primeMinisterAvailable"
+    },
+    {
+      "phrase": "법률이 정한 국무위원의 순서",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+      "expected": "substituteNextInOrder"
+    },
+    {
+      "phrase": "그 권한을 대행한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "acting_presidency_started"
+    }
+  ],
+  "RULE-KR-111-2-EXERCISE": [
+    {
+      "phrase": "대통령이 임명한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-KR-111-2-APPOINT"
+    },
+    {
+      "phrase": "임명한다",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "justiceAppointmentRecorded"
+    }
+  ],
+  "RULE-KR-111-3": [
+    {
+      "phrase": "3인은 국회에서",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": 3
+    },
+    {
+      "phrase": "3인은 대법원장이",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": 3
+    },
+    {
+      "phrase": "국회에서 선출하는 자",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "justiceElectedByAssembly"
+    },
+    {
+      "phrase": "대법원장이 지명하는 자",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "justiceNominatedByChief"
+    }
+  ],
+  "RULE-KR-111-3-DUTY": [
+    {
+      "phrase": "제2항의 재판관",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-KR-111-2-APPOINT"
+    },
+    {
+      "phrase": "임명한다",
+      "path": "/conclusions/0/args/0/kind",
+      "expected": "duty"
+    }
+  ],
+  "RULE-NA-134-1": [
+    {
+      "phrase": "탄핵소추가 의결되었을 때",
+      "path": "/pre/args/0/args/0",
+      "expected": "impeachment_resolution"
+    },
+    {
+      "phrase": "의장은",
+      "path": "/conclusions/0/args/0/actor",
+      "expected": "speaker"
+    },
+    {
+      "phrase": "지체 없이",
+      "path": "/conclusions/0/args/0/qualifiers/1/1",
+      "expected": "withoutDelay"
+    },
+    {
+      "phrase": "소추의결서 정본",
+      "path": "/conclusions/0/args/0/qualifiers/0/1",
+      "expected": "정본"
+    },
+    {
+      "phrase": "법제사법위원장인 소추위원",
+      "path": "/conclusions/0/args/0/counterparty",
+      "expected": "legislationAndJudiciaryChairAsProsecutor"
+    },
+    {
+      "phrase": "그 등본",
+      "path": "/conclusions/1/args/0/qualifiers/0/1",
+      "expected": "등본"
+    },
+    {
+      "phrase": "헌법재판소",
+      "path": "/conclusions/1/args/0/counterparty",
+      "expected": "constitutionalCourt"
+    },
+    {
+      "phrase": "소추된 사람",
+      "path": "/conclusions/2/args/0/counterparty",
+      "expected": "officer"
+    },
+    {
+      "phrase": "그 소속 기관의 장",
+      "path": "/conclusions/3/args/0/counterparty",
+      "expected": "agencyHead"
+    }
+  ],
+  "RULE-NA-134-2-PROHIBITIONS": [
+    {
+      "phrase": "소추의결서가 송달되었을 때",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "impeachment_resolution_served"
+    },
+    {
+      "phrase": "임명권자는",
+      "path": "/pre/args/1/args/0",
+      "expected": "appointsImpeachedOfficer"
+    },
+    {
+      "phrase": "사직원을 접수하거나",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "receive_resignation"
+    },
+    {
+      "phrase": "수 없다",
+      "path": "/conclusions/0/args/0/polarity",
+      "expected": "refrain"
+    },
+    {
+      "phrase": "소추된 사람을 해임",
+      "path": "/conclusions/1/args/0/action",
+      "expected": "dismiss_impeached_officer"
+    },
+    {
+      "phrase": "수 없다",
+      "path": "/conclusions/1/args/0/polarity",
+      "expected": "refrain"
     }
   ]
 }

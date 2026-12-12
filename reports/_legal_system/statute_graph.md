@@ -93,15 +93,22 @@
 | RULE-KR-53-6-SPEAKER | 제3장 국회 제53조 제6항 | 지위 권능 · speaker → assembly · 작위 promulgate_law<br>지위 의무 · speaker → assembly · 작위 promulgate_law |
 | RULE-KR-53-7 | 제3장 국회 제53조 제7항 | 제도적 사실 promulgated_law_in_force(bill) |
 | RULE-KR-65-1 | 제3장 국회 제65조 제1항 | 지위 권능 · assembly → officer · 작위 vote_impeachment |
-| RULE-KR-65-2 | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_resolution(assembly, officer) |
-| RULE-KR-65-2-EXERCISE | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_exercise_supported(assembly, officer) |
-| RULE-KR-65-3 | 제3장 국회 제65조 제3항 | 지위 무권능 · officer → state · 작위 exercise_official_authority<br>제도적 사실 official_authority_suspended(officer) |
-| RULE-KR-65-4 | 제3장 국회 제65조 제4항 | 제도적 사실 removed_from_office(officer)<br>제도적 사실 no_civil_exemption_from_impeachment(officer)<br>제도적 사실 no_criminal_exemption_from_impeachment(officer) |
+| RULE-KR-65-2 | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_resolution(assembly, officer, office, impeachmentMotion) |
+| RULE-KR-65-2-EXERCISE | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_exercise_supported(assembly, officer, office, impeachmentMotion) |
+| RULE-KR-65-3 | 제3장 국회 제65조 제3항 | 지위 무권능 · officer → state · 작위 exercise_official_authority<br>제도적 사실 official_authority_suspended(officer, office, impeachmentMotion) |
+| RULE-KR-65-4 | 제3장 국회 제65조 제4항 | 제도적 사실 removed_from_office(officer, office, impeachmentMotion)<br>제도적 사실 no_civil_exemption_from_impeachment(officer, office, impeachmentMotion)<br>제도적 사실 no_criminal_exemption_from_impeachment(officer, office, impeachmentMotion) |
 | RULE-KR-111-1-2 | 제6장 헌법재판소 제111조 제1항 | 지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment |
-| RULE-KR-111-2-APPOINT | 제6장 헌법재판소 제111조 제2항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_justice |
 | RULE-KR-111-2 | 제6장 헌법재판소 제111조 제2항 | 제도적 사실 full_constitutional_court(constitutionalCourt) |
 | RULE-KR-111-4 | 제6장 헌법재판소 제111조 제4항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_court_president |
-| RULE-KR-113-1 | 제6장 헌법재판소 제113조 제1항 | 제도적 사실 impeachment_concurrence_threshold(officer) |
+| RULE-KR-113-1 | 제6장 헌법재판소 제113조 제1항 | 제도적 사실 impeachment_concurrence_threshold(officer, office, impeachmentMotion) |
+| RULE-KR-71 | 제4장 정부 제1절 대통령 제71조 | 제도적 사실 acting_presidency_started(president, substitute, actingTerm) |
+| RULE-KR-111-3 | 제6장 헌법재판소 제111조 제3항 | 제도적 사실 justice_selection_supported(candidate, justiceSeat) |
+| RULE-KR-111-2-APPOINT | 제6장 헌법재판소 제111조 제2항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_justice |
+| RULE-KR-111-3-DUTY | 제6장 헌법재판소 제111조 제3항 | 지위 의무 · president → constitutionalCourt · 작위 appoint_constitutional_justice |
+| RULE-KR-111-2-EXERCISE | 제6장 헌법재판소 제111조 제2항 | 제도적 사실 justice_appointment_supported(candidate, justiceSeat, justiceAppointment) |
+| RULE-NA-134-1 | 제11장 탄핵소추 제134조 제1항 | 지위 의무 · speaker → legislationAndJudiciaryChairAsProsecutor · 작위 serve_impeachment_resolution (document=정본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → constitutionalCourt · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → officer · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · speaker → agencyHead · 작위 serve_impeachment_resolution (document=등본, timing=withoutDelay, motion=impeachmentMotion, officer=officer, office=office) |
+| RULE-NA-134-2 | 제11장 탄핵소추 제134조 제2항 | 제도적 사실 impeachment_resolution_served(officer, office, impeachmentMotion) |
+| RULE-NA-134-2-PROHIBITIONS | 제11장 탄핵소추 제134조 제2항 | 지위 의무 · appointingAuthority → state · 부작위 receive_resignation (motion=impeachmentMotion, officer=officer, office=office)<br>지위 의무 · appointingAuthority → state · 부작위 dismiss_impeached_officer (motion=impeachmentMotion, officer=officer, office=office) |
 
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142" ("references")
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142-MISTAKE" ("references")
@@ -251,6 +258,9 @@
 - "RULE-KR-53-2" → "RULE-KR-53-3" ("references")
 - "RULE-KR-53-2" → "RULE-KR-65-2" ("references")
 - "RULE-KR-53-2" → "RULE-KR-65-3" ("references")
+- "RULE-KR-53-2" → "RULE-KR-71" ("references")
+- "RULE-KR-53-2" → "RULE-NA-134-2" ("references")
+- "RULE-KR-53-2" → "RULE-NA-134-2" ("supportedBy")
 - "RULE-KR-53-3" → "RULE-KR-53-1" ("references")
 - "RULE-KR-53-4-DUTY" → "RULE-KR-53-2" ("references")
 - "RULE-KR-53-4" → "RULE-KR-53-2" ("references")
@@ -266,14 +276,34 @@
 - "RULE-KR-53-7" → "RULE-KR-53-6-SPEAKER" ("references")
 - "RULE-KR-53-7" → "RULE-KR-65-2" ("references")
 - "RULE-KR-53-7" → "RULE-KR-65-3" ("references")
+- "RULE-KR-53-7" → "RULE-KR-71" ("references")
+- "RULE-KR-53-7" → "RULE-NA-134-2" ("references")
+- "RULE-KR-53-7" → "RULE-NA-134-2" ("supportedBy")
 - "RULE-KR-65-2" → "RULE-KR-65-1" ("references")
 - "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-1" ("references")
 - "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-2" ("references")
 - "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-1" ("supportedBy")
 - "RULE-KR-65-3" → "RULE-KR-65-2" ("references")
+- "RULE-KR-65-3" → "RULE-NA-134-2" ("references")
+- "RULE-KR-65-3" → "RULE-NA-134-2" ("supportedBy")
 - "RULE-KR-65-4" → "RULE-KR-111-1-2" ("references")
 - "RULE-KR-65-4" → "RULE-KR-113-1" ("references")
 - "RULE-KR-65-4" → "RULE-KR-111-1-2" ("supportedBy")
 - "RULE-KR-111-1-2" → "RULE-KR-65-2" ("references")
 - "RULE-KR-111-4" → "RULE-KR-49-PASS" ("references")
 - "RULE-KR-113-1" → "RULE-KR-111-2" ("references")
+- "RULE-KR-111-2-APPOINT" → "RULE-KR-111-3" ("references")
+- "RULE-KR-111-3-DUTY" → "RULE-KR-111-2-APPOINT" ("references")
+- "RULE-KR-111-3-DUTY" → "RULE-KR-111-3" ("references")
+- "RULE-KR-111-3-DUTY" → "RULE-KR-111-2-APPOINT" ("supportedBy")
+- "RULE-KR-111-2-EXERCISE" → "RULE-KR-111-2-APPOINT" ("references")
+- "RULE-KR-111-2-EXERCISE" → "RULE-KR-71" ("references")
+- "RULE-KR-111-2-EXERCISE" → "RULE-KR-65-2" ("references")
+- "RULE-KR-111-2-EXERCISE" → "RULE-KR-65-3" ("references")
+- "RULE-KR-111-2-EXERCISE" → "RULE-NA-134-2" ("references")
+- "RULE-KR-111-2-EXERCISE" → "RULE-KR-111-2-APPOINT" ("supportedBy")
+- "RULE-KR-111-2-EXERCISE" → "RULE-NA-134-2" ("supportedBy")
+- "RULE-NA-134-1" → "RULE-KR-65-2" ("references")
+- "RULE-NA-134-2" → "RULE-KR-65-2" ("references")
+- "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("references")
+- "RULE-NA-134-2-PROHIBITIONS" → "RULE-NA-134-2" ("supportedBy")

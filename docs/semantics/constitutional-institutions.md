@@ -7,10 +7,12 @@
 | 제49조 | [일반 의결](assembly-vote.md) 결과를 법률안 의결 또는 헌법재판소장 임명동의로 사용 |
 | [제53조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1000979897) 제1항부터 제7항 | 정부 수령, 재의 요구 및 재의결, 대통령의 부작위, 국회의장의 공포, 기본 시행 시점 |
 | [제65조](https://www.law.go.kr/법령/대한민국헌법/제65조) 제1항부터 제4항 | 소추 권능과 소추안의 특별정족수, 권한행사 정지, 인용결정에 따른 파면과 책임 불면제 |
-| [제111조](https://www.law.go.kr/법령/대한민국헌법/제111조) 제1항 제2호, 제2항, 제4항 | 탄핵심판 관할, 재판관 정원과 임명, 국회 동의 후 소장 임명 권능 |
+| [제71조](https://www.law.go.kr/법령/대한민국헌법/제71조) | 대통령 권한대행의 개시 사유와 순서, 개별 행사의 범위 |
+| [국회법 제134조](https://www.law.go.kr/법령/국회법/제134조) | 의장의 정본·등본 송달 의무, 권한행사 정지 기산, 임명권자의 사직원 접수·해임 금지 발생 |
+| [제111조](https://www.law.go.kr/법령/대한민국헌법/제111조) 제1항 제2호, 제2항부터 제4항 | 탄핵심판 관할, 재판관 정원·선정·임명 권능과 의무, 국회 동의 후 소장 임명 권능 |
 | [제113조](https://www.law.go.kr/법령/대한민국헌법/제113조) 제1항 중 탄핵결정 | 재판관 6인 이상의 찬성이라는 필요조건 |
 
-[판단별 서명](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Concepts.lean)은 기관과 공직자를 당사자(`.party`), 의안과 법률안을 안건(`.action`)으로 구분한다. 규칙은 `Signature.template`으로 역할 이름과 순서를 공유한다. 이 서명만으로 특정 법률안 번호나 공직자의 동일성을 검증하지 않는다.
+[판단별 서명](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Concepts.lean)은 기관과 공직자를 당사자(`.party`), 의안과 법률안을 안건(`.action`)으로 구분한다. 규칙은 `Signature.template`으로 역할 이름과 순서를 공유한다. 소추안은 `impeachmentMotion`(.action), 대상 직위는 `office`(.scope)다. 의결에는 국회와 대상자도 들어간다. 송달·정지·인용 정족수·파면·책임 불면제는 대상자, 직위, 소추안을 공통 인자로 쓴다. 구체 식별자가 없는 역할 이름만으로 실제 동일인을 판정하지 않는다.
 
 법률안 의결일, 소추 의결일, 소장 임명동의일은 해당 조문의 시행일과 직접 비교한다. 이 헌법 시행 전의 의결은 오늘 조회하여도 각 후속 경로의 근거로 사용하지 않는다. 그 경우 구 헌법 아래의 효력이나 경과조치는 판단하지 않는다. 제49조의 독립 조회는 여전히 입력 명단의 일반 의결 요건만 검사한다.
 
@@ -41,18 +43,21 @@
 
 ## 대통령직과 개별 행위자
 
-[제53조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1000979897)의 재의 요구 권능과 [제111조](https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031797073)의 임명 권능은 대통령직의 권능이다. 소추 대상자 개인의 권한행사가 정지된 동안에도 해당 직위의 권능이 표시될 수 있다. 실제 재의 요구와 대통령 권한으로 한 공포에는 별도로 `presidentialExerciseAt`을 적용한다. 실제 임명 행위의 효력은 판단하지 않는다.
+[제71조 규칙](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Presidency.lean)은 대행의 개시와 개별 권한 행사를 구분한다. [공통 직위 모형](../../lean/LexKernel/NormativeIR/Office.lean)은 기관·직위·사람·행위·대상을 일치시키고 행사일에 적용되는 직위 보유, 대행과 정지를 조합한다. 같은 기관이 가진 권능은 특정인의 정지로 소멸하지 않는다.
 
-| 행위 | 소추 대상자와 동일인인지 | 다른 행위자의 당일 행사 자격 |
+한 사건에서 대행 기간은 하나다. `actingPresidencyStart`의 궐위(`presidencyVacant`) 또는 사고에 따른 직무수행 불능(`KR-SLOT-71-INABILITY`)을 확인한다. 소추만으로 슬롯을 채우지 않는다. 국무총리(`substituteIsPrimeMinister`)가 대행할 수 있으면(`primeMinisterAvailable`) 후순위자의 대행은 성립하지 않는다. 총리가 대행할 수 없으면 후보자가 총리가 아님을 확인하고 국무위원 신분(`substituteIsCouncilMember`)과 법정 순서(`substituteNextInOrder`)를 요구한다. 각 국무위원의 순서는 외부에서 확인한다. 대행 개시 요건은 `establishedAt`으로 개시 당시에 평가한다. 개시 뒤부터 적용되는 증거(`timeline.evidenceFrom`)는 이전의 순위·신분을 확정하지 못한다. 개시 당시 사실이 나중에 공개된 경우(`timeline.disclosed`)에는 공개 후 조회에서 그 근거를 반영한다. 개별 행위의 범위는 해당 행사일에 평가한다.
+
+개시일은 포함하고 종료일 `actingPresidencyEnd`는 제외한다. 종료일이 개시일보다 늦어야 한다. 종료일이 없으면 조회일까지 계속됨(`actingPresidencyContinues`)을 확인한다. 계속되지 않는다는 진술만으로 과거 행사일 당시 자격의 소멸을 추정하지 않는다. 대행 개시는 과거 사실이므로 종료 후에도 `RULE-KR-71`의 지지는 남는다. 각 행위 키에 `.bySubstitute`와 `.inActingScope`를 붙여 대행자와의 동일성, 그 행위에 대한 대행 권한 범위를 입력한다. 한 행위의 자격을 다른 행위에 재사용하지 않는다.
+
+대행자 본래 직위에 대한 소추는 송달 전 대행 행위를 막지 않는다. 정지가 대행 권한에도 미치는지는 `KR-SLOT-71-SUSPENSION`에서 별도 확인한다. 같은 사람이라는 이유로 다른 직위의 권한 행사까지 일률적으로 배제하지 않는다.
+
+| 행위 키 | 소추 대상자와의 동일성 | 대행 상세 자료가 없는 경우 다른 행위자의 자격 |
 |---|---|---|
-| 재의 요구 | `billReturnByImpeachedOfficer` | `billReturnAlternativeAuthorized` |
-| 법률 공포 | `billPublicationByImpeachedOfficer` | `billPublicationAlternativeAuthorized` |
+| `request_reconsideration_of_bill` | `billReturnByImpeachedOfficer` | `billReturnAlternativeAuthorized` |
+| `promulgate_law` | `billPublicationByImpeachedOfficer` | `billPublicationAlternativeAuthorized` |
+| `appoint_constitutional_justice` | `justiceAppointmentByImpeachedOfficer` | `justiceAppointmentAlternativeAuthorized` |
 
-소추 사건 정보나 행위자 구별 입력 없이 법률안만 조회하면 대통령직을 통한 행위라는 주어진 전제 아래 제53조의 요건을 검사한다. 이때 소추 여부나 개인의 자격을 따로 확인했다는 뜻은 없다. 두 사건을 함께 입력하면 다음과 같이 판단한다.
-
-1. 행위일이 소추 표결일보다 앞서거나 시행 후의 소추안이 가결되지 않았다면 이 소추를 이유로 행위를 배제하지 않는다. 이때 해당 행위의 두 입력을 모두 생략하면 대통령직을 통한 행사라는 전제를 유지한다. 둘 중 하나라도 입력하면 소추에 따른 제한과 행위자의 자격을 따로 확인한다.
-2. 소추 대상자가 직접 한 행위는 대통령 대상 소추라는 확인이 필요하다. 의결일 이후 정지 중의 행위는 후일 조회해도 인정하지 않는다. 심판이 끝났다면 인용되지 않았고 심판일보다 뒤의 행위인지 확인한다. 심판일 당일의 복귀 시각과 행사 순서는 다루지 않아 그날의 개인 행위를 인정하지 않는다.
-3. 다른 행위자를 인정하려면 동일인 여부가 거짓이고 그 행위의 자격이 참이어야 한다. 소추 전이나 부결된 경우에도 다른 행위자의 자격이 거짓이면 해당 경로는 거짓이며, 자격을 생략하면 미정이다. 환부일의 자격은 공포일에 재사용하지 않는다. 권한대행의 순서와 범위는 [헌법 제71조](https://law.go.kr/lsInfoP.do?ancYnChk=0&efYd=19880225&lsiSeq=61603)의 별도 문제로 남긴다. 이 입력은 개별 행위에 대한 외부 확인이며 소추 사실만으로 특정인의 대행권을 도출하지 않는다.
+소추·대행·행위자 자료가 없으면 대통령직을 통한 행사라는 전제로 절차를 평가한다. 다른 직위의 소추가 추가되어도 대통령 행사의 동일성 확인은 요구하지 않는다. 명시적으로 소추 대상자와 같은 사람이라고 하면 대상 직위가 대통령인지도 확인한다. 다른 행위자를 명시하면 의결 전이나 부결 후에도 그 사람의 독립적인 자격이 필요하다. 대행 상세 자료를 입력하면 요약 자격으로 개시 사유, 순서, 행사 기간 또는 범위의 흠을 보충할 수 없다.
 
 ### 같은 표현의 구별
 
@@ -65,7 +70,7 @@
 [소추ㆍ심판 규칙](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Impeachment.lean)은 다음 세 문제를 분리한다.
 
 - **실체적 근거와 의결**. 제65조 제1항의 직무상 위배 여부는 [빈 슬롯](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Slots.lean)이다. 국회 부담과 고도 개연성은 검사용 가정이다. 비대통령인 경우 `impeachingPresident: false`와 `otherImpeachableOfficer: true`를 함께 확인한다. 제2항은 표결일과 명단으로 형식상 소추 의결을 확인한다. `RULE-KR-65-2-EXERCISE`는 이 의결과 제1항의 권능 지지를 모두 요구한다.
-- **정지와 심판 관할**. 실체적 근거가 다투어져도 형식상 소추가 의결되면 그 사건의 사물관할을 표시한다. 사건 접수나 현재의 계속 여부를 판정하지 않으며 종국결정 뒤에도 이 사건의 관할 표시가 남는다. 이 표시로 다시 심판할 수 있다고 추론하지 않는다. 권한행사 정지는 `impeachmentVoteDate`부터 `impeachmentDecisionDate` 전날까지다. 심판일이 없으면 `impeachmentStillPending`을 확인한다. 심판일 당일은 결과와 무관하게 이 정지 경로에서 제외한다. 송달 등 세부 절차나 당일 시각은 다루지 않는다.
+- **정지와 심판 관할**. 실체적 근거가 다투어져도 형식상 소추가 의결되면 그 사건의 사물관할을 표시한다. 사건 접수나 현재의 계속 여부를 판정하지 않으며 종국결정 뒤에도 이 사건의 관할 표시가 남는다. 이 표시로 다시 심판할 수 있다고 추론하지 않는다. [국회법 제134조 제2항](../../lean/LexKernel/Laws/Statutes/NationalAssemblyAct.lean)의 [법률 제15620호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=203246) 시행일인 2018년 4월 17일 이후의 송달을 다룬다. 헌법과 국회법을 함께 불러온다. 의결일 `impeachmentVoteDate` 이후(당일 포함) 정지 효력이 발생하는 송달일 `impeachmentServiceDate`부터 심판일 `impeachmentDecisionDate` 전날까지를 정지로 본다. 심판일이 없으면 `impeachmentStillPending`을 확인한다. 송달일이 없으면 미정이며, 명시적인 미송달은 `impeachmentNotServed`로 입력한다. 송달 기록이 있으면 날짜를 우선한다. 송달 전의 대통령 행사는 나중에 조회해도 보존한다. 심판 종결 사실만으로 권한 회복을 인정하지 않는다. 송달 뒤 동일인의 행사는 인용됐으면 배제하고 비인용이라도 심판일 미상이면 미정이다. 심판일 당일에는 복귀를 가정하지 않고 기각 등 인용되지 않은 경우에만 다음 날부터 동일인의 행사를 인정한다. 송달 수령인별 효력과 당일 시각의 구별은 이식하지 않았다.
 - **인용과 파면**. 제113조의 찬성 수를 충족해도 제111조의 관할 근거, 실제 인용 선고(`impeachmentGranted`)와 결정일을 확인해야 파면을 도출한다. 찬성 수 미달만으로 기각을 추론하지 않는다. 파면으로 민사ㆍ형사책임이 면제되지 않는다는 결론은 실제 책임 성립과 구별한다.
 
 발의와 의결 당시 재적이 같은 경우의 `impeachmentMembers` 명단을 사용한다. 행 분류는 발의ㆍ찬성 `signedYes`, 발의ㆍ그 밖 `signedOther`, 미발의ㆍ찬성 `unsignedYes`, 미발의ㆍ그 밖 `unsignedOther`다. 결석과 기권도 재적에 포함한다. 재적이 0이면 성립하지 않는다.
@@ -77,10 +82,32 @@
 
 `constitutionalJustices`는 찬성 `concur`, 그 밖의 참여 `other`, 불참 `notParticipating`으로 분류한다. 재판관 전원의 법관 자격과 대통령 임명 확인이 필요하다. 제111조 제2항의 9인 구성과 제113조 제1항의 찬성 요건은 독립적이다. 제113조는 소추 의결이나 심판일이 없어도 제공된 명단의 수적 요건을 조회할 수 있다. 이는 해당 시점까지 실제로 표결했다는 확인을 포함하지 않는다. 정원 초과 명단은 배제한다. 결원이 있어도 찬성 6인 요건을 계산하며 별도 심리 정족수나 심판의 유효성을 판정하지 않는다.
 
+### 소추의결서 송달과 임명권자의 금지
+
+[국회법 제134조](https://www.law.go.kr/법령/국회법/제134조)의 두 항은 [법률 제15620호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=203246) 시행일인 2018년 4월 17일부터 다룬다. 제1항은 의결일, 제2항은 송달일에 맞는 판본을 각각 선택한다. 예컨대 4월 16일 의결 후 17일 송달하면 이전 판본의 제1항이 없어 송달 의무는 판단하지 못하지만, 17일 송달에 따른 제2항은 검사한다.
+
+1. `RULE-NA-134-1`은 소추 의결에 따라 국회의장의 송달 의무가 발생한 사실을 네 결론으로 표시한다. 법제사법위원장인 소추위원은 정본, 헌법재판소·소추된 사람·소속 기관의 장은 각각 등본의 수신자다. `withoutDelay`는 ‘지체 없이’라는 문언을 보존한다. 고정된 일수, 송달 방법과 각 수신자에 대한 이행 여부는 정하지 않는다.
+2. `RULE-NA-134-2`는 정지 효력의 요건을 갖춘 송달일을 별도 자료로 받는다. 의결만으로 송달이 완료되었다거나 어느 수신자에 대한 도달이 곧 효력의 기준이라고 추론하지 않는다.
+3. `RULE-NA-134-2-PROHIBITIONS`는 위 송달과 해당 직위의 임명권자라는 확인(`appointsImpeachedOfficer`)이 있을 때 사직원 접수와 해임에 관한 두 부작위 의무의 발생을 표시한다. 임명권자 확인을 생략해도 권한행사 정지는 독립적으로 검토한다. 금지의 종기를 정지 종기와 같다고 간주하지 않는다. 종국결정 후에도 기록에 남는 금지 발생 사실로 현재의 금지 존속, 사직의 효력, 해임의 무효를 판단할 수 없다.
+
+[경계 검사](../../tests/national-assembly-service.test.mjs)는 의결과 송달 사이, 미송달과 미상, 임명권자의 관련성, 종국결정 뒤 발생 이력과 개정 경계를 확인한다.
+
 ## 기관 구성과 범위
 
-개별 재판관 임명은 자격ㆍ임명 가능 자리ㆍ선정 절차를 입력받는다. 소장 임명은 재판관인 후보자에 대한 국회 동의가 제49조로 가결되고 동의일(`courtPresidentConsentDate`)이 도래한 경우만 연결한다. 법률안 의결일로 동의일을 대신할 수 없다. 같은 의결에 법률안과 임명동의안 표지가 모두 있으면 두 경로를 모두 차단한다. 실제 임명과 명단 갱신은 자동으로 처리하지 않는다.
+[임명 규칙](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Appointment.lean)은 임명 예정 후보자를 포함한 `justiceSeats` 명단을 사용한다. 기존 `justiceSelectionSatisfied`는 입력 오류다. 자리별 행 하나씩을 주며 후보자의 자리 하나에는 아래의 후보자 분류를 쓴다.
 
-제111조 제1항의 다른 관할, 제3항의 선출ㆍ지명 몫, 제113조 제1항의 다른 결정과 제2항ㆍ제3항, 헌법재판소법과 국회법의 별도 절차는 범위 밖이다. 각 판단은 기준일의 기록을 기존 조건식과 지위로 평가한다. 권한 정지는 같은 날 시작할 수 있으므로 다음 날부터 작동하는 일반 전이 규칙을 사용하지 않았다.
+| 기존 자리 | 후보자 자리 | 해당 후보자의 선정 근거 |
+|---|---|---|
+| `assembly` | `assemblyCandidate` | `justiceElectedByAssembly` |
+| `chiefJustice` | `chiefJusticeCandidate` | `justiceNominatedByChief` |
+| `residual` | `residualCandidate` | `justiceChosenByPresident` |
 
-[검사](../../tests/constitutional-institutions.test.mjs)는 재적 0~5명에서 두 대상별 발의 수와 찬성 수 조합 182개, 기한의 양쪽, 미정ㆍ열린 명단, 정원과 찬성 수, 파면 전후를 확인한다. [기대값 사례](../../tests/vectors/republic_of_korea.json)의 `KR_53_REVOTE`, `KR_65_PENDING`, `KR_113_REMOVAL` 요청을 `node scripts/run.mjs eval`에 한 줄씩 입력할 수 있다.
+각 경로는 후보자를 포함해 3인까지다. 9인 중 지정된 두 몫을 제외한 자리는 대통령 선정으로 본다. 결원에 따라 명단이 9인 미만일 수 있다. 명단이 열려 있으면 상한 준수를 확정할 수 없다. 이 명단은 심판의 찬성을 세는 `constitutionalJustices`와 별개다.
+
+법관 자격과 자리의 임명 가능성, 선정 요건이 확인되면 제2항의 임명 권능을 표시한다. 제3항의 국회 선출·대법원장 지명 몫에 대해서는 적법한 후보자를 임명할 대통령직의 구성상 의무를 별도로 표시한다. 이 해석 선택은 `openForPlane2`로 남겨 두며 후보자의 개인적 청구권이나 특정 대행자의 의무·이행 기한까지 판단하지 않는다. `justiceAppointmentRecorded`와 `justiceAppointmentDate`가 주어지면 행사일의 권능과 행위자 자격을 확인한다. 실제 임명으로 다른 명단을 자동 갱신하지 않는다.
+
+소장 임명은 재판관인 후보자에 대한 국회 동의가 제49조로 가결되고 동의일(`courtPresidentConsentDate`)이 도래한 경우만 연결한다. 같은 의결에 법률안과 임명동의안 표지가 모두 있으면 두 경로를 모두 차단한다. 제111조 제1항의 다른 관할과 제113조 제1항의 다른 결정, 제2항·제3항 및 헌법재판소법상 절차는 범위 밖이다.
+
+[검사](../../tests/constitutional-institutions.test.mjs)는 재적 0~5명에서 두 대상별 발의 수와 찬성 수 조합 182개, 기한의 양쪽, 미정ㆍ열린 명단, 정원과 찬성 수, 파면 전후를 확인한다. [기대값 사례](../../tests/vectors/republic_of_korea.json)의 `KR_53_REVOTE`, `KR_65_PENDING`, `KR_113_REMOVAL`, `KR_71_APPOINT` 요청을 `node scripts/run.mjs eval`에 한 줄씩 입력할 수 있다.
+
+국회 선출·대법원장 지명 몫의 임명 의무는 사건의 해당 자리와 후보자에 관해 유효한 임명 행사만 이행으로 연결한다. 별도 위반 판단이나 임명 기한은 선언하지 않았으므로 `violated`는 `null`이다. 임명 사실을 알 수 없으면 이행 여부도 열려 있다. 의무의 상대방을 헌법재판소로 두어 그 기관의 상관적 청구 지위도 발생하는 모형이다. 이 상대방 선택은 검토가 필요한 해석으로 현재 경로에 실제 적용된다. 소송상 청구 적격과 청구 방법은 별개의 문제다.
