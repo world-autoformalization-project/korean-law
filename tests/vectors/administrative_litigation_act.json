@@ -859,6 +859,70 @@
     }
   },
   {
+    "vectorId": "AL_30_PRIOR",
+    "description": "구 시행본에서 절차 위법으로 취소가 확정된 부분을 다음 시행본에서 재처분함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-05",
+        "events": {
+          "dispositionDate": "2026-03-01",
+          "dispositionKnownDate": "2026-03-04",
+          "annulmentFilingDate": "2026-03-09",
+          "adminJudgmentDate": "2026-04-10",
+          "adminFinalDate": "2026-05-11",
+          "adminReconsideredDate": "2026-05-20"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminPriorApplication": true,
+        "adminRefusal": false,
+        "adminProceduralGround": true,
+        "adminSameApplication": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-COMPETENCE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-COMPLIANCE": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-30-2": "false",
+          "RULE-AL-30-3": "true",
+          "RULE-AL-30-3-APPLIED": "true",
+          "RULE-AL-30-2-DUTY": "true",
+          "RULE-AL-30-2-AUTHORITY": "true",
+          "RULE-AL-30-2-PERFORM": "true",
+          "RULE-AL-29-1-CANCEL-2017": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_reconsideration_performed(disposition,part,judicialAct,agency,priorApplication,applicant)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_30_PROCEDURE",
     "description": "거부가 아니어도 절차 위법으로 취소되어 재처분의무가 생긴 뒤 이행함.",
     "request": {

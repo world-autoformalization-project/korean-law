@@ -2986,11 +2986,14 @@
 
 원문 AL-ART-30-2 · SHA-256 47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이전 신청에 대한 거부처분임 (adminRefusal) [cause]))
 - 예외 없음
+- 지위 개시 당시 요건 adminFinalDate
 - 도출 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 공통 원문 사유 재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함
+- 해석 선택 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
+- 대조 항목 ‘판결에 의하여 취소되는 처분’ → `/establishedAt` = `adminFinalDate` · 검토 대기
 - 대조 항목 ‘신청을 거부’ → `/pre/args/1/args/1/args/1/args/0` = `adminRefusal` · 검토 대기
 - 대조 항목 ‘이전의 신청’ → `/pre/args/1/args/0/args/0` = `adminPriorApplication` · 검토 대기
 
@@ -3000,9 +3003,10 @@
 
 원문 AL-ART-30-3 · SHA-256 a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))
 - 예외 없음
+- 지위 개시 당시 요건 adminFinalDate
 - 도출 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 해석 선택 [modelingAssumption] 신청에 따른 처분 → 신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈 (직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음)
 - 대조 항목 ‘절차의 위법’ → `/pre/args/1/args/1/args/0` = `adminProceduralGround` · 검토 대기
@@ -3014,8 +3018,8 @@
 
 원문 AL-ART-30-2 · SHA-256 47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-30-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)) 또는 RULE-AL-30-3-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (RULE-AL-30-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)) 또는 RULE-AL-30-3-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant))))
 - 예외 없음
 - 추적 의무 지위 의무 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication] · 대상 priorApplication · 관할 KR
 - 발생 기준 adminFinalDate + 0일 · 판본 종료 후 unresolved · 위반 확인 경과일 null
@@ -3024,7 +3028,7 @@
 - 도출 지위 의무 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication]
 - 공통 원문 사유 재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함
 - 해석 선택 [modelingAssumption] 다시 이전의 신청에 대한 처분 → 해당 신청과 처분청에 관해 확정일에 발생하는 단일 의무로 기록함 (거부와 절차 위법이 겹쳐도 같은 재처분을 두 번 요구하지 않음. 인용 여부와 이행 기한은 확정하지 않음)
-- 대조 항목 ‘거부’ → `/pre/args/0/args/0` = `RULE-AL-30-2` · 검토 대기
+- 대조 항목 ‘거부’ → `/pre/args/1/args/0/args/0` = `RULE-AL-30-2` · 검토 대기
 - 대조 항목 ‘다시 이전의 신청’ → `/conclusions/0/args/0` = `administrative_reconsideration_duty` · 검토 대기
 
 ## RULE-AL-30-2-AUTHORITY · 제30조 제2항 — 재처분 사안에서 해당 처분청의 권한 확인
@@ -3033,13 +3037,14 @@
 
 원문 AL-ART-30-2 · SHA-256 47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-30-2-DUTY의 지지 경로로 성립한 판단 (제도적 사실 administrative_reconsideration_duty(disposition, part, judicialAct, agency, priorApplication, applicant)) 그리고 미결 판단 이전 신청을 다시 처리할 권한이 해당 처분청에 있음 (AL-SLOT-30-COMPETENCE · highProbability · 부담 agency))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-30-2-DUTY의 지지 경로로 성립한 판단 (지위 의무 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication]) 그리고 (미결 판단 이전 신청을 다시 처리할 권한이 해당 처분청에 있음 (AL-SLOT-30-COMPETENCE · highProbability · 부담 agency) 그리고 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)))
 - 예외 없음
 - 도출 지위 권능 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication]
 - 공통 원문 사유 재처분의 발생 근거, 하나의 의무, 권한 및 실제 이행을 구분함
-- 해석 선택 [openForPlane2] 그 처분을 행한 행정청 → 재처분을 할 권한이 현재도 있는지 따로 확인함 (재처분의무만으로 실체적 권한의 존속을 단정하지 않음)
-- 대조 항목 ‘그 처분을 행한 행정청’ → `/pre/args/1/args/0` = `AL-SLOT-30-COMPETENCE` · 검토 대기
+- 해석 선택 [openForPlane2] 그 처분을 행한 행정청 → 확정일에 발생한 해당 의무와 심사 시점의 권한을 각각 확인함 (당시 발생하지 않은 의무는 이행 근거가 될 수 없음. 재처분 시점의 권한은 별도임)
+- 대조 항목 ‘처분을 하여야 한다’ → `/pre/args/0/args/0` = `RULE-AL-30-2-DUTY` · 검토 대기
+- 대조 항목 ‘그 처분을 행한 행정청’ → `/pre/args/1/args/0/args/0` = `AL-SLOT-30-COMPETENCE` · 검토 대기
 - 대조 항목 ‘처분을 하여야 한다’ → `/conclusions/0/args/0/action` = `decide_prior_application` · 검토 대기
 
 ## RULE-AL-30-2-PERFORM · 제30조 제2항 — 판결 취지에 따른 이전 신청의 실제 재처분
@@ -3048,7 +3053,7 @@
 
 원문 AL-ART-30-2 · SHA-256 47dd3b31bfaf72b43dc6997bcb85ac5090ab58bb1d20fd08832a0ffe0d1edd4b
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-30-2-AUTHORITY의 지지 경로로 성립한 판단 (지위 권능 · agency → applicant · 작위 decide_prior_application [직위 issuingAgency · 대상 변수 priorApplication]) 그리고 (adminFinalDate이(가) adminReconsideredDate 당일 또는 그 이전 그리고 (해당 처분청이 확정 후 동일한 신청에 대해 재처분함 (adminSameApplication) 그리고 미결 판단 이 재처분이 판결 취지에 부합함 (AL-SLOT-30-COMPLIANCE · highProbability · 부담 agency))))
 - 예외 주 분기 선택 조건 [관찰(adminReconsideredDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [기준일까지 이 신청에 대한 재처분이 없음 (adminNoReconsideration)]
 - 행사 당시 권능과 요건 adminReconsideredDate
@@ -3294,11 +3299,14 @@
 
 원문 AL-ART-30-3 · SHA-256 a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))))
 - 예외 없음
+- 지위 개시 당시 요건 adminFinalDate
 - 도출 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 원규칙 RULE-AL-30-2
+- 해석 선택 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
+- 대조 항목 ‘취소되는 경우’ → `/establishedAt` = `adminFinalDate` · 검토 대기
 - 대조 항목 ‘절차의 위법’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `adminProceduralGround` · 검토 대기
 - 대조 항목 ‘신청에 따른 처분’ → `/pre/args/1/args/0/args/0` = `adminPriorApplication` · 검토 대기
 - 대조 항목 ‘제2항’ → `/derivedFrom` = `RULE-AL-30-2` · 검토 대기

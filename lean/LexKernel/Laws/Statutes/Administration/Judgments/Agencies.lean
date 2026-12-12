@@ -62,6 +62,7 @@ def RULE_AL_30_2 : 규범 where
   id := "RULE-AL-30-2"
   title := "신청에 대한 거부처분 취소의 재처분 근거"
   source := art30_2
+  establishedAt := some finalDate
   coupledArticleJustification := splitDuty
   regime := .literalOnly
   category := .constitutive
@@ -70,11 +71,15 @@ def RULE_AL_30_2 : 규범 where
     .clause "cause" (사실 "adminRefusal" "이전 신청에 대한 거부처분임")
   primary := reconsider.template
   references := cancellationSources
+  interpretiveCommitments := [
+    {phrase := "판결에 의하여 취소되는 처분", choice := "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함"
+     rationale := "확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음"}]
 
 def RULE_AL_30_3 : 규범 where
   id := "RULE-AL-30-3"
   title := "신청에 따른 처분이 절차 위법으로 취소된 경우의 준용"
   source := art30_3
+  establishedAt := some finalDate
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
@@ -105,12 +110,12 @@ def RULE_AL_30_2_DUTY : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "applicant"
-  pre := .supportedBy RULE_AL_30_2.id reconsider.template 또는
-    .supportedBy "RULE-AL-30-3-APPLIED" reconsider.template
+  pre := cancellation 그리고 (.supportedBy RULE_AL_30_2.id reconsider.template 또는
+    .supportedBy "RULE-AL-30-3-APPLIED" reconsider.template)
   primary := dutyArises.template
   additional := [.position duty.duty]
   obligation := some duty
-  references := [RULE_AL_30_2.id,"RULE-AL-30-3-APPLIED"]
+  references := [RULE_AL_30_2.id,"RULE-AL-30-3-APPLIED"] ++ cancellationSources
   interpretiveCommitments := [
     {phrase := "다시 이전의 신청에 대한 처분", choice := "해당 신청과 처분청에 관해 확정일에 발생하는 단일 의무로 기록함"
      rationale := "거부와 절차 위법이 겹쳐도 같은 재처분을 두 번 요구하지 않음. 인용 여부와 이행 기한은 확정하지 않음"}]
@@ -125,12 +130,12 @@ def RULE_AL_30_2_AUTHORITY : 규범 where
   regime := .literalOnly
   category := .competence
   proponent := "agency"
-  pre := .supportedBy RULE_AL_30_2_DUTY.id dutyArises.template 그리고 .slot competence
+  pre := .supportedBy RULE_AL_30_2_DUTY.id (.position duty.duty) 그리고 .slot competence 그리고 cancellation
   primary := newDecision
-  references := [RULE_AL_30_2_DUTY.id]
+  references := RULE_AL_30_2_DUTY.id :: cancellationSources
   interpretiveCommitments := [
-    {phrase := "그 처분을 행한 행정청", choice := "재처분을 할 권한이 현재도 있는지 따로 확인함"
-     rationale := "재처분의무만으로 실체적 권한의 존속을 단정하지 않음",status := .openForPlane2}]
+    {phrase := "그 처분을 행한 행정청", choice := "확정일에 발생한 해당 의무와 심사 시점의 권한을 각각 확인함"
+     rationale := "당시 발생하지 않은 의무는 이행 근거가 될 수 없음. 재처분 시점의 권한은 별도임",status := .openForPlane2}]
 
 private def renewed := "adminReconsideredDate"
 
