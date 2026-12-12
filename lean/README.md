@@ -164,3 +164,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [같은 사람에 관한 사실](../docs/semantics/civil-cancellation.md)을 등록한 경우에만 적극적으로 주장한 동일성과 사건의 당사자 식별자를 비교합니다.
 
 [공유 명부](../docs/semantics/composition.md)는 사건 전체에서 검사한 뒤 각 단계에서 사용하는 명부만 넘깁니다. 분류와 유일성은 공유하며 배분 가중치는 규칙별로 정합니다.
+
+[취소소송 당사자의 식별](../docs/semantics/party-assertions.md)에서 당사자라는 주장과 비당사자라는 주장이 같은 사건의 같은 주체를 가리키는지 확인합니다.

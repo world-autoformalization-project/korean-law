@@ -160,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Check party and nonparty assertions together for the same identified subject in an annulment case.
 - Share declared roster meanings across stages and restrict each stage to its own active rosters without dropping unknown input silently.
 - Validate affirmative identity assertions only for explicitly paired parties in the selected profile.
 - Preserve ordered party and object bindings in transition records and state ports across direct and adapted exercises.

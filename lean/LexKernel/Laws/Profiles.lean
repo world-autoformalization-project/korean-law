@@ -31,7 +31,9 @@ private def capacity : Profile :=
     thirdPartyRestrictionCleared,noticeReceived,representedNotice,cancelled,voidFromInception]⟩
 
 def partyConstraints : List PartyConstraint := [
-  ⟨capacity,["cancellerIsDeclarant"],"canceller","declarant",.same⟩]
+  ⟨capacity,["cancellerIsDeclarant"],"canceller","declarant",.same⟩,
+  ⟨Statutes.Administration.Judgments.profile,["adminAgencyIsParty","adminThirdParty"],
+    "boundAgency","thirdParty",.distinct⟩]
 
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
