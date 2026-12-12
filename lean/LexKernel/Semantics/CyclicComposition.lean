@@ -119,34 +119,10 @@ private def checked {α : Type} (x : Except String α) : Except String {y // x =
   | .error e => .error e
   | .ok y => .ok ⟨y,rfl⟩
 
-section
-variable (reserved : String → Bool)
-
-private def indirect : {u : Dimension} → ValueExpr u → Bool
-  | _, .add a b | _, .least a b | _, .greatest a b | _, .applyRate a b =>
-    indirect a || indirect b
-  | _, .scale a _ | _, .divFloor a .. | _, .percentToBps a => indirect a
-  | _, .ifAbsent k a b => reserved k || indirect a || indirect b
-  | _, .lookup _ _ k _ | _, .input k | _, .count k _ => reserved k
-  | _, .const _ => false
-
-private def unsafeRead (allowed : List String) : ConditionExpr → Bool
-  | .neg a | .clause _ a => unsafeRead allowed a
-  | .both a b | .either a b => unsafeRead allowed a || unsafeRead allowed b
-  | .guarded ks a b => ks.any reserved || unsafeRead allowed a || unsafeRead allowed b
-  | .absent k => reserved k
-  | .cmp _ a b => indirect reserved a || indirect reserved b
-  | .slot s => reserved s.id
-  | .fact k _ std bearer role fallback =>
-    reserved k && (!allowed.contains k || std.isSome || bearer.isSome || role.isSome || fallback != .leaveOpen)
-  | .judgment _ | .supportedBy .. | .normValid _ | .temporal _ => false
-
-private def invalidChannel (allowed : List String) (r : StatutoryRule) : Bool :=
-  unsafeRead reserved allowed r.pre || r.exc.any (unsafeRead reserved allowed) ||
-  r.outputs.any (fun x => indirect reserved x.2) ||
-  r.transition.any (fun s => [s.exercise,s.observed].any reserved || s.lawful.any reserved)
-
-end
+private def invalidChannel (reserved : String → Bool) (allowed : List String)
+    (r : StatutoryRule) : Bool :=
+  r.indirectRead reserved || r.inputs.any (fun (k,_) => reserved k) ||
+    r.leaves.any (·.invalidPort reserved allowed)
 
 /-- Do not turn an omitted package into evidence for a negated premise.
     Date selection and coverage of declared editions stay with buildProgram. -/

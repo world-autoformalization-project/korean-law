@@ -76,14 +76,11 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
     unless slots.any (·.id == key) do throw ("undeclared destination: " ++ key)
     checkSlotSchema (s.target :: slots)
     all := rules ++ all
-  let leaves := all.flatMap StatutoryRule.leaves
-  let quantities := all.flatMap StatutoryRule.inputs
   checkSharedObservations all
   checkRosters (all.filter (·.activeAt raw.atRecord)) raw.rosters
-  if (quantities.lookup source).isSome || all.any (fun r => r.roster.any (·.id == source)) || leaves.any (fun
-      | .slot x => x.id == source
-      | .fact k .. => k == source
-      | _ => false) then throw "source must be independent of statutory inputs"
+  let names := ObservationKeys.ofRules all
+  if (names.events ++ names.facts ++ names.rosters ++ names.slots).contains source then
+    throw "source must be independent of statutory inputs"
 
 private def assess (source : String) (raw : Case) (s : Stage) :
     Except String (Assessment source raw) := do

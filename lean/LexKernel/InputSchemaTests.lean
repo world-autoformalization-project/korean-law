@@ -88,4 +88,31 @@ private def agreement := {record "other" (.flag false) with stipulations := [(ag
 #guard !(Program.guardSelected agreement [] privatePath)
 #guard !(Program.guardSelected (record "other" (.flag true)) [] reference)
 
+private def onDate : ConditionExpr := .temporal (.dayLE (.event "instant") .asOf)
+private def active : ConditionExpr := .fact "valid" "agreement is active"
+private def observedDate : ConditionExpr := .guarded ["instant"] onDate active
+private def amount : ConditionExpr := .cmp (u := .won) .ge (.input "n") (.const 0)
+private def selector : ConditionExpr :=
+  .cmp (u := .won) .le (.lookup "caps" "amount" "district" "instant") (.const 100)
+#guard allowed observedDate
+#guard !allowed (.guarded ["untyped"] onDate active)
+#guard !allowed (.both onDate (.fact "instant" "instant"))
+#guard !allowed (.both onDate (.slot ⟨"instant","instant","A",.highProbability⟩))
+#guard !allowed (.both onDate (.cmp (u := .won) .ge (.input "instant") (.const 0)))
+#guard !allowed (.both onDate (.absent "instant"))
+#guard !allowed (.both selector (.fact "district" "yes"))
+#guard !allowed (.both selector (.fact "instant" "yes"))
+#guard !allowed (.both amount (.slot ⟨"n","n","A",.highProbability⟩))
+#guard !allowed (.fact "asOf" "today")
+#guard !allowed (.guarded ["asOf"] onDate active)
+
+private def build (c : Case) := buildProgram [{migration with rules := [allocationRule observedDate]}] c
+private def plain := record "valid" (.flag true)
+#guard (build plain).toOption.isSome
+#guard (build (record "instant" (.flag true))).toOption.isNone
+#guard (build {plain with slot := fun k => if k == "instant" then some (.proved .primaFacie)
+    else none}).toOption.isNone
+#guard (build {plain with timeline := ⟨⟨2026,1,1⟩,fun k =>
+    if k == "instant" then some ⟨2026,1,1⟩ else none⟩}).toOption.isSome
+
 end LexKernel.InputSchemaTests

@@ -123,7 +123,11 @@ private def condition (row : Instance) (ctx : Context) : ConditionExpr → Condi
   | .either a b => .either (condition row ctx a) (condition row ctx b)
   | .guarded keys a b =>
     if keys.any (fun k => (ctx.fixed.lookup k).isSome) then condition row ctx a
-    else .guarded (keys.map (ctx.observation row)) (condition row ctx a) (condition row ctx b)
+    else
+      -- An absent optional source exports no name. Keep any remaining
+      -- observation keys and stipulated judgments of the detailed branch.
+      let bound := keys.filter (fun k => ctx.owners.lookup k != some none)
+      .guarded (bound.map (ctx.observation row)) (condition row ctx a) (condition row ctx b)
   | .clause k a => .clause k (condition row ctx a)
 
 private def obligation (row : Instance) (s : ObligationSpec) : ObligationSpec :=

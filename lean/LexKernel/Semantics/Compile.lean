@@ -1,4 +1,4 @@
-import LexKernel.Semantics.InputSchema
+import LexKernel.Semantics.ObservationKeys
 import LexKernel.Semantics.RefEvaluator
 
 namespace LexKernel
@@ -43,12 +43,6 @@ def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
   | .guarded ks a b => .guarded ks (replaceClause key replacement a) (replaceClause key replacement b)
   | .clause k b => if k == key then replacement else .clause k (replaceClause key replacement b)
   | a => a
-
-def ConditionExpr.leaves : ConditionExpr → List ConditionExpr
-  | .both a b | .either a b | .guarded _ a b => a.leaves ++ b.leaves
-  | .neg a => a.leaves
-  | .clause k a => .clause k a :: a.leaves
-  | a => [a]
 
 def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
   let mut expanded := rules
@@ -100,13 +94,11 @@ structure Program where
   /-- Set only in dated compilation. Legal inputs cannot stipulate a private path. -/
   accrued : List ((String × Judgment) × Truth3) := []
 
-def StatutoryRule.leaves (r : StatutoryRule) :=
-  r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
-
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
 def checkSharedObservations (rules : List StatutoryRule) : Except String Unit := do
   checkRosterSchema rules
+  (ObservationKeys.ofRules rules).check
   checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
 
 def StatutoryRule.claims (r : StatutoryRule) :=
@@ -409,8 +401,9 @@ theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRul
 
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
-  let c := c.atRecord
   let allRules ← checkedRules packages
+  (ObservationKeys.ofRules allRules).checkGuards c
+  let c := c.atRecord
   let rules := allRules.filter (fun r => (slice.isEmpty || slice.contains r.id) && r.activeAt c)
   checkRosters rules c.rosters
   checkNumericFacts rules c

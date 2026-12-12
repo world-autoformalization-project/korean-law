@@ -19,14 +19,11 @@ private def record (rules : List StatutoryRule) (j : Json) (dispute := false) :
     Except String Case := do
   exact j (["timeline","facts","slotInputs","rosters"] ++ if dispute then ["procedure"] else [])
   let t ← j.getObjVal? "timeline"
-  exact t ["asOf","events","recorded","evidenceFrom","disclosed","requiredEvents"]
-  let leaves := rules.flatMap StatutoryRule.leaves
-  let events := (rules.flatMap fun r => r.anchor :: r.premiseDate.toList) ++
-    (leaves.flatMap fun | .temporal e => e.eventKeys | _ => [])
-  exact (optional t "events" (.mkObj [])) events
-  let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
-  exact (optional j "slotInputs" (.mkObj [])) slots
-  let facts := leaves.filterMap fun | .fact k .. | .absent k => some k | _ => none
+  exact t timelineFields
+  let schema := ObservationKeys.ofRules rules
+  exact (optional t "events" (.mkObj [])) schema.events
+  exact (optional j "slotInputs" (.mkObj [])) schema.slots
+  let facts := schema.facts
   for (k,v) in ← fields (← j.getObjVal? "facts") do
     unless facts.contains k do throw ("unknown or misplaced proceeding fact: " ++ k)
     match ← parseFact v with

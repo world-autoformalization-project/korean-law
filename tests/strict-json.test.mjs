@@ -21,11 +21,13 @@ const duplicates = [
   '{"😀":null,"\\uD83D\\uDE00":false}',
 ];
 const valid = '{"timeline":{"asOf":"2026-06-01"},"facts":' +
-  '{"prefix:quote\\\"":"slash\\\\:quoted\\\":","asOf":true,"\\\\u0061":1,"a":2,' +
+  '{"prefix:quote\\\"":"slash\\\\:quoted\\\":","timeline":true,"\\\\u0061":1,"a":2,' +
   '"\\ud83d\\ude00":3,"\\ud83d\\ude03":4}}';
 
 for (const [program,args] of [[lean,[]],[lean,["--fixture"]],[rust,["eval"]],[rust,["eval","--explore"]]]) {
   test(program+" "+args.join(" ")+" rejects colliding keys and keeps the next line intact", () => {
+    const [reserved] = lines(program,args,['{"timeline":{"asOf":"2026-06-01"},"facts":{"asOf":true}}']);
+    assert.match(reserved.error,/asOf is reserved/);
     const rows = lines(program,args,[...duplicates,'{"bad":"\\uD800"}','{"bad":"\\uDC00"}',valid]);
     assert.equal(rows.length,duplicates.length+3);
     for (const row of rows.slice(0,duplicates.length)) assert.match(row.error,/duplicate JSON field/);

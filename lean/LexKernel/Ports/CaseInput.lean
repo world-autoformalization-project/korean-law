@@ -91,20 +91,49 @@ def checkRequestedUnits (laws : List StatutePackage) (j : Json) : Except String 
     unless (optional j "facts").getObjVal? k |>.isOk do throw ("unit without value: " ++ k)
     unless v == toJson u do throw ("unit mismatch: " ++ k)
 
-/-- A single timeline entry must never date both an assessment and a fact. -/
+/-- Check the supplied names before visibility filtering. The caller may
+    supply additional observations for external interpretation, but they
+    cannot shadow a statutory event, slot, roster or fact. -/
 def checkEvidenceKeys (laws : List StatutePackage) (j : Json) : Except String Unit := do
-  let leaves := (laws.flatMap (·.rules)).flatMap StatutoryRule.leaves
-  let slots := leaves.filterMap fun | .slot s => some s.id | _ => none
-  for (id,_) in ← fields (optional j "facts" (.mkObj [])) do
-    if slots.contains id then throw ("slot supplied as fact: " ++ id)
+  let schema := ObservationKeys.ofRules (laws.flatMap (·.rules))
+  let t ← j.getObjVal? "timeline"
+  let facts ← fields (optional j "facts" (.mkObj []))
+  let slots ← fields (optional j "slotInputs" (.mkObj []))
+  let events ← fields (optional t "events" (.mkObj []))
+  let declared := schema.facts
+  for (key,_) in facts do
+    if schema.slots.contains key then throw ("slot supplied as fact: " ++ key)
+    if schema.events.contains key then throw ("event supplied as fact: " ++ key)
+    if schema.rosters.contains key then throw ("roster supplied as fact: " ++ key)
+  for (key,_) in slots do
+    if declared.contains key || schema.events.contains key || schema.rosters.contains key then
+      throw ("non-slot supplied as slot: " ++ key)
+  for (key,_) in events do
+    if declared.contains key || schema.slots.contains key || schema.rosters.contains key then
+      throw ("non-event supplied as event: " ++ key)
+
+def timelineFields : List String :=
+  ["asOf","events","recorded","requiredEvents","evidenceFrom","disclosed"]
+
+private def checkRecordNames (j timeline : Json) : Except String Unit := do
+  for (field,_) in ← fields timeline do
+    unless timelineFields.contains field do
+      throw ("unknown timeline field: " ++ field)
+  let mut used := ["asOf"]
+  for channel in [optional timeline "events" (.mkObj []),optional j "facts" (.mkObj []),
+      optional j "slotInputs" (.mkObj []),optional j "rosters" (.mkObj [])] do
+    for (key,_) in ← fields channel do
+      if key == "asOf" then throw "asOf is reserved"
+      if isBlankString key || used.contains key then throw ("ambiguous observation name: " ++ key)
+      used := key :: used
 
 def parseCase (j : Json) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)
   let timeline ← j.getObjVal? "timeline"
+  checkRecordNames j timeline
   let asOf ← parseDate (← string timeline "asOf")
   let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
-    if k == "asOf" then throw "asOf is reserved"
     return (k, ← parseDate (← v.getStr?))
   let recorded ← (← fields (optional timeline "recorded" (.mkObj []))).mapM fun (k,v) => do
     let some occurrence := events.lookup k | throw ("record without event: " ++ k)
