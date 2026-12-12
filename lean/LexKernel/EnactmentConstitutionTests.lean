@@ -26,17 +26,17 @@ private def package (r : StatutoryRule) : StatutePackage :=
   {lawPath := "fixture", title := r.title, statuteId := r.source.id, rules := [r]}
 
 private def bill : Measure :=
-  ⟨⟨"bill-A"⟩,april 7,RULE_KR_53_1.id,.power "president" "assembly" {id := "promulgate_passed_bill"},
+  ⟨⟨"bill-A"⟩,april 7,RULE_KR_53_1.id,Concepts.firstPublication.templatePosition "assembly",
     RULE_KR_53_1_PUBLISH.id,"billPromulgationDate",
     RULE_KR_53_7.id,Concepts.promulgatedLawInForce,.enact (package eligibility)⟩
 
 private def laterBill := {bill with
   producer := RULE_KR_53_6.id
-  power := .power "president" "assembly" {id := "promulgate_confirmed_law"}
+  power := Concepts.laterPublication.templatePosition "assembly"
   exercise := RULE_KR_53_6_PUBLISH.id}
 private def speakerBill := {bill with
   producer := RULE_KR_53_6_SPEAKER.id
-  power := .power "speaker" "assembly" {id := "promulgate_law"}
+  power := Concepts.speakerPublication.templatePosition "assembly"
   exercise := RULE_KR_53_6_SPEAKER_PUBLISH.id}
 
 private def proceedings : Case where

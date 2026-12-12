@@ -463,3 +463,25 @@ test("detailed actor evidence first applicable after return cannot authorize the
   req.timeline.evidenceFrom={billReturnByImpeachedOfficer:"2026-03-18",billReturnAlternativeAuthorized:"2026-03-18"};
   check(req,{"53-2":"unknown"});
 });
+
+test("power and duty remain attached to their matter from grant through evaluation", () => {
+  const scoped = (req,profile,bindings) => check({...req,
+    grounding:{scope:"회기:1",profile,bindings:bindings.map(([role,kind,id])=>({role,kind,id}))}
+  },{}).rules;
+  for (const id of ["A:1","B:2"]) {
+    const laws = scoped(patch(bill,{asOf:"2026-03-16"}),"legislation",[["bill","action",id],["government","party","G"]]);
+    const late = scoped(patch(bill,{asOf:"2026-03-24",events:{billReturnDate:undefined,billRevoteDate:undefined},
+      facts:{billReturnedWithWrittenObjection:false,noBillReturnWithin15Days:true,noBillPublicationWithin15Days:true,
+        noPresidentialPublicationWithin5Days:true}}),"legislation",[["bill","action",id],["government","party","G"]]);
+    const appointments = scoped(appointment,"appointment",[
+      ["justiceSeat","scope","seat"],["candidate","party","candidate-A"],["justiceAppointment","action",id]]);
+    for (const [row,office,context] of [
+      [laws["RULE-KR-53-1"],"presidency","bill"],
+      [laws["RULE-KR-53-2-POWER"],"presidency","bill"],
+      [late["RULE-KR-53-6-SPEAKER"],"assemblySpeaker","bill"],
+      [appointments["RULE-KR-111-2-APPOINT"],"presidency","justiceAppointment"]
+    ]) {
+      assert.deepEqual(row.effect.scopes,[{office,context,parameter:true,instance:["회기:1",id]}]);
+    }
+  }
+});

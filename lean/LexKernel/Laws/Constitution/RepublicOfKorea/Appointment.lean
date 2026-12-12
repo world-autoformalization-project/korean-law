@@ -56,7 +56,7 @@ def RULE_KR_111_2_APPOINT : 규범 where
   pre := 사실 "justiceCandidateQualified" "후보자에게 법관 자격이 있음" 그리고
     사실 "justiceSeatAvailable" "해당 재판관 자리에 임명이 가능함" 그리고
     판단 Concepts.justiceSelected.template
-  primary := .position (.power "president" "candidate" {id := "appoint_constitutional_justice"})
+  primary := Concepts.appointJustice.template "candidate"
   references := [RULE_KR_111_3.id]
   interpretiveCommitments := [
     {phrase := "재판관은 대통령이 임명한다", choice := "임명 가능한 자리와 해당 후보자의 자격·선정 절차를 별도로 확인함"
@@ -75,10 +75,10 @@ def RULE_KR_111_3_DUTY : 규범 where
   pre := .supportedBy RULE_KR_111_2_APPOINT.id RULE_KR_111_2_APPOINT.primary 그리고
     (proposed "assemblyCandidate" 또는 proposed "chiefJusticeCandidate")
   obligation := some {
-    duty := .duty "president" "constitutionalCourt" {id := "appoint_constitutional_justice"}
+    duty := .duty "president" "constitutionalCourt" (Concepts.appointJustice.action true)
     objectId := "justiceSeat", jurisdiction := "KR"
     performances := [⟨"RULE-KR-111-2-EXERCISE",Concepts.justiceAppointed.template⟩]}
-  primary := .position (.duty "president" "constitutionalCourt" {id := "appoint_constitutional_justice"})
+  primary := .position (.duty "president" "constitutionalCourt" (Concepts.appointJustice.action true))
   references := [RULE_KR_111_2_APPOINT.id,RULE_KR_111_3.id]
   interpretiveCommitments := [
     {phrase := "임명한다"
@@ -100,7 +100,7 @@ def RULE_KR_111_2_EXERCISE : 규범 where
     사실 "justiceAppointmentRecorded" "해당 후보자에 대한 재판관 임명 행위가 기록됨" 그리고
     presidentialExerciseAt "justiceAppointmentDate" "재판관 임명"
       "justiceAppointmentByImpeachedOfficer" "justiceAppointmentAlternativeAuthorized"
-      "appoint_constitutional_justice" "justiceAppointment"
+      "appoint_constitutional_justice" Concepts.appointJustice
   primary := Concepts.justiceAppointed.template
   references := [RULE_KR_111_2_APPOINT.id,RULE_KR_71.id,"RULE-KR-65-2","RULE-KR-65-3","RULE-NA-134-2"]
   interpretiveCommitments := [

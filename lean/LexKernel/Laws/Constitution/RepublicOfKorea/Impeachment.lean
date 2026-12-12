@@ -8,7 +8,8 @@ private def president := 사실 "impeachingPresident" "대통령에 대한 탄�
 private def otherOfficer := .neg president 그리고
   사실 "otherImpeachableOfficer" "제65조 제1항의 대통령 외 공무원에 해당함"
 private def officer := president 또는 otherOfficer
-private def power : Judgment := .position (.power "assembly" "officer" {id := "vote_impeachment"})
+private def power : Judgment :=
+  (Concepts.assemblyPower "vote_impeachment" "impeachmentMotion").template "officer"
 private def vote := "impeachmentVoteDate"
 private def decision := "impeachmentDecisionDate"
 private def reached (k : String) : ConditionExpr := .temporal (.window k k 0 0)
@@ -88,7 +89,8 @@ def RULE_KR_65_3 : 규범 where
   pre := 판단 adopted 그리고 .supportedBy "RULE-NA-134-2" Concepts.resolutionServed.template 그리고
     .guarded [decision] (ordered 그리고 .neg (reached decision))
       (사실 "impeachmentStillPending" "기준일 현재 탄핵심판이 끝나지 않음")
-  primary := .position (.disability "officer" "state" {id := "exercise_official_authority"})
+  primary := .position (.disability "officer" "state"
+    {id := "exercise_official_authority", scopes := [⟨"office","impeachmentMotion",true,none⟩]})
   additional := [Concepts.officialAuthoritySuspended.template]
   references := [RULE_KR_65_2.id,"RULE-NA-134-2"]
   interpretiveCommitments := [
@@ -96,7 +98,7 @@ def RULE_KR_65_3 : 규범 where
      rationale := "정지의 종기와 복귀를 구별하고 인용되지 않은 심판일의 다음 날부터 동일인의 행사를 인정함"}]
 
 private def jurisdiction : Judgment :=
-  .position (.power "constitutionalCourt" "officer" {id := "adjudicate_impeachment"})
+  Concepts.tryImpeachment.template "officer"
 
 def RULE_KR_111_1_2 : 규범 where
   id := "RULE-KR-111-1-2"
@@ -153,7 +155,7 @@ def RULE_KR_111_4 : 규범 where
     판단 Concepts.motionPassed.template 그리고
     .temporal (.dayLE (.fixed KR_ART_111_4.startDate) (.event "courtPresidentConsentDate") 0) 그리고
     reached "courtPresidentConsentDate"
-  primary := .position (.power "president" "candidate" {id := "appoint_constitutional_court_president"})
+  primary := (Concepts.presidential "appoint_constitutional_court_president" "motion").template "candidate"
   references := ["RULE-KR-49-PASS"]
   interpretiveCommitments := [
     {phrase := "국회의 동의", choice := "동의안에 일반 의결 요건이 적용되고 이 헌법 시행 이후 동의일이 도래한 경우를 연결함"

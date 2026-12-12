@@ -78,7 +78,7 @@ private def actingKeys := [actingStart,actingEnd,"presidencyVacant",presidential
   "substituteNextInOrder","actingPresidencyContinues"]
 
 /-- One acting term per record. Each act has its own identity and scope evidence. -/
-def presidentialExerciseAt (event actLabel sameActor otherAuthority act context : String) : ConditionExpr :=
+def presidentialExerciseAt (event actLabel sameActor otherAuthority act : String) (power : Office.Power) : ConditionExpr :=
   let same := 사실 sameActor (actLabel ++ " 행위자가 이 탄핵소추 대상자와 동일함")
   let other := 사실 otherAuthority ("소추 대상자와 다른 행위자에게 당시 " ++ actLabel ++ " 권한이 확인됨")
   let president := 사실 "impeachingPresident" "대통령에 대한 탄핵소추"
@@ -88,7 +88,7 @@ def presidentialExerciseAt (event actLabel sameActor otherAuthority act context 
   let scope := 사실 scopeKey (actLabel ++ " 행위가 해당 대행 권한의 범위에 속함")
   let detail := actingKeys ++ [actorKey,scopeKey]
   let e : Office.Exercise := {
-    power := ⟨⟨⟨"president"⟩,⟨"presidency"⟩⟩,{id := act},⟨context⟩⟩
+    power := power
     person := ⟨event ++ "Actor"⟩, event }
   let holder := ConditionExpr.guarded [sameActor,otherAuthority] (same 그리고 president)
     (.guarded impeachmentKeys (.neg president 또는 unaffected event) yes)

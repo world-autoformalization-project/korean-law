@@ -1,8 +1,26 @@
-import LexKernel.NormativeIR.Grounding
+import LexKernel.NormativeIR.Office
 
 /-! Attendance, passage and rejection attach to the same assembly and motion. -/
 namespace LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
 open Grounding
+
+/-- Statutory powers name the institution, office and action parameter independently.
+    A mandate for publication can cover two distinct statutory grants. -/
+def presidential (act matter : String) : Office.Power :=
+  ⟨⟨⟨"president"⟩,⟨"presidency"⟩⟩,{id := act},⟨matter⟩⟩
+
+def assemblyPower (act matter : String) : Office.Power :=
+  ⟨⟨⟨"assembly"⟩,⟨"plenary"⟩⟩,{id := act},⟨matter⟩⟩
+
+def firstPublication := presidential "promulgate_passed_bill" "bill"
+def laterPublication := presidential "promulgate_confirmed_law" "bill"
+def speakerPublication : Office.Power :=
+  ⟨⟨⟨"speaker"⟩,⟨"assemblySpeaker"⟩⟩,{id := "promulgate_law"},⟨"bill"⟩⟩
+def returnForReconsideration := presidential "request_reconsideration_of_bill" "bill"
+def reconsider := assemblyPower "reconsider_bill" "bill"
+def appointJustice := presidential "appoint_constitutional_justice" "justiceAppointment"
+def tryImpeachment : Office.Power :=
+  ⟨⟨⟨"constitutionalCourt"⟩,⟨"fullBench"⟩⟩,{id := "adjudicate_impeachment"},⟨"impeachmentMotion"⟩⟩
 
 private def vote (predicate : String) : Signature :=
   ⟨predicate,[⟨"assembly",.party⟩,⟨"motion",.action⟩],by decide⟩
