@@ -181,9 +181,8 @@ def Result.prior (res : Result) (s : StateOrigin) : Truth3 :=
 
 theorem Result.state_history (res : Result) (s : StateOrigin) :
     s.record.state res.sourceCase res.records =
-      History.holdsAt (res.prior s) ((res.related s).map fun x =>
-        ⟨x.act.occurred,x.act.establishes,
-          x.act.effective (s.record.query res.sourceCase.timeline.asOf)⟩) := rfl
+      History.state (res.prior s) ((res.related s).map
+        (TransitionRecord.effect (s.record.query res.sourceCase.timeline.asOf))) := rfl
 
 theorem Result.principal_read (res : Result) (a : Award) (h : a ∈ res.awards) :
     a.origin.port.principal.eval res.input res.consumer.tables = .ok a.origin.principal.val := by

@@ -701,6 +701,19 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 nonblank(&spec["observed"])?, spec["lawful"].as_str().unwrap_or("미지정")
             );
         }
+        if let Some(end) = r.get("effectiveUntil") {
+            out += &format!("- 효력 종료 사건 {} (종료일 제외)\n", nonblank(end)?);
+        }
+        if let Some(ids) = r.get("supersedes") {
+            out += &format!(
+                "- 상태 효과 대체 {}\n",
+                array(ids)?
+                    .iter()
+                    .map(nonblank)
+                    .collect::<Result<Vec<_>>>()?
+                    .join(", ")
+            );
+        }
         for label in conclusions(r)? {
             out += &format!("- 도출 {label}\n");
         }

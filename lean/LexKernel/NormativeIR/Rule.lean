@@ -208,6 +208,10 @@ structure StatutoryRule where
   primary : Judgment
   transition : Option TransitionSpec := none
   terminatesState : Bool := false
+  /-- Exclusive end event for this state effect. Omission means no declared end. -/
+  effectiveUntil : Option String := none
+  /-- Named state effects displaced while this replacement applies. -/
+  supersedes : List String := []
   scopedEffect : Option ScopedEffectSpec := none
   grouping : Option Grouping := none
   roster : Option RosterSpec := none

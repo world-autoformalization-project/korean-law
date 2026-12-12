@@ -57,6 +57,8 @@ structure InstitutionalAct where
   support : Truth3 := .tTrue
   establishes : Bool := true
   knownFrom : Option Date := none
+  /-- An explicit end event whose date is not in the record. -/
+  endUnknown : Bool := false
 
 def InstitutionalAct.valid (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
   if e.knownFrom.any (knownAt.lt ·) then .tFalse else
@@ -64,7 +66,8 @@ def InstitutionalAct.valid (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
 
 def InstitutionalAct.effective (e : InstitutionalAct) (q : StateQuery) : Truth3 :=
   if e.scope.matches q then
-    k3And [e.valid q.knownAt, e.support, optBoolToTruth3 (e.scope.begins.map (·.le q.asOf))]
+    k3And [e.valid q.knownAt, if e.endUnknown then k3And2 e.support .tUnknown else e.support,
+      optBoolToTruth3 (e.scope.begins.map (·.le q.asOf))]
   else .tFalse
 
 abbrev InstitutionalState := StateQuery → Truth3
@@ -235,9 +238,14 @@ structure TransitionRecord where
   spec : TransitionSpec
   act : InstitutionalAct
   result : Judgment
+  supersedes : List String := []
+  effectiveUntil : Option String := none
 
 def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :=
   ⟨atDate,atDate,r.spec.actor,r.spec.objectId,r.spec.jurisdiction⟩
+
+def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Effect :=
+  ⟨r.rule,⟨r.act.scope.begins,r.act.establishes,r.act.effective q⟩,r.supersedes⟩
 
 /-- Fold only records for the same legal state. Each act checks the scope
     of its own authority, so independent paths remain distinct. -/
@@ -246,8 +254,7 @@ def TransitionRecord.state (r : TransitionRecord) (c : Case) (records : List Tra
   let related := records.filter (fun x => x.result.canonical == r.result.canonical &&
     x.spec.observed == r.spec.observed)
   let q := r.query c.timeline.asOf
-  History.holdsAt prior (related.map fun x =>
-    ⟨x.act.occurred,x.act.establishes,x.act.effective q⟩)
+  History.state prior (related.map (TransitionRecord.effect q))
 
 /-- Reuse the actual WFS authority clause, including historical guards and
     producer-specific rebuttals. A transition never writes into the fact map. -/
@@ -262,17 +269,26 @@ def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     let .both power (.both exercise _) := r.pre
       | throw ("invalid transition body: " ++ r.id)
     let occurrence := c.timeline.event s.event
+    let untilDate := r.effectiveUntil.bind c.timeline.event
     let scope : EffectScope := ⟨[s.actor,s.recipient],s.objectId,s.jurisdiction,
-      occurrence.map (·.elapsed s.afterMonths),none⟩
+      occurrence.map (·.elapsed s.afterMonths),untilDate⟩
+    if scope.begins.any (fun d => untilDate.any (·.lt d)) then
+      throw ("end before effective date: " ++ r.id)
+    for target in r.supersedes do
+      let some prior := p.rules.find? (·.id == target) | continue
+      let some old := prior.transition | throw ("missing replaced transition: " ++ target)
+      if occurrence.any (fun d => (c.timeline.event old.event).any (d.lt ·)) then
+        throw ("replacement precedes target: " ++ r.id)
     let lawful := (s.lawful.bind (evidence c)).map (·.resolvesTo3Opt none)
     let act : InstitutionalAct := {
       scope, occurred := occurrence, knownFrom := c.recorded s.event, lawful := lawful.getD .tUnknown
       power := if occurrence.isNone then .tUnknown else
         ((powers.lookup r.id).map (·.power)).getD (p.preTruth c result r.proponent power)
       exercise := ((powers.lookup r.id).map (·.exercise)).getD (p.preTruth c result r.proponent exercise)
+      endUnknown := r.effectiveUntil.isSome && untilDate.isNone
       establishes := !r.terminatesState
       support := p.supportTruth result r r.primary }
-    let record : TransitionRecord := ⟨r.id,s,act,r.primary⟩
+    let record : TransitionRecord := ⟨r.id,s,act,r.primary,r.supersedes,r.effectiveUntil⟩
     records := record :: records
   for record in records do
     let some seen := evidence c record.spec.observed | continue
