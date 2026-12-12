@@ -1,22 +1,12 @@
 import LexKernel.Semantics.Enactment
-import LexKernel.Laws.Decrees.RoadActDecree
-import LexKernel.Laws.Statutes.NationalAssemblyAct
+import LexKernel.Laws.RoadOccupation
 
 /-! The exact registered editions are paired with hypothetical acts.
     Dates of proceedings are test inputs, not a historical reconstruction. -/
 namespace LexKernel.EnactmentRoadTests
 open Enactment Laws Laws.Statutes
 
-private def law : Measure :=
-  ⟨⟨"road-bill"⟩,⟨2025,8,1⟩,"RULE-KR-53-1",
-    Constitution.RepublicOfKorea.Concepts.firstPublication.templatePosition "assembly",
-    "RULE-KR-53-1-PUBLISH","billPromulgationDate","RULE-KR-53-7",
-    Constitution.RepublicOfKorea.Concepts.promulgatedLawInForce,.enact RoadAct.statute⟩
-private def decree : Measure :=
-  ⟨⟨"lamp-decree"⟩,⟨2026,9,18⟩,RoadAct.RULE_ROAD_61_3.id,
-    RoadAct.decreePower.templatePosition "assembly",
-    RoadAct.RULE_ROAD_61_3_ISSUE.id,"decreePublicationDate",RoadAct.RULE_ROAD_61_3_START.id,
-    RoadAct.Concepts.decreeInForce,.enact Decrees.RoadActDecree.statute⟩
+open Laws.RoadOccupation
 
 private def vote : Case where
   timeline := ⟨law.date,fun k => match k with
@@ -51,11 +41,7 @@ private def deny (c : Case) (key : String) :=
 
 def proceedings (application : Case) (additional : List StatutePackage)
     (issuance := publish) (bill := vote) := do
-  let plan : Plan := {
-    authorities := [Constitution.RepublicOfKorea.statute,NationalAssemblyAct.statute,PromulgationAct.statute]
-    standing := additional
-    measures := [decree,law] }
-  run plan [(← decree.key,issuance),(← law.key,bill)] application
+  run (plan additional) [(← decree.key,issuance),(← law.key,bill)] application
 
 private def evaluate (application : Case) (issuance := publish) (bill := vote) := do
   let result ← proceedings application [] issuance bill

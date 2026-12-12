@@ -33,3 +33,5 @@ Transition comparisons include an optional exclusive end event and the IDs of an
 The comparison records the exercise event used to evaluate historical premises.
 
 The audit renders fixed dates, record-relative dates and day offsets. Lean calculates the calendar comparison.
+
+`enact` forwards JSONL to the [registered plans](../docs/semantics/enactment.md). Lean checks each record before considering any downstream dispute.

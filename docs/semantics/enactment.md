@@ -26,3 +26,30 @@
 변경 대상은 하나의 위계와 시행일을 공유하는 `asOf` 기준의 완결된 규칙 묶음이다. 조문별 시행일, 별도 종기, 준용, 패키지별 표·입력 제약·합의·공동 상한·상호 배제 목록이 있는 변경은 이 경로에서 거부한다. 규칙 ID는 판본마다 구별한다. 특별 적용례, 소급효, 한시적 정지는 별도 모형이 필요하다.
 
 검토자가 법안과 판본의 대응, 권능의 범위, 원문 및 시행일, 사건 기록의 신뢰성을 확인해야 한다. 이 API는 비어 있지 않은 출처 식별자와 해시를 요구한다. 원문 해시 대조는 기존 Rust 감사 절차가 맡는다. 법령 자연어에서 실행 코드를 만들거나 외부 사건 입력으로 규범을 등록하는 기능은 없다.
+
+## 등록된 계획의 명령행 실행
+
+저장소 루트에서 빌드 후 실행한다. 입력과 출력은 각각 한 줄에 한 사건인 JSONL이다.
+
+```powershell
+Get-Content docs/semantics/road-occupation.jsonl | node scripts/run.mjs enact
+```
+
+```sh
+node scripts/run.mjs enact < docs/semantics/road-occupation.jsonl
+```
+
+이미 빌드한 환경에서는 `rust/target/debug/lexctl enact`를 사용한다. Lean 실행 파일의 `--enact`와 같은 스트림이다. [실행 예](road-occupation.jsonl)는 [등록한 도로점용 관련 판본](road-delegation.md)과 가정한 입법 절차 및 분쟁을 연결한다. 실제 국회 표결·공포·처분·제소가 이 기록대로 이루어졌다는 주장이 아니다.
+
+[레지스트리](../../lean/LexKernel/Laws/Registry.lean)의 [계획](../../lean/LexKernel/Laws/RoadOccupation.lean)이 최초 수권 법령, 상시 적용 법령, 변경 대상, 시행일, 행사·시행 근거와 각 기록의 입력 범위를 정한다.
+
+| `plan` | 후속 사건 |
+|---|---|
+| `roadOccupation` | 시행령 제55조제1호 해당 여부와 도로법 제61조제1항의 권능·허가 행사 |
+| `roadOccupationReview` | 위 경로와 [행정기본법 제15조 및 행정소송법 제20조](administrative-remedies.md) |
+
+- `records`에는 `dispute.timeline.asOf`까지 시행일이 도래한 행위마다 한 행을 넣는다. 행마다 `instrument`는 `{"kind":"action","id":"road-bill"}` 또는 `{"kind":"action","id":"lamp-decree"}`다. [입력 포트](../../lean/LexKernel/Ports/Enactment.lean)가 등록된 시행 서명에 이 행위를 대입한다. 시행일은 각각 2025-08-01, 2026-09-18이며 해당 행의 `record.timeline.asOf`와 같아야 한다. 후속 사건의 기준일보다 나중의 행은 넣지 않는다.
+- 각 `record`와 `dispute`는 독립된 `timeline`, `facts`, 선택적인 `slotInputs`와 `rosters`로 구성한다. 각 계획은 진위·증거·명시적 부재 입력을 받는다. 수량·임의 텍스트·합의 판단·규칙 목록·해석 제안은 받지 않는다. `procedure`는 후속 사건에만 지정할 수 있다. 사건별로 허용된 증거와 날짜의 이름을 공개일에 따른 여과 전에 확인한다. 심사 중단 뒤에 위치할 기록도 형식 검사를 거친다.
+- [응용 계층](../../lean/LexKernel/Application/Enactment.lean)은 한 번의 `Enactment.run` 결과만 투영한다. `steps`의 각 항목은 시행 예정일, 구체적 시행 명제, 제안된 원문과 해시, 선행 판본인 `basis`, 수권·행사·시행 및 직전일의 근거와 `effective`를 기록한다. `grantAtCutoff`는 시행 예정일의 수권 상태다. 행사 당시의 권능은 `exercise`의 요건으로 평가한다. `closure`는 해당 사건의 절차에 따른 결과이며 입법 심사는 항상 `openRecord`다.
+- `status = assessed`면 `downstream.rules`에서 실제 후속 프로그램이 지지한 각 규칙의 주결론을 확인한다. 선언이 없는 경로는 `available = false`다. 심사한 규칙의 근거가 거짓이거나 미정인 경우와 구별한다. 예제에서는 두 변경이 효력을 얻고, 현재 90일 요건이 거짓인 시점에도 과거 제소일의 두 기간 요건은 충족된다.
+- `unresolved`면 미정인 변경의 다음 날부터 보류한다. 확정된 변경만 적용한 결과 상시 적용 법령이 이름으로 요구한 근거 규칙이 없으면 `unavailable`과 `unavailableProducers`로 표시한다. 예를 들어 법률안이 부결되면 후속 행정처분 규칙이 지정한 허가 규칙을 사용할 수 없다. 두 경우 모두 `downstream`은 `null`이며 다른 근거나 법령으로 빈자리를 채우지 않는다. 입력·선언 오류는 해당 행의 `error`로 돌려준다.
