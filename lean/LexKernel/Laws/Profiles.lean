@@ -5,6 +5,9 @@ import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.CriminalAct.Concepts
 import LexKernel.Laws.Statutes.CriminalProcedureAct.Concepts
 
+import LexKernel.Laws.Statutes.RoadAct.Concepts
+import LexKernel.Laws.Statutes.PromulgationAct
+
 namespace LexKernel.Laws
 open Grounding
 open Constitution.RepublicOfKorea.Concepts Statutes.CivilCode.Concepts
@@ -13,6 +16,9 @@ open Statutes.HousingLease.Concepts Statutes.CriminalAct.Concepts Statutes.Crimi
 /-- Explicit joins of shared roles within a transaction, never inferred
     across legal questions based on similar labels. -/
 def profiles : List Profile := [
+  ⟨"roadDecree",[Statutes.PromulgationAct.decreeWaitingPeriod, Statutes.RoadAct.Concepts.decreePublished,
+    Statutes.RoadAct.Concepts.decreeInForce]⟩,
+  ⟨"roadPermit",[Statutes.RoadAct.Concepts.listedKind, Statutes.RoadAct.Concepts.permitIssued]⟩,
   ⟨"assembly",[ordinaryQuorum,motionPassed,motionRejectedOnTie]⟩,
   ⟨"legislation",[passedBillReceived,partialOrAmendedReturn,reconsiderationRequested,
     billReconsidered,initialPromulgationDeadlineMissed,lawPromulgated,

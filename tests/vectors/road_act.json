@@ -1,0 +1,72 @@
+[
+  {
+    "vectorId": "ROAD_61_NEW_PERMIT",
+    "description": "시설과 관할·나머지 기준 및 처분 확인.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "roadPermitDate": "2026-09-18"
+        }
+      },
+      "facts": {
+        "newPrivateRoadOccupation": true,
+        "roadFacilityIsLamp": true,
+        "competentRoadAuthority": true,
+        "roadPermitIssued": true
+      },
+      "slotInputs": {
+        "ROAD-SLOT-61-CONDITIONS": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ROAD-61-1": "true",
+          "RULE-ROAD-61-1-PERMIT": "true"
+        },
+        "judgments": {
+          "institutionalFact:road_occupation_permit_issued(roadAuthority,applicant,facility,roadApplication)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "ROAD_61_NO_ACT",
+    "description": "권능만 있고 실제 처분이 없음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "roadPermitDate": "2026-09-18"
+        }
+      },
+      "facts": {
+        "newPrivateRoadOccupation": true,
+        "roadFacilityIsLamp": true,
+        "competentRoadAuthority": true,
+        "roadPermitIssued": false
+      },
+      "slotInputs": {
+        "ROAD-SLOT-61-CONDITIONS": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ROAD-61-1": "true",
+          "RULE-ROAD-61-1-PERMIT": "false"
+        },
+        "judgments": {
+          "institutionalFact:road_occupation_permit_issued(roadAuthority,applicant,facility,roadApplication)": "false"
+        }
+      }
+    }
+  }
+]

@@ -1936,5 +1936,106 @@
       "path": "/exerciseAt",
       "expected": "billPromulgationDate"
     }
+  ],
+  "RULE-KR-75": [
+    {
+      "phrase": "구체적으로 범위를 정하여 위임받은 사항",
+      "path": "/pre/args/0",
+      "expected": "KR-SLOT-75-SPECIFIC"
+    },
+    {
+      "phrase": "대통령령을 발할 수 있다",
+      "path": "/effect/action",
+      "expected": "issue_delegated_decree"
+    }
+  ],
+  "RULE-PROM-13": [
+    {
+      "phrase": "특별한 규정이 없으면",
+      "path": "/pre/args/0/args/0",
+      "expected": "decreeNoSpecialCommencement"
+    },
+    {
+      "phrase": "공포한 날부터 20일이 경과",
+      "path": "/pre/args/1/args/0/dayLE/days",
+      "expected": 21
+    }
+  ],
+  "RULE-ROAD-61-3": [
+    {
+      "phrase": "시설의 종류",
+      "path": "/authorizes/0",
+      "expected": "roadFacilityKinds"
+    },
+    {
+      "phrase": "대통령령으로 정한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-KR-75"
+    }
+  ],
+  "RULE-ROAD-61-3-ISSUE": [
+    {
+      "phrase": "대통령령으로 정한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-ROAD-61-3"
+    },
+    {
+      "phrase": "대통령령",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "roadDecreePublished"
+    }
+  ],
+  "RULE-ROAD-61-3-START": [
+    {
+      "phrase": "대통령령으로 정한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-ROAD-61-3-ISSUE"
+    },
+    {
+      "phrase": "대통령령으로 정한다",
+      "path": "/pre/args/1/args/0",
+      "expected": "RULE-PROM-13"
+    }
+  ],
+  "RULE-ROAD-61-1": [
+    {
+      "phrase": "도로관리청",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "competentRoadAuthority"
+    },
+    {
+      "phrase": "허가를 받아야 한다",
+      "path": "/effect/action",
+      "expected": "permit_road_occupation"
+    }
+  ],
+  "RULE-ROAD-61-1-PERMIT": [
+    {
+      "phrase": "도로관리청의 허가",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-ROAD-61-1"
+    },
+    {
+      "phrase": "허가를 받아야 한다",
+      "path": "/pre/args/1/args/0",
+      "expected": "roadPermitIssued"
+    }
+  ],
+  "RULE-ROAD-DEC-55-1": [
+    {
+      "phrase": "법 제61조제3항",
+      "path": "/delegation/parentId",
+      "expected": "RULE-ROAD-61-3"
+    },
+    {
+      "phrase": "가로등",
+      "path": "/pre/args/0/args/0",
+      "expected": "roadFacilityIsLamp"
+    },
+    {
+      "phrase": "그 밖에 이와 유사한 것",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "ROAD-SLOT-55-SIMILAR"
+    }
   ]
 }

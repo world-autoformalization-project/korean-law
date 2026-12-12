@@ -498,6 +498,20 @@
 - 대조 항목 ‘법률이 정한 국무위원의 순서’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0` = `substituteNextInOrder` · 검토 대기
 - 대조 항목 ‘그 권한을 대행한다’ → `/conclusions/0/args/0` = `acting_presidency_started` · 검토 대기
 
+## RULE-KR-75 · 제4장 정부 제75조 — 구체적으로 위임받은 사항에 대한 대통령령 발령 권능
+
+> 대통령은 법률에서 구체적으로 범위를 정하여 위임받은 사항과 법률을 집행하기 위하여 필요한 사항에 관하여 대통령령을 발할 수 있다.
+
+원문 KR-ART-75 · SHA-256 66b27c97f3c97538b08e7a3b6b2191598ef4681b154d7168a83b86153c360873
+
+- 적용 기준 asOf · 1988-02-25부터 미정까지(종료일 제외)
+- 요건 미결 판단 이 대통령령안에 대한 법률의 위임 범위가 구체적이고 안건이 그 범위에 속함 (KR-SLOT-75-SPECIFIC · highProbability · 부담 president)
+- 예외 없음
+- 도출 지위 권능 · president → assembly · 작위 issue_delegated_decree [직위 presidency · 대상 변수 decree]
+- 해석 선택 [modelingAssumption] 구체적으로 범위를 정하여 위임받은 사항 → 위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠 (위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함)
+- 대조 항목 ‘구체적으로 범위를 정하여 위임받은 사항’ → `/pre/args/0` = `KR-SLOT-75-SPECIFIC` · 검토 대기
+- 대조 항목 ‘대통령령을 발할 수 있다’ → `/effect/action` = `issue_delegated_decree` · 검토 대기
+
 ## RULE-KR-111-3 · 제6장 헌법재판소 제111조 제3항 — 헌법재판소 재판관 후보자의 자리별 선출·지명 요건
 
 > ③제2항의 재판관중 3인은 국회에서 선출하는 자를, 3인은 대법원장이 지명하는 자를 임명한다.

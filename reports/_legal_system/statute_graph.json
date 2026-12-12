@@ -1079,6 +1079,91 @@
       "RULE-NA-134-2-PROHIBITIONS",
       "supportedBy",
       "RULE-NA-134-2"
+    ],
+    [
+      "RULE-ROAD-61-3",
+      "references",
+      "RULE-KR-75"
+    ],
+    [
+      "RULE-ROAD-61-3",
+      "supportedBy",
+      "RULE-KR-75"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "references",
+      "RULE-ROAD-61-3"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "references",
+      "RULE-KR-71"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "references",
+      "RULE-KR-65-3"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "references",
+      "RULE-NA-134-2"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "supportedBy",
+      "RULE-NA-134-2"
+    ],
+    [
+      "RULE-ROAD-61-3-ISSUE",
+      "supportedBy",
+      "RULE-ROAD-61-3"
+    ],
+    [
+      "RULE-ROAD-61-3-START",
+      "references",
+      "RULE-ROAD-61-3-ISSUE"
+    ],
+    [
+      "RULE-ROAD-61-3-START",
+      "references",
+      "RULE-PROM-13"
+    ],
+    [
+      "RULE-ROAD-61-3-START",
+      "supportedBy",
+      "RULE-PROM-13"
+    ],
+    [
+      "RULE-ROAD-61-3-START",
+      "supportedBy",
+      "RULE-ROAD-61-3-ISSUE"
+    ],
+    [
+      "RULE-ROAD-61-1",
+      "references",
+      "RULE-ROAD-61-3"
+    ],
+    [
+      "RULE-ROAD-61-1-PERMIT",
+      "references",
+      "RULE-ROAD-61-1"
+    ],
+    [
+      "RULE-ROAD-61-1-PERMIT",
+      "supportedBy",
+      "RULE-ROAD-61-1"
+    ],
+    [
+      "RULE-ROAD-DEC-55-1",
+      "references",
+      "RULE-ROAD-61-3"
+    ],
+    [
+      "RULE-ROAD-61-3",
+      "delegates",
+      "RULE-ROAD-DEC-55-1"
     ]
   ],
   "rules": [
@@ -24220,6 +24305,126 @@
     },
     {
       "anchor": "asOf",
+      "article": "제4장 정부 제75조",
+      "authorizes": [],
+      "canonical": {
+        "action": "issue_delegated_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠",
+          "phrase": "구체적으로 범위를 정하여 위임받은 사항",
+          "rationale": "위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "issue_delegated_decree",
+              "actor": "president",
+              "counterparty": "assembly",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "decree",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "issue_delegated_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "1988-02-25",
+      "id": "RULE-KR-75",
+      "level": 6,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "issue_delegated_decree",
+        "actor": "assembly",
+        "counterparty": "president",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "KR-SLOT-75-SPECIFIC",
+          "이 대통령령안에 대한 법률의 위임 범위가 구체적이고 안건이 그 범위에 속함",
+          "president",
+          "highProbability"
+        ],
+        "op": "slot"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "constitution",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "66b27c97f3c97538b08e7a3b6b2191598ef4681b154d7168a83b86153c360873",
+      "source": "KR-ART-75",
+      "temporal": null,
+      "title": "구체적으로 위임받은 사항에 대한 대통령령 발령 권능",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제6장 헌법재판소 제111조 제3항",
       "authorizes": [],
       "canonical": null,
@@ -27459,6 +27664,2552 @@
       "source": "NA-ART-134-2",
       "temporal": null,
       "title": "송달에 따른 임명권자의 사직원 접수 금지와 해임 금지 발생",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제13조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "대통령령에 한해 공포일을 제외한 20일이 지난 다음 날부터 기간 경과를 인정함",
+          "phrase": "공포한 날부터 20일이 경과함으로써",
+          "rationale": "발령 권능, 공포 행위와 시행유예기간 준수는 독립된 문제여서 이 기간 판단으로 인정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "decree_default_wait_elapsed",
+            [
+              "decree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-10-16",
+      "id": "RULE-PROM-13",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "decreeNoSpecialCommencement",
+              "이 대통령령의 시행일에 특별한 규정이 없음",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 21,
+                  "earlier": {
+                    "event": {
+                      "key": "decreePublicationDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "8fc8094171f2f1295032f89ac88a8a478b904488c44b0f5b0810fb4bbacf7fc4",
+      "source": "PROM-ART-13",
+      "temporal": null,
+      "title": "특별한 규정이 없는 대통령령의 시행 대기기간 경과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6장 도로의 점용 제61조 제3항",
+      "authorizes": [
+        "roadFacilityKinds"
+      ],
+      "canonical": {
+        "action": "issue_road_facility_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "시설 종류에 관한 위임만 이 권능에 연결함",
+          "phrase": "시설의 종류와 허가의 기준",
+          "rationale": "허가 기준이나 다른 조항의 위임은 별도 수권 검토가 필요함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "issue_road_facility_decree",
+              "actor": "president",
+              "counterparty": "assembly",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "decree",
+                  "instance": null,
+                  "office": "presidency",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "시설 종류에 관한 위임과 그 행사, 일반 기간 경과에 따른 시행을 구별하여 같은 안건에 연결함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "issue_road_facility_decree",
+        "actor": "president",
+        "counterparty": "assembly",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-08-01",
+      "id": "RULE-ROAD-61-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "issue_road_facility_decree",
+        "actor": "assembly",
+        "counterparty": "president",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "decree",
+            "instance": null,
+            "office": "presidency",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-KR-75",
+              {
+                "args": [
+                  {
+                    "action": "issue_delegated_decree",
+                    "actor": "president",
+                    "counterparty": "assembly",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "decree",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "decreeConcernsRoadFacilityKinds",
+              "안건은 이 조의 도로점용허가 대상 시설 종류에 관한 대통령령임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-KR-75"
+      ],
+      "regime": "literalOnly",
+      "sha256": "48b361a0513331b8ab50373d9c6f84be02f0a132262dea67dc6bb240e6075184",
+      "source": "ROAD-ART-61-3",
+      "temporal": null,
+      "title": "도로점용허가 대상 시설 종류에 관한 위임",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6장 도로의 점용 제61조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "같은 날 발령·공포된 한 안건에서 대통령직의 행사 자격을 공포일에 판단함",
+          "phrase": "대통령령으로 정한다",
+          "rationale": "국무회의 심의 등 별도 절차의 충족은 검토 기록으로 받음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "road_decree_published",
+            [
+              "decree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "시설 종류에 관한 위임과 그 행사, 일반 기간 경과에 따른 시행을 구별하여 같은 안건에 연결함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "decreePublicationDate",
+      "fiction": null,
+      "from": "2025-08-01",
+      "id": "RULE-ROAD-61-3-ISSUE",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ROAD-61-3",
+              {
+                "args": [
+                  {
+                    "action": "issue_road_facility_decree",
+                    "actor": "president",
+                    "counterparty": "assembly",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "decree",
+                        "instance": null,
+                        "office": "presidency",
+                        "parameter": true
+                      }
+                    ]
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "roadDecreePublished",
+                  "심사한 대통령령안과 같은 내용의 발령·공포 및 공포 절차 확인",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "window": {
+                          "endMonths": 0,
+                          "event": "decreePublicationDate",
+                          "expiry": "decreePublicationDate",
+                          "startMonths": 0
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "actingPresidencyStart",
+                                "actingPresidencyEnd",
+                                "presidencyVacant",
+                                "KR-SLOT-71-INABILITY",
+                                "substituteIsPrimeMinister",
+                                "primeMinisterAvailable",
+                                "substituteIsCouncilMember",
+                                "substituteNextInOrder",
+                                "actingPresidencyContinues",
+                                "issue_road_facility_decree.bySubstitute",
+                                "issue_road_facility_decree.inActingScope"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          [
+                                            "actingPresidencyEnd"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 1,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "actingPresidencyStart"
+                                                    }
+                                                  },
+                                                  "later": {
+                                                    "event": {
+                                                      "key": "actingPresidencyEnd"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "guarded"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "presidencyVacant",
+                                                          "대통령 궐위",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "KR-SLOT-71-INABILITY",
+                                                          "사고로 인하여 대통령이 직무를 수행할 수 없음",
+                                                          "substitute",
+                                                          "highProbability"
+                                                        ],
+                                                        "op": "slot"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "onOrBefore": {
+                                                              "earlier": "actingPresidencyStart",
+                                                              "later": "decreePublicationDate"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          [
+                                                            "actingPresidencyEnd"
+                                                          ],
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 1,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "decreePublicationDate"
+                                                                    }
+                                                                  },
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "actingPresidencyEnd"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "actingPresidencyContinues",
+                                                                  "개시된 대통령 권한대행이 기준일까지 계속됨",
+                                                                  null,
+                                                                  null,
+                                                                  null
+                                                                ],
+                                                                "op": "fact"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 1,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "decreePublicationDate"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "actingPresidencyEnd"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "or"
+                                                          }
+                                                        ],
+                                                        "op": "guarded"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "issue_road_facility_decree.bySubstitute",
+                                                "issue_road_facility_decree.inActingScope",
+                                                "decreeAlternativeAuthorized"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "issue_road_facility_decree.bySubstitute",
+                                                      "대통령령 공포 행위자가 해당 대행 후보자임",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  "eq",
+                                                  {
+                                                    "args": [
+                                                      0,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      0,
+                                                      "scalar"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "guarded"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "decreeByImpeachedOfficer",
+                                        "decreeAlternativeAuthorized"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "decreeByImpeachedOfficer",
+                                              "대통령령 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              "impeachingPresident",
+                                              "대통령에 대한 탄핵소추",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "impeachmentVoteDate",
+                                            "impeachmentServiceDate",
+                                            "impeachmentDecisionDate",
+                                            "impeachingPresident",
+                                            "otherImpeachableOfficer",
+                                            "impeachmentStillPending",
+                                            "impeachmentGranted",
+                                            "impeachmentNotServed"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "impeachingPresident",
+                                                      "대통령에 대한 탄핵소추",
+                                                      null,
+                                                      null,
+                                                      null
+                                                    ],
+                                                    "op": "fact"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "dayLE": {
+                                                          "days": 1,
+                                                          "earlier": {
+                                                            "event": {
+                                                              "key": "decreePublicationDate"
+                                                            }
+                                                          },
+                                                          "later": {
+                                                            "event": {
+                                                              "key": "impeachmentVoteDate"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 0,
+                                                                  "earlier": {
+                                                                    "fixed": {
+                                                                      "date": "1988-02-25"
+                                                                    }
+                                                                  },
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "impeachmentVoteDate"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "impeachment_resolution",
+                                                                      [
+                                                                        "assembly",
+                                                                        "officer",
+                                                                        "office",
+                                                                        "impeachmentMotion"
+                                                                      ]
+                                                                    ],
+                                                                    "op": "institution"
+                                                                  }
+                                                                ],
+                                                                "op": "judgment"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          [
+                                                            "impeachmentServiceDate"
+                                                          ],
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 1,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "decreePublicationDate"
+                                                                    }
+                                                                  },
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "impeachmentServiceDate"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "impeachmentNotServed",
+                                                              "기준일까지 이 소추의결서가 송달되지 않음",
+                                                              null,
+                                                              null,
+                                                              null
+                                                            ],
+                                                            "op": "fact"
+                                                          }
+                                                        ],
+                                                        "op": "guarded"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  }
+                                                ],
+                                                "op": "or"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "guarded"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "decreeByImpeachedOfficer",
+                                    "decreeAlternativeAuthorized"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "decreeByImpeachedOfficer",
+                                          "대통령령 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          "impeachingPresident",
+                                          "대통령에 대한 탄핵소추",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  },
+                                  {
+                                    "args": [
+                                      [
+                                        "impeachmentVoteDate",
+                                        "impeachmentServiceDate",
+                                        "impeachmentDecisionDate",
+                                        "impeachingPresident",
+                                        "otherImpeachableOfficer",
+                                        "impeachmentStillPending",
+                                        "impeachmentGranted",
+                                        "impeachmentNotServed"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "impeachingPresident",
+                                                  "대통령에 대한 탄핵소추",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              }
+                                            ],
+                                            "op": "not"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "dayLE": {
+                                                      "days": 1,
+                                                      "earlier": {
+                                                        "event": {
+                                                          "key": "decreePublicationDate"
+                                                        }
+                                                      },
+                                                      "later": {
+                                                        "event": {
+                                                          "key": "impeachmentVoteDate"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "1988-02-25"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "impeachmentVoteDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "impeachment_resolution",
+                                                                  [
+                                                                    "assembly",
+                                                                    "officer",
+                                                                    "office",
+                                                                    "impeachmentMotion"
+                                                                  ]
+                                                                ],
+                                                                "op": "institution"
+                                                              }
+                                                            ],
+                                                            "op": "judgment"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "impeachmentServiceDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 1,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "decreePublicationDate"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "impeachmentServiceDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "impeachmentNotServed",
+                                                          "기준일까지 이 소추의결서가 송달되지 않음",
+                                                          null,
+                                                          null,
+                                                          null
+                                                        ],
+                                                        "op": "fact"
+                                                      }
+                                                    ],
+                                                    "op": "guarded"
+                                                  }
+                                                ],
+                                                "op": "or"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      },
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  }
+                                ],
+                                "op": "guarded"
+                              }
+                            ],
+                            "op": "guarded"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "actingPresidencyStart",
+                                    "actingPresidencyEnd",
+                                    "presidencyVacant",
+                                    "KR-SLOT-71-INABILITY",
+                                    "substituteIsPrimeMinister",
+                                    "primeMinisterAvailable",
+                                    "substituteIsCouncilMember",
+                                    "substituteNextInOrder",
+                                    "actingPresidencyContinues",
+                                    "issue_road_facility_decree.bySubstitute",
+                                    "issue_road_facility_decree.inActingScope"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "eq",
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          },
+                                          {
+                                            "args": [
+                                              0,
+                                              "scalar"
+                                            ],
+                                            "op": "const"
+                                          }
+                                        ],
+                                        "op": "cmp"
+                                      }
+                                    ],
+                                    "op": "not"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "decreeByImpeachedOfficer",
+                                              "대통령령 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          "decreeAlternativeAuthorized",
+                                          "소추 대상자와 다른 행위자에게 당시 대통령령 공포 권한이 확인됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "guarded"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      [
+                                        "actingPresidencyStart",
+                                        "actingPresidencyEnd",
+                                        "presidencyVacant",
+                                        "KR-SLOT-71-INABILITY",
+                                        "substituteIsPrimeMinister",
+                                        "primeMinisterAvailable",
+                                        "substituteIsCouncilMember",
+                                        "substituteNextInOrder",
+                                        "actingPresidencyContinues",
+                                        "issue_road_facility_decree.bySubstitute",
+                                        "issue_road_facility_decree.inActingScope"
+                                      ],
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "issue_road_facility_decree.bySubstitute",
+                                              "대통령령 공포 행위자가 해당 대행 후보자임",
+                                              null,
+                                              null,
+                                              null
+                                            ],
+                                            "op": "fact"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "issue_road_facility_decree.inActingScope",
+                                                  "대통령령 공포 행위가 해당 대행 권한의 범위에 속함",
+                                                  null,
+                                                  null,
+                                                  null
+                                                ],
+                                                "op": "fact"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "decreeByImpeachedOfficer",
+                                                        "impeachmentVoteDate",
+                                                        "impeachmentServiceDate",
+                                                        "impeachmentDecisionDate",
+                                                        "impeachingPresident",
+                                                        "otherImpeachableOfficer",
+                                                        "impeachmentStillPending",
+                                                        "impeachmentGranted",
+                                                        "impeachmentNotServed"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "decreeByImpeachedOfficer",
+                                                                  "대통령령 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                                                  null,
+                                                                  null,
+                                                                  null
+                                                                ],
+                                                                "op": "fact"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "impeachingPresident",
+                                                                      "대통령에 대한 탄핵소추",
+                                                                      null,
+                                                                      null,
+                                                                      null
+                                                                    ],
+                                                                    "op": "fact"
+                                                                  }
+                                                                ],
+                                                                "op": "not"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          {
+                                                                            "args": [
+                                                                              {
+                                                                                "args": [
+                                                                                  {
+                                                                                    "args": [
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "dayLE": {
+                                                                                              "days": 1,
+                                                                                              "earlier": {
+                                                                                                "event": {
+                                                                                                  "key": "decreePublicationDate"
+                                                                                                }
+                                                                                              },
+                                                                                              "later": {
+                                                                                                "event": {
+                                                                                                  "key": "impeachmentVoteDate"
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "temporal"
+                                                                                      },
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "args": [
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  {
+                                                                                                    "dayLE": {
+                                                                                                      "days": 0,
+                                                                                                      "earlier": {
+                                                                                                        "fixed": {
+                                                                                                          "date": "1988-02-25"
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "later": {
+                                                                                                        "event": {
+                                                                                                          "key": "impeachmentVoteDate"
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                ],
+                                                                                                "op": "temporal"
+                                                                                              },
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  {
+                                                                                                    "args": [
+                                                                                                      {
+                                                                                                        "args": [
+                                                                                                          "impeachment_resolution",
+                                                                                                          [
+                                                                                                            "assembly",
+                                                                                                            "officer",
+                                                                                                            "office",
+                                                                                                            "impeachmentMotion"
+                                                                                                          ]
+                                                                                                        ],
+                                                                                                        "op": "institution"
+                                                                                                      }
+                                                                                                    ],
+                                                                                                    "op": "judgment"
+                                                                                                  }
+                                                                                                ],
+                                                                                                "op": "not"
+                                                                                              }
+                                                                                            ],
+                                                                                            "op": "and"
+                                                                                          },
+                                                                                          {
+                                                                                            "args": [
+                                                                                              [
+                                                                                                "impeachmentServiceDate"
+                                                                                              ],
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  {
+                                                                                                    "dayLE": {
+                                                                                                      "days": 1,
+                                                                                                      "earlier": {
+                                                                                                        "event": {
+                                                                                                          "key": "decreePublicationDate"
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "later": {
+                                                                                                        "event": {
+                                                                                                          "key": "impeachmentServiceDate"
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                ],
+                                                                                                "op": "temporal"
+                                                                                              },
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  "impeachmentNotServed",
+                                                                                                  "기준일까지 이 소추의결서가 송달되지 않음",
+                                                                                                  null,
+                                                                                                  null,
+                                                                                                  null
+                                                                                                ],
+                                                                                                "op": "fact"
+                                                                                              }
+                                                                                            ],
+                                                                                            "op": "guarded"
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "or"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "or"
+                                                                                  }
+                                                                                ],
+                                                                                "op": "not"
+                                                                              },
+                                                                              {
+                                                                                "args": [
+                                                                                  {
+                                                                                    "args": [
+                                                                                      "RULE-NA-134-2",
+                                                                                      {
+                                                                                        "args": [
+                                                                                          "impeachment_resolution_served",
+                                                                                          [
+                                                                                            "officer",
+                                                                                            "office",
+                                                                                            "impeachmentMotion"
+                                                                                          ]
+                                                                                        ],
+                                                                                        "op": "institution"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "supportedBy"
+                                                                                  },
+                                                                                  {
+                                                                                    "args": [
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "args": [
+                                                                                              "official_authority_suspended",
+                                                                                              [
+                                                                                                "officer",
+                                                                                                "office",
+                                                                                                "impeachmentMotion"
+                                                                                              ]
+                                                                                            ],
+                                                                                            "op": "institution"
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "judgment"
+                                                                                      },
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "args": [
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  {
+                                                                                                    "dayLE": {
+                                                                                                      "days": 1,
+                                                                                                      "earlier": {
+                                                                                                        "event": {
+                                                                                                          "key": "impeachmentDecisionDate"
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "later": {
+                                                                                                        "event": {
+                                                                                                          "key": "decreePublicationDate"
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                ],
+                                                                                                "op": "temporal"
+                                                                                              },
+                                                                                              {
+                                                                                                "args": [
+                                                                                                  {
+                                                                                                    "args": [
+                                                                                                      "impeachmentGranted",
+                                                                                                      "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                                                                      null,
+                                                                                                      null,
+                                                                                                      null
+                                                                                                    ],
+                                                                                                    "op": "fact"
+                                                                                                  }
+                                                                                                ],
+                                                                                                "op": "not"
+                                                                                              }
+                                                                                            ],
+                                                                                            "op": "and"
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "not"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "or"
+                                                                                  }
+                                                                                ],
+                                                                                "op": "and"
+                                                                              }
+                                                                            ],
+                                                                            "op": "and"
+                                                                          },
+                                                                          {
+                                                                            "args": [
+                                                                              [
+                                                                                "impeachmentDecisionDate"
+                                                                              ],
+                                                                              {
+                                                                                "args": [
+                                                                                  {
+                                                                                    "args": [
+                                                                                      {
+                                                                                        "args": [
+                                                                                          "impeachment_resolution",
+                                                                                          [
+                                                                                            "assembly",
+                                                                                            "officer",
+                                                                                            "office",
+                                                                                            "impeachmentMotion"
+                                                                                          ]
+                                                                                        ],
+                                                                                        "op": "institution"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "judgment"
+                                                                                  },
+                                                                                  {
+                                                                                    "args": [
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "onOrBefore": {
+                                                                                              "earlier": "impeachmentVoteDate",
+                                                                                              "later": "impeachmentDecisionDate"
+                                                                                            }
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "temporal"
+                                                                                      },
+                                                                                      {
+                                                                                        "args": [
+                                                                                          {
+                                                                                            "args": [
+                                                                                              {
+                                                                                                "onOrBefore": {
+                                                                                                  "earlier": "impeachmentDecisionDate",
+                                                                                                  "later": "decreePublicationDate"
+                                                                                                }
+                                                                                              }
+                                                                                            ],
+                                                                                            "op": "temporal"
+                                                                                          },
+                                                                                          {
+                                                                                            "args": [
+                                                                                              "impeachmentGranted",
+                                                                                              "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                                                              null,
+                                                                                              null,
+                                                                                              null
+                                                                                            ],
+                                                                                            "op": "fact"
+                                                                                          }
+                                                                                        ],
+                                                                                        "op": "and"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "and"
+                                                                                  }
+                                                                                ],
+                                                                                "op": "and"
+                                                                              },
+                                                                              {
+                                                                                "args": [
+                                                                                  {
+                                                                                    "args": [
+                                                                                      "eq",
+                                                                                      {
+                                                                                        "args": [
+                                                                                          0,
+                                                                                          "scalar"
+                                                                                        ],
+                                                                                        "op": "const"
+                                                                                      },
+                                                                                      {
+                                                                                        "args": [
+                                                                                          0,
+                                                                                          "scalar"
+                                                                                        ],
+                                                                                        "op": "const"
+                                                                                      }
+                                                                                    ],
+                                                                                    "op": "cmp"
+                                                                                  }
+                                                                                ],
+                                                                                "op": "not"
+                                                                              }
+                                                                            ],
+                                                                            "op": "guarded"
+                                                                          }
+                                                                        ],
+                                                                        "op": "or"
+                                                                      },
+                                                                      {
+                                                                        "args": [
+                                                                          "KR-SLOT-71-SUSPENSION",
+                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
+                                                                          "assembly",
+                                                                          "highProbability"
+                                                                        ],
+                                                                        "op": "slot"
+                                                                      }
+                                                                    ],
+                                                                    "op": "and"
+                                                                  }
+                                                                ],
+                                                                "op": "not"
+                                                              }
+                                                            ],
+                                                            "op": "and"
+                                                          }
+                                                        ],
+                                                        "op": "or"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "eq",
+                                                          {
+                                                            "args": [
+                                                              0,
+                                                              "scalar"
+                                                            ],
+                                                            "op": "const"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              0,
+                                                              "scalar"
+                                                            ],
+                                                            "op": "const"
+                                                          }
+                                                        ],
+                                                        "op": "cmp"
+                                                      }
+                                                    ],
+                                                    "op": "guarded"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "acting_presidency_started",
+                                                              [
+                                                                "president",
+                                                                "substitute",
+                                                                "actingTerm"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
+                                                        ],
+                                                        "op": "judgment"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          [
+                                                            "actingPresidencyEnd"
+                                                          ],
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "dayLE": {
+                                                                  "days": 1,
+                                                                  "earlier": {
+                                                                    "event": {
+                                                                      "key": "decreePublicationDate"
+                                                                    }
+                                                                  },
+                                                                  "later": {
+                                                                    "event": {
+                                                                      "key": "actingPresidencyEnd"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  "actingPresidencyContinues",
+                                                                  "개시된 대통령 권한대행이 기준일까지 계속됨",
+                                                                  null,
+                                                                  null,
+                                                                  null
+                                                                ],
+                                                                "op": "fact"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 1,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "decreePublicationDate"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "actingPresidencyEnd"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "or"
+                                                          }
+                                                        ],
+                                                        "op": "guarded"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "and"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  0,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      }
+                                    ],
+                                    "op": "guarded"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "onOrBefore": {
+                                          "earlier": "actingPresidencyStart",
+                                          "later": "decreePublicationDate"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "impeachmentVoteDate",
+                                "impeachmentServiceDate",
+                                "impeachmentDecisionDate",
+                                "impeachingPresident",
+                                "otherImpeachableOfficer",
+                                "impeachmentStillPending",
+                                "impeachmentGranted",
+                                "impeachmentNotServed"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "decreeByImpeachedOfficer",
+                                      "대통령령 공포 행위자가 이 탄핵소추 대상자와 동일함",
+                                      null,
+                                      null,
+                                      null
+                                    ],
+                                    "op": "fact"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "impeachingPresident",
+                                          "대통령에 대한 탄핵소추",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 1,
+                                                              "earlier": {
+                                                                "event": {
+                                                                  "key": "decreePublicationDate"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "impeachmentVoteDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "1988-02-25"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "impeachmentVoteDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "args": [
+                                                                          "impeachment_resolution",
+                                                                          [
+                                                                            "assembly",
+                                                                            "officer",
+                                                                            "office",
+                                                                            "impeachmentMotion"
+                                                                          ]
+                                                                        ],
+                                                                        "op": "institution"
+                                                                      }
+                                                                    ],
+                                                                    "op": "judgment"
+                                                                  }
+                                                                ],
+                                                                "op": "not"
+                                                              }
+                                                            ],
+                                                            "op": "and"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              [
+                                                                "impeachmentServiceDate"
+                                                              ],
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 1,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "decreePublicationDate"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "impeachmentServiceDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  "impeachmentNotServed",
+                                                                  "기준일까지 이 소추의결서가 송달되지 않음",
+                                                                  null,
+                                                                  null,
+                                                                  null
+                                                                ],
+                                                                "op": "fact"
+                                                              }
+                                                            ],
+                                                            "op": "guarded"
+                                                          }
+                                                        ],
+                                                        "op": "or"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "RULE-NA-134-2",
+                                                      {
+                                                        "args": [
+                                                          "impeachment_resolution_served",
+                                                          [
+                                                            "officer",
+                                                            "office",
+                                                            "impeachmentMotion"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
+                                                    ],
+                                                    "op": "supportedBy"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "official_authority_suspended",
+                                                              [
+                                                                "officer",
+                                                                "office",
+                                                                "impeachmentMotion"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
+                                                        ],
+                                                        "op": "judgment"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 1,
+                                                                      "earlier": {
+                                                                        "event": {
+                                                                          "key": "impeachmentDecisionDate"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "decreePublicationDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "impeachmentGranted",
+                                                                      "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                                      null,
+                                                                      null,
+                                                                      null
+                                                                    ],
+                                                                    "op": "fact"
+                                                                  }
+                                                                ],
+                                                                "op": "not"
+                                                              }
+                                                            ],
+                                                            "op": "and"
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "impeachmentDecisionDate"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "impeachment_resolution",
+                                                          [
+                                                            "assembly",
+                                                            "officer",
+                                                            "office",
+                                                            "impeachmentMotion"
+                                                          ]
+                                                        ],
+                                                        "op": "institution"
+                                                      }
+                                                    ],
+                                                    "op": "judgment"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "onOrBefore": {
+                                                              "earlier": "impeachmentVoteDate",
+                                                              "later": "impeachmentDecisionDate"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "onOrBefore": {
+                                                                  "earlier": "impeachmentDecisionDate",
+                                                                  "later": "decreePublicationDate"
+                                                                }
+                                                              }
+                                                            ],
+                                                            "op": "temporal"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "impeachmentGranted",
+                                                              "해당 공직자에 대하여 탄핵 인용결정이 선고됨",
+                                                              null,
+                                                              null,
+                                                              null
+                                                            ],
+                                                            "op": "fact"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "eq",
+                                                      {
+                                                        "args": [
+                                                          0,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          0,
+                                                          "scalar"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              }
+                                            ],
+                                            "op": "guarded"
+                                          }
+                                        ],
+                                        "op": "or"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          0,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "guarded"
+                          }
+                        ],
+                        "op": "not"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-3",
+        "RULE-KR-71",
+        "RULE-KR-65-3",
+        "RULE-NA-134-2"
+      ],
+      "regime": "literalOnly",
+      "sha256": "48b361a0513331b8ab50373d9c6f84be02f0a132262dea67dc6bb240e6075184",
+      "source": "ROAD-ART-61-3",
+      "temporal": null,
+      "title": "위임받은 도로점용 대상 시설 종류에 관한 대통령령 공포",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6장 도로의 점용 제61조 제3항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "위임에 따른 공포와 법령 등 공포에 관한 법률 제13조의 일반 시행 기간을 함께 요구함",
+          "phrase": "대통령령으로 정한다",
+          "rationale": "특별 시행일이 정해진 대통령령의 효력은 이 경로에서 판단하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "road_decree_in_force",
+            [
+              "decree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "시설 종류에 관한 위임과 그 행사, 일반 기간 경과에 따른 시행을 구별하여 같은 안건에 연결함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-08-01",
+      "id": "RULE-ROAD-61-3-START",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ROAD-61-3-ISSUE",
+              {
+                "args": [
+                  "road_decree_published",
+                  [
+                    "decree"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "RULE-PROM-13",
+              {
+                "args": [
+                  "decree_default_wait_elapsed",
+                  [
+                    "decree"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-3-ISSUE",
+        "RULE-PROM-13"
+      ],
+      "regime": "literalOnly",
+      "sha256": "48b361a0513331b8ab50373d9c6f84be02f0a132262dea67dc6bb240e6075184",
+      "source": "ROAD-ART-61-3",
+      "temporal": null,
+      "title": "도로점용 대상 시설 종류에 관한 위임명령의 일반 시행 경로",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6장 도로의 점용 제61조 제1항",
+      "authorizes": [],
+      "canonical": {
+        "action": "permit_road_occupation",
+        "actor": "roadAuthority",
+        "counterparty": "applicant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "roadApplication",
+            "instance": null,
+            "office": "roadAdministrator",
+            "parameter": true
+          }
+        ]
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "시설 종류는 시행령 제55조제1호 경로에서 확인하고 나머지 허가 요건은 신청인 부담 슬롯으로 둠",
+          "phrase": "도로관리청의 허가",
+          "rationale": "허가 대상 시설 해당만으로 허가 의무나 허가 처분을 인정하지 않음. 기간 연장·변경은 범위 밖임",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "permit_road_occupation",
+              "actor": "roadAuthority",
+              "counterparty": "applicant",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": [],
+              "scopes": [
+                {
+                  "context": "roadApplication",
+                  "instance": null,
+                  "office": "roadAdministrator",
+                  "parameter": true
+                }
+              ]
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "신규 점용허가 권능의 요건과 신청인에 대한 실제 허가 처분을 나눔",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "permit_road_occupation",
+        "actor": "roadAuthority",
+        "counterparty": "applicant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "roadApplication",
+            "instance": null,
+            "office": "roadAdministrator",
+            "parameter": true
+          }
+        ]
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2025-08-01",
+      "id": "RULE-ROAD-61-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "permit_road_occupation",
+        "actor": "applicant",
+        "counterparty": "roadAuthority",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [],
+        "scopes": [
+          {
+            "context": "roadApplication",
+            "instance": null,
+            "office": "roadAdministrator",
+            "parameter": true
+          }
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "newPrivateRoadOccupation",
+              "민간의 시설 신설을 위한 신규 도로점용허가 신청",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "competentRoadAuthority",
+                  "신청 도로를 관할하는 도로관리청",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "road_listed_facility",
+                          [
+                            "facility",
+                            "roadApplication"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  },
+                  {
+                    "args": [
+                      "ROAD-SLOT-61-CONDITIONS",
+                      "이 신규 도로점용허가의 나머지 기준·절차 요건 충족",
+                      "applicant",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "4835d0a9640cb49d73de50d72e9728c55de0bc0ec4a9cf4eea8b86387e39bd71",
+      "source": "ROAD-ART-61-1",
+      "temporal": null,
+      "title": "민간의 신규 점용신청에 대한 도로관리청의 허가 권능",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6장 도로의 점용 제61조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "처분일의 권능과 개별 처분을 확인함",
+          "phrase": "허가를 받아야 한다",
+          "rationale": "처분의 도달·무효·취소나 효력 존속은 이 판단만으로 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "road_occupation_permit_issued",
+            [
+              "roadAuthority",
+              "applicant",
+              "facility",
+              "roadApplication"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "신규 점용허가 권능의 요건과 신청인에 대한 실제 허가 처분을 나눔",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "exerciseAt": "roadPermitDate",
+      "fiction": null,
+      "from": "2025-08-01",
+      "id": "RULE-ROAD-61-1-PERMIT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-ROAD-61-1",
+              {
+                "args": [
+                  {
+                    "action": "permit_road_occupation",
+                    "actor": "roadAuthority",
+                    "counterparty": "applicant",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": [],
+                    "scopes": [
+                      {
+                        "context": "roadApplication",
+                        "instance": null,
+                        "office": "roadAdministrator",
+                        "parameter": true
+                      }
+                    ]
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "roadPermitIssued",
+              "그 도로관리청이 이 신청인에게 해당 시설의 점용허가 처분을 함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "4835d0a9640cb49d73de50d72e9728c55de0bc0ec4a9cf4eea8b86387e39bd71",
+      "source": "ROAD-ART-61-1",
+      "temporal": null,
+      "title": "신규 도로점용허가 처분의 행사 근거",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제55조 본문 및 제1호",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 신청인 부담 슬롯으로 둠",
+          "phrase": "그 밖에 이와 유사한 것",
+          "rationale": "제1호 불해당만으로 다른 호의 대상까지 부정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "road_listed_facility",
+            [
+              "facility",
+              "roadApplication"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": {
+        "parentId": "RULE-ROAD-61-3",
+        "scope": "도로점용허가 대상 공작물·물건 및 시설의 종류",
+        "subject": "roadFacilityKinds"
+      },
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-09-18",
+      "id": "RULE-ROAD-DEC-55-1",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "roadFacilityIsLamp",
+              "신청 시설이 가로등임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "roadFacilityOtherNamedKind",
+                  "가로등 외에 제1호에 명시적으로 열거된 종류임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "ROAD-SLOT-55-SIMILAR",
+                  "제1호에 열거된 것과 유사한 시설",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "897ba1cec9b45b1db132c21e36d5639ade7e21e5d50b43e153e3233fe0b362a4",
+      "source": "ROAD-DEC-55-1",
+      "temporal": null,
+      "title": "도로점용허가 대상 시설 중 제1호 해당 여부",
       "to": null,
       "validity": null
     }

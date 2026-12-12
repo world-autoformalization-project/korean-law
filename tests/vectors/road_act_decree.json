@@ -1,0 +1,72 @@
+[
+  {
+    "vectorId": "ROAD_DEC_55_LAMP",
+    "description": "가로등에 해당함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "roadPermitDate": "2026-09-18"
+        }
+      },
+      "facts": {
+        "newPrivateRoadOccupation": true,
+        "roadFacilityIsLamp": true,
+        "competentRoadAuthority": true,
+        "roadPermitIssued": true
+      },
+      "slotInputs": {
+        "ROAD-SLOT-61-CONDITIONS": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ROAD-DEC-55-1": "true"
+        },
+        "judgments": {
+          "institutionalFact:road_listed_facility(facility,roadApplication)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "ROAD_DEC_55_UNRESOLVED",
+    "description": "명시 열거에는 없고 유사성이 미정임.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "roadPermitDate": "2026-09-18"
+        }
+      },
+      "facts": {
+        "newPrivateRoadOccupation": true,
+        "roadFacilityIsLamp": false,
+        "competentRoadAuthority": true,
+        "roadPermitIssued": true,
+        "roadFacilityOtherNamedKind": false
+      },
+      "slotInputs": {
+        "ROAD-SLOT-61-CONDITIONS": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-ROAD-DEC-55-1": "unknown",
+          "RULE-ROAD-61-1-PERMIT": "unknown"
+        },
+        "judgments": {
+          "institutionalFact:road_listed_facility(facility,roadApplication)": "unknown"
+        }
+      }
+    }
+  }
+]

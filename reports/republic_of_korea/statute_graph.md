@@ -29,6 +29,7 @@
 | RULE-KR-111-4 | 제6장 헌법재판소 제111조 제4항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_court_president [직위 presidency · 대상 변수 motion] |
 | RULE-KR-113-1 | 제6장 헌법재판소 제113조 제1항 | 제도적 사실 impeachment_concurrence_threshold(officer, office, impeachmentMotion) |
 | RULE-KR-71 | 제4장 정부 제1절 대통령 제71조 | 제도적 사실 acting_presidency_started(president, substitute, actingTerm) |
+| RULE-KR-75 | 제4장 정부 제75조 | 지위 권능 · president → assembly · 작위 issue_delegated_decree [직위 presidency · 대상 변수 decree] |
 | RULE-KR-111-3 | 제6장 헌법재판소 제111조 제3항 | 제도적 사실 justice_selection_supported(candidate, justiceSeat) |
 | RULE-KR-111-2-APPOINT | 제6장 헌법재판소 제111조 제2항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_justice [직위 presidency · 대상 변수 justiceAppointment] |
 | RULE-KR-111-3-DUTY | 제6장 헌법재판소 제111조 제3항 | 지위 의무 · president → constitutionalCourt · 작위 appoint_constitutional_justice [직위 presidency · 대상 변수 justiceAppointment] |

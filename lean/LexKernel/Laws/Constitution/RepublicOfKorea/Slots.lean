@@ -11,4 +11,7 @@ def presidentialInability : Slot :=
 def suspensionReachesSubstitute : Slot :=
   ⟨"KR-SLOT-71-SUSPENSION", "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침", "assembly", .highProbability⟩
 
+def decreeSpecificity : Slot :=
+  ⟨"KR-SLOT-75-SPECIFIC", "이 대통령령안에 대한 법률의 위임 범위가 구체적이고 안건이 그 범위에 속함", "president",.highProbability⟩
+
 end LexKernel.Laws.Constitution.RepublicOfKorea

@@ -1,0 +1,69 @@
+[
+  {
+    "vectorId": "PROM_13_TWENTY_DAYS",
+    "description": "공포일 제외 20일째에는 아직 시행 대기기간이 남아 있음.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-17",
+        "events": {
+          "decreePublicationDate": "2026-08-28"
+        }
+      },
+      "facts": {
+        "decreeNoSpecialCommencement": true,
+        "decreeConcernsRoadFacilityKinds": true,
+        "roadDecreePublished": true
+      },
+      "slotInputs": {
+        "KR-SLOT-75-SPECIFIC": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-PROM-13": "false",
+          "RULE-ROAD-61-3-START": "false"
+        },
+        "judgments": {
+          "institutionalFact:decree_default_wait_elapsed(decree)": "false"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "PROM_13_DEFAULT",
+    "description": "공포일 제외 21일째부터 일반 기간 경과를 인정함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-09-18",
+        "events": {
+          "decreePublicationDate": "2026-08-28"
+        }
+      },
+      "facts": {
+        "decreeNoSpecialCommencement": true,
+        "decreeConcernsRoadFacilityKinds": true,
+        "roadDecreePublished": true
+      },
+      "slotInputs": {
+        "KR-SLOT-75-SPECIFIC": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-PROM-13": "true"
+        },
+        "judgments": {
+          "institutionalFact:decree_default_wait_elapsed(decree)": "true"
+        }
+      }
+    }
+  }
+]

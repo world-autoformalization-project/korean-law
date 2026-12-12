@@ -1,0 +1,126 @@
+{
+  "edges": [
+    [
+      "RULE-ROAD-DEC-55-1",
+      "references",
+      "RULE-ROAD-61-3"
+    ],
+    [
+      "RULE-ROAD-61-3",
+      "delegates",
+      "RULE-ROAD-DEC-55-1"
+    ]
+  ],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "decrees/road_act_decree",
+    "statuteId": "KR-DECREE-ROAD",
+    "stipulable": [],
+    "tables": [],
+    "title": "도로법 시행령"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제55조 본문 및 제1호",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 신청인 부담 슬롯으로 둠",
+          "phrase": "그 밖에 이와 유사한 것",
+          "rationale": "제1호 불해당만으로 다른 호의 대상까지 부정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "road_listed_facility",
+            [
+              "facility",
+              "roadApplication"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": {
+        "parentId": "RULE-ROAD-61-3",
+        "scope": "도로점용허가 대상 공작물·물건 및 시설의 종류",
+        "subject": "roadFacilityKinds"
+      },
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-09-18",
+      "id": "RULE-ROAD-DEC-55-1",
+      "level": 4,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "roadFacilityIsLamp",
+              "신청 시설이 가로등임",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "roadFacilityOtherNamedKind",
+                  "가로등 외에 제1호에 명시적으로 열거된 종류임",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "ROAD-SLOT-55-SIMILAR",
+                  "제1호에 열거된 것과 유사한 시설",
+                  "applicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "applicant",
+      "protectedParty": null,
+      "rank": "presidentialDecree",
+      "rebuts": [],
+      "references": [
+        "RULE-ROAD-61-3"
+      ],
+      "regime": "literalOnly",
+      "sha256": "897ba1cec9b45b1db132c21e36d5639ade7e21e5d50b43e153e3233fe0b362a4",
+      "source": "ROAD-DEC-55-1",
+      "temporal": null,
+      "title": "도로점용허가 대상 시설 중 제1호 해당 여부",
+      "to": null,
+      "validity": null
+    }
+  ]
+}

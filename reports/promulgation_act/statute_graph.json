@@ -1,0 +1,100 @@
+{
+  "edges": [],
+  "module": {
+    "aggregateCaps": [],
+    "inputs": [],
+    "mutexes": [],
+    "path": "statutes/promulgation_act",
+    "statuteId": "KR-LAW-PROMULGATION",
+    "stipulable": [],
+    "tables": [],
+    "title": "법령 등 공포에 관한 법률"
+  },
+  "rules": [
+    {
+      "anchor": "asOf",
+      "article": "제13조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "대통령령에 한해 공포일을 제외한 20일이 지난 다음 날부터 기간 경과를 인정함",
+          "phrase": "공포한 날부터 20일이 경과함으로써",
+          "rationale": "발령 권능, 공포 행위와 시행유예기간 준수는 독립된 문제여서 이 기간 판단으로 인정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "decree_default_wait_elapsed",
+            [
+              "decree"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2018-10-16",
+      "id": "RULE-PROM-13",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "decreeNoSpecialCommencement",
+              "이 대통령령의 시행일에 특별한 규정이 없음",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 21,
+                  "earlier": {
+                    "event": {
+                      "key": "decreePublicationDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "president",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "literalOnly",
+      "sha256": "8fc8094171f2f1295032f89ac88a8a478b904488c44b0f5b0810fb4bbacf7fc4",
+      "source": "PROM-ART-13",
+      "temporal": null,
+      "title": "특별한 규정이 없는 대통령령의 시행 대기기간 경과",
+      "to": null,
+      "validity": null
+    }
+  ]
+}
