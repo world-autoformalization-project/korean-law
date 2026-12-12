@@ -116,3 +116,5 @@ When an ambiguous fact is split, declare an `InputConstraint.retired` with the f
 [Evidence identity](../docs/semantics/vocabulary.md) is checked across packages before filtering by date. A slot name cannot also address a fact, including in a dated record.
 
 [Observation](../docs/semantics/observation.md) proves when current results suffice under repeatable changes and returns separating traces for a specified finite suite.
+
+A statutory `Warrant` that supplies a judgment or challenges an inference must declare the operation and its effect direction. [Interpretation tests](LexKernel/InterpretationTests.lean) check admission, substitution and withdrawal without editing the statute.

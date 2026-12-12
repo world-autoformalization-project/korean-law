@@ -60,7 +60,7 @@ private def reading : Argument :=
   {id := "review", inference := "review", conclusion := node "reading"}
 private def mixedCycle (enabled : Bool) := do
   let d : Dispute := {arguments := [reading],attacks := [⟨reading.id,.undercut seed.id⟩]}
-  let w : Warrant := ⟨reading.id,a.id,a.primary,.challenge seed.id⟩
+  let w : Warrant := ⟨reading.id,a.id,a.primary,.challenge seed.id .literal .advantageous⟩
   let j ← link ([a,b,seed].map pkg) input
   let r ← j.resolveArguments ⟨"sample","hearing"⟩ d
     (if enabled then [w] else [])
@@ -72,7 +72,7 @@ private def mixedCycle (enabled : Bool) := do
 -- Permission to supply b under an a-path cannot seed either path.
 private def noSeed := do
   let arg := {reading with conclusion := b.primary}
-  let w : Warrant := ⟨reading.id,a.id,a.primary,.supply b.primary⟩
+  let w : Warrant := ⟨reading.id,a.id,a.primary,.supply b.primary .literal .advantageous⟩
   let r ← resolveCase ([a,b].map pkg) input ⟨"sample","hearing"⟩
     {arguments := [arg],attacks := []} [w]
   return (← r.status .pleadingClosure reading.id, ← r.lookup .pleadingClosure b.primary)

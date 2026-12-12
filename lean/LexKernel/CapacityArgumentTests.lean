@@ -36,7 +36,7 @@ private def reason : Argument :=
 private def loop : Dispute :=
   {arguments := [reason], attacks := [⟨reason.id,.inference consent.id⟩]}
 private def license : Warrant :=
-  ⟨reason.id,ground.id,ground.primary,.challenge consent.id⟩
+  ⟨reason.id,ground.id,ground.primary,.challenge consent.id .literal .advantageous⟩
 
 private def inspect (c : Case) (d := loop) (context := ctx) := do
   let r ← resolveCase laws c context d [license]
@@ -115,7 +115,7 @@ private def alternate := {reason with
   id := "alternative", inference := "hypothetical"
   conclusion := ground.primary}
 private def extended := {loop with arguments := [alternate,reason]}
-private def supply : Warrant := ⟨alternate.id,consent.id,consent.primary,.supply ground.primary⟩
+private def supply : Warrant := ⟨alternate.id,consent.id,consent.primary,.supply ground.primary .literal .advantageous⟩
 private def bypass (s : Slot) := do
   let c := trick s
   let r ← resolveCase laws c ctx extended [license,supply]
@@ -170,7 +170,7 @@ private def typedAlternative := do
     slot := fun k => if [inducedByFraud.id,inducedByDuress.id].contains k then
       some (.disproved .highProbability) else fraud.slot k}
   let r ← resolveCase both c ctx {arguments := [{alternate with conclusion := key}],attacks := []}
-    [{supply with permission := .supply key}]
+    [{supply with permission := .supply key .literal .advantageous}]
   return [← r.lookup .pleadingClosure key, ← r.support .pleadingClosure ground.id key,
     ← r.status .pleadingClosure RULE_CIVIL_140.id, ← r.status .pleadingClosure RULE_CIVIL_142.id,
     ← r.status .pleadingClosure RULE_CIVIL_141.id]
@@ -180,7 +180,7 @@ private def typedAlternative := do
 -- alternative producer. A final support check alone misses this dependence.
 private def upstream : Argument := {alternate with conclusion := consent.primary}
 private def upstreamWarrant : Warrant :=
-  ⟨upstream.id,RULE_CIVIL_6.id,RULE_CIVIL_6.primary,.supply consent.primary⟩
+  ⟨upstream.id,RULE_CIVIL_6.id,RULE_CIVIL_6.primary,.supply consent.primary .literal .advantageous⟩
 
 private def checkUpstream : Option Bool := do
   let report ← (ArgumentAudit.auditCase laws permissionCase ctx

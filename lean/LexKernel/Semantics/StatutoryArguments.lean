@@ -9,8 +9,8 @@ open Justification
     challenge a named inference. Neither operation invalidates a norm. -/
 inductive Permission where
   | read
-  | supply (target : Judgment)
-  | challenge (rule : String)
+  | supply (target : Judgment) (op : InterpretiveOp) (direction : EffectDirection)
+  | challenge (rule : String) (op : InterpretiveOp) (direction : EffectDirection)
   deriving DecidableEq
 
 structure Warrant where
@@ -73,7 +73,7 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
     unless a.premises.all (fun k => keys.contains k.canonical) do throw "missing premise"
     if statutory.contains a.conclusion.canonical &&
         !ws.any (fun w => w.argument == a.id && match w.permission with
-          | .supply target => target.canonical == a.conclusion.canonical
+          | .supply target .. => target.canonical == a.conclusion.canonical
           | _ => false) then
       throw "statutory conclusion requires an explicit warrant"
   for w in ws do
@@ -82,22 +82,29 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
     unless source.claims.contains w.key.canonical do throw "unbound warrant path"
     match w.permission with
     | .read => pure ()
-    | .challenge id =>
+    | .challenge id op direction =>
       let some target := p.rules.find? (·.id == id) | throw "unknown challenge target"
+      unless allowInterpretiveOp target.regime op direction do
+        throw ("interpretation not permitted at " ++ target.id)
       unless target.rank.level ≤ source.rank.level &&
           d.attacks.any (fun e => e.attacker == a.id && Target.ruleName e.target == some id) do
         throw "insufficient or unused challenge warrant"
-    | .supply target =>
+    | .supply target op direction =>
       let k := target.canonical
       unless k == a.conclusion.canonical && p.rules.any (·.claims.contains k) &&
           p.rules.all (fun r =>
         !r.claims.contains k || decide (r.rank.level ≤ source.rank.level)) do
         throw "insufficient or unused supply warrant"
+      -- The permission adds a public route. A more permissive producer of
+      -- the same judgment must not mask a restriction on another route.
+      for r in p.rules do
+        if r.claims.contains k && !allowInterpretiveOp r.regime op direction then
+          throw ("interpretation not permitted at " ++ r.id)
   for edge in d.attacks do
     unless args.contains edge.attacker do throw "unknown argument attacker"
     unless d.arguments.any (edge.target.hits ·) || ws.any (fun w =>
         w.argument == edge.attacker && match w.permission with
-          | .challenge id => Target.ruleName edge.target == some id
+          | .challenge id .. => Target.ruleName edge.target == some id
           | _ => false) do throw "unbound or unwarranted attack"
   for pref in d.preferences do
     unless ids.contains pref.stronger && ids.contains pref.weaker &&
