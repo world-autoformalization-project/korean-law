@@ -921,6 +921,82 @@
     }
   },
   {
+    "vectorId": "AL_5_FOREIGN",
+    "description": "국외 제3자 재심청구의 60일째에 실제 청구함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-11-05",
+        "events": {
+          "dispositionDate": "2026-06-01",
+          "dispositionKnownDate": "2026-06-05",
+          "annulmentFilingDate": "2026-06-24",
+          "adminJudgmentDate": "2026-08-17",
+          "adminFinalDate": "2026-09-01",
+          "adminFinalKnownDate": "2026-09-06",
+          "adminRetrialDate": "2026-11-05"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": true,
+        "adminAnnuls": true,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminCouldNotParticipate": true,
+        "adminMissedSubmission": true,
+        "adminRetrialShortExtended": false,
+        "adminRetrialLongExtended": false,
+        "adminRetrialFiled": true,
+        "adminRetrialForeignExtended": false
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-5-RETRIAL": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-31-1": "true",
+          "RULE-AL-31-2": "true",
+          "RULE-AL-31-3": "true",
+          "RULE-AL-31-1-POWER": "true",
+          "RULE-AL-31-2-FILED": "true",
+          "RULE-ADMIN-15": "false",
+          "RULE-AL-5-RETRIAL": "true",
+          "RULE-AL-5-PERIOD": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_retrial_in_time(disposition,part,judicialAct,thirdParty)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_31_THIRD",
     "description": "제3자의 재심청구가 두 기간을 지켰어도 처분이 곧바로 살아나지 않음.",
     "request": {
@@ -970,6 +1046,10 @@
         "AL-SLOT-31-MATERIAL": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "AL-SLOT-5-RETRIAL": {
+          "kind": "disproved",
+          "std": "highProbability"
         }
       }
     },
@@ -981,7 +1061,8 @@
           "RULE-AL-31-3": "true",
           "RULE-AL-31-1-POWER": "true",
           "RULE-AL-31-2-FILED": "true",
-          "RULE-ADMIN-15": "false"
+          "RULE-ADMIN-15": "false",
+          "RULE-AL-5-RETRIAL": "false"
         },
         "judgments": {
           "institutionalFact:administrative_retrial_in_time(disposition,part,judicialAct,thirdParty)": "true"

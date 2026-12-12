@@ -164,6 +164,40 @@ test("the two limits are inclusive and the original filing survives their expiry
   assert.equal(adjusted(undefined), "unknown");
 });
 
+test("only the third-party retrial short clock changes for an overseas request", () => {
+  const key = "AL-SLOT-5-RETRIAL";
+  const d = (day,proof,facts = {},events = {}) => evaluate("5_FOREIGN",{
+    asOf:day,slots:{[key]:proof},facts,events
+  });
+  for (const [day,proof,expected] of [
+    ["2026-10-06",undefined,"true"],["2026-10-07",undefined,"unknown"],
+    ["2026-10-07",no,"false"],["2026-10-07",yes,"true"],
+    ["2026-11-05",yes,"true"],["2026-11-06",yes,"false"],
+    ["2026-11-06",undefined,"false"]
+  ]) {
+    const row = d(day,proof);
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      assert.equal(row.rule("AL-31-2")[layer],expected,day);
+    }
+  }
+  const after = "2026-11-06";
+  assert.equal(d(after,yes).state("AL-31-2-FILED"),"true");
+  assert.equal(d(after,yes,{adminRetrialForeignExtended:undefined}).state("AL-31-2"),"unknown");
+  assert.equal(d(after,yes,{adminRetrialShortExtended:true},{adminRetrialShortEnd:after})
+    .state("AL-31-2"),"false");
+  assert.equal(d("2026-10-07",no,{adminRetrialForeignExtended:true},{adminRetrialForeignEnd:after})
+    .state("AL-31-2"),"false");
+  assert.equal(d("2026-11-09",yes,{adminRetrialForeignExtended:true},
+    {adminFinalKnownDate:"2026-09-08",adminRetrialForeignEnd:"2026-11-09"}).state("AL-31-2"),"true");
+  assert.equal(d(after,yes,{adminThirdParty:false}).state("AL-5-RETRIAL"),"false");
+  assert.equal(d(after,yes,{}, {adminFinalKnownDate:undefined}).state("AL-31-2"),"unknown");
+  assert.equal(d(after,yes).state("AL-20-1-PENDING"),"false");
+  assert.equal(d(after,yes,{shortPeriodExtended:false}).state("AL-20-1"),"false");
+  const annual = evaluate("31_LATE",{slots:{[key]:yes}});
+  assert.equal(annual.state("AL-5-PERIOD"),"true");
+  assert.equal(annual.state("AL-31-2-FILED"),"false");
+});
+
 test("the conflict identifies the court order, original part, agency and later act", () => {
   const bindings = [
     ["disposition","action","old"],["part","scope","January"],["judicialAct","action","judgment"],

@@ -170,3 +170,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 조건 분기의 관찰 이름과 합의 가능한 공개 판단 후보는 Lean에서 계산합니다. 실제로 입력을 허용할지는 사건별 입력 규약에서 따로 검사합니다.
 
 [행정심판과 제소일](../docs/semantics/administrative-remedies.md)은 전치에 관한 별도 판단이 있을 때 그 결과를 제소기간의 한 근거로 사용하고 인지 전 제소를 따로 기록합니다.
+
+[제3자의 국외 재심청구](../docs/semantics/administrative-judgments.md)에서는 단기와 장기의 기준 사건을 따로 평가합니다.

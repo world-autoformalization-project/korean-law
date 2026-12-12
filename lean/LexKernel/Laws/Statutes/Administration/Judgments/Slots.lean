@@ -2,6 +2,9 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.Administration.Judgments
 
+def abroad : Slot :=
+  ⟨"AL-SLOT-5-RETRIAL","이 제3자의 해당 재심청구가 국외에서의 청구에 해당함","thirdParty",.highProbability⟩
+
 def related : Slot :=
   ⟨"AL-SLOT-30-RELATED","이 사건에 관하여 기속되는 다른 관계행정청임","applicant",.highProbability⟩
 

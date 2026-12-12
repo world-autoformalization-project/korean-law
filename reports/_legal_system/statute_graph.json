@@ -1921,6 +1921,26 @@
       "RULE-AL-30-2-AUTHORITY"
     ],
     [
+      "RULE-AL-5-RETRIAL",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-5-RETRIAL",
+      "supportedBy",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-5-PERIOD",
+      "references",
+      "RULE-AL-5-RETRIAL"
+    ],
+    [
+      "RULE-AL-5-PERIOD",
+      "supportedBy",
+      "RULE-AL-5-RETRIAL"
+    ],
+    [
       "RULE-AL-31-1",
       "references",
       "RULE-AL-29-1"
@@ -1937,8 +1957,28 @@
     ],
     [
       "RULE-AL-31-2",
+      "references",
+      "RULE-AL-5-RETRIAL"
+    ],
+    [
+      "RULE-AL-31-2",
+      "references",
+      "RULE-AL-5-PERIOD"
+    ],
+    [
+      "RULE-AL-31-2",
       "supportedBy",
       "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-31-2",
+      "supportedBy",
+      "RULE-AL-5-PERIOD"
+    ],
+    [
+      "RULE-AL-31-2",
+      "supportedBy",
+      "RULE-AL-5-RETRIAL"
     ],
     [
       "RULE-AL-31-3",
@@ -45207,6 +45247,273 @@
     },
     {
       "anchor": "asOf",
+      "article": "제5조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "청구 주체와 해당 재심청구에 관한 별도 판단을 요구함",
+          "phrase": "국외에서의",
+          "rationale": "단순 체류·주소·국적이나 다른 당사자의 사정으로 추론하지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_third_party_retrial_abroad",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-5-RETRIAL",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-29-1",
+              {
+                "args": [
+                  "administrative_order_reaches_third_party",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              "AL-SLOT-5-RETRIAL",
+              "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
+              "thirdParty",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4",
+      "source": "AL-ART-5",
+      "temporal": null,
+      "title": "국외에서의 제3자 재심청구에 대한 특례 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제5조",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제31조의 확정판결 인지일을 제외하고 60일째까지로 변경함",
+          "phrase": "30일에서 60일로",
+          "rationale": "확정 후 1년은 유지함. 제20조의 90일과 제18조의 재결 대기 기간은 60일의 제소기간에 해당하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_retrial_within_sixty_days_abroad",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-5-PERIOD",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-AL-5-RETRIAL",
+              {
+                "args": [
+                  "administrative_third_party_retrial_abroad",
+                  [
+                    "disposition",
+                    "part",
+                    "judicialAct",
+                    "thirdParty"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "onOrBefore": {
+                      "earlier": "adminFinalDate",
+                      "later": "adminFinalKnownDate"
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "event": {
+                              "key": "adminFinalKnownDate"
+                            }
+                          },
+                          "later": "asOf"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 61,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "adminFinalKnownDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "not"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "adminRetrialForeignExtended",
+                              "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": "asOf",
+                                  "later": {
+                                    "event": {
+                                      "key": "adminRetrialForeignEnd"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-5-RETRIAL"
+      ],
+      "regime": "literalOnly",
+      "sha256": "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4",
+      "source": "AL-ART-5",
+      "temporal": null,
+      "title": "국외 제3자 재심청구의 인지 후 60일",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
       "article": "제31조 제1항",
       "authorizes": [],
       "canonical": null,
@@ -45364,13 +45671,13 @@
         {
           "choice": "확정판결을 안 날을 제외하여 30일째까지 인정함",
           "phrase": "안 날로부터 30일 이내",
-          "rationale": "처분 자체를 안 날과 구별하고 말일 연장은 별도 확인함",
+          "rationale": "국외 특례의 60일 안에도 통상 기간을 충족하면 공통으로 인정함. 각 말일의 연장 자료는 분리함",
           "status": "modelingAssumption"
         },
         {
           "choice": "확정일의 초일을 제외하고 12개월 경과 전까지로 한정함",
           "phrase": "확정된 날로부터 1년 이내",
-          "rationale": "30일과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김",
+          "rationale": "해당 단기 기간과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김",
           "status": "modelingAssumption"
         }
       ],
@@ -45484,32 +45791,109 @@
                             "args": [
                               {
                                 "args": [
-                                  "adminRetrialShortExtended",
-                                  "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
-                                  null,
-                                  null,
-                                  null
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              "RULE-AL-5-RETRIAL",
+                                              {
+                                                "args": [
+                                                  "administrative_third_party_retrial_abroad",
+                                                  [
+                                                    "disposition",
+                                                    "part",
+                                                    "judicialAct",
+                                                    "thirdParty"
+                                                  ]
+                                                ],
+                                                "op": "institution"
+                                              }
+                                            ],
+                                            "op": "supportedBy"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "dayLE": {
+                                                  "days": 61,
+                                                  "earlier": {
+                                                    "event": {
+                                                      "key": "adminFinalKnownDate"
+                                                    }
+                                                  },
+                                                  "later": "asOf"
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "adminRetrialShortExtended",
+                                          "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
+                                          null,
+                                          null,
+                                          null
+                                        ],
+                                        "op": "fact"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": "asOf",
+                                              "later": {
+                                                "event": {
+                                                  "key": "adminRetrialShortEnd"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
                                 ],
-                                "op": "fact"
+                                "op": "and"
                               },
                               {
                                 "args": [
+                                  "RULE-AL-5-PERIOD",
                                   {
-                                    "dayLE": {
-                                      "days": 0,
-                                      "earlier": "asOf",
-                                      "later": {
-                                        "event": {
-                                          "key": "adminRetrialShortEnd"
-                                        }
-                                      }
-                                    }
+                                    "args": [
+                                      "administrative_retrial_within_sixty_days_abroad",
+                                      [
+                                        "disposition",
+                                        "part",
+                                        "judicialAct",
+                                        "thirdParty"
+                                      ]
+                                    ],
+                                    "op": "institution"
                                   }
                                 ],
-                                "op": "temporal"
+                                "op": "supportedBy"
                               }
                             ],
-                            "op": "and"
+                            "op": "or"
                           }
                         ],
                         "op": "or"
@@ -45583,13 +45967,15 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1"
+        "RULE-AL-29-1",
+        "RULE-AL-5-RETRIAL",
+        "RULE-AL-5-PERIOD"
       ],
       "regime": "literalOnly",
       "sha256": "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626",
       "source": "AL-ART-31-2",
       "temporal": null,
-      "title": "제3자 재심의 인지 후 30일과 확정 후 1년",
+      "title": "제3자 재심의 인지 후 30일 또는 국외 60일과 확정 후 1년",
       "to": null,
       "validity": null
     },

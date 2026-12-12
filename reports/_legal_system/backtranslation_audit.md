@@ -2995,6 +2995,36 @@
 - 대조 항목 ‘판결의 취지에 따라’ → `/pre/args/1/args/1/args/1/args/0` = `AL-SLOT-30-COMPLIANCE` · 검토 대기
 - 대조 항목 ‘이전의 신청’ → `/pre/args/1/args/1/args/0/args/0` = `adminSameApplication` · 검토 대기
 
+## RULE-AL-5-RETRIAL · 제5조 — 국외에서의 제3자 재심청구에 대한 특례 적용
+
+> 이 법에 의한 기간의 계산에 있어서 국외에서의 소송행위추완에 있어서는 그 기간을 14일에서 30일로, 제3자에 의한 재심청구에 있어서는 그 기간을 30일에서 60일로, 소의 제기에 있어서는 그 기간을 60일에서 90일로 한다.
+
+원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty))
+- 예외 없음
+- 도출 제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty)
+- 공통 원문 사유 국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함
+- 해석 선택 [openForPlane2] 국외에서의 → 청구 주체와 해당 재심청구에 관한 별도 판단을 요구함 (단순 체류·주소·국적이나 다른 당사자의 사정으로 추론하지 않음)
+- 대조 항목 ‘국외에서의’ → `/pre/args/1/args/0` = `AL-SLOT-5-RETRIAL` · 검토 대기
+- 대조 항목 ‘제3자에 의한 재심청구’ → `/conclusions/0/args/0` = `administrative_third_party_retrial_abroad` · 검토 대기
+
+## RULE-AL-5-PERIOD · 제5조 — 국외 제3자 재심청구의 인지 후 60일
+
+> 이 법에 의한 기간의 계산에 있어서 국외에서의 소송행위추완에 있어서는 그 기간을 14일에서 30일로, 제3자에 의한 재심청구에 있어서는 그 기간을 30일에서 60일로, 소의 제기에 있어서는 그 기간을 60일에서 90일로 한다.
+
+원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 (RULE-AL-5-RETRIAL의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd)))))
+- 예외 없음
+- 도출 제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty)
+- 공통 원문 사유 국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함
+- 해석 선택 [modelingAssumption] 30일에서 60일로 → 제31조의 확정판결 인지일을 제외하고 60일째까지로 변경함 (확정 후 1년은 유지함. 제20조의 90일과 제18조의 재결 대기 기간은 60일의 제소기간에 해당하지 않음)
+- 대조 항목 ‘제3자에 의한 재심청구’ → `/pre/args/0/args/0` = `RULE-AL-5-RETRIAL` · 검토 대기
+- 대조 항목 ‘30일에서 60일로’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `61` · 검토 대기
+
 ## RULE-AL-31-1 · 제31조 제1항 — 소송에 참가하지 못한 제3자의 재심사유
 
 > ①처분등을 취소하는 판결에 의하여 권리 또는 이익의 침해를 받은 제3자는 자기에게 책임없는 사유로 소송에 참가하지 못함으로써 판결의 결과에 영향을 미칠 공격 또는 방어방법을 제출하지 못한 때에는 이를 이유로 확정된 종국판결에 대하여 재심의 청구를 할 수 있다.
@@ -3013,19 +3043,19 @@
 - 대조 항목 ‘영향을 미칠’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-31-MATERIAL` · 검토 대기
 - 대조 항목 ‘제출하지 못한’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `adminMissedSubmission` · 검토 대기
 
-## RULE-AL-31-2 · 제31조 제2항 — 제3자 재심의 인지 후 30일과 확정 후 1년
+## RULE-AL-31-2 · 제31조 제2항 — 제3자 재심의 인지 후 30일 또는 국외 60일과 확정 후 1년
 
 > ②제1항의 규정에 의한 청구는 확정판결이 있음을 안 날로부터 30일 이내, 판결이 확정된 날로부터 1년 이내에 제기하여야 한다.
 
 원문 AL-ART-31-2 · SHA-256 47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626
 
 - 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 ((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd))))))
+- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 ((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(RULE-AL-5-RETRIAL의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty))) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 RULE-AL-5-PERIOD의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty)))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함
-- 해석 선택 [modelingAssumption] 안 날로부터 30일 이내 → 확정판결을 안 날을 제외하여 30일째까지 인정함 (처분 자체를 안 날과 구별하고 말일 연장은 별도 확인함)
-- 해석 선택 [modelingAssumption] 확정된 날로부터 1년 이내 → 확정일의 초일을 제외하고 12개월 경과 전까지로 한정함 (30일과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김)
+- 해석 선택 [modelingAssumption] 안 날로부터 30일 이내 → 확정판결을 안 날을 제외하여 30일째까지 인정함 (국외 특례의 60일 안에도 통상 기간을 충족하면 공통으로 인정함. 각 말일의 연장 자료는 분리함)
+- 해석 선택 [modelingAssumption] 확정된 날로부터 1년 이내 → 확정일의 초일을 제외하고 12개월 경과 전까지로 한정함 (해당 단기 기간과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김)
 - 대조 항목 ‘안 날’ → `/pre/args/1/args/0/args/0/onOrBefore/later` = `adminFinalKnownDate` · 검토 대기
 - 대조 항목 ‘30일’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0/args/0/dayLE/days` = `31` · 검토 대기
 - 대조 항목 ‘확정된 날’ → `/pre/args/1/args/0/args/0/onOrBefore/earlier` = `adminFinalDate` · 검토 대기

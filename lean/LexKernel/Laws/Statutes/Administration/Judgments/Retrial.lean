@@ -27,26 +27,67 @@ private def learned := "adminFinalKnownDate"
 private def extension (event fact label : String) : ConditionExpr :=
   사실 fact label 그리고 .temporal (.dayLE .asOf (.event event))
 
+def splitAbroad := some "국외에서의 제3자 재심청구 해당 여부와 바뀌는 단기 기간의 충족 여부를 구분함"
+
+def RULE_AL_5_RETRIAL : 규범 where
+  id := "RULE-AL-5-RETRIAL"
+  title := "국외에서의 제3자 재심청구에 대한 특례 적용"
+  source := art5
+  coupledArticleJustification := splitAbroad
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "thirdParty"
+  pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 .slot abroad
+  primary := foreignRetrial.template
+  references := [RULE_AL_29_1.id]
+  interpretiveCommitments := [
+    {phrase := "국외에서의", choice := "청구 주체와 해당 재심청구에 관한 별도 판단을 요구함"
+     rationale := "단순 체류·주소·국적이나 다른 당사자의 사정으로 추론하지 않음",status := .openForPlane2}]
+
+private def foreignClaim := ConditionExpr.supportedBy RULE_AL_5_RETRIAL.id foreignRetrial.template
+
+def RULE_AL_5_PERIOD : 규범 where
+  id := "RULE-AL-5-PERIOD"
+  title := "국외 제3자 재심청구의 인지 후 60일"
+  source := art5
+  coupledArticleJustification := splitAbroad
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "thirdParty"
+  pre := foreignClaim 그리고 ordered finalDate learned 그리고 known learned 그리고
+    (.neg (pastDue learned 60) 또는
+      extension "adminRetrialForeignEnd" "adminRetrialForeignExtended" "60일 말일의 토요일·공휴일 연장과 조정일이 확인됨")
+  primary := foreignWindow.template
+  references := [RULE_AL_5_RETRIAL.id]
+  interpretiveCommitments := [
+    {phrase := "30일에서 60일로", choice := "제31조의 확정판결 인지일을 제외하고 60일째까지로 변경함"
+     rationale := "확정 후 1년은 유지함. 제20조의 90일과 제18조의 재결 대기 기간은 60일의 제소기간에 해당하지 않음"}]
+
+private def shortWindow :=
+  ConditionExpr.neg (pastDue learned 30) 또는
+    ((.neg foreignClaim 또는 .neg (pastDue learned 60)) 그리고
+      extension "adminRetrialShortEnd" "adminRetrialShortExtended" "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨") 또는
+    .supportedBy RULE_AL_5_PERIOD.id foreignWindow.template
+
 def RULE_AL_31_2 : 규범 where
   id := "RULE-AL-31-2"
-  title := "제3자 재심의 인지 후 30일과 확정 후 1년"
+  title := "제3자 재심의 인지 후 30일 또는 국외 60일과 확정 후 1년"
   source := art31_2
   coupledArticleJustification := splitPeriod
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
   pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 ordered finalDate learned 그리고 known learned 그리고
-    (.neg (pastDue learned 30) 또는
-      extension "adminRetrialShortEnd" "adminRetrialShortExtended" "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨") 그리고
+    shortWindow 그리고
     (.neg (.temporal (.elapsed finalDate 12)) 또는
       extension "adminRetrialLongEnd" "adminRetrialLongExtended" "1년 말일의 토요일·공휴일 연장과 조정일이 확인됨")
   primary := timely.template
-  references := [RULE_AL_29_1.id]
+  references := [RULE_AL_29_1.id,RULE_AL_5_RETRIAL.id,RULE_AL_5_PERIOD.id]
   interpretiveCommitments := [
     {phrase := "안 날로부터 30일 이내", choice := "확정판결을 안 날을 제외하여 30일째까지 인정함"
-     rationale := "처분 자체를 안 날과 구별하고 말일 연장은 별도 확인함"},
+     rationale := "국외 특례의 60일 안에도 통상 기간을 충족하면 공통으로 인정함. 각 말일의 연장 자료는 분리함"},
     {phrase := "확정된 날로부터 1년 이내", choice := "확정일의 초일을 제외하고 12개월 경과 전까지로 한정함"
-     rationale := "30일과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김"}]
+     rationale := "해당 단기 기간과 함께 충족해야 하며 말일 연장 여부가 미상인 채 기간이 지나면 미정으로 남김"}]
 
 def RULE_AL_31_3 : 규범 where
   id := "RULE-AL-31-3"
@@ -98,6 +139,7 @@ def RULE_AL_31_2_FILED : 규범 where
     {phrase := "제기하여야 한다", choice := "실제 청구일에 두 기간과 사유를 함께 확인함"
      rationale := "청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음"}]
 
-def retrial := [RULE_AL_31_1,RULE_AL_31_2,RULE_AL_31_3,RULE_AL_31_1_POWER,RULE_AL_31_2_FILED]
+def retrial := [RULE_AL_5_RETRIAL,RULE_AL_5_PERIOD,RULE_AL_31_1,RULE_AL_31_2,RULE_AL_31_3,
+  RULE_AL_31_1_POWER,RULE_AL_31_2_FILED]
 
 end LexKernel.Laws.Statutes.Administration.Judgments
