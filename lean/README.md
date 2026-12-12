@@ -176,3 +176,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [행정소송의 추후보완](../docs/semantics/administrative-remedies.md)은 민사소송의 기준을 준용하고 실제 제소일의 기간 준수 여부를 따로 검토합니다.
 
 [재처분 의무](../docs/semantics/administrative-judgments.md)의 발생일과 이행일은 각각 해당 시점의 자료로 평가합니다.
+
+[행정청의 기속](../docs/semantics/administrative-judgments.md)은 후속 처분 당시의 대상 부분과 관할을 기준으로도 확인합니다.

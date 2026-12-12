@@ -633,6 +633,57 @@
     }
   },
   {
+    "vectorId": "AL_29_PRIOR_STAY",
+    "description": "구 시행본의 집행정지결정이 해당 부분의 관계 행정청과 제3자에게 미침.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-05-11",
+        "events": {
+          "dispositionDate": "2026-03-01",
+          "dispositionKnownDate": "2026-03-03",
+          "annulmentFilingDate": "2026-03-10",
+          "adminStayDate": "2026-05-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "noAnnulment": true,
+        "noOtherExpiry": true,
+        "noWithdrawal": true,
+        "annulmentSuit": true,
+        "annulmentFiled": true,
+        "administrativeAppealFiled": false,
+        "adminFinal": false,
+        "adminAnnuls": false,
+        "adminPartCovered": true,
+        "adminThirdParty": true,
+        "adminStay": true,
+        "adminAgencyIsParty": true
+      },
+      "slotInputs": {
+        "ADMIN-SLOT-15-NULLITY": {
+          "kind": "disproved",
+          "std": "highProbability"
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-23-2": "true",
+          "RULE-AL-23-6-APPLIED": "true",
+          "RULE-AL-29-2-STAY-2017": "true",
+          "RULE-AL-29-2-STAY-2017-APPLIED": "true",
+          "RULE-AL-30-1": "false",
+          "RULE-ADMIN-15": "true"
+        },
+        "judgments": {
+          "institutionalFact:administrative_binding_on_agency(disposition,part,judicialAct,boundAgency)": "true"
+        }
+      }
+    }
+  },
+  {
     "vectorId": "AL_29_STAY",
     "description": "집행정지결정의 제3자 효력과 처분 자체의 취소는 구분함.",
     "request": {

@@ -314,6 +314,36 @@ test("the cure checks the particular peremptory clock on the actual filing date"
   assert.equal(third(undefined,no).state(applied),"unknown");
 });
 
+test("the protected part and the identity of the agency are assessed at the later act", () => {
+  const late = evaluate("30_AGENCY",{evidenceFrom:{adminAgencyIsParty:"2026-09-04"}});
+  assert.equal(late.state("AL-30-1"),"true");
+  assert.equal(late.state("AL-30-1-AT-ACT"),"unknown");
+  assert.equal(late.state("AL-30-1-CONFLICT"),"unknown");
+  const d = (date,after) => evaluate("30_AGENCY",{events:{adminLaterActDate:date},facts:{adminLaterAct:after}});
+  assert.equal(d("2026-08-31",true).state("AL-30-1-CONFLICT"),"false");
+  assert.equal(d("2026-09-01",false).state("AL-30-1-AT-ACT"),"false");
+  assert.equal(d("2026-09-01",true).state("AL-30-1-CONFLICT"),"true");
+  assert.equal(d("2026-09-01",undefined).state("AL-30-1-AT-ACT"),"unknown");
+});
+
+test("the two editions independently adapt the same stay and its subsequent lifting", () => {
+  for (const [day,suffix] of [["2026-05-11","-2017"],["2026-05-12",""]]) {
+    for (const lifted of [true,false]) {
+      const d = evaluate("29_PRIOR_STAY",{asOf:day,
+        facts:{adminLift:lifted},events:{adminLiftDate:"2026-05-11"}});
+      assert.equal(d.state("AL-24-1"),String(lifted));
+      assert.equal(d.state("AL-23-6-APPLIED"),String(!lifted));
+      assert.equal(d.state("AL-29-2-STAY"+suffix+"-APPLIED"),String(!lifted));
+      assert.equal(d.state("AL-29-2-LIFT"+suffix+"-APPLIED"),String(lifted));
+      assert.equal(d.state("ADMIN-15"),"true");
+    }
+  }
+  const gap = evaluate("29_PRIOR_STAY",{asOf:"2026-06-01",events:{dispositionDate:"2017-06-01",
+    adminStayDate:"2017-06-15",adminLiftDate:"2017-07-25"},facts:{adminLift:true}});
+  assert.equal(gap.state("AL-29-2-LIFT-APPLIED"),"unknown");
+  assert.equal(gap.state("AL-23-6-APPLIED"),"unknown");
+});
+
 test("the conflict identifies the court order, original part, agency and later act", () => {
   const bindings = [
     ["disposition","action","old"],["part","scope","January"],["judicialAct","action","judgment"],

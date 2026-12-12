@@ -39,7 +39,7 @@ private def scenario (repeated covered agency : Bool) : Except String (List Trut
       else if [overlap.id,related.id,Administration.initialNullity.id].contains k
         then some (.disproved .highProbability) else none }
   let selected := [merits,available,RULE_ADMIN_15_RECORD,RULE_ADMIN_15,RULE_AL_29_1_CANCEL,
-    RULE_AL_29_1,RULE_AL_30_1,RULE_AL_30_1_CONFLICT]
+    RULE_AL_29_1,RULE_AL_30_1,RULE_AL_30_1_AT_ACT,RULE_AL_30_1_CONFLICT]
   let p ← buildProgram (Laws.registry ++ [{
     lawPath := "test",statuteId := "test",title := "test",rules := [merits,available]}]) c (selected.map (·.id))
   let d := (p.historyDecision c).epistemic
