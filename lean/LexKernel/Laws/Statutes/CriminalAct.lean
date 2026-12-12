@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.CriminalAct.Concepts
 import LexKernel.Laws.Statutes.CriminalAct.Slots
 
 namespace LexKernel.Laws.Statutes.CriminalAct
@@ -15,7 +16,7 @@ def RULE_CA_9 : 규범 where
   proponent := "court"
   pre := .cmp (u := .scalar) .lt (.input "completedAgeAtActYears") (.const 14)
   primary := noPunishment
-  additional := [.institution "under_criminal_age" ["defendant","chargedAct"]]
+  additional := [Concepts.underCriminalAge.template]
   interpretiveCommitments := [
     { phrase := "14세되지 아니한", choice := "행위 당시의 만 나이를 정수로 입력"
       rationale := "심리 시점의 나이와 구별하며 생년월일 계산은 외부에서 수행" }]
@@ -54,7 +55,7 @@ def RULE_CA_14 : 규범 where
   category := .constitutive
   proponent := "prosecutor"
   pre := unaware 그리고 .slot neglectCause 그리고 specialProvision
-  primary := .institution "negligence_special_basis" ["defendant","chargedAct"]
+  primary := Concepts.negligenceBasis.template
   interpretiveCommitments := [
     { phrase := "주의(注意)를 게을리하여", choice := "주의 해태와 불인식의 인과관계를 검사 부담의 단일 슬롯으로 둠"
       rationale := "공소사실의 일부로 심리하는 경우를 상정하고 구체적 주의 기준은 열어 둠"
@@ -75,7 +76,7 @@ def RULE_CA_21_1 : 규범 where
       .fact "defendedAnotherInterest" "타인의 법익을 방위하기 위한 행위" none (some "court")) 그리고
     .slot reasonableDefense
   primary := noPunishment
-  additional := [.institution "justified_defense" ["defendant","chargedAct"]]
+  additional := [Concepts.justifiedDefense.template]
   interpretiveCommitments := [
     { phrase := "현재의 부당한 침해", choice := "현재성과 부당성을 별개로 판단"
       rationale := "한 쟁점의 판단만으로 다른 쟁점을 확정하지 않음"

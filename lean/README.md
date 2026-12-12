@@ -102,3 +102,5 @@ The [distance proofs](LexKernel/Semantics/Reachability.lean) cover shortest path
 TemporalEffect.dayLE compares two calendar dates with an optional displacement in days. DatePoint.fixed cannot be overridden by case input. DatePoint.event uses the visible record, and DatePoint.asOf uses the current evaluation cutoff.
 
 Grounding.Signature.template names the slots in a registered declaration. A concrete use binds identifiers by role and kind. Signature.within adds the legal scope to distinguish repeated acts involving the same parties.
+
+[Law vocabulary](../docs/semantics/vocabulary.md) separates signatures from rule conditions and keeps a common concept in one module when statutes and decrees exchange it.

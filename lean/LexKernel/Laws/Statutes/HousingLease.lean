@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Opposability
 import LexKernel.Laws.Statutes.HousingLease.Renewal
 import LexKernel.Laws.Statutes.HousingLease.Protection
@@ -12,7 +13,7 @@ def statute : StatutePackage where
       "contractTermMonths","monthlyConvertedRentWon","actualDamagesWon"],
     .redundant "HL-IC-ART7-DATE-VS-MONTHS" ["lastRentAgreementOrIncreaseDate"] ["monthsSinceLastIncrease"],
     .redundant "HL-IC-ART6_3-DATE-VS-MONTHS" ["leaseExpiryDate","renewalDemandDate"] ["monthsBeforeExpiry"]]
-  stipulable := [.institution "opposing_power" ["tenant","house"]]
+  stipulable := [Concepts.opposingPower.template]
   lawPath := "statutes/housing_lease"
   title := "주택임대차보호법"
   statuteId := "KR-LAW-HOUSING-LEASE"

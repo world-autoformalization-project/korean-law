@@ -1,4 +1,4 @@
-import LexKernel.NormativeIR.Rule
+import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
 
 namespace LexKernel.Laws.Constitution.RepublicOfKorea
 
@@ -11,7 +11,6 @@ private def members : RosterSpec where
   classes := ["yes","no","abstain","absent"]
 
 private def count (classes : List String) : ValueExpr .scalar := .count members.id classes
-private def quorum := Judgment.institution "assembly_ordinary_quorum" ["assembly","motion"]
 private def commonSource := some "한 조문의 출석정족수, 가결 요건, 동수 부결 의제를 별도 판단으로 추적"
 
 def RULE_KR_49_QUORUM : 규범 where
@@ -26,7 +25,7 @@ def RULE_KR_49_QUORUM : 규범 where
   roster := some members
   pre := .fact "assemblyOrdinaryVote" "헌법 또는 법률에 특별한 규정이 없는 표결" none (some "assembly") 그리고
     .cmp .gt (count ["yes","no","abstain"]) (count ["absent"])
-  primary := quorum
+  primary := Concepts.ordinaryQuorum.template
   interpretiveCommitments := [
     { phrase := "특별한 규정이 없는 한", choice := "특별규정 부재를 확인한 한 건의 표결을 입력"
       rationale := "특별규정 검토 누락을 일반 정족수의 적용 근거로 삼지 않음" },
@@ -43,9 +42,9 @@ def RULE_KR_49_PASS : 규범 where
   category := .constitutive
   proponent := "assembly"
   roster := some members
-  pre := 판단 quorum 그리고 .cmp .gt (count ["yes"]) (count ["no","abstain"])
+  pre := 판단 Concepts.ordinaryQuorum.template 그리고 .cmp .gt (count ["yes"]) (count ["no","abstain"])
   references := [RULE_KR_49_QUORUM.id]
-  primary := .institution "assembly_motion_passed" ["assembly","motion"]
+  primary := Concepts.motionPassed.template
   interpretiveCommitments := [
     { phrase := "출석의원 과반수의 찬성", choice := "찬성 수가 반대와 기권의 합보다 커야 함"
       rationale := "기권한 출석의원도 출석의원 수에 포함함" }]
@@ -60,9 +59,9 @@ def RULE_KR_49_TIE : 규범 where
   category := .constitutive
   proponent := "assembly"
   roster := some members
-  pre := 판단 quorum 그리고 .cmp .eq (count ["yes"]) (count ["no"])
+  pre := 판단 Concepts.ordinaryQuorum.template 그리고 .cmp .eq (count ["yes"]) (count ["no"])
   references := [RULE_KR_49_QUORUM.id]
-  primary := .institution "assembly_motion_rejected_on_tie" ["assembly","motion"]
+  primary := Concepts.motionRejectedOnTie.template
   fiction := some "가부동수인 때에는 부결된 것으로 본다."
   interpretiveCommitments := [
     { phrase := "가부동수", choice := "출석정족수가 충족된 표결에서 찬성과 반대 수가 같은 경우로 한정"

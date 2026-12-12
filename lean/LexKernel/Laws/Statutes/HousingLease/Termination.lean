@@ -1,12 +1,12 @@
-import LexKernel.NormativeIR.Rule
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 
 namespace LexKernel.Laws.Statutes.HousingLease
 
 def termination : TransitionSpec where
   power := "RULE-HL-6_2-NOTICE"
-  actor := "tenant"
-  recipient := "landlord"
-  objectId := "house"
+  actor := Concepts.tenant.role
+  recipient := Concepts.landlord.role
+  objectId := Concepts.house.role
   jurisdiction := "KR"
   act := "notify_lease_termination"
   exercise := "tenantSentTerminationNotice"
@@ -15,7 +15,7 @@ def termination : TransitionSpec where
   observed := "leaseEnded"
 
 def terminatedLease : Judgment :=
-  .institution "renewed_lease_terminated" [termination.actor,termination.recipient,termination.objectId]
+  Concepts.renewedLeaseTerminated.template
 
 def endedLease : ConditionExpr :=
   let direct := 사실 "leaseEnded" "임대차기간 만료·종료"

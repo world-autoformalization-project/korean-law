@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Slots
 import LexKernel.Laws.Statutes.HousingLease.Amounts
@@ -54,13 +55,13 @@ def RULE_HL_8_1 : 규범 where
   proponent := "tenant"
   pre := 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
     .guarded ["depositWon", "region", "earliestMortgageDate"]
-      (판단 (.institution "decree_threshold_met" ["tenant","house"]))
+      (판단 Concepts.decreeThresholdMet.template)
       (사실 "withinDecreeSmallTenantThreshold" "정량 입력 부재 시에만 제공된 기준 판단 사용")
   exc := some (사실 "subsequentToLeaseholdRegOrder" "제3조의3 제6항 임차권등기 완료 주택 후속 임차인 배제")
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "super_priority_deposit_repayment" })
   references := ["RULE-HL-3-1"]
-  additional := [.institution "super_priority_eligible" ["tenant","house"]]
+  additional := [Concepts.superPriorityEligible.template]
   coupledArticleJustification := some "제8조 제1항(소액임차인 최우선변제권)과 제3항(범위·기준 대통령령 위임 근거)은 단일 모법 수권 규범"
   authorizes := ["smallTenantDeposit"]
 

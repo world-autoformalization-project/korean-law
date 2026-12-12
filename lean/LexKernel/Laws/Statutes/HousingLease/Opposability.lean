@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Termination
 import LexKernel.Laws.Statutes.HousingLease.Slots
@@ -21,7 +22,7 @@ def RULE_HL_3_1 : 규범 where
     { id := "opposing_power_against_third_party" })
   references := ["RULE-CIVIL-618"]
   fiction := some "전입신고를 한 때에 주민등록이 된 것으로 본다"
-  additional := [.validity "lease" (.relativeValid true), .institution "opposing_power" ["tenant","house"]]
+  additional := [.validity "lease" (.relativeValid true), Concepts.opposingPower.template]
   interpretiveCommitments := [
     { phrase := "그 다음 날부터 제삼자에 대하여 효력이 생긴다"
       choice := "주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용)"
@@ -37,8 +38,8 @@ def RULE_HL_3_4 : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"]
-      (판단 (.institution "opposing_power" ["tenant","house"]))
-      ((판단 (.institution "opposing_power" ["tenant","house"])
+      (판단 Concepts.opposingPower.template)
+      ((판단 Concepts.opposingPower.template
         또는 사실 "hasOpposingPower" "대항력 구비"))
     그리고 사실 "ownershipTransferred" "임차주택 양도")
   primary := .position (.duty "transferee" "tenant"
@@ -56,8 +57,8 @@ def RULE_HL_3_2_2 : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted"]
-      (판단 (.institution "opposing_power" ["tenant","house"]))
-      ((판단 (.institution "opposing_power" ["tenant","house"])
+      (판단 Concepts.opposingPower.template)
+      ((판단 Concepts.opposingPower.template
         또는 사실 "hasOpposingPower" "제3조 제1항 대항요건 구비"))
     그리고 사실 "hasFixedDate" "임대차계약증서 확정일자 구비"
     그리고 사실 "auctionOrPublicSale" "경매 또는 공매 개시")
@@ -117,7 +118,7 @@ def RULE_HL_3_3_5_ACQUIRE : 규범 where
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "acquire_opposing_and_priority_via_registration" })
   references := ["RULE-HL-3_3-1-ORDER","RULE-HL-3-1","RULE-HL-3_2-2"]
-  additional := [.validity "lease" (.relativeValid true), .institution "opposing_power" ["tenant","house"], .institution "priority_repayment_qualification" ["tenant","house"]]
+  additional := [.validity "lease" (.relativeValid true), Concepts.opposingPower.template, Concepts.priorityRepayment.template]
 
 def RULE_HL_3_3_5_PRESERVE : 규범 where
   id := "RULE-HL-3_3-5-PRESERVE"
@@ -133,7 +134,7 @@ def RULE_HL_3_3_5_PRESERVE : 규범 where
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "preserve_opposing_and_priority_after_move_out" })
   references := ["RULE-HL-3_3-1-ORDER","RULE-HL-3-1","RULE-HL-3_2-2"]
-  additional := [.institution "opposing_power" ["tenant","house"], .institution "priority_repayment_qualification" ["tenant","house"]]
+  additional := [Concepts.opposingPower.template, Concepts.priorityRepayment.template]
 
 def RULE_HL_3_3_6 : 규범 where
   id := "RULE-HL-3_3-6"
@@ -150,6 +151,6 @@ def RULE_HL_3_3_6 : 규범 where
     { id := "super_priority_deposit_repayment" })
   references := ["RULE-HL-3_3-5-ACQUIRE","RULE-HL-3_3-5-PRESERVE","RULE-HL-8-1"]
   overrides := [⟨"RULE-HL-8-1", .exclude, .lexSpecialis⟩]
-  rebuts := [.institution "super_priority_eligible" ["tenant","house"]]
+  rebuts := [Concepts.superPriorityEligible.template]
 
 end LexKernel.Laws.Statutes.HousingLease

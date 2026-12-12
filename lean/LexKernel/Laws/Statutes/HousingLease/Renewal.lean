@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Termination
 import LexKernel.Laws.Statutes.HousingLease.Slots
@@ -62,13 +63,13 @@ def RULE_HL_6_1 : 규범 where
   references := ["RULE-HL-4-1"]
   interpretiveCommitments := [{ phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "날짜 단위에서 만료 전 의제 방지" }]
   fiction := some "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
-  primary := .institution "implied_lease_renewal" ["tenant","landlord","house"]
+  primary := Concepts.impliedRenewal.template
   coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
 
 private def impliedRenewal : ConditionExpr :=
   .guarded ["leaseExpiryDate",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","overdueRentMonths"]
-    (판단 (.institution "implied_lease_renewal" ["tenant","landlord","house"]))
-    ((판단 (.institution "implied_lease_renewal" ["tenant","landlord","house"])
+    (판단 Concepts.impliedRenewal.template)
+    ((판단 Concepts.impliedRenewal.template
       또는 사실 "renewedByImpliedRenewal" "제6조 제1항에 따른 묵시적 갱신 성립"))
 
 def RULE_HL_6_2 : 규범 where
@@ -190,7 +191,7 @@ def RULE_HL_6_3_5 : 규범 where
     { id := "pay_renewal_refusal_damages" })
   references := ["RULE-HL-6_3-1"]
   coupledArticleJustification := some "제5항 책임과 제6항 산정의 공통 원문 레코드. 산정은 별도 규칙으로 분리"
-  additional := [.institution "damages_liability" ["tenant","landlord"]]
+  additional := [Concepts.damagesLiability.template]
 
 def RULE_HL_6_3_6 : 규범 where
   id := "RULE-HL-6_3-6"
@@ -198,7 +199,7 @@ def RULE_HL_6_3_6 : 규범 where
   source := HL_ART_6_3_5_6
   category := .constitutive
   proponent := "tenant"
-  pre := 판단 (.institution "damages_liability" ["tenant","landlord"]) 그리고
+  pre := 판단 (Concepts.damagesLiability.template) 그리고
     .neg (사실 "damagesAgreedAtRefusal" "거절 당시 손해배상액의 예정에 관한 합의")
   primary := .position (.claim "tenant" "landlord" { id := "pay_statutory_max_three_formula_damages" })
   outputs := [("statutoryDamagesWon", statutoryDamages)]
