@@ -2875,6 +2875,34 @@
 - 대조 항목 ‘확정판결’ → `/pre/args/0/args/1/args/0/args/0` = `administrative_court_cancelled_part` · 검토 대기
 - 대조 항목 ‘제3자’ → `/pre/args/1/args/0` = `adminThirdParty` · 검토 대기
 
+## RULE-AL-29-1-DIRECT-2017 · 제29조 제1항 — 취소 확정판결 자체의 제3자 효력 확인
+
+> ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
+
+원문 AL-ART-29-1-2017 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
+
+- 적용 기준 asOf · 2017-07-26부터 2026-05-12까지(종료일 제외)
+- 요건 RULE-AL-29-1-2017의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty))
+- 예외 없음
+- 도출 제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty)
+- 공통 원문 사유 제2항에 따른 결정의 효력을 제외하고 해당 판본의 제1항 직접 적용만 식별함
+- 해석 선택 [modelingAssumption] 확정판결 → 제1항의 해당 판본에서 취소 확정판결로 인한 직접 효력을 확인함 (준용에 의한 결정의 제3자 효력을 취소판결에 대한 재심의 근거로 삼지 않음)
+- 대조 항목 ‘확정판결’ → `/pre/args/0` = `RULE-AL-29-1-2017` · 검토 대기
+
+## RULE-AL-29-1-DIRECT · 제29조 제1항 — 취소 확정판결 자체의 제3자 효력 확인
+
+> ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
+
+원문 AL-ART-29-1 · SHA-256 6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b
+
+- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 요건 RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty))
+- 예외 없음
+- 도출 제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty)
+- 공통 원문 사유 제2항에 따른 결정의 효력을 제외하고 해당 판본의 제1항 직접 적용만 식별함
+- 해석 선택 [modelingAssumption] 확정판결 → 제1항의 해당 판본에서 취소 확정판결로 인한 직접 효력을 확인함 (준용에 의한 결정의 제3자 효력을 취소판결에 대한 재심의 근거로 삼지 않음)
+- 대조 항목 ‘확정판결’ → `/pre/args/0` = `RULE-AL-29-1` · 검토 대기
+
 ## RULE-AL-29-1 · 제29조 제1항 — 취소 확정판결의 제3자에 대한 효력
 
 > ①처분등을 취소하는 확정판결은 제3자에 대하여도 효력이 있다.
@@ -3128,8 +3156,8 @@
 
 원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) 그리고 미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함
@@ -3143,7 +3171,7 @@
 
 원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-5-RETRIAL의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd)))))
 - 예외 없음
 - 도출 제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty)
@@ -3158,12 +3186,13 @@
 
 원문 AL-ART-31-1 · SHA-256 7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 (미결 판단 취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨 (AL-SLOT-31-INJURY · highProbability · 부담 thirdParty) 그리고 (이 소송에 참가할 수 없었음 (adminCouldNotParticipate) 그리고 (미결 판단 참가하지 못한 사유가 이 제3자에게 책임 없는 사유임 (AL-SLOT-31-EXCUSE · highProbability · 부담 thirdParty) 그리고 (참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함 (adminMissedSubmission) 그리고 미결 판단 제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음 (AL-SLOT-31-MATERIAL · highProbability · 부담 thirdParty))))))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) 그리고 (미결 판단 취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨 (AL-SLOT-31-INJURY · highProbability · 부담 thirdParty) 그리고 (이 소송에 참가할 수 없었음 (adminCouldNotParticipate) 그리고 (미결 판단 참가하지 못한 사유가 이 제3자에게 책임 없는 사유임 (AL-SLOT-31-EXCUSE · highProbability · 부담 thirdParty) 그리고 (참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함 (adminMissedSubmission) 그리고 미결 판단 제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음 (AL-SLOT-31-MATERIAL · highProbability · 부담 thirdParty))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_third_party_retrial_ground(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 취소판결로 침해받은 제3자의 재심사유와 기간 내 청구 가능성을 구별함
 - 해석 선택 [openForPlane2] 판결의 결과에 영향을 미칠 → 권리·이익 침해, 참가 불능의 귀책, 누락된 방법의 영향 가능성을 각각 확인함 (제3자라는 사정이나 집행정지결정의 효력만으로 재심사유를 인정하지 않음)
+- 대조 항목 ‘처분등을 취소하는 판결’ → `/pre/args/0/args/0/args/0` = `administrative_cancellation_reaches_third_party` · 검토 대기
 - 대조 항목 ‘권리 또는 이익의 침해’ → `/pre/args/1/args/0/args/0` = `AL-SLOT-31-INJURY` · 검토 대기
 - 대조 항목 ‘책임없는 사유’ → `/pre/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-31-EXCUSE` · 검토 대기
 - 대조 항목 ‘참가하지 못함’ → `/pre/args/1/args/1/args/0/args/0` = `adminCouldNotParticipate` · 검토 대기
@@ -3176,8 +3205,8 @@
 
 원문 AL-ART-31-2 · SHA-256 47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 ((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(RULE-AL-5-RETRIAL의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty))) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 RULE-AL-5-PERIOD의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty)))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd))))))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 (제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 ((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(RULE-AL-5-RETRIAL의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_abroad(disposition, part, judicialAct, thirdParty))) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 RULE-AL-5-PERIOD의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_within_sixty_days_abroad(disposition, part, judicialAct, thirdParty)))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함
@@ -3194,8 +3223,8 @@
 
 원문 AL-ART-31-3 · SHA-256 9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
-- 요건 RULE-AL-29-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty))
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
+- 요건 제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 예외 없음
 - 도출 제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty)
 - 해석 선택 [modelingAssumption] 불변기간 → 두 기간 모두의 성질을 표시함 (기간 준수나 소송행위 추후보완의 성립과 구별함)
@@ -3207,7 +3236,7 @@
 
 원문 AL-ART-31-1 · SHA-256 7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-31-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_third_party_retrial_ground(disposition, part, judicialAct, thirdParty)) 그리고 RULE-AL-31-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty)))
 - 예외 없음
 - 도출 제도적 사실 administrative_retrial_available(disposition, part, judicialAct, thirdParty)
@@ -3223,13 +3252,13 @@
 
 원문 AL-ART-31-2 · SHA-256 47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (RULE-AL-31-1-POWER의 지지 경로로 성립한 판단 (지위 권능 · thirdParty → court · 작위 seek_administrative_retrial [직위 retrialApplicant · 대상 변수 judicialAct]) 그리고 이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled))
 - 예외 없음
 - 행사 당시 권능과 요건 adminRetrialDate
 - 도출 제도적 사실 administrative_retrial_filed(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함
-- 해석 선택 [modelingAssumption] 제기하여야 한다 → 실제 청구일에 두 기간과 사유를 함께 확인함 (청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음)
+- 해석 선택 [modelingAssumption] 제기하여야 한다 → 실제 청구일에 두 기간과 사유를 함께 확인함 (청구일에 적용되는 제29조제1항의 직접 효력을 사용함. 청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음)
 - 대조 항목 ‘제기하여야 한다’ → `/pre/args/1/args/0` = `adminRetrialFiled` · 검토 대기
 - 대조 항목 ‘제1항의 규정에 의한 청구’ → `/pre/args/0/args/0` = `RULE-AL-31-1-POWER` · 검토 대기
 
@@ -3239,7 +3268,7 @@
 
 원문 AL-ART-31-2 · SHA-256 47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (RULE-AL-31-3의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(RULE-AL-31-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty))) 그리고 부정(((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty)) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 (미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty) 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd))))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd)))))))))
 - 예외 없음
 - 지위 개시 당시 요건 adminRetrialDate
@@ -3255,7 +3284,7 @@
 
 원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
 
-- 적용 기준 asOf · 2026-05-12부터 미정까지(종료일 제외)
+- 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
 - 요건 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)]))) 그리고 미결 판단 이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함 (AL-SLOT-5-CURE · highProbability · 부담 cureApplicant))
 - 예외 없음
 - 도출 제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)

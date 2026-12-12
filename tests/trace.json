@@ -2791,6 +2791,20 @@
       "expected": "adminThirdParty"
     }
   ],
+  "RULE-AL-29-1-DIRECT-2017": [
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-29-1-2017"
+    }
+  ],
+  "RULE-AL-29-1-DIRECT": [
+    {
+      "phrase": "확정판결",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-29-1"
+    }
+  ],
   "RULE-AL-24-1": [
     {
       "phrase": "집행정지의 결정을 취소",
@@ -3040,6 +3054,11 @@
     }
   ],
   "RULE-AL-31-1": [
+    {
+      "phrase": "처분등을 취소하는 판결",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "administrative_cancellation_reaches_third_party"
+    },
     {
       "phrase": "권리 또는 이익의 침해",
       "path": "/pre/args/1/args/0/args/0",

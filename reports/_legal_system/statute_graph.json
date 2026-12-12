@@ -1806,6 +1806,26 @@
       "RULE-AL-29-1-CANCEL-2017"
     ],
     [
+      "RULE-AL-29-1-DIRECT-2017",
+      "references",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-1-DIRECT-2017",
+      "supportedBy",
+      "RULE-AL-29-1-2017"
+    ],
+    [
+      "RULE-AL-29-1-DIRECT",
+      "references",
+      "RULE-AL-29-1"
+    ],
+    [
+      "RULE-AL-29-1-DIRECT",
+      "supportedBy",
+      "RULE-AL-29-1"
+    ],
+    [
       "RULE-AL-29-1",
       "references",
       "RULE-AL-29-1-CANCEL"
@@ -2048,12 +2068,12 @@
     [
       "RULE-AL-5-RETRIAL",
       "references",
-      "RULE-AL-29-1"
+      "RULE-AL-29-1-DIRECT"
     ],
     [
       "RULE-AL-5-RETRIAL",
-      "supportedBy",
-      "RULE-AL-29-1"
+      "references",
+      "RULE-AL-29-1-DIRECT-2017"
     ],
     [
       "RULE-AL-5-PERIOD",
@@ -2068,17 +2088,22 @@
     [
       "RULE-AL-31-1",
       "references",
-      "RULE-AL-29-1"
+      "RULE-AL-29-1-DIRECT"
     ],
     [
       "RULE-AL-31-1",
-      "supportedBy",
-      "RULE-AL-29-1"
+      "references",
+      "RULE-AL-29-1-DIRECT-2017"
     ],
     [
       "RULE-AL-31-2",
       "references",
-      "RULE-AL-29-1"
+      "RULE-AL-29-1-DIRECT"
+    ],
+    [
+      "RULE-AL-31-2",
+      "references",
+      "RULE-AL-29-1-DIRECT-2017"
     ],
     [
       "RULE-AL-31-2",
@@ -2093,22 +2118,12 @@
     [
       "RULE-AL-31-2",
       "supportedBy",
-      "RULE-AL-29-1"
-    ],
-    [
-      "RULE-AL-31-2",
-      "supportedBy",
       "RULE-AL-5-PERIOD"
     ],
     [
       "RULE-AL-31-2",
       "supportedBy",
       "RULE-AL-5-RETRIAL"
-    ],
-    [
-      "RULE-AL-31-3",
-      "references",
-      "RULE-AL-29-1"
     ],
     [
       "RULE-AL-31-3",
@@ -2117,8 +2132,13 @@
     ],
     [
       "RULE-AL-31-3",
-      "supportedBy",
-      "RULE-AL-29-1"
+      "references",
+      "RULE-AL-29-1-DIRECT"
+    ],
+    [
+      "RULE-AL-31-3",
+      "references",
+      "RULE-AL-29-1-DIRECT-2017"
     ],
     [
       "RULE-AL-31-1-POWER",
@@ -44531,6 +44551,160 @@
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제1항의 해당 판본에서 취소 확정판결로 인한 직접 효력을 확인함",
+          "phrase": "확정판결",
+          "rationale": "준용에 의한 결정의 제3자 효력을 취소판결에 대한 재심의 근거로 삼지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cancellation_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제2항에 따른 결정의 효력을 제외하고 해당 판본의 제1항 직접 적용만 식별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2017-07-26",
+      "id": "RULE-AL-29-1-DIRECT-2017",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-29-1-2017",
+          {
+            "args": [
+              "administrative_order_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1-2017"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1-2017",
+      "temporal": null,
+      "title": "취소 확정판결 자체의 제3자 효력 확인",
+      "to": "2026-05-12",
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제1항의 해당 판본에서 취소 확정판결로 인한 직접 효력을 확인함",
+          "phrase": "확정판결",
+          "rationale": "준용에 의한 결정의 제3자 효력을 취소판결에 대한 재심의 근거로 삼지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "administrative_cancellation_reaches_third_party",
+            [
+              "disposition",
+              "part",
+              "judicialAct",
+              "thirdParty"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제2항에 따른 결정의 효력을 제외하고 해당 판본의 제1항 직접 적용만 식별함",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-05-12",
+      "id": "RULE-AL-29-1-DIRECT",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          "RULE-AL-29-1",
+          {
+            "args": [
+              "administrative_order_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "supportedBy"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-AL-29-1"
+      ],
+      "regime": "literalOnly",
+      "sha256": "6a75f7fe7582282fe33f6468ce9b26a14df2a5f3109b3e3936f99332f0ccb44b",
+      "source": "AL-ART-29-1",
+      "temporal": null,
+      "title": "취소 확정판결 자체의 제3자 효력 확인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제29조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
       "commitments": [],
       "conclusions": [
         {
@@ -46651,7 +46825,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-5-RETRIAL",
       "level": 5,
       "mandatory": true,
@@ -46663,10 +46837,9 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1",
               {
                 "args": [
-                  "administrative_order_reaches_third_party",
+                  "administrative_cancellation_reaches_third_party",
                   [
                     "disposition",
                     "part",
@@ -46677,7 +46850,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -46696,7 +46869,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1"
+        "RULE-AL-29-1-DIRECT",
+        "RULE-AL-29-1-DIRECT-2017"
       ],
       "regime": "literalOnly",
       "sha256": "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4",
@@ -46742,7 +46916,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-5-PERIOD",
       "level": 5,
       "mandatory": true,
@@ -46918,7 +47092,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-1",
       "level": 5,
       "mandatory": true,
@@ -46930,10 +47104,9 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1",
               {
                 "args": [
-                  "administrative_order_reaches_third_party",
+                  "administrative_cancellation_reaches_third_party",
                   [
                     "disposition",
                     "part",
@@ -46944,7 +47117,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -47021,7 +47194,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1"
+        "RULE-AL-29-1-DIRECT",
+        "RULE-AL-29-1-DIRECT-2017"
       ],
       "regime": "literalOnly",
       "sha256": "7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a",
@@ -47073,7 +47247,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-2",
       "level": 5,
       "mandatory": true,
@@ -47085,10 +47259,9 @@
         "args": [
           {
             "args": [
-              "RULE-AL-29-1",
               {
                 "args": [
-                  "administrative_order_reaches_third_party",
+                  "administrative_cancellation_reaches_third_party",
                   [
                     "disposition",
                     "part",
@@ -47099,7 +47272,7 @@
                 "op": "institution"
               }
             ],
-            "op": "supportedBy"
+            "op": "judgment"
           },
           {
             "args": [
@@ -47337,7 +47510,8 @@
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1",
+        "RULE-AL-29-1-DIRECT",
+        "RULE-AL-29-1-DIRECT-2017",
         "RULE-AL-5-RETRIAL",
         "RULE-AL-5-PERIOD"
       ],
@@ -47385,7 +47559,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-3",
       "level": 5,
       "mandatory": true,
@@ -47395,10 +47569,9 @@
       "overrides": [],
       "pre": {
         "args": [
-          "RULE-AL-29-1",
           {
             "args": [
-              "administrative_order_reaches_third_party",
+              "administrative_cancellation_reaches_third_party",
               [
                 "disposition",
                 "part",
@@ -47409,15 +47582,16 @@
             "op": "institution"
           }
         ],
-        "op": "supportedBy"
+        "op": "judgment"
       },
       "proponent": "thirdParty",
       "protectedParty": null,
       "rank": "statute",
       "rebuts": [],
       "references": [
-        "RULE-AL-29-1",
-        "RULE-AL-31-2"
+        "RULE-AL-31-2",
+        "RULE-AL-29-1-DIRECT",
+        "RULE-AL-29-1-DIRECT-2017"
       ],
       "regime": "literalOnly",
       "sha256": "9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495",
@@ -47514,7 +47688,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-1-POWER",
       "level": 5,
       "mandatory": true,
@@ -47604,7 +47778,7 @@
         {
           "choice": "실제 청구일에 두 기간과 사유를 함께 확인함",
           "phrase": "제기하여야 한다",
-          "rationale": "청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음",
+          "rationale": "청구일에 적용되는 제29조제1항의 직접 효력을 사용함. 청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -47631,7 +47805,7 @@
       "exc": null,
       "exerciseAt": "adminRetrialDate",
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-2-FILED",
       "level": 5,
       "mandatory": true,
@@ -47733,7 +47907,7 @@
       "establishedAt": "adminRetrialDate",
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-31-2-FILED-LATE",
       "level": 5,
       "mandatory": true,
@@ -48134,7 +48308,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": null,
-      "from": "2026-05-12",
+      "from": "2017-07-26",
       "id": "RULE-AL-5-CURE",
       "level": 5,
       "mandatory": true,

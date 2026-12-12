@@ -178,3 +178,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [재처분 의무](../docs/semantics/administrative-judgments.md)의 발생일과 이행일은 각각 해당 시점의 자료로 평가합니다.
 
 [행정청의 기속](../docs/semantics/administrative-judgments.md)은 후속 처분 당시의 대상 부분과 관할을 기준으로도 확인합니다.
+
+[제3자 재심사유](../docs/semantics/administrative-judgments.md)는 취소판결의 직접 효력을 별도 경로로 추적합니다.

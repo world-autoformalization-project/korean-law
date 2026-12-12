@@ -165,6 +165,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Require the direct effect of a cancellation when assessing the third party’s administrative retrial request across editions.
 - Check agency binding at the later act and adapt each edition of the third-party effect to stays and lifting decisions.
 - Evaluate the administrative duty to decide again from its actual accrual date across the 2026 amendment.
 - Carry mandatory-review support into Article 20 and distinguish a filing recorded before knowledge from a missing date.

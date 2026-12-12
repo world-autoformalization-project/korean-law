@@ -6,6 +6,11 @@ namespace LexKernel.Laws.Statutes.Administration.Judgments
 private def splitGround := some "취소판결로 침해받은 제3자의 재심사유와 기간 내 청구 가능성을 구별함"
 private def splitPeriod := some "제소기간의 현재 충족 여부와 청구 당시의 충족 여부를 구별함"
 
+/-- The order also reaches third parties under article 29(2). That path
+    cannot replace a cancellation judgment under either edition. -/
+private def directEffect := ConditionExpr.judgment judgmentEffect.template
+private def directSources := [RULE_AL_29_1_DIRECT.id,RULE_AL_29_1_DIRECT_2017.id]
+
 def RULE_AL_31_1 : 규범 where
   id := "RULE-AL-31-1"
   title := "소송에 참가하지 못한 제3자의 재심사유"
@@ -14,11 +19,11 @@ def RULE_AL_31_1 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
-  pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 .slot injured 그리고
+  pre := directEffect 그리고 .slot injured 그리고
     사실 "adminCouldNotParticipate" "이 소송에 참가할 수 없었음" 그리고 .slot excused 그리고
     사실 "adminMissedSubmission" "참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함" 그리고 .slot material
   primary := standing.template
-  references := [RULE_AL_29_1.id]
+  references := directSources
   interpretiveCommitments := [
     {phrase := "판결의 결과에 영향을 미칠", choice := "권리·이익 침해, 참가 불능의 귀책, 누락된 방법의 영향 가능성을 각각 확인함"
      rationale := "제3자라는 사정이나 집행정지결정의 효력만으로 재심사유를 인정하지 않음",status := .openForPlane2}]
@@ -37,9 +42,9 @@ def RULE_AL_5_RETRIAL : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
-  pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 .slot abroad
+  pre := directEffect 그리고 .slot abroad
   primary := foreignRetrial.template
-  references := [RULE_AL_29_1.id]
+  references := directSources
   interpretiveCommitments := [
     {phrase := "국외에서의", choice := "청구 주체와 해당 재심청구에 관한 별도 판단을 요구함"
      rationale := "단순 체류·주소·국적이나 다른 당사자의 사정으로 추론하지 않음",status := .openForPlane2}]
@@ -85,10 +90,10 @@ def RULE_AL_31_2 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
-  pre := .supportedBy RULE_AL_29_1.id effect.template 그리고 ordered finalDate learned 그리고 known learned 그리고
+  pre := directEffect 그리고 ordered finalDate learned 그리고 known learned 그리고
     withinPeriods foreignClaim (.supportedBy RULE_AL_5_PERIOD.id foreignWindow.template)
   primary := timely.template
-  references := [RULE_AL_29_1.id,RULE_AL_5_RETRIAL.id,RULE_AL_5_PERIOD.id]
+  references := directSources ++ [RULE_AL_5_RETRIAL.id,RULE_AL_5_PERIOD.id]
   interpretiveCommitments := [
     {phrase := "안 날로부터 30일 이내", choice := "확정판결을 안 날을 제외하여 30일째까지 인정함"
      rationale := "국외 특례의 60일 안에도 통상 기간을 충족하면 공통으로 인정함. 각 말일의 연장 자료는 분리함"},
@@ -102,9 +107,9 @@ def RULE_AL_31_3 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
-  pre := .supportedBy RULE_AL_29_1.id effect.template
+  pre := directEffect
   primary := fixed.template
-  references := [RULE_AL_29_1.id,RULE_AL_31_2.id]
+  references := RULE_AL_31_2.id :: directSources
   interpretiveCommitments := [
     {phrase := "불변기간", choice := "두 기간 모두의 성질을 표시함"
      rationale := "기간 준수나 소송행위 추후보완의 성립과 구별함"}]
@@ -167,7 +172,7 @@ def RULE_AL_31_2_FILED : 규범 where
   references := [RULE_AL_31_1_POWER.id]
   interpretiveCommitments := [
     {phrase := "제기하여야 한다", choice := "실제 청구일에 두 기간과 사유를 함께 확인함"
-     rationale := "청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음"}]
+     rationale := "청구일에 적용되는 제29조제1항의 직접 효력을 사용함. 청구 자체로 취소판결의 효력을 제거하거나 처분을 되살리지 않음"}]
 
 def retrial := [RULE_AL_5_RETRIAL,RULE_AL_5_PERIOD,RULE_AL_31_1,RULE_AL_31_2,RULE_AL_31_3,
   RULE_AL_31_1_POWER,RULE_AL_31_2_FILED,RULE_AL_31_2_FILED_LATE]

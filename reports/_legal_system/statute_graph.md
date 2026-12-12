@@ -173,6 +173,8 @@
 | RULE-AL-29-1-CANCEL-2017 | 제29조 제1항 | 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) |
 | RULE-AL-29-1-CANCEL | 제29조 제1항 | 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) |
 | RULE-AL-29-1-2017 | 제29조 제1항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-29-1-DIRECT-2017 | 제29조 제1항 | 제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) |
+| RULE-AL-29-1-DIRECT | 제29조 제1항 | 제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-29-1 | 제29조 제1항 | 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty) |
 | RULE-AL-23-2 | 제23조 제2항 | 제도적 사실 administrative_stay_in_force(disposition, part, judicialAct) |
 | RULE-AL-24-1 | 제24조 제1항 | 제도적 사실 administrative_stay_lifting_in_force(disposition, part, judicialAct) |
@@ -571,6 +573,10 @@
 - "RULE-AL-29-1-CANCEL" → "RULE-ADMIN-15-RECORD" ("supportedBy")
 - "RULE-AL-29-1-2017" → "RULE-AL-29-1-CANCEL" ("references")
 - "RULE-AL-29-1-2017" → "RULE-AL-29-1-CANCEL-2017" ("references")
+- "RULE-AL-29-1-DIRECT-2017" → "RULE-AL-29-1-2017" ("references")
+- "RULE-AL-29-1-DIRECT-2017" → "RULE-AL-29-1-2017" ("supportedBy")
+- "RULE-AL-29-1-DIRECT" → "RULE-AL-29-1" ("references")
+- "RULE-AL-29-1-DIRECT" → "RULE-AL-29-1" ("supportedBy")
 - "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL" ("references")
 - "RULE-AL-29-1" → "RULE-AL-29-1-CANCEL-2017" ("references")
 - "RULE-AL-23-2" → "RULE-ADMIN-15-RECORD" ("references")
@@ -619,21 +625,21 @@
 - "RULE-AL-30-2-AUTHORITY" → "RULE-AL-30-2-DUTY" ("supportedBy")
 - "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("references")
 - "RULE-AL-30-2-PERFORM" → "RULE-AL-30-2-AUTHORITY" ("supportedBy")
-- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1" ("references")
-- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1-DIRECT" ("references")
+- "RULE-AL-5-RETRIAL" → "RULE-AL-29-1-DIRECT-2017" ("references")
 - "RULE-AL-5-PERIOD" → "RULE-AL-5-RETRIAL" ("references")
 - "RULE-AL-5-PERIOD" → "RULE-AL-5-RETRIAL" ("supportedBy")
-- "RULE-AL-31-1" → "RULE-AL-29-1" ("references")
-- "RULE-AL-31-1" → "RULE-AL-29-1" ("supportedBy")
-- "RULE-AL-31-2" → "RULE-AL-29-1" ("references")
+- "RULE-AL-31-1" → "RULE-AL-29-1-DIRECT" ("references")
+- "RULE-AL-31-1" → "RULE-AL-29-1-DIRECT-2017" ("references")
+- "RULE-AL-31-2" → "RULE-AL-29-1-DIRECT" ("references")
+- "RULE-AL-31-2" → "RULE-AL-29-1-DIRECT-2017" ("references")
 - "RULE-AL-31-2" → "RULE-AL-5-RETRIAL" ("references")
 - "RULE-AL-31-2" → "RULE-AL-5-PERIOD" ("references")
-- "RULE-AL-31-2" → "RULE-AL-29-1" ("supportedBy")
 - "RULE-AL-31-2" → "RULE-AL-5-PERIOD" ("supportedBy")
 - "RULE-AL-31-2" → "RULE-AL-5-RETRIAL" ("supportedBy")
-- "RULE-AL-31-3" → "RULE-AL-29-1" ("references")
 - "RULE-AL-31-3" → "RULE-AL-31-2" ("references")
-- "RULE-AL-31-3" → "RULE-AL-29-1" ("supportedBy")
+- "RULE-AL-31-3" → "RULE-AL-29-1-DIRECT" ("references")
+- "RULE-AL-31-3" → "RULE-AL-29-1-DIRECT-2017" ("references")
 - "RULE-AL-31-1-POWER" → "RULE-AL-31-1" ("references")
 - "RULE-AL-31-1-POWER" → "RULE-AL-31-2" ("references")
 - "RULE-AL-31-1-POWER" → "RULE-AL-31-1" ("supportedBy")

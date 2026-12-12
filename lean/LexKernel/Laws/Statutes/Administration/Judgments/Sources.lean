@@ -3,7 +3,7 @@ import LexKernel.NormativeIR.Rule
 namespace LexKernel.Laws.Statutes.Administration.Judgments
 
 def art5 : Source :=
-  ⟨"AL-ART-5", "제5조", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-5", "제5조", ⟨2017,7,26⟩, none,
     "4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4"⟩
 
 def art23_2 : Source :=
@@ -47,15 +47,15 @@ def art30_3 : Source :=
     "a7a71ceb64308e7d1a0e307a542e181804545f1314ce91530448b8218615be67"⟩
 
 def art31_1 : Source :=
-  ⟨"AL-ART-31-1", "제31조 제1항", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-31-1", "제31조 제1항", ⟨2017,7,26⟩, none,
     "7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a"⟩
 
 def art31_2 : Source :=
-  ⟨"AL-ART-31-2", "제31조 제2항", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-31-2", "제31조 제2항", ⟨2017,7,26⟩, none,
     "47da4240db450f24f87666dfb38318159e2f2662bdde93eb89b1dddbe3d85626"⟩
 
 def art31_3 : Source :=
-  ⟨"AL-ART-31-3", "제31조 제3항", ⟨2026,5,12⟩, none,
+  ⟨"AL-ART-31-3", "제31조 제3항", ⟨2017,7,26⟩, none,
     "9be2d3031612ccfd4dabc87b2b975a40df30577963956ad5a062c8cc2c998495"⟩
 
 end LexKernel.Laws.Statutes.Administration.Judgments

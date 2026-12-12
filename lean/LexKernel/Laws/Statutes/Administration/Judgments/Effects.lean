@@ -58,6 +58,24 @@ def RULE_AL_29_1_2017 : 규범 := {RULE_AL_29_1 with
   id := "RULE-AL-29-1-2017"
   source := art29_1_2017}
 
+private def direct (id : String) (producer : StatutoryRule) : 규범 where
+  id := id
+  title := "취소 확정판결 자체의 제3자 효력 확인"
+  source := producer.source
+  coupledArticleJustification := some "제2항에 따른 결정의 효력을 제외하고 해당 판본의 제1항 직접 적용만 식별함"
+  regime := .literalOnly
+  category := .constitutive
+  proponent := "thirdParty"
+  pre := .supportedBy producer.id effect.template
+  primary := judgmentEffect.template
+  references := [producer.id]
+  interpretiveCommitments := [
+    {phrase := "확정판결", choice := "제1항의 해당 판본에서 취소 확정판결로 인한 직접 효력을 확인함"
+     rationale := "준용에 의한 결정의 제3자 효력을 취소판결에 대한 재심의 근거로 삼지 않음"}]
+
+def RULE_AL_29_1_DIRECT : 규범 := direct "RULE-AL-29-1-DIRECT" RULE_AL_29_1
+def RULE_AL_29_1_DIRECT_2017 : 규범 := direct "RULE-AL-29-1-DIRECT-2017" RULE_AL_29_1_2017
+
 private def liftOrder := ConditionExpr.guarded ["adminStayDate"]
   (pastDue "adminStayDate" 0 (.event "adminLiftDate") 또는
    (ordered "adminStayDate" "adminLiftDate" 그리고 ordered "adminLiftDate" "adminStayDate" 그리고
@@ -131,6 +149,7 @@ def RULE_AL_29_2_LIFT_2017 : 규범 := adaptation "RULE-AL-29-2-LIFT-2017"
   "제24조 집행정지 취소결정" lift.template lifted RULE_AL_24_1.id art29_2_2017 RULE_AL_29_1_2017
 
 def effects := [RULE_AL_29_1_CANCEL_2017,RULE_AL_29_1_CANCEL,RULE_AL_29_1_2017,
+  RULE_AL_29_1_DIRECT_2017,RULE_AL_29_1_DIRECT,
   RULE_AL_29_1,RULE_AL_23_2,RULE_AL_24_1,RULE_AL_29_2_STAY_2017,RULE_AL_29_2_LIFT_2017,
   RULE_AL_29_2_STAY,RULE_AL_29_2_LIFT]
 
