@@ -1,4 +1,186 @@
 {
+  "RULE-CIVIL-109-1": [
+    {
+      "phrase": "중요부분",
+      "path": "/pre/args/0/args/0",
+      "expected": "CIVIL-SLOT-MATERIAL-MISTAKE"
+    },
+    {
+      "phrase": "취소하지 못한다",
+      "path": "/pre/args/1/op",
+      "expected": "not"
+    },
+    {
+      "phrase": "중대한 과실",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-GROSS-NEGLIGENCE"
+    }
+  ],
+  "RULE-CIVIL-109-2": [
+    {
+      "phrase": "전항",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "voidable_for_mistake"
+    },
+    {
+      "phrase": "선의",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-MISTAKE-GOOD-FAITH"
+    },
+    {
+      "phrase": "대항하지 못한다",
+      "path": "/effect/kind",
+      "expected": "immunity"
+    }
+  ],
+  "RULE-CIVIL-110-1": [
+    {
+      "phrase": "사기나 강박",
+      "path": "/pre/args/0/op",
+      "expected": "or"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/conclusions/0/args/0",
+      "expected": "voidable_for_fraud_or_duress"
+    }
+  ],
+  "RULE-CIVIL-110-2": [
+    {
+      "phrase": "제삼자",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "thirdPartyInduced"
+    },
+    {
+      "phrase": "알았거나",
+      "path": "/pre/args/1/op",
+      "expected": "or"
+    },
+    {
+      "phrase": "알 수 있었을 경우",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-COULD-KNOW"
+    },
+    {
+      "phrase": "경우에 한하여",
+      "path": "/pre/args/0/op",
+      "expected": "not"
+    }
+  ],
+  "RULE-CIVIL-110-3": [
+    {
+      "phrase": "전2항",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "voidable_for_fraud_or_duress"
+    },
+    {
+      "phrase": "선의",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH"
+    },
+    {
+      "phrase": "대항하지 못한다",
+      "path": "/effect/kind",
+      "expected": "immunity"
+    }
+  ],
+  "RULE-CIVIL-111-1": [
+    {
+      "phrase": "도달한 때",
+      "path": "/pre/args/1/args/0/window/event",
+      "expected": "cancellationReceiptDate"
+    },
+    {
+      "phrase": "효력이 생긴다",
+      "path": "/pre/args/1/args/0/window/endMonths",
+      "expected": 0
+    }
+  ],
+  "RULE-CIVIL-114-1": [
+    {
+      "phrase": "권한내에서",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "CIVIL-SLOT-CANCELLATION-AUTHORITY"
+    },
+    {
+      "phrase": "본인을 위한 것임을 표시",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "cancellationDisclosedPrincipal"
+    },
+    {
+      "phrase": "직접 본인에게",
+      "path": "/conclusions/0/args/0",
+      "expected": "cancellation_notice_attributed_to_principal"
+    }
+  ],
+  "RULE-CIVIL-140": [
+    {
+      "phrase": "대리인",
+      "path": "/pre/args/1/args/0/args/1/args/0/args/0",
+      "expected": "cancellerIsAgent"
+    },
+    {
+      "phrase": "승계인",
+      "path": "/pre/args/1/args/0/args/0/args/1/args/0",
+      "expected": "cancellerIsSuccessor"
+    },
+    {
+      "phrase": "취소할 수 있다",
+      "path": "/effect/kind",
+      "expected": "power"
+    }
+  ],
+  "RULE-CIVIL-141": [
+    {
+      "phrase": "취소된 법률행위",
+      "path": "/pre/args/0/args/0",
+      "expected": "civil_act_cancelled"
+    },
+    {
+      "phrase": "무효",
+      "path": "/conclusions/0/args/1",
+      "expected": "void"
+    },
+    {
+      "phrase": "처음부터",
+      "path": "/conclusions/1/args/0",
+      "expected": "civil_act_void_from_inception"
+    }
+  ],
+  "RULE-CIVIL-141-RESTITUTION": [
+    {
+      "phrase": "제한능력자",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "declarantHadLimitedCapacity"
+    },
+    {
+      "phrase": "이익이 현존하는 한도",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-RETAINED-BENEFIT"
+    },
+    {
+      "phrase": "상환(償還)할 책임",
+      "path": "/effect/action",
+      "expected": "restore_only_retained_benefit"
+    }
+  ],
+  "RULE-CIVIL-142": [
+    {
+      "phrase": "취소할 수 있는",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVIL-140"
+    },
+    {
+      "phrase": "상대방이 확정한",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "civilCounterpartyDetermined"
+    },
+    {
+      "phrase": "상대방에 대한 의사표시",
+      "path": "/pre/args/1/args/1/args/0/args/0/args/1/args/0/args/0",
+      "expected": "cancellation_notice_received"
+    }
+  ],
   "RULE-CIVIL-618": [
     {
       "phrase": "사용, 수익",

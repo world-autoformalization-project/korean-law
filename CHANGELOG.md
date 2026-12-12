@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Port ten Civil Code provisions on defects of consent, agency, receipt and cancellation, including the limited-capacity restitution proviso.
 - Reject incompatible proof standards, bearers and quantity dimensions across declarations.
 - Bind finite open and closed rosters to scalar expressions and exact fractional share bounds.
 - Map six structural questions and seven validation scenarios to implementation, evidence and remaining limits.

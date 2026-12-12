@@ -1,5 +1,11 @@
 {
-  "edges": [],
+  "edges": [
+    [
+      "RULE-CIVIL-142",
+      "supportedBy",
+      "RULE-CIVIL-140"
+    ]
+  ],
   "module": {
     "aggregateCaps": [],
     "inputs": [],
@@ -8,9 +14,1390 @@
     "statuteId": "KR-LAW-CIVIL-CODE",
     "stipulable": [],
     "tables": [],
-    "title": "민법 (제3편 채권 제2장 제7절 임대차)"
+    "title": "민법 (법률행위의 취소와 임대차)"
   },
   "rules": [
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제5장 제2절 제109조 제1항 (착오로 인한 의사표시)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상대방 부담의 부정 요건으로 둠",
+          "phrase": "중대한 과실",
+          "rationale": "명시적인 증명 실패와 미입력을 구별하고 미입력만으로 단서가 해소되지 않게 함",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "voidable_for_mistake",
+            [
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-109-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "CIVIL-SLOT-MATERIAL-MISTAKE",
+              "법률행위 내용의 중요부분에 관한 착오",
+              "canceller",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "CIVIL-SLOT-GROSS-NEGLIGENCE",
+                  "표의자의 중대한 과실로 인한 착오",
+                  "counterparty",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "not"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "86aaf6daf952372eaf3191e699b6c52b324a65872e607f08775e2ebe237cf5dd",
+      "source": "CIVIL-ART-109-1",
+      "temporal": null,
+      "title": "중요부분의 착오와 중과실 제한",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제2절 제109조 제2항 (착오로 인한 의사표시)",
+      "authorizes": [],
+      "canonical": {
+        "action": "assert_mistake_cancellation",
+        "actor": "thirdParty",
+        "counterparty": "canceller",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형",
+          "phrase": "선의의 제삼자",
+          "rationale": "상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "assert_mistake_cancellation",
+              "actor": "thirdParty",
+              "counterparty": "canceller",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "assert_mistake_cancellation",
+        "actor": "thirdParty",
+        "counterparty": "canceller",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-109-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "assert_mistake_cancellation",
+        "actor": "canceller",
+        "counterparty": "thirdParty",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "civil_act_cancelled",
+                  [
+                    "declarant",
+                    "counterparty",
+                    "civilAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "voidable_for_mistake",
+                      [
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVIL-SLOT-THIRD-PARTY",
+                      "취소에 대한 보호를 구하는 자의 제삼자 해당성",
+                      "thirdParty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "CIVIL-SLOT-MISTAKE-GOOD-FAITH",
+                      "착오에 관한 제삼자의 선의",
+                      "thirdParty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "284b130e2e7e62201cbfc2a7a5e6c023634fd81c4061cb2cc8659ccc443a3b47",
+      "source": "CIVIL-ART-109-2",
+      "temporal": null,
+      "title": "착오 취소에 대한 선의의 제삼자 보호",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제5장 제2절 제110조 제1항 (사기, 강박에 의한 의사표시)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상대방 있는 의사표시 한 건과 원인 제공자 한 명을 심사",
+          "phrase": "사기나 강박",
+          "rationale": "행위자가 제삼자인 경우 제2항의 판단 없이는 취소원인을 확정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "voidable_for_fraud_or_duress",
+            [
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-110-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "CIVIL-SLOT-FRAUD",
+                  "사기에 의한 의사표시",
+                  "canceller",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "CIVIL-SLOT-DURESS",
+                  "강박에 의한 의사표시",
+                  "canceller",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "third_party_inducement_restriction_cleared",
+                  [
+                    "counterparty",
+                    "civilAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "4c5fefcfc6e79e85d3149b1ec4e28beecc3e5c6f3ffe75b4f4a00c43ef471d30",
+      "source": "CIVIL-ART-110-1",
+      "temporal": null,
+      "title": "상대방 있는 의사표시의 사기·강박 취소원인",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제5장 제2절 제110조 제2항 (사기, 강박에 의한 의사표시)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "제삼자가 원인을 제공하지 않았거나 상대방의 인식 또는 인식 가능성이 있으면 통과",
+          "phrase": "경우에 한하여",
+          "rationale": "상대방이 알고 있었다면 행위자가 미상이어도 이 제한은 해소됨",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "third_party_inducement_restriction_cleared",
+            [
+              "counterparty",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-110-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "thirdPartyInduced",
+                  "제삼자가 해당 사기나 강박을 행함",
+                  "highProbability",
+                  "canceller",
+                  "constitutive"
+                ],
+                "op": "fact"
+              }
+            ],
+            "op": "not"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "counterpartyKnewInducement",
+                  "상대방이 해당 사기나 강박을 알았음",
+                  "highProbability",
+                  "canceller",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "CIVIL-SLOT-COULD-KNOW",
+                  "상대방이 사기나 강박 사실을 알 수 있었음",
+                  "canceller",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "d3476ea238ba097c4d56cf1d94752cd46b2df41d3cacf92a94135d44f072051c",
+      "source": "CIVIL-ART-110-2",
+      "temporal": null,
+      "title": "제삼자 사기·강박에 관한 취소 제한의 통과 여부",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제2절 제110조 제3항 (사기, 강박에 의한 의사표시)",
+      "authorizes": [],
+      "canonical": {
+        "action": "assert_inducement_cancellation",
+        "actor": "thirdParty",
+        "counterparty": "canceller",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형",
+          "phrase": "선의의 제삼자",
+          "rationale": "상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "assert_inducement_cancellation",
+              "actor": "thirdParty",
+              "counterparty": "canceller",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "assert_inducement_cancellation",
+        "actor": "thirdParty",
+        "counterparty": "canceller",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-110-3",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "assert_inducement_cancellation",
+        "actor": "canceller",
+        "counterparty": "thirdParty",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "civil_act_cancelled",
+                  [
+                    "declarant",
+                    "counterparty",
+                    "civilAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "voidable_for_fraud_or_duress",
+                      [
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "CIVIL-SLOT-THIRD-PARTY",
+                      "취소에 대한 보호를 구하는 자의 제삼자 해당성",
+                      "thirdParty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH",
+                      "사기·강박에 관한 제삼자의 선의",
+                      "thirdParty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "thirdParty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "85f95621d42196ab54fffc174372b076b334715096973e858e9c769c2fdbf42d",
+      "source": "CIVIL-ART-110-3",
+      "temporal": null,
+      "title": "사기·강박 취소에 대한 선의의 제삼자 보호",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제2절 제111조 제1항 (의사표시의 효력발생시기)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "상대방에게 실제 도달한 날짜를 양 끝으로 삼은 0개월 구간을 검사",
+          "phrase": "도달한 때",
+          "rationale": "발송만으로는 부족하며 도달 당일을 포함하고 미래 도달은 제외",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "cancellation_notice_received",
+            [
+              "canceller",
+              "counterparty",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-111-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "cancellationDirectedToCounterparty",
+              "해당 상대방에 대한 취소 의사표시",
+              "highProbability",
+              "canceller",
+              "constitutive"
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "window": {
+                  "endMonths": 0,
+                  "event": "cancellationReceiptDate",
+                  "expiry": "cancellationReceiptDate",
+                  "startMonths": 0
+                }
+              }
+            ],
+            "op": "temporal"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "9118040600386af15100153189cfd346f4d057a5d4371b49ecd12fad6fa2f48c",
+      "source": "CIVIL-ART-111-1",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "cancellationReceiptDate",
+          "expiry": "cancellationReceiptDate",
+          "startMonths": 0
+        }
+      },
+      "title": "취소 의사표시의 도달",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제3절 제114조 제1항 (대리행위의 효력)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "도달한 대리인의 취소 의사표시를 표의자 본인에게 귀속",
+          "phrase": "직접 본인에게",
+          "rationale": "귀속과 본래의 취소원인 및 취소권 존속을 구별하고 현명한 능동대리만 심사",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "cancellation_notice_attributed_to_principal",
+            [
+              "declarant",
+              "counterparty",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-114-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "cancellerIsAgent",
+                  "해당 표의자의 대리인",
+                  "highProbability",
+                  "canceller",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                  "해당 취소가 대리권 범위에 속함",
+                  "canceller",
+                  "highProbability"
+                ],
+                "op": "slot"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "cancellationDisclosedPrincipal",
+                  "본인을 위한 취소임을 표시함",
+                  "highProbability",
+                  "canceller",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "cancellation_notice_received",
+                      [
+                        "canceller",
+                        "counterparty",
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "53febbeab635a3bb499af4ea0fff33b9a3a80296aad70dc84ba25a2718338cd9",
+      "source": "CIVIL-ART-114-1",
+      "temporal": null,
+      "title": "대리인의 취소 의사표시가 직접 본인에게 미치는 효과",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "civilActDate",
+      "article": "제1편 제5장 제4절 제140조 (법률행위의 취소권자)",
+      "authorizes": [],
+      "canonical": {
+        "action": "cancel_civil_act",
+        "actor": "canceller",
+        "counterparty": "counterparty",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "competence",
+      "commitments": [
+        {
+          "choice": "기준일까지 행해진 행위에 관하여 행사 직전의 권능을 검사",
+          "phrase": "취소할 수 있는 법률행위",
+          "rationale": "제한능력을 독립 원인으로 삼지 않고 추인과 취소권 기간은 별도 확인을 요구",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "cancel_civil_act",
+              "actor": "canceller",
+              "counterparty": "counterparty",
+              "kind": "power",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "cancel_civil_act",
+        "actor": "canceller",
+        "counterparty": "counterparty",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-140",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "cancel_civil_act",
+        "actor": "counterparty",
+        "counterparty": "canceller",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      "voidable_for_mistake",
+                      [
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "voidable_for_fraud_or_duress",
+                      [
+                        "civilAct"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "cancellerIsDeclarant",
+                          "해당 표의자 본인",
+                          "highProbability",
+                          "canceller",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "cancellerIsSuccessor",
+                          "해당 표의자의 승계인",
+                          "highProbability",
+                          "canceller",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "cancellerIsAgent",
+                          "해당 표의자의 대리인",
+                          "highProbability",
+                          "canceller",
+                          "constitutive"
+                        ],
+                        "op": "fact"
+                      },
+                      {
+                        "args": [
+                          "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                          "해당 취소가 대리권 범위에 속함",
+                          "canceller",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "cancellationPowerPreserved",
+                      "추인·기간 경과 등으로 인한 취소권 소멸 없음",
+                      "highProbability",
+                      "canceller",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      {
+                        "window": {
+                          "endMonths": 0,
+                          "event": "civilActDate",
+                          "expiry": "civilActDate",
+                          "startMonths": 0
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "d0d3585404d4139ddeebca075546db9be6176a6318eb0db63b41c49bc88bbf3f",
+      "source": "CIVIL-ART-140",
+      "temporal": {
+        "window": {
+          "endMonths": 0,
+          "event": "civilActDate",
+          "expiry": "civilActDate",
+          "startMonths": 0
+        }
+      },
+      "title": "착오·사기·강박을 이유로 한 취소권자",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제141조 (취소의 효과)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "원행위의 당사자 사이 효력과 소급의제를 함께 표시",
+          "phrase": "처음부터 무효",
+          "rationale": "제삼자에 대한 대항 여부와 제한능력자의 상환 한도는 이 결론에서 도출하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_act_between_parties",
+            "void"
+          ],
+          "op": "validity"
+        },
+        {
+          "args": [
+            "civil_act_void_from_inception",
+            [
+              "declarant",
+              "counterparty",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "같은 조문에서 소급무효와 제한능력자의 조건부 상환책임을 각각 심사",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": "취소된 행위의 당사자 사이에서 원행위 시점부터 무효로 봄",
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-141",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "civil_act_cancelled",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          }
+        ],
+        "op": "judgment"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "c7305576f0df7fad5a4045745f3c8b64045f1095d2b7de7c60bfeb78c1bc4fe1",
+      "source": "CIVIL-ART-141",
+      "temporal": null,
+      "title": "취소된 법률행위의 당사자 사이 소급무효",
+      "to": null,
+      "validity": "LexKernel.LegalValidity.void"
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제141조 (취소의 효과)",
+      "authorizes": [],
+      "canonical": {
+        "action": "restore_only_retained_benefit",
+        "actor": "counterparty",
+        "counterparty": "declarant",
+        "kind": "claim",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "commitments": [
+        {
+          "choice": "상환을 구하는 상대방이 요건을 증명하면 현존이익 한도 내의 상환의무만 도출",
+          "phrase": "이익이 현존하는 한도",
+          "rationale": "제한능력자인 원행위자와 취소권 행사자를 구별하고 현존이익의 가액은 산정하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "restore_only_retained_benefit",
+              "actor": "declarant",
+              "counterparty": "counterparty",
+              "kind": "duty",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "같은 조문에서 소급무효와 제한능력자의 조건부 상환책임을 각각 심사",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "restore_only_retained_benefit",
+        "actor": "declarant",
+        "counterparty": "counterparty",
+        "kind": "duty",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-141-RESTITUTION",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "restore_only_retained_benefit",
+        "actor": "declarant",
+        "counterparty": "counterparty",
+        "kind": "privilege",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  "civil_act_cancelled",
+                  [
+                    "declarant",
+                    "counterparty",
+                    "civilAct"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "declarantHadLimitedCapacity",
+                  "원행위 당시 표의자가 제한능력자였음",
+                  "highProbability",
+                  "counterparty",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "declarantReceivedBenefit",
+                      "해당 행위로 표의자가 상대방으로부터 이익을 받음",
+                      "highProbability",
+                      "counterparty",
+                      "constitutive"
+                    ],
+                    "op": "fact"
+                  },
+                  {
+                    "args": [
+                      "CIVIL-SLOT-RETAINED-BENEFIT",
+                      "해당 법률행위로 받은 이익의 전부 또는 일부가 현존함",
+                      "counterparty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "counterparty",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "c7305576f0df7fad5a4045745f3c8b64045f1095d2b7de7c60bfeb78c1bc4fe1",
+      "source": "CIVIL-ART-141",
+      "temporal": null,
+      "title": "제한능력자의 현존이익 한도 상환책임",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "cancellationReceiptDate",
+      "article": "제1편 제5장 제4절 제142조 (취소의 상대방)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "확정된 상대방에게 원행위일 이후 도달한 포괄적 취소만 심사",
+          "phrase": "상대방이 확정한 경우",
+          "rationale": "같은 날의 선후는 일 단위에서 구별하지 않으며 상대방 미확정 경로는 범위 밖",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "civil_act_cancelled",
+            [
+              "declarant",
+              "counterparty",
+              "civilAct"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2026-03-17",
+      "id": "RULE-CIVIL-142",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "RULE-CIVIL-140",
+              {
+                "args": [
+                  {
+                    "action": "cancel_civil_act",
+                    "actor": "canceller",
+                    "counterparty": "counterparty",
+                    "kind": "power",
+                    "polarity": "do",
+                    "qualifiers": []
+                  }
+                ],
+                "op": "position"
+              }
+            ],
+            "op": "supportedBy"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "civilCounterpartyDetermined",
+                  "법률행위의 상대방이 확정됨",
+                  "highProbability",
+                  "canceller",
+                  "constitutive"
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cancellerIsDeclarant",
+                                  "해당 표의자 본인",
+                                  "highProbability",
+                                  "canceller",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              },
+                              {
+                                "args": [
+                                  "cancellerIsSuccessor",
+                                  "해당 표의자의 승계인",
+                                  "highProbability",
+                                  "canceller",
+                                  "constitutive"
+                                ],
+                                "op": "fact"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "cancellation_notice_received",
+                                  [
+                                    "canceller",
+                                    "counterparty",
+                                    "civilAct"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "cancellation_notice_attributed_to_principal",
+                              [
+                                "declarant",
+                                "counterparty",
+                                "civilAct"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      {
+                        "onOrBefore": {
+                          "earlier": "civilActDate",
+                          "later": "cancellationReceiptDate"
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "canceller",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "civilFlexible",
+      "sha256": "1e9262a1a576f0a7d33ae88c0e28a276649bcd70e8fc6ef023f1e9debd56249c",
+      "source": "CIVIL-ART-142",
+      "temporal": {
+        "onOrBefore": {
+          "earlier": "civilActDate",
+          "later": "cancellationReceiptDate"
+        }
+      },
+      "title": "확정된 상대방에 대한 취소권 행사",
+      "to": null,
+      "validity": null
+    },
     {
       "anchor": "asOf",
       "article": "제3편 제2장 제7절 제618조 (임대차의 의의)",
