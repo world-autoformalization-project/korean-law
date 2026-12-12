@@ -8,6 +8,40 @@ structure Profile where
   name : String
   signatures : List Signature
 
+inductive PartyRelation where
+  | same | distinct
+  deriving DecidableEq
+
+/-- A declared conjunction of affirmative assertions places a necessary
+    condition on identities in one profile. There is no converse inference. -/
+structure PartyConstraint where
+  profile : Profile
+  assertions : List String
+  left : String
+  right : String
+  required : PartyRelation
+
+def PartyConstraint.valid (link : PartyConstraint) : Bool :=
+  let fields := link.profile.signatures.flatMap Signature.fields
+  !link.assertions.isEmpty && !link.assertions.any isBlankString &&
+    link.assertions.eraseDups == link.assertions && link.left != link.right &&
+    fields.contains ⟨link.left,.party⟩ && fields.contains ⟨link.right,.party⟩
+
+def PartyConstraint.coherent (link : PartyConstraint) (positive : String → Bool)
+    (left right : String) : Bool :=
+  !(link.assertions.all positive) || match link.required with
+    | .same => left == right
+    | .distinct => left != right
+
+theorem PartyConstraint.when_unasserted (link : PartyConstraint) (positive : String → Bool)
+    (left right : String) {key : String} (listed : key ∈ link.assertions) (missing : positive key = false) :
+    link.coherent positive left right = true := by
+  have h : link.assertions.all positive ≠ true := by
+    intro all
+    have := List.all_eq_true.mp all key listed
+    simp [missing] at this
+  simp [coherent, Bool.eq_false_iff.mpr h]
+
 private def scopeField : Field := ⟨"caseScope",.scope⟩
 
 private def scopeArgument (scope : String) : Argument := ⟨scopeField.role,.scope,scope⟩

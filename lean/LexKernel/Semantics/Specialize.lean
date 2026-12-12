@@ -19,6 +19,21 @@ private def objectArgument (args : List Argument) (role : String) : Option Argum
 private def party (args : List Argument) (role : String) : Option String :=
   (args.find? fun a => a.role == role && a.kind == .party).map (·.id)
 
+/-- Profile templates are disjoint. A shared role spelling on another
+    transaction does not activate a link. Check only affirmative claims
+    visible in the record. Never add facts, even for equal parties. -/
+private def checkPartyFacts (links : List PartyConstraint) (pairs : List (Judgment × Judgment))
+    (args : List Argument) (c : Case) : Except String Unit := do
+  let visible := c.atRecord
+  let positive := fun k => (evidence visible k).any (·.resolvesTo3Opt none == .tTrue)
+  for link in links do
+    unless link.profile.signatures.any (fun s => (pairs.lookup s.template).isSome) do continue
+    unless link.valid do throw ("invalid party identity link: " ++ link.profile.name)
+    let some left := party args link.left | throw ("missing party: " ++ link.left)
+    let some right := party args link.right | throw ("missing party: " ++ link.right)
+    unless link.coherent positive left right do
+      throw ("conflicting party identities: " ++ String.intercalate ", " link.assertions)
+
 /-- Bind a state only through its own result template. The exercise and
     its statutory power continue to use the original role-based premise. -/
 private def bindTransition (pairs : List (Judgment × Judgment)) (args : List Argument)
@@ -82,9 +97,11 @@ private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argume
 /-- Perform one simultaneous substitution before rule expansion, producer
     checking and WFS compilation. Rule IDs and statutory source text stay fixed. -/
 def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage)
-    (c : Case) (binding : Option (String × List Argument) := none) : Except String (List StatutePackage × Case) := do
+    (c : Case) (binding : Option (String × List Argument) := none)
+    (links : List PartyConstraint := []) : Except String (List StatutePackage × Case) := do
   if pairs.isEmpty && binding.isNone then return (laws,c)
   checkBoundKeys pairs binding
+  if let some (_,args) := binding then checkPartyFacts links pairs args c
   let used := laws.flatMap fun l => l.stipulable ++ l.rules.flatMap fun r =>
     r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
