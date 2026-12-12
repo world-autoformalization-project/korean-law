@@ -1207,5 +1207,362 @@
       "path": "/pre/args/0/args/0",
       "expected": "RULE-CIVIL-1010-1-LOSS-PRIOR"
     }
+  ],
+  "RULE-KR-53-1": [
+    {
+      "phrase": "국회에서 의결된 법률안",
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "assembly_motion_passed"
+    },
+    {
+      "phrase": "정부에 이송되어",
+      "path": "/pre/args/1/args/1/args/0/args/0/window/event",
+      "expected": "billGovernmentReceiptDate"
+    },
+    {
+      "phrase": "15일 이내",
+      "path": "/conclusions/1/args/0/qualifiers/0/1",
+      "expected": "15"
+    }
+  ],
+  "RULE-KR-53-2-POWER": [
+    {
+      "phrase": "법률안에 이의가 있을 때",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "billObjection"
+    },
+    {
+      "phrase": "재의를 요구할 수 있다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "request_reconsideration_of_bill"
+    },
+    {
+      "phrase": "기간내에",
+      "path": "/pre/args/1/args/1/args/0/args/0/dayLE/days",
+      "expected": 16
+    }
+  ],
+  "RULE-KR-53-2": [
+    {
+      "phrase": "이의서를 붙여",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "billReturnedWithWrittenObjection"
+    },
+    {
+      "phrase": "기간내에",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0/args/0/args/0/dayLE/days",
+      "expected": 16
+    },
+    {
+      "phrase": "대통령은",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "expected": "official_authority_suspended"
+    }
+  ],
+  "RULE-KR-53-3": [
+    {
+      "phrase": "일부에 대하여",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "billReturnPartial"
+    },
+    {
+      "phrase": "법률안을 수정하여",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "billReturnAmended"
+    },
+    {
+      "phrase": "요구할 수 없다",
+      "path": "/conclusions/0/args/0/kind",
+      "expected": "disability"
+    }
+  ],
+  "RULE-KR-53-4-DUTY": [
+    {
+      "phrase": "재의의 요구",
+      "path": "/pre/args/0/args/0",
+      "expected": "reconsideration_requested"
+    },
+    {
+      "phrase": "재의에 붙이고",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "reconsider_bill"
+    }
+  ],
+  "RULE-KR-53-4": [
+    {
+      "phrase": "전과 같은 의결",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "billRevoteSameText"
+    },
+    {
+      "phrase": "재적의원 과반수의 출석",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "gt"
+    },
+    {
+      "phrase": "출석의원 3분의 2 이상",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/2/args/1",
+      "expected": 2
+    },
+    {
+      "phrase": "법률로서 확정된다",
+      "path": "/conclusions/0/args/0",
+      "expected": "law_confirmed_on_revote"
+    }
+  ],
+  "RULE-KR-53-5": [
+    {
+      "phrase": "공포나",
+      "path": "/pre/args/1/args/1/args/1/args/2/args/0",
+      "expected": "noBillPublicationWithin15Days"
+    },
+    {
+      "phrase": "재의의 요구를 하지 아니한 때",
+      "path": "/pre/args/1/args/1/args/0/args/2/args/0",
+      "expected": "noBillReturnWithin15Days"
+    },
+    {
+      "phrase": "법률로서 확정된다",
+      "path": "/conclusions/0/args/0",
+      "expected": "law_confirmed_by_inaction"
+    },
+    {
+      "phrase": "공포나",
+      "path": "/pre/args/1/args/0/args/0/dayLE/days",
+      "expected": 16
+    }
+  ],
+  "RULE-KR-53-6": [
+    {
+      "phrase": "제4항",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "law_confirmed_on_revote"
+    },
+    {
+      "phrase": "제5항",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "law_confirmed_by_inaction"
+    },
+    {
+      "phrase": "지체없이 공포하여야 한다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "promulgate_without_delay"
+    }
+  ],
+  "RULE-KR-53-6-SPEAKER": [
+    {
+      "phrase": "5일 이내에",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "noPresidentialPublicationWithin5Days"
+    },
+    {
+      "phrase": "국회의장이",
+      "path": "/conclusions/0/args/0/actor",
+      "expected": "speaker"
+    },
+    {
+      "phrase": "5일 이내에",
+      "path": "/pre/args/1/args/0/args/0/args/1/args/0/args/0/dayLE/days",
+      "expected": 6
+    },
+    {
+      "phrase": "5일 이내에",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/dayLE/days",
+      "expected": 22
+    }
+  ],
+  "RULE-KR-53-7": [
+    {
+      "phrase": "특별한 규정이 없는 한",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "noSpecialCommencement"
+    },
+    {
+      "phrase": "20일을 경과",
+      "path": "/pre/args/1/args/1/args/0/dayLE/days",
+      "expected": 21
+    },
+    {
+      "phrase": "효력을 발생한다",
+      "path": "/conclusions/0/args/0",
+      "expected": "promulgated_law_in_force"
+    },
+    {
+      "phrase": "공포한 날",
+      "path": "/pre/args/0/args/1/args/0/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0",
+      "expected": "official_authority_suspended"
+    }
+  ],
+  "RULE-KR-65-1": [
+    {
+      "phrase": "헌법이나 법률을 위배",
+      "path": "/pre/args/1/args/0",
+      "expected": "KR-SLOT-65-1-VIOLATION"
+    },
+    {
+      "phrase": "의결할 수 있다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "vote_impeachment"
+    }
+  ],
+  "RULE-KR-65-2": [
+    {
+      "phrase": "국회재적의원 3분의 1 이상",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0/args/1/args/1",
+      "expected": 2
+    },
+    {
+      "phrase": "과반수의 찬성",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/1/args/0",
+      "expected": "gt"
+    },
+    {
+      "phrase": "대통령에 대한 탄핵소추",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "impeachingPresident"
+    },
+    {
+      "phrase": "과반수의 발의",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "gt"
+    },
+    {
+      "phrase": "3분의 2 이상의 찬성",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/2/args/1",
+      "expected": 2
+    }
+  ],
+  "RULE-KR-65-2-EXERCISE": [
+    {
+      "phrase": "제1항",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-KR-65-1"
+    },
+    {
+      "phrase": "의결",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "impeachment_resolution"
+    }
+  ],
+  "RULE-KR-65-3": [
+    {
+      "phrase": "탄핵소추의 의결",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "impeachment_resolution"
+    },
+    {
+      "phrase": "탄핵심판이 있을 때까지",
+      "path": "/pre/args/1/args/0/0",
+      "expected": "impeachmentDecisionDate"
+    },
+    {
+      "phrase": "권한행사가 정지된다",
+      "path": "/conclusions/0/args/0/kind",
+      "expected": "disability"
+    }
+  ],
+  "RULE-KR-65-4": [
+    {
+      "phrase": "탄핵결정",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "impeachmentGranted"
+    },
+    {
+      "phrase": "파면",
+      "path": "/conclusions/0/args/0",
+      "expected": "removed_from_office"
+    },
+    {
+      "phrase": "민사상",
+      "path": "/conclusions/1/args/0",
+      "expected": "no_civil_exemption_from_impeachment"
+    },
+    {
+      "phrase": "형사상",
+      "path": "/conclusions/2/args/0",
+      "expected": "no_criminal_exemption_from_impeachment"
+    },
+    {
+      "phrase": "탄핵결정",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "RULE-KR-111-1-2"
+    },
+    {
+      "phrase": "탄핵결정",
+      "path": "/pre/args/0/args/1/args/0/args/0",
+      "expected": "impeachment_concurrence_threshold"
+    }
+  ],
+  "RULE-KR-111-1-2": [
+    {
+      "phrase": "탄핵의 심판",
+      "path": "/pre/args/0/args/0",
+      "expected": "impeachment_resolution"
+    },
+    {
+      "phrase": "관장한다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "adjudicate_impeachment"
+    }
+  ],
+  "RULE-KR-111-2-APPOINT": [
+    {
+      "phrase": "법관의 자격",
+      "path": "/pre/args/0/args/0",
+      "expected": "justiceCandidateQualified"
+    },
+    {
+      "phrase": "대통령이 임명한다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "appoint_constitutional_justice"
+    }
+  ],
+  "RULE-KR-111-2": [
+    {
+      "phrase": "9인의 재판관",
+      "path": "/pre/args/1/args/2/args/0",
+      "expected": 9
+    },
+    {
+      "phrase": "법관의 자격",
+      "path": "/pre/args/0/args/0",
+      "expected": "justicesQualifiedAndAppointed"
+    }
+  ],
+  "RULE-KR-111-4": [
+    {
+      "phrase": "재판관 중에서",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "courtPresidentIsJustice"
+    },
+    {
+      "phrase": "국회의 동의",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "assembly_motion_passed"
+    },
+    {
+      "phrase": "대통령이 임명한다",
+      "path": "/conclusions/0/args/0/action",
+      "expected": "appoint_constitutional_court_president"
+    }
+  ],
+  "RULE-KR-113-1": [
+    {
+      "phrase": "재판관 6인 이상",
+      "path": "/pre/args/1/args/1/args/2/args/0",
+      "expected": 6
+    },
+    {
+      "phrase": "찬성",
+      "path": "/pre/args/1/args/1/args/1/args/1",
+      "expected": [
+        "concur"
+      ]
+    },
+    {
+      "phrase": "탄핵의 결정",
+      "path": "/pre/args/0/args/0",
+      "expected": "justicesQualifiedAndAppointed"
+    }
   ]
 }

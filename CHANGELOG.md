@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model the Article 53 legislative procedure and distinguish impeachment resolution, suspension, jurisdiction, votes and removal under Articles 65, 111 and 113.
 - Use Civil Act 21454 addendum article 2 to select the loss-of-inheritance branch for earlier openings.
 - Connect minority, mistake and inducement to a common cancellation power with ground-specific exercise and third-party effects.
 - Reject ambiguous cross-party state observations and future grants at exercise time.

@@ -1,3 +1,5 @@
+import LexKernel.Laws.Constitution.RepublicOfKorea.Legislation
+import LexKernel.Laws.Constitution.RepublicOfKorea.Impeachment
 import LexKernel.Laws.Constitution.RepublicOfKorea.Concepts
 
 namespace LexKernel.Laws.Constitution.RepublicOfKorea
@@ -71,6 +73,6 @@ def statute : StatutePackage where
   lawPath := "constitution/republic_of_korea"
   title := "대한민국헌법"
   statuteId := "KR-CONSTITUTION"
-  rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE]
+  rules := [RULE_KR_49_QUORUM, RULE_KR_49_PASS, RULE_KR_49_TIE] ++ legislationRules ++ impeachmentRules
 
 end LexKernel.Laws.Constitution.RepublicOfKorea

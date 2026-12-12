@@ -8,7 +8,7 @@
 | [민법](../../lean/LexKernel/Laws/Statutes/CivilCode/Concepts.lean) | 행위별 취소 원인, 통지의 도달과 본인 귀속, 친족, 피대습자별 대습상속 가지 |
 | [형법](../../lean/LexKernel/Laws/Statutes/CriminalAct/Concepts.lean) | 피고인과 심판 대상 행위별 불처벌 근거 |
 | [형사소송법](../../lean/LexKernel/Laws/Statutes/CriminalProcedureAct/Concepts.lean) | 공소사실에 대한 증거 기초와 해당 피고인에 대한 사실인정 |
-| [헌법](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Concepts.lean) | 같은 국회에서 서로 다른 의안의 출석정족수·가결·동수 부결 |
+| [헌법](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Concepts.lean) | 같은 국회에서 서로 다른 의안의 출석정족수·가결·동수 부결, 법률안별 재의·공포, 탄핵소추 대상자별 정지와 파면 |
 
 둘 이상의 법령에서 같은 명제를 주고받으면 공통 서명을 가져온다. [시행령](../../lean/LexKernel/Laws/Decrees/HousingLeaseDecree.lean)이 지지하는 보증금 기준과 [모법](../../lean/LexKernel/Laws/Statutes/HousingLease/Protection.lean)이 요건으로 읽는 기준은 같은 `decreeThresholdMet`이다. 우선변제 자격인 `superPriorityEligible`과는 구별한다. 어느 규칙이 명제를 성립시키고 누가 그 경로를 반박할 수 있는지는 규칙에서 계속 정한다.
 

@@ -82,6 +82,26 @@
 | RULE-KR-49-QUORUM | 제3장 국회 제49조 | 제도적 사실 assembly_ordinary_quorum(assembly, motion) |
 | RULE-KR-49-PASS | 제3장 국회 제49조 | 제도적 사실 assembly_motion_passed(assembly, motion) |
 | RULE-KR-49-TIE | 제3장 국회 제49조 | 제도적 사실 assembly_motion_rejected_on_tie(assembly, motion) |
+| RULE-KR-53-1 | 제3장 국회 제53조 제1항 | 제도적 사실 passed_bill_received(bill, government)<br>지위 의무 · president → assembly · 작위 promulgate_unless_returned (withinDays=15) |
+| RULE-KR-53-2-POWER | 제3장 국회 제53조 제2항 | 지위 권능 · president → assembly · 작위 request_reconsideration_of_bill |
+| RULE-KR-53-2 | 제3장 국회 제53조 제2항 | 제도적 사실 reconsideration_requested(bill) |
+| RULE-KR-53-3 | 제3장 국회 제53조 제3항 | 지위 무권능 · president → assembly · 작위 return_partial_or_amended_bill<br>제도적 사실 partial_or_amended_return(bill) |
+| RULE-KR-53-4-DUTY | 제3장 국회 제53조 제4항 | 지위 의무 · assembly → president · 작위 reconsider_bill |
+| RULE-KR-53-4 | 제3장 국회 제53조 제4항 | 제도적 사실 law_confirmed_on_revote(bill) |
+| RULE-KR-53-5 | 제3장 국회 제53조 제5항 | 제도적 사실 law_confirmed_by_inaction(bill) |
+| RULE-KR-53-6 | 제3장 국회 제53조 제6항 | 지위 의무 · president → assembly · 작위 promulgate_without_delay<br>제도적 사실 confirmed_law_requires_promulgation(bill) |
+| RULE-KR-53-6-SPEAKER | 제3장 국회 제53조 제6항 | 지위 권능 · speaker → assembly · 작위 promulgate_law<br>지위 의무 · speaker → assembly · 작위 promulgate_law |
+| RULE-KR-53-7 | 제3장 국회 제53조 제7항 | 제도적 사실 promulgated_law_in_force(bill) |
+| RULE-KR-65-1 | 제3장 국회 제65조 제1항 | 지위 권능 · assembly → officer · 작위 vote_impeachment |
+| RULE-KR-65-2 | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_resolution(assembly, officer) |
+| RULE-KR-65-2-EXERCISE | 제3장 국회 제65조 제2항 | 제도적 사실 impeachment_exercise_supported(assembly, officer) |
+| RULE-KR-65-3 | 제3장 국회 제65조 제3항 | 지위 무권능 · officer → state · 작위 exercise_official_authority<br>제도적 사실 official_authority_suspended(officer) |
+| RULE-KR-65-4 | 제3장 국회 제65조 제4항 | 제도적 사실 removed_from_office(officer)<br>제도적 사실 no_civil_exemption_from_impeachment(officer)<br>제도적 사실 no_criminal_exemption_from_impeachment(officer) |
+| RULE-KR-111-1-2 | 제6장 헌법재판소 제111조 제1항 | 지위 권능 · constitutionalCourt → officer · 작위 adjudicate_impeachment |
+| RULE-KR-111-2-APPOINT | 제6장 헌법재판소 제111조 제2항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_justice |
+| RULE-KR-111-2 | 제6장 헌법재판소 제111조 제2항 | 제도적 사실 full_constitutional_court(constitutionalCourt) |
+| RULE-KR-111-4 | 제6장 헌법재판소 제111조 제4항 | 지위 권능 · president → candidate · 작위 appoint_constitutional_court_president |
+| RULE-KR-113-1 | 제6장 헌법재판소 제113조 제1항 | 제도적 사실 impeachment_concurrence_threshold(officer) |
 
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142" ("references")
 - "RULE-CIVIL-109-2" → "RULE-CIVIL-142-MISTAKE" ("references")
@@ -224,3 +244,35 @@
 - "RULE-CPA-325" → "RULE-CPA-307-2" ("references")
 - "RULE-KR-49-PASS" → "RULE-KR-49-QUORUM" ("references")
 - "RULE-KR-49-TIE" → "RULE-KR-49-QUORUM" ("references")
+- "RULE-KR-53-1" → "RULE-KR-49-PASS" ("references")
+- "RULE-KR-53-2-POWER" → "RULE-KR-53-1" ("references")
+- "RULE-KR-53-2" → "RULE-KR-53-1" ("references")
+- "RULE-KR-53-2" → "RULE-KR-53-3" ("references")
+- "RULE-KR-53-2" → "RULE-KR-65-2" ("references")
+- "RULE-KR-53-2" → "RULE-KR-65-3" ("references")
+- "RULE-KR-53-3" → "RULE-KR-53-1" ("references")
+- "RULE-KR-53-4-DUTY" → "RULE-KR-53-2" ("references")
+- "RULE-KR-53-4" → "RULE-KR-53-2" ("references")
+- "RULE-KR-53-5" → "RULE-KR-53-1" ("references")
+- "RULE-KR-53-6" → "RULE-KR-53-4" ("references")
+- "RULE-KR-53-6" → "RULE-KR-53-5" ("references")
+- "RULE-KR-53-6-SPEAKER" → "RULE-KR-53-4" ("references")
+- "RULE-KR-53-6-SPEAKER" → "RULE-KR-53-5" ("references")
+- "RULE-KR-53-6-SPEAKER" → "RULE-KR-53-6" ("references")
+- "RULE-KR-53-7" → "RULE-KR-53-1" ("references")
+- "RULE-KR-53-7" → "RULE-KR-53-4" ("references")
+- "RULE-KR-53-7" → "RULE-KR-53-5" ("references")
+- "RULE-KR-53-7" → "RULE-KR-53-6-SPEAKER" ("references")
+- "RULE-KR-53-7" → "RULE-KR-65-2" ("references")
+- "RULE-KR-53-7" → "RULE-KR-65-3" ("references")
+- "RULE-KR-65-2" → "RULE-KR-65-1" ("references")
+- "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-1" ("references")
+- "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-2" ("references")
+- "RULE-KR-65-2-EXERCISE" → "RULE-KR-65-1" ("supportedBy")
+- "RULE-KR-65-3" → "RULE-KR-65-2" ("references")
+- "RULE-KR-65-4" → "RULE-KR-111-1-2" ("references")
+- "RULE-KR-65-4" → "RULE-KR-113-1" ("references")
+- "RULE-KR-65-4" → "RULE-KR-111-1-2" ("supportedBy")
+- "RULE-KR-111-1-2" → "RULE-KR-65-2" ("references")
+- "RULE-KR-111-4" → "RULE-KR-49-PASS" ("references")
+- "RULE-KR-113-1" → "RULE-KR-111-2" ("references")

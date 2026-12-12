@@ -139,5 +139,292 @@
         }
       }
     }
+  },
+  {
+    "vectorId": "KR_53_REVOTE",
+    "description": "환부된 법률안이 재의에서 출석 3명 중 2명 찬성으로 확정된다.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-19",
+        "events": {
+          "billVoteDate": "2026-03-01",
+          "billGovernmentReceiptDate": "2026-03-02",
+          "billReturnDate": "2026-03-17",
+          "billRevoteDate": "2026-03-19"
+        }
+      },
+      "facts": {
+        "assemblyOrdinaryVote": true,
+        "assemblyMotionIsBill": true,
+        "billObjection": true,
+        "billReturnPartial": false,
+        "billReturnAmended": false,
+        "billReturnedWithWrittenObjection": true,
+        "billRevoteSameText": true
+      },
+      "rosters": {
+        "assemblyMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "no",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "absent",
+              "included": true
+            }
+          ]
+        },
+        "billRevoteMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "yes",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "abstain",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "absent",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-49-PASS": "true",
+          "RULE-KR-53-1": "true",
+          "RULE-KR-53-2": "true",
+          "RULE-KR-53-3": "false",
+          "RULE-KR-53-4": "true",
+          "RULE-KR-53-5": "false",
+          "RULE-KR-53-6": "true"
+        },
+        "judgments": {
+          "institutionalFact:law_confirmed_on_revote(bill)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "KR_65_PENDING",
+    "description": "대통령 소추의 형식상 의결과 심판 전 권한 정지, 위배 여부 미정.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-03-01",
+        "events": {
+          "impeachmentVoteDate": "2026-03-01"
+        }
+      },
+      "facts": {
+        "impeachingPresident": true,
+        "impeachmentStillPending": true
+      },
+      "rosters": {
+        "impeachmentMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "signedOther",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m4",
+              "class": "unsignedYes",
+              "included": true
+            },
+            {
+              "id": "m5",
+              "class": "unsignedOther",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-65-1": "unknown",
+          "RULE-KR-65-2": "true",
+          "RULE-KR-65-2-EXERCISE": "unknown",
+          "RULE-KR-65-3": "true",
+          "RULE-KR-111-1-2": "true"
+        },
+        "judgments": {
+          "institutionalFact:official_authority_suspended(officer)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "KR_113_REMOVAL",
+    "description": "재판관 6인의 찬성과 인용 선고가 확인된 사건의 파면.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-06-01",
+        "events": {
+          "impeachmentVoteDate": "2026-03-01",
+          "impeachmentDecisionDate": "2026-06-01"
+        }
+      },
+      "facts": {
+        "impeachingPresident": true,
+        "justicesQualifiedAndAppointed": true,
+        "impeachmentGranted": true
+      },
+      "slotInputs": {
+        "KR-SLOT-65-1-VIOLATION": {
+          "kind": "proved",
+          "std": "highProbability"
+        }
+      },
+      "rosters": {
+        "impeachmentMembers": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "signedOther",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "signedYes",
+              "included": true
+            },
+            {
+              "id": "m4",
+              "class": "unsignedYes",
+              "included": true
+            },
+            {
+              "id": "m5",
+              "class": "unsignedOther",
+              "included": true
+            }
+          ]
+        },
+        "constitutionalJustices": {
+          "openWorld": false,
+          "rows": [
+            {
+              "id": "m0",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m1",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m2",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m3",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m4",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m5",
+              "class": "concur",
+              "included": true
+            },
+            {
+              "id": "m6",
+              "class": "other",
+              "included": true
+            },
+            {
+              "id": "m7",
+              "class": "other",
+              "included": true
+            },
+            {
+              "id": "m8",
+              "class": "notParticipating",
+              "included": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-KR-65-1": "true",
+          "RULE-KR-65-2": "true",
+          "RULE-KR-65-2-EXERCISE": "true",
+          "RULE-KR-65-3": "false",
+          "RULE-KR-111-1-2": "true",
+          "RULE-KR-111-2": "true",
+          "RULE-KR-113-1": "true",
+          "RULE-KR-65-4": "true"
+        },
+        "judgments": {
+          "institutionalFact:removed_from_office(officer)": "true"
+        }
+      }
+    }
   }
 ]

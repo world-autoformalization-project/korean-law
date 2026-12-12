@@ -9,5 +9,170 @@
     "effectiveTo": null,
     "verbatimText": "국회는 헌법 또는 법률에 특별한 규정이 없는 한 재적의원 과반수의 출석과 출석의원 과반수의 찬성으로 의결한다. 가부동수인 때에는 부결된 것으로 본다.",
     "verbatimHash": "9bb71d086533dae5d462b21d977813d0f65adb5f67c872b45998769d7ea93d14"
+  },
+  {
+    "id": "KR-ART-53-1",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제1항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "①국회에서 의결된 법률안은 정부에 이송되어 15일 이내에 대통령이 공포한다.",
+    "verbatimHash": "b78abca48f25762849c4eb7a9cea0c966bf36128d6c657c49c7bf477028d4690"
+  },
+  {
+    "id": "KR-ART-53-2",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제2항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "②법률안에 이의가 있을 때에는 대통령은 제1항의 기간내에 이의서를 붙여 국회로 환부하고, 그 재의를 요구할 수 있다. 국회의 폐회 중에도 또한 같다.",
+    "verbatimHash": "1f52a9591c114d8e1d321f8f258fb07e2a284ff9aa1e76231a37b02686a82f06"
+  },
+  {
+    "id": "KR-ART-53-3",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제3항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "③대통령은 법률안의 일부에 대하여 또는 법률안을 수정하여 재의를 요구할 수 없다.",
+    "verbatimHash": "c6202c1c267c49c23213fcfeba5bb03ab48bacb26cdef7eee10918a5538ce2c1"
+  },
+  {
+    "id": "KR-ART-53-4",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제4항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "④재의의 요구가 있을 때에는 국회는 재의에 붙이고, 재적의원 과반수의 출석과 출석의원 3분의 2 이상의 찬성으로 전과 같은 의결을 하면 그 법률안은 법률로서 확정된다.",
+    "verbatimHash": "8a02486430a244ce59d7d2264a0662832a0579503bd7cb50da3da7818895d48c"
+  },
+  {
+    "id": "KR-ART-53-5",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제5항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "⑤대통령이 제1항의 기간 내에 공포나 재의의 요구를 하지 아니한 때에도 그 법률안은 법률로서 확정된다.",
+    "verbatimHash": "2a68d302dc660ade39d9ade7bb5116c77f201eab1db750e79597a96e318c7770"
+  },
+  {
+    "id": "KR-ART-53-6",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제6항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "⑥대통령은 제4항과 제5항의 규정에 의하여 확정된 법률을 지체없이 공포하여야 한다. 제5항에 의하여 법률이 확정된 후 또는 제4항에 의한 확정법률이 정부에 이송된 후 5일 이내에 대통령이 공포하지 아니할 때에는 국회의장이 이를 공포한다.",
+    "verbatimHash": "9b7c420bd0f78cfd271ee0e9c470a58e3211fb25f0018766906be7fe7c982659"
+  },
+  {
+    "id": "KR-ART-53-7",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제53조 제7항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "⑦법률은 특별한 규정이 없는 한 공포한 날로부터 20일을 경과함으로써 효력을 발생한다.",
+    "verbatimHash": "f6b17dfc43adf583de7f9e77d4a587645eada5f12d04af251e22b0e9bea64f3f"
+  },
+  {
+    "id": "KR-ART-65-1",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제65조 제1항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "①대통령ㆍ국무총리ㆍ국무위원ㆍ행정각부의 장ㆍ헌법재판소 재판관ㆍ법관ㆍ중앙선거관리위원회 위원ㆍ감사원장ㆍ감사위원 기타 법률이 정한 공무원이 그 직무집행에 있어서 헌법이나 법률을 위배한 때에는 국회는 탄핵의 소추를 의결할 수 있다.",
+    "verbatimHash": "822bef156df7597eb15de98a036bfb848a8fd2a058f181870f9b70a72ba2a874"
+  },
+  {
+    "id": "KR-ART-65-2",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제65조 제2항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "②제1항의 탄핵소추는 국회재적의원 3분의 1 이상의 발의가 있어야 하며, 그 의결은 국회재적의원 과반수의 찬성이 있어야 한다. 다만, 대통령에 대한 탄핵소추는 국회재적의원 과반수의 발의와 국회재적의원 3분의 2 이상의 찬성이 있어야 한다.",
+    "verbatimHash": "e0677caaf18c7a2029d710d92487374c9be1b74def7f6fa80ab5df22feaa89aa"
+  },
+  {
+    "id": "KR-ART-65-3",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제65조 제3항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "③탄핵소추의 의결을 받은 자는 탄핵심판이 있을 때까지 그 권한행사가 정지된다.",
+    "verbatimHash": "53a90e378359847c5263ad989d733dd7a7dd0e08d2a0772198e803c594b61c52"
+  },
+  {
+    "id": "KR-ART-65-4",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제3장 국회 제65조 제4항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "④탄핵결정은 공직으로부터 파면함에 그친다. 그러나, 이에 의하여 민사상이나 형사상의 책임이 면제되지는 아니한다.",
+    "verbatimHash": "f78d76a4407d3248ece1b22543f96f454848c0f8f081b6dc11aa10f74c2ed68e"
+  },
+  {
+    "id": "KR-ART-111-1",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제6장 헌법재판소 제111조 제1항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "①헌법재판소는 다음 사항을 관장한다.\n1. 법원의 제청에 의한 법률의 위헌여부 심판\n2. 탄핵의 심판\n3. 정당의 해산 심판\n4. 국가기관 상호간, 국가기관과 지방자치단체간 및 지방자치단체 상호간의 권한쟁의에 관한 심판\n5. 법률이 정하는 헌법소원에 관한 심판",
+    "verbatimHash": "8fd721513c84ef290c35e3d6d1b2c259901af878a870e03ead40622cb3e301e8"
+  },
+  {
+    "id": "KR-ART-111-2",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제6장 헌법재판소 제111조 제2항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.",
+    "verbatimHash": "c86a05fd9c27079051681c40cb3aea756706a85bc0bea8be6b86e1fd88738c79"
+  },
+  {
+    "id": "KR-ART-111-4",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제6장 헌법재판소 제111조 제4항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "④헌법재판소의 장은 국회의 동의를 얻어 재판관 중에서 대통령이 임명한다.",
+    "verbatimHash": "bbe6a345aa6d31b86c51f9e92125170e23546d7588fde924e6e3ed1e87514c40"
+  },
+  {
+    "id": "KR-ART-113-1",
+    "statuteId": "KR-CONSTITUTION",
+    "statuteTitle": "대한민국헌법",
+    "articlePath": "제6장 헌법재판소 제113조 제1항",
+    "rank": "constitution",
+    "effectiveFrom": "1988-02-25",
+    "effectiveTo": null,
+    "verbatimText": "①헌법재판소에서 법률의 위헌결정, 탄핵의 결정, 정당해산의 결정 또는 헌법소원에 관한 인용결정을 할 때에는 재판관 6인 이상의 찬성이 있어야 한다.",
+    "verbatimHash": "b4cc054334dcc0979b0a778411b865718c2be230faf14289b5937db7d222da0d"
   }
 ]
