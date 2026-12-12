@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Preserve office, action context and grounded case identity through compilation, correlative positions and audit output.
 - Document the institutional counterexamples, type boundaries, assumptions and limits of the verified paths.
 - Express pre-commencement succession eligibility through a common statutory applicability declaration and existing temporal tests.
 - Connect constitutional promulgation and reconsideration duties to dated performances and implementation of reviewed legislation.

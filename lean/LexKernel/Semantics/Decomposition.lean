@@ -35,7 +35,7 @@ variable {a b : List StatutePackage} (h : Repartition a b)
 include h
 
 private theorem checked : checkedRules a = checkedRules b := by
-  simp only [checkedRules,h.rules,h.caps]
+  simp only [checkedRules,h.rules,h.caps,h.premises]
 
 private theorem diagnostics (c : Case) :
     inputDiagnostics a c = inputDiagnostics b c := by

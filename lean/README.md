@@ -132,3 +132,6 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [절차별 증명](../docs/semantics/burden-of-proof.md)은 명시적으로 연결한 관측 자료만 공유하고 각 절차에서 판단을 독립적으로 계산한다.
 
 [발생일](../docs/semantics/transitions.md) 전제는 establishedAt으로 지정한다. 권능 행사는 독립 수권을 요구하는 exerciseAt으로만 선언한다.
+
+
+기관의 개별 수권은 `Office.Power.position`으로 표현한다. 사건별 수권은 `Power.template`에서 직위와 대상 역할을 선언한다. `Grounding.bindAction`은 같은 역할의 행위 인자만 사건과 대상에 한 번 결합한다. 상관·대립 지위에도 동일한 결합이 적용된다.

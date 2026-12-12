@@ -146,11 +146,21 @@ structure StatutorySlot where
   deriving Repr, DecidableEq
 
 
+/-- A scope is part of the legal identity. A declared parameter may be
+    bound once to a case and object. Concrete contexts are not variables. -/
+structure ActionScope where
+  office : String
+  context : String
+  parameter : Bool := false
+  instanceKey : Option (String × String) := none
+  deriving Repr, DecidableEq
+
 /-- Signed conduct and institutional change share a single action identity. -/
 structure ActionTerm where
   id : String
   refrain : Bool := false
   qualifiers : List (String × String) := []
+  scopes : List ActionScope := []
   deriving Repr, DecidableEq
 
 def ActionTerm.flip (a : ActionTerm) : ActionTerm := { a with refrain := !a.refrain }
@@ -170,6 +180,17 @@ inductive HohfeldPosition (Actor : Type) where
   | immunity   (holder : Actor) (counterparty : Actor) (effect : ActionTerm)
   | disability (bearer : Actor) (counterparty : Actor) (effect : ActionTerm)
   deriving Repr, DecidableEq
+
+def HohfeldPosition.mapAction {Actor : Type} (f : ActionTerm → ActionTerm) :
+    HohfeldPosition Actor → HohfeldPosition Actor
+  | .claim a b t => .claim a b (f t)
+  | .duty a b t => .duty a b (f t)
+  | .privilege a b t => .privilege a b (f t)
+  | .noRight a b t => .noRight a b (f t)
+  | .power a b t => .power a b (f t)
+  | .liability a b t => .liability a b (f t)
+  | .immunity a b t => .immunity a b (f t)
+  | .disability a b t => .disability a b (f t)
 
 /-- 호펠드 상관관계 (Correlative): Claim ↔ Duty, Privilege ↔ NoRight, Power ↔ Liability, Immunity ↔ Disability -/
 def HohfeldPosition.correlative {Actor : Type} :

@@ -22,9 +22,10 @@ def quantity : {u : Dimension} → ValueExpr u → Json
 
 def position (p : Position) : Json :=
   let (k,a,b,t) := positionParts p
-  .mkObj [("kind",.str k), ("actor",.str a), ("counterparty",.str b),
+  .mkObj $ [("kind",.str k), ("actor",.str a), ("counterparty",.str b),
           ("action",.str t.id), ("polarity",.str (if t.refrain then "refrain" else "do")),
-          ("qualifiers",toJson t.qualifiers)]
+          ("qualifiers",toJson t.qualifiers)] ++
+    (if t.scopes.isEmpty then [] else [("scopes",toJson (t.scopes.map ActionScope.json))])
 
 def judgment : Judgment → Json
   | .position p => node "position" [position p]
