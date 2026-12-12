@@ -14,11 +14,6 @@ def Date.parse (s : String) : Option Date := do
   guard (y > 0 && m > 0 && m ≤ 12 && d > 0 && d ≤ monthDays y m)
   return ⟨y,m,d⟩
 
-def Date.iso (d : Date) : String :=
-  let pad := fun (n : Nat) => if n < 10 then "0" ++ toString n else toString n
-  String.mk (List.replicate (4 - (toString d.year).length) '0') ++
-    s!"{d.year}-{pad d.month}-{pad d.day}"
-
 def Date.shift (d : Date) (months : Int) : Date :=
   let k := (Int.ofNat (12*d.year + d.month - 1) + months).toNat
   let (y,m) := (k/12, k%12+1)
@@ -34,11 +29,14 @@ def Date.elapsed (d : Date) (months : Nat) (excludeFirst := true) : Date :=
   let target := start.shift months
   if target.day < start.day then target.next else target
 
-/-- Monday is 0 in the proleptic Gregorian calendar. -/
-def Date.weekday (d : Date) : Nat :=
+/-- Number of elapsed days from the first day of year one. -/
+def Date.dayIndex (d : Date) : Nat :=
   let y := d.year - 1
   let earlier := ((List.range (d.month - 1)).map fun m => monthDays d.year (m+1)).sum
-  (365*y + y/4 - y/100 + y/400 + earlier + d.day - 1) % 7
+  (365*y + y/4 - y/100 + y/400 + earlier + d.day - 1)
+
+/-- Monday is 0 in the proleptic Gregorian calendar. -/
+def Date.weekday (d : Date) : Nat := d.dayIndex % 7
 
 def Date.nextBusinessDay (d : Date) (holidays : List Date) : Date :=
   let rec advance : Nat → Date → Date
@@ -62,7 +60,17 @@ structure EventTimeline where
   asOf : Date
   event : String → Option Date
 
+def DatePoint.resolve (t : EventTimeline) : DatePoint → Option Date
+  | .fixed d => do
+    guard (d.year > 0 && d.year ≤ 9999 && d.month > 0 && d.month ≤ 12 &&
+      d.day > 0 && d.day ≤ monthDays d.year d.month)
+    return d
+  | .event k => t.event k
+  | .asOf => some t.asOf
+
 def TemporalEffect.holds (t : EventTimeline) : TemporalEffect → Option Bool
+  | .dayLE a b n => do
+    return (← a.resolve t).dayIndex + n ≤ (← b.resolve t).dayIndex
   | .nextDay keys byEvent => do
     let reference ← match byEvent with
       | none => some t.asOf

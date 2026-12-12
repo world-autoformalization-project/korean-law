@@ -30,3 +30,5 @@ The CLI forwards optional quantity units to Lean. The statute scaffolder accepts
 Transition comparisons include an optional exclusive end event and the IDs of any displaced effects declared by the law.
 
 The comparison records the exercise event used to evaluate historical premises.
+
+The audit renders fixed dates, record-relative dates and day offsets. Lean calculates the calendar comparison.
