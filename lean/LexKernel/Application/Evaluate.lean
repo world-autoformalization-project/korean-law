@@ -108,7 +108,9 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
   let extra ← match sensitivity with
     | some id => analysis p c id
     | none => pure Json.null
-  return .mkObj [("convergence",.str (classify graph d.closure)),
+  let gaps := p.uncovered.map fun (key,sources) =>
+    Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
+  return .mkObj [("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
 
 end LexKernel.Application

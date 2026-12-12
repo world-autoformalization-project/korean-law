@@ -1,0 +1,44 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+
+const exe = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
+function evaluate(date, depositWon, opposition = true) {
+  const request = {
+    timeline: { asOf: "2026-10-01", events: { earliestMortgageDate: date } },
+    facts: { region: "seoul", depositWon, houseValueWon: 210000000,
+      subsequentToLeaseholdRegOrder: false, leaseholdRegistrationCompleted: false,
+      hasOpposingPowerBeforeAuctionReg: opposition, withinDecreeSmallTenantThreshold: false }
+  };
+  return JSON.parse(execFileSync(exe, ["eval"], {input: JSON.stringify(request)+"\n", encoding:"utf8"}));
+}
+
+test("missing historical evidence is distinct from failing a covered threshold", () => {
+  for (const [date, amount, expected] of [
+    ["2020-06-01",50000000,"unknown"], ["2021-05-10",50000000,"unknown"],
+    ["2021-05-11",50000000,"true"], ["2023-02-20",160000000,"false"],
+    ["2023-02-21",160000000,"true"]
+  ]) {
+    const out = evaluate(date, amount);
+    assert.equal(out.error, undefined);
+    const j = out.judgments.find(j => j.key.args[0] === "decree_threshold_met");
+    for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
+      assert.equal(j[layer],expected,date+" "+layer);
+      assert.equal(out.rules["RULE-HL-8-1"][layer],expected);
+    }
+    assert.equal(j.stipulated,null);
+    assert.equal(j.paths.length,expected === "unknown" ? 0 : 1);
+    assert.equal(out.coverageGaps.length,expected === "unknown" ? 1 : 0);
+    if (expected === "unknown") {
+      assert.deepEqual(out.coverageGaps[0].key,j.key);
+      assert.equal(out.coverageGaps[0].excludedSourceVersions.length,2);
+      assert.equal(out.rules["RULE-HL-8-1"].effect,null);
+    }
+  }
+});
+
+test("an independently false prerequisite still defeats an uncovered claim", () => {
+  const out = evaluate("2020-01-02",50000000,false);
+  assert.equal(out.rules["RULE-HL-8-1"].epistemic,"false");
+  assert.equal(out.coverageGaps.length,1);
+});
