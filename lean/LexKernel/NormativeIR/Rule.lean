@@ -145,7 +145,7 @@ structure MutatisMutandis where
   targetRuleId : String
   derivedRuleId : String
   replaceClause : String
-  newOverrideTarget : String
+  newOverrideTarget : Option String := none
   deriving Repr, ToJson
 
 inductive Defeat where

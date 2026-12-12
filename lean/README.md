@@ -139,3 +139,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 기관의 개별 수권은 `Office.Power.position`으로 표현한다. 사건별 수권은 `Power.template`에서 직위와 대상 역할을 선언한다. `Grounding.bindAction`은 같은 역할의 행위 인자만 사건과 대상에 한 번 결합한다. 상관·대립 지위에도 동일한 결합이 적용된다.
 
 `Program.OriginTable`은 동일한 실행 프로그램 안에서 근거 경로 순서를 공유한다. 판본이나 시점이 달라지면 해당 프로그램의 표를 사용하며 원래 근거 목록과의 동일성을 Lean이 검사한다.
+
+준용 원문에 우선관계가 있는 경우에만 `MutatisMutandis.newOverrideTarget`에 대체할 규칙을 지정한다. 원문에 해당 관계가 없으면 `none`으로 둔다.
