@@ -143,3 +143,15 @@ test("same-day precedence needs evidence and cannot override a later date", () =
   }
   assert.equal(rules(ordinary,{facts:{peersAreAscendants:undefined}})("1009-2").pleadingClosure,"unknown");
 });
+
+test("the sole descendant receives precisely one branch with complete membership",()=>{
+  const [a,b,spouse] = members(branch);
+  const sole = opts => rules(branch, opts)("1010-1-SOLE");
+  assert.deepEqual(sole({rows:[a]}).shares,[exact("A",1,1)]);
+  for (const rows of [[a,b],[a,spouse],[spouse],[a,{...spouse,included:null}],[a,{...b,included:null}]]){
+    assert.equal(sole({rows}).shares,undefined);
+  }
+  assert.equal(sole({rows:[a],openWorld:true}).shares,undefined);
+  assert.equal(sole({rows:[a],facts:{substitutesSameBranch:false}}).shares,undefined);
+  assert.equal(sole({rows:[a],events:{predecessorDeathDate:undefined}}).shares,undefined);
+});

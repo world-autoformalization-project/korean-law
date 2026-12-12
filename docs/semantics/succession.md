@@ -15,7 +15,7 @@
 | [제1009조 제1항·제2항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031182197) | civilCoheirs에서 coheirsSameRank를 확인한다. 배우자 없이 peer가 둘 이상이면 균분한다. 배우자와 함께 상속하려면 peersAreDescendants와 peersAreAscendants 중 하나가 참이고 다른 하나가 거짓이어야 한다. 두 명이 모두 직계비속이거나 모두 직계존속이면 각 2/7, 배우자 3/7이다. |
 | [제1001조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026990663) | 피대습자가 실제로 상속할 직계비속 또는 형제자매였고, 선사망·제1004조 결격·제1004조의2 상속권 상실 중 하나가 성립해야 한다. civilSubstitutes에서 그 직계비속이 한 명 이상이면 순위 대습을 인정한다. 상속포기만으로 이 판단을 만들 수 없다. |
 | [제1003조 제2항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026990683) | 해당 피대습자의 배우자에게는 선사망을 별도로 요구한다. predecessorDeathDate가 상속개시일과 같을 때만 predecessorDiedEarlierSameDay로 선후를 확인한다. 일자만 같으면 미정이다. |
-| [제1010조 제1항·제2항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026990851) | 피대습자의 몫을 기준으로 직계비속 둘 이상이면 균분하고, 제2항 후문에 따라 배우자 경로도 검사한다. 선사망한 사람의 배우자와 직계비속 한 명이면 3/5와 2/5, 배우자만 있으면 3/3이다. 배우자 없이 직계비속 한 명만 있을 때는 제1항의 기준만 표시한다. |
+| [제1010조 제1항·제2항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026990851) | 피대습자의 몫을 기준으로 직계비속 둘 이상이면 균분하고, 제2항 후문에 따라 배우자 경로도 검사한다. 선사망한 사람의 배우자와 직계비속 한 명이면 3/5와 2/5, 배우자만 있으면 3/3이다. 배우자 없이 직계비속 한 명만 있을 때는 제1항의 단독 대습 경로에서 피대습자 몫의 1/1을 표시한다. 명부가 열려 있거나 다른 상속인 후보가 미정이면 단독 지분을 확정하지 않는다. |
 
 [사건 벡터](../../tests/vectors/civil_code.json)의 CIVIL_COHERITANCE와 CIVIL_SUBSTITUTION이 입력 예시다. [반례 검사](../../tests/succession.test.mjs)는 중복된 개인, 두 번째 배우자 후보, 상충하는 친족관계, 상속개시일 전후, 선사망과 결격의 차이를 검사한다.
 

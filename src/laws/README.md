@@ -27,3 +27,5 @@
 [혈족과 촌수](../../docs/semantics/kinship.md)는 민법 제768조와 제770조를 유한 친자관계에 적용한다.
 
 [민법 부칙 제10429호](../../docs/semantics/guardianship-transition.md)는 구 선고의 효력 상실과 경과조치를 다룬다.
+
+[대습상속분](../../docs/semantics/succession.md)은 피대습자 한 사람의 몫 안에서 단독 대습과 공동 배분을 구분한다.
