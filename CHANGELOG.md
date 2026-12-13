@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Separate administrative cure assessments from evidence and trace the scope and grounds for applying the civil procedure provision.
 - Resolve explicit norm references through dated rule paths and preserve separate source and rule identities.
 - Add dated legal assessments without burden defaults and preserve unresolved judgments in civil exceptions.
 - Count a single monetary performance once across multiple legal grounds and retain its amount bounds.
@@ -164,6 +165,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Require a reasoned assessment for the Article 20 appeal exception so a failure of proof cannot establish the missed period for Article 8.
 - Represent powers of revocation, third-party opposability, remedies and ground-specific findings separately from act validity.
 - Index judgment reads and active objections while retaining the step-wise equality proof and kernel-checked sensitivity example.
 - Run each group of legal fixtures in bounded batches and verify every response count.

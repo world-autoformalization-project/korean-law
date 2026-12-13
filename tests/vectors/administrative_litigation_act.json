@@ -26,8 +26,10 @@
       },
       "slotInputs": {
         "AL-SLOT-20-1-REVIEW": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제20조 제1항 단서",
+          "reason": "전치가 필요한 이 사건의 6월 11일 심판청구에 기산 특례를 적용한다고 보았다."
         }
       },
       "stipulatedJudgments": [
@@ -325,8 +327,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-20-1-REVIEW": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제20조 제1항 단서",
+          "reason": "행정청의 잘못된 안내에 따라 6월 15일에 한 청구에 기산 특례가 미친다고 보았다."
         }
       }
     },
@@ -369,8 +373,10 @@
       },
       "slotInputs": {
         "AL-SLOT-20-1-REVIEW": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제20조 제1항 단서",
+          "reason": "전치 의무가 없어도 이 처분에 대한 6월 15일 심판청구가 기산 특례의 대상이라고 보았다."
         }
       },
       "stipulatedJudgments": [
@@ -1073,8 +1079,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-8-CURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제8조 제2항",
+          "reason": "이 원고의 취소소송 제기기간 도과에 관해 추후보완을 배제하는 특별규정이 없다고 보았다."
         }
       }
     },
@@ -1132,8 +1140,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-8-CURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제8조 제2항",
+          "reason": "이 취소소송에서 국외 추완의 기간 외에는 민사소송법 제173조의 준용을 제한하는 특별규정이 없다고 보았다."
         }
       }
     },
@@ -1147,6 +1157,71 @@
         },
         "judgments": {
           "institutionalFact:procedural_cure_available(cureApplicant,missedAct)": "true"
+        }
+      }
+    }
+  },
+  {
+    "vectorId": "AL_8_FOREIGN_PROVISO",
+    "description": "국외 추완이 부정되어도 사유 소멸 당시 외국에 있던 당사자에게 단서를 준용한다는 판단을 별도로 받으면 15일째 보완이 가능함.",
+    "request": {
+      "timeline": {
+        "asOf": "2026-12-16",
+        "events": {
+          "dispositionDate": "2026-08-20",
+          "dispositionKnownDate": "2026-09-01",
+          "cureObstacleEndedDate": "2026-12-01"
+        }
+      },
+      "facts": {
+        "dispositionObserved": true,
+        "annulmentSuit": true,
+        "annulmentFiled": false,
+        "administrativeAppealFiled": false,
+        "shortPeriodExtended": false,
+        "civilPeremptoryMissed": false,
+        "adminCureForAnnulment": true,
+        "adminCureActMissed": true,
+        "curePartyAbroadAtRemoval": true,
+        "cureTwoWeeksExtended": false,
+        "cureThirtyExtended": false
+      },
+      "slotInputs": {
+        "CIVPROC-173-UNAVOIDABLE": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-5-CURE": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-8-CURE": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제8조 제2항",
+          "reason": "이 원고가 놓친 불변기간의 추후보완을 배제하는 별도의 규정이 없다고 보았다."
+        },
+        "AL-SLOT-8-FOREIGN": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제8조 제2항과 민사소송법 제173조 제1항 단서",
+          "reason": "제5조에서 정한 국외 추완에 해당하지 않는 이 신청에도 사유 소멸 당시의 소재에 관한 단서는 준용된다고 보았다."
+        }
+      }
+    },
+    "expected": {
+      "pleadingClosure": {
+        "rules": {
+          "RULE-AL-5-CURE": "false",
+          "RULE-AL-8-2-BASIS": "true",
+          "RULE-AL-8-2-CURE": "true",
+          "RULE-AL-8-2-CURE-APPLIED": "true",
+          "RULE-AL-8-2-EXCLUSION-APPLIED": "true",
+          "RULE-CIVPROC-173-1": "false"
+        },
+        "judgments": {
+          "institutionalFact:procedural_cure_available(cureApplicant,missedAct)": "true",
+          "institutionalFact:procedural_cure_excludes_court_adjustment(cureApplicant,missedAct)": "true"
         }
       }
     }

@@ -2381,6 +2381,16 @@
   "RULE-AL-8-2-BASIS": [
     {
       "phrase": "특별한 규정이 없는 사항",
+      "path": "/norms/0/id",
+      "expected": "NORM-AL-CURE-SCOPE"
+    },
+    {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/pre/args/0/op",
+      "expected": "legalAssessment"
+    },
+    {
+      "phrase": "특별한 규정이 없는 사항",
       "path": "/pre/args/0/args/0",
       "expected": "AL-SLOT-8-CURE"
     },
@@ -2392,17 +2402,52 @@
   ],
   "RULE-AL-8-2-CURE": [
     {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/normPremises/0/id",
+      "expected": "NORM-AL-CURE-SCOPE"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/adaptedNorms/0/id",
+      "expected": "NORM-AL-CURE-AVAILABLE"
+    },
+    {
       "phrase": "민사소송법",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/0/args/0",
       "expected": "RULE-CIVPROC-173-1-START"
     },
     {
       "phrase": "준용한다",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
       "expected": "RULE-AL-5-CURE"
+    },
+    {
+      "phrase": "민사소송법",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0",
+      "expected": "curePartyAbroadAtRemoval"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/op",
+      "expected": "legalAssessment"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+      "expected": "AL-SLOT-8-FOREIGN"
     }
   ],
   "RULE-AL-8-2-CURE-APPLIED": [
+    {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/normPremises/0/id",
+      "expected": "NORM-AL-CURE-SCOPE"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/norms/0/id",
+      "expected": "NORM-AL-CURE-AVAILABLE"
+    },
     {
       "phrase": "준용한다",
       "path": "/derivedFrom",
@@ -2417,11 +2462,26 @@
   "RULE-AL-8-2-EXCLUSION": [
     {
       "phrase": "특별한 규정이 없는 사항",
-      "path": "/pre/args/0",
-      "expected": "RULE-AL-8-2-BASIS"
+      "path": "/normPremises/0/id",
+      "expected": "NORM-AL-CURE-SCOPE"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/adaptedNorms/0/id",
+      "expected": "NORM-AL-CURE-NO-ADJUSTMENT"
     }
   ],
   "RULE-AL-8-2-EXCLUSION-APPLIED": [
+    {
+      "phrase": "특별한 규정이 없는 사항",
+      "path": "/normPremises/0/id",
+      "expected": "NORM-AL-CURE-SCOPE"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/norms/0/id",
+      "expected": "NORM-AL-CURE-NO-ADJUSTMENT"
+    },
     {
       "phrase": "준용한다",
       "path": "/derivedFrom",
@@ -2585,6 +2645,11 @@
       "phrase": "행정심판청구가 있은 때",
       "path": "/pre/args/1/args/0/args/1/args/1/args/0/dayLE/earlier/event/key",
       "expected": "administrativeAppealDate"
+    },
+    {
+      "phrase": "행정심판청구가 있은 때",
+      "path": "/pre/args/1/args/1/args/1/op",
+      "expected": "legalAssessment"
     },
     {
       "phrase": "행정심판청구가 있은 때",
