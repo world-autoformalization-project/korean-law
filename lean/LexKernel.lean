@@ -25,6 +25,7 @@ import LexKernel.CompletionTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
 import LexKernel.LegalAssessmentTests
+import LexKernel.RulePartitionTests
 import LexKernel.ExpressiveBoundary
 import LexKernel.CompletionBoundary
 import LexKernel.NamedCondition

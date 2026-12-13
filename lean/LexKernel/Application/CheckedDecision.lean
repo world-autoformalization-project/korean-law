@@ -3,6 +3,8 @@ import LexKernel.Semantics.Transitions
 namespace LexKernel.Application
 
 def checkStipulations (p : Program) (c : Case) : Except String Unit := do
+  let keys := c.stipulations.map fun s => s.1.canonical
+  unless keys.eraseDups == keys do throw "duplicate stipulation"
   for (key,v) in c.stipulations do
     unless p.keys.contains key.canonical do throw "no in-force judgment for stipulation"
     if v != .tTrue then
