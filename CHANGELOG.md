@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Preserve same-scope conflicts between independently supported final findings in the next evaluation.
 - Allow review of one named norm in a completely partitioned source edition and preserve unrelated grounds.
 - Prove exchange for independent steps and partition the scope of historical effects, editions and exact balances.
 - Pass a dated assignment and actual payment balances to a later decision with independent receipt grounds.

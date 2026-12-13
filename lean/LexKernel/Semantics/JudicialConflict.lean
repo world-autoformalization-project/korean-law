@@ -1,0 +1,266 @@
+import LexKernel.Semantics.Composition
+
+/-! One directed use of a scoped answer. A judgment and its producer's
+    support are checked at issuance against the record available at query time. -/
+namespace LexKernel.JudicialConflict
+open Semantics
+
+structure Issue where
+  claimant : String
+  opponent : String
+  objectId : String
+  jurisdiction : String
+  reference : Date
+  act : String
+  question : ActQuestion
+  deriving DecidableEq
+
+def Issue.finding (i : Issue) (positive : Bool) := Judgment.finding i.act i.question positive
+
+private def reserved (k : String) := k.startsWith "@judicial/"
+
+def Issue.address (i : Issue) :=
+  "@judicial/" ++ (Lean.toJson [i.claimant,i.opponent,i.objectId,i.jurisdiction,i.reference.iso,
+    i.act,i.question.parts.1,i.question.parts.2]).compress
+
+def Issue.premise (i : Issue) : ConditionExpr := .fact i.address "scoped judicial answer"
+
+/-- External certification of scope, finality, recording and priority.
+    Equal rank gives neither side priority. Dates never break a tie. -/
+structure Ruling where
+  producer : String
+  issue : Issue
+  affirmed : Bool
+  issuedOn : Date
+  finalOn : Date
+  recorded : Date
+  basis : String
+  rank : Nat := 0
+
+structure Path where
+  ruling : Ruling
+  support : Truth3
+
+structure Record where
+  knownAt : Date
+  history : Date → Option DutyDay
+
+def Record.support (day : Record) (r : Ruling) : Truth3 :=
+  match day.history r.issuedOn with
+  | some d => if d.input.timeline.asOf == r.issuedOn then
+      d.support r.producer (r.issue.finding r.affirmed) else .tUnknown
+  | none => .tUnknown
+
+theorem supported_at_issue (day : Record) (r : Ruling) (h : day.support r = .tTrue) :
+    ∃ d, day.history r.issuedOn = some d ∧ d.input.timeline.asOf = r.issuedOn ∧
+      d.support r.producer (r.issue.finding r.affirmed) = .tTrue := by
+  unfold Record.support at h
+  split at h
+  · rename_i d found
+    split at h
+    · rename_i same
+      exact ⟨d,found,eq_of_beq same,h⟩
+    · contradiction
+  · contradiction
+
+def select (i : Issue) (day : Record) (entries : List Ruling) : List Path :=
+  entries.filterMap fun r =>
+    let now := day.knownAt
+    if r.issue == i && r.issuedOn.le r.finalOn && r.finalOn.le now && r.recorded.le now then
+      some ⟨r,day.support r⟩
+    else none
+
+theorem outside (i : Issue) (day : Record) (r : Ruling) (rs : List Ruling)
+    (h : r.issue ≠ i) : select i day (r :: rs) = select i day rs := by
+  simp [select,h]
+
+theorem later_record (i : Issue) (day : Record) (r : Ruling) (rs : List Ruling)
+    (h : day.knownAt.lt r.recorded = true) :
+    select i day (r :: rs) = select i day rs := by
+  have late : r.recorded.le day.knownAt = false := by
+    simpa [Date.le,Date.lt] using h
+  simp [select,late]
+
+/-- Conflict among supported rulings is visible even after resolution. -/
+def conflict (xs : List Path) :=
+  (xs.any fun x => x.ruling.affirmed && x.support == .tTrue) &&
+  (xs.any fun x => !x.ruling.affirmed && x.support == .tTrue)
+
+private def wins (xs : List Path) (positive : Bool) :=
+  xs.any fun x => x.ruling.affirmed == positive && x.support == .tTrue &&
+    xs.all fun y => y.ruling.affirmed == positive || y.support == .tFalse ||
+      y.ruling.rank < x.ruling.rank
+
+def resolve (xs : List Path) : Truth3 :=
+  match wins xs true, wins xs false with
+  | true,false => .tTrue
+  | false,true => .tFalse
+  | _,_ => .tUnknown
+
+theorem order_irrelevant {xs ys : List Path} (h : xs.Perm ys) :
+    resolve xs = resolve ys := by
+  have same (sign : Bool) : wins xs sign = wins ys sign := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [wins,List.any_eq_true,Bool.and_eq_true,List.all_eq_true,h.mem_iff]
+  simp only [resolve,same]
+
+theorem selection (i : Issue) (day : Record) (rs : List Ruling) (x : Path)
+    (h : x ∈ select i day rs) :
+    x.ruling ∈ rs ∧ x.ruling.issue = i ∧ x.ruling.issuedOn.le x.ruling.finalOn ∧
+    x.ruling.finalOn.le day.knownAt ∧
+    x.ruling.recorded.le day.knownAt ∧
+    x.support = day.support x.ruling := by
+  obtain ⟨r,mem,hit⟩ := List.mem_filterMap.mp h
+  dsimp only at hit
+  split at hit
+  · rename_i ok
+    simp only [Bool.and_eq_true, beq_iff_eq] at ok
+    cases hit
+    exact ⟨mem,ok.1.1.1,ok.1.1.2,ok.1.2,ok.2,rfl⟩
+  · contradiction
+
+theorem declaration_order (i : Issue) (day : Record) {xs ys : List Ruling} (h : xs.Perm ys) :
+    resolve (select i day xs) = resolve (select i day ys) :=
+  order_irrelevant (h.filterMap _)
+
+theorem tie (a b : Ruling) (yes : a.affirmed = true) (no : b.affirmed = false)
+    (equal : a.rank = b.rank) :
+    resolve [⟨a,.tTrue⟩,⟨b,.tTrue⟩] = .tUnknown := by
+  simp [resolve,wins,yes,no,equal]
+
+private def flag : Truth3 → Option Fact
+  | .tTrue => some (.flag true)
+  | .tFalse => some (.flag false)
+  | .tUnknown => none
+
+structure Result where
+  issue : Issue
+  paths : List Path
+  input : Case
+  consumer : Program
+  layer : EvalLayer
+  result : RefEvalResult
+  derived : input.derivedKeys.contains issue.address = true
+  value : input.fact issue.address = flag (resolve paths)
+  decided : result = (consumer.effectsAt input layer).result
+
+theorem Result.premise_read (r : Result) (layer : EvalLayer) (who : String) (negative : Bool) :
+    r.consumer.lower r.input layer who negative r.issue.premise =
+      .atom (.fixedJudgment (resolve r.paths)) := by
+  simp only [Issue.premise,Program.lower,evidence,r.value,r.derived]
+  cases resolve r.paths <;> cases layer <;> rfl
+
+def Result.support (r : Result) (id : String) (key : Judgment) :=
+  DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
+
+private def wellFormed (i : Issue) :=
+  ![i.claimant,i.opponent,i.objectId,i.jurisdiction,i.act,i.question.parts.2].any isBlankString &&
+  Date.parse i.reference.iso == some i.reference
+
+/-- Require a binding for every occurrence of either signed key. Rulings
+    are terminal in the source graph so an invisible ruling cannot affect
+    the support of a visible one through a second source rule. -/
+private def validateSources (i : Issue) (entries : List Ruling) (first : List StatutoryRule) :
+    Except String Unit := do
+  let names := entries.map Ruling.producer
+  if names.eraseDups != names then throw "duplicate judicial producer"
+  for e in entries do
+    if !wellFormed e.issue || isBlankString e.basis ||
+        !e.issuedOn.le e.finalOn || !e.issuedOn.le e.recorded ||
+        [e.issuedOn,e.finalOn,e.recorded].any (fun d => Date.parse d.iso != some d) ||
+        !first.any (fun r => r.id == e.producer && r.claims == [e.issue.finding e.affirmed]) then
+      throw "invalid judicial binding"
+  let (judicial,other) := first.partition (fun r => names.contains r.id)
+  Composition.independentOf other judicial
+  for r in first do
+    for sign in [true,false] do
+      if r.claims.contains (i.finding sign) &&
+          !entries.any (fun e => e.producer == r.id && e.issue.finding e.affirmed == i.finding sign) then
+        throw "unbound judicial finding"
+  for r in judicial do
+    if !entries.any (fun e => e.producer == r.id && r.claims == [e.issue.finding e.affirmed]) ||
+        !r.overrides.isEmpty || !r.rebuts.isEmpty || r.obligation.isSome || r.transition.isSome ||
+        r.scopedEffect.isSome || r.premiseDate.isSome || !r.supersedes.isEmpty ||
+        r.anchor != "asOf" || !r.normPremises.isEmpty ||
+        Date.parse r.source.startDate.iso != some r.source.startDate ||
+        r.source.endDate.any (fun d => Date.parse d.iso != some d || d.lt r.source.startDate) ||
+        r.leaves.any (fun x => match x with
+          | .judgment .. | .supportedBy .. | .normValid .. => true
+          | _ => false) then throw "expected a terminal signed ruling"
+
+/-- First restrict disclosure to the query record. A later disclosure can
+    document an earlier fact, but a later legal onset cannot. Even scheduled
+    future events cannot be premises of a completed judicial act. -/
+def atIssuance (raw : Case) (issued : Date) : Case :=
+  let visible := raw.atRecord
+  {visible.atExercise issued with
+    timeline := ⟨issued, fun k => (visible.timeline.event k).filter (·.le issued)⟩
+    disclosed := fun _ => none
+    recorded := fun _ => none}
+
+theorem future_fact (c : Case) (issued d : Date) (k : String)
+    (onset : c.evidenceFrom k = some d) (later : issued.lt d = true) :
+    (atIssuance c issued).fact k = none ∧ (atIssuance c issued).slot k = none ∧
+    (atIssuance c issued).assessment k = none := by
+  simp [atIssuance, Case.atExercise, Case.atRecord, onset, later]
+  split <;> simp_all
+
+theorem undisclosed (c : Case) (issued d : Date) (k : String)
+    (date : c.disclosed k = some d) (later : c.timeline.asOf.lt d = true) :
+    (atIssuance c issued).fact k = none ∧ (atIssuance c issued).slot k = none ∧
+    (atIssuance c issued).assessment k = none := by
+  simp [atIssuance, Case.atExercise, Case.atRecord, date, later]
+
+/-- A single issue and as-of date per call. Consumer rules may use the
+    protected premise at either polarity, including in exceptions. -/
+def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+  let first ← checkedRules before
+  let last ← checkedRules after
+  let now := raw.timeline.asOf
+  let k := i.address
+  if (raw.timeline.event "asOf").isSome || !wellFormed i || Date.parse now.iso != some now || now.lt i.reference then
+    throw "invalid judicial query"
+  if !raw.stipulations.isEmpty || raw.present k || raw.derivedKeys.contains k ||
+      (raw.disclosed k).isSome || (raw.recorded k).isSome || (raw.evidenceFrom k).isSome ||
+      (raw.rosters.lookup k).isSome then throw "judicial input collision"
+  checkSharedObservations (first ++ last)
+  (ObservationKeys.ofRules (first ++ last)).checkSlots raw
+  Composition.isolated first last
+  validateSources i entries first
+  let keys := ObservationKeys.ofRules first
+  if (keys.facts ++ keys.events ++ keys.slots ++ keys.rosters ++ keys.guards).any reserved then
+    throw "source reads a judicial port"
+  for r in last do
+    if r.anchor != "asOf" || r.premiseDate.isSome || r.obligation.isSome ||
+        r.transition.isSome || r.scopedEffect.isSome || r.indirectRead reserved ||
+        r.inputs.any (fun p => reserved p.1) || r.leaves.any (·.invalidPort reserved [k]) then
+      throw "invalid judicial successor"
+  let visible := raw.atRecord
+  let c := {visible with rosters := visible.stageRosters first}
+  let p ← buildProgram before c
+  let h := p.effectsAt c layer
+  let _ ← h.transitions
+  let dates := (entries.filter (fun r => r.issue == i && r.finalOn.le now &&
+    r.recorded.le now)).map Ruling.issuedOn
+  let days ← dates.eraseDups.mapM fun issued => do
+    let past := atIssuance raw issued
+    let input := {past with rosters := past.stageRosters first}
+    let q ← buildProgram before input
+    -- Terminal rulings neither rely on historical producers nor receive
+    -- attacks. Compile the dated input directly to preserve deferred guards.
+    let fixed := refEvalProgram (q.compile input h.layer) (q.environment input) h.layer
+    return (issued,DutyDay.mk q input fixed)
+  let paths := select i ⟨now,fun d => days.lookup d⟩ entries
+  let input := {visible with
+    rosters := visible.stageRosters last
+    derivedKeys := k :: visible.derivedKeys
+    fact := fun x => if x == k then flag (resolve paths) else visible.fact x
+    evidenceFrom := fun x => if x == k then some now else visible.evidenceFrom x}
+  let consumer ← buildProgram after input
+  let historical := days.flatMap fun row => row.2.program.rules
+  checkRosters (p.rules ++ historical ++ consumer.rules) visible.rosters
+  let fixed := (consumer.effectsAt input h.layer).result
+  return ⟨i,paths,input,consumer,h.layer,fixed,by simp [input,k],by simp [input,k],rfl⟩
+
+end LexKernel.JudicialConflict
