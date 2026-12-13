@@ -81,7 +81,8 @@ private theorem failed_mandate_never_adopts (voters : Relation Seat) (attendance
     (q : StateQuery) :
     (motion voters attendance votes .tFalse).applyTo (fun _ => .tFalse) q = .tFalse := by
   have stop (x : Truth3) : k3And2 .tFalse x = .tFalse := by cases x <;> rfl
-  simp only [InstitutionalAct.applyTo, InstitutionalAct.effective, InstitutionalAct.valid, motion,
+  simp only [InstitutionalAct.applyTo, InstitutionalAct.effective, InstitutionalAct.operative,
+    InstitutionalAct.authorizedExercise, motion,
     k3And, stop, Option.any, ↓reduceIte, Bool.false_eq_true]
   split <;> rfl
 

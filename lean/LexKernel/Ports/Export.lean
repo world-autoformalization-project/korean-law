@@ -30,6 +30,7 @@ def position (p : Position) : Json :=
 def judgment : Judgment → Json
   | .position p => node "position" [position p]
   | .institution k args => node "institution" [.str k,toJson args]
+  | .finding a q yes => node "finding" [.str a,.str q.parts.1,.str q.parts.2,toJson yes]
   | .validity a k => node "validity" [.str a,.str ((reprStr k).drop "LexKernel.LegalValidity.".length)]
 
 def dutyEvent (e : DutyEvent) : Json :=

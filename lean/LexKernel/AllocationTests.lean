@@ -68,6 +68,11 @@ private def check : Except String Unit := do
       (← size j "groups") == 2 && (← size j "boundEffects") == 4 &&
       (← size j "boundValidities") == 2 && (← size j "conflicts") == 2 &&
       (← size j "mutexViolations") == 0 do throw "joint projection"
+  let opposed := fun (r : StatutoryRule) yes =>
+    {r with additional := [.finding "act" (.opposability "payor") yes]}
+  let findings ← run [opposed one true,opposed two false]
+  unless (← size findings "boundFindings") == 2 && (← size findings "boundValidities") == 0 &&
+      (← size findings "conflicts") == 2 do throw "opposability conflicts lost"
   let opened ← run rules [x,y] true
   unless (← amounts opened) == [("x","A",0,60),("y","A",0,120)] do throw "open bounds"
   -- The second producer qualifies for each row, but fails on the combined input.

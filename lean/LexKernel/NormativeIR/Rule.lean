@@ -86,8 +86,24 @@ inductive TemporalEffect where
 inductive Judgment where
   | institution (predicate : String) (args : List String)
   | position (p : Position)
-  | validity (act : String) (status : LegalValidity String)
+  | validity (act : String) (status : LegalValidity)
+  /-- Explicit denial is itself a conclusion. Failure to prove the positive
+      proposition never manufactures its negative. -/
+  | finding (act : String) (question : ActQuestion) (affirmed : Bool)
   deriving Repr, DecidableEq
+
+/-- Independent grants of the same power share one key. Put a deadline
+    in the grant's temporal premise so that it is tested at exercise. -/
+def Judgment.revocationPower (act holder counterparty : String) : Judgment :=
+  .position (.power holder counterparty {id := "revoke", qualifiers := [("act",act)]})
+
+def ActQuestion.parts : ActQuestion → String × String
+  | .opposability who => ("opposability",who)
+  | .enforceability item => ("enforceability",item)
+  | .operativeness effect => ("operativeness",effect)
+  | .invalidatingGround ground => ("invalidatingGround",ground)
+  | .lawfulness standard => ("lawfulness",standard)
+  | .reviewability remedy => ("reviewability",remedy)
 
 structure Slot where
   id : String
@@ -371,7 +387,7 @@ def StatutoryRule.conclusions (r : StatutoryRule) := r.primary :: r.additional
 def Judgment.firstPosition (xs : List Judgment) : Option Position :=
   xs.findSome? (fun | .position p => some p | _ => none)
 
-def Judgment.firstValidity (xs : List Judgment) : Option (LegalValidity String) :=
+def Judgment.firstValidity (xs : List Judgment) : Option (LegalValidity) :=
   xs.findSome? (fun | .validity _ v => some v | _ => none)
 
 def StatutoryRule.effect (r : StatutoryRule) := Judgment.firstPosition r.conclusions

@@ -15,7 +15,8 @@ private def layered (layers : EffectLayers) (fields : List (String × Json))
 private def transitionFields (c : Case) (records : List TransitionRecord) (r : TransitionRecord) :=
   let a := r.act
   let q := r.query c.timeline.asOf
-  [("power",truth a.power),("exercise",truth a.exercise),("lawful",truth a.lawful),
+  [("exists",truth (a.existsAt q.knownAt)),("authorizedExercise",truth (a.authorizedExercise q.knownAt)),
+    ("power",truth a.power),("exercise",truth a.exercise),("lawful",truth a.lawful),
     ("valid",truth (a.valid q.knownAt)),("support",truth a.support),("effective",truth (a.effective q)),
     ("state",truth (r.state c records))] ++
     (if r.supersedes.isEmpty then [] else [("displacement",truth (r.effect q).displacement)])

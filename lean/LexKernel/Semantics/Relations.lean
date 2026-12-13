@@ -24,10 +24,12 @@ def conflict (a b : Position) : Bool :=
   | .claim h c t, .claim i d u => h == i && c == d && t == u.flip
   | _, _ => false
 
-/-- A validity conflict concerns the same act. Its identity is independent of
-    any positions which happen to be established by either rule. -/
+/-- A validity conflict concerns the same act. Findings additionally
+    require the same issue and target. Arbitrary institutional predicates
+    have no built-in contrary, even if their names suggest one. -/
 def Judgment.conflicts : Judgment → Judgment → Bool
   | .position p, .position q => conflict p q
+  | .finding a q v, .finding b r w => a == b && q == r && v != w
   | .validity a .valid, .validity b .void
   | .validity a .void, .validity b .valid => a == b
   | _, _ => false
@@ -46,8 +48,7 @@ structure BoundRule where
 def bindEffects (actor : String → String) (conclusions : List Judgment) : List Judgment :=
   conclusions.filterMap fun
     | .position p => some (.position (bindPosition actor p))
-    | .validity a (.voidable holder deadline) =>
-      some (.validity a (.voidable (actor holder) deadline))
+    | .finding act q yes => some (.finding act (q.bindParty actor) yes)
     | k@(.validity ..) => some k
     | .institution .. => none
 

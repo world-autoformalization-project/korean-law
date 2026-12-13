@@ -56,7 +56,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let roles := (p.rules.filter (fun rule => shared rule.id)).flatMap fun rule =>
     rule.conclusions.flatMap fun
       | .position pos => let (_,a,b,_) := positionParts pos; [a,b]
-      | .validity _ (.voidable holder _) => [holder]
+      | .finding _ (.opposability who) _ => [who]
       | _ => []
   let assigned := fun role => (group.members.filterMap (fun m => m.bindings.lookup role)).eraseDups
   for role in roles.eraseDups do
@@ -193,17 +193,20 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
   let describe := fun (a : BoundEffect) =>
     let detail := match a.conclusion with
       | .position p => ("effect",position p)
+      | k@(.finding ..) => ("finding",judgment k)
       | k => ("validity",judgment k)
     Json.mkObj [("relation",.str a.origin.relation), ("rule",.str a.origin.rule), detail]
   let positions := effects.filter fun a => match a.conclusion with | .position .. => true | _ => false
   let validities := effects.filter fun a => match a.conclusion with | .validity .. => true | _ => false
+  let findings := effects.filter fun a => match a.conclusion with | .finding .. => true | _ => false
   let conflicts := (conflictingPairs effects).map fun (a,b) => [describe a,describe b]
   let excess := (laws.flatMap (·.mutexes)).flatMap (·.excess active)
   let amounts := if multiple then ("amounts",toJson (caps.map (·.amountKey)))
     else ("amount",.str first.amountKey)
   return .mkObj [("scopeRole",.str first.scopeRole),("openWorld",toJson openWorld),
     ("groups",toJson groups), ("boundEffects",toJson (positions.map describe)),
-    ("boundValidities",toJson (validities.map describe)), ("conflicts",toJson conflicts),
+    ("boundFindings",toJson (findings.map describe)), ("boundValidities",toJson (validities.map describe)),
+    ("conflicts",toJson conflicts),
     ("mutexViolations",toJson excess), amounts, ("allocations",toJson results)]
 
 end LexKernel.Application

@@ -138,7 +138,7 @@ function checkConclusions({id,conclusions,effect,validity}) {
   assert.ok(Array.isArray(conclusions) && conclusions.length > 0,id+" lacks a conclusion");
   const positions=[];
   for(const {op,args} of conclusions) {
-    assert.ok(["position","institution","validity"].includes(op),id+" unsupported conclusion "+op);
+    assert.ok(["position","institution","validity","finding"].includes(op),id+" unsupported conclusion "+op);
     assert.ok(Array.isArray(args),id);
     if(op==="position") {
       assert.equal(args.length,1,id);
@@ -148,6 +148,14 @@ function checkConclusions({id,conclusions,effect,validity}) {
         assert.ok(typeof position[key]==="string" && position[key].trim(),id+" missing "+key);
       }
       positions.push(position);
+    } else if(op==="finding") {
+      assert.equal(args.length,4,id);
+      const [act,question,target,affirmed]=args;
+      assert.ok(typeof act==="string" && act.trim(),id+" missing act");
+      assert.ok(["opposability","enforceability","operativeness","invalidatingGround","lawfulness","reviewability"]
+        .includes(question),id+" unknown act question");
+      assert.ok(typeof target==="string" && target.trim(),id+" missing target");
+      assert.equal(typeof affirmed,"boolean",id+" missing finding polarity");
     } else {
       assert.equal(args.length,2,id);
       assert.ok(typeof args[0]==="string" && args[0].trim(),id);
@@ -181,6 +189,15 @@ test("a constitutive conclusion cannot invent a position or assert norm validity
   assert.throws(()=>checkConclusions({...rule,effect:{kind:"claim"}}),/first declared position/);
   assert.throws(()=>checkConclusions({...rule,conclusions:[]}),/lacks a conclusion/);
   assert.throws(()=>checkConclusions({...rule,conclusions:[{op:"normValid",args:["A"]}]}),/unsupported conclusion/);
+});
+test("a finding identifies a target and carries explicit polarity independently of validity",()=>{
+  const finding=(...args)=>({id:"example",effect:null,validity:null,conclusions:[{op:"finding",args}]});
+  const rule=finding("contract","opposability","buyer",false);
+  checkConclusions(rule);
+  assert.throws(()=>checkConclusions({...rule,validity:"LexKernel.LegalValidity.valid"}),/inconsistent act validity/);
+  assert.throws(()=>checkConclusions(finding("contract","opposability","",true)),/missing target/);
+  assert.throws(()=>checkConclusions(finding("contract","lawfulness","notice","false")),/missing finding polarity/);
+  assert.throws(()=>checkConclusions(finding("contract","validity","buyer",true)),/unknown act question/);
 });
 test("9 Only Lean evaluates statutes, projections are deterministic",()=>{
   for(const p of [...files("src"),...files("tests"),...files("scripts"),...files("lean/LexKernel"),...files("rust/src")]) {

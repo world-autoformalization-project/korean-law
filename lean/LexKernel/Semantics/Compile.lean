@@ -33,6 +33,7 @@ def Judgment.ir : Judgment → JudgmentKeyIR
     let scopedKey := Json.arr #[key,toJson (act.scopes.map ActionScope.json)]
     .juralPosition kind a b (if act.scopes.isEmpty then key else scopedKey).compress
   | .institution id args => .institutionalFact id args
+  | .finding act q yes => .actFinding act q yes
   | .validity a k => .actValidity (toJson (a,reprStr k)).compress
 
 def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
@@ -231,6 +232,8 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
     | _ => none
   for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
       packages.flatMap (·.stipulable) do
+    if let .finding act question _ := k then
+      if isBlankString act || isBlankString question.parts.2 then throw "invalid act finding"
     if let .position p := k then
       let (_,a,b,act) := positionParts p
       for scope in act.scopes do

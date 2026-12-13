@@ -45,8 +45,13 @@ def ScopedEffectSpec.applies (s : ScopedEffectSpec) (t : EventTimeline) (support
       optBoolToTruth3 (scope.begins.map (·.le q.asOf))]
   else .tFalse
 
-/-- Lawfulness is an independent observation. A law requiring compliance for
-    validity must put that requirement in `formalities` explicitly. -/
+/-- Statutory transitions require an authorized exercise. An independently
+    recorded act may instead have separate findings on its validity and
+    the operation of a particular effect. Neither supplies a power. -/
+inductive ActBasis where
+  | exercise
+  | assessed (observedAt : Date) (validity operation : Truth3)
+
 structure InstitutionalAct where
   scope : EffectScope
   occurred : Option Date
@@ -59,14 +64,28 @@ structure InstitutionalAct where
   knownFrom : Option Date := none
   /-- An explicit end event whose date is not in the record. -/
   endUnknown : Bool := false
+  basis : ActBasis := .exercise
+
+def InstitutionalAct.existsAt (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
+  if e.knownFrom.any (knownAt.lt ·) then .tFalse else
+    k3And2 e.exercise (optBoolToTruth3 (e.occurred.map (·.le knownAt)))
+
+def InstitutionalAct.authorizedExercise (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
+  k3And [e.power, e.formalities, e.existsAt knownAt]
 
 def InstitutionalAct.valid (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
-  if e.knownFrom.any (knownAt.lt ·) then .tFalse else
-    k3And [e.power, e.exercise, e.formalities, optBoolToTruth3 (e.occurred.map (·.le knownAt))]
+  match e.basis with
+  | .exercise => e.authorizedExercise knownAt
+  | .assessed d validity _ => k3And2 (e.existsAt knownAt) (if knownAt.lt d then .tUnknown else validity)
+
+def InstitutionalAct.operative (e : InstitutionalAct) (knownAt : Date) : Truth3 :=
+  match e.basis with
+  | .exercise => e.authorizedExercise knownAt
+  | .assessed d _ operation => k3And2 (e.existsAt knownAt) (if knownAt.lt d then .tUnknown else operation)
 
 def InstitutionalAct.effective (e : InstitutionalAct) (q : StateQuery) : Truth3 :=
   if e.scope.matches q then
-    k3And [e.valid q.knownAt, if e.endUnknown then k3And2 e.support .tUnknown else e.support,
+    k3And [e.operative q.knownAt, if e.endUnknown then k3And2 e.support .tUnknown else e.support,
       optBoolToTruth3 (e.scope.begins.map (·.le q.asOf))]
   else .tFalse
 
@@ -95,9 +114,16 @@ theorem before_start_unchanged (e : InstitutionalAct) (before : InstitutionalSta
 theorem before_event_unchanged (e : InstitutionalAct) (before : InstitutionalState)
     (q : StateQuery) (d : Date) (atDate : e.occurred = some d) (future : d.le q.knownAt = false) :
     e.applyTo before q = before q := by
-  have invalid : e.valid q.knownAt = .tFalse := by
-    simp only [InstitutionalAct.valid, atDate, Option.map, future, optBoolToTruth3, k3And]
-    split <;> first | rfl | cases e.exercise <;> cases e.power <;> cases e.formalities <;> rfl
+  have absent : e.existsAt q.knownAt = .tFalse := by
+    simp only [InstitutionalAct.existsAt, atDate, Option.map, future, optBoolToTruth3]
+    split <;> first | rfl | cases e.exercise <;> rfl
+  have invalid : e.operative q.knownAt = .tFalse := by
+    simp only [InstitutionalAct.operative, InstitutionalAct.authorizedExercise, absent, k3And]
+    cases e.basis with
+    | exercise => cases e.power <;> cases e.formalities <;> rfl
+    | assessed atDate _ value =>
+      exact (show ∀ v : Truth3, k3And2 .tFalse v = .tFalse by intro v; cases v <;> rfl)
+        (if q.knownAt.lt atDate then .tUnknown else value)
   have stopped (x : Truth3) : k3And2 .tFalse x = .tFalse := by cases x <;> rfl
   simp only [InstitutionalAct.applyTo, InstitutionalAct.effective, invalid, k3And, stopped]
   cases e.scope.matches q <;> cases e.establishes <;> cases before q <;> rfl
@@ -503,17 +529,42 @@ def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
 /-- The effective layer governs every exercise, accrual, checkpoint and
     present support query. A caller never supplies a second fixed point. -/
 structure HistoryEffects where
+  observedAt : Date
   layer : EvalLayer
   compiled : CoreProgram
   result : RefEvalResult
   transitions : Except String (List TransitionRecord)
   obligations : List ObligationRecord
 
+/-- Read the two public conclusions from one evaluated layer. Unasserted
+    answers supply no support. Neither silence nor conflicting determinate
+    answers decide the issue. Both paths remain in the judgment audit. -/
+private def HistoryEffects.answer (h : HistoryEffects) (positive negative : Judgment) : Truth3 :=
+  let supported := fun (k : Judgment) =>
+    let i := h.compiled.judgments.indexOf k.ir
+    if i < h.compiled.judgments.length then h.result.judgmentTruth h.compiled i else .tFalse
+  match supported positive, supported negative with
+  | .tTrue, .tFalse => .tTrue
+  | .tFalse, .tTrue => .tFalse
+  | _, _ => .tUnknown
+
+def HistoryEffects.finding (h : HistoryEffects) (act : String) (question : ActQuestion) : Truth3 :=
+  h.answer (.finding act question true) (.finding act question false)
+
+/-- Assess one independently recorded act for the named standard and effect.
+    The caller supplies its occurrence, competence and scope. This projection
+    cannot change a transition's authority, WFS result or history. -/
+def InstitutionalAct.assess (e : InstitutionalAct) (h : HistoryEffects)
+    (act standard effect : String) : InstitutionalAct :=
+  let validity := h.answer (.validity act .valid) (.validity act .void)
+  {e with lawful := h.finding act (.lawfulness standard)
+          basis := .assessed h.observedAt validity (h.finding act (.operativeness effect))}
+
 private def Program.replayEffects (p : Program) (c : Case) (l : EvalLayer) : HistoryEffects :=
   let c := c.atRecord
   let (compiled,h) := p.replayLayer c l
   let result := refEvalProgram compiled (p.environment c) l
-  ⟨l,compiled,result,p.projectTransitions c l result h,p.projectObligations c result h⟩
+  ⟨c.timeline.asOf,l,compiled,result,p.projectTransitions c l result h,p.projectObligations c result h⟩
 
 def Program.effectsAt (p : Program) (c : Case) (layer : EvalLayer) : HistoryEffects :=
   p.replayEffects c (match layer with
