@@ -214,3 +214,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [행정소송의 추후보완](../docs/semantics/administrative-remedies.md)에서 준용 범위에 대한 판단과 보완 사실의 증명을 별도로 기재합니다.
 
 [단계별 합성](../docs/semantics/composition.md)과 [순환 합성](../docs/semantics/cyclic-composition.md)은 전달받은 미결 판단과 수량을 사실 증명의 종결 대상에서 제외합니다.
+
+[채권 이전과 변제](../docs/semantics/duty-successors.md)에서는 지급 시점의 채권관계와 별도 수령 근거를 확인한 뒤 잔액과 당사자 지위를 다음 단계로 전달합니다.

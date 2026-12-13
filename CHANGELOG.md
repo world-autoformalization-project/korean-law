@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Pass a dated assignment and actual payment balances to a later decision with independent receipt grounds.
 - Separate administrative cure assessments from evidence and trace the scope and grounds for applying the civil procedure provision.
 - Resolve explicit norm references through dated rule paths and preserve separate source and rule identities.
 - Add dated legal assessments without burden defaults and preserve unresolved judgments in civil exceptions.

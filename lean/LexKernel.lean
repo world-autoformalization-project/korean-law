@@ -46,6 +46,7 @@ import LexKernel.ObservationTests
 import LexKernel.InterpretationTests
 import LexKernel.OfficeTests
 import LexKernel.ObligationTests
+import LexKernel.DutySuccessorTests
 import LexKernel.ProfileTests
 import LexKernel.EnactmentTests
 import LexKernel.SlotEvidenceTests
