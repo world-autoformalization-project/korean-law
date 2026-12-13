@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Prove exchange for independent steps and partition the scope of historical effects, editions and exact balances.
 - Pass a dated assignment and actual payment balances to a later decision with independent receipt grounds.
 - Separate administrative cure assessments from evidence and trace the scope and grounds for applying the civil procedure provision.
 - Resolve explicit norm references through dated rule paths and preserve separate source and rule identities.
