@@ -14,7 +14,7 @@ def CoreCond.dependencies (p : CoreProgram) (neg : Bool) : CoreCond → List Sig
   | _ => []
 
 def CoreCond.slots : CoreCond → List String
-  | .atom (.slot k ..) => [k]
+  | .atom (.slot k ..) | .atom (.assessment k) => [k]
   | .nand a b => a.slots ++ b.slots
   | _ => []
 

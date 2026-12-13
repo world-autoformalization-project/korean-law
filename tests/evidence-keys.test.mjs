@@ -40,6 +40,16 @@ for (const [path, args] of [["lean/.lake/build/bin/lexkernel", []], ["rust/targe
     }
   });
 
+  test(exe + " rejects legal answers to evidentiary questions even before disclosure", () => {
+    const key = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
+    const answer = {kind:"assessment", value:false, basis:"scope", reason:"distinct acts"};
+    for (const timeline of [{}, {disclosed:{[key]:"2027-01-01"}}]) {
+      const reply = run({}, timeline, {slotInputs:{[key]:answer}});
+      assert.match(reply.error, /wrong slot input kind/);
+      assert.equal(reply.rules, undefined);
+    }
+  });
+
   test(exe + " catches ambiguous auxiliary names and misspelled visibility fields", () => {
     assert.match(run({auxiliaryObservation:true}, {events:{auxiliaryObservation:"2026-01-01"}}).error,
       /ambiguous observation name/);

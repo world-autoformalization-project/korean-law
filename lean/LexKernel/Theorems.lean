@@ -53,7 +53,7 @@ theorem omission (c : Case) (key : String) (h : c.fact key = none) :
 theorem open_record_has_no_pleading_default (p : Program) (c : Case)
     (h : c.procedure = .openRecord) :
     (p.decideCase c).closure = (p.decideCase c).adjudicative := by
-  simp [Program.decideCase,h]
+  simp [Program.decideCase,Program.decideSnapshot,Case.atRecord,h]
 
 
 private def sampleCase : Case :=
@@ -61,7 +61,7 @@ private def sampleCase : Case :=
 
 private def manySlots : Program :=
   let slots := (List.range 31).map fun i =>
-    ConditionExpr.slot {id := toString i, label := "open", bearer := "A"}
+    ConditionExpr.slot (.proof {id := toString i, label := "open", bearer := "A"})
   let cond := slots.foldr ConditionExpr.both (.absent "test")
   {rules := [{RULE_HL_4_1 with pre := cond}], keys := [], tables := []}
 

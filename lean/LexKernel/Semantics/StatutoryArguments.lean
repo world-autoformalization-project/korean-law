@@ -29,11 +29,17 @@ private def Target.ruleName : Justification.Target → Option String
   | .inference id | .undercut id => some id
   | _ => none
 
-private def observation (c : Case) : EvidenceRef → Except String (Option (EpistemicStatus String))
-  | .fact k => do
+private def observation (p : Program) (c : Case) (ref : EvidenceRef) :
+    Except String (Option (EpistemicStatus String)) := do
+  let key := match ref with | .fact k | .slot k => k
+  if (c.assessment key).isSome || (p.rules ++ p.editions).any (fun r =>
+      r.leaves.any (fun | .slot (.legal id _) => id == key | _ => false)) then
+    throw ("legal assessment used as evidence: " ++ key)
+  match ref with
+  | .fact k =>
     if (c.fact k).isSome && (evidence c k).isNone then throw ("expected boolean evidence: " ++ k)
     return evidence c k
-  | .slot k => pure (c.slot k)
+  | .slot k => return c.slot k
 
 /-- The public case builder checks all of these references. Defend the
     lower-level API too. An out-of-range lookup in a hand-assembled graph
@@ -112,7 +118,7 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
   let indexed := ids.zip (List.range ids.length)
   d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => do
-      return (k, ← assess d.burdens ctx k (← observation c k))
+      return (k, ← assess d.burdens ctx k (← observation p c k))
     let paths := (ws.filter (·.argument == a.id)).map fun w => (w.producer,w.key.canonical)
     let defeats := indexed.filterMap fun (id,i) =>
       let hits := fun e => match d.arguments.find? (·.id == id) with

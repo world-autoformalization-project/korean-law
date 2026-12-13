@@ -72,7 +72,7 @@ def parse (registry : List StatutePackage) (profiles : List Profile) (families :
   let c ← parseCase combined
   checkTerms families rows c
   let slots ← fields (optional combined "slotInputs")
-  let admitted := slots.filter fun (k,v) => (c.slot k).isSome || v == .str "undecided"
+  let admitted := slots.filter fun (k,v) => c.hasSlot k || v == .str "undecided"
   let instances := (rows.zip input).map fun (row,v) => Json.mkObj [
     ("grounding",optional v "grounding"),
     ("producers",.mkObj (row.rules.map fun k => (k,.str (address row.scope k))))]

@@ -39,7 +39,7 @@ def parse (j : Json) (c : Case) : Except String (Option Query) := do
   for k in slots do
     if let .ok v := input.getObjVal? k then
       if v == .str "undecided" then undecided := k :: undecided
-      else if (c.slot k).isNone then throw ("slot not visible at record cutoff: " ++ k)
+      else if !c.hasSlot k then throw ("slot not visible at record cutoff: " ++ k)
   let explicit ← match q.getObjVal? "assignments" with
     | .error _ => pure none
     | .ok a => do

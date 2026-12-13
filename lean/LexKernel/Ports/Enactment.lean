@@ -22,7 +22,9 @@ private def record (rules : List StatutoryRule) (j : Json) (dispute := false) :
   exact t timelineFields
   let schema := ObservationKeys.ofRules rules
   exact (optional t "events" (.mkObj [])) schema.events
-  exact (optional j "slotInputs" (.mkObj [])) schema.slots
+  let slots := optional j "slotInputs" (.mkObj [])
+  exact slots schema.slots
+  checkSlotKinds schema (← fields slots)
   let facts := schema.facts
   for (k,v) in ← fields (← j.getObjVal? "facts") do
     unless facts.contains k do throw ("unknown or misplaced proceeding fact: " ++ k)

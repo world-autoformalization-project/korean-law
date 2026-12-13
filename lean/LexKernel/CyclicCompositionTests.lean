@@ -49,7 +49,7 @@ private def inspect (rs : List StatutoryRule) (c := input) := do
 #guard (inspect [{seed with anchor := "@cycle/support/paid"}]).toOption.isNone
 #guard (inspect [{seed with pre := .temporal (.elapsed "@stage/principal" 1)}]).toOption.isNone
 #guard (inspect [{seed with outputs := [("cap",.lookup "rates" "limit" "region" "@cycle/date")]}]).toOption.isNone
-#guard (inspect [{a with pre := .slot ⟨"@cycle/hidden","hidden","party",.primaFacie⟩}]).toOption.isNone
+#guard (inspect [{a with pre := .slot (.proof ⟨"@cycle/hidden","hidden","party",.primaFacie⟩)}]).toOption.isNone
 #guard (inspect [a,b] {input with stipulations := [(node "a",.tTrue)]}).toOption.isNone
 #guard (inspect [a,b,seed] {input with disclosed := fun _ => some ⟨2026,4,1⟩}).toOption ==
   some (.tUnknown,.tUnknown)

@@ -135,9 +135,7 @@ theorem Program.lower_wf (p : Program) (c : Case) (l : EvalLayer)
   | slot _ | judgment _ | normValid _ => exact True.intro
   | supportedBy _ _ =>
     rw [Program.lower]
-    split
-    · exact Or.inl rfl
-    · exact True.intro
+    split <;> exact True.intro
   | cmp op a b => exact comparison_nonempty c p.tables op a b
   | neg _ a => exact ⟨a (!n), .inl rfl⟩
   | both _ _ a b => exact ⟨⟨a n,b n⟩,.inl rfl⟩
@@ -196,7 +194,7 @@ theorem Program.compiled_convergence (p : Program) (c : Case) (l : EvalLayer) :
 theorem Program.compiled_partiality (p : Program) (c : Case) (w : CaseEnv)
     (hw : w.wf) (hγ : (p.environment c).inGamma w) :
     let prog := p.compile c .epistemic
-    let current := (p.decideCase c).epistemic
+    let current := (p.decideSnapshot c).epistemic
     let exactResult := refEvalProgram prog w .epistemic
     ∀ j, j < prog.judgments.length →
       (current.judgmentTruth prog j = .tTrue → exactResult.judgmentTruth prog j = .tTrue) ∧

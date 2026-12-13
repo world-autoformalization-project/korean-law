@@ -110,7 +110,26 @@ structure Slot where
   label : String
   bearer : String
   standard : ProofStandard := .highProbability
-  deriving Repr
+  deriving Repr, DecidableEq
+
+/-- A legal assessment has neither a party nor an evidentiary threshold.
+    Existing proof declarations embed without changing their policy. -/
+inductive OpenSlot where
+  | proof (declaration : Slot)
+  | legal (id label : String)
+  deriving Repr, DecidableEq
+
+instance : Coe Slot OpenSlot := ⟨OpenSlot.proof⟩
+
+abbrev Slot.legal := OpenSlot.legal
+
+def OpenSlot.id : OpenSlot → String
+  | .proof s => s.id
+  | .legal k _ => k
+
+def OpenSlot.rename (id : String) : OpenSlot → OpenSlot
+  | .proof s => .proof {s with id}
+  | .legal _ label => .legal id label
 
 /-- Which assignment, if any, is authorized when the legislature or
     model author has supplied neither a party nor a procedural role? -/
@@ -123,7 +142,7 @@ inductive ConditionExpr where
   | fact (key label : String) (standard : Option ProofStandard := none)
       (bearer : Option String := none) (role : Option BurdenRoleIR := none)
       (fallback : FactFallback := .leaveOpen)
-  | slot (s : Slot)
+  | slot (s : OpenSlot)
   | judgment (key : Judgment)
   | normValid (ruleId : String)
   | supportedBy (producer : String) (key : Judgment)

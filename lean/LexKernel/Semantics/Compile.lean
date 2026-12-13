@@ -241,6 +241,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
             scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
           throw "invalid action scope"
   checkSharedObservations rules
+  ObservationKeys.checkReservedUses leaves (packages.flatMap (·.inputs)) (packages.flatMap (·.tables))
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
@@ -331,7 +332,7 @@ def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
       let (_,a,b,_) := positionParts p
       a == who || b == who
     | _ => false) ||
-  r.leaves.any (fun | .slot s => s.bearer == who | _ => false)
+  r.leaves.any (fun | .slot (.proof s) => s.bearer == who | _ => false)
 
 def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) := do
   let mut warnings := []
@@ -409,7 +410,9 @@ theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRul
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
   let allRules ← checkedRules packages
-  (ObservationKeys.ofRules allRules).checkGuards c
+  let names := ObservationKeys.ofRules allRules
+  names.checkGuards c
+  names.checkSlots c
   let c := c.atRecord
   let rules := allRules.filter (fun r => (slice.isEmpty || slice.contains r.id) && r.activeAt c)
   checkRosters rules c.rosters
@@ -480,6 +483,10 @@ def FactFallback.assess (policy : FactFallback) (e : EpistemicStatus String)
   if party.isNone && role.isNone then e.resolvesTo3Opt standard
   else e.evalAdjudicative standard party proponent .preconditions negative (role.map burdenRoleIRToCore)
 
+def OpenSlot.atom : OpenSlot → CoreAtom
+  | .proof s => .slot s.id s.standard s.bearer none
+  | .legal k _ => .assessment k
+
 @[nospecialize] def Program.lower (p : Program) [table : p.OriginTable] (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
   | .fact k _ std bearer role fallback =>
@@ -488,9 +495,9 @@ def FactFallback.assess (policy : FactFallback) (e : EpistemicStatus String)
       | some e => if layer == .epistemic then e.resolvesTo3Opt std else
           fallback.assess e std bearer role proponent negative
     .cConst (.ok v)
-  | .slot s => .atom (.slot s.id s.standard s.bearer none)
+  | .slot s => .atom s.atom
   | .supportedBy id k =>
-    if let some v := p.resolvedOrigin id k then .cConst (.ok v)
+    if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
     else .atom (.judgment (p.keys.length + table.paths.indexOf (id,k.canonical)))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
@@ -525,11 +532,15 @@ def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :
 def Program.openPremise (p : Program) (k : Judgment) : Bool :=
   p.externalPremises.contains k || p.uncovered.any (·.1 == k)
 
+def Program.proofSlot (p : Program) : String → Option Slot :=
+  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot (.proof s) => some s | _ => none)
+  fun k => slots.find? (·.id == k)
+
 def Program.environment (p : Program) (c : Case) : CaseEnv :=
-  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot s => some s | _ => none)
-  let value := fun k => do
-    let s ← slots.find? (·.id == k)
-    return (← c.slot k).resolvesTo3Opt (some s.standard)
+  let declared := p.proofSlot
+  let value := fun k => match declared k with
+    | some s => (c.slot k).map (·.resolvesTo3Opt (some s.standard))
+    | none => (c.assessment k).map (fun a => optBoolToTruth3 (some a.value))
   { factVal := fun _ => .ok .tUnknown
     slotVal := fun k => .ok ((value k).getD .tUnknown)
     slotExplicitUnproven := fun k => value k == some .tUnknown
@@ -543,15 +554,33 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
         guard (p.openPremise k)
         return .ok .tUnknown }
 
+/-- With no proof policy on this key, all polarities and procedural layers
+    read exactly the legal answer. No proof input can change it. -/
+theorem Program.legal_read (p : Program) [p.OriginTable] (c : Case) (k question : String)
+    (legal : p.proofSlot k = none) (l : EvalLayer) (who : String)
+    (negative : Bool) (pos neg : List Bool) :
+    evalCondPolarity (p.compile c l) (p.environment c) l who negative pos neg
+      (p.lower c l who negative (.slot (.legal k question))) = .ok (c.legalTruth k) ∧
+    (p.environment c).slotExplicitUnproven k = false := by
+  simp only [lower,OpenSlot.atom,evalCondPolarity,evalAtomPolarity,environment,legal,Case.legalTruth]
+  cases c.assessment k with
+  | none => exact ⟨rfl,rfl⟩
+  | some a => cases a with
+    | mk b basis reason => cases b <;> exact ⟨rfl,rfl⟩
+
 structure Decision where
   epistemic : RefEvalResult
   adjudicative : RefEvalResult
   closure : RefEvalResult
 
-def Program.decideCase (p : Program) (c : Case) : Decision :=
+/-- Low-level point evaluation. Its input is already restricted to the chosen observation. -/
+def Program.decideSnapshot (p : Program) (c : Case) : Decision :=
   let env := p.environment c
   let run := fun layer => refEvalProgram (p.compile c layer) env layer
   let adj := run .adjudicative
   ⟨run .epistemic, adj, if c.procedure == .civilPleading then run .pleadingClosure else adj⟩
+
+/-- A raw record must first lose withheld observations, including the reasons given for legal answers. -/
+def Program.decideCase (p : Program) (c : Case) : Decision := p.decideSnapshot c.atRecord
 
 end LexKernel

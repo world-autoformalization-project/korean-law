@@ -36,11 +36,20 @@ def checkDimensions (inputs : List (String × Dimension)) : Except String Unit :
     unless !isBlankString k && inputs.lookup k == some u do
       throw ("conflicting quantity dimensions: " ++ k)
 
-def checkSlotSchema (slots : List Slot) : Except String Unit := do
+/-- A name made up only of whitespace, controls or common invisible fillers is blank. -/
+def hasVisibleText (s : String) : Bool :=
+  s.data.any fun c =>
+    let n := c.toNat
+    !isWhitespaceChar c && n ≥ 0x21 && !(0x7F ≤ n && n ≤ 0x9F) &&
+      !(0x200B ≤ n && n ≤ 0x200F) && !(0x202A ≤ n && n ≤ 0x202E) &&
+      !(0x2060 ≤ n && n ≤ 0x206F) && ![0xAD,0x115F,0x1160,0x2800,0x3164,0xFFA0].contains n
+
+def checkSlotSchema (slots : List OpenSlot) : Except String Unit := do
   for s in slots do
-    unless !isBlankString s.id && !isBlankString s.label && !isBlankString s.bearer &&
-        slots.all (fun other => other.id != s.id ||
-          (other.label == s.label && other.standard == s.standard && other.bearer == s.bearer)) do
+    let valid := match s with
+      | .proof p => !isBlankString p.id && !isBlankString p.label && !isBlankString p.bearer
+      | .legal id label => hasVisibleText id && hasVisibleText label
+    unless valid && slots.all (fun other => other.id != s.id || other == s) do
       throw ("inconsistent slot declaration: " ++ s.id)
 
 /-- One evidence key denotes one question across the selected packages.

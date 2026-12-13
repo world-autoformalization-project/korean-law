@@ -129,48 +129,30 @@ theorem renewal_limit_and_arrears (u m : Int)
         contradiction
       · omega
 
+private theorem proof_slot {s : Slot}
+    (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves) :
+    (p.proofSlot s.id).isSome := by
+  apply List.find?_isSome.mpr
+  exact ⟨s, List.mem_filterMap.mpr ⟨.slot s,member,rfl⟩, by simp⟩
+
 private theorem explicit_unproven {s : Slot} {who : String} {std : ProofStandard}
     (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves)
     (input : c.slot s.id = some (.unproven who std)) :
     (p.environment c).slotVal s.id = .ok .tUnknown ∧
     (p.environment c).slotExplicitUnproven s.id = true := by
-  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot a => some a | _ => none)
-  have lookup : (slots.find? (·.id == s.id)).isSome := by
-    apply List.find?_isSome.mpr
-    exact ⟨s, List.mem_filterMap.mpr ⟨.slot s,member,rfl⟩, by simp⟩
-  cases found : slots.find? (·.id == s.id) with
-  | none => rw [found] at lookup; contradiction
-  | some a =>
-    let value := fun (x : Option Slot) => do
-      let d ← x
-      return (← c.slot s.id).resolvesTo3Opt (some d.standard)
-    change ApproxResult.ok ((value (slots.find? (·.id == s.id))).getD .tUnknown) = _ ∧
-      (value (slots.find? (·.id == s.id)) == some .tUnknown) = true
-    rw [found]
-    simp only [value, input]
-    exact ⟨rfl,rfl⟩
+  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (proof_slot member)
+  simp only [Program.environment,found,input]
+  exact ⟨rfl,rfl⟩
 
 private theorem explicit_disproof {s : Slot}
     (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves)
     (input : c.slot s.id = some (.disproved .beyondReasonableDoubt)) :
     (p.environment c).slotVal s.id = .ok .tFalse ∧
     (p.environment c).slotExplicitUnproven s.id = false := by
-  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot a => some a | _ => none)
-  let value := fun (x : Option Slot) => do
-    let d ← x
-    return (← c.slot s.id).resolvesTo3Opt (some d.standard)
-  change ApproxResult.ok ((value (slots.find? (·.id == s.id))).getD .tUnknown) = _ ∧
-    (value (slots.find? (·.id == s.id)) == some .tUnknown) = false
-  cases found : slots.find? (·.id == s.id) with
-  | none =>
-    have lookup : (slots.find? (·.id == s.id)).isSome := by
-      apply List.find?_isSome.mpr
-      exact ⟨s, List.mem_filterMap.mpr ⟨.slot s,member,rfl⟩, by simp⟩
-    rw [found] at lookup; contradiction
-  | some a =>
-    simp only [value, input]
-    cases a with
-    | mk _ _ _ std => cases std <;> exact ⟨rfl,rfl⟩
+  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (proof_slot member)
+  simp only [Program.environment,found,input]
+  cases a with
+  | mk _ _ _ std => cases std <;> exact ⟨rfl,rfl⟩
 
 /-- Explicit failure of proof on the final two statutory slots leaves the evidence
     unresolved. The tenant prevails on the body in both procedural layers.
@@ -222,7 +204,7 @@ theorem renewal_unproven_defenses
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
-    Bool.not_not, deMorgan_exact, evalAtomPolarity, window, compareAmounts, ValueExpr.eval, used, owed,
+    Bool.not_not, deMorgan_exact, OpenSlot.atom, evalAtomPolarity, window, compareAmounts, ValueExpr.eval, used, owed,
     count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2]
   exact ⟨rfl,rfl,rfl,rfl⟩
 

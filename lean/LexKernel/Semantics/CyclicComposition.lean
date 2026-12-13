@@ -150,14 +150,14 @@ def link (packages : List StatutePackage) (raw : Case) : Except String (Joint pa
 namespace Joint
 variable {packages : List StatutePackage} {raw : Case} (j : Joint packages raw)
 
-def decision := j.program.decideCase raw.atRecord
+def decision := j.program.decideSnapshot raw.atRecord
 
 def operative : Frame :=
   Frame.compiled j.program raw.atRecord (if raw.atRecord.procedure == .civilPleading
     then .pleadingClosure else .adjudicative)
 
 theorem closure_eq : j.decision.closure = j.operative.eval := by
-  simp only [decision,Program.decideCase,operative]
+  simp only [decision,Program.decideSnapshot,operative]
   split <;> rfl
 
 theorem closure_sound {r : RefEvalResult} (h : j.operative.Stable r) :

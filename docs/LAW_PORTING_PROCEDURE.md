@@ -20,7 +20,7 @@ npm run port-law -- --tier statutes --id labor_standards --statute-id KR-LAW-LAB
 
 ## 4. 해석 경계
 
-판단 여지가 남은 요건은 `Slot`에 표준과 부담자만 선언합니다. 시간 계산, 단위 절사, 간주와 추정의 구분은 명시합니다. `interpretiveCommitments`에 문구, 선택, 이유를 기록합니다. 숫자는 `ValueExpr`, 기간은 `TemporalEffect`, 준용은 `MutatisMutandis`를 사용합니다.
+증명할 요건은 `Slot`에 증명도와 부담자를 선언합니다. 적용 범위 등 외부에 맡긴 [법률 판단](semantics/epistemic-semantics.md#법률-판단을-보류하는-경우)은 `Slot.legal`에 질문을 선언합니다. 시간 계산, 단위 절사, 간주와 추정의 구분은 명시합니다. `interpretiveCommitments`에 문구, 선택, 이유를 기록합니다. 숫자는 `ValueExpr`, 기간은 `TemporalEffect`, 준용은 `MutatisMutandis`를 사용합니다.
 
 ## 5. 등록과 반례
 

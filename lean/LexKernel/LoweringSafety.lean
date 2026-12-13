@@ -23,11 +23,11 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
         | .epistemic => e.resolvesTo3Opt standard
         | .adjudicative | .pleadingClosure =>
           fallback.assess e standard bearer role who negative))
-  | .slot s => .atom (.slot s.id s.standard s.bearer none)
+  | .slot s => .atom s.atom
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
   | .supportedBy id k =>
-    if let some v := p.resolvedOrigin id k then .constant (.ok v)
+    if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
     else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .absent k => .constant (.ok (c.absent k))
   | .cmp op a b => .constant (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
@@ -69,6 +69,16 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
       cases x <;> rfl
     simp only [Program.lower, Program.sourceFormula, Program.guardSelected, selected, ha, hb]
     rw [Bool.or_comm, apply_ite Formula.compile]
+
+/-- Before disclosure the answer and its reasons are both invisible. -/
+theorem Case.withheld_assessment_irrelevant (c : Case) (k : String) (value : LegalAssessment)
+    (later : (c.disclosed k).any c.timeline.asOf.lt = true) :
+    ({c with assessment := fun j => if j = k then some value else c.assessment j} : Case).atRecord =
+      c.atRecord := by
+  simp only [atRecord]
+  congr 1
+  funext j
+  by_cases h : j = k <;> simp [h,later]
 
 /-- Bare facts receive exactly the same reading across parties and
     polarities. No higher layer can supply a missing allocation. -/

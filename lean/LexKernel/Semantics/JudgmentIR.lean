@@ -50,6 +50,8 @@ inductive BurdenRoleIR where
 inductive CoreAtom where
   | fact      (key : String) (burdenBearer : Option String := none) (role : Option BurdenRoleIR := none)
   | slot      (slotId : String) (reqStd : ProofStandard) (burdenBearer : String) (role : Option BurdenRoleIR := none)
+  | assessment (slotId : String)
+  | fixedJudgment (value : Truth3)
   | judgment  (judgmentIdx : Nat)
   | normValid (ruleIdx : Nat)
   deriving Repr, DecidableEq

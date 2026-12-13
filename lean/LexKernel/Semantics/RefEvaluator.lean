@@ -254,6 +254,8 @@ def evalAtomPolarity
               burdenOpt proponent .preconditions negated (roleOpt.map burdenRoleIRToCore)
           { val := some (if resolvedBool then .tTrue else .tFalse), canErr := base.canErr }
       else base
+  | .assessment slotId => env.slotVal slotId
+  | .fixedJudgment v => .ok v
   | .slot slotId _ bearer roleOpt =>
     let base := env.slotVal slotId
     match layer with
@@ -327,8 +329,8 @@ end
     - `epistemic` & `adjudicative`:
       - Lower (`must`): `pre` is definitely `.tTrue` (`!canErr ∧ val = some .tTrue`) AND `exc` (if any) is definitely `.tFalse` (`!canErr ∧ val = some .tFalse`).
       - Upper (`may`): `pre` can be `.tTrue` (`approxBoolHasTrue pre.val`) AND `exc` (if any) can be `.tFalse` (`approxBoolHasFalse exc.val`).
-    - `pleadingClosure` (Layer 3) uses the same prerequisite bounds.
-      Both require `canBeFalse exc`. A definite error cannot discharge an exception.
+    - `pleadingClosure` leaves questions of law open at the lower bound.
+      A definite error cannot discharge an exception.
     Notice `mustActive(L1) → mustActive(L2) → mustActive(L3)` and `mayActive(L3) → mayActive(L2) → mayActive(L1)`! -/
 def isDefTrue (r : ApproxResult ApproxBool) : Bool :=
   !r.canErr && r.val == some .tTrue
@@ -348,6 +350,32 @@ def canBeFalse (r : ApproxResult ApproxBool) : Bool :=
   | some .tUnknown => true
   | _              => false
 
+/-- At the lower civil bound an unanswered question of law must still be
+    allowed to block adoption. Test each occurrence at the adverse endpoint,
+    reversing polarity through NAND. This is a bound, never an answer. -/
+def CoreCond.reserve (e : CaseEnv) (negative : Bool) : CoreCond → CoreCond
+  | .atom (.fixedJudgment .tUnknown) => .cConst (.ok (if negative then .tTrue else .tFalse))
+  | .atom (.assessment k) =>
+    if (e.slotVal k).val == some .tUnknown then
+      .cConst (.ok (if negative then .tTrue else .tFalse))
+    else .atom (.assessment k)
+  | .nand x y => .nand (x.reserve e (!negative)) (y.reserve e (!negative))
+  | x => x
+
+theorem CoreCond.reserve_wf (e : CaseEnv) (n : Bool) (x : CoreCond) (h : x.wf) :
+    (x.reserve e n).wf := by
+  induction x generalizing n with
+  | cConst => exact h
+  | atom a =>
+    cases a <;> try exact True.intro
+    · simp only [reserve]
+      split
+      · exact .inl rfl
+      · exact True.intro
+    · rename_i v
+      cases v <;> first | exact True.intro | exact .inl rfl
+  | nand x y hx hy => exact ⟨hx _ h.1,hy _ h.2⟩
+
 def ruleBodyActive
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (isUpper : Bool) (rule : CoreRule) (posState negState : List Bool) : Bool :=
@@ -363,8 +391,9 @@ def ruleBodyActive
       | .epistemic | .adjudicative =>
         if isUpper then canBeFalse excVal else isDefFalse excVal
       | .pleadingClosure =>
-        -- Civil pleading closure: exception blocks iff it cannot be false (`ok .tTrue`, `mayErr .tTrue`, `definitelyErr`).
-        canBeFalse excVal
+        if isUpper then canBeFalse excVal else
+          canBeFalse (evalCondPolarity prog env layer rule.proponent true posState negState
+            (excCond.reserve env true))
   preOk && excOk
 
 /-- Checks whether any active `exclude` or `invalidate` attacker in `negState` defeats rule `rIdx`. -/
@@ -531,6 +560,18 @@ private theorem bind_eval (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
     cases a <;> first | rfl | simp only [bindJudgments, evalCondPolarity, evalAtomPolarity, bit_eq]
   | nand a b ha hb => simp only [bindJudgments, evalCondPolarity, ha, hb]
 
+private theorem reserve_bind (e : CaseEnv) (m : Nat) (x y : Array Bool) (n : Bool) (t : CoreCond) :
+    (bindJudgments m x y n t).reserve e n = bindJudgments m x y n (t.reserve e n) := by
+  induction t generalizing n with
+  | cConst => rfl
+  | atom a =>
+    cases a <;> try rfl
+    · simp only [bindJudgments,CoreCond.reserve]
+      split <;> rfl
+    · rename_i v
+      cases v <;> rfl
+  | nand _ _ hx hy => simp only [bindJudgments,CoreCond.reserve,hx,hy]
+
 private def boundRule (n : Nat) (pos neg : Array Bool) (r : CoreRule) : CoreRule :=
   { r with pre := bindJudgments n pos neg false r.pre, exc := r.exc.map (bindJudgments n pos neg true) }
 
@@ -539,7 +580,7 @@ private theorem bound_active (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
     ruleBodyActive p e l u (boundRule p.rules.length pos.toArray neg.toArray r) pos neg =
     ruleBodyActive p e l u r pos neg := by
   unfold ruleBodyActive
-  cases h : r.exc <;> simp only [boundRule, h, Option.map, bind_eval]
+  cases h : r.exc <;> simp only [boundRule, h, Option.map, reserve_bind, bind_eval]
 
 private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (upper : Bool) (pos neg : List Bool) : List Bool :=
@@ -692,11 +733,30 @@ private theorem fold_eval (who : String) (n : Bool) (t : CoreCond) :
   | nand x y hx hy =>
     simp only [foldBody, fold_nand, evalCondPolarity, hx, hy]
 
+private theorem reserve_fold_nand (who : String) (n : Bool) (x y : CoreCond) :
+    evalCondPolarity (foldProgram p e l) e l who n a b ((foldNand x y).reserve e n) =
+      evalCondPolarity (foldProgram p e l) e l who n a b ((CoreCond.nand x y).reserve e n) := by
+  cases x <;> cases y <;> rfl
+
+private theorem reserve_fold (who : String) (n : Bool) (t : CoreCond) :
+    evalCondPolarity (foldProgram p e l) e l who n a b ((foldBody p e l who n t).reserve e n) =
+    evalCondPolarity p e l who n a b (t.reserve e n) := by
+  induction t generalizing n with
+  | cConst => rfl
+  | atom x =>
+    have hlen : (foldProgram p e l).rules.length = p.rules.length := by simp [foldProgram]
+    cases x <;> first | rfl | simp only [foldBody, CoreCond.reserve, evalCondPolarity, evalAtomPolarity, hlen, fold_invalid]
+    · split <;> rfl
+    · rename_i v
+      cases v <;> rfl
+  | nand x y hx hy =>
+    simp only [foldBody,reserve_fold_nand,CoreCond.reserve,evalCondPolarity,hx,hy]
+
 private theorem fold_active (r : CoreRule) :
     ruleBodyActive (foldProgram p e l) e l u (foldRule p e l r) a b =
     ruleBodyActive p e l u r a b := by
   unfold ruleBodyActive
-  cases h : r.exc <;> simp only [foldRule, h, Option.map, fold_eval]
+  cases h : r.exc <;> simp only [foldRule, h, Option.map, fold_eval,reserve_fold]
 
 private theorem fold_step :
     stepProgram (foldProgram p e l) e l u a b = stepProgram p e l u a b := by

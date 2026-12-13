@@ -48,6 +48,24 @@ def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
     return .unproven bearer std
   | _ => throw "unknown evidence kind"
 
+private def parseAssessment (j : Json) : Except String LegalAssessment := do
+  for (key,_) in ← fields j do
+    unless ["kind","value","basis","reason"].contains key do
+      throw ("unsupported assessment field: " ++ key)
+  let basis ← string j "basis"
+  let reason ← string j "reason"
+  unless hasVisibleText basis && hasVisibleText reason do throw "missing assessment basis or reason"
+  return ⟨← (← j.getObjVal? "value").getBool?,basis,reason⟩
+
+/-- A declaration fixes the input channel even if this submission is dated
+    after the cutoff. An explicit non-answer is available in either mode. -/
+def checkSlotKinds (schema : ObservationKeys) (slots : Fields) : Except String Unit := do
+  let legal := schema.legalKeys
+  for (key,v) in slots do
+    if v == .str "undecided" then continue
+    if (optional v "kind" == .str "assessment") != legal.contains key then
+      throw ("wrong slot input kind: " ++ key)
+
 def parseFact (j : Json) : Except String Fact := do
   match j with
   | .null => return .absent
@@ -100,6 +118,7 @@ def checkEvidenceKeys (laws : List StatutePackage) (j : Json) : Except String Un
   let facts ← fields (optional j "facts" (.mkObj []))
   let slots ← fields (optional j "slotInputs" (.mkObj []))
   let events ← fields (optional t "events" (.mkObj []))
+  checkSlotKinds schema slots
   let declared := schema.facts
   for (key,_) in facts do
     if schema.slots.contains key then throw ("slot supplied as fact: " ++ key)
@@ -143,12 +162,16 @@ def parseCase (j : Json) : Except String Case := do
   let facts ← (← fields (← j.getObjVal? "facts")).mapM fun (k,v) => do
     let value ← parseFact v
     return (k, value)
-  let slots ← (← fields (optional j "slotInputs" (.mkObj []))).filterMapM fun (k,v) => do
-    if v == Json.str "undecided" then return none
-    return some (k, ← parseEvidence v)
+  let mut slots := []
+  let mut assessments := []
+  for (k,v) in ← fields (optional j "slotInputs" (.mkObj [])) do
+    if v == .str "undecided" then continue
+    if optional v "kind" == .str "assessment" then
+      assessments := (k, ← parseAssessment v) :: assessments
+    else slots := (k, ← parseEvidence v) :: slots
   let dates := fun field => do
     (← fields (optional timeline field (.mkObj []))).mapM fun (k,v) => do
-      unless (facts.lookup k).isSome || (slots.lookup k).isSome do
+      unless (facts.lookup k).isSome || (slots.lookup k).isSome || (assessments.lookup k).isSome do
         throw ("date without evidence: " ++ k)
       return (k, ← parseDate (← v.getStr?))
   let fromDates ← dates "evidenceFrom"
@@ -161,6 +184,7 @@ def parseCase (j : Json) : Except String Case := do
     | _ => throw "unknown procedure"
   let c := Case.atRecord {
     timeline := ⟨asOf,events.lookup⟩, fact := facts.lookup, slot := slots.lookup
+    assessment := assessments.lookup
     stipulations := stips, procedure, rosters, recorded := recorded.lookup
     evidenceFrom := fromDates.lookup, disclosed := disclosed.lookup }
   for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
@@ -175,7 +199,7 @@ def withRecordVisibility (j : Json) (c : Case) (result : Json) : Except String J
     return (← fields (optional timeline k (.mkObj []))).map Prod.fst
   let keys := dated.flatten.eraseDups
   if keys.isEmpty then return result
-  let visible := keys.filter fun k => (c.fact k).isSome || (c.slot k).isSome
+  let visible := keys.filter fun k => (c.fact k).isSome || c.hasSlot k
   -- Latest applicable onset first, so a combined observation cannot be backdated.
   let latest := visible.mergeSort fun a b =>
     match c.evidenceFrom a, c.evidenceFrom b with

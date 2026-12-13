@@ -19,6 +19,14 @@ inductive Procedure where
   | openRecord
   deriving DecidableEq
 
+/-- An answer about the law in this case, with its asserted basis and reasoning.
+    Neither field gives the answer any statutory authority. -/
+structure LegalAssessment where
+  value : Bool
+  basis : String
+  reason : String
+  deriving DecidableEq
+
 structure Case where
   timeline : EventTimeline
   fact : String → Option Fact
@@ -33,6 +41,14 @@ structure Case where
   /-- First appearance of an observation in the record, independently of its onset. -/
   disclosed : String → Option Date := fun _ => none
 
+  assessment : String → Option LegalAssessment := fun _ => none
+
+def Case.hasSlot (c : Case) (k : String) : Bool :=
+  (c.slot k).isSome || (c.assessment k).isSome
+
+def Case.legalTruth (c : Case) (k : String) : Truth3 :=
+  optBoolToTruth3 ((c.assessment k).map LegalAssessment.value)
+
 /-- Normalize before selecting sources or guards. Explicitly withheld records
     are indistinguishable from absent inputs. Scheduled dates without a later
     record date remain available to prospective comparisons. -/
@@ -45,11 +61,12 @@ def Case.atRecord (c : Case) : Case :=
     recorded := fun k => if (event k).isSome then c.recorded k else none
     fact := fun k => if visible k then c.fact k else none
     slot := fun k => if visible k then c.slot k else none
+    assessment := fun k => if visible k then c.assessment k else none
     evidenceFrom := fun k => if visible k then c.evidenceFrom k else none
     disclosed := fun k => if visible k then c.disclosed k else none}
 
 def Case.present (c : Case) (key : String) : Bool :=
-  (c.fact key).isSome || (c.timeline.event key).isSome || (c.slot key).isSome
+  (c.fact key).isSome || (c.timeline.event key).isSome || c.hasSlot key
 
 def Case.anchor (c : Case) (key : String) : Date :=
   (c.timeline.event key).getD c.timeline.asOf

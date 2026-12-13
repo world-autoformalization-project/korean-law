@@ -106,7 +106,7 @@ private def condition (row : Instance) (ctx : Context) : ConditionExpr → Condi
     match ctx.fixed.lookup k with
     | some b => truth b
     | none => .fact (ctx.observation row k) label std who role fallback
-  | .slot s => .slot {s with id := ctx.observation row s.id}
+  | .slot s => .slot (s.rename (ctx.observation row s.id))
   | .absent k => .absent (ctx.observation row k)
   | .cmp op a b => .cmp op (value (ctx.observation row) a) (value (ctx.observation row) b)
   | .temporal t => .temporal (temporal (ctx.observation row) t)

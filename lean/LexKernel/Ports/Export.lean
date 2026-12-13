@@ -57,7 +57,8 @@ def condition : ConditionExpr → Json
   | .fact k l s b r fallback =>
     let args := [.str k,.str l,toJson (s.map label),toJson b,toJson (r.map label)]
     node "fact" (if fallback == .fromRecord then args ++ [label fallback] else args)
-  | .slot s => node "slot" [.str s.id,.str s.label,.str s.bearer,label s.standard]
+  | .slot (.legal id question) => node "legalAssessment" [.str id,.str question]
+  | .slot (.proof s) => node "slot" [.str s.id,.str s.label,.str s.bearer,label s.standard]
   | .normValid k => node "normValid" [.str k]
   | .supportedBy id k => node "supportedBy" [.str id,judgment k]
   | .judgment k => node "judgment" [judgment k]

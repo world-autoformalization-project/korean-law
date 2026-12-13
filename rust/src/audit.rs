@@ -209,6 +209,17 @@ fn render(v: &V) -> Result<String> {
             }
             format!("{} ({})", s(1), details.join(" · "))
         }
+        "legalAssessment" => {
+            ensure!(
+                array(a)?.len() == 2 && v.as_object().is_some_and(|obj| obj.len() == 2),
+                "invalid legal assessment shape"
+            );
+            format!(
+                "법률 판단 {} ({} · 근거와 이유 필요)",
+                nonblank(&a[1])?,
+                nonblank(&a[0])?
+            )
+        }
         "slot" => format!("미결 판단 {} ({} · {} · 부담 {})", s(1), s(0), s(3), s(2)),
         "position" | "institution" | "validity" | "finding" => judgment(v)?,
         "judgment" => judgment(&a[0])?,
@@ -361,6 +372,9 @@ fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
     match node {
         V::Object(obj) => {
             let args = &node["args"];
+            if matches!(node["op"].as_str(), Some("legalAssessment")) {
+                render(node)?;
+            }
             if node["op"] == "normValid" {
                 ensure!(
                     array(args)?.len() == 1 && rules.contains_key(text(&args[0])?),
@@ -1174,6 +1188,25 @@ mod conclusion_tests {
         rule["validity"] = V::Null;
         rule["conclusions"] = json!([]);
         assert!(conclusions(&rule).is_err());
+    }
+
+    #[test]
+    fn legal_assessment_has_no_proof_policy() {
+        let question = json!({"op":"legalAssessment","args":["priority","특별규정 적용"]});
+        assert_eq!(
+            render(&question).unwrap(),
+            "법률 판단 특별규정 적용 (priority · 근거와 이유 필요)"
+        );
+        for args in [
+            json!(["priority", ""]),
+            json!(["priority", "question", "party"]),
+        ] {
+            let altered = json!({"op":"legalAssessment","args":args});
+            assert!(check_nodes(&altered, &Index::new(), &Index::new()).is_err());
+        }
+        let mut altered = question;
+        altered["burdenBearer"] = json!("party");
+        assert!(check_nodes(&altered, &Index::new(), &Index::new()).is_err());
     }
 
     #[test]

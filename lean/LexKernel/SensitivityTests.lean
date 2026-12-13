@@ -6,7 +6,7 @@ namespace LexKernel.SensitivityTests
 private def c : Case :=
   {timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩, fact := fun _ => none, slot := fun _ => none}
 
-private def slot (id : String) : ConditionExpr := .slot ⟨id,id,"A",.highProbability⟩
+private def slot (id : String) : ConditionExpr := .slot (.proof ⟨id,id,"A",.highProbability⟩)
 private def row (id : String) (pre : ConditionExpr) : StatutoryRule where
   id := id
   title := id
@@ -35,12 +35,9 @@ private def p := program [root,attacker]
 
 -- All open slots are supplied, but only these two are reachable from root.
 private def supply (fallback defense : Bool) : Case :=
-  let value (b : Bool) : EpistemicStatus String :=
-    if b then .proved .beyondReasonableDoubt else .disproved .beyondReasonableDoubt
-  { c with slot := fun k =>
-      if k == "defense" then some (value defense)
-      else if k == "fallback" then some (value fallback)
-      else if (p.openSlots c).contains k then some (.proved .beyondReasonableDoubt) else c.slot k }
+  let all := c.assumeSlots [] (fun k => if (p.openSlots c).contains k then some true else none)
+  let first := all.assumeSlots [] (fun k => if k == "fallback" then some fallback else none)
+  first.assumeSlots [] (fun k => if k == "defense" then some defense else none)
 
 -- The guard key "0" is absent from every completion of this program.
 private def compiled := p.compile c .pleadingClosure

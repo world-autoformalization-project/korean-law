@@ -82,7 +82,8 @@ private theorem lower_refines (who : String) (x y : List Bool) (n : Bool)
     apply ok_refines
     simpa only [Observations, factReading] using h
   | temporal | absent => exact ok_refines h
-  | cmp | slot => exact h
+  | cmp => exact h
+  | slot s => cases s <;> exact h
   | supportedBy id k =>
     simp only [atBounds, lower]
     split
@@ -226,8 +227,8 @@ private theorem step_refines (h : p.Compatible c d) (u : Bool) (x y : List Bool)
 /-- Actual independent compilations. Both acceptance and support-path bits
     are covered. Adjudication and civil closure are outside this theorem. -/
 theorem recompilation_precision (h : p.Compatible c d) :
-    let a := (p.decideCase c).epistemic
-    let b := (p.decideCase d).epistemic
+    let a := (p.decideSnapshot c).epistemic
+    let b := (p.decideSnapshot d).epistemic
     let N := (p.compile c .epistemic).rules.length + (p.compile c .epistemic).judgments.length
     stateLe N a.lower b.lower ∧ stateLe N b.upper a.upper :=
   refWfsLoop_precision_compare _ _ (p.compile_wf c .epistemic) (p.compile_wf d .epistemic)
@@ -249,8 +250,8 @@ private theorem pointwise {a b : RefEvalResult} {N : Nat}
 /-- Query the two decisions using their own compiled indices. A definite
     rule or judgment must retain its exact truth value. -/
 theorem recompilation_truth (h : p.Compatible c d) :
-    let a := (p.decideCase c).epistemic
-    let b := (p.decideCase d).epistemic
+    let a := (p.decideSnapshot c).epistemic
+    let b := (p.decideSnapshot d).epistemic
     let q := p.compile c .epistemic
     let r := p.compile d .epistemic
     (∀ i, i < q.rules.length → (a.ruleTruth i).infoLe (b.ruleTruth i) = true) ∧
@@ -289,7 +290,7 @@ private def scenario (x y : Bool) : Case where
       some (.flag true) else none
   slot _ := none
 
-private def status (x y : Bool) := (program.decideCase (scenario x y)).epistemic.ruleTruth 0
+private def status (x y : Bool) := (program.decideSnapshot (scenario x y)).epistemic.ruleTruth 0
 
 theorem guard_switch_can_retract :
     status false false = .tTrue ∧ status true false = .tUnknown ∧ status true true = .tTrue := by

@@ -152,6 +152,16 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                 .values()
             {
                 if let Some(e) = value.as_object() {
+                    if name == "slotInputs" && value["kind"] == "assessment" {
+                        ensure!(
+                            e.len() == 4
+                                && value["value"].is_boolean()
+                                && value["basis"].is_string()
+                                && value["reason"].is_string(),
+                            "invalid legal assessment fields"
+                        );
+                        continue;
+                    }
                     for (key, value) in e {
                         ensure!(
                             matches!(key.as_str(), "kind" | "std" | "burdenBearer")
@@ -228,6 +238,13 @@ impl Evidence {
                 available.insert(text(dep)?);
             }
         }
+        // A method proposes evidence only. Even if its ID is later reused by
+        // the law for a legal question, no mode may answer that question.
+        if let Some(ids) = baseline.get("legalSlotIds") {
+            for id in array(ids)? {
+                available.remove(text(id)?);
+            }
+        }
         let proposals = housing_lease::proposals(&case["facts"], &available)?;
         if case.get("slotInputs").is_none() {
             case["slotInputs"] = json!({});
@@ -240,9 +257,14 @@ impl Evidence {
             if v != "undecided" {
                 self.caller.insert(id.clone());
             }
-            supplied.push(
-                json!({"id":id,"sourceTier":SourceTier::CallerAssertion.name(),"evidence":v}),
-            );
+            let mut entry = json!({"id":id,"sourceTier":SourceTier::CallerAssertion.name()});
+            let channel = if v["kind"] == "assessment" {
+                "assessment"
+            } else {
+                "evidence"
+            };
+            entry[channel] = v.clone();
+            supplied.push(entry);
         }
         let mut decisions = vec![];
         let mut downgraded = vec![];
@@ -540,6 +562,33 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legal_answers_remain_caller_assertions_and_cannot_be_proposed() -> Result<()> {
+        let id = housing_lease::Method::ResidenceScorecard.slot();
+        let answer =
+            json!({"kind":"assessment","value":false,"basis":"scope","reason":"distinct acts"});
+        let mut case = json!({"slotInputs":{id:answer},
+            "facts":{"workplaceOrSchoolProximity":true,"landlordConcreteResidencePlan":true}});
+        prepare(&case, false)?;
+        let mut baseline = json!({"legalSlotIds":[id],"rules":{"r":{"slotDependencies":[id]}}});
+        let mut caller = Evidence::default();
+        let report = caller.apply(&mut case, &baseline, Mode::Exploratory)?;
+        assert_eq!(report["suppliedSlots"][0]["assessment"], answer);
+        assert!(caller.caller.contains(id));
+        let mut path = json!({"slotDependencies":[id],"stipulationDependencies":[]});
+        caller.annotate(&mut path)?;
+        assert!(path["effectiveAuthorityCeiling"].is_null());
+
+        case["timeline"] = json!({"disclosed":{id:"2026-05-01"}});
+        baseline["admittedObservations"] = json!([]);
+        let report = Evidence::default().apply(&mut case, &baseline, Mode::Exploratory)?;
+        for field in ["suppliedSlots", "callerAssertions", "proposals"] {
+            assert_eq!(report[field], json!([]));
+        }
+        assert_eq!(case["slotInputs"], json!({}));
+        Ok(())
+    }
 
     #[test]
     fn proposal_inherits_latest_used_factor_onset() -> Result<()> {

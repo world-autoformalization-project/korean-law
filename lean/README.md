@@ -206,3 +206,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [금전 이행](../docs/semantics/transitions.md)은 의무와 사건 키로 구별합니다. 다른 근거가 같은 지급을 지지해도 중복 공제하지 않습니다.
 
 [행위에 대한 독립 판단](../docs/semantics/act-findings.md)에서 유효성, 적법성, 취소 권능, 통용, 대항력 및 집행가능성을 나누어 조회합니다.
+
+[법률 판단](../docs/semantics/epistemic-semantics.md)은 증명과 별도로 근거와 이유를 받습니다. 재량 행사는 권능과 선택 기록으로 따로 확인합니다.

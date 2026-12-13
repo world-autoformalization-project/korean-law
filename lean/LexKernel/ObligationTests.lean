@@ -276,6 +276,20 @@ private def doubleAllocation : Except String Program :=
 -- Distinct dates for creation, expiry, breach, and late performance.
 -- The same below-threshold proof may be assigned different risks.
 private def risks (who : String) := ConditionExpr.fact "risk" "risk" (some .highProbability) (some who)
+-- Freezing an uncertain legal premise at accrual must not turn it into
+-- an omitted objection. Compare the event day with the next day.
+private def unresolvedDebt (n : Nat) (mode : Procedure) : Except String Truth3 := do
+  let debt := {window accrued with pre := .fact "loanEstablished" "funding in dispute"}
+  let probe := {grant with
+    id := "observer", primary := .institution "unencumbered" ["loan"]
+    exc := some (.supportedBy debt.id debt.primary)}
+  let c := {openLoan with procedure := mode, timeline := {openLoan.timeline with asOf := day n}}
+  let p ← buildProgram [packageOf [debt,grant,transfer,late,probe]] c
+  return p.supportTruth (p.historyDecision c).closure probe probe.primary
+
+#guard [Procedure.civilPleading,.openRecord].all fun mode =>
+  [2,3].all fun n => (unresolvedDebt n mode).toOption == some .tUnknown
+
 private def dutyLayers (atOrigin : Bool) (withPayment := false) (c := openLoan) :
     Except String (List (Truth3 × Truth3 × Truth3 × Truth3)) := do
   let debt := window accrued
