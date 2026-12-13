@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Justification
+import LexKernel.Application.Evaluate
 
 namespace LexKernel.HistoryTests
 
@@ -340,5 +340,97 @@ private def laterText := {start with anchor := "asOf",source := incomplete.sourc
   some (List.replicate 3 (.tUnknown,.tUnknown,.tUnknown,.tUnknown))
 #guard (layerState (input mar) grant {laterText with closedHistory := true}).toOption ==
   some (List.replicate 3 (.tFalse,.tUnknown,.tFalse,.tUnknown))
+
+-- Both the grant and the record-date effect rule expire on March 1.
+-- The exercise was authorized on February 1 and its effect began on February 2.
+private def oldEffect := {start with anchor := "asOf",source := expired.source}
+private def saved := {oldEffect with transitionExpiry := some .survives}
+private def ended := {oldEffect with transitionExpiry := some .terminates}
+private def view (rs : List StatutoryRule) (c := input mar) :
+    Except String (Truth3 × Truth3 × Truth3 × Truth3 × Truth3) := do
+  let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules := rs}] c
+  let rows ← (p.effectsAt c .pleadingClosure).transitions
+  let some r := rows.find? (·.rule == start.id) | throw "no completed exercise"
+  let some h := r.past | throw "expected prior edition"
+  return (h.atOnset,h.beforeEnd,r.act.valid c.timeline.asOf,
+    r.act.effective (r.query c.timeline.asOf),r.state c rows)
+
+private def preserved := (Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tTrue)
+private def uncertain := (Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tUnknown,Truth3.tUnknown)
+private def cut := (Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tFalse,Truth3.tUnknown)
+private def on (day : Date) := {input mar with timeline := ⟨day,(input mar).timeline.event⟩}
+#guard (run [expired,oldEffect] (on feb.next)).toOption == some (.tTrue,.tTrue)
+#guard (view [expired,saved] (on mar)).toOption == some preserved
+#guard (view [expired,saved]).toOption == some preserved
+#guard (view [expired,oldEffect]).toOption == some uncertain
+#guard (view [expired,{saved with transitionExpiry := some .unresolved}]).toOption == some uncertain
+#guard (view [expired,ended]).toOption == some cut
+#guard (view [expired,{saved with effectiveUntil := some "end"}]).toOption == some cut
+#guard (view [expired,{saved with effectiveUntil := some "missing"}]).toOption == some uncertain
+#guard (run [expired,saved] (absent (input mar))).toOption.isNone
+#guard (run [expired,ended] (absent (input mar))).toOption == some (.tTrue,.tFalse)
+#guard (run [expired,{start with transitionExpiry := some .survives}]).toOption.isNone
+#guard (run [{grant with transitionExpiry := some .survives},start]).toOption.isNone
+
+-- An explicit later cancellation acts on the state, not on historical
+-- validity. An unrelated participant's cancellation cannot be borrowed.
+private def withdrawn := (Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tTrue,Truth3.tFalse)
+#guard (view [grant,saved,stop]).toOption == some withdrawn
+#guard (view [stop,saved,grant]).toOption == some withdrawn
+#guard (view ([grant,saved] ++ otherStop "A" "C")).toOption == some preserved
+private def withheldStop := {input mar with
+  recorded := fun k => if k == "end" then some apr.next else none}
+#guard (view [grant,saved,stop] withheldStop).toOption.any (fun x => x.2.2.2.2 == .tUnknown)
+
+-- A replacement text has its own path even when it uses the same digest,
+-- source ID, event and judgment. It cannot certify the first exercise.
+private def replacement := {laterText with id := "new",closedHistory := true}
+#guard (view [expired,saved,replacement]).toOption == some preserved
+#guard (run [late,saved,replacement]).toOption == some (.tFalse,.tUnknown)
+#guard (run [incomplete,saved,replacement]).toOption == some (.tUnknown,.tUnknown)
+#guard (view [unsettled,saved] {input mar with procedure := .openRecord}).toOption ==
+  some (.tUnknown,.tUnknown,.tUnknown,.tUnknown,.tUnknown)
+#guard (layerState (input mar) unsettled saved).toOption == some [undecided,undecided,accepted]
+
+-- An attack after onset but before repeal defeats continued support.
+private def objection := {grant with
+  id := "objection",source := {grant.source with startDate := feb.next.next}
+  primary := .institution "objection" []
+  overrides := [⟨saved.id,.invalidate,.lexSpecialis⟩]}
+#guard (view [expired,saved,objection]).toOption == some (.tTrue,.tFalse,.tTrue,.tFalse,.tUnknown)
+private def initialObjection := {objection with source := {grant.source with endDate := some feb.next.next}}
+#guard (view [expired,saved,initialObjection]).toOption == some (.tFalse,.tTrue,.tTrue,.tFalse,.tUnknown)
+#guard (view [expired,saved,{objection with overrides := [],rebuts := [saved.primary]}]).toOption ==
+  some (.tTrue,.tFalse,.tTrue,.tFalse,.tUnknown)
+
+-- A recorded exercise whose delay has not matured by the exclusive
+-- boundary needs a separate rule. It cannot be promoted by a survival clause.
+private def historyIds (r : StatutoryRule) (c := input mar) :
+    Except String (List String × List String) := do
+  let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules := [expired,r]}] c
+  let rows ← p.transitions c (p.historyDecision c).closure
+  return (p.rules.map (·.id),rows.map (·.rule))
+#guard (historyIds saved).toOption == some ([],[start.id])
+#guard (historyIds {saved with source := {saved.source with endDate := some feb.next}}).toOption ==
+  some ([],[])
+#guard (historyIds {saved with transition := scheduled.transition,pre := scheduled.pre}).toOption ==
+  some ([],[])
+#guard (historyIds saved {input mar with recorded := fun _ => some apr.next}).toOption == some ([],[])
+
+-- A client receives the prior source separately from current statutory support.
+private def pastOutput (slice : List String) : Except String (List String) := do
+  let laws : List StatutePackage :=
+    [{lawPath := "test",title := "test",statuteId := "sample",rules := [expired,saved,alternateGrant]}]
+  let j ← Application.evaluate laws (input mar) slice
+  let rows ← (← j.getObjVal? "transitions").getArr?
+  let some row := rows[0]? | return []
+  let history ← row.getObjVal? "priorEdition"
+  let fields := ["source","untilExclusive","sha256","onset","atOnset","beforeEnd","onExpiry"]
+  let details ← fields.mapM fun k => do (← history.getObjVal? k).getStr?
+  return (← (← row.getObjVal? "state").getStr?) :: details
+#guard (pastOutput []).toOption ==
+  some ["true","source",mar.iso,"fixture",feb.next.iso,"true","true","survives"]
+#guard (pastOutput [alternateGrant.id]).toOption == some []
+#guard (pastOutput [saved.id]).toOption.isNone
 
 end LexKernel.HistoryTests

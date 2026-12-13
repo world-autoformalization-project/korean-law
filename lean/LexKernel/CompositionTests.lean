@@ -116,6 +116,14 @@ private def expiredGrant := {grant with source := {grant.source with endDate := 
 #guard ((Composition.run (pkg [expiredGrant,act]) (pkg [effect]) (sample none)
   {states := [port]}).toOption.map fun r => r.closure.ruleTruth 0) == some .tTrue
 
+private def transferred (policy : TransitionExpiry) := do
+  let old := {act with transitionExpiry := some policy,source := expiredGrant.source}
+  let r ← Composition.run (pkg [expiredGrant,old]) (pkg [effect]) (sample none) {states := [port]}
+  let [s] := r.states | throw "missing historical state"
+  return (r.producer.rules.isEmpty,s.selectorSource.endDate,r.closure.ruleTruth 0)
+#guard (transferred .survives).toOption == some (true,some ⟨2026,2,1⟩,.tTrue)
+#guard (transferred .unresolved).toOption == some (true,some ⟨2026,2,1⟩,.tUnknown)
+
 -- Today's award must not be read as an authorization at an earlier receipt.
 #guard ((Composition.run (pkg [producer,rival]) (pkg [{grant with pre := zeroBalance.pre},act])
   (sample (some false)) plan).toOption.map fun r => r.closure.ruleTruth 1) == some .tUnknown

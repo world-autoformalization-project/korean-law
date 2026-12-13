@@ -19,6 +19,10 @@ private def transitionFields (c : Case) (records : List TransitionRecord) (r : T
     ("power",truth a.power),("exercise",truth a.exercise),("lawful",truth a.lawful),
     ("valid",truth (a.valid q.knownAt)),("support",truth a.support),("effective",truth (a.effective q)),
     ("state",truth (r.state c records))] ++
+    (r.past.toList.map fun h => ("priorEdition", Json.mkObj [
+      ("source",.str h.source.id),("from",toJson h.source.startDate),("untilExclusive",toJson h.stop),
+      ("sha256",.str h.source.sha256),("onset",toJson h.onset),("atOnset",truth h.atOnset),
+      ("beforeEnd",truth h.beforeEnd),("onExpiry",toJson h.policy)])) ++
     (if r.supersedes.isEmpty then [] else [("displacement",truth (r.effect q).displacement)])
 
 def transitionJson (c : Case) (layers : EffectLayers) (records : List TransitionRecord)

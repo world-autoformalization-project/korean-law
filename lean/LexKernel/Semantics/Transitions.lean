@@ -273,6 +273,37 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
   ⟨(slots ++ earlier.flatMap (·.slots)).eraseDups,
    (stips ++ earlier.flatMap (·.stipulations)).eraseDups⟩
 
+/-- Only an already arisen contribution of an expired record-date edition
+    is a candidate. A missing date or a still pending delay creates none.
+    Other anchors retain the selection made by the statutory declaration. -/
+def StatutoryRule.pastTransition (r : StatutoryRule) (t : EventTimeline) :
+    Option (Date × Date) := do
+  let s ← r.transition
+  let stop ← r.source.endDate
+  guard (r.anchor == "asOf" && stop.le t.asOf)
+  let event ← t.event s.event
+  let onset := event.elapsed s.afterMonths
+  guard (r.source.startDate.le event && event.lt stop && onset.lt stop)
+  return (onset,stop)
+
+theorem StatutoryRule.pastTransition_before_end (r : StatutoryRule) (t : EventTimeline)
+    (onset stop : Date) (h : r.pastTransition t = some (onset,stop)) :
+    r.source.endDate = some stop ∧ onset.lt stop = true ∧ stop.le t.asOf = true := by
+  unfold pastTransition at h
+  cases tr : r.transition <;> simp [tr] at h
+  rename_i s
+  cases ed : r.source.endDate <;> simp [ed] at h
+  rename_i endDate
+  cases day : t.event s.event <;> simp [day] at h
+  simp [guard] at h
+  split at h <;> simp_all <;> try contradiction
+  split at h <;> simp_all <;> contradiction
+
+private def Program.pastTransitions (p : Program) (t : EventTimeline) :=
+  p.editions.filterMap fun r => do
+    let (onset,stop) ← r.pastTransition t
+    return (r,onset,stop)
+
 /-- One WFS per distinct earlier date. Each batch sees exactly the same
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
@@ -296,7 +327,8 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     (a.date c.timeline).toList ++ (a.checkpoint c.timeline).toList)
     |>.filter fun d => d.lt c.timeline.asOf || (projected && d == c.timeline.asOf)
   let mut history : Replay := {}
-  for date in (dated.map Prod.fst ++ extra).eraseDups.mergeSort Date.le do
+  let boundaryDays := (p.pastTransitions c.timeline).flatMap fun (_,onset,stop) => [onset,stop.previous]
+  for date in (dated.map Prod.fst ++ extra ++ boundaryDays).eraseDups.mergeSort Date.le do
     let (edition,input) := p.atOccurrence c date
     let old := edition.withAccruals input.timeline history
     let compiled := old.compileAt input layer prior
@@ -386,6 +418,34 @@ def Program.historyDecision (p : Program) (c : Case) : Decision :=
   let adj := run .adjudicative
   ⟨run .epistemic,adj,if c.procedure == .civilPleading then run .pleadingClosure else adj⟩
 
+/-- Provenance of a past contribution. Even a survival clause cannot
+    create missing support or restore support defeated before expiry. -/
+structure PastTransition where
+  source : Source
+  onset : Date
+  stop : Date
+  atOnset : Truth3
+  beforeEnd : Truth3
+  policy : TransitionExpiry
+
+def PastTransition.remaining (h : PastTransition) : Truth3 :=
+  k3And [h.atOnset,h.beforeEnd,h.policy.continues (some h.stop) h.stop]
+
+theorem PastTransition.continuity (h : PastTransition)
+    (began : h.atOnset = .tTrue) (held : h.beforeEnd = .tTrue) :
+    h.remaining = match h.policy with
+      | .survives => .tTrue
+      | .terminates => .tFalse
+      | .unresolved => .tUnknown := by
+  cases policy : h.policy <;>
+    simp [remaining,began,held,policy,DutyExpiry.continues,DutyExpiry.change,Date.le] <;> rfl
+
+theorem PastTransition.needs_support (h : PastTransition) (ok : h.remaining = .tTrue) :
+    h.atOnset = .tTrue ∧ h.beforeEnd = .tTrue ∧ h.policy = .survives := by
+  unfold remaining at ok
+  cases a : h.atOnset <;> cases b : h.beforeEnd <;> cases p : h.policy <;>
+    simp [a,b,p,DutyExpiry.continues,DutyExpiry.change,Date.le] at ok ⊢ <;> contradiction
+
 structure TransitionRecord where
   rule : String
   spec : TransitionSpec
@@ -396,6 +456,7 @@ structure TransitionRecord where
   /-- Preserve a displacement that took effect at onset after the new state expires. -/
   permanentSupersession : Bool := false
   effectiveUntil : Option String := none
+  past : Option PastTransition := none
 
 def TransitionRecord.query (r : TransitionRecord) (atDate : Date) : StateQuery :=
   ⟨atDate,atDate,r.identity.actor,r.identity.objectId,r.spec.jurisdiction⟩
@@ -405,7 +466,9 @@ def TransitionRecord.effect (q : StateQuery) (r : TransitionRecord) : History.Ef
   -- Query onset only if reached. Retain record time, unknown end, and empty intervals.
   let displacement := match r.act.scope.begins with
     | some d => if r.permanentSupersession && d.le q.asOf then
-        r.act.effective {q with asOf := d} else effective
+        let origin := (r.past.map (·.atOnset)).getD r.act.support
+        ({r.act with support := origin} : InstitutionalAct).effective {q with asOf := d}
+      else effective
     | none => effective
   ⟨r.rule,⟨r.act.scope.begins,r.act.establishes,effective⟩,r.supersedes,displacement⟩
 
@@ -428,11 +491,13 @@ def TransitionRecord.state (r : TransitionRecord) (c : Case) (records : List Tra
 private def Program.projectTransitions (p : Program) (c : Case) (layer : EvalLayer)
     (result : RefEvalResult) (h : Replay) :
     Except String (List TransitionRecord) := do
-  unless p.rules.any (·.transition.isSome) do return []
+  let priorRows := p.pastTransitions c.timeline
+  unless p.rules.any (·.transition.isSome) || !priorRows.isEmpty do return []
+  let rows := p.rules ++ priorRows.map Prod.fst
   let powers := h.prior
   let current := p.withAccruals c.timeline h
   let mut records := []
-  for r in p.rules do
+  for r in rows do
     let some s := r.transition | continue
     let .both power (.both exercise _) := r.pre
       | throw ("invalid transition body: " ++ r.id)
@@ -444,23 +509,30 @@ private def Program.projectTransitions (p : Program) (c : Case) (layer : EvalLay
     if scope.begins.any (fun d => untilDate.any (·.lt d)) then
       throw ("end before effective date: " ++ r.id)
     for target in r.supersedes do
-      let some prior := p.rules.find? (·.id == target) | continue
+      let some prior := rows.find? (·.id == target) | continue
       let some old := prior.transition | throw ("missing replaced transition: " ++ target)
       if occurrence.any (fun d => (c.timeline.event old.event).any (d.lt ·)) then
         throw ("replacement precedes target: " ++ r.id)
     let lawful := (s.lawful.bind (evidence c)).map (·.resolvesTo3Opt none)
+    let past := (r.pastTransition c.timeline).map fun (onset,stop) =>
+      let support := fun d =>
+        ((h.days.lookup d).map (·.support r.id r.primary)).getD .tUnknown
+      PastTransition.mk r.source onset stop (support onset) (support stop.previous)
+        (r.transitionExpiry.getD .unresolved)
     let act : InstitutionalAct := {
       scope, occurred := occurrence, knownFrom := c.recorded s.event, lawful := lawful.getD .tUnknown
       power := if occurrence.isNone then .tUnknown else match powers.lookup r.id with
         | some past => past.power
-        | none => current.preTruth c layer result r.proponent power
+        | none => if past.isSome then .tUnknown else current.preTruth c layer result r.proponent power
       exercise := match powers.lookup r.id with
         | some past => past.exercise
-        | none => current.preTruth c layer result r.proponent exercise
+        | none => if past.isSome then .tUnknown else current.preTruth c layer result r.proponent exercise
       endUnknown := r.effectiveUntil.isSome && untilDate.isNone
       establishes := !r.terminatesState
-      support := p.supportTruth result r r.primary }
-    let record : TransitionRecord := ⟨r.id,s,identity,act,r.primary,r.supersedes,r.permanentSupersession,r.effectiveUntil⟩
+      support := match past with
+        | some old => old.remaining
+        | none => p.supportTruth result r r.primary }
+    let record : TransitionRecord := ⟨r.id,s,identity,act,r.primary,r.supersedes,r.permanentSupersession,r.effectiveUntil,past⟩
     records := record :: records
   for record in records do
     let some seen := evidence c record.spec.observed | continue
@@ -536,7 +608,7 @@ def Procedure.closureLayer (procedure : Procedure) :=
     Use `effectsAt` for a layer-specific query. -/
 def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
     Except String (List TransitionRecord) :=
-  if !p.rules.any (·.transition.isSome) then .ok [] else
+  if !p.rules.any (·.transition.isSome) && !p.editions.any (·.transition.isSome) then .ok [] else
   let c := c.atRecord
   let l := c.procedure.closureLayer
   p.projectTransitions c l result (p.authorities c l)

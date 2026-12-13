@@ -288,6 +288,10 @@ inductive DutyExpiry where
   | survives | terminates | unresolved
   deriving DecidableEq, ToJson
 
+/-- A completed state contribution can face the same three-way boundary
+    as an accrued duty. The declaration concerns only its own edition. -/
+abbrev TransitionExpiry := DutyExpiry
+
 /-- A timely response selects a different trigger. Its legal effect still
     needs the ordinary named WFS judgment at that trigger. -/
 structure TimelyAlternative where
@@ -377,6 +381,8 @@ structure StatutoryRule where
   primary : Judgment
   obligation : Option ObligationSpec := none
   transition : Option TransitionSpec := none
+  /-- For asOf editions only. No presumption of survival or extinction. -/
+  transitionExpiry : Option TransitionExpiry := none
   /-- Filled by specialization and inherited by an adapted exercise. -/
   boundTransition : Option TransitionIdentity := none
   /-- Freeze all prerequisites of an immediate exercise on this event date. -/
