@@ -37,6 +37,7 @@ import LexKernel.ScopedEffectTests
 import LexKernel.GroundingTests
 import LexKernel.HistoryTests
 import LexKernel.LocalEffectTests
+import LexKernel.CausalCompositionTests
 import LexKernel.CompositionTests
 import LexKernel.StatutoryArgumentsTests
 import LexKernel.ReachabilityTests
