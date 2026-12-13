@@ -354,6 +354,15 @@ private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer) : C
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   (p.replayLayer c layer).1
 
+/-- Read named support from the same batches used by the obligation audit.
+    A day without an exercise or checkpoint has no historical snapshot. -/
+def Program.dutySnapshot (p : Program) (raw : Case) (layer : EvalLayer) : Date → Option DutyDay :=
+  let c := raw.atRecord
+  let (compiled,h) := p.replayLayer c layer
+  let current : DutyDay := ⟨p,c,refEvalProgram compiled (p.environment c) layer⟩
+  fun d => (h.days.lookup d).orElse fun _ =>
+    if d == c.timeline.asOf then some current else none
+
 /-- Preserve historical inputs even if their earlier source expired or a
     different producer independently proves the same proposition today. -/
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
