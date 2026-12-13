@@ -108,32 +108,150 @@ structure ObligationRecord where
   principal : Option Nat := none
   transfers : List (DutyTransfer × DutyContribution) := []
 
-/-- The cumulative sum through a given event cannot include later payments.
-    The upper bound permits uncertain amounts and undated payments. -/
-private def ObligationRecord.total (r : ObligationRecord) (byDay : Option Date) (possible : Bool) :
-    Option Nat := do
-  let mut sum := 0
-  for p in r.performances do
-    if p.change.effective == .tFalse then continue
-    if !possible && p.change.effective != .tTrue then continue
-    if let some cut := byDay then
-      if let some date := p.change.effectiveFrom then
-        if cut.lt date then continue
-      else if !possible then continue
-    if let some n := p.won then sum := sum + n
-    else if possible then return ← none
-  return sum
+/-- All live grounds for one exercise describe alternatives for the same
+    sum. A missing amount leaves that sum unbounded. -/
+structure PaymentEvent where
+  event : Option String
+  occurred : Option Date
+  confirmed : Bool
+  least : Nat
+  greatest : Option Nat
+
+namespace PaymentEvent
+
+def effective (e : PaymentEvent) := if e.confirmed then Truth3.tTrue else .tUnknown
+
+def lower (e : PaymentEvent) := if e.confirmed then e.least else 0
+
+private def bound (f : Nat → Nat → Nat) (a b : Option Nat) : Option Nat := do
+  return f (← a) (← b)
+
+/-- The timeline determines a single day per event. Even for synthetic
+    contributions, conflicting dates never select a preferred path. -/
+private def combine (x y : PaymentEvent) : PaymentEvent :=
+  { event := x.event
+    occurred := if x.occurred = y.occurred then x.occurred else none
+    confirmed := x.confirmed || y.confirmed
+    least := min x.least y.least
+    greatest := bound max x.greatest y.greatest }
+
+private def includePath (k : Option String) (p : DutyContribution) (tail : Option PaymentEvent) :=
+  if p.event != k || p.change.effective == .tFalse then tail else
+  let e : PaymentEvent := ⟨k,p.change.effectiveFrom,p.change.effective == .tTrue,p.won.getD 0,p.won⟩
+  some ((tail.map (combine e)).getD e)
+
+private def keys (ps : List DutyContribution) :=
+  letI : BEq (Option String) := instBEqOfDecidableEq
+  ps.foldr (fun (p : DutyContribution) ks => List.insert p.event ks) ([] : List (Option String))
+
+/-- Group only by exercise key, never by date, amount or public judgment.
+    Defeated paths remain in the audit but cannot widen an event's bounds. -/
+def collect (ps : List DutyContribution) : List PaymentEvent :=
+  (keys ps).filterMap fun k => ps.foldr (includePath k) none
+
+private def amount (cut : Option Date) (possible : Bool) (e : PaymentEvent) : Option Nat :=
+  let visible := match cut, e.occurred with
+    | some d, some date => date.le d
+    | some _, none => possible
+    | none, _ => true
+  if !visible then some 0 else if possible then e.greatest else some e.lower
+
+def total (events : List PaymentEvent) (cut : Option Date) (possible : Bool) :=
+  events.foldr (fun e sum => bound Nat.add (amount cut possible e) sum) (some 0)
+
+private theorem date_swap (a b c : Option Date) :
+    (if a = (if b = c then b else none) then a else none) =
+    (if b = (if a = c then a else none) then b else none) := by
+  (repeat' split) <;> subst_vars <;> first | rfl | contradiction
+
+private theorem greatest_swap (a b c : Option Nat) :
+    bound max a (bound max b c) = bound max b (bound max a c) := by
+  cases a <;> cases b <;> cases c <;> simp [bound] <;> omega
+
+private theorem path_swap (k : Option String) (x y : DutyContribution) (z : Option PaymentEvent) :
+    includePath k x (includePath k y z) = includePath k y (includePath k x z) := by
+  unfold includePath
+  by_cases hx : (x.event != k || x.change.effective == .tFalse) = true
+  · simp [hx]
+  by_cases hy : (y.event != k || y.change.effective == .tFalse) = true
+  · simp [hy]
+  simp only [hx,hy,if_false]
+  cases z with
+  | none =>
+    simp [combine, Bool.or_comm, Nat.min_comm]
+    constructor
+    · (repeat' split) <;> simp_all
+    · cases x.won <;> cases y.won <;> simp [bound,Nat.max_comm]
+  | some z =>
+    simp [combine,date_swap, Bool.or_left_comm, greatest_swap]
+    omega
+
+private theorem path_duplicate (k : Option String) (x : DutyContribution) (z : Option PaymentEvent) :
+    includePath k x (includePath k x z) = includePath k x z := by
+  unfold includePath
+  split
+  · rfl
+  · cases z with
+    | none => cases x.won <;> simp [combine,bound]
+    | some z =>
+      simp [combine]
+      constructor
+      · (repeat' split) <;> simp_all
+      · cases x.won <;> cases z.greatest <;> simp [bound] <;> omega
+
+private theorem keys_perm {xs ys : List DutyContribution} (h : xs.Perm ys) :
+    (keys xs).Perm (keys ys) := by
+  induction h with
+  | nil => exact .nil
+  | cons p _ ih => exact ih.insert p.event
+  | swap p q ps => exact List.perm_insert_swap q.event p.event (keys ps)
+  | trans _ _ h₁ h₂ => exact h₁.trans h₂
+
+theorem collect_perm {xs ys : List DutyContribution} (h : xs.Perm ys) :
+    (collect xs).Perm (collect ys) := by
+  have same : (fun k => xs.foldr (includePath k) none) =
+      (fun k => ys.foldr (includePath k) none) := by
+    funext k
+    exact h.foldr_eq' (fun x _ y _ => path_swap k y x) _
+  unfold collect
+  rw [same]
+  exact (keys_perm h).filterMap _
+
+theorem collect_duplicate (p : DutyContribution) (ps : List DutyContribution) :
+    collect (p :: p :: ps) = collect (p :: ps) := by
+  simp [collect,keys,path_duplicate]
+
+private theorem add_swap (a b c : Option Nat) :
+    bound Nat.add a (bound Nat.add b c) = bound Nat.add b (bound Nat.add a c) := by
+  cases a <;> cases b <;> cases c <;> simp [bound,Nat.add_left_comm]
+
+theorem total_perm {xs ys : List DutyContribution} (h : xs.Perm ys) (d : Option Date) (possible : Bool) :
+    total (collect xs) d possible = total (collect ys) d possible :=
+  (collect_perm h).foldr_eq' (fun _ _ _ _ => add_swap _ _) _
+
+/-- An additional producer with the very same dated evidence cannot
+    increase either the guaranteed or the possible amount at any cutoff. -/
+theorem total_duplicate (ps : List DutyContribution) (p : DutyContribution) (h : p ∈ ps)
+    (path : DutyEvent) (d : Option Date) (possible : Bool) :
+    total (collect ({p with path} :: ps)) d possible = total (collect ps) d possible := by
+  obtain ⟨xs,ys,rfl⟩ := List.mem_iff_append.mp h
+  have move : (xs ++ p :: ys).Perm (p :: (xs ++ ys)) := List.perm_middle
+  rw [total_perm (move.cons _) d possible,total_perm move d possible]
+  change total (collect (p :: p :: (xs ++ ys))) _ _ = _
+  rw [collect_duplicate]
+
+end PaymentEvent
 
 private def ObligationRecord.payments (r : ObligationRecord) : List History.Change :=
   if r.spec.amountKey.isNone then r.performances.map (·.change) else
-  r.performances.map fun p =>
-    let d := p.change.effectiveFrom
+  let events := PaymentEvent.collect r.performances
+  events.map fun e =>
     let paid := match r.principal with
       | none => Truth3.tUnknown
       | some n =>
-        if (r.total d false).any (· ≥ n) then .tTrue
-        else if (r.total d true).any (· < n) then .tFalse else .tUnknown
-    {p.change with effective := k3And2 p.change.effective paid}
+        if (PaymentEvent.total events e.occurred false).any (· ≥ n) then .tTrue
+        else if (PaymentEvent.total events e.occurred true).any (· < n) then .tFalse else .tUnknown
+    ⟨e.occurred,true,k3And2 e.effective paid⟩
 
 private def ObligationRecord.ended (r : ObligationRecord) : Truth3 :=
   History.holdsAt .tFalse (r.payments ++ r.releases.map (·.change) ++ r.expiry.toList)
@@ -166,8 +284,9 @@ def ObligationRecord.balance (r : ObligationRecord) : Option Nat := do
   guard r.spec.amountKey.isSome
   if r.outstanding == .tFalse then return 0
   guard (r.outstanding == .tTrue)
-  let lower ← r.total none false
-  guard (some lower == r.total none true)
+  let events := PaymentEvent.collect r.performances
+  let lower ← PaymentEvent.total events none false
+  guard (some lower == PaymentEvent.total events none true)
   return (← r.principal) - lower
 
 /-- Each effective transfer supplies both parties. Concurrent incompatible

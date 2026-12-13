@@ -202,3 +202,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [부분표의 표현 가능성](../docs/semantics/completion-boundary.md)은 고정된 입력 공간과 하나의 출력에 관한 성질입니다. 상충을 보이는 관찰 쌍도 확인할 수 있습니다.
 
 주택임대차보호법상 대항력은 임차인과 주택에 관한 판단 및 제삼자에 대한 지위로 표시합니다. 임대차 자체의 유효성은 이 두 근거에서 추론하지 않습니다.
+
+[금전 이행](../docs/semantics/transitions.md)은 의무와 사건 키로 구별합니다. 다른 근거가 같은 지급을 지지해도 중복 공제하지 않습니다.

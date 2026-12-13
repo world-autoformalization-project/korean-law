@@ -43,11 +43,16 @@ private def obligationFields (r : ObligationRecord) :=
     ("effective",truth e.change.effective),("won",toJson e.won)]
   let transfer := fun x : DutyTransfer × DutyContribution => Json.mkObj [
     ("debtor",.str x.1.debtor),("creditor",.str x.1.creditor),("act",contribution x.2)]
+  let payment := fun (e : PaymentEvent) => Json.mkObj [
+    ("event",toJson e.event),("occurred",toJson e.occurred),("effective",truth e.effective),
+    ("lowerWon",toJson e.lower),("upperWon",toJson e.greatest)]
   [("created",truth r.created),("currentDuty",toJson (r.currentDuty.map position)),
     ("terminated",truth r.terminated),("transfers",toJson (r.transfers.map transfer)),
     ("balanceWon",toJson r.balance),("outstanding",truth r.outstanding),
     ("discharged",truth r.discharged),("released",truth r.released),("violated",toJson (r.violated.map truth)),
-    ("performances",toJson (r.performances.map contribution)),("releases",toJson (r.releases.map contribution))]
+    ("performances",toJson (r.performances.map contribution)),("releases",toJson (r.releases.map contribution))] ++
+    (if r.spec.amountKey.isNone then [] else
+      [("paymentEvents",toJson ((PaymentEvent.collect r.performances).map payment))])
 
 def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json :=
   let view := fun (e : HistoryEffects) => match e.obligations.find? (·.rule == r.rule) with

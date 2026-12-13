@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Count a single monetary performance once across multiple legal grounds and retain its amount bounds.
 - Prove the partial-table representation boundary and report minimum-cost conflicts for correlated slot readings.
 - Evaluate explicit or exhaustive slot assignments while keeping the original case and rejected rows observable.
 - Assess multiple independent review records for one dispute with an explicit disclosure cutoff.

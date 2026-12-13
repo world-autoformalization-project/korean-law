@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Enactment
+import LexKernel.Application.Effects
 
 /-! Synthetic debt repayment. The deadline, release event and collection
     power are assumptions of the example, not additional statutes. -/
@@ -201,6 +202,76 @@ private def periods (n : Nat) (reused := false) : Except String
 #guard (periods 18 true).toOption.isNone
 #guard (history openLoan {accrued with accrual := some {
   trigger := {event := "asOf"}, onExpiry := .survives}}).toOption.isNone
+
+-- A wire and its independent support paths share a date. A separate
+-- wire on that very day remains a separate payment.
+private def wires (xs : List StatutoryRule) (principal : Int := 100) :
+    Except String (EffectLayers × ObligationRecord) := do
+  let dates := [("first",2),("wire",3),("otherWire",3),("next",4)]
+  let c := {record none with timeline := ⟨day 10,fun k => (dates.lookup k).map day⟩}
+  let loan := month "first" principal (xs.map (·.id))
+  let p ← buildProgram [packageOf ([grant,loan] ++ xs)] c
+  let h := p.effectLayers c
+  let [r] := h.closure.obligations | throw "missing wire obligation"
+  return (h,r)
+
+private def wire (id : String) (won : Int) (event := "wire") :=
+  {installment id won with exerciseAt := some event}
+private def a := wire "a" 50
+private def b := wire "b" 50
+private def uncertain (r : StatutoryRule) :=
+  {r with pre := .both r.pre (.fact "uncertain" "uncertain basis")}
+
+private def assess (xs : List StatutoryRule) (principal : Int := 100) := do
+  let (_,r) ← (wires xs principal).toOption
+  let events := PaymentEvent.collect r.performances
+  return (r.balance,r.discharged,r.outstanding,events.length,
+    PaymentEvent.total events none false,PaymentEvent.total events none true)
+
+#guard assess [a,b] == some (some 50,.tFalse,.tTrue,1,some 50,some 50)
+#guard assess [a,wire "b" 50 "otherWire"] == some (some 0,.tTrue,.tFalse,2,some 100,some 100)
+#guard assess [a,wire "b" 80] == some (none,.tFalse,.tTrue,1,some 50,some 80)
+#guard assess [wire "b" 80,a] == assess [a,wire "b" 80]
+#guard assess [a,wire "b" 120] == some (none,.tUnknown,.tUnknown,1,some 50,some 120)
+#guard assess [a,wire "b" 80] 50 == some (some 0,.tTrue,.tFalse,1,some 50,some 80)
+#guard assess [a,uncertain b] == assess [a]
+#guard assess [uncertain a,uncertain b] == some (none,.tFalse,.tTrue,1,some 0,some 50)
+#guard assess [a,uncertain (wire "b" 20)] == some (none,.tFalse,.tTrue,1,some 20,some 50)
+#guard assess [a,{b with outputs := [("due",.input "unpriced")]}] ==
+  some (none,.tUnknown,.tUnknown,1,some 0,none)
+#guard assess [a,b,wire "c" 50 "next"] == some (some 0,.tTrue,.tFalse,2,some 100,some 100)
+
+private def cutoff : Except String Bool := do
+  let (_,r) ← wires [a,b,wire "c" 50 "next"]
+  let total := PaymentEvent.total (PaymentEvent.collect r.performances)
+  return total (some (day 3)) true == some 50 && total (some (day 4)) false == some 100
+
+#guard cutoff.toOption == some true
+
+private def wireAudit : Except String Bool := do
+  let defeated := {wire "b" 120 with exc := some (.fact "received" "payment received")}
+  let (layers,r) ← wires [a,defeated]
+  let staticRule := Ports.exportRule [a,defeated] (month "first" 100 ["a","b"])
+  let paths ← (← (← staticRule.getObjVal? "obligation").getObjVal? "performances").getArr?
+  if (← paths.toList.mapM (·.getObjVal? "event")) != [.str "wire",.str "wire"] then return false
+  let entry := Application.obligationJson layers r
+  let groups := Lean.toJson [Lean.Json.mkObj [
+    ("event",.str "wire"),("occurred",Lean.toJson (day 3)),("effective",.str "true"),
+    ("lowerWon",.num 50),("upperWon",.num 50)]]
+  for key in ["epistemic","adjudicative","pleadingClosure"] do
+    let layer ← (← entry.getObjVal? "layers").getObjVal? key
+    if (← layer.getObjVal? "paymentEvents") != groups then return false
+  let [first,second] := (← (← entry.getObjVal? "performances").getArr?).toList | return false
+  return r.balance == some 50 && (← first.getObjVal? "effective") == .str "true" &&
+    (← second.getObjVal? "effective") == .str "false" &&
+    (← entry.getObjVal? "paymentEvents") == groups
+
+#guard wireAudit.toOption == some true
+
+private def doubleAllocation : Except String Program :=
+  buildProgram [packageOf [grant,month "first" 100 ["a"],month "second" 100 ["b"],a,b]] (record none)
+
+#guard doubleAllocation.toOption.isNone
 
 -- Distinct dates for creation, expiry, breach, and late performance.
 -- The same below-threshold proof may be assigned different risks.

@@ -259,12 +259,16 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
       if let some key := s.amountKey then
         let hasAmount := fun (x : StatutoryRule) => (x.outputs.filter (·.1 == key)).length == 1
         if isBlankString key || !hasAmount r then throw ("missing duty amount: " ++ r.id)
+        -- Several paths may justify one payment to this obligation. Reserve
+        -- each event for this origin across the whole set of editions.
+        let mut localEvents := []
         for e in s.performances do
           let some act := rules.find? (·.id == e.producer) | throw ("missing payment: " ++ e.producer)
           let some k := act.exerciseAt | throw ("undated payment: " ++ e.producer)
           if !hasAmount act || paymentEvents.contains k then
             throw ("missing or reused payment amount: " ++ e.producer)
-          paymentEvents := k :: paymentEvents
+          localEvents := k :: localEvents
+        paymentEvents := localEvents.eraseDups ++ paymentEvents
       let acts := s.performances ++ s.releases ++ s.transfers.map (·.path)
       let paths := acts.map fun e => (e.producer,e.result.canonical)
       unless paths.eraseDups == paths do throw ("duplicate duty event: " ++ r.id)
