@@ -230,3 +230,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [제약된 세계의 평가](../docs/semantics/constrained-worlds.md)는 가능한 관찰과 결과를 함께 보존합니다. 자연수 임계값으로 주어진 제약에서는 0과 각 경계에서 슬롯을 다시 평가합니다.
 
 [행사의 선행 요건](../docs/semantics/causal-composition.md)은 각 행사일에 수권을 평가하고 여러 전이와 즉시 행사를 하나의 고정점에 연결합니다.
+
+[후소에서의 판단](../docs/semantics/civil-review.md)은 전소 판결의 확정과 기판력 범위를 먼저 평가하고, 별도 근거가 있는 우선관계를 반영합니다. 판결 목록과 비교 근거 목록을 각각 열어 둘 수 있습니다.
