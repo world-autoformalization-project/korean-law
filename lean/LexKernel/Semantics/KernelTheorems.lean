@@ -338,6 +338,8 @@ private theorem evalAtomPolarity_nonEmpty
         · exact henv.1 k
         · exact Or.inl rfl
       · exact henv.1 k
+  | assessment s => exact henv.2.1 s
+  | fixedJudgment _ => exact .inl rfl
   | slot s st b r =>
     cases layer with
     | epistemic =>
@@ -380,7 +382,7 @@ private theorem evalAtomPolarity_truthLe
               (evalAtomPolarity prog env layer proponent false pos2 neg2 a) := by
   cases a with
   | fact _ _ _ => cases negated <;> exact truthLe_refl _
-  | slot _ _ _ _ => cases negated <;> exact truthLe_refl _
+  | slot _ _ _ _ | assessment _ | fixedJudgment _ => cases negated <;> exact truthLe_refl _
   | judgment jIdx =>
     cases negated with
     | false =>
@@ -507,6 +509,30 @@ private theorem evalCondPolarity_truthLe
         (evalCondPolarity_nonEmpty prog env henv layer proponent pos2 neg2 b hc.2 false)
         (ha hc.1 false) (hb hc.2 false))
 
+/-- An adverse endpoint only refines the observation used for this bound.
+    In particular it cannot make a refuted exception true. -/
+theorem reserve_refines (p : CoreProgram) (e : CaseEnv) (l : EvalLayer) (who : String)
+    (pos neg : List Bool) (c : CoreCond) (n : Bool) :
+    ApproxResult.infoLe ApproxBool.le (evalCondPolarity p e l who n pos neg c)
+      (evalCondPolarity p e l who n pos neg (c.reserve e n)) := by
+  induction c generalizing n with
+  | cConst => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+  | atom a =>
+    cases a <;> try exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+    case fixedJudgment v =>
+      cases v <;> try exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+      refine ⟨by simp [CoreCond.reserve,evalCondPolarity,ApproxResult.ok],fun v hv => ⟨.tUnknown,rfl,?_⟩⟩
+      cases v <;> rfl
+    rename_i k
+    simp only [CoreCond.reserve]
+    split
+    · rename_i h
+      have eq := eq_of_beq h
+      refine ⟨by simp [evalCondPolarity,ApproxResult.ok],fun v hv => ⟨.tUnknown,eq,?_⟩⟩
+      cases v <;> rfl
+    · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+  | nand _ _ ha hb => exact abNot_info_monotone (abAnd_info_monotone (ha (!n)) (hb (!n)))
+
 private theorem ruleBodyActive_mono
     (prog : CoreProgram) (env : CaseEnv) (henv : env.wf) (layer : EvalLayer) (isUpper : Bool)
     (rule : CoreRule) (hrule : rule.wf)
@@ -541,7 +567,13 @@ private theorem ruleBodyActive_mono
         | false => exact hExcT.2.2.1 hexc
         | true => exact hExcT.2.2.2 hexc
       | pleadingClosure =>
-        exact hExcT.2.2.2 hexc
+        cases isUpper with
+        | true => exact hExcT.2.2.2 hexc
+        | false =>
+          have h := evalCondPolarity_truthLe prog env henv .pleadingClosure rule.proponent
+            hposLen hnegLen hpos hneg _ (excCond.reserve_wf env true hExcWf) true
+          simp only [↓reduceIte] at h
+          exact h.2.2.2 hexc
 
 theorem length_stepProgram
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer) (isUpper : Bool)
@@ -675,7 +707,7 @@ theorem stepProgram_lower_le_upper
         rw [hExc] at h1
         cases layer with
         | epistemic | adjudicative => exact isDefFalse_imp_canBeFalse h1.1.2
-        | pleadingClosure => exact h1.1.2
+        | pleadingClosure => exact infoLe_canBeFalse (reserve_refines prog env .pleadingClosure rule.proponent _ _ excCond true) h1.1.2
   · rename_i hge
     rw [if_neg hge]
     dsimp only at h1 ⊢
@@ -1023,8 +1055,8 @@ private theorem evalCondPolarity_infoLe_epistemic
     intro negated
     cases a with
     | fact k _ _ => exact hle.1 k
-    | slot s _ _ _ => exact hle.2.2.1 s
-    | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+    | slot s _ _ _ | assessment s => exact hle.2.2.1 s
+    | fixedJudgment _ | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | normValid _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
   | nand a b ha hb => intro n; exact abNot_info_monotone (abAnd_info_monotone (ha (!n)) (hb (!n)))
 
@@ -1252,6 +1284,7 @@ private theorem evalCondPolarity_L1_le_L2
           refine ⟨.tUnknown, hCond.2, ?_⟩
           cases vb <;> rfl
       · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+    | assessment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | slot s st b r =>
       unfold evalCondPolarity evalAtomPolarity
       dsimp only
@@ -1262,7 +1295,7 @@ private theorem evalCondPolarity_L1_le_L2
         refine ⟨.tUnknown, hCond.2, ?_⟩
         cases vb <;> rfl
       · exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
-    | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
+    | fixedJudgment _ | judgment _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
     | normValid _ => exact ApproxResult.infoLe_refl (fun _ => by cases ‹ApproxBool› <;> rfl) _
   | nand a b ha hb => intro n; exact abNot_info_monotone (abAnd_info_monotone (ha (!n)) (hb (!n)))
 
@@ -1367,8 +1400,13 @@ theorem evalLayer_refinement_chain
           | some excCond =>
             rw [hExc] at h2
             dsimp only at h2 ⊢
-            rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg excCond true]
-            exact isDefFalse_imp_canBeFalse h2.1.2
+            have hw := (hprog rule (getElem?_mem hrule)).2
+            rw [hExc] at hw
+            rw [← evalCondPolarity_L2_eq_L3 prog env rule.proponent pos neg (excCond.reserve env true) true]
+            exact isDefFalse_imp_canBeFalse (infoLe_isDefFalse
+              (reserve_refines prog env .adjudicative rule.proponent pos neg excCond true)
+              (evalCondPolarity_nonEmpty prog env henv .adjudicative rule.proponent pos neg _
+                (excCond.reserve_wf env true hw) true) h2.1.2)
       · rename_i hge; rw [if_neg hge]; exact h2
     · intro pos neg idx hidx h3
       unfold stepProgram at h3 ⊢

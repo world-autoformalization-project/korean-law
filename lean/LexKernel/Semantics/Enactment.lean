@@ -129,6 +129,8 @@ structure Assessment (packages : List StatutePackage) where
 
 private def assess (packages : List StatutePackage) (raw : Case) :
     Except String (Assessment packages) := do
+  let rules ← checkedRules packages
+  (ObservationKeys.ofRules rules).checkSlots raw
   let c := raw.atRecord
   unless Date.parse c.timeline.asOf.iso == some c.timeline.asOf do throw "invalid cutoff"
   unless c.stipulations.isEmpty && (c.timeline.event "asOf").isNone do

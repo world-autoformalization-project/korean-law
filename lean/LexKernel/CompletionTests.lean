@@ -9,7 +9,7 @@ private def c : Case where
   slot := fun _ => none
   procedure := .openRecord
 
-private def s := ConditionExpr.slot ⟨"x","x","A",.highProbability⟩
+private def s := ConditionExpr.slot (.proof ⟨"x","x","A",.highProbability⟩)
 private def conclusion := Judgment.institution "finding" []
 private def base : StatutoryRule where
   id := "focus"

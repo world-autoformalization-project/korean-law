@@ -45,7 +45,7 @@ private def StatutoryRule.dates (r : StatutoryRule) : List String :=
 
 structure ObservationKeys where
   flags : List String
-  slots : List String
+  slotDeclarations : List OpenSlot
   quantities : List String
   selectors : List String
   rosters : List String
@@ -68,7 +68,7 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
     (leaves.flatMap fun | .temporal t => t.eventKeys | _ => []) ++
     (aux.filterMap fun | .table _ k => some k | _ => none)
   { flags := (flags ++ states).eraseDups
-    slots := (leaves.filterMap fun | .slot s => some s.id | _ => none).eraseDups
+    slotDeclarations := (leaves.filterMap fun | .slot s => some s | _ => none).eraseDups
     quantities := ((rules.flatMap StatutoryRule.inputs).map Prod.fst).eraseDups
     selectors := (aux.filterMap fun | .table k _ => some k | _ => none).eraseDups
     rosters := ((rules.filterMap (·.roster)).map (·.id)).eraseDups
@@ -76,6 +76,12 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
     otherFacts := ((aux.filterMap fun | .presence k => some k | _ => none) ++
       (rules.filterMap (·.grouping)).flatMap (fun g => g.sumKey :: g.uniformFacts)).eraseDups
     guards := (rules.flatMap (fun r => r.pre.guardKeys ++ (r.exc.map (·.guardKeys)).getD [])).eraseDups }
+
+def slots (v : ObservationKeys) := v.slotDeclarations.map OpenSlot.id
+
+def legalKeys (v : ObservationKeys) := v.slotDeclarations.filterMap fun
+  | .legal k _ => some k
+  | _ => none
 
 def facts (v : ObservationKeys) := v.flags ++ v.quantities ++ v.selectors ++ v.otherFacts
 
@@ -91,7 +97,23 @@ def check (v : ObservationKeys) : Except String Unit := do
       throw ("expected a fact channel: " ++ k)
   let channels := v.facts ++ v.events ++ v.slots
   for key in v.guards do
+    if v.legalKeys.contains key then throw ("legal answer cannot select a branch by its presence: " ++ key)
     unless channels.contains key do throw ("undeclared guard observation: " ++ key)
+
+/-- Inputs constrained by a package can be read even without a corresponding
+    expression in an active rule. A table token remains a separate vocabulary. -/
+def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputConstraint)
+    (tables : List BiTemporalTable) : Except String Unit := do
+  let assessments := leaves.filterMap fun | .slot (.legal k _) => some k | _ => none
+  if assessments.isEmpty then return
+  let reserved := constraints.flatMap fun
+    | .tableKey _ k | .retired k _ => [k]
+    | .nonnegative _ ks => ks
+    | .ratio _ a b c _ => [a,b,c]
+    | .redundant .. => []
+  let selectors := (tables.flatMap (·.rows)).flatMap fun row => row.matchKeys.map Prod.fst
+  for k in reserved ++ selectors do
+    if assessments.contains k then throw ("legal assessment used as fact: " ++ k)
 
 /-- A guard checks presence, so a malformed observation must not count as
     a detail. Even a withheld value cannot reserve a different channel. -/
@@ -100,10 +122,24 @@ def checkGuards (v : ObservationKeys) (c : Case) : Except String Unit := do
     let event := v.events.contains key
     let slot := v.slots.contains key
     if (!event && ((c.timeline.event key).isSome || (c.recorded key).isSome)) ||
-        (!slot && (c.slot key).isSome) ||
+        (!slot && c.hasSlot key) ||
         ((event || slot) && (c.fact key).isSome) ||
         (event && ((c.disclosed key).isSome || (c.evidenceFrom key).isSome)) then
       throw ("misplaced guard observation: " ++ key)
+
+/-- Check raw answers before the record cutoff, including inactive editions. -/
+def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := do
+  for s in v.slotDeclarations do
+    let k := s.id
+    if (c.fact k).isSome || (c.timeline.event k).isSome || (c.recorded k).isSome ||
+        (c.rosters.lookup k).isSome then throw ("misplaced slot: " ++ k)
+    match s with
+    | .proof _ => if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
+    | .legal .. =>
+      if (c.slot k).isSome then throw ("expected legal assessment: " ++ k)
+      if let some a := c.assessment k then
+        unless hasVisibleText a.basis && hasVisibleText a.reason do
+          throw ("missing assessment basis or reason: " ++ k)
 
 end ObservationKeys
 

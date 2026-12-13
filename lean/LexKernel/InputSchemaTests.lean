@@ -9,10 +9,10 @@ private def low := standard .primaFacie
 #guard (checkSlotSchema [low,high]).toOption.isNone
 #guard (checkSlotSchema [high,low]).toOption.isNone
 #guard (checkSlotSchema [low,low]).toOption.isSome
-#guard (checkSlotSchema [high,{high with bearer := "B"}]).toOption.isNone
+#guard (checkSlotSchema [high,.proof {high with bearer := "B"}]).toOption.isNone
 
-#guard (checkSlotSchema [high,{high with label := "other question"}]).toOption.isNone
-#guard (checkSlotSchema [high,{high with id := "another scope"}]).toOption.isSome
+#guard (checkSlotSchema [high,.proof {high with label := "other question"}]).toOption.isNone
+#guard (checkSlotSchema [high,.proof {high with id := "another scope"}]).toOption.isSome
 
 private def overdue := ConditionExpr.fact "arrears" "unpaid at expiry"
 private def past := ConditionExpr.fact "arrears" "ever overdue"
@@ -97,12 +97,12 @@ private def selector : ConditionExpr :=
 #guard allowed observedDate
 #guard !allowed (.guarded ["untyped"] onDate active)
 #guard !allowed (.both onDate (.fact "instant" "instant"))
-#guard !allowed (.both onDate (.slot ⟨"instant","instant","A",.highProbability⟩))
+#guard !allowed (.both onDate (.slot (.proof ⟨"instant","instant","A",.highProbability⟩)))
 #guard !allowed (.both onDate (.cmp (u := .won) .ge (.input "instant") (.const 0)))
 #guard !allowed (.both onDate (.absent "instant"))
 #guard !allowed (.both selector (.fact "district" "yes"))
 #guard !allowed (.both selector (.fact "instant" "yes"))
-#guard !allowed (.both amount (.slot ⟨"n","n","A",.highProbability⟩))
+#guard !allowed (.both amount (.slot (.proof ⟨"n","n","A",.highProbability⟩)))
 #guard !allowed (.fact "asOf" "today")
 #guard !allowed (.guarded ["asOf"] onDate active)
 

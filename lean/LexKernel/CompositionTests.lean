@@ -152,7 +152,7 @@ private def atRecord (input : Case) (claim := producer) := do
 #guard (atRecord {(sample (some false)) with disclosed := afterDate "eligible"}).toOption ==
   some (.tUnknown,0,some 100,.tUnknown,.tTrue)
 
-private def slotted := {producer with pre := .slot ⟨"test","test","applicant",.highProbability⟩}
+private def slotted := {producer with pre := .slot (.proof ⟨"test","test","applicant",.highProbability⟩)}
 private def withSlot : Case :=
   {(sample (some false)) with
     slot := fun k => if k == "test" then some (.proved .highProbability) else none}
@@ -205,11 +205,11 @@ private def incompatible (q r : ConditionExpr) :=
 
 private def payment : ConditionExpr := .fact "eligible" "payment received"
 private def notice : ConditionExpr := .fact "eligible" "notice received"
-private def paid : ConditionExpr := .slot ⟨"issue","paid","creditor",.highProbability⟩
+private def paid : ConditionExpr := .slot (.proof ⟨"issue","paid","creditor",.highProbability⟩)
 private def amt : ConditionExpr := .cmp (u := .won) .gt (.input "n") (.const 0)
 #guard incompatible payment notice
-#guard incompatible paid (.slot ⟨"issue","paid","debtor",.highProbability⟩)
-#guard incompatible paid (.slot ⟨"issue","paid","creditor",.primaFacie⟩)
+#guard incompatible paid (.slot (.proof ⟨"issue","paid","debtor",.highProbability⟩))
+#guard incompatible paid (.slot (.proof ⟨"issue","paid","creditor",.primaFacie⟩))
 #guard incompatible paid (.fact "issue" "paid")
 #guard incompatible amt (.fact "n" "paid")
 #guard incompatible amt (.cmp (u := .months) .gt (.input "n") (.const 0))

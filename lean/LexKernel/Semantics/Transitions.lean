@@ -145,6 +145,7 @@ def Case.atExercise (c : Case) (date : Date) : Case :=
     timeline := ⟨date,event⟩
     evidenceFrom := fun k => if c.present k then c.evidenceFrom k else none
     fact := fun k => if visible k then c.fact k else none
+    assessment := fun k => if visible k then c.assessment k else none
     slot := fun k => if visible k then c.slot k else none}
 
 private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=

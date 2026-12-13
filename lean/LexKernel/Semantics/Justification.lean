@@ -181,7 +181,7 @@ def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except Stri
         let path := supportNode p i r k
         p.supportTruth d.closure r k == .tTrue && (reaches path).isEmpty &&
           (prior path).stipulations.isEmpty &&
-          !(slotDependencies compiled graph path ++ (prior path).slots).any (fun s => (c.slot s).isSome))
+          !(slotDependencies compiled graph path ++ (prior path).slots).any c.hasSlot)
       then some k else none
     fun node => ((reaches node).filter (fun k => !independent.contains k) ++
       (prior node).stipulations).eraseDups

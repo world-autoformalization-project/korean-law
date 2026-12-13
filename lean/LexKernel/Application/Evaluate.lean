@@ -32,11 +32,16 @@ def analysis (p : Program) (c : Case) (id : String)
     | .leaf .tFalse => "DETERMINED_INACTIVE"
     | .leaf .tUnknown => "UNRESOLVED"
     | .branch .. => "CONTINGENT_ON_SLOTS"
-  return .mkObj [("status",.str impact),("critical",toJson result.critical),
+  let keys := p.openSlots c
+  let assessments := keys.filter p.legalSlotIds.contains
+  let policy : List (String × Json) := if assessments.isEmpty then
+      [("assumedStandard",.str "beyondReasonableDoubt")]
+    else [("legalSlotIds",toJson assessments)] ++
+      (if keys.all assessments.contains then [] else [("assumedProofStandard",.str "beyondReasonableDoubt")])
+  return .mkObj (policy ++ [("status",.str impact),("critical",toJson result.critical),
     ("rule",.str id), ("current",truth (d.closure.ruleTruth (ids.indexOf id))),
-    ("scope",.str "independentOpenSlots"), ("slots",toJson (p.openSlots c)),
-    ("observation",.str "rule.pleadingClosure"), ("assumedStandard",.str "beyondReasonableDoubt"),
-    ("caseChecksRepeated",.bool false)]
+    ("scope",.str "independentOpenSlots"), ("slots",toJson keys),
+    ("observation",.str "rule.pleadingClosure"), ("caseChecksRepeated",.bool false)])
 
 def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (r : CoreRule) (result : RefEvalResult) : Truth3 :=
@@ -126,15 +131,16 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     ("transitions",toJson (transitions.map (transitionJson c layers transitions))),
     ("obligations",toJson (layers.closure.obligations.map (obligationJson layers))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+  let legal := p.legalSlotIds
+  let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
   let some q := slots | return result
   return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze laws p c d q)
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
     (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
-  let c := c.atRecord
   if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
   let p ← buildProgram laws c slice
-  render laws p c sensitivity query slots
+  render laws p c.atRecord sensitivity query slots
 
 end LexKernel.Application

@@ -53,7 +53,7 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   if names.isEmpty || names.any isBlankString || names.eraseDups != names || ids.eraseDups != ids then
     throw "missing or duplicate proceeding or destination"
   let reserved := fun k => k == "asOf" || (raw.timeline.event k).isSome ||
-    (raw.recorded k).isSome || (raw.rosters.lookup k).isSome || (raw.fact k).isSome
+    (raw.recorded k).isSome || (raw.assessment k).isSome || (raw.rosters.lookup k).isSome || (raw.fact k).isSome
   if !raw.stipulations.isEmpty || isBlankString source || reserved source || ids.contains source then
     throw "ambiguous evidence source or stipulated result"
   let dates := [some raw.timeline.asOf,raw.evidenceFrom source,raw.disclosed source]
@@ -74,11 +74,12 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
     let rules ← checkedRules s.laws
     let slots := (rules.flatMap StatutoryRule.leaves).filterMap fun | .slot x => some x | _ => none
     unless slots.any (·.id == key) do throw ("undeclared destination: " ++ key)
-    checkSlotSchema (s.target :: slots)
+    checkSlotSchema (.proof s.target :: slots)
     all := rules ++ all
   checkSharedObservations all
   checkRosters (all.filter (·.activeAt raw.atRecord)) raw.rosters
   let names := ObservationKeys.ofRules all
+  names.checkSlots raw
   if (names.events ++ names.facts ++ names.rosters ++ names.slots).contains source then
     throw "source must be independent of statutory inputs"
 

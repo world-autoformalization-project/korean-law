@@ -78,7 +78,7 @@ private theorem leaf_ignores_input (c : CoreCond) (h : isLeaf c) :
       by_cases hk : k = "x"
       · subst k; exact .inl rfl
       · right; simp only [run, evalCondPolarity, evalAtomPolarity, inputs, if_neg hk]
-    | slot _ _ _ _ | judgment _ | normValid _ => exact .inl rfl
+    | slot _ _ _ _ | assessment _ | fixedJudgment _ | judgment _ | normValid _ => exact .inl rfl
 
 /-- Zero compound connectives cannot express even conjunction of two independent facts. -/
 theorem conjunction_requires_connective (c : CoreCond)
@@ -103,7 +103,7 @@ theorem refine_unknown (c : CoreCond) (x y : Truth3) (negative : Bool) :
       split
       · exact ⟨fun h => h, fun v hv => ⟨.tUnknown, rfl, by cases v <;> rfl⟩⟩
       · exact same _
-    | slot _ _ _ _ | judgment _ | normValid _ => exact same _
+    | slot _ _ _ _ | assessment _ | fixedJudgment _ | judgment _ | normValid _ => exact same _
   | nand a b ih₁ ih₂ =>
     exact abNot_info_monotone (abAnd_info_monotone (ih₁ (!negative)) (ih₂ (!negative)))
 

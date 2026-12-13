@@ -57,7 +57,15 @@ private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryR
         else some (bearer.getD "$opponent")
       | none => fallback.party bearer v
     some (proof ctx (.fact k) v req party)
-  | .slot s => some (proof ctx (.slot s.id) (c.slot s.id) (some s.standard) (some s.bearer))
+  | .slot (.legal k question) =>
+    let answer := c.assessment k
+    let detail := answer.toList.flatMap fun a => [
+      ("value",toJson a.value),("basis",Json.str a.basis),("reason",Json.str a.reason),
+      ("evidenceFrom",toJson ((c.evidenceFrom k).map Date.iso)),
+      ("disclosed",toJson ((c.disclosed k).map Date.iso))]
+    some (.mkObj ([("kind",.str "assessment"),("key",.str k),("label",.str question),
+      ("present",toJson answer.isSome),("epistemic",truth (c.legalTruth k))] ++ detail))
+  | .slot (.proof s) => some (proof ctx (.slot s.id) (c.slot s.id) (some s.standard) (some s.bearer))
   | e@(.temporal _) | e@(.cmp ..) | e@(.absent ..) => some (condition e)
   | _ => none
 

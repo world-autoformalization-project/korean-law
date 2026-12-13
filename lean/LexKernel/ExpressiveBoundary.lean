@@ -124,7 +124,7 @@ private theorem run_mono (ρ σ : Fin n → Truth3) (h : ∀ i, (ρ i).infoLe (�
         cases hv
         exact ⟨_, rfl, h _⟩
       · exact same _
-    | slot _ _ _ _ | judgment _ | normValid _ => exact same _
+    | slot _ _ _ _ | assessment _ | fixedJudgment _ | judgment _ | normValid _ => exact same _
   | nand a d ha hd =>
     exact abNot_info_monotone (abAnd_info_monotone (ha (!b)) (hd (!b)))
 
@@ -214,7 +214,7 @@ private theorem cond_eq (who : String) (x y : List Bool) (c : CoreCond)
     cases a with
     | fact k _ _ =>
       simp only [evalCondPolarity, evalAtomPolarity, record, agree k hc]
-    | slot _ _ _ _ | judgment _ | normValid _ => rfl
+    | slot _ _ _ _ | assessment _ | fixedJudgment _ | judgment _ | normValid _ => rfl
   | nand a d ha hd =>
     rw [limit] at hc
     rw [evalCondPolarity, evalCondPolarity,
@@ -232,7 +232,21 @@ private theorem body_eq (r : CoreRule) (hr : r ∈ p.rules) (upper : Bool) (x y 
   | some c =>
     rw [he] at h
     have hc : limit c ≤ bound p.rules := Nat.le_trans (Nat.le_max_right _ _) h
-    simp only [cond_eq p s t agree l _ _ _ c hc]
+    have same (u : CoreCond) (n : Bool) :
+        u.reserve (record s) n = u.reserve (record t) n ∧
+        limit (u.reserve (record t) n) = limit u := by
+      induction u generalizing n with
+      | cConst => exact ⟨rfl,rfl⟩
+      | atom a =>
+        cases a <;> try exact ⟨rfl,rfl⟩
+        rename_i v
+        cases v <;> exact ⟨rfl,rfl⟩
+      | nand a b ha hb =>
+        simp only [CoreCond.reserve,limit,(ha (!n)).1,(hb (!n)).1,(ha (!n)).2,(hb (!n)).2,
+          and_self]
+    have h' : limit (c.reserve (record t) true) ≤ bound p.rules := by rw [(same c true).2]; exact hc
+    simp only [cond_eq p s t agree l _ _ _ c hc,(same c true).1,
+      cond_eq p s t agree l _ _ _ _ h']
 
 include agree in
 private theorem step_eq (upper : Bool) (x y : List Bool) :

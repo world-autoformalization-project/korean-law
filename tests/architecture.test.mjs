@@ -13,7 +13,7 @@ const exportRegistry=()=>execFileSync(exe,["export"],{encoding:"utf8",maxBuffer:
 const exported=exportRegistry();
 const lawInputs=new Set();
 const ir=JSON.parse(exported,(_,value)=>{
-  if(["input","fact","slot","absent"].includes(value?.op)) lawInputs.add(value.args[0]);
+  if(["input","fact","slot","legalAssessment","absent"].includes(value?.op)) lawInputs.add(value.args[0]);
   return value;
 });
 
@@ -74,7 +74,7 @@ test("4 Statutes are declarative and reachable from the Lean registry",()=>{
   checkReachable(graph,["LexKernel.Laws.Registry"],[...graph.keys()].filter(name=>name.startsWith("LexKernel.Laws.")));
   for(const file of lean.filter(p=>p.includes("/Laws/")&&!p.endsWith("/Slots.lean"))) {
     assert.doesNotMatch(leanCode(read(file)),/\.institution\b/,"use a named concept signature in "+file);
-    assert.doesNotMatch(leanCode(read(file)),/:\s*(?:Statutory)?Slot\s+(?:where|:=)/,file);
+    assert.doesNotMatch(leanCode(read(file)),/:\s*(?:Statutory|Open)?Slot\s+(?:where|:=)|\bSlot\.legal\b/,file);
   }
 });
 function checkRustBoundary(path,code) {

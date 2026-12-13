@@ -14,47 +14,66 @@ def Impact.critical : Impact → List String
   | .leaf _ => []
   | .branch k a b => (k :: a.critical ++ b.critical).eraseDups
 
+def Program.slotDeclarations (p : Program) : List OpenSlot :=
+  ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
+    | .slot s => some s
+    | _ => none
+
+def Program.legalSlotIds (p : Program) : List String :=
+  (p.slotDeclarations.filterMap fun | .legal k _ => some k | _ => none).eraseDups
+
+/-- Hypothetical answers are local to the analysis. Preserve both dates
+    and update only the declared channel. -/
+def Case.assumeSlots (c : Case) (legal : List String) (answer : String → Option Bool) : Case :=
+  {c with
+    slot := fun k => if legal.contains k then c.slot k else match answer k with
+      | none => c.slot k
+      | some true => some (.proved .beyondReasonableDoubt)
+      | some false => some (.disproved .beyondReasonableDoubt)
+    assessment := fun k => if !legal.contains k then c.assessment k else match answer k with
+      | none => c.assessment k
+      | some b => some ⟨b,"counterfactual","analysis assumption"⟩}
+
 /-- Every completion supplies all open slots. Guard selection can therefore
     use their presence once, before searching any of the assignments. -/
 private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
-    (c : Case) (i : Nat) (slots : List String) : Impact :=
+    (c : Case) (i : Nat) (legal slots : List String) : Impact :=
   match slots with
   | [] =>
     let actual := if p.editions.any (fun r => r.obligation.any (·.accrual.isSome)) || p.rules.any (fun r => r.premiseDate.isSome || r.transition.any (fun s => (c.timeline.event s.event).isSome ||
       (c.recorded s.event).isSome)) then p.historyLayer c layer else compiled
     .leaf ((refEvalProgram actual (p.environment c) layer).ruleTruth i)
   | k :: rest =>
-    let set := fun e => { c with slot := fun key => if key == k then some e else c.slot key }
-    let a := explore p compiled layer (set (.proved .beyondReasonableDoubt)) i rest
-    let b := explore p compiled layer (set (.disproved .beyondReasonableDoubt)) i rest
+    let set := fun b => c.assumeSlots legal (fun key => if key == k then some b else none)
+    let a := explore p compiled layer (set true) i legal rest
+    let b := explore p compiled layer (set false) i legal rest
     if a == b then a else .branch k a b
 
-def Program.slotDeclarations (p : Program) : List Slot :=
-  ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
-    | .slot s => some s
-    | _ => none
-
 def Program.openSlots (p : Program) (c : Case) : List String :=
+  let c := c.atRecord
   (p.slotDeclarations.filterMap fun s =>
-    if ((c.slot s.id).map (·.resolvesTo3Opt (some s.standard))).getD .tUnknown == .tUnknown
-    then some s.id else none).eraseDups
+    let v : Truth3 := match s with
+      | .proof x => ((c.slot x.id).map (fun (e : EpistemicStatus String) => e.resolvesTo3Opt (some x.standard))).getD .tUnknown
+      | .legal k _ => c.legalTruth k
+    if v == .tUnknown then some s.id else none).eraseDups
 
 private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List String) :=
+  let c := c.atRecord
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
-  let value := fun k => if slots.contains k then some (.proved .beyondReasonableDoubt) else c.slot k
-  let supplied := { c with slot := value }
+  let legal := p.legalSlotIds
+  let supplied := c.assumeSlots legal (fun k => if slots.contains k then some true else none)
   let (compiled,prior) := p.historyTrace supplied layer
   let deps := slotDependencies compiled compiled.graph i ++ (prior i).slots
-  (compiled,layer,supplied,slots.filter deps.contains)
+  (compiled,layer,supplied,legal,slots.filter deps.contains)
 
 def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) : Impact :=
-  let (compiled,layer,supplied,keys) := prepareSearch p c i slots
-  explore p compiled layer supplied i keys
+  let (compiled,layer,supplied,legal,keys) := prepareSearch p c i slots
+  explore p compiled layer supplied i legal keys
 
 def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact := do
-  let (compiled,layer,supplied,keys) := prepareSearch p c i (p.openSlots c)
+  let (compiled,layer,supplied,legal,keys) := prepareSearch p c i (p.openSlots c)
   if keys.length > 12 then throw s!"search limit: {keys.length} reachable open slots"
-  return explore p compiled layer supplied i keys
+  return explore p compiled layer supplied i legal keys
 
 structure Participant where
   id : String

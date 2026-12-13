@@ -17,6 +17,8 @@
 - `status`는 `applied`, `withheldByMode`, `callerSpecified` 중 하나입니다. 직접 입력한 슬롯은 `suppliedSlots`에, 명시적 미결을 제외한 입력은 `callerAssertions`에 기록됩니다. 입력의 진정성은 확인하지 않습니다.
 - 새로운 방법을 추가할 때는 슬롯 ID와 근거를 Rust 코드에 고정하고 모드별 허용 여부, 사용자 입력 우선순위와 간접 영향을 [통합 테스트](../../tests/interpretation.test.mjs)에서 확인합니다.
 
+[법률 판단](../../docs/semantics/epistemic-semantics.md#법률-판단을-보류하는-경우)은 모든 모드에서 제안 대상에서 제외합니다. Lean이 내보낸 `legalSlotIds`가 이 경계를 정합니다. 보이는 응답은 `suppliedSlots[].assessment`에 입력자 주장으로 기록하고, 그 응답을 읽는 경로의 출처 상한은 `null`로 둡니다.
+
 ## 결과 읽기
 
 `heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. 판단의 `conservativeAuthorityCeiling`은 전체 의존 경로를, `effectiveAuthorityCeiling`은 [실제로 성립한 지지 경로](../../docs/semantics/justification.md)를 기준으로 합니다. `justifiedBy`에는 살아남은 근거 규칙이 들어갑니다. 이 표시는 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
