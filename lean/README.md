@@ -220,3 +220,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [효력 범위와 독립성](../docs/semantics/local-effects.md)은 두 전이의 변경 대상과 선행 요건을 함께 확인합니다.
 
 [종전 판본의 전이](../docs/semantics/transitions.md)는 당시 권능과 효력 개시, 판본 종료 직전의 근거, 경과 규정을 따로 확인합니다.
+
+[일부 규범의 심사](../docs/semantics/edition-review.md)는 원문 판본과 해당 규범을 함께 지정하고 다른 근거와 후속 처분을 재평가합니다.

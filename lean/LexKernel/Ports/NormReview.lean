@@ -31,6 +31,6 @@ def reviewTarget (request : Json) (policy : Cessation.Policy) (bindings : Option
     | none => source.getD statute
     | some d => (Json.arr #[.str statute,toJson source,.str d.iso]).compress
   unless a.id == identity do throw "decision and reviewed target disagree"
-  return ⟨⟨statute,source⟩,fromDate⟩
+  return ⟨⟨statute,source⟩,fromDate,none⟩
 
 end LexKernel.Ports

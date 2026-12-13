@@ -166,6 +166,48 @@ theorem limits_origin (fs : List Finding) (m : StatutePackage) (r : StatutoryRul
       split <;> try split
       all_goals rfl
 
+/-- A finding that cuts off a previously available date leaves an open
+    support gap even if the original release certified closed history. -/
+theorem limits_open_gap (fs : List Finding) (m : StatutePackage) (r : StatutoryRule) (day : Date)
+    (before : r.source.endDate.all (day.lt ·) = true)
+    (f : Finding) (mem : f ∈ fs) (hit : f.edition.matches m r = true)
+    (after : day.lt (f.outcome.stop r.source.startDate) = false) :
+    (limits fs m r).source.endDate.all (day.lt ·) = false ∧
+      (limits fs m r).closedHistory = false := by
+  have ended : (limits fs m r).source.endDate.all (day.lt ·) = false := by
+    apply Bool.eq_false_iff.mpr
+    intro live
+    have earlier := ((limits_before fs m r day).mp live).2 f mem hit
+    rw [after] at earlier
+    contradiction
+  refine ⟨ended,?_⟩
+  rcases limits_origin fs m r with same | ⟨_,_,_,changed⟩
+  · rw [same,before] at ended
+    contradiction
+  · rw [changed]
+
+/-- In a complete program a removed named ground is unresolved in either
+    polarity. A historical accrual has its own semantics and is excluded. -/
+theorem missing_path_open (fs : List Finding) (m : StatutePackage) (r : StatutoryRule) (day : Date)
+    (before : r.source.endDate.all (day.lt ·) = true)
+    (f : Finding) (mem : f ∈ fs) (hit : f.edition.matches m r = true)
+    (after : day.lt (f.outcome.stop r.source.startDate) = false)
+    (p : Program) (complete : p.closedSlice = false) (registered : limits fs m r ∈ p.editions)
+    (missing : p.rules.any (·.id == r.id) = false)
+    (ordinary : p.accrued.lookup (r.id,r.primary.canonical) = none)
+    (c : Case) (layer : Semantics.EvalLayer) (who : String) (negative : Bool) :
+    p.lower c layer who negative (.supportedBy r.id r.primary) =
+      .atom (.fixedJudgment .tUnknown) := by
+  have gap := (limits_open_gap fs m r day before f mem hit after).2
+  have witness : p.missingOrigin r.id r.primary = true := by
+    simp only [Program.missingOrigin,complete,missing,Bool.not_false,Bool.true_and]
+    refine List.any_eq_true.mpr ⟨_,registered,?_⟩
+    simp only [gap,Bool.not_false,Bool.true_and]
+    rcases limits_origin fs m r with same | ⟨_,_,_,changed⟩
+    · simp [same,StatutoryRule.claims,StatutoryRule.conclusions]
+    · simp [changed,StatutoryRule.claims,StatutoryRule.conclusions]
+  simp [Program.lower,Program.resolvedOrigin,ordinary,witness,Option.orElse]
+
 private theorem absorbs (f : Finding) (fs : List Finding) (m : StatutePackage) (r : StatutoryRule)
     (mem : f ∈ fs) : limits fs m (f.limit m r) = limits fs m r := by
   induction fs generalizing r with

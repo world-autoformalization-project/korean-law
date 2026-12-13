@@ -325,7 +325,7 @@ private def splitSource (start : Date) (digest := "fixture") (fromDate : Option 
 -- disposition and one on a paragraph can overlap on the same release.
 private def finding (id : String) (start cutoff : Date) (source : Option String := some "test") :
     Application.ReviewRecord :=
-  ⟨id,⟨⟨"law",source⟩,some start⟩,sample (day 3) "boundary" cutoff⟩
+  ⟨id,⟨⟨"law",source⟩,some start,none⟩,sample (day 3) "boundary" cutoff⟩
 
 private def early := finding "early" (day 1) ⟨2026,1,16⟩
 private def late := finding "late" (day 1) ⟨2026,1,21⟩ none
@@ -360,8 +360,8 @@ private def batch (rows : List Application.ReviewRecord) :
 #guard (batch [late,{early with id := late.id}]).toOption.isNone
 #guard (batch [early,{early with edition := retro.edition}]).toOption.isNone
 #guard (batch [late,{early with id := " "}]).toOption.isNone
-#guard (batch [early,{late with edition := ⟨⟨"court",none⟩,none⟩}]).toOption.isNone
-#guard (batch [late,{early with edition := ⟨⟨"law",none⟩,none⟩}]).toOption.isNone
+#guard (batch [early,{late with edition := ⟨⟨"court",none⟩,none,none⟩}]).toOption.isNone
+#guard (batch [late,{early with edition := ⟨⟨"law",none⟩,none,none⟩}]).toOption.isNone
 #guard (batch [late,{early with input := {early.input with fact := fun _ => none}}]).toOption.isNone
 #guard (batch [early,{late with input := {late.input with fact := fun _ => some (.flag false)}}]).toOption.isNone
 #guard (batch [early,{late with input := sample (day 3).next "boundary" (day 1)}]).toOption.isNone

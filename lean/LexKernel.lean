@@ -50,6 +50,7 @@ import LexKernel.ObligationTests
 import LexKernel.DutySuccessorTests
 import LexKernel.ProfileTests
 import LexKernel.EnactmentTests
+import LexKernel.PartialReviewTests
 import LexKernel.SlotEvidenceTests
 import LexKernel.EnactmentConstitutionTests
 import LexKernel.EnactmentRoadTests
