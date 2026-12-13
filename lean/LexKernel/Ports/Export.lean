@@ -35,9 +35,13 @@ def judgment : Judgment → Json
 def dutyEvent (e : DutyEvent) : Json :=
   .mkObj [("rule",.str e.producer),("key",judgment e.result)]
 
-def obligation (s : ObligationSpec) : Json :=
+def obligation (s : ObligationSpec) (rules : List StatutoryRule := []) : Json :=
+  let performance := fun (e : DutyEvent) =>
+    if s.amountKey.isNone then dutyEvent e else
+    let event := (rules.find? (·.id == e.producer)).bind (·.exerciseAt)
+    (dutyEvent e).setObjVal! "event" (toJson event)
   .mkObj ([("duty",position s.duty),("objectId",.str s.objectId),("jurisdiction",.str s.jurisdiction),
-    ("performances",toJson (s.performances.map dutyEvent)),("releases",toJson (s.releases.map dutyEvent)),
+    ("performances",toJson (s.performances.map performance)),("releases",toJson (s.releases.map dutyEvent)),
     ("violation",toJson (s.violation.map fun (id,k) =>
       Json.mkObj [("rule",.str id),("key",judgment k)]))] ++
     (s.accrual.toList.map fun a => ("accrual",toJson a)) ++
@@ -67,7 +71,7 @@ def condition : ConditionExpr → Json
       (toJson (a.stipulationKeys.eraseDups.map judgment))
   | .clause k a => node "clause" [.str k,condition a]
 
-private def optionalFields (r : StatutoryRule) : List (String × Json) :=
+private def optionalFields (allRules : List StatutoryRule) (r : StatutoryRule) : List (String × Json) :=
   let fields : List (Option (String × Json)) := [
     if r.closedHistory then some ("closedHistory",.bool true) else none,
     r.roster.map fun spec => ("roster",toJson spec),
@@ -76,7 +80,7 @@ private def optionalFields (r : StatutoryRule) : List (String × Json) :=
     if r.terminatesState then some ("terminatesState",.bool true) else none,
     r.establishedAt.map fun k => ("establishedAt",.str k),
     r.exerciseAt.map fun k => ("exerciseAt",.str k),
-    r.obligation.map fun s => ("obligation",obligation s),
+    r.obligation.map fun s => ("obligation",obligation s allRules),
     r.effectiveUntil.map fun k => ("effectiveUntil",.str k),
     if r.permanentSupersession then some ("permanentSupersession",.bool true) else none,
     if r.supersedes.isEmpty then none else some ("supersedes",toJson r.supersedes),
@@ -110,7 +114,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)]
-  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields r)
+  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields allRules r)
 
 def exportTable (t : BiTemporalTable) : Json :=
   .mkObj [("id",.str t.id), ("rows", toJson (t.rows.map fun r => Json.mkObj [
