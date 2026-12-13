@@ -212,3 +212,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [규범의 동일성](../docs/semantics/normative-semantics.md)은 명시적으로 선언합니다. 같은 규범을 지지하는 경로를 평가 시점마다 다시 선택합니다.
 
 [행정소송의 추후보완](../docs/semantics/administrative-remedies.md)에서 준용 범위에 대한 판단과 보완 사실의 증명을 별도로 기재합니다.
+
+[단계별 합성](../docs/semantics/composition.md)과 [순환 합성](../docs/semantics/cyclic-composition.md)은 전달받은 미결 판단과 수량을 사실 증명의 종결 대상에서 제외합니다.

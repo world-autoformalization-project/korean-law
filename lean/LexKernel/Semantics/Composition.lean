@@ -126,9 +126,12 @@ private def flag : Truth3 → Option Fact
     The original case is never mutated or made available as a writable stage. -/
 private def delivered (c : Case) (records : List TransitionRecord) (d : Case) (awards : List Award) (states : List StateOrigin) : Bool :=
   (awards.all fun a =>
-    d.fact (a.origin.port.address "award") == some (.wonInterval a.amount) &&
-    d.fact (a.origin.port.address "principal") == some (.wonInterval a.origin.principal)) &&
-    (states.all fun s => d.fact s.port.address == flag (s.record.state c records))
+    (d.derivedKeys.contains (a.origin.port.address "award") &&
+     d.derivedKeys.contains (a.origin.port.address "principal")) &&
+    (d.fact (a.origin.port.address "award") == some (.wonInterval a.amount) &&
+     d.fact (a.origin.port.address "principal") == some (.wonInterval a.origin.principal))) &&
+    (states.all fun s => d.derivedKeys.contains s.port.address &&
+      d.fact s.port.address == flag (s.record.state c records))
 
 private def transfer (raw c : Case) (targetRosters : List (String × Roster))
     (records : List TransitionRecord) (awards : List Award) (states : List StateOrigin) :
@@ -138,12 +141,14 @@ private def transfer (raw c : Case) (targetRosters : List (String × Roster))
      (a.origin.port.address "principal",some (.wonInterval a.origin.principal))]) ++
     states.map (fun s => (s.port.address,flag (s.record.state c records)))
   let keys := bindings.map Prod.fst
-  if keys.eraseDups != keys || keys.any (fun k => raw.present k || (raw.recorded k).isSome ||
+  if keys.eraseDups != keys || keys.any (fun k => raw.present k || raw.derivedKeys.contains k ||
+      (raw.recorded k).isSome ||
       (raw.evidenceFrom k).isSome || (raw.disclosed k).isSome || (raw.rosters.lookup k).isSome) then
     throw "stage input collision"
   -- As-of results cannot supply a fact for an earlier exercise of a power.
   let d := {c with
     rosters := targetRosters
+    derivedKeys := keys ++ c.derivedKeys
     fact := fun k => if reserved k then (bindings.lookup k).join else c.fact k
     evidenceFrom := fun k => if reserved k then some c.timeline.asOf else c.evidenceFrom k}
   if h : delivered c records d awards states then return ⟨d,h⟩
@@ -189,7 +194,8 @@ theorem Result.state_history (res : Result) (s : StateOrigin) :
 theorem Result.principal_read (res : Result) (a : Award) (h : a ∈ res.awards) :
     a.origin.port.principal.eval res.input res.consumer.tables = .ok a.origin.principal.val := by
   have ok := (Bool.and_eq_true_iff.mp res.transferred).1
-  have hv := eq_of_beq (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok a h)).2
+  have pair := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok a h)).2
+  have hv := eq_of_beq (Bool.and_eq_true_iff.mp pair).2
   simp only [ClaimPort.principal,ValueExpr.eval,hv]
   rfl
 
@@ -199,20 +205,28 @@ theorem Result.award_read (res : Result) (a : Award) (h : a ∈ res.awards) :
     a.origin.port.award.eval res.input res.consumer.tables =
       .ok ⟨some (Int.ofNat a.allocation.lo),a.allocation.hi.map Int.ofNat⟩ := by
   have ok := (Bool.and_eq_true_iff.mp res.transferred).1
-  have hv := eq_of_beq (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok a h)).1
+  have pair := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok a h)).2
+  have hv := eq_of_beq (Bool.and_eq_true_iff.mp pair).1
   simp only [ClaimPort.award,ValueExpr.eval,hv]
   change ApproxResult.ok a.amount.val = _
   rw [← a.lower, ← a.upper]
+
+/-- The flag travels separately from the value, including a top interval. -/
+theorem Result.amounts_derived (res : Result) (a : Award) (h : a ∈ res.awards) :
+    a.origin.port.award.readsDerived res.input = true ∧
+    a.origin.port.principal.readsDerived res.input = true := by
+  have ok := (Bool.and_eq_true_iff.mp res.transferred).1
+  exact Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok a h)).1
 
 /-- The bridge preserves true, false and unknown for either polarity.
     No synthetic unproven evidence is used to settle an unknown. -/
 theorem Result.state_read (res : Result) (s : StateOrigin) (h : s ∈ res.states)
     (layer : EvalLayer) (who : String) (neg : Bool) :
     res.consumer.lower res.input layer who neg s.port.premise =
-      .cConst (.ok (s.record.state res.sourceCase res.records)) := by
+      .atom (.fixedJudgment (s.record.state res.sourceCase res.records)) := by
   have ok := (Bool.and_eq_true_iff.mp res.transferred).2
-  have hv := eq_of_beq (List.all_eq_true.mp ok s h)
-  simp only [StatePort.premise, Program.lower, evidence, hv]
+  obtain ⟨derived,value⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok s h)
+  simp only [StatePort.premise, Program.lower, evidence, eq_of_beq value, derived]
   cases s.record.state res.sourceCase res.records <;> cases layer <;> rfl
 
 private def validate (here other : List StatutoryRule) (amounts states : List String) : Except String Unit := do

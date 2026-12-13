@@ -42,6 +42,10 @@ structure Case where
   disclosed : String → Option Date := fun _ => none
 
   assessment : String → Option LegalAssessment := fun _ => none
+  /-- Observations delivered by another decision, including an unresolved
+      delivery. The channel survives historical replay even when its value
+      was unavailable at the earlier date. No input parser sets this field. -/
+  derivedKeys : List String := []
 
 def Case.hasSlot (c : Case) (k : String) : Bool :=
   (c.slot k).isSome || (c.assessment k).isSome
@@ -79,6 +83,23 @@ def Case.absent (c : Case) (key : String) : Truth3 :=
 
 abbrev Amount := ApproxResult ApproxInt
 def amount (v : Int) : Amount := .ok (.exact v)
+
+/-- Follow the same absence branches as evaluation. A known branch that
+    ignores an award must not change the treatment of ordinary evidence. -/
+def ValueExpr.readsDerived (c : Case) : {u : Dimension} → ValueExpr u → Bool
+  | _, .input k => c.derivedKeys.contains k
+  | _, .add a b | _, .least a b | _, .greatest a b | _, .applyRate a b =>
+    a.readsDerived c || b.readsDerived c
+  | _, .scale a _ | _, .divFloor a .. | _, .percentToBps a => a.readsDerived c
+  | _, .ifAbsent k a b =>
+    match c.absent k with
+    | .tTrue => a.readsDerived c
+    | .tFalse => b.readsDerived c
+    | .tUnknown => a.readsDerived c || b.readsDerived c
+  | _, .const _ | _, .lookup .. | _, .count .. => false
+
+def Case.derivedComparison {u : Dimension} (c : Case) (a b : ValueExpr u) : Bool :=
+  !c.derivedKeys.isEmpty && (a.readsDerived c || b.readsDerived c)
 
 def ValueExpr.eval (c : Case) (tables : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Amount

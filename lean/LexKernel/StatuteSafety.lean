@@ -37,7 +37,7 @@ theorem renewal_window_cannot_be_bypassed
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   have pre := h.1
   simp only [RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
-    eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
+    eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, outside] at pre
   have bad := (possible_and pre).1
   contradiction
@@ -54,7 +54,7 @@ theorem implied_renewal_after_expiry (d : Date)
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at active
   have pre := active.1
   simp only [RULE_HL_6_1, Program.lower, Program.guardSelected, present, Bool.or_true, ↓reduceIte,
-    eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
+    eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact] at pre
   have h := (possible_and pre).1
   simp [TemporalEffect.holds, expiry] at h
@@ -75,12 +75,12 @@ theorem unproven_cause_blocks_registration (who : String) (std : ProofStandard)
       Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   · have pre := h.1
     simp only [RULE_HL_3_3_1_ORDER, Observations.registrationCause, Program.lower, eval_cAnd, eval_cOr,
-      evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
+      eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
     have bad := (possible_and pre).2
     rcases layer with rfl|rfl <;> contradiction
   · have pre := h.1
     simp only [RULE_HL_3_3_1_APPLY, Observations.registrationCause, Program.lower, eval_cAnd, eval_cOr,
-      evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
+      eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
     have bad := (possible_and (possible_and pre).2).2
     rcases layer with rfl|rfl <;> contradiction
 
@@ -96,7 +96,7 @@ theorem later_tenant_blocked_by_both_decrees
     simp only [Program.compiledBody, Program.compile, List.getElem?_map, r, Option.map,
       Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true, new, old, Observations.subsequentTenant,
       Program.lower, eval_cAnd, eval_cOr,
-      evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, later] at h <;>
+      eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, later] at h <;>
     have bad := h.2 <;> contradiction
 
 theorem renewal_limit_and_arrears (u m : Int)
@@ -110,7 +110,7 @@ theorem renewal_limit_and_arrears (u m : Int)
   constructor
   · have pre := active.1
     simp only [RULE_HL_6_3_1, Program.lower, eval_cAnd, eval_cOr,
-      evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at pre
+      eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at pre
     have count := (possible_and (possible_and pre).2).1
     by_cases h : 1 ≤ u
     · simp [compareAmounts, ValueExpr.eval, used, amount, aiLt, aiLe, ApproxResult.ok,
@@ -120,7 +120,7 @@ theorem renewal_limit_and_arrears (u m : Int)
   · have exc := active.2
     cases l <;>
       simp only [RULE_HL_6_3_1, Option.map, Program.lower, eval_cAnd, eval_cOr,
-      evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at exc
+      eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at exc
     all_goals
       have periods := (possible_or_false exc).1
       by_cases h : 2 ≤ m
@@ -203,9 +203,11 @@ theorem renewal_unproven_defenses
     simp [aiGe, aiLe, amount, ApproxResult.ok, ApproxInt.exact, hm, show ¬ 2 ≤ m by omega]
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
-    eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
+    eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, OpenSlot.atom, evalAtomPolarity, window, compareAmounts, ValueExpr.eval, used, owed,
-    count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2]
+    count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2,
+    show ∀ (e : CaseEnv) (n d : Bool), (CoreCond.observation d (.ok .tFalse)).reserve e n =
+      .observation d (.ok .tFalse) from fun e n d => reserve_known e n d false]
   exact ⟨rfl,rfl,rfl,rfl⟩
 
 private theorem certain_and {a b : ApproxResult ApproxBool}
@@ -252,7 +254,7 @@ theorem renewal_requires_demand_and_counts
     (∃ m, c.fact "maxRentPeriodsInArrearsByDemand" = some (.number m) ∧ m < 2) := by
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true, RULE_HL_6_3_1,
-    Program.lower, eval_cAnd, eval_cOr, evalCondPolarity, abAnd_true, neg_twice,
+    Program.lower, eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact] at active
   obtain ⟨count,demand⟩ := certain_and (certain_and active.1).2
   have periods := (certain_or_false active.2).1

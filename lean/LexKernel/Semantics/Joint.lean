@@ -153,7 +153,7 @@ private theorem choose_preserves (p : Program) (c : Case) (layer : Semantics.Eva
       | [] => .ok .tFalse
       | x :: rest => rest.foldl (fun a b => Semantics.abOr a (eval (f b))) (eval (f x)) := by
   cases xs with
-  | nil => rfl
+  | nil => simp only [choose,truth,Program.lower,Semantics.eval_observation]; rfl
   | cons x rest =>
     simp only [choose]
     generalize f x = init

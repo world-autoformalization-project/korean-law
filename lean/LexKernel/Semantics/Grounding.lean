@@ -131,7 +131,7 @@ theorem expansion_preserves (p : Program) (c : Case) (layer : EvalLayer)
       | .every => xs.foldr (fun x acc => abAnd (eval (body x)) acc) (.ok .tTrue)
       | .someMember => xs.foldr (fun x acc => abOr (eval (body x)) acc) (.ok .tFalse) := by
   cases q <;> induction xs with
-  | nil => rfl
+  | nil => simp only [expand,List.foldr,Program.lower,eval_observation]; rfl
   | cons x xs ih =>
     simp only [expand,List.foldr,Program.lower,eval_cAnd,eval_cOr] at ih ⊢
     rw [ih]

@@ -490,6 +490,32 @@ def OpenSlot.atom : OpenSlot → CoreAtom
   | .proof s => .slot s.id s.standard s.bearer none
   | .legal k _ => .assessment k
 
+/-- A derived result has already passed through its source procedure.
+    Keep an unresolved result open even inside a civil exception. Preserve
+    arithmetic error possibilities separately from the disputed truth. -/
+def Semantics.CoreCond.observation (derived : Bool) (v : ApproxResult ApproxBool) : CoreCond :=
+  if derived then
+    match v with
+    | ⟨some b,false⟩ => .atom (.fixedJudgment b)
+    | ⟨some .tUnknown,true⟩ =>
+      .cAnd (.atom (.fixedJudgment .tUnknown)) (.cConst (.mayErr .tTrue))
+    | _ => .cConst v
+  else .cConst v
+
+theorem Semantics.eval_observation (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
+    (who : String) (n : Bool) (x y : List Bool) (derived : Bool) (v : ApproxResult ApproxBool) :
+    evalCondPolarity p e l who n x y (.observation derived v) = v := by
+  rcases v with ⟨_|⟨_ | _ | _⟩,err⟩ <;> cases derived <;> cases err <;> rfl
+
+theorem Semantics.reserve_derived_unknown (e : CaseEnv) (n : Bool) :
+    (CoreCond.observation true (.ok .tUnknown)).reserve e n =
+      .cConst (.ok (if n then .tTrue else .tFalse)) := rfl
+
+theorem Semantics.reserve_known (e : CaseEnv) (n derived : Bool) (b : Bool) :
+    (CoreCond.observation derived (.ok (optBoolToTruth3 (some b)))).reserve e n =
+      .observation derived (.ok (optBoolToTruth3 (some b))) := by
+  cases b <;> cases derived <;> rfl
+
 @[nospecialize] def Program.lower (p : Program) [table : p.OriginTable] (c : Case) (layer : EvalLayer) (proponent : String)
     (negative : Bool) : ConditionExpr → CoreCond
   | .fact k _ std bearer role fallback =>
@@ -497,7 +523,7 @@ def OpenSlot.atom : OpenSlot → CoreAtom
       | none => Truth3.tUnknown
       | some e => if layer == .epistemic then e.resolvesTo3Opt std else
           fallback.assess e std bearer role proponent negative
-    .cConst (.ok v)
+    .observation (c.derivedKeys.contains k) (.ok v)
   | .slot s => .atom s.atom
   | .supportedBy id k =>
     if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
@@ -506,7 +532,8 @@ def OpenSlot.atom : OpenSlot → CoreAtom
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .temporal t => .cConst (.ok (optBoolToTruth3 (t.holds c.timeline)))
   | .absent k => .cConst (.ok (c.absent k))
-  | .cmp op a b => .cConst (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
+  | .cmp op a b => .observation (c.derivedComparison a b)
+      (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
   | .neg a => .cNot (p.lower c layer proponent (!negative) a)
   | .both a b => .cAnd (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)
   | .either a b => .cOr (p.lower c layer proponent negative a) (p.lower c layer proponent negative b)

@@ -86,6 +86,16 @@ private def defaulted := [Truth3.tUnknown,.tUnknown,.tTrue]
   some [waiting,waiting,waiting,waiting,waiting]
 #guard read {answered false with disclosed := date 4} exceptions == some [waiting,waiting,waiting]
 
+-- Moving a factual issue to a producer's premise changes which party must
+-- introduce it. Matching norm identifiers cannot erase that change.
+private def closurePaths :=
+  let e := ConditionExpr.both unpleaded question
+  let r := original "aux" e
+  [r,exception "inline" e,exception "linked" (.supportedBy r.id r.primary)]
+#guard read record closurePaths == some [waiting,defaulted,waiting]
+#guard read (answered true) closurePaths == some [waiting,defaulted,waiting]
+#guard read {record with procedure := .openRecord} closurePaths == some [waiting,waiting,waiting]
+
 #guard condition question == node "legalAssessment" [.str "priority",.str "특별규정 적용"]
 #guard (checkSlotSchema [priority,.legal "priority" "다른 문구"]).toOption.isNone
 #guard (checkSlotSchema [priority,.legal "empty" "\u200b"]).toOption.isNone

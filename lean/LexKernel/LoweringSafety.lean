@@ -11,13 +11,26 @@ calendar, quantity operations and judgment indices on both sides.
 namespace LexKernel
 open Semantics Expressiveness
 
+private def observation (derived : Bool) (v : ApproxResult ApproxBool) : Formula :=
+  if derived then
+    match v with
+    | ⟨some b,false⟩ => .atom (.fixedJudgment b)
+    | ⟨some .tUnknown,true⟩ =>
+      .both (.atom (.fixedJudgment .tUnknown)) (.constant (.mayErr .tTrue))
+    | _ => .constant v
+  else .constant v
+
+private theorem compile_observation (d : Bool) (v : ApproxResult ApproxBool) :
+    (observation d v).compile = CoreCond.observation d v := by
+  rcases v with ⟨_|⟨_ | _ | _⟩,err⟩ <;> cases d <;> cases err <;> rfl
+
 /-- Retain the propositional structure before the NAND translation. Facts
     already depend on the polarity at their occurrence. Slots and judgment
     references are observed later, at each pair of WFS bounds. -/
 noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer) (who : String)
     (negative : Bool) : ConditionExpr → Formula
   | .fact k _ standard bearer role fallback =>
-    .constant (.ok (match evidence c k with
+    observation (c.derivedKeys.contains k) (.ok (match evidence c k with
       | none => .tUnknown
       | some e => match l with
         | .epistemic => e.resolvesTo3Opt standard
@@ -30,7 +43,8 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
     if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
     else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
   | .absent k => .constant (.ok (c.absent k))
-  | .cmp op a b => .constant (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
+  | .cmp op a b => observation (c.derivedComparison a b)
+      (compareAmounts op (a.eval c p.tables) (b.eval c p.tables))
   | .temporal t => .constant (.ok (optBoolToTruth3 (t.holds c.timeline)))
   | .neg a => .neg (p.sourceFormula c l who (!negative) a)
   | .both a b => .both (p.sourceFormula c l who negative a) (p.sourceFormula c l who negative b)
@@ -50,9 +64,10 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     p.lower c l who negative e = (p.sourceFormula c l who negative e).compile := by
   induction e generalizing negative with
   | fact k _ _ _ _ _ =>
-    simp only [Program.lower, Program.sourceFormula, Formula.compile]
+    simp only [Program.lower, Program.sourceFormula, compile_observation]
     cases evidence c k <;> cases l <;> rfl
-  | slot _ | judgment _ | normValid _ | absent _ | cmp _ _ _ | temporal _ => rfl
+  | cmp _ _ _ => exact (compile_observation _ _).symm
+  | slot _ | judgment _ | normValid _ | absent _ | temporal _ => rfl
   | supportedBy id k =>
     simp only [Program.lower, Program.sourceFormula]
     cases p.resolvedOrigin id k <;> rfl
@@ -85,7 +100,8 @@ theorem Case.withheld_assessment_irrelevant (c : Case) (k : String) (value : Leg
 theorem Program.unassigned_reading (p : Program) (c : Case) (l : EvalLayer)
     (who k label : String) (std : Option ProofStandard) (negative : Bool) :
     p.lower c l who negative (.fact k label std) =
-      .cConst (.ok (((evidence c k).map (·.resolvesTo3Opt std)).getD .tUnknown)) := by
+      .observation (c.derivedKeys.contains k)
+        (.ok (((evidence c k).map (·.resolvesTo3Opt std)).getD .tUnknown)) := by
   simp only [Program.lower]
   cases evidence c k <;> cases l <;> rfl
 
@@ -102,7 +118,7 @@ theorem Program.unassigned_consistent (p : Program) (c : Case) (l : EvalLayer)
   rw [show p.lower c l b false (.neg (.fact k label std)) =
       (p.lower c l b true (.fact k label std)).cNot from rfl]
   rw [eval_cNot, unassigned_reading, unassigned_reading]
-  simp only [evalCondPolarity]
+  simp only [eval_observation]
   cases ((evidence c k).map (·.resolvesTo3Opt std)).getD .tUnknown <;> decide
 
 /-- All components of the result agree, even when arithmetic can fail.

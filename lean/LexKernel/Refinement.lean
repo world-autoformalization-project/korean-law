@@ -78,11 +78,11 @@ private theorem lower_refines (who : String) (x y : List Bool) (n : Bool)
     Refines (atBounds p c who x y n e) (atBounds p d who x y n e) := by
   induction e generalizing n with
   | fact =>
-    simp only [atBounds, lower, evalCondPolarity]
+    simp only [atBounds, lower, eval_observation]
     apply ok_refines
     simpa only [Observations, factReading] using h
   | temporal | absent => exact ok_refines h
-  | cmp => exact h
+  | cmp => simp only [atBounds, lower, eval_observation]; exact h
   | slot s => cases s <;> exact h
   | supportedBy id k =>
     simp only [atBounds, lower]
