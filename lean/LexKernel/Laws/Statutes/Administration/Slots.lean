@@ -4,10 +4,10 @@ namespace LexKernel.Laws.Statutes.Administration
 
 def foreignCure : Slot :=
   ⟨"AL-SLOT-5-CURE","이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함","cureApplicant",.highProbability⟩
-def civilCureApplies : Slot :=
-  ⟨"AL-SLOT-8-CURE","이 불변기간의 추후보완에 특별한 규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있음","cureApplicant",.highProbability⟩
-def foreignRemovalApplies : Slot :=
-  ⟨"AL-SLOT-8-FOREIGN","이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨","cureApplicant",.highProbability⟩
+def civilCureApplies := Slot.legal "AL-SLOT-8-CURE"
+  "이 행위의 추후보완에 행정소송법상 특별규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있는가"
+def foreignRemovalApplies := Slot.legal "AL-SLOT-8-FOREIGN"
+  "이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가"
 
 def initialNullity : Slot :=
   ⟨"ADMIN-SLOT-15-NULLITY","처분이 처음부터 무효임", "challenger",.highProbability⟩
@@ -30,8 +30,8 @@ def linkedDecision : Slot :=
 def stagedDecision : Slot :=
   ⟨"AL-SLOT-18-3-STAGED","같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침","plaintiff",.primaFacie⟩
 
-def applicableReview : Slot :=
-  ⟨"AL-SLOT-20-1-REVIEW","청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨","plaintiff",.highProbability⟩
+def applicableReview := Slot.legal "AL-SLOT-20-1-REVIEW"
+  "심판청구기간 등 적용 요건을 검토할 때 이 청구에 제20조 제1항 단서의 기산 특례가 미치는가"
 
 def earlyService : Slot :=
   ⟨"AL-SLOT-20-1-EARLY","재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침","plaintiff",.highProbability⟩

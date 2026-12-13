@@ -210,3 +210,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [법률 판단](../docs/semantics/epistemic-semantics.md)은 증명과 별도로 근거와 이유를 받습니다. 재량 행사는 권능과 선택 기록으로 따로 확인합니다.
 
 [규범의 동일성](../docs/semantics/normative-semantics.md)은 명시적으로 선언합니다. 같은 규범을 지지하는 경로를 평가 시점마다 다시 선택합니다.
+
+[행정소송의 추후보완](../docs/semantics/administrative-remedies.md)에서 준용 범위에 대한 판단과 보완 사실의 증명을 별도로 기재합니다.

@@ -113,12 +113,12 @@
 원문 AL-ART-20-1 · SHA-256 018036b91ec7eb0e8814885ec4e93f4f714ba38845b5173a057ca87359f4cca9
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate ≤ 평가일)) 그리고 ((주 분기 선택 조건 [판단(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction)) 중 하나라도 값에 합의함]에 해당하면 [(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction) 또는 제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable))], 그 밖에는 [제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable)] 또는 행정청이 행정심판청구가 가능하다고 잘못 알림 (incorrectAppealNotice)) 그리고 미결 판단 청구기간 등 이 심판청구에 제20조제1항 단서를 적용할 전제가 충족됨 (AL-SLOT-20-1-REVIEW · highProbability · 부담 plaintiff))))
+- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate ≤ 평가일)) 그리고 ((주 분기 선택 조건 [판단(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction)) 중 하나라도 값에 합의함]에 해당하면 [(제도적 사실 annulment_review_required_by_other_act(plaintiff, disposition, annulmentAction) 또는 제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable))], 그 밖에는 [제18조제1항 단서 또는 그 밖의 행정심판청구 가능 사유가 있음 (administrativeAppealAvailable)] 또는 행정청이 행정심판청구가 가능하다고 잘못 알림 (incorrectAppealNotice)) 그리고 법률 판단 심판청구기간 등 적용 요건을 검토할 때 이 청구에 제20조 제1항 단서의 기산 특례가 미치는가 (AL-SLOT-20-1-REVIEW · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
 - 해석 선택 [modelingAssumption] 제18조제1항 단서에 규정한 경우 → 같은 사건에 전치 규정이 적용되면 심판청구 가능 사유 중 하나로 인정함 (별도 전치 판단이 없으면 단서까지 포함한 청구 가능 자료를 사용함. 임의 전치만으로 청구 가능성을 부정하지 않음)
-- 해석 선택 [modelingAssumption] 행정심판청구가 있은 때 → 대상 처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 요구함. 청구기간 등은 원고 부담의 고도 개연성 슬롯으로 둠 (특례의 전제와 뒤따르는 재결·송달의 기산일을 분리함. 실제 제소 여부는 제소일 판단에서 확인함)
+- 해석 선택 [openForPlane2] 행정심판청구가 있은 때 → 처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 확인함. 청구기간 등을 고려한 기산 특례의 적용 여부는 별도 법률 판단으로 받음 (심판청구 사실과 그 법적 효과를 구별함. 미결인 적용 여부를 원고의 증명 실패로 처리해 일반 기산점에 따른 도과를 인정하지 않음)
 - 대조 항목 ‘취소소송은’ → `/pre/args/0/args/1/args/0` = `annulmentSuit` · 검토 대기
 - 대조 항목 ‘처분등’ → `/pre/args/0/args/0/args/0` = `RULE-ADMIN-15-RECORD` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/0/args/1/args/0/args/0/onOrBefore/earlier` = `dispositionDate` · 검토 대기
@@ -126,6 +126,7 @@
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/0/args/0/args/0` = `administrativeAppealFiled` · 검토 대기
 - 대조 항목 ‘잘못 알린 경우’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `incorrectAppealNotice` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/0/args/1/args/1/args/0/dayLE/earlier/event/key` = `administrativeAppealDate` · 검토 대기
+- 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘행정심판청구가 있은 때’ → `/pre/args/1/args/1/args/1/args/0` = `AL-SLOT-20-1-REVIEW` · 검토 대기
 
 ## RULE-AL-20-1-UNAWARE · 제20조 제1항 — 일반 기산점인 처분 인지일 전
@@ -766,11 +767,14 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (미결 판단 이 불변기간의 추후보완에 특별한 규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있음 (AL-SLOT-8-CURE · highProbability · 부담 cureApplicant) 그리고 (해당 당사자가 이 소송행위의 원래 불변기간을 실제로 놓침 (adminCureActMissed) 그리고 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 (RULE-AL-20-3의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction)) 그리고 (RULE-AL-20-1-ELAPSED의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)) 그리고 주 분기 선택 조건 [관찰(annulmentFilingDate) 중 하나라도 기록에 있음]에 해당하면 [((이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))) 또는 (부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 그리고 부정(annulmentFilingDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(annulmentFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 또는 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))))], 그 밖에는 [1(scalar) = 1(scalar)]]))) 또는 ((추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ((RULE-AL-31-3의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(RULE-AL-31-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty))) 그리고 부정(((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty)) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 (미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty) 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd))))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd)))))))) 그리고 주 분기 선택 조건 [관찰(adminRetrialDate) 중 하나라도 기록에 있음]에 해당하면 [((이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))) 또는 (부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 그리고 부정(adminRetrialDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(adminRetrialFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 또는 (이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))))], 그 밖에는 [1(scalar) = 1(scalar)]])))))
+- 요건 (법률 판단 이 행위의 추후보완에 행정소송법상 특별규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있는가 (AL-SLOT-8-CURE · 근거와 이유 필요) 그리고 (해당 당사자가 이 소송행위의 원래 불변기간을 실제로 놓침 (adminCureActMissed) 그리고 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 (RULE-AL-20-3의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_peremptory(plaintiff, disposition, annulmentAction)) 그리고 (RULE-AL-20-1-ELAPSED의 지지 경로로 성립한 판단 (제도적 사실 annulment_ninety_days_elapsed(plaintiff, disposition, annulmentAction)) 그리고 주 분기 선택 조건 [관찰(annulmentFilingDate) 중 하나라도 기록에 있음]에 해당하면 [((이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))) 또는 (부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 그리고 부정(annulmentFilingDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(annulmentFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 원고가 실제 취소소송을 제기함 (annulmentFiled)) 또는 (이 원고가 실제 취소소송을 제기함 (annulmentFiled) 그리고 (annulmentFilingDate ≤ 평가일 그리고 RULE-AL-20-1-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 annulment_filed_after_ninety_days(plaintiff, disposition, annulmentAction)))))], 그 밖에는 [1(scalar) = 1(scalar)]]))) 또는 ((추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 ((RULE-AL-31-3의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_periods_peremptory(disposition, part, judicialAct, thirdParty)) 그리고 (adminFinalDate이(가) adminFinalKnownDate 당일 또는 그 이전 그리고 (adminFinalKnownDate ≤ 평가일 그리고 (부정(RULE-AL-31-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_in_time(disposition, part, judicialAct, thirdParty))) 그리고 부정(((부정(adminFinalKnownDate + 31일 ≤ 평가일) 또는 (((부정(미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty)) 또는 부정(adminFinalKnownDate + 61일 ≤ 평가일)) 그리고 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialShortExtended) 그리고 평가일 ≤ adminRetrialShortEnd)) 또는 (미결 판단 이 제3자의 해당 재심청구가 국외에서의 청구에 해당함 (AL-SLOT-5-RETRIAL · highProbability · 부담 thirdParty) 그리고 (부정(adminFinalKnownDate + 61일 ≤ 평가일) 또는 (60일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialForeignExtended) 그리고 평가일 ≤ adminRetrialForeignEnd))))) 그리고 (부정(adminFinalDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장과 조정일이 확인됨 (adminRetrialLongExtended) 그리고 평가일 ≤ adminRetrialLongEnd)))))))) 그리고 주 분기 선택 조건 [관찰(adminRetrialDate) 중 하나라도 기록에 있음]에 해당하면 [((이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))) 또는 (부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 그리고 부정(adminRetrialDate ≤ 평가일)))], 그 밖에는 [주 분기 선택 조건 [관찰(adminRetrialFiled) 중 하나라도 기록에 있음]에 해당하면 [(부정(이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled)) 또는 (이 제3자가 해당 확정판결에 대한 재심을 청구함 (adminRetrialFiled) 그리고 (adminRetrialDate ≤ 평가일 그리고 RULE-AL-31-2-FILED-LATE의 지지 경로로 성립한 판단 (제도적 사실 administrative_retrial_filed_late(disposition, part, judicialAct, thirdParty)))))], 그 밖에는 [1(scalar) = 1(scalar)]])))))
 - 예외 없음
+- 지지 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 공통 원문 사유 특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함
-- 해석 선택 [openForPlane2] 특별한 규정이 없는 사항 → 취소소송 90일과 제3자 재심의 두 불변기간 중 해당 기간을 놓친 때의 준용 범위를 별도 심사함 (취소소송 1년 경과나 인지 전의 재심청구로 불변기간 도과를 추론하지 않음)
+- 해석 선택 [openForPlane2] 특별한 규정이 없는 사항 → 해당 불변기간의 추후보완에 관한 특별규정의 유무와 준용 범위를 독립된 법률 판단으로 받음 (소송행위를 놓친 사실이나 기간의 도과만으로 준용 범위를 정할 수 없음)
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/norms/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/pre/args/0/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘특별한 규정이 없는 사항’ → `/pre/args/0/args/0` = `AL-SLOT-8-CURE` · 검토 대기
 - 대조 항목 ‘행정소송’ → `/pre/args/1/args/0/args/0` = `adminCureActMissed` · 검토 대기
 
@@ -781,13 +785,20 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))))
+- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))))))
 - 예외 없음
+- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
+- 준용 전개 경로가 지지하는 규범 NORM-AL-CURE-AVAILABLE · 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 도출 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct)
 - 공통 원문 사유 특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함
-- 해석 선택 [openForPlane2] 민사소송법 → 국외 추완은 30일로 하고 사유 소멸 당시 외국 소재에 따른 별도의 단서 준용 여부는 열어 둠 (장애 소멸일과 무귀책은 원규칙에서 유지함. 기간 조건만으로 추완 가능성을 확정하지 않음)
-- 대조 항목 ‘민사소송법’ → `/pre/args/1/args/0/args/0` = `RULE-CIVPROC-173-1-START` · 검토 대기
-- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0` = `RULE-AL-5-CURE` · 검토 대기
+- 해석 선택 [openForPlane2] 민사소송법 → 국외 추완과 별개로 민사소송법 제173조 제1항 단서의 준용 여부를 법률 판단으로 받음 (사유 소멸 당시 당사자가 외국에 있었다는 사실과 그 사실에 30일을 적용할 근거를 구분함)
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/adaptedNorms/0/id` = `NORM-AL-CURE-AVAILABLE` · 검토 대기
+- 대조 항목 ‘민사소송법’ → `/pre/args/0/args/0` = `RULE-CIVPROC-173-1-START` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0` = `RULE-AL-5-CURE` · 검토 대기
+- 대조 항목 ‘민사소송법’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0` = `curePartyAbroadAtRemoval` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/op` = `legalAssessment` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0` = `AL-SLOT-8-FOREIGN` · 검토 대기
 
 ## RULE-AL-8-2-EXCLUSION · 제8조 제2항 — 행정소송 추후보완 기간에 대한 민사소송법 제173조 제2항의 준용
 
@@ -796,12 +807,15 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct))
+- 요건 ((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)])))
 - 예외 없음
+- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
+- 준용 전개 경로가 지지하는 규범 NORM-AL-CURE-NO-ADJUSTMENT · 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
 - 도출 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct)
 - 공통 원문 사유 특별규정의 유무와 추후보완 기간 및 신축 배제의 준용 경로를 각각 확인함
 - 해석 선택 [modelingAssumption] 준용한다 → 대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함 (원래 소송행위의 기간에 적용할 규정은 별도임)
-- 대조 항목 ‘특별한 규정이 없는 사항’ → `/pre/args/0` = `RULE-AL-8-2-BASIS` · 검토 대기
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/adaptedNorms/0/id` = `NORM-AL-CURE-NO-ADJUSTMENT` · 검토 대기
 
 ## RULE-AL-41 · 제41조 — 당사자소송에 관하여 법령으로 정해진 제소기간의 불변기간 성질
 
@@ -916,13 +930,17 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 미결 판단 이 보완에 사유 소멸 당시 외국 소재에 관한 민사소송법 단서도 준용됨 (AL-SLOT-8-FOREIGN · highProbability · 부담 cureApplicant))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))))))
+- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))))))))
 - 예외 없음
+- 지지 규범 NORM-AL-CURE-AVAILABLE · 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
+- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 원규칙 RULE-CIVPROC-173-1
 - 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함 (기간이 지난 사실만으로 추후보완을 인정하지 않음)
 - 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
 - 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-AVAILABLE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-1` · 검토 대기
 - 대조 항목 ‘민사소송법’ → `/pre/args/0/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
 
@@ -933,9 +951,13 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 RULE-AL-8-2-BASIS의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_basis(cureApplicant, missedAct)))
+- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 ((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)]))))
 - 예외 없음
+- 지지 규범 NORM-AL-CURE-NO-ADJUSTMENT · 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
+- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
 - 원규칙 RULE-CIVPROC-173-2
 - 해석 선택 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
+- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-NO-ADJUSTMENT` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-2` · 검토 대기

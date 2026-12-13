@@ -39,8 +39,9 @@ def RULE_AL_20_1_APPEAL : 규범 where
      choice := "같은 사건에 전치 규정이 적용되면 심판청구 가능 사유 중 하나로 인정함"
      rationale := "별도 전치 판단이 없으면 단서까지 포함한 청구 가능 자료를 사용함. 임의 전치만으로 청구 가능성을 부정하지 않음"},
     {phrase := "행정심판청구가 있은 때"
-     choice := "대상 처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 요구함. 청구기간 등은 원고 부담의 고도 개연성 슬롯으로 둠"
-     rationale := "특례의 전제와 뒤따르는 재결·송달의 기산일을 분리함. 실제 제소 여부는 제소일 판단에서 확인함"}]
+     choice := "처분일부터 기준일까지의 실제 심판청구와 청구 가능성 또는 오고지를 확인함. 청구기간 등을 고려한 기산 특례의 적용 여부는 별도 법률 판단으로 받음"
+     rationale := "심판청구 사실과 그 법적 효과를 구별함. 미결인 적용 여부를 원고의 증명 실패로 처리해 일반 기산점에 따른 도과를 인정하지 않음"
+     status := .openForPlane2}]
 
 private def target := annulmentTarget
 private def appeal := ConditionExpr.supportedBy RULE_AL_20_1_APPEAL.id appealRoute.template

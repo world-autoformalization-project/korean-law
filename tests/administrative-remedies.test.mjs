@@ -5,6 +5,11 @@ import { readFileSync } from "node:fs";
 
 const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
 const proof = (kind = "proved") => ({ kind, std: "highProbability" });
+const appealScope = (value = true) => ({
+  kind:"assessment", value, basis:"행정소송법 제20조 제1항 단서",
+  reason:value ? "이 심판청구는 기산 특례의 적용 대상이라고 보았다."
+               : "이 청구는 심판청구기간을 넘겨 기산 특례를 적용할 수 없다고 보았다."
+});
 
 test("article 41 recognizes only the legal period for the specified party action", () => {
   const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation_act.json"));
@@ -49,7 +54,7 @@ const ordinary = (asOf, events = {}, facts = {}, slots = {}) => ({
     ...facts
   },
   slotInputs: {
-    "ADMIN-SLOT-15-NULLITY": proof("disproved"), "AL-SLOT-20-1-REVIEW": proof(),
+    "ADMIN-SLOT-15-NULLITY": proof("disproved"), "AL-SLOT-20-1-REVIEW": appealScope(),
     "AL-SLOT-20-2-CAUSE": proof("disproved"), ...slots
   }
 });
@@ -125,7 +130,7 @@ test("a recorded appeal alone cannot renew expired clocks", () => {
   const events = {administrativeAppealDate:"2027-06-10",reviewDecisionDate:"2027-06-19",reviewServiceDate:"2027-06-20"};
   const late = (review) => ordinary("2027-06-24", events, facts, {"AL-SLOT-20-1-REVIEW":review});
   check([
-    [late(proof("disproved")), {"AL-20-1-APPEAL":false,"AL-20-1":false,"AL-20-2":false,"AL-20-2-FILED":false}],
+    [late(appealScope(false)), {"AL-20-1-APPEAL":false,"AL-20-1":false,"AL-20-2":false,"AL-20-2-FILED":false}],
     [late(undefined), {"AL-20-1-APPEAL":"unknown","AL-20-1":"unknown","AL-20-2":"unknown","AL-20-2-FILED":"unknown"}]
   ]);
 });

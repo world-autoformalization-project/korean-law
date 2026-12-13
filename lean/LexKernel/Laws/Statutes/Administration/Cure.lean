@@ -38,6 +38,12 @@ private def lateIfFiled (flag label date : String) (producer : StatutoryRule) (k
   ConditionExpr.guarded [date] (late 또는 (noneYet 그리고 .neg reached))
     (.guarded [flag] (noneYet 또는 late) (.cmp (u := .scalar) .eq (.const 1) (.const 1)))
 
+private def referral : NormRef := ⟨⟨"NORM-AL-CURE-SCOPE"⟩,cureBasis.template⟩
+private def available : NormRef :=
+  ⟨⟨"NORM-AL-CURE-AVAILABLE"⟩,CivilProcedureAct.Concepts.cureAvailable.template⟩
+private def noAdjustment : NormRef :=
+  ⟨⟨"NORM-AL-CURE-NO-ADJUSTMENT"⟩,CivilProcedureAct.Concepts.noCourtAdjustment.template⟩
+
 def RULE_AL_8_2_BASIS (shortFixed elapsed late : StatutoryRule) : 규범 where
   id := "RULE-AL-8-2-BASIS"
   title := "행정소송 불변기간 도과와 추후보완 규정의 준용 범위"
@@ -56,13 +62,13 @@ def RULE_AL_8_2_BASIS (shortFixed elapsed late : StatutoryRule) : 규범 where
        lateIfFiled "adminRetrialFiled" "이 제3자가 해당 확정판결에 대한 재심을 청구함" "adminRetrialDate"
          Judgments.RULE_AL_31_2_FILED_LATE Judgments.filedLate.template))
   primary := cureBasis.template
+  norms := [referral]
   references := [shortFixed.id,elapsed.id,late.id,Judgments.RULE_AL_31_3.id,
     Judgments.RULE_AL_31_2.id,Judgments.RULE_AL_31_2_FILED_LATE.id]
   interpretiveCommitments := [
-    {phrase := "특별한 규정이 없는 사항", choice := "취소소송 90일과 제3자 재심의 두 불변기간 중 해당 기간을 놓친 때의 준용 범위를 별도 심사함"
-     rationale := "취소소송 1년 경과나 인지 전의 재심청구로 불변기간 도과를 추론하지 않음",status := .openForPlane2}]
+    {phrase := "특별한 규정이 없는 사항", choice := "해당 불변기간의 추후보완에 관한 특별규정의 유무와 준용 범위를 독립된 법률 판단으로 받음"
+     rationale := "소송행위를 놓친 사실이나 기간의 도과만으로 준용 범위를 정할 수 없음",status := .openForPlane2}]
 
-private def basis := ConditionExpr.supportedBy "RULE-AL-8-2-BASIS" cureBasis.template
 private def foreignPeriod := ConditionExpr.supportedBy RULE_AL_5_CURE.id cureAbroad.template 또는
   (foreignAtRemoval 그리고 .slot foreignRemovalApplies)
 
@@ -75,14 +81,16 @@ def RULE_AL_8_2_CURE : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "cureApplicant"
-  pre := basis 그리고 .supportedBy RULE_CIVPROC_173_1_START.id CivilProcedureAct.Concepts.cureStartReached.template 그리고
+  normPremises := [referral]
+  pre := .supportedBy RULE_CIVPROC_173_1_START.id CivilProcedureAct.Concepts.cureStartReached.template 그리고
     curePeriod foreignPeriod
   primary := cureAdapted.template
-  references := ["RULE-AL-8-2-BASIS",RULE_AL_5_CURE.id,RULE_CIVPROC_173_1_START.id,RULE_CIVPROC_173_1.id]
+  references := [RULE_AL_5_CURE.id,RULE_CIVPROC_173_1_START.id,RULE_CIVPROC_173_1.id]
   mutatis := some ⟨RULE_CIVPROC_173_1.id,"RULE-AL-8-2-CURE-APPLIED","period",none⟩
+  adaptedNorms := [available]
   interpretiveCommitments := [
-    {phrase := "민사소송법", choice := "국외 추완은 30일로 하고 사유 소멸 당시 외국 소재에 따른 별도의 단서 준용 여부는 열어 둠"
-     rationale := "장애 소멸일과 무귀책은 원규칙에서 유지함. 기간 조건만으로 추완 가능성을 확정하지 않음",status := .openForPlane2}]
+    {phrase := "민사소송법", choice := "국외 추완과 별개로 민사소송법 제173조 제1항 단서의 준용 여부를 법률 판단으로 받음"
+     rationale := "사유 소멸 당시 당사자가 외국에 있었다는 사실과 그 사실에 30일을 적용할 근거를 구분함",status := .openForPlane2}]
 
 def RULE_AL_8_2_EXCLUSION : 규범 where
   id := "RULE-AL-8-2-EXCLUSION"
@@ -93,10 +101,12 @@ def RULE_AL_8_2_EXCLUSION : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "cureApplicant"
-  pre := basis
+  normPremises := [referral]
+  pre := forOriginal 또는 forRetrial
   primary := cureExclusion.template
-  references := ["RULE-AL-8-2-BASIS",RULE_CIVPROC_173_2.id]
+  references := [RULE_CIVPROC_173_2.id]
   mutatis := some ⟨RULE_CIVPROC_173_2.id,"RULE-AL-8-2-EXCLUSION-APPLIED","missed",none⟩
+  adaptedNorms := [noAdjustment]
   interpretiveCommitments := [
     {phrase := "준용한다", choice := "대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함"
      rationale := "원래 소송행위의 기간에 적용할 규정은 별도임"}]
