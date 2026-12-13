@@ -93,14 +93,41 @@ private def summarize {n : Nat} (accepted : List (Input n × Observation)) (chec
   .mkObj [("epistemic",layer (·.epistemic)),("adjudicative",layer (·.adjudicative)),
     ("pleadingClosure",layer (·.pleadingClosure))]
 
+private def target (p : Program) [p.OriginTable] (id : String) :
+    Except String (StatutoryRule × (Decision → Observation)) := do
+  let some i := p.rules.findIdx? (·.id == id) | throw "unknown or inactive slotAnalysis target"
+  let some r := p.rules[i]? | throw "invalid slotAnalysis rule index"
+  let some j := p.keys.findIdx? (· == r.primary.canonical) | throw "missing primary judgment"
+  let projectLayer := project p i (p.rules.length + j) r
+  return (r,fun d => ⟨projectLayer d.epistemic,projectLayer d.adjudicative,projectLayer d.closure⟩)
+
+/-- A typed trial for a family of constrained cases. Validate the base
+    record and target once, before any infeasible or rejected rows can
+    be discarded. Keep per-assignment errors in the caller's trial log. -/
+def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots : List String) :
+    Except String ((Fin slots.length → Bool) → Except String Observation) := do
+  let p ← buildProgram laws raw
+  let c := raw.atRecord
+  let _ ← checkedDecision p c
+  let (_,observe) ← target p id
+  let q : Ports.SlotAnalysis.Query := ⟨id,slots,some [],[],false⟩
+  let _ ← q.choices
+  let openKeys := p.openSlots c
+  for k in slots do
+    if (raw.evidenceFrom k).any raw.timeline.asOf.lt || (raw.disclosed k).any raw.timeline.asOf.lt then
+      throw ("slot not visible at record cutoff: " ++ k)
+    unless openKeys.contains k do throw ("unknown or resolved slot: " ++ k)
+  let legal := p.legalSlotIds
+  return fun bits => do
+    let a := slots.zip (Array.ofFn bits).toList
+    return observe (← checkedDecision p (supply c a legal))
+
 /-- Reuse only the selection of editions, keyed by dates. Every candidate
     recompiles guards, freezes historical premises and runs the fixed point. -/
 @[nospecialize] def analyze (laws : List StatutePackage) (p : Program) [p.OriginTable]
     (c : Case) (d : Decision) (q : Ports.SlotAnalysis.Query) : Except String Json := do
   let choices ← q.choices
-  let some i := p.rules.findIdx? (·.id == q.rule) | throw "unknown or inactive slotAnalysis target"
-  let some r := p.rules[i]? | throw "invalid slotAnalysis rule index"
-  let some j := p.keys.findIdx? (· == r.primary.canonical) | throw "missing primary judgment"
+  let (r,observe) ← target p q.rule
   let declarations := p.slotDeclarations
   let openKeys := p.openSlots c
   let legal := p.legalSlotIds
@@ -109,10 +136,6 @@ private def summarize {n : Nat} (accepted : List (Input n × Observation)) (chec
     let some s := declarations.find? (·.id == k) | throw ("unknown analysis slot: " ++ k)
     unless openKeys.contains k do throw ("slot already resolved: " ++ k)
     return column c q s mixed
-  let projectLayer := project p i (p.rules.length + j) r
-  let observe := fun (decision : Decision) =>
-    Observation.mk (projectLayer decision.epistemic) (projectLayer decision.adjudicative)
-      (projectLayer decision.closure)
   let mut rows := #[]
   let mut accepted := []
   for a in choices do
