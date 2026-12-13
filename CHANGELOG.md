@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Certify a split of active rule paths against procedural burdens and both bounds of the alternating evaluator.
 - Preserve same-scope conflicts between independently supported final findings in the next evaluation.
 - Allow review of one named norm in a completely partitioned source edition and preserve unrelated grounds.
 - Prove exchange for independent steps and partition the scope of historical effects, editions and exact balances.
