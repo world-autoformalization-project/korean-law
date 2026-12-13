@@ -10,8 +10,9 @@ private def resolveReview (laws : List StatutePackage) (c : Case)
   let p ← buildProgram laws c
   let d ← checkedDecision p c
   let some o ← Cessation.resolve paths p d c | throw "no supported loss of force"
+  let text := {e with norm := none}
   for m in laws do
-    if m.rules.any (fun r => e.matches m r && paths.any (·.producer == r.id)) then
+    if m.rules.any (fun r => text.matches m r && paths.any (·.producer == r.id)) then
       throw "self-review requires independent authority"
   return o
 
@@ -52,7 +53,7 @@ def reviewedEditions (laws : List StatutePackage) (e : Cessation.Edition) : List
 def normReview (laws : List StatutePackage) (c : Case) (paths : List Cessation.Path)
     (target : Cessation.Target) (editionFrom : Option Date := none) :
     Except String (List StatutePackage × Json) := do
-  let e := Cessation.Edition.mk target editionFrom
+  let e := Cessation.Edition.mk target editionFrom none
   let o ← resolveReview laws c paths e
   let revised ← Cessation.project laws target (some o) editionFrom
   let changed := reviewedEditions revised e

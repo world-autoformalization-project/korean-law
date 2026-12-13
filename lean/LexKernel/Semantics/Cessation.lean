@@ -56,7 +56,7 @@ def Edition.limit (e : Edition) (o : Outcome) (m : StatutePackage) (r : Statutor
   if e.matches m r then shorten r (o.stop r.source.startDate) else r
 
 def close (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule) : StatutoryRule :=
-  (Edition.mk t none).limit o m r
+  (Edition.mk t none none).limit o m r
 
 theorem outside (o : Outcome) (t : Target) (m : StatutePackage) (r : StatutoryRule)
     (other : t.matches m r = false) : close o t m r = r := by simp [close,Edition.limit,Edition.matches,other]
@@ -96,11 +96,21 @@ theorem boundary_respected (o : Outcome) (t : Target) (m : StatutePackage) (r : 
 /-- Split rules may share one source. Different starts, article labels or
     digests under the same source ID require disambiguation. -/
 def Edition.validate (e : Edition) (laws : List StatutePackage) : Except String Unit := do
-  let [m] := laws.filter (fun m => m.rules.any (e.matches m))
+  -- Selecting a part must not hide an ambiguous parent text.
+  let text := {e with norm := none}
+  let [m] := laws.filter (fun m => m.rules.any (text.matches m))
     | throw "unknown or ambiguous reviewed edition"
-  let targets := m.rules.filter (e.matches m)
+  let targets := m.rules.filter (text.matches m)
   if e.target.source.isNone && targets.length != m.rules.length then
     throw "partial selection of a whole statute"
+  if let some id := e.norm then
+    unless e.target.source.isSome && e.fromDate.isSome && !isBlankString id.name &&
+        targets.any (e.matches m) do throw "unknown or incomplete reviewed norm"
+    for r in targets do
+      let [n] := r.norms | throw "expected one named norm per part"
+      unless !isBlankString n.id.name && n.key.canonical == r.primary.canonical &&
+          r.additional.isEmpty && r.mutatis.isNone && r.adaptedNorms.isEmpty do
+        throw "expected an independently encoded norm"
   for r in targets do
     let s := r.source
     unless r.rank == .statute && !isBlankString m.statuteId && !isBlankString s.id &&
@@ -114,8 +124,16 @@ def Edition.validate (e : Edition) (laws : List StatutePackage) : Except String 
 
 theorem Edition.other_start (t : Target) (o : Outcome) (m : StatutePackage) (r : StatutoryRule)
     (day : Date) (other : day ≠ r.source.startDate) :
-    (Edition.mk t (some day)).limit o m r = r := by
+    (Edition.mk t (some day) none).limit o m r = r := by
   simp [limit,Edition.matches,other]
+
+/-- A rule outside the named part keeps its entire declaration. -/
+theorem Edition.other_norm (t : Target) (day : Option Date) (id : NormId) (o : Outcome)
+    (m : StatutePackage) (r : StatutoryRule) (other : ∀ n ∈ r.norms, n.id ≠ id) :
+    (Edition.mk t day (some id)).limit o m r = r := by
+  have miss : r.norms.any (·.id == id) = false := by
+    simpa [List.any_eq_true] using other
+  simp [limit,Edition.matches,miss]
 
 theorem Edition.empty_at_inception (e : Edition) (o : Outcome) (m : StatutePackage)
     (r : StatutoryRule) (hit : e.matches m r = true)
@@ -134,7 +152,7 @@ theorem Edition.empty_at_inception (e : Edition) (o : Outcome) (m : StatutePacka
 
 def project (laws : List StatutePackage) (t : Target) (outcome : Option Outcome)
     (editionFrom : Option Date := none) : Except String (List StatutePackage) := do
-  let e := Edition.mk t editionFrom
+  let e := Edition.mk t editionFrom none
   e.validate laws
   let some o := outcome | return laws
   return laws.map fun pkg => {pkg with rules := pkg.rules.map (e.limit o pkg)}

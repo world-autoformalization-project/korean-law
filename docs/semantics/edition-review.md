@@ -10,6 +10,22 @@
 
 `eval`에서 `normReview.editionFrom`을 생략하면 기존의 `reviewedNorm` 바인딩을 쓴다. 시행일을 지정할 때 바인딩 ID는 `JSON.stringify([statuteId, sourceId ?? null, editionFrom])`이다. [CLI 검사](../../tests/constitutional-review.test.mjs)는 법률 전체·조항 각각의 지정과 바인딩 불일치를 검증한다. 등록된 법령 이외의 판본과 외부에서 제공한 종료일은 입력할 수 없다.
 
+## 같은 판본에서 특정 규범만 지정하기
+
+Lean의 [Application.normReviews](../../lean/LexKernel/Application/NormReview.lean)에서 작성자는 `ReviewRecord.edition`의 `norm`에 기존 `NormId`를 지정할 수 있다. 예를 들어 `{ target := ⟨"permit",some "shared"⟩, fromDate := some start, norm := some ⟨"power-A"⟩ }`는 해당 원문과 시행일에서 `power-A`를 지지하는 모든 규칙을 선택한다. 규칙 ID만 일치하면 선택되지 않는다. `norm`의 기본값은 `none`이며 기존 JSON 입력과 단건 평가는 판본 단위 선택을 유지한다. Lean의 위치 인자 생성자에는 마지막 인자로 `none`을 더한다.
+
+이 선택은 원문 ID와 시행일이 모두 있어야 한다. [검증기](../../lean/LexKernel/Semantics/Cessation.lean)는 원문 전체의 동일성을 먼저 확인한다. 해당 판본의 모든 규칙이 각각 이름 붙은 규범 하나와 그에 대응하는 주결론 하나를 선언해야 한다. 추가 결론이나 준용 전개를 함께 선언한 규칙, 일치하는 규범이 없는 지정은 거부한다. 하나의 규칙 안에서 문구나 요건을 임의로 잘라낼 수 없다. 해당 원문에 심사 권한의 근거가 있으면 다른 부분만 지정해도 자기 심사로 거부한다.
+
+[가상 처분 검사](../../lean/LexKernel/PartialReviewTests.lean)는 같은 원문에 권능 A의 근거 두 개와 권능 B의 근거 하나를 둔다. A만 5일부터 효력을 잃는다고 가정하고 9일의 기록으로 행사일을 다시 평가한다.
+
+| 행사일 | A에 근거한 처분과 그 처분을 요구하는 후속 판단 | B에 근거한 처분과 후속 판단 |
+|---|---|---|
+| 4일 | 참 | 참 |
+| 5일 이후 | 미정 | 참 |
+| 원문 전체에 별도 종료 효과가 있는 7일부터 | 미정 | 미정 |
+
+마지막 행은 두 번째 결정을 추가한 경우다. `Edition.other_norm`은 대상 밖 규칙의 선언 전체가 보존됨을 증명한다. 후속 판단의 결과는 그 판단이 실제로 읽는 전제에도 의존한다. [limits_open_gap과 missing_path_open](../../lean/LexKernel/Semantics/CessationSet.lean)은 종전에 열려 있던 날짜를 잘라 내면 그 경로가 공백으로 남음을 보인다. 전체 프로그램에 변경한 판본이 등록돼 있고 현재 생산자와 별도 발생 이력이 없는 경우, 해당 `supportedBy`는 모든 층과 극성에서 미정을 읽는다. 다른 근거의 성립 여부와 처분 자체의 무효·취소 여부는 별도 규칙으로 판단해야 한다. 이 검사는 실제 결정의 대상과 법적 효력을 확정하지 않는다.
+
 ## 소급 범위와 지지의 공백
 
 시행일을 S, 기존 배타적 종료일을 U, 판단에서 얻은 기준일을 B라 하자. 종료일이 없으면 U는 무한대, 처음부터 효력이 상실되면 B는 S로 둔다. 새 구간은 [S, min(U, max(S, B)))이다. 응답의 `normReview.boundary`는 판단 자체의 기준일이며 처음부터 상실이면 `null`이다. `editions[].fromInclusive`와 `untilExclusive`는 판본에 실제로 적용한 구간이다.
