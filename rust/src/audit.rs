@@ -25,9 +25,19 @@ fn show(v: &V) -> String {
 
 fn validity_label(status: &V) -> Result<&str> {
     let value = nonblank(status)?;
-    Ok(value
+    let label = value
         .strip_prefix("LexKernel.LegalValidity.")
-        .unwrap_or(value))
+        .unwrap_or(value);
+    ensure!(
+        matches!(label, "valid" | "void")
+            || label
+                .strip_prefix("pendingVoid")
+                .is_some_and(|args| args.starts_with(char::is_whitespace)
+                    && args.trim().starts_with('"')
+                    && args.ends_with('"')),
+        "invalid act validity"
+    );
+    Ok(label)
 }
 
 fn judgment(node: &V) -> Result<String> {
@@ -85,6 +95,26 @@ fn judgment(node: &V) -> Result<String> {
         ("institution", [predicate, terms]) => {
             let terms = array(terms)?.iter().map(text).collect::<Result<Vec<_>>>()?;
             format!("제도적 사실 {}({})", nonblank(predicate)?, terms.join(", "))
+        }
+        ("finding", [act, question, target, affirmed]) => {
+            let label = match text(question)? {
+                "opposability" => "대항력",
+                "enforceability" => "집행 가능성",
+                "operativeness" => "효력 발생",
+                "invalidatingGround" => "무효 사유",
+                "lawfulness" => "적법성",
+                "reviewability" => "심사 가능성",
+                _ => bail!("unknown act question"),
+            };
+            let answer = match affirmed.as_bool().context("invalid finding polarity")? {
+                true => "긍정",
+                false => "부정",
+            };
+            format!(
+                "행위 {} · {label}({}) · {answer}",
+                nonblank(act)?,
+                nonblank(target)?
+            )
         }
         ("validity", [act, status]) => format!(
             "법률행위 효력 {} · {}",
@@ -180,7 +210,7 @@ fn render(v: &V) -> Result<String> {
             format!("{} ({})", s(1), details.join(" · "))
         }
         "slot" => format!("미결 판단 {} ({} · {} · 부담 {})", s(1), s(0), s(3), s(2)),
-        "position" | "institution" | "validity" => judgment(v)?,
+        "position" | "institution" | "validity" | "finding" => judgment(v)?,
         "judgment" => judgment(&a[0])?,
         "supportedBy" => format!(
             "{}의 지지 경로로 성립한 판단 ({})",
@@ -1120,12 +1150,26 @@ mod conclusion_tests {
     }
 
     #[test]
-    fn validity_payload_and_conclusion_presence_are_checked() {
-        let mut rule = json!({"id":"example","effect":null,
-            "validity":"LexKernel.LegalValidity.relativeValid true",
-            "conclusions":[{"op":"validity","args":["lease","relativeValid true"]}]});
-        assert!(conclusions(&rule).unwrap()[0].contains("relativeValid true"));
-        rule["validity"] = json!("LexKernel.LegalValidity.relativeValid false");
+    fn findings_preserve_target_and_polarity_separately_from_validity() {
+        let mut rule = json!({"id":"example","effect":null,"validity":null,
+            "conclusions":[{"op":"finding","args":["lease","opposability","buyer",false]}]});
+        assert_eq!(
+            conclusions(&rule).unwrap(),
+            ["행위 lease · 대항력(buyer) · 부정"]
+        );
+        assert!(validity_label(&json!("LexKernel.LegalValidity.pendingVoid \"cure\"")).is_ok());
+        assert!(validity_label(&json!("opposability")).is_err());
+        rule["validity"] = json!("LexKernel.LegalValidity.valid");
+        assert!(conclusions(&rule).is_err());
+        rule["conclusions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"op":"validity","args":["lease","valid"]}));
+        assert_eq!(conclusions(&rule).unwrap().len(), 2);
+        rule["conclusions"][0]["args"][3] = json!("false");
+        assert!(conclusions(&rule).is_err());
+        rule["conclusions"][0]["args"][3] = json!(true);
+        rule["validity"] = json!("LexKernel.LegalValidity.void");
         assert!(conclusions(&rule).is_err());
         rule["validity"] = V::Null;
         rule["conclusions"] = json!([]);

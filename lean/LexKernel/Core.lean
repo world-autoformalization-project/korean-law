@@ -38,16 +38,28 @@ def SourceSpan.isEffectiveOn (s : SourceSpan) (asOf : Date) : Bool :=
   | none => true
   | some endDate => Date.lt asOf endDate
 
-/-- C3 (축 1): 법문 명시 법률행위 효력 격자 (Legal Validity Lattice) -/
-inductive LegalValidity (Actor : Type) where
-  | valid                                                  -- 확정 유효 (전 법체계 종합 판단 결과)
-  | notInvalidated (byRuleId : String)                     -- 특정 규범에 의하여 무효가 아님 (타 법령상 무효 가능성 유보)
-  | void                                                   -- 당연 무효 ("효력이 없다")
-  | voidable      (holder : Actor) (deadline : Option Date)-- 취소 가능 ("취소할 수 있다")
-  | pendingVoid   (cureCondition : String)                 -- 유동적 무효
-  | relativeValid (opposableToThirdParty : Bool)           -- 상대적 효력 (당사자간 유효, 제3자 대항 분리)
-  | unenforceable                                          -- 강제이행 불가
+/-- 행위 자체의 유효성. 특정 사유에 대한 판단은 별도 명제이다. -/
+inductive LegalValidity where
+  | valid
+  | void
+  | pendingVoid (cureCondition : String)
   deriving Repr, DecidableEq
+
+/-- An issue identifies what two explicit, contrary findings disagree about.
+    Only opposability names an actor. A ground is a substantive identifier,
+    independent of the rule(s) producing a finding about it. -/
+inductive ActQuestion where
+  | opposability (thirdParty : String)
+  | enforceability (performance : String)
+  | operativeness (effect : String)
+  | invalidatingGround (ground : String)
+  | lawfulness (standard : String)
+  | reviewability (remedy : String)
+  deriving Repr, DecidableEq
+
+def ActQuestion.bindParty (f : String → String) : ActQuestion → ActQuestion
+  | .opposability who => .opposability (f who)
+  | other => other
 
 /-- C3 (축 2): 증명도 (Standard of Proof) -/
 inductive ProofStandard where

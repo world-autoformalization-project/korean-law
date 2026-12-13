@@ -8,8 +8,8 @@ Pure, finite, law-agnostic intermediate representation for Lean 4 universal refe
 evaluation (`RefEvaluator.lean`) and kernel invariants (`KernelTheorems.lean`).
 
 Design principles:
-- **5 orthogonal `JudgmentKeyIR` constructors** (`normValid`, `institutionalFact`,
-  `juralPosition`, `actValidity`, `measure`) plus private support witnesses for producer-specific queries.
+- **6 orthogonal `JudgmentKeyIR` constructors** (`normValid`, `institutionalFact`,
+  `juralPosition`, `actValidity`, `actFinding`, `measure`) plus private support witnesses for producer-specific queries.
 - **Normative defeat**: `exclude` (rule applicability), `rebut` (conclusion
   `JudgmentKeyIR` against equal/lower rank producers), `invalidate` (`normValid`).
 - **Parametric 3-layer evaluation** (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`).
@@ -25,6 +25,7 @@ inductive JudgmentKeyIR where
   | institutionalFact (predicateId : String) (args : List String)
   | juralPosition     (kind : String) (actor counterparty actionKey : String)
   | actValidity       (targetAct : String)
+  | actFinding        (act : String) (question : ActQuestion) (affirmed : Bool)
   | measure           (measureId : String) (args : List String)
   deriving Repr, DecidableEq
 

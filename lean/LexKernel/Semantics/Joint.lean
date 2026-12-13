@@ -64,6 +64,7 @@ theorem position_scope (a b : Instance) (x y : Position)
 private def Instance.key (row : Instance) : Judgment → Judgment
   | .position p => .position (row.position p)
   | .validity act status => .validity (address row.scope act) status
+  | .finding act q yes => .finding (address row.scope act) (q.bindParty row.actor) yes
   | k => (row.keys.lookup k).getD k
 
 private def datePoint (f : String → String) : DatePoint → DatePoint
