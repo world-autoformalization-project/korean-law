@@ -45,12 +45,12 @@
 | RULE-CIVIL-768 | 제4편 제1장 제768조 (혈족의 정의) | 제도적 사실 blood_relative(self, relative) |
 | RULE-CIVIL-770-1 | 제4편 제1장 제770조 제1항 (혈족의 촌수의 계산) | 제도적 사실 lineal_degree_matches(self, relative, bloodDegree) |
 | RULE-CIVIL-770-2 | 제4편 제1장 제770조 제2항 (혈족의 촌수의 계산) | 제도적 사실 collateral_degree_matches(self, relative, bloodDegree) |
-| RULE-HL-3-1 | 제3조 제1항 | 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party<br>법률행위 효력 lease · relativeValid true<br>제도적 사실 opposing_power(tenant, house) |
+| RULE-HL-3-1 | 제3조 제1항 | 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party<br>제도적 사실 opposing_power(tenant, house) |
 | RULE-HL-3-4 | 제3조 제4항 | 지위 의무 · transferee → tenant · 작위 assume_landlord_position_and_return_deposit |
 | RULE-HL-3_2-2 | 제3조의2 제2항 | 지위 청구권 · tenant → auctionCourt · 작위 priority_deposit_repayment_over_junior_creditors |
 | RULE-HL-3_3-1-APPLY | 제3조의3 제1항·제2항 | 지위 권능 · tenant → court · 작위 initiate_leasehold_registration_proceeding |
 | RULE-HL-3_3-1-ORDER | 제3조의3 제1항·제2항 | 지위 권능 · court → landlord · 작위 issue_leasehold_registration_order |
-| RULE-HL-3_3-5-ACQUIRE | 제3조의3 제5항 | 지위 면책 · tenant → thirdParty · 작위 acquire_opposing_and_priority_via_registration<br>법률행위 효력 lease · relativeValid true<br>제도적 사실 opposing_power(tenant, house)<br>제도적 사실 priority_repayment_qualification(tenant, house) |
+| RULE-HL-3_3-5-ACQUIRE | 제3조의3 제5항 | 지위 면책 · tenant → thirdParty · 작위 acquire_opposing_and_priority_via_registration<br>제도적 사실 opposing_power(tenant, house)<br>제도적 사실 priority_repayment_qualification(tenant, house) |
 | RULE-HL-3_3-5-PRESERVE | 제3조의3 제5항 | 지위 면책 · tenant → thirdParty · 작위 preserve_opposing_and_priority_after_move_out<br>제도적 사실 opposing_power(tenant, house)<br>제도적 사실 priority_repayment_qualification(tenant, house) |
 | RULE-HL-3_3-6 | 제3조의3 제6항 | 지위 무권리 · tenant → auctionCourt · 작위 super_priority_deposit_repayment |
 | RULE-HL-4-1 | 제4조 제1항 | 지위 면책 · tenant → landlord · 작위 minimum_two_year_lease_term |

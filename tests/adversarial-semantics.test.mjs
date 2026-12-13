@@ -159,3 +159,31 @@ test("Art. 3(4) reports the guard change that retracts a provisional summary", (
   const [agreed, explicit] = run({housingDelivered:true}, [{key,value:"true"}]);
   assert.deepEqual([agreed, explicit.branch, explicit.stipulations[0].args[0]], ["true", "detailed", "opposing_power"]);
 });
+
+test("opposability on either legal ground leaves the validity of the lease open", () => {
+  const delivery = "RULE-HL-3-1", entry = "RULE-HL-3_3-5-ACQUIRE";
+  const events = { housingDeliveryDate: "2026-05-30", residentRegistrationDate: "2026-05-31" };
+  for (const [asOf, registered, expected] of [
+    ["2026-05-31", false, "false"], ["2026-06-01", false, "true"],
+    ["2026-05-31", true, "true"], ["2026-06-01", true, "true"]
+  ]) {
+    const out = evaluate({timeline: {asOf, events}, facts: {
+      housingDelivered: true, residentRegistrationFiled: true,
+      leaseholdRegistrationCompleted: registered, registrationNamesTenant: true,
+      isPriorRegisteredTenant: false, subsequentToLeaseholdRegOrder: false
+    }});
+    assert.equal(judgment(out, "opposing_power"), expected);
+    for (const id of [delivery, entry]) {
+      const row = out.rules[id];
+      const adopted = id === delivery ? asOf === "2026-06-01" : registered;
+      assert.equal(row.pleadingClosure, String(adopted));
+      assert.equal(row.validity, null);
+      assert.ok(row.conclusions.every(c => c.op !== "validity"));
+      if (adopted) {
+        assert.ok(row.conclusions.some(c => c.op === "institution" && c.args[0] === "opposing_power"));
+        assert.equal(row.effect.kind, "immunity");
+      }
+    }
+    assert.ok(!out.judgments.some(j => j.key.op === "validity" && j.key.args[0] === "lease"));
+  }
+});

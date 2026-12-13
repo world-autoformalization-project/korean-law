@@ -23,7 +23,7 @@ def RULE_HL_3_1 : 규범 where
     { id := "opposing_power_against_third_party" })
   references := ["RULE-CIVIL-618"]
   fiction := some "전입신고를 한 때에 주민등록이 된 것으로 본다"
-  additional := [.validity "lease" (.relativeValid true), Concepts.opposingPower.template]
+  additional := [Concepts.opposingPower.template]
   interpretiveCommitments := [
     { phrase := "그 다음 날부터 제삼자에 대하여 효력이 생긴다"
       choice := "주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용)"
@@ -125,7 +125,7 @@ def RULE_HL_3_3_5_ACQUIRE : 규범 where
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "acquire_opposing_and_priority_via_registration" })
   references := ["RULE-HL-3_3-1-ORDER","RULE-HL-3-1","RULE-HL-3_2-2"]
-  additional := [.validity "lease" (.relativeValid true), Concepts.opposingPower.template, Concepts.priorityRepayment.template]
+  additional := [Concepts.opposingPower.template, Concepts.priorityRepayment.template]
 
 def RULE_HL_3_3_5_PRESERVE : 규범 where
   id := "RULE-HL-3_3-5-PRESERVE"
