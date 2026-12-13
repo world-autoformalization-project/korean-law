@@ -25,7 +25,7 @@ private def assess (r : StatutoryRule) (others : List StatutoryRule := []) (inpu
     lawPath := "test",statuteId := "test",title := "test",
     rules := r :: others,stipulable := [conclusion]}]
   let p ← buildProgram laws input
-  SlotAnalysis.analyze laws p input (← checkedDecision p input) ⟨r.id,["x"],rows,[]⟩
+  SlotAnalysis.analyze laws p input (← checkedDecision p input) ⟨r.id,["x"],rows,[],true⟩
 
 private def field (j : Except String Json) (path : List String) : Option Json :=
   j.toOption.bind fun v => path.foldlM (fun a key => (a.getObjVal? key).toOption) v
@@ -74,6 +74,8 @@ private def stipulated := {c with stipulations := [(conclusion,.tFalse)]}
 #guard field (assess base [] stipulated) ["accepted"] == some (toJson 1)
 private def invalid := assess base [] stipulated (some [[("x",true)]])
 #guard field invalid ["summary","epistemic","rule","common"] == some .null
+#guard field invalid ["summary","epistemic","rule","expressionCheck","status"] ==
+  some (.str "noAcceptedRows")
 #guard (do
   let rows ← field invalid ["rows"]
   let row ← (rows.getArr?).toOption.bind (·[0]?)

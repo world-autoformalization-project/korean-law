@@ -113,4 +113,21 @@ theorem checked_iff {α : Type} (xs : List α) (trial : α → Option Truth3)
     obtain ⟨x,hx,eq⟩ := List.mem_filterMap.mp hy
     exact all x hx y eq
 
+def profiles : (n : Nat) → List (Fin n → Truth3)
+  | 0 => [fun _ => .tUnknown]
+  | n+1 => (profiles n).flatMap fun rest =>
+    [Truth3.tUnknown,.tTrue,.tFalse].map fun a => Fin.cases a rest
+
+theorem mem_profiles {n : Nat} (x : Fin n → Truth3) : x ∈ profiles n := by
+  induction n with
+  | zero =>
+    have eq : x = fun _ => .tUnknown := funext fun i => Fin.elim0 i
+    simp [profiles,eq]
+  | succ n ih =>
+    rw [profiles]
+    refine List.mem_flatMap.mpr ⟨fun i => x i.succ,ih _,List.mem_map.mpr ⟨x 0,?_,?_⟩⟩
+    · cases x 0 <;> simp
+    · funext i
+      cases i using Fin.cases <;> rfl
+
 end LexKernel.Completion

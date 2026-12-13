@@ -82,16 +82,28 @@ theorem synthesize_correct (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
       cases i using Fin.cases <;> rfl
     cases hx : ρ 0 <;> rw [hx] at h <;> simp only [pick, h]
 
+theorem synthesize_wf (f : (Fin n → Truth3) → Truth3) (xs : Fin n → CoreCond)
+    (h : ∀ i, (xs i).wf) : (synthesize n f xs).wf := by
+  induction n with
+  | zero => exact Or.inl rfl
+  | succ n ih =>
+    have branch (v : Truth3) :
+        (synthesize n (fun vs => f (cons v vs)) (fun i => xs i.succ)).wf :=
+      ih _ _ (fun i => h i.succ)
+    simp only [synthesize,select,CoreCond.cOr,CoreCond.cAnd,CoreCond.cNot,CoreCond.wf,
+      h,branch,ApproxResult.nonEmpty,ApproxResult.ok,Option.isSome_some,true_or,and_self]
+
 /-- A fixed naming convention. No fact can inspect more than one coordinate. -/
 def inputs (ρ : Fin n → Truth3) : CaseEnv where
-  factVal k := .ok (if h : k.length < n then ρ ⟨k.length,h⟩ else .tUnknown)
+  factVal k := .ok (if h : 0 < k.length ∧ k.length ≤ n then
+    ρ ⟨k.length - 1, by omega⟩ else .tUnknown)
 
 def projection (i : Fin n) : CoreCond :=
-  .atom (.fact (String.mk (List.replicate i.val 'x')))
+  .atom (.fact (String.mk (List.replicate (i.val + 1) 'x')))
 
 private theorem projection_reads (ρ : Fin n → Truth3) (i : Fin n) (b : Bool) :
     evalCondPolarity ⟨[], []⟩ (inputs ρ) .epistemic "" b [] [] (projection i) = .ok (ρ i) := by
-  simp [projection, evalCondPolarity, evalAtomPolarity, inputs, String.length, i.isLt]
+  simp [projection, evalCondPolarity, evalAtomPolarity, inputs, String.length, show i.val + 1 ≤ n from i.isLt]
 
 def run (ρ : Fin n → Truth3) (c : CoreCond) (b : Bool := false) :=
   evalCondPolarity ⟨[], []⟩ (inputs ρ) .epistemic "" b [] [] c
@@ -116,6 +128,33 @@ private theorem run_mono (ρ σ : Fin n → Truth3) (h : ∀ i, (ρ i).infoLe (�
   | nand a d ha hd =>
     exact abNot_info_monotone (abAnd_info_monotone (ha (!b)) (hd (!b)))
 
+/-- A precise result cannot start failing under refinement. Exclude the
+    empty set of outcomes (neither a normal value nor an error). -/
+theorem run_refines {ρ σ : Fin n → Truth3} {c : CoreCond} {v : Truth3}
+    (h : ∀ i, (ρ i).infoLe (σ i) = true) (ok : run ρ c = .ok v)
+    (inhabited : (run σ c).nonEmpty) :
+    ∃ w, run σ c = .ok w ∧ v.infoLe w = true := by
+  have rel := run_mono ρ σ h c false
+  rw [ok] at rel
+  have safe : (run σ c).canErr = false := by
+    cases he : (run σ c).canErr with
+    | false => rfl
+    | true => exact False.elim (Bool.false_ne_true (rel.1 he))
+  cases he : (run σ c).val with
+  | none => simp [ApproxResult.nonEmpty,he,safe] at inhabited
+  | some w =>
+    obtain ⟨u, hu, le⟩ := rel.2 _ he
+    cases hu
+    refine ⟨w, ?_, le⟩
+    generalize run σ c = r at he safe ⊢
+    cases r
+    simp_all only [ApproxResult.ok]
+
+theorem synthesis {f : (Fin n → Truth3) → Truth3} (hf : PreservesInfo f) :
+    (synthesize n f projection).wf ∧ ∀ ρ, run ρ (synthesize n f projection) = .ok (f ρ) :=
+  ⟨synthesize_wf _ _ (fun _ => trivial),
+    fun ρ => synthesize_correct _ _ _ _ _ _ f hf _ ρ (projection_reads ρ) false⟩
+
 /-- All finite arities, including zero. The converse even allows arbitrary
     embedded error constants, provided the final result is always error-free. -/
 theorem representable_iff (f : (Fin n → Truth3) → Truth3) :
@@ -128,8 +167,7 @@ theorem representable_iff (f : (Fin n → Truth3) → Truth3) :
     cases hv
     exact le
   · intro hf
-    exact ⟨synthesize n f projection, fun ρ =>
-      synthesize_correct _ _ _ _ _ _ f hf _ ρ (projection_reads ρ) false⟩
+    exact ⟨_,(synthesis hf).2⟩
 
 
 /-! A fixed program can observe only finitely many fact names, even through

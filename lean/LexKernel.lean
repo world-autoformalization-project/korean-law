@@ -23,6 +23,8 @@ import LexKernel.CompletionTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
 import LexKernel.ExpressiveBoundary
+import LexKernel.CompletionBoundary
+import LexKernel.NamedCondition
 import LexKernel.Refinement
 import LexKernel.RosterAnalysisTests
 import LexKernel.AllocationTests
