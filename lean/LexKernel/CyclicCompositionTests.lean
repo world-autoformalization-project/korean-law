@@ -130,9 +130,9 @@ private def table (f : Feedback) (c := input) : Option (Truth3 × Truth3 × Trut
 -- Civil closure of an unknown exception would otherwise assert payment.
 #guard (table (feedback {eligible with pre := .neg (.judgment (node "missing"))})).isNone
 private def exception := {eligible with pre := seed.pre, exc := some (Feedback.premise "paid")}
-#guard trial (feedback exception) input .tUnknown == some .tTrue
+#guard trial (feedback exception) input .tUnknown == some .tUnknown
 #guard trial (feedback exception) input .tTrue == some .tFalse
-#guard (table (feedback exception)).isNone
+#guard table (feedback exception) == some (.tUnknown,.tFalse,.tTrue)
 #guard table (feedback exception) {input with procedure := .openRecord} ==
   some (.tUnknown,.tFalse,.tTrue)
 
@@ -165,11 +165,10 @@ private def independent := {grant with pre := .either seed.pre (Feedback.premise
 #guard table {historical with producers := [pkg independent,pkg act]} ==
   some (.tTrue,.tTrue,.tTrue)
 
--- Civil closure can act on an unresolved exception, independently of
--- the hypothesized return edge. The open record keeps it unresolved.
+-- Neither procedure may settle an exception from a later return edge.
 private def disputed := {grant with pre := seed.pre, exc := some (Feedback.premise "return")}
 private def past := {historical with producers := [pkg disputed,pkg act]}
-#guard table past == some (.tTrue,.tTrue,.tTrue)
+#guard table past == some (.tUnknown,.tUnknown,.tUnknown)
 #guard table past {input with procedure := .openRecord} == some (.tUnknown,.tUnknown,.tUnknown)
 
 -- Two different support paths for the same public judgment. The claims
@@ -216,12 +215,11 @@ private def mixed : Feedback :=
 #guard (values {mixed with sources := ["paid","second","unknown"]}).isNone
 #guard (values {mixed with sources := ["paid","second","return","return"]}).isNone
 
--- A nonmonotone civil exception on one coordinate invalidates the whole
--- result even if another coordinate is already determined.
-private def bad : Feedback :=
+-- Mutually negative support through a civil exception remains open.
+private def disputedPair : Feedback :=
   let t := twin false true
   {t with producers := pkg {exception with exc := some (Feedback.premise "second")} :: t.producers.tail}
-#guard (values bad).isNone
+#guard values disputedPair == some [.tUnknown,.tUnknown]
 
 -- A complete derivation can require exactly n strict refinements. Earlier
 -- act, then first payment, then second payment. Order is a presentation choice.
@@ -365,6 +363,6 @@ private def reuse (f : Feedback) : Option (List Truth3) := do
 
 #guard reuse (feedback) == some [.tUnknown]
 #guard reuse (feedback {eligible with pre := .neg (Feedback.premise "paid")}) == some [.tUnknown]
-#guard (reuse (feedback exception)).isNone
+#guard reuse (feedback exception) == some [.tUnknown]
 
 end LexKernel.CyclicCompositionTests

@@ -128,15 +128,21 @@ theorem comparison_nonempty (c : Case) (ts : List BiTemporalTable) (op : CmpOp)
   | eq => exact inhabited eq
   | ne => exact inhabited (abNot_gamma_sound _ _ eq)
 
+private theorem observation_wf (d : Bool) (v : ApproxResult ApproxBool) (h : v.nonEmpty) :
+    (CoreCond.observation d v).wf := by
+  rcases v with ⟨_|⟨_ | _ | _⟩,err⟩ <;> cases d <;> cases err <;>
+    first | exact h | exact True.intro | exact ⟨⟨True.intro, .inl rfl⟩, .inl rfl⟩
+
 theorem Program.lower_wf (p : Program) (c : Case) (l : EvalLayer)
     (who : String) (n : Bool) (e : ConditionExpr) : (p.lower c l who n e).wf := by
   induction e generalizing n with
-  | fact _ _ _ _ _ _ | temporal _ | absent _ => exact Or.inl rfl
+  | fact _ _ _ _ _ _ => apply observation_wf; exact Or.inl rfl
+  | temporal _ | absent _ => exact Or.inl rfl
   | slot _ | judgment _ | normValid _ => exact True.intro
   | supportedBy _ _ =>
     rw [Program.lower]
     split <;> exact True.intro
-  | cmp op a b => exact comparison_nonempty c p.tables op a b
+  | cmp op a b => exact observation_wf _ _ (comparison_nonempty c p.tables op a b)
   | neg _ a => exact ⟨a (!n), .inl rfl⟩
   | both _ _ a b => exact ⟨⟨a n,b n⟩,.inl rfl⟩
   | either _ _ a b => exact ⟨⟨a n,.inl rfl⟩,⟨b n,.inl rfl⟩⟩

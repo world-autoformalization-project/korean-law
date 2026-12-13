@@ -137,6 +137,46 @@ private def independent := do
 private def afterDate (key : String) (k : String) : Option Date :=
   if k == key then some ⟨2026,4,1⟩ else none
 
+-- An unassessed legal condition can reach a civil exception through
+-- either a dated transition or an allocation. Resolve neither by default.
+private def priority := ConditionExpr.slot (.legal "scope" "special provision applies")
+private def review (v : Option Bool) : Case :=
+  {sample none with assessment := fun k =>
+    if k == "scope" then v.map (fun b => ⟨b,"scope","covered transaction"⟩) else none}
+private def exceptWhen (id : String) (e : ConditionExpr) :=
+  {consumer id producer.pre with exc := some e}
+private def stateExceptions (c : Case) := do
+  let r ← Composition.run (pkg [{grant with pre := priority},act])
+    (pkg [exceptWhen "one" port.premise,exceptWhen "two" (.neg port.premise)]) c {states := [port]}
+  return (r.closure.ruleTruth 0,r.closure.ruleTruth 1)
+
+#guard (stateExceptions (review none)).toOption == some (.tUnknown,.tUnknown)
+#guard (stateExceptions {review (some true) with disclosed := afterDate "scope"}).toOption ==
+  some (.tUnknown,.tUnknown)
+#guard (stateExceptions (review (some true))).toOption == some (.tFalse,.tTrue)
+#guard (stateExceptions (stateCase false (some false))).toOption == some (.tTrue,.tFalse)
+
+private def amountExceptions (c : Case) := do
+  let stage := {producer with pre := priority}
+  let paid := ConditionExpr.cmp .gt (.add a.award (.const 1)) (.const 1)
+  let missing := ConditionExpr.fact "omitted" "ordinary evidence"
+  let inactive := ConditionExpr.cmp .gt
+    (.ifAbsent "eligible" a.award (.input "otherAmount")) (.const 0)
+  let r ← Composition.run (pkg [stage]) (pkg [
+    exceptWhen "one" paid,exceptWhen "two" (.neg paid),
+    exceptWhen "three" (.either paid missing),exceptWhen "four" (.both paid missing),
+    exceptWhen "five" inactive]) c {claims := [a],openWorld := false}
+  return (List.range 5).map r.closure.ruleTruth
+
+#guard (amountExceptions (review none)).toOption ==
+  some [.tUnknown,.tUnknown,.tUnknown,.tTrue,.tTrue]
+#guard (amountExceptions (review (some true))).toOption ==
+  some [.tFalse,.tTrue,.tFalse,.tTrue,.tTrue]
+#guard (amountExceptions (review (some false))).toOption ==
+  some [.tTrue,.tFalse,.tTrue,.tTrue,.tTrue]
+#guard (amountExceptions {review none with procedure := .openRecord}).toOption ==
+  some [.tUnknown,.tUnknown,.tUnknown,.tUnknown,.tUnknown]
+
 private def positive := consumer "positive" (.cmp .gt a.award (.const 0))
 private def nominal := consumer "nominal" (.cmp .gt a.principal (.const 0))
 private def atRecord (input : Case) (claim := producer) := do

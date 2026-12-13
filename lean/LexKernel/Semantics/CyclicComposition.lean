@@ -194,6 +194,7 @@ variable (f : Feedback) (c : Case)
 def bind (v : f.Values) : Case :=
   let keys := f.sources.map key
   {c with
+    derivedKeys := keys ++ c.derivedKeys
     fact := fun k =>
       let i := keys.indexOf k
       if h : i < f.sources.length then flag (v ⟨i,h⟩) else c.fact k
@@ -204,9 +205,12 @@ private def delivered (v : f.Values) : Bool :=
 
 private theorem premise_read (p : Program) (v : f.Values) (h : f.delivered c v)
     (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
-    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .cConst (.ok (v i)) := by
+    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
   have hv : ∀ i, (f.bind c v).fact (key (f.sources.get i)) = flag (v i) := of_decide_eq_true h
-  simp only [premise,Program.lower,evidence,hv i]
+  have derived : (f.bind c v).derivedKeys.contains (key (f.sources.get i)) = true := by
+    simp [bind]
+    exact Or.inl ⟨_,List.get_mem f.sources i.val i.isLt,rfl⟩
+  simp only [premise,Program.lower,evidence,hv i,derived]
   cases v i <;> cases l <;> rfl
 
 /-- One synchronous trial. The forward program is run once for the entire
@@ -216,7 +220,8 @@ def trial (v : f.Values) : Except String f.Values := do
   let keys := f.sources.map key
   if keys.isEmpty || f.sources.any isBlankString || keys.eraseDups != keys then
     throw "empty or ambiguous feedback"
-  if keys.any (fun k => c.present k || (c.recorded k).isSome || (c.evidenceFrom k).isSome ||
+  if keys.any (fun k => c.present k || c.derivedKeys.contains k ||
+      (c.recorded k).isSome || (c.evidenceFrom k).isSome ||
       (c.disclosed k).isSome || (c.rosters.lookup k).isSome) then
     throw "feedback input collision"
   let r ← Composition.run f.producers f.consumers (f.bind c v) f.plan
@@ -233,7 +238,7 @@ def trial (v : f.Values) : Except String f.Values := do
 
 theorem trial_read {v y : f.Values} (h : f.trial c v = .ok y)
     (p : Program) (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
-    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .cConst (.ok (v i)) := by
+    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
   apply f.premise_read c p v _ i l who negative
   cases he : f.delivered c v with
   | true => rfl
