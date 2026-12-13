@@ -1,0 +1,215 @@
+import LexKernel.Laws.Statutes.CivilProcedureAct
+import LexKernel.Semantics.JudicialConflict
+import LexKernel.Semantics.Priority
+import LexKernel.Semantics.Specialize
+
+/-! A civil instantiation of the judicial boundary. The registered statute
+    controls reach. A separate program must justify any priority. -/
+namespace LexKernel.CivilReview
+open Semantics Priority JudicialConflict Laws.Statutes.CivilProcedureAct
+
+/-- The amount requested in the later action belongs to its issue. The
+    opposing amount and disposition belong to the individual judgment. -/
+def queryAmount (i : Issue) : String :=
+  "@judicial/civil/" ++ (Lean.toJson [i.address,"civilSetOffQueryWon"]).compress
+
+/-- Only person-specific evidence varies between evaluations of one decision. -/
+def observation (r : Candidate) (person key : String) : String :=
+  if key == "civilSetOffQueryWon" then queryAmount r.issue else
+  let personal := [successor.id,custodian.id,beneficiary.id,"civilNamedParty",
+    "civilSuccessionDate","civilLaterSameDay","civilSuccessionStatementDate",
+    "civilStatementLaterSameDay","civilSuccessionOccurred","civilSuccessionNotStated",
+    "civilEarlierSuccessionEstablished"]
+  "@judicial/civil/" ++ (Lean.toJson [r.issue.address,r.producer,
+    if personal.contains key then person else "",key]).compress
+
+theorem shared_amount (r : Candidate) (person : String) :
+    observation r person "civilSetOffQueryWon" = queryAmount r.issue := by rfl
+
+structure Scope where
+  person : String
+  binding : Judgment
+  day : DutyDay
+
+def Scope.support (s : Scope) := s.day.support RULE_CIVPROC_216_BIND.id s.binding
+
+private def scope (r : Candidate) (person : String) (raw : Case) (layer : EvalLayer) :
+    Except String Scope := do
+  let key := observation r person
+  if raw.present (key announced) || (raw.recorded (key announced)).isSome ||
+      (raw.timeline.event (key "asOf")).isSome then throw "duplicate civil decision date"
+  let c : Case := {
+    timeline := ⟨raw.timeline.asOf,fun k =>
+      if k == announced then some r.issuedOn else raw.timeline.event (key k)⟩
+    fact := raw.fact ∘ key
+    slot := raw.slot ∘ key
+    assessment := raw.assessment ∘ key
+    disclosed := raw.disclosed ∘ key
+    evidenceFrom := raw.evidenceFrom ∘ key
+    recorded := raw.recorded ∘ key
+    procedure := raw.procedure }
+  let args : List Grounding.Argument := [⟨"decision",.action,r.producer⟩,
+    ⟨"claim",.right,r.issue.objectId⟩,⟨"affected",.party,person⟩]
+  let row := r.issue.address
+  let pairs ← Concepts.profile.bind row args
+  let some bound := pairs.lookup Concepts.binding.template | throw "missing civil binding"
+  let (laws,c) ← Grounding.specialize pairs [statute] c (some (row,args))
+  checkRecordDates (ObservationKeys.ofRules statute.rules) c
+  let p ← buildProgram laws c
+  return ⟨person,bound,⟨p,c.atRecord,(p.effectsAt c layer).result⟩⟩
+
+structure Finding where
+  entry : Candidate
+  history : Record
+  claimant : Scope
+  opponent : Scope
+
+def Finding.issued (f : Finding) := f.history.atIssue f.entry
+
+def Finding.support (f : Finding) :=
+  k3And [f.issued,f.claimant.support,f.opponent.support]
+
+theorem Finding.supported (f : Finding) (h : f.support = .tTrue) :
+    f.issued = .tTrue ∧ f.claimant.support = .tTrue ∧ f.opponent.support = .tTrue := by
+  unfold support at h
+  revert h
+  generalize f.issued = i, f.claimant.support = a, f.opponent.support = b
+  cases i <;> cases a <;> cases b <;> decide
+
+/-- A priority claim has ordered endpoints and cannot migrate to a second issue. -/
+def priority (i : Issue) (higher lower : String) : Judgment :=
+  .institution "judicial_priority" [i.address,higher,lower]
+
+structure Ground where
+  producer : String
+  pair : String × String
+  support : Truth3
+
+/-- Closing each list is a separate input commitment. -/
+structure Coverage where
+  openRulings : Bool := true
+  openPriorities : Bool := true
+
+structure Audit where
+  coverage : Coverage
+  current : DutyDay
+  findings : List Finding
+  grounds : List Ground
+
+/-- Do not require the target's own support to defeat a potential opponent.
+    Every intermediate decision, however, is a source of the next edge. -/
+def Audit.order (a : Audit) : Relation (String × String) where
+  openWorld := a.coverage.openPriorities
+  rows := (a.grounds.map (·.pair)).eraseDups
+  membership := fun pair =>
+    let source := a.findings.find? (·.entry.producer == pair.1)
+    let reasons := a.grounds.filter (·.pair == pair)
+    k3And2 ((source.map Finding.support).getD .tFalse) (k3Or (reasons.map (·.support)))
+
+def Audit.conflict (a : Audit) :=
+  [true,false].all fun b => a.findings.any fun f => f.entry.affirmed == b && f.support == .tTrue
+
+/-- Different established grounds on one side can answer different opponents. -/
+def Audit.wins (a : Audit) (sign : Bool) :=
+  let yes := a.findings.filter fun f => f.entry.affirmed == sign && f.support == .tTrue
+  let r := a.order
+  !a.coverage.openRulings && !yes.isEmpty && a.findings.all fun f => f.entry.affirmed == sign || f.support == .tFalse ||
+    yes.any fun g => stronger r g.entry.producer f.entry.producer
+
+def Audit.answer (a : Audit) : Truth3 :=
+  match a.wins true,a.wins false with
+  | true,false => .tTrue
+  | false,true => .tFalse
+  | _,_ => .tUnknown
+
+/-- Even an unresolved opponent requires an established, strictly stronger reply. -/
+theorem Audit.reply (a : Audit) (b : Bool) (won : a.wins b = true)
+    (f : Finding) (mem : f ∈ a.findings) (other : f.entry.affirmed ≠ b)
+    (possible : f.support ≠ .tFalse) :
+    ∃ g ∈ a.findings, g.entry.affirmed = b ∧ g.support = .tTrue ∧
+      stronger a.order g.entry.producer f.entry.producer = true := by
+  unfold wins at won
+  have h := List.all_eq_true.mp (Bool.and_eq_true_iff.mp won).2 f mem
+  simp only [Bool.or_eq_true,beq_iff_eq,other,possible,false_or,List.any_eq_true,
+    List.mem_filter,Bool.and_eq_true] at h
+  obtain ⟨g,⟨hg,sign,yes⟩,strong⟩ := h
+  exact ⟨g,hg,sign,yes,strong⟩
+
+/-- Mutual victory is impossible even when the comparison graph contains
+    cycles. Take a maximal supported finding and ask the other side to defeat it. -/
+theorem Audit.no_double_win (a : Audit) (pos : a.wins true = true) :
+    a.wins false = false := by
+  cases neg : a.wins false with
+  | false => rfl
+  | true =>
+    let live := a.findings.filter (fun f => f.support == .tTrue)
+    have nonempty : live ≠ [] := by
+      have someYes := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp pos).1).2
+      simp at someYes
+      obtain ⟨x,hx,_,sx⟩ := someYes
+      intro hempty
+      have mem : x ∈ live := List.mem_filter.mpr ⟨hx,beq_iff_eq.mpr sx⟩
+      simp [hempty] at mem
+    obtain ⟨f,hf,top⟩ := maximal a.order (fun f => f.entry.producer) live nonempty
+    have mem := List.mem_filter.mp hf
+    have supported : f.support = .tTrue := eq_of_beq mem.2
+    have win : a.wins (!f.entry.affirmed) = true := by
+      cases f.entry.affirmed <;> assumption
+    obtain ⟨g,hg,_,sg,above⟩ := a.reply _ win f mem.1
+      (by cases f.entry.affirmed <;> decide) (by simp [supported])
+    have lower := top g (List.mem_filter.mpr ⟨hg,beq_iff_eq.mpr sg⟩)
+    exact absurd above (by simp [lower])
+
+theorem Audit.open_rulings (a : Audit) (h : a.coverage.openRulings = true) :
+    a.answer = .tUnknown := by simp [answer,wins,h]
+
+private def isPriority : Judgment → Bool
+  | .institution "judicial_priority" _ => true
+  | _ => false
+
+/-- A priority may depend on ordinary grounds and receive attacks. Its
+    unfiltered support cannot feed another rule or attack another path.
+    Only Audit.order composes comparisons, after reviewing the endpoints. -/
+private def checkComparisons (rules : List StatutoryRule) : Except String Unit := do
+  let comparisons := rules.filter (fun r => r.claims.any isPriority)
+  let ids := comparisons.map (·.id)
+  for r in comparisons do
+    if !r.additional.isEmpty || !r.overrides.isEmpty || !r.rebuts.isEmpty ||
+        r.transition.isSome || r.scopedEffect.isSome || r.obligation.isSome then
+      throw "expected a terminal priority"
+  for r in rules do
+    if r.normPremises.any (fun n => isPriority n.key) || r.leaves.any (fun
+        | .judgment k | .supportedBy _ k => isPriority k
+        | .normValid id => ids.contains id
+        | _ => false) then
+      throw "unreviewed priority used as a premise"
+
+private def review (coverage : Coverage) (i : Issue) (entries : List Candidate) (raw : Case)
+    (history : Record) (current : DutyDay) (layer : EvalLayer) : Except String Audit := do
+  checkComparisons current.program.editions
+  let selected := entries.filter fun r => r.issue == i && r.recorded.le history.knownAt
+  let findings ← selected.mapM fun r => do
+    return Finding.mk r history (← scope r i.claimant raw layer)
+      (← scope r i.opponent raw layer)
+  let names := selected.map Candidate.producer
+  let mut grounds := []
+  for r in current.program.editions do
+    for k in r.claims do
+      if let .institution "judicial_priority" args := k then
+        let [issue,x,y] := args | throw "invalid priority arguments"
+        if issue == i.address then
+          if x == y || [x,y].any (fun id =>
+              !entries.any (fun e => e.issue == i && e.producer == id)) then
+            throw "invalid priority endpoints"
+          if names.contains x && names.contains y then
+            grounds := Ground.mk r.id (x,y) (current.support r.id k) :: grounds
+  return ⟨coverage,current,findings,grounds⟩
+
+abbrev Result := Reviewed Audit Audit.answer
+
+def run (coverage : Coverage) (i : Issue) (entries : List Candidate) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+  if !raw.derivedKeys.isEmpty || i.claimant == i.opponent then throw "invalid civil review record"
+  runWith i entries before after raw layer (fun _ => true) (review coverage i entries raw) Audit.answer
+
+end LexKernel.CivilReview

@@ -37,6 +37,18 @@ structure Ruling where
   basis : String
   rank : Nat := 0
 
+/-- A signed decision proposed for this issue, before reviewing its reach. -/
+structure Candidate where
+  producer : String
+  issue : Issue
+  affirmed : Bool
+  issuedOn : Date
+  recorded : Date
+  basis : String
+
+def Ruling.candidate (r : Ruling) : Candidate :=
+  ⟨r.producer,r.issue,r.affirmed,r.issuedOn,r.recorded,r.basis⟩
+
 structure Path where
   ruling : Ruling
   support : Truth3
@@ -45,16 +57,18 @@ structure Record where
   knownAt : Date
   history : Date → Option DutyDay
 
-def Record.support (day : Record) (r : Ruling) : Truth3 :=
+def Record.atIssue (day : Record) (r : Candidate) : Truth3 :=
   match day.history r.issuedOn with
   | some d => if d.input.timeline.asOf == r.issuedOn then
       d.support r.producer (r.issue.finding r.affirmed) else .tUnknown
   | none => .tUnknown
 
-theorem supported_at_issue (day : Record) (r : Ruling) (h : day.support r = .tTrue) :
+def Record.support (day : Record) (r : Ruling) := day.atIssue r.candidate
+
+theorem supported_candidate (day : Record) (r : Candidate) (h : day.atIssue r = .tTrue) :
     ∃ d, day.history r.issuedOn = some d ∧ d.input.timeline.asOf = r.issuedOn ∧
       d.support r.producer (r.issue.finding r.affirmed) = .tTrue := by
-  unfold Record.support at h
+  unfold Record.atIssue at h
   split at h
   · rename_i d found
     split at h
@@ -62,6 +76,11 @@ theorem supported_at_issue (day : Record) (r : Ruling) (h : day.support r = .tTr
       exact ⟨d,found,eq_of_beq same,h⟩
     · contradiction
   · contradiction
+
+theorem supported_at_issue (day : Record) (r : Ruling) (h : day.support r = .tTrue) :
+    ∃ d, day.history r.issuedOn = some d ∧ d.input.timeline.asOf = r.issuedOn ∧
+      d.support r.producer (r.issue.finding r.affirmed) = .tTrue :=
+  supported_candidate day r.candidate h
 
 def select (i : Issue) (day : Record) (entries : List Ruling) : List Path :=
   entries.filterMap fun r =>
@@ -133,25 +152,36 @@ private def flag : Truth3 → Option Fact
   | .tFalse => some (.flag false)
   | .tUnknown => none
 
-structure Result where
+structure Reviewed (α : Type) (answer : α → Truth3) where
   issue : Issue
-  paths : List Path
+  paths : α
   input : Case
   consumer : Program
   layer : EvalLayer
   result : RefEvalResult
   derived : input.derivedKeys.contains issue.address = true
-  value : input.fact issue.address = flag (resolve paths)
+  value : input.fact issue.address = flag (answer paths)
   decided : result = (consumer.effectsAt input layer).result
+
+abbrev Result := Reviewed (List Path) resolve
+
+variable {α : Type} {answer : α → Truth3}
+
+theorem Reviewed.premise_read (r : Reviewed α answer) (layer : EvalLayer) (who : String) (negative : Bool) :
+    r.consumer.lower r.input layer who negative r.issue.premise =
+      .atom (.fixedJudgment (answer r.paths)) := by
+  simp only [Issue.premise,Program.lower,evidence,r.value,r.derived]
+  cases answer r.paths <;> cases layer <;> rfl
+
+def Reviewed.support (r : Reviewed α answer) (id : String) (key : Judgment) :=
+  DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
+
+abbrev Result.support (r : Result) := Reviewed.support r
 
 theorem Result.premise_read (r : Result) (layer : EvalLayer) (who : String) (negative : Bool) :
     r.consumer.lower r.input layer who negative r.issue.premise =
-      .atom (.fixedJudgment (resolve r.paths)) := by
-  simp only [Issue.premise,Program.lower,evidence,r.value,r.derived]
-  cases resolve r.paths <;> cases layer <;> rfl
-
-def Result.support (r : Result) (id : String) (key : Judgment) :=
-  DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
+      .atom (.fixedJudgment (resolve r.paths)) :=
+  Reviewed.premise_read r layer who negative
 
 private def wellFormed (i : Issue) :=
   ![i.claimant,i.opponent,i.objectId,i.jurisdiction,i.act,i.question.parts.2].any isBlankString &&
@@ -160,19 +190,21 @@ private def wellFormed (i : Issue) :=
 /-- Require a binding for every occurrence of either signed key. Rulings
     are terminal in the source graph so an invisible ruling cannot affect
     the support of a visible one through a second source rule. -/
-private def validateSources (i : Issue) (entries : List Ruling) (first : List StatutoryRule) :
+private def validateSources (i : Issue) (entries : List Candidate) (first : List StatutoryRule) :
     Except String Unit := do
-  let names := entries.map Ruling.producer
+  let names := entries.map Candidate.producer
   if names.eraseDups != names then throw "duplicate judicial producer"
   for e in entries do
-    if !wellFormed e.issue || isBlankString e.basis ||
-        !e.issuedOn.le e.finalOn || !e.issuedOn.le e.recorded ||
-        [e.issuedOn,e.finalOn,e.recorded].any (fun d => Date.parse d.iso != some d) ||
+    if !wellFormed e.issue || isBlankString e.basis || isBlankString e.producer ||
+        !e.issuedOn.le e.recorded ||
+        [e.issuedOn,e.recorded].any (fun d => Date.parse d.iso != some d) ||
         !first.any (fun r => r.id == e.producer && r.claims == [e.issue.finding e.affirmed]) then
       throw "invalid judicial binding"
   let (judicial,other) := first.partition (fun r => names.contains r.id)
   Composition.independentOf other judicial
   for r in first do
+    if r.leaves.any (fun | .normValid id => names.contains id | _ => false) then
+      throw "judicial producer used as a validity premise"
     for sign in [true,false] do
       if r.claims.contains (i.finding sign) &&
           !entries.any (fun e => e.producer == r.id && e.issue.finding e.affirmed == i.finding sign) then
@@ -182,8 +214,6 @@ private def validateSources (i : Issue) (entries : List Ruling) (first : List St
         !r.overrides.isEmpty || !r.rebuts.isEmpty || r.obligation.isSome || r.transition.isSome ||
         r.scopedEffect.isSome || r.premiseDate.isSome || !r.supersedes.isEmpty ||
         r.anchor != "asOf" || !r.normPremises.isEmpty ||
-        Date.parse r.source.startDate.iso != some r.source.startDate ||
-        r.source.endDate.any (fun d => Date.parse d.iso != some d || d.lt r.source.startDate) ||
         r.leaves.any (fun x => match x with
           | .judgment .. | .supportedBy .. | .normValid .. => true
           | _ => false) then throw "expected a terminal signed ruling"
@@ -211,10 +241,25 @@ theorem undisclosed (c : Case) (issued d : Date) (k : String)
     (atIssuance c issued).assessment k = none := by
   simp [atIssuance, Case.atExercise, Case.atRecord, date, later]
 
+/-- This API takes Lean records directly. Check dates and their channels
+    before filtering the record, including the evidence of inactive rules. -/
+def checkRecordDates (keys : ObservationKeys) (raw : Case) : Except String Unit := do
+  let invalid := fun (d : Date) => Date.parse d.iso != some d
+  for k in keys.events do
+    if (raw.timeline.event k).any invalid || (raw.recorded k).any invalid ||
+        (raw.disclosed k).isSome || (raw.evidenceFrom k).isSome then
+      throw ("invalid event date: " ++ k)
+  for k in keys.facts ++ keys.slots do
+    if (raw.disclosed k).any invalid || (raw.evidenceFrom k).any invalid ||
+        (raw.recorded k).isSome || (raw.timeline.event k).isSome then
+      throw ("invalid observation date: " ++ k)
+
 /-- A single issue and as-of date per call. Consumer rules may use the
     protected premise at either polarity, including in exceptions. -/
-def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
-    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+def runWith (i : Issue) (entries : List Candidate) (before after : List StatutePackage)
+    (raw : Case) (layer : EvalLayer) (eligible : Candidate → Bool)
+    (review : Record → DutyDay → EvalLayer → Except String α) (answer : α → Truth3) :
+    Except String (Reviewed α answer) := do
   let first ← checkedRules before
   let last ← checkedRules after
   let now := raw.timeline.asOf
@@ -225,7 +270,13 @@ def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage)
       (raw.disclosed k).isSome || (raw.recorded k).isSome || (raw.evidenceFrom k).isSome ||
       (raw.rosters.lookup k).isSome then throw "judicial input collision"
   checkSharedObservations (first ++ last)
-  (ObservationKeys.ofRules (first ++ last)).checkSlots raw
+  let observations := ObservationKeys.ofRules (first ++ last)
+  checkRecordDates observations raw
+  observations.checkSlots raw
+  for r in first ++ last do
+    if Date.parse r.source.startDate.iso != some r.source.startDate ||
+        r.source.endDate.any (fun d => Date.parse d.iso != some d || d.lt r.source.startDate) then
+      throw "invalid judicial program edition"
   Composition.isolated first last
   validateSources i entries first
   let keys := ObservationKeys.ofRules first
@@ -241,8 +292,8 @@ def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage)
   let p ← buildProgram before c
   let h := p.effectsAt c layer
   let _ ← h.transitions
-  let dates := (entries.filter (fun r => r.issue == i && r.finalOn.le now &&
-    r.recorded.le now)).map Ruling.issuedOn
+  let dates := (entries.filter (fun r => r.issue == i && eligible r &&
+    r.recorded.le now)).map Candidate.issuedOn
   let days ← dates.eraseDups.mapM fun issued => do
     let past := atIssuance raw issued
     let input := {past with rosters := past.stageRosters first}
@@ -251,16 +302,26 @@ def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage)
     -- attacks. Compile the dated input directly to preserve deferred guards.
     let fixed := refEvalProgram (q.compile input h.layer) (q.environment input) h.layer
     return (issued,DutyDay.mk q input fixed)
-  let paths := select i ⟨now,fun d => days.lookup d⟩ entries
+  let paths ← review ⟨now,fun d => days.lookup d⟩ ⟨p,c,h.result⟩ h.layer
   let input := {visible with
     rosters := visible.stageRosters last
     derivedKeys := k :: visible.derivedKeys
-    fact := fun x => if x == k then flag (resolve paths) else visible.fact x
+    fact := fun x => if x == k then flag (answer paths) else visible.fact x
     evidenceFrom := fun x => if x == k then some now else visible.evidenceFrom x}
   let consumer ← buildProgram after input
   let historical := days.flatMap fun row => row.2.program.rules
   checkRosters (p.rules ++ historical ++ consumer.rules) visible.rosters
   let fixed := (consumer.effectsAt input h.layer).result
   return ⟨i,paths,input,consumer,h.layer,fixed,by simp [input,k],by simp [input,k],rfl⟩
+
+/-- Compatibility entry point for independently certified dates and ranks. -/
+def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+  if entries.any (fun r => !r.issuedOn.le r.finalOn || Date.parse r.finalOn.iso != some r.finalOn) then
+    throw "invalid judicial binding"
+  let eligible := fun (c : Candidate) => entries.any fun r =>
+    r.producer == c.producer && r.finalOn.le raw.timeline.asOf
+  runWith i (entries.map Ruling.candidate) before after raw layer eligible
+    (fun record _ _ => pure (select i record entries)) resolve
 
 end LexKernel.JudicialConflict

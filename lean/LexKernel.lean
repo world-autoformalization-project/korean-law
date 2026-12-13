@@ -16,6 +16,7 @@ import LexKernel.Semantics.CompiledSafety
 import LexKernel.TransitionTests
 import LexKernel.ActFindingTests
 import LexKernel.JudicialConflictTests
+import LexKernel.CivilReviewTests
 import LexKernel.ScopedEffectTests
 import LexKernel.JustificationTests
 import LexKernel.RelationTests
