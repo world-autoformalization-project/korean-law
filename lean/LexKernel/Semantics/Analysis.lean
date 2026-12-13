@@ -29,12 +29,15 @@ private def explore (p : Program) (compiled : CoreProgram) (layer : EvalLayer)
     let b := explore p compiled layer (set (.disproved .beyondReasonableDoubt)) i rest
     if a == b then a else .branch k a b
 
+def Program.slotDeclarations (p : Program) : List Slot :=
+  ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
+    | .slot s => some s
+    | _ => none
+
 def Program.openSlots (p : Program) (c : Case) : List String :=
-  (((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
-    | .slot s =>
-      if ((c.slot s.id).map (·.resolvesTo3Opt (some s.standard))).getD .tUnknown == .tUnknown
-      then some s.id else none
-    | _ => none).eraseDups
+  (p.slotDeclarations.filterMap fun s =>
+    if ((c.slot s.id).map (·.resolvesTo3Opt (some s.standard))).getD .tUnknown == .tUnknown
+    then some s.id else none).eraseDups
 
 private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List String) :=
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative

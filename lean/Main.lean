@@ -43,6 +43,9 @@ private def reviewBatch (j : Json) : Except String Json := do
     ("dispute",← withRecordVisibility dispute c result)]
 
 def request (fixture : Bool) (j : Json) : Except String Json := do
+  if (j.getObjVal? "slotAnalysis").isOk &&
+      ["joint","relations","normReview","normReviews","rosterAnalysis"].any (fun k => (j.getObjVal? k).isOk) then
+    throw "slotAnalysis requires a single case without other record changes"
   if (j.getObjVal? "normReviews").isOk then
     if fixture then throw "normReviews requires complete statutory assessments"
     return ← reviewBatch j
@@ -63,6 +66,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     if (j.getObjVal? "rosterAnalysis").isOk then
       throw "rosterAnalysis requires a single case"
     let rows ← (← relations.getArr?).toList.mapM fun row => do
+      if (row.getObjVal? "slotAnalysis").isOk then throw "slotAnalysis requires a single case"
       if (row.getObjVal? "normReview").isOk || (row.getObjVal? "normReviews").isOk then
         throw "normReview requires a single case"
       if (row.getObjVal? "grounding").isOk then throw "grounding requires a single case"
@@ -93,7 +97,8 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
       let (revised,record) ← Application.normReview laws c Laws.reviewPolicy.paths focus.target focus.fromDate
       pure (revised,some record)
     else pure (laws,none)
-  let result ← Application.evaluate laws c slice target view
+  let slots ← Ports.SlotAnalysis.parse j c
+  let result ← Application.evaluate laws c slice target view slots
   let result := (review.map (result.setObjVal! "normReview")).getD result
   let result ← withRecordVisibility j c result
   let result := paths.map (result.setObjVal! "pathQuery") |>.getD result

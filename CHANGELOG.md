@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Evaluate explicit or exhaustive slot assignments while keeping the original case and rejected rows observable.
 - Assess multiple independent review records for one dispute with an explicit disclosure cutoff.
 - Apply constitutional cessation to the reviewed text and show the original and revised date bounds.
 - Replay powers, transitions and accrued obligations at each evidentiary layer and expose all three readings.

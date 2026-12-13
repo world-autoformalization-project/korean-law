@@ -1,0 +1,105 @@
+import LexKernel.Application.CheckedDecision
+import LexKernel.Application.Justification
+import LexKernel.Ports.SlotAnalysis
+import LexKernel.Semantics.Analysis
+
+namespace LexKernel.Application.SlotAnalysis
+open Lean Semantics Ports Completion
+
+/-- An assumption replaces an open observation only. All dates, including
+    the start of a weak observation, are carried into historical replay. -/
+def supply (c : Case) (a : Assignment) : Case :=
+  { c with slot := fun k => match a.lookup k with
+    | none => c.slot k
+    | some true => some (.proved .beyondReasonableDoubt)
+    | some false => some (.disproved .beyondReasonableDoubt) }
+
+theorem unselected (c : Case) (a : Assignment) (k : String) (h : a.lookup k = none) :
+    (supply c a).slot k = c.slot k := by simp [supply,h]
+
+theorem supplied (c : Case) (a : Assignment) (s : Slot) (b : Bool)
+    (h : a.lookup s.id = some b) :
+    ((supply c a).slot s.id).map (·.resolvesTo3Opt (some s.standard)) =
+      some (if b then Truth3.tTrue else .tFalse) := by
+  cases b <;> simp [supply,h] <;> cases s.standard <;> rfl
+
+private def column (c : Case) (q : Ports.SlotAnalysis.Query) (s : Slot) : Json :=
+  let (basis,std) := match c.slot s.id with
+    | some (.proved v) => ("belowThresholdProved",some v)
+    | some (.disproved v) => ("belowThresholdDisproved",some v)
+    | some (.unproven _ v) => ("unproven",some v)
+    | _ => (if q.undecided.contains s.id then "undecided" else "omitted",none)
+  .mkObj [("id",.str s.id),("basis",.str basis),("requiredStandard",label s.standard),
+    ("submittedStandard",(std.map label).getD .null),
+    ("evidenceFrom",toJson ((c.evidenceFrom s.id).map Date.iso)),
+    ("disclosed",toJson ((c.disclosed s.id).map Date.iso))]
+
+structure Reading where
+  rule : Truth3
+  support : Truth3
+  judgment : Truth3
+
+private def project (p : Program) [p.OriginTable] (i j : Nat) (r : StatutoryRule)
+    (result : RefEvalResult) : Reading :=
+  ⟨result.ruleTruth i,p.supportTruth result r r.primary,result.ruleTruth j⟩
+
+structure Observation where
+  epistemic : Reading
+  adjudicative : Reading
+  pleadingClosure : Reading
+
+private def layers (f : Reading → Json) (o : Observation) : Json :=
+  .mkObj [("epistemic",f o.epistemic), ("adjudicative",f o.adjudicative),
+    ("pleadingClosure",f o.pleadingClosure)]
+
+private def reading (r : Reading) : Json :=
+  .mkObj [("rule",truth r.rule),("support",truth r.support),("judgment",truth r.judgment)]
+
+private def summarize (accepted : List Observation) : Json :=
+  let field := fun (f : Observation → Truth3) =>
+    let values := accepted.map f
+    Json.mkObj [("common",((agreed values).map truth).getD .null),
+      ("values",toJson (values.eraseDups.map truth))]
+  let layer := fun (f : Observation → Reading) =>
+    Json.mkObj [("rule",field (Reading.rule ∘ f)),("support",field (Reading.support ∘ f)),
+      ("judgment",field (Reading.judgment ∘ f))]
+  .mkObj [("epistemic",layer (·.epistemic)),("adjudicative",layer (·.adjudicative)),
+    ("pleadingClosure",layer (·.pleadingClosure))]
+
+/-- Reuse only the selection of editions, keyed by dates. Every candidate
+    recompiles guards, freezes historical premises and runs the fixed point. -/
+@[nospecialize] def analyze (laws : List StatutePackage) (p : Program) [p.OriginTable]
+    (c : Case) (d : Decision) (q : Ports.SlotAnalysis.Query) : Except String Json := do
+  let choices ← q.choices
+  let some i := p.rules.findIdx? (·.id == q.rule) | throw "unknown or inactive slotAnalysis target"
+  let some r := p.rules[i]? | throw "invalid slotAnalysis rule index"
+  let some j := p.keys.findIdx? (· == r.primary.canonical) | throw "missing primary judgment"
+  let declarations := p.slotDeclarations
+  let openKeys := p.openSlots c
+  let columns ← q.slots.mapM fun k => do
+    let some s := declarations.find? (·.id == k) | throw ("unknown analysis slot: " ++ k)
+    unless openKeys.contains k do throw ("slot already resolved: " ++ k)
+    return column c q s
+  let projectLayer := project p i (p.rules.length + j) r
+  let observe := fun (decision : Decision) =>
+    Observation.mk (projectLayer decision.epistemic) (projectLayer decision.adjudicative)
+      (projectLayer decision.closure)
+  let mut rows := #[]
+  let mut accepted := []
+  for a in choices do
+    let updated := supply c a
+    let values := ("assignment",toJson (a.map Prod.snd))
+    match checkedDecision p updated with
+    | .error reason => rows := rows.push (Json.mkObj [values,("error",.str reason)])
+    | .ok decision =>
+      let sample := observe decision
+      accepted := sample :: accepted
+      rows := rows.push (Json.mkObj [values,("decision",layers reading sample),
+        ("inputContradictions",toJson (← inputDiagnostics laws updated))])
+  return .mkObj [("rule",.str q.rule),("primary",judgment r.primary.canonical),
+    ("scope",.str (if q.explicit.isSome then "listed" else "independent")),
+    ("slots",toJson columns),("assumedStandard",label ProofStandard.beyondReasonableDoubt),
+    ("current",layers reading (observe d)), ("accepted",toJson accepted.length),
+    ("summary",summarize accepted.reverse),("rows",toJson rows)]
+
+end LexKernel.Application.SlotAnalysis
