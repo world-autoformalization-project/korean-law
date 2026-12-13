@@ -157,10 +157,21 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
     -- commencement must still precede or coincide with this exercise.
     r.source.startDate.le date && r.source.startDate.le d &&
       (r.source.endDate.map (d.lt ·)).getD true
+  let rules := bindNorms source rules
   let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let uncovered := coverageAt source rules keys p.closedSlice
   ({p with rules,keys,uncovered},atCase)
+
+/-- The provenance of a dated norm premise belongs to the historical
+    selection. Today's selected producer need not even have existed then. -/
+def Program.premiseAt (p : Program) (c : Case) (r : StatutoryRule) : ConditionExpr :=
+  if r.normPremises.isEmpty then r.pre else Id.run do
+    let event := r.premiseDate.orElse fun _ => r.transition.map (·.event)
+    let some day := event.bind c.timeline.event | return r.pre
+    if c.timeline.asOf.lt day then return r.pre
+    let q := (p.atOccurrence c day).1
+    return ((q.rules.find? (·.id == r.id)).getD r).pre
 
 /-- Distinguish an expired but historically available grant from one
     that becomes available only after the exercise. Exceptions stay current. -/
@@ -184,7 +195,8 @@ def Program.supportGaps (p : Program) (c : Case) : List (String × Judgment) :=
     let (q,day) := match event.bind c.timeline.event with
       | some date => if date.le c.timeline.asOf then ((p.atOccurrence c date).1,date) else (p,c.timeline.asOf)
       | none => (p,c.timeline.asOf)
-    missing q day r.pre ++ (r.exc.map (missing p c.timeline.asOf)).getD []).eraseDups
+    let selected := if r.normPremises.isEmpty then r else (q.rules.find? (·.id == r.id)).getD r
+    missing q day selected.pre ++ (r.exc.map (missing p c.timeline.asOf)).getD []).eraseDups
 
 /-- The provenance of frozen premises is independent of present-day producers. -/
 structure HistoricalInputs where
@@ -305,6 +317,7 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
         history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
     for (day,r) in dated do
       if day != date then continue
+      let r := if r.normPremises.isEmpty then r else (old.rules.find? (·.id == r.id)).getD r
       let some (power,exercise) := (match r.premiseDate, r.pre with
         | some k, _ => some (r.pre, ConditionExpr.temporal (.window k k 0 0))
         | none, .both a (.both b _) => some (a,b)

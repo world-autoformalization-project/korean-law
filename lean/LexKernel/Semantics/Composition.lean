@@ -220,6 +220,7 @@ private def validate (here other : List StatutoryRule) (amounts states : List St
   let foreignKeys := other.flatMap StatutoryRule.claims
   for r in here do
     if foreignIds.contains r.id || r.claims.any foreignKeys.contains ||
+        r.normPremises.any (fun n => foreignKeys.contains n.key.canonical) ||
         r.overrides.any (fun e => foreignIds.contains e.target) ||
         r.rebuts.any (fun k => foreignKeys.contains k.canonical) then
       throw ("cross-stage definition or attack: " ++ r.id)

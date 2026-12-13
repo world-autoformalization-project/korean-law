@@ -166,12 +166,14 @@ private def copy (row : Instance) (r : StatutoryRule) (requirements : List (List
   let contexts := requirements.flatten
   let f := row.observation
   let producer := address row.scope
+  let norm := fun (n : NormRef) => NormRef.mk ⟨address row.scope n.id.name⟩ (row.key n.key)
   let refs := r.references.flatMap fun id =>
     if row.rules.contains id then [producer id] else
     contexts.flatMap fun c => c.imports.filterMap fun owner =>
       if owner.rules.contains id then some (address owner.scope id) else none
   {r with
     id := producer r.id
+    norms := r.norms.map norm, normPremises := r.normPremises.map norm
     references := refs.eraseDups
     interpretiveCommitments := r.interpretiveCommitments ++ (contexts.head?.map (·.commitments)).getD []
     pre := expand .every requirements (fun choices => choose choices (fun ctx => condition row ctx r.pre))

@@ -368,6 +368,47 @@ fn multiple_provisions(article: &str) -> bool {
     article.contains('·') || counts.iter().any(|n| *n > 1)
 }
 
+// Audit the complete serialized edge. A correlative reverses the roles
+// but preserves the action, qualifiers, and scopes, including their order.
+fn claims_judgment(claims: &[V], key: &V) -> bool {
+    if claims.contains(key) {
+        return true;
+    }
+    if key["op"] != "position" {
+        return false;
+    }
+    let mut reversed = key.clone();
+    let p = &mut reversed["args"][0];
+    let kind = match p["kind"].as_str() {
+        Some("claim") => "duty",
+        Some("duty") => "claim",
+        Some("power") => "liability",
+        Some("liability") => "power",
+        Some("immunity") => "disability",
+        Some("disability") => "immunity",
+        Some(k @ ("privilege" | "noRight")) => {
+            let opposite = if k == "privilege" {
+                "noRight"
+            } else {
+                "privilege"
+            };
+            p["polarity"] = match p["polarity"].as_str() {
+                Some("do") => "refrain",
+                Some("refrain") => "do",
+                _ => return false,
+            }
+            .into();
+            opposite
+        }
+        _ => return false,
+    };
+    p["kind"] = kind.into();
+    let actor = p["actor"].take();
+    p["actor"] = p["counterparty"].take();
+    p["counterparty"] = actor;
+    claims.contains(&reversed)
+}
+
 fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
     match node {
         V::Object(obj) => {
@@ -386,13 +427,9 @@ fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
                     .get(nonblank(&args[0])?)
                     .context("unbound supportedBy")?;
                 judgment(&args[1])?;
-                // Lean canonicalizes correlative descriptions of one position.
                 let claims = array(&producer["conclusions"])?;
                 ensure!(
-                    array(args)?.len() == 2
-                        && (claims.contains(&args[1])
-                            || (args[1]["op"] == "position"
-                                && claims.iter().any(|j| j["op"] == "position"))),
+                    array(args)?.len() == 2 && claims_judgment(claims, &args[1]),
                     "unsupported judgment for {}",
                     args[0]
                 );
@@ -482,6 +519,51 @@ fn check_payments(rules: &Index) -> Result<()> {
     Ok(())
 }
 
+// The exported key is already canonical. Lean checks correlative positions
+// and the scope of every assignment before the dated selection.
+fn check_norms(rules: &Index) -> Result<()> {
+    let mut grounds = BTreeMap::new();
+    for rule in rules.values() {
+        if let Some(items) = rule.get("norms") {
+            let mut seen = BTreeSet::new();
+            for n in array(items)? {
+                let id = nonblank(&n["id"])?;
+                let key = &n["key"];
+                judgment(key)?;
+                ensure!(seen.insert(id), "duplicate norm {id}");
+                let claims = array(&rule["conclusions"])?;
+                ensure!(
+                    claims_judgment(claims, key),
+                    "undeclared norm conclusion {id}"
+                );
+                let signature = (key, &rule["rank"], &rule["anchor"], &rule["category"]);
+                ensure!(
+                    *grounds.entry(id).or_insert(signature) == signature,
+                    "inconsistent norm grounds {id}"
+                );
+            }
+        }
+    }
+    for rule in rules.values() {
+        if let Some(items) = rule.get("normPremises") {
+            let mut seen = BTreeSet::new();
+            for n in array(items)? {
+                let id = nonblank(&n["id"])?;
+                ensure!(
+                    seen.insert(id) && grounds.get(id).is_some_and(|g| g.0 == &n["key"]),
+                    "invalid norm premise {id}"
+                );
+            }
+        }
+        if let Some(items) = rule.get("adaptedNorms") {
+            let id = nonblank(&rule["mutatis"]["derivedRuleId"])?;
+            let derived = rules.get(id).context("missing adapted norm producer")?;
+            ensure!(&derived["norms"] == items, "wrong adapted norm {id}");
+        }
+    }
+    Ok(())
+}
+
 pub fn validate(ir: &V) -> Result<()> {
     ensure!(ir["schema"] == "lexkernel/1", "IR version");
     let mut rules = BTreeMap::new();
@@ -564,6 +646,7 @@ pub fn validate(ir: &V) -> Result<()> {
     }
     check_nodes(&ir["modules"], &rules, &tables)?;
     check_payments(&rules)?;
+    check_norms(&rules)?;
     for m in array(&ir["modules"])? {
         for check in array(&m["inputs"])? {
             if let Some(k) = check.get("tableKey") {
@@ -815,6 +898,21 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
             render(&r["pre"])?,
             render(&r["exc"])?
         );
+        for (field, label) in [
+            ("norms", "지지 규범"),
+            ("normPremises", "추가 요건으로 지지를 요구하는 규범"),
+            ("adaptedNorms", "준용 전개 경로가 지지하는 규범"),
+        ] {
+            if let Some(items) = r.get(field) {
+                for n in array(items)? {
+                    out += &format!(
+                        "- {label} {} · {}\n",
+                        nonblank(&n["id"])?,
+                        judgment(&n["key"])?
+                    );
+                }
+            }
+        }
         if !r["temporal"].is_null() {
             out += &format!("- 시간 효과 {}\n", temporal(&r["temporal"])?);
         }
@@ -1031,6 +1129,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                                 | "regime"
                                 | "category"
                                 | "commitments"
+                                | "norms"
+                                | "normPremises"
+                                | "adaptedNorms"
                         )
                     )
                     && body.contains(phrase)
@@ -1207,6 +1308,62 @@ mod conclusion_tests {
         let mut altered = question;
         altered["burdenBearer"] = json!("party");
         assert!(check_nodes(&altered, &Index::new(), &Index::new()).is_err());
+    }
+
+    #[test]
+    fn position_edges_bind_both_parties_and_the_complete_action() {
+        let key = json!({"op":"position","args":[{"kind":"claim","actor":"a","counterparty":"b",
+            "action":"return","polarity":"do","qualifiers":[["asset","one"]]}]});
+        let mut other = key.clone();
+        other["args"][0]["kind"] = json!("duty");
+        other["args"][0]["actor"] = json!("b");
+        other["args"][0]["counterparty"] = json!("a");
+        let valid = |key: &V, c: &V| {
+            let r = json!({"conclusions":[c],"norms":[{"id":"n","key":key}]});
+            let rules = Index::from([("producer", &r)]);
+            let edge = json!({"op":"supportedBy","args":["producer",key]});
+            let norm = check_norms(&rules).is_ok();
+            assert_eq!(norm, check_nodes(&edge, &rules, &Index::new()).is_ok());
+            norm
+        };
+        assert!(valid(&key, &other));
+        for field in [
+            "actor",
+            "counterparty",
+            "action",
+            "polarity",
+            "kind",
+            "qualifiers",
+            "scopes",
+        ] {
+            let mut wrong = other.clone();
+            wrong["args"][0][field] = json!("different");
+            assert!(!valid(&key, &wrong));
+        }
+        let mut privilege = key;
+        privilege["args"][0]["kind"] = json!("privilege");
+        other["args"][0]["kind"] = json!("noRight");
+        assert!(!valid(&privilege, &other));
+        other["args"][0]["polarity"] = json!("refrain");
+        assert!(valid(&privilege, &other));
+    }
+
+    #[test]
+    fn norm_assignments_bind_a_conclusion_and_preserve_rank() {
+        let key = json!({"op":"institution","args":["issued",["office"]]});
+        let n = json!({"id":"issuance","key":key});
+        let a = json!({"norms":[n],"conclusions":[key],"rank":"statute"});
+        let mut b = json!({"normPremises":[n]});
+        let check = |b: &V| check_norms(&Index::from([("a", &a), ("b", b)]));
+        assert!(check(&b).is_ok());
+        b["normPremises"][0]["key"]["args"][1][0] = json!("other");
+        assert!(check(&b).is_err());
+        let mut other = a.clone();
+        other["rank"] = json!("constitution");
+        assert!(check(&other).is_err());
+        other = a.clone();
+        other["conclusions"] = json!([]);
+        assert!(check(&other).is_err());
     }
 
     #[test]

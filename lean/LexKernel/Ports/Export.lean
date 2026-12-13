@@ -73,8 +73,14 @@ def condition : ConditionExpr → Json
       (toJson (a.stipulationKeys.eraseDups.map judgment))
   | .clause k a => node "clause" [.str k,condition a]
 
+def normRef (n : NormRef) : Json :=
+  .mkObj [("id",.str n.id.name),("key",judgment n.key.canonical)]
+
 private def optionalFields (allRules : List StatutoryRule) (r : StatutoryRule) : List (String × Json) :=
   let fields : List (Option (String × Json)) := [
+    if r.norms.isEmpty then none else some ("norms",toJson (r.norms.map normRef)),
+    if r.normPremises.isEmpty then none else some ("normPremises",toJson (r.normPremises.map normRef)),
+    if r.adaptedNorms.isEmpty then none else some ("adaptedNorms",toJson (r.adaptedNorms.map normRef)),
     if r.closedHistory then some ("closedHistory",.bool true) else none,
     r.roster.map fun spec => ("roster",toJson spec),
     r.grouping.map fun g => ("grouping",toJson g),

@@ -105,6 +105,10 @@ def ActQuestion.parts : ActQuestion → String × String
   | .lawfulness standard => ("lawfulness",standard)
   | .reviewability remedy => ("reviewability",remedy)
 
+def Judgment.canonical : Judgment → Judgment
+  | .position p => .position (canonicalPosition p)
+  | k => k
+
 structure Slot where
   id : String
   label : String
@@ -243,7 +247,7 @@ structure ScopedEffectSpec where
   jurisdiction : String
   beginsEvent : String
   occursEvent : String
-  deriving ToJson
+  deriving ToJson, DecidableEq
 
 /-- Combine contracts before the statutory conditions and amount are evaluated. -/
 structure Grouping where
@@ -347,6 +351,18 @@ def ObligationSpec.missed (s : ObligationSpec) (producer : String)
 def pastDue (start : String) (days : Nat) (target : DatePoint := .asOf) : ConditionExpr :=
   .temporal (.dayLE (.event start) target (days + 1))
 
+/-- Stable identity of a statutory norm. A producer ID names one executable
+    path and a source ID names a text. Neither determines this identity. -/
+structure NormId where
+  name : String
+  deriving Repr, DecidableEq
+
+/-- The conclusion is explicit even for a rule with several conclusions. -/
+structure NormRef where
+  id : NormId
+  key : Judgment
+  deriving Repr, DecidableEq
+
 structure StatutoryRule where
   id : String
   title : String
@@ -397,6 +413,12 @@ structure StatutoryRule where
   protectedParty : Option String := none
   enumeration : Option ListNature := none
   derivedFrom : Option String := none
+  /-- Independent grounds for the named norms, local to this producer. -/
+  norms : List NormRef := []
+  /-- Each named norm must have support in addition to the ordinary body. -/
+  normPremises : List NormRef := []
+  /-- Explicit assignments to the generated path, never copied from its model. -/
+  adaptedNorms : List NormRef := []
 
 /-- A rule must establish something. Positions and act statuses are projections. -/
 def StatutoryRule.premiseDate (r : StatutoryRule) := r.exerciseAt.orElse fun _ => r.establishedAt
