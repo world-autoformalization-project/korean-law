@@ -710,11 +710,11 @@
 - 요건 (주택 인도 완료 (housingDelivered) 그리고 (전입신고 완료 (주민등록 간주) (residentRegistrationFiled) 그리고 기준일(평가일)이 housingDeliveryDate, residentRegistrationDate 중 가장 늦은 날의 익일 0시 이후(해당 시각 포함)))
 - 예외 없음
 - 도출 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party
-- 도출 법률행위 효력 lease · relativeValid true
 - 도출 제도적 사실 opposing_power(tenant, house)
 - 간주 전입신고를 한 때에 주민등록이 된 것으로 본다
 - 해석 선택 [modelingAssumption] 그 다음 날부터 제삼자에 대하여 효력이 생긴다 → 주택 인도일과 전입신고일 중 늦은 날의 익일 0시 효력 발생(민법 제161조 공휴일 연장 미적용) (대항력 발생 시점을 일자 경계(익일 0시)로 확정하여 당일 설정 담보물권과의 시간 경합을 모델링하기 위한 기저 형식화 선택)
 - 대조 항목 ‘그 다음 날부터’ → `/pre/args/1/args/1/args/0/nextDay/keys/1` = `residentRegistrationDate` · 검토 대기
+- 대조 항목 ‘제삼자에 대하여 효력이 생긴다’ → `/conclusions/1/args/0` = `opposing_power` · 검토 대기
 
 ## RULE-HL-3-4 · 제3조 제4항 — 양수인의 임대인 지위 당연 승계 (간주)
 
@@ -778,13 +778,13 @@
 - 요건 (심사 대상 주택 또는 해당 부분에 임차권등기명령에 따른 등기 완료 (leaseholdRegistrationCompleted) 그리고 (그 등기가 심사 대상 임차인과 해당 임대차에 관한 것임 (registrationNamesTenant) 그리고 부정(등기 이전 해당 임차인의 대항력·우선변제권 기취득 여부 (isPriorRegisteredTenant))))
 - 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 도출 지위 면책 · tenant → thirdParty · 작위 acquire_opposing_and_priority_via_registration
-- 도출 법률행위 효력 lease · relativeValid true
 - 도출 제도적 사실 opposing_power(tenant, house)
 - 도출 제도적 사실 priority_repayment_qualification(tenant, house)
 - 해석 선택 [modelingAssumption] 임차권등기를 마치면 → 해당 임대차의 등기 명의인을 확인하고 같은 등기에 대한 후속 임차인은 제외 (전 임차인에 관한 등기가 후속 임차인에게 대항력이나 우선변제권을 부여하지 않도록 구분)
 - 해석 선택 [modelingAssumption] 이미 대항력이나 우선변제권을 취득한 경우 → 양쪽 모두 기취득하거나 어느 쪽도 취득하지 않은 경우만 함께 심사 (하나만 취득한 경우는 묶음 판단을 입력하지 않고 각 권리의 취득 시점을 별도 검토)
 - 대조 항목 ‘임차권등기를 마치면’ → `/effect/action` = `acquire_opposing_and_priority_via_registration` · 검토 대기
 - 대조 항목 ‘임차권등기를 마치면’ → `/pre/args/1/args/0/args/0` = `registrationNamesTenant` · 검토 대기
+- 대조 항목 ‘대항력과’ → `/conclusions/1/args/0` = `opposing_power` · 검토 대기
 
 ## RULE-HL-3_3-5-PRESERVE · 제3조의3 제5항 — 임차권등기 완료 기존 임차인의 대항력·우선변제권 유지 (제3조의3 제5항 단서)
 

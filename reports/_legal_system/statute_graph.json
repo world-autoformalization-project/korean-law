@@ -9358,13 +9358,6 @@
         },
         {
           "args": [
-            "lease",
-            "relativeValid true"
-          ],
-          "op": "validity"
-        },
-        {
-          "args": [
             "opposing_power",
             [
               "tenant",
@@ -9461,7 +9454,7 @@
       "temporal": null,
       "title": "대항력 취득 (인도 + 전입신고 → 익일 0시 제3자 효력)",
       "to": null,
-      "validity": "LexKernel.LegalValidity.relativeValid true"
+      "validity": null
     },
     {
       "anchor": "asOf",
@@ -10227,13 +10220,6 @@
         },
         {
           "args": [
-            "lease",
-            "relativeValid true"
-          ],
-          "op": "validity"
-        },
-        {
-          "args": [
             "opposing_power",
             [
               "tenant",
@@ -10352,7 +10338,7 @@
       "temporal": null,
       "title": "임차권등기 완료에 따른 대항력·우선변제권 신규 취득 (제3조의3 제5항 본문)",
       "to": null,
-      "validity": "LexKernel.LegalValidity.relativeValid true"
+      "validity": null
     },
     {
       "anchor": "asOf",

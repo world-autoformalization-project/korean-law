@@ -218,6 +218,11 @@
       "phrase": "그 다음 날부터",
       "path": "/pre/args/1/args/1/args/0/nextDay/keys/1",
       "expected": "residentRegistrationDate"
+    },
+    {
+      "phrase": "제삼자에 대하여 효력이 생긴다",
+      "path": "/conclusions/1/args/0",
+      "expected": "opposing_power"
     }
   ],
   "RULE-HL-3-4": [
@@ -258,6 +263,11 @@
       "phrase": "임차권등기를 마치면",
       "path": "/pre/args/1/args/0/args/0",
       "expected": "registrationNamesTenant"
+    },
+    {
+      "phrase": "대항력과",
+      "path": "/conclusions/1/args/0",
+      "expected": "opposing_power"
     }
   ],
   "RULE-HL-3_3-5-PRESERVE": [
