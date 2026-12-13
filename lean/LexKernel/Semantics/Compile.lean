@@ -1,12 +1,8 @@
-import LexKernel.Semantics.ObservationKeys
+import LexKernel.Semantics.Norms
 import LexKernel.Semantics.RefEvaluator
 
 namespace LexKernel
 open Lean Semantics
-
-def Judgment.canonical : Judgment → Judgment
-  | .position p => .position (canonicalPosition p)
-  | k => k
 
 theorem correlative_satisfaction (w : Judgment → Truth3) (p : Position) :
     w (Judgment.position p.correlative).canonical = w (Judgment.position p).canonical := by
@@ -48,6 +44,8 @@ def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
 def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
   let mut expanded := rules
   for r in rules do
+    if !r.adaptedNorms.isEmpty && r.mutatis.isNone then
+      throw s!"{r.id}: norm without an adaptation"
     if r.adaptedGrantEvent.isSome && r.mutatis.isNone then
       throw s!"{r.id}: missing adaptation for dated grant"
     if let some spec := r.mutatis then
@@ -75,6 +73,9 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
         derivedFrom := some target.id, transition
+        norms := r.adaptedNorms, adaptedNorms := []
+        normPremises := (target.normPremises ++
+          (if transition.isSome then [] else r.normPremises)).eraseDups
         pre := ConditionExpr.replaceClause spec.replaceClause replacement target.pre
         references := [target.id, r.id], coupledArticleJustification := none
         overrides := target.overrides.map fun edge => {edge with target := overrideTarget edge.target} }]
@@ -225,6 +226,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   unless ids.eraseDups == ids do throw "duplicate rule"
+  checkNorms rules
   checkEffects rules
   let leaves := rules.flatMap StatutoryRule.leaves
   let targets := leaves.filterMap fun
@@ -414,7 +416,8 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   names.checkGuards c
   names.checkSlots c
   let c := c.atRecord
-  let rules := allRules.filter (fun r => (slice.isEmpty || slice.contains r.id) && r.activeAt c)
+  let editions := allRules.filter fun r => slice.isEmpty || slice.contains r.id
+  let rules := bindNorms editions (editions.filter (·.activeAt c))
   checkRosters rules c.rosters
   checkNumericFacts rules c
   let _ ← inputDiagnostics packages c
@@ -436,7 +439,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
   let externalPremises := ((packages.flatMap (·.stipulable)).map Judgment.canonical).eraseDups.filter
     fun k => !allRules.any (fun r => r.claims.contains k)
-  return ⟨rules,keys,tables,uncovered,allRules.filter (fun r => slice.isEmpty || slice.contains r.id),
+  return ⟨rules,keys,tables,uncovered,editions,
     !slice.isEmpty,externalPremises,[]⟩
 
 /-- At a past exercise, a current record may identify the relevant details

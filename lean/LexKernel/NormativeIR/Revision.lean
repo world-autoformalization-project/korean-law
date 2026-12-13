@@ -50,6 +50,7 @@ def revisions (base : StatutoryRule) (changes : List Revision) : Except String (
       | none, b => b
     let path := { base with
       id := change.id, derivedFrom := some base.id, references := [base.id,author.id]
+      norms := [], adaptedNorms := []
       pre := (change.admission.required.map (ConditionExpr.both pre)).getD pre, exc
       primary := patch.primary.getD base.primary
       outputs, additional := patch.additional.getD base.additional }

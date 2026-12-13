@@ -129,6 +129,7 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
     match binding with
     | some (_,args) => r.scopedEffect.map (bindEffect pairs args r)
     | none => r.scopedEffect
+  let norm := fun (n : NormRef) => {n with key := key n.key}
   let rule := fun (r : StatutoryRule) => do
     let boundTransition ← match binding with
       | some (_,args) => bindTransition pairs args r
@@ -137,6 +138,8 @@ def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage
       pre := transform key r.pre, exc := r.exc.map (transform key),
       obligation := r.obligation.map obligation
       boundTransition
+      norms := r.norms.map norm, normPremises := r.normPremises.map norm
+      adaptedNorms := r.adaptedNorms.map norm
       scopedEffect := effect r
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
   let laws ← laws.mapM fun m => do

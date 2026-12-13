@@ -31,6 +31,13 @@ fn graph(
         for (kind, target) in audit::condition_dependencies(r) {
             edges.push(json!([r["id"], kind, target]));
         }
+        for (field, kind) in [("norms", "supportsNorm"), ("normPremises", "requiresNorm")] {
+            if let Some(items) = r.get(field) {
+                for n in array(items)? {
+                    edges.push(json!([r["id"], kind, {"norm": n["id"]}]));
+                }
+            }
+        }
         for e in array(&r["overrides"])? {
             edges.push(json!([r["id"], e["kind"], e["target"]]));
         }

@@ -208,3 +208,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [행위에 대한 독립 판단](../docs/semantics/act-findings.md)에서 유효성, 적법성, 취소 권능, 통용, 대항력 및 집행가능성을 나누어 조회합니다.
 
 [법률 판단](../docs/semantics/epistemic-semantics.md)은 증명과 별도로 근거와 이유를 받습니다. 재량 행사는 권능과 선택 기록으로 따로 확인합니다.
+
+[규범의 동일성](../docs/semantics/normative-semantics.md)은 명시적으로 선언합니다. 같은 규범을 지지하는 경로를 평가 시점마다 다시 선택합니다.

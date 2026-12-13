@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Resolve explicit norm references through dated rule paths and preserve separate source and rule identities.
 - Add dated legal assessments without burden defaults and preserve unresolved judgments in civil exceptions.
 - Count a single monetary performance once across multiple legal grounds and retain its amount bounds.
 - Prove the partial-table representation boundary and report minimum-cost conflicts for correlated slot readings.

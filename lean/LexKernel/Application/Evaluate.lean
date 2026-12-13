@@ -4,6 +4,7 @@ import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
 import LexKernel.Semantics.Transitions
 import LexKernel.Application.Effects
+import LexKernel.Semantics.NormSupport
 
 namespace LexKernel.Application
 open Lean Semantics Ports
@@ -49,6 +50,23 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
   else if ruleBodyActive prog env layer true r result.upper result.lower then .tUnknown
   else .tFalse
 
+private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
+  let refs := (p.editions.flatMap (·.norms)).map fun n => {n with key := n.key.canonical}
+  let norms := refs.eraseDups
+  toJson (norms.map fun n =>
+    let levels := fun (f : RefEvalResult → Truth3) =>
+      [("epistemic",truth (f d.epistemic)),("adjudicative",truth (f d.adjudicative)),
+       ("pleadingClosure",truth (f d.closure))]
+    let paths := (n.grounds p.editions p.rules).map fun r =>
+      Json.mkObj ([("rule",.str r.id),("source",.str r.source.id),("article",.str r.source.article),
+        ("from",.str r.source.startDate.iso),("to",toJson (r.source.endDate.map Date.iso)),
+        ("sha256",.str r.source.sha256),("rank",label r.rank),("derivedFrom",toJson r.derivedFrom),
+        ("selected",toJson (p.rules.any (·.id == r.id)))] ++
+        levels (fun result => p.supportTruth result r n.key))
+    let conflicts := norms.filterMap fun m => if n.key.conflicts m.key then some m.id.name else none
+    Json.mkObj ([("id",.str n.id.name),("key",judgment n.key),("grounds",toJson paths),
+      ("conflicts",toJson conflicts)] ++ levels (fun result => p.normSupport result n)))
+
 @[nospecialize] private def render (laws : List StatutePackage) (p : Program) [p.OriginTable] (c : Case)
     (sensitivity : Option String) (query : Option EffectQuery)
     (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
@@ -93,6 +111,7 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
     let view := query.bind fun q => r.scopedEffect.map fun s => scopedEffectJson p c layers r s q
     let outcome := Json.mkObj (layerValues d i ++
+      (if r.normPremises.isEmpty then [] else [("normPremises",toJson (r.normPremises.map normRef))]) ++
       (view.toList.map fun v => ("scopedEffect",v)) ++
       (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
       ("slotDependencies",toJson (((slotDependencies compiled graph i ++ (prior i).slots).eraseDups))),
@@ -133,6 +152,9 @@ def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
+  let result := if p.editions.any (!·.norms.isEmpty) then
+      result.setObjVal! "norms" (normResults p d)
+    else result
   let some q := slots | return result
   return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze laws p c d q)
 

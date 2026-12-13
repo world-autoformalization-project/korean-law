@@ -97,7 +97,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
   let atAct := match date with
     | some d => if d.lt c.timeline.asOf then c.atExercise d else c
     | none => c
-  let required := occurrences atAct false r.pre
+  let required := occurrences atAct false (p.premiseAt c r)
   let exceptions := (r.exc.map (occurrences c true)).getD []
   let leaves := required ++ exceptions
   let premises := leaves.filterMap fun (leaf,neg) =>
