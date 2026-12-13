@@ -228,3 +228,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [규칙 분할의 검증](../docs/semantics/rule-partition.md)은 증명책임의 위치를 확인하고 각 층의 고정점에서 기존 판단과 분할 경로의 대응을 증명합니다.
 
 [제약된 세계의 평가](../docs/semantics/constrained-worlds.md)는 가능한 관찰과 결과를 함께 보존합니다. 자연수 임계값으로 주어진 제약에서는 0과 각 경계에서 슬롯을 다시 평가합니다.
+
+[행사의 선행 요건](../docs/semantics/causal-composition.md)은 각 행사일에 수권을 평가하고 여러 전이와 즉시 행사를 하나의 고정점에 연결합니다.
