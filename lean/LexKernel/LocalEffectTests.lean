@@ -122,6 +122,15 @@ private def trace := (run [chain] (moved "again" 7) (plan ++ [⟨"again",some "i
 #guard trace.map (fun r => r.steps.map (fun s => (s.record.rule,s.asOf.day))) ==
   some [("issue",9),("issue",5),("inspect",7),("again",9)]
 
+-- Expiry of the issuance on day 7 leaves the inspection's day 5
+-- prerequisite intact. The current issuance itself has ended.
+private def expires : StatutePackage := {law with rules := [grant,
+  {transition "issue" with source := {grant.source with endDate := some (day 7)}
+                           transitionExpiry := some .terminates},transition "inspect"]}
+#guard (projected false input expires).toOption == some (.tFalse,.tTrue,.tFalse)
+#guard (projected true input expires).toOption == some (.tFalse,.tTrue,.tFalse)
+#guard (projected false (delayed 9) expires).toOption == some (.tFalse,.tUnknown,.tFalse)
+
 private def area : EffectScope := ⟨["A","B"],"site","J",some (day 2),some (day 8)⟩
 private def part : EffectScope := {area with persons := ["B"],begins := some (day 5)}
 private def atB (n : Nat) : StateQuery := ⟨day n,day 9,"B","site","J"⟩

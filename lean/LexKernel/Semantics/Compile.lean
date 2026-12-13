@@ -73,6 +73,7 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
         derivedFrom := some target.id, transition
+        transitionExpiry := none
         norms := r.adaptedNorms, adaptedNorms := []
         normPremises := (target.normPremises ++
           (if transition.isSome then [] else r.normPremises)).eraseDups
@@ -191,6 +192,8 @@ private def acyclicEffects : Nat → List StatutoryRule → Bool
 private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
   let replacements := rules.filter (!·.supersedes.isEmpty)
   for r in rules do
+    if r.transitionExpiry.isSome && (r.transition.isNone || r.anchor != "asOf") then
+      throw ("transition expiry requires a record-date transition: " ++ r.id)
     if r.effectiveUntil.any (fun k => isBlankString k || k == "asOf") then
       throw ("invalid end event: " ++ r.id)
     if r.transition.isNone && (r.boundTransition.isSome || r.terminatesState || r.effectiveUntil.isSome ||

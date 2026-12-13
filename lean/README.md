@@ -218,3 +218,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [채권 이전과 변제](../docs/semantics/duty-successors.md)에서는 지급 시점의 채권관계와 별도 수령 근거를 확인한 뒤 잔액과 당사자 지위를 다음 단계로 전달합니다.
 
 [효력 범위와 독립성](../docs/semantics/local-effects.md)은 두 전이의 변경 대상과 선행 요건을 함께 확인합니다.
+
+[종전 판본의 전이](../docs/semantics/transitions.md)는 당시 권능과 효력 개시, 판본 종료 직전의 근거, 경과 규정을 따로 확인합니다.

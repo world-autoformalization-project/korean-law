@@ -93,6 +93,7 @@ private def optionalFields (allRules : List StatutoryRule) (r : StatutoryRule) :
     if r.permanentSupersession then some ("permanentSupersession",.bool true) else none,
     if r.supersedes.isEmpty then none else some ("supersedes",toJson r.supersedes),
     r.transition.map fun s => ("transition",toJson s),
+    r.transitionExpiry.map fun e => ("transitionExpiry",toJson e),
     r.adaptedGrantEvent.map fun k => ("adaptedGrantEvent",.str k)]
   fields.filterMap id
 
