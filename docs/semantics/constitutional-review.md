@@ -54,7 +54,7 @@
 다음은 **가상의** 결정에 대한 회귀 시험이다. 실제로 형법 제9조에 위헌결정이 있었다는 사례가 아니다. 2025년 2월 28일에 선행 합헌결정이 있었다고 주고, 해당 대상이 형벌에 관한 조항이라고 가정한다.
 
 ```json
-{"timeline":{"asOf":"2026-10-03","events":{"unconstitutionalityDate":"2026-09-30","priorConstitutionalityDate":"2025-02-28","criminalActDate":"2025-03-01"}},"facts":{"completedAgeAtActYears":13,"normDeclaredUnconstitutional":true,"priorConstitutionality":true},"slotInputs":{"CCA-SLOT-47-PENAL":{"kind":"proved","std":"highProbability"}},"normReview":{"statuteId":"KR-LAW-CRIMINAL-ACT","sourceId":"CA-ART-9"},"grounding":{"profile":"constitutionalReview","scope":"docket-1","bindings":[{"role":"decision","kind":"action","id":"D"},{"role":"reviewedNorm","kind":"scope","id":"CA-ART-9"},{"role":"body","kind":"party","id":"K"},{"role":"conviction","kind":"action","id":"V"},{"role":"originalCourt","kind":"party","id":"C"},{"role":"retrial","kind":"action","id":"R"}]}}
+{"timeline":{"asOf":"2026-10-03","events":{"unconstitutionalityDate":"2026-09-30","priorConstitutionalityDate":"2025-02-28","criminalActDate":"2025-03-01"}},"facts":{"completedAgeAtActYears":13,"normDeclaredUnconstitutional":true,"priorConstitutionality":true},"slotInputs":{"CCA-SLOT-47-PENAL":{"kind":"assessment","value":true,"basis":"제47조 적용 대상 검토서","reason":"대상 조항의 내용 및 효력 범위를 검토한 결과"}},"normReview":{"statuteId":"KR-LAW-CRIMINAL-ACT","sourceId":"CA-ART-9"},"grounding":{"profile":"constitutionalReview","scope":"docket-1","bindings":[{"role":"decision","kind":"action","id":"D"},{"role":"reviewedNorm","kind":"scope","id":"CA-ART-9"},{"role":"body","kind":"party","id":"K"},{"role":"conviction","kind":"action","id":"V"},{"role":"originalCourt","kind":"party","id":"C"},{"role":"retrial","kind":"action","id":"R"}]}}
 ```
 
 `node scripts/run.mjs eval`에 한 줄로 입력하면 `normReview.editions`에서 근거 규칙과 배타적 종료일을 확인할 수 있다. 종료일은 3월 1일이다. 행위일을 2월 28일로 바꾸면 해당 판본은 다시 평가 대상이 된다. 적용 대상에서 빠진 규정만으로 처벌의 정당성을 추론할 수 없다.
@@ -62,3 +62,7 @@
 결정 근거를 확인한 첫 평가에서 인식 층과 절차 종결 층의 지지가 모두 참인 경로만 채택한다. 여러 경로가 충돌하거나 기산점이 불명확하거나 평가 대상이 효력 상실 판단 자체의 근거 조항을 포함하면 재평가를 거부한다. 이 경우 `normReview`를 빼고 일반 평가로 각 전제의 불확실성을 확인할 수 있다. 다른 법률이 준용한 조항의 실효가 준용 법률에 자동으로 파급되는지, 경과조치, 재심개시·무죄 여부는 별도 근거가 필요하다.
 
 효력을 잃은 증명 근거는 자료 공백으로 남는다. 형사소송법 제307조의 증명 규칙이 빠졌다는 이유만으로 제325조의 무죄 선고 의무를 도출하지 않는다. 조항 선택에는 각 규칙의 `anchor`가 적용된다. `establishedAt`은 전제를 과거 시점에서 읽으며 그 시점의 조항이 현재에도 유효하다고 가정하지 않는다.
+
+## 제47조의 법률 판단
+
+형벌 관련성, 한정 소급 범위, 절차 적용 대상은 각기 별도 질문이다. 자료의 증명 등급을 받지 않는다. 해당 판단의 근거와 이유를 담은 assessment 또는 미결정 상태를 사용한다. 처분·결정·선고의 날짜와 종전 결정의 존재는 독립된 사실로 입력한다.

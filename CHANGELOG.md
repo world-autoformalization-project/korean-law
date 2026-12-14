@@ -175,6 +175,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Exercise rule partitions, constrained observations and causal cycles on registered statutory declarations during Lean verification.
+- Require reasoned legal assessments for the penal classification, temporal reach and procedural scope of constitutional review.
 - Require a reasoned assessment for the Article 20 appeal exception so a failure of proof cannot establish the missed period for Article 8.
 - Represent powers of revocation, third-party opposability, remedies and ground-specific findings separately from act validity.
 - Index judgment reads and active objections while retaining the step-wise equality proof and kernel-checked sensitivity example.

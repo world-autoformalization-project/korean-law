@@ -17,7 +17,7 @@ function check(req,expected) {
 }
 const dates = (req,changes) => ({...req,timeline:{...req.timeline,events:{...req.timeline.events,...changes}}});
 const facts = (req,changes) => ({...req,facts:{...req.facts,...changes}});
-const ordinary = {...base,slotInputs:{"CCA-SLOT-47-PENAL":{kind:"disproved",std:"highProbability"}}};
+const ordinary = {...base,slotInputs:{"CCA-SLOT-47-PENAL":{"kind":"assessment","value":false,"basis":"제47조 적용 대상 검토서","reason":"대상 조항의 내용 및 효력 범위를 검토한 결과"}}};
 
 test("binding depends on the addressee, cessation follows the norm and never proves acquittal",()=>{
   const row=check(facts(base,{reviewBodyIsCourt:false,reviewBodyIsStateOrgan:false,reviewBodyIsLocalGovernment:false}),
@@ -69,7 +69,7 @@ test("final conviction, motion, forum and the original criminal procedure path r
 
 test("a limited cutoff needs both possible overlap and an assessment of the conviction",()=>{
   const scoped = (req,kind) => ({...req,slotInputs:{...req.slotInputs,
-    "CCA-SLOT-47-4-SCOPE":{kind,std:"highProbability"}}});
+    "CCA-SLOT-47-4-SCOPE":{kind:"assessment",value:kind==="proved",basis:"제47조 적용 대상 검토서",reason:"대상 조항의 내용 및 효력 범위를 검토한 결과"}}});
   const downstream = (possible,value) => {
     const procedure = value === true ? true : "unknown";
     return {"4-SCOPE":possible,4:value,5:procedure,"5-FORUM":procedure};
@@ -111,7 +111,7 @@ test("direct criminal retrial jurisdiction requires a dated application and the 
 test("a particular motion can be heard when the claimed ground fails or remains disputed",()=>{
   const denied = facts(limited,{finalConvictionBasedOnReviewedNorm:false,ordinaryCriminalRetrial:false});
   const withProcedure = (req,kind) => ({...req,slotInputs:{...req.slotInputs,
-    "CCA-SLOT-47-5-PROCEDURE":{kind,std:"highProbability"}}});
+    "CCA-SLOT-47-5-PROCEDURE":{kind:"assessment",value:kind==="proved",basis:"제47조 적용 대상 검토서",reason:"대상 조항의 내용 및 효력 범위를 검토한 결과"}}});
   check(denied,{4:false,"5-REQUEST":true,5:"unknown","5-FORUM":"unknown"});
   check(withProcedure(denied,"disproved"),{4:false,5:false,"5-FORUM":false});
   const inScope = withProcedure(denied,"proved");
@@ -266,4 +266,14 @@ test("a dated review binds the same statute, source and commencement at both por
     dated("CA-ART-9",from,JSON.stringify([statute,"CA-ART-13",from])),
     dated("CA-ART-9",from,JSON.stringify([statute,"CA-ART-9","2021-12-10"]))])
     assert.ok(evaluate(req).error);
+});
+
+test("legal character, limited reach and procedural scope cannot be settled by proof grades",()=>{
+  for (const id of ["CCA-SLOT-47-PENAL","CCA-SLOT-47-4-SCOPE","CCA-SLOT-47-5-PROCEDURE"]) {
+    for (const evidence of [{kind:"proved",std:"primaFacie"},{kind:"unproven",burdenBearer:"applicant",std:"highProbability"}]) {
+      const result=evaluate({...base,slotInputs:{[id]:evidence}});
+      assert.equal(result.error,"wrong slot input kind: "+id);
+    }
+  }
+  check({...base,slotInputs:{"CCA-SLOT-47-PENAL":"undecided"}},{2:"unknown",3:"unknown"});
 });
