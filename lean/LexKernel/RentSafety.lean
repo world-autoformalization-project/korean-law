@@ -23,7 +23,7 @@ theorem rent_precondition_safe (p : Program) (c : Case) (layer : EvalLayer)
   have present : ["currentRentWon","requestedRentWon"].any c.present = true := by
     simp [Case.present,a]
   simp only [RULE_HL_7_1, rentLimit, Program.lower, Program.guardSelected, present, ↓reduceIte, eval_cAnd, eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not] at active
-  obtain ⟨ge,le⟩ := and_parts (and_parts active).2
+  obtain ⟨ge,le⟩ := and_parts (and_parts (and_parts active).2).1
   simp only [compareAmounts, maximumRent, effectiveIncrease, statutoryIncrease, ValueExpr.eval,
     Case.absent, a,b,d, amount, aiMul_exact, aiFdiv_exact_pos _ (↑(20 : Nat)) (by decide),
     aiFdiv_exact_pos _ 10000 (by decide), aiIf, aiMin_exact, aiAdd_exact] at ge le

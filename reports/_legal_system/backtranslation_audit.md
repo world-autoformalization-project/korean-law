@@ -846,13 +846,67 @@
 - 간주 임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다
 - 대조 항목 ‘보증금을 반환받을 때까지’ → `/effect/action` = `statutory_lease_continuation_until_deposit_return` · 검토 대기
 
+## RULE-HL-ADD-17363-2 · 부칙 <법률 제17363호, 2020. 6. 9.> 제2조 (계약 갱신에 관한 적용례) — 계약 체결·갱신 시점에 따른 두 달 전 통지기한 적용
+
+> 제6조제1항의 개정규정은 이 법 시행 후 최초로 체결되거나 갱신된 임대차부터 적용한다.
+
+원문 HL-ADD-17363-2 · SHA-256 56e8c0e14f98974684b06b4caf61bce6c815aae491320b530866c7585f03ca70
+
+- 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
+- 요건 (2020-12-10 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일)
+- 예외 없음
+- 도출 제도적 사실 revised_lease_notice_period(tenant, landlord, house)
+- 해석 선택 [modelingAssumption] 최초로 체결되거나 갱신된 임대차 → 만료를 앞둔 이번 계약의 체결일 또는 직전 갱신일을 적용례의 기준일로 확인함 (통지일이나 조회일만으로 시행 전 계약의 기간을 바꾸지 않음)
+- 대조 항목 ‘최초로 체결되거나 갱신된 임대차’ → `/conclusions/0/args/0` = `revised_lease_notice_period` · 검토 대기
+
+## RULE-HL-ADD-17470-2-1 · 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제1항 — 시행 당시 존속하던 임대차에 대한 갱신요구 및 차임 규정의 적용
+
+> ① 제6조의3 및 제7조의 개정규정은 이 법 시행 당시 존속 중인 임대차에 대하여도 적용한다.
+
+원문 HL-ADD-17470-2-1 · SHA-256 8dafb52624048d2b2b2120f7d64bc0175eebb0740a73f3c013f9f228f6830da8
+
+- 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
+- 요건 (부정(2020-07-31 ≤ leaseAgreementOrRenewalDate) 그리고 (주 분기 선택 조건 [관찰(leaseExpiryDate) 중 하나라도 기록에 있음]에 해당하면 [2020-07-31 ≤ leaseExpiryDate], 그 밖에는 [시행 당시 이 임대차가 존속 중이었음 (leaseContinuingAt17470)] 그리고 부정(제도적 사실 prior_lease_excluded_by_17470(tenant, landlord, house))))
+- 예외 없음
+- 도출 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)
+- 해석 선택 [modelingAssumption] 존속 중인 임대차 → 대상 계약은 중도 종료 없이 만료일까지 존속하며 종전 계약에는 제2항도 확인함 (시행일에 계약이 존속하더라도 시행 전 요구를 신설 권능의 행사로 소급하지 않음)
+- 대조 항목 ‘존속 중인 임대차’ → `/conclusions/0/args/0` = `prior_lease_covered_by_17470` · 검토 대기
+
+## RULE-HL-ADD-17470-2-2 · 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제2항 — 시행 전 갱신거절과 제3자 계약의 적용 제외
+
+> ② 제1항에도 불구하고 이 법 시행 전에 임대인이 갱신을 거절하고 제3자와 임대차계약을 체결한 경우에는 이를 적용하지 아니한다.
+
+원문 HL-ADD-17470-2-2 · SHA-256 a7d881317b3bb9e9e2a6a572bf0b2f777e28009c60de8f7c792ff5a84e82e3ac
+
+- 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
+- 요건 (시행 전에 임대인이 해당 임대차의 갱신을 거절함 (landlordRefusedBefore17470) 그리고 시행 전에 같은 임대인이 해당 주택에 관하여 제3자와 임대차계약을 체결함 (thirdPartyLeaseBefore17470))
+- 예외 없음
+- 도출 제도적 사실 prior_lease_excluded_by_17470(tenant, landlord, house)
+- 해석 선택 [modelingAssumption] 시행 전에 → 두 사건이 각각 2020년 7월 31일 전에 있었는지 확인함 (거절 또는 제3자와의 계약 중 하나만으로는 적용을 배제하지 않음)
+- 대조 항목 ‘제3자와 임대차계약을 체결한 경우’ → `/conclusions/0/args/0` = `prior_lease_excluded_by_17470` · 검토 대기
+
+## RULE-HL-6-1-PRIOR · 제6조 제1항·제3항 (종전 규정) — 종전 계약의 한 달 전 기한에 따른 묵시적 갱신
+
+> ① 임대인이 임대차기간이 끝나기 6개월 전부터 1개월 전까지의 기간에 임차인에게 갱신거절(更新拒絶)의 통지를 하지 아니하거나 계약조건을 변경하지 아니하면 갱신하지 아니한다는 뜻의 통지를 하지 아니한 경우에는 그 기간이 끝난 때에 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다. 임차인이 임대차기간이 끝나기 1개월 전까지 통지하지 아니한 경우에도 또한 같다. ③ 2기(期)의 차임액(借賃額)에 달하도록 연체하거나 그 밖에 임차인으로서의 의무를 현저히 위반한 임차인에 대하여는 제1항을 적용하지 아니한다.
+
+원문 HL-ART-6-1-3-PRIOR · SHA-256 ff308887a7fa7cc0b69441576ba44c715e616dbf8e5d1c3dd555b4e9b30d4bad
+
+- 적용 기준 leaseAgreementOrRenewalDate · 2018-10-16부터 2020-12-10까지(종료일 제외)
+- 요건 주 분기 선택 조건 [관찰(leaseExpiryDate) 중 하나라도 기록에 있음]에 해당하면 [(기준일(평가일)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함) 그리고 (부정(주 분기 선택 조건 [관찰(landlordNoticeDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~1개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~1개월 전 거절·변경 통지 (landlordNotifiedIn6To1Months)]) 그리고 부정(임차인 만료 1개월 전 통지 (tenantNotifiedBefore1Month))))], 그 밖에는 [(부정(주 분기 선택 조건 [관찰(landlordNoticeDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~1개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~1개월 전 거절·변경 통지 (landlordNotifiedIn6To1Months)]) 그리고 부정(임차인 만료 1개월 전 통지 (tenantNotifiedBefore1Month)))]
+- 예외 (rentPeriodsInArrearsAtExpiry(scalar) ≥ 2(scalar) 또는 미결 판단 임차인으로서의 의무를 현저히 위반한 경우 (HL-SLOT-6-3-MATERIAL-BREACH · highProbability · 부담 landlord))
+- 도출 제도적 사실 implied_lease_renewal(tenant, landlord, house)
+- 간주 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다
+- 공통 원문 사유 제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외
+- 해석 선택 [modelingAssumption] 1개월 전까지 → 시행 전 체결·갱신된 계약은 시행 후에도 종전 통지 기간을 적용함 (두 달 전 기준의 통지 유무로 한 달 전 기준의 통지 유무를 대체하지 않음)
+- 대조 항목 ‘다시 임대차한 것으로 본다’ → `/conclusions/0/args/0` = `implied_lease_renewal` · 검토 대기
+
 ## RULE-HL-6-1 · 제6조 제1항·제3항 — 묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)
 
 > ① 임대인이 임대차기간이 끝나기 6개월 전부터 2개월 전까지의 기간에 임차인에게 갱신거절의 통지를 하지 아니하거나 계약조건을 변경하지 아니하면 갱신하지 아니한다는 뜻의 통지를 하지 아니한 경우에는 그 기간이 끝난 때에 전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다. 임차인이 임대차기간이 끝나기 2개월 전까지 통지하지 아니한 경우에도 또한 같다. ③ 2기의 차임액에 달하도록 연체하거나 그 밖에 임차인으로서의 의무를 현저히 위반한 임차인에 대하여는 제1항을 적용하지 아니한다.
 
 원문 HL-ART-6-1-3 · SHA-256 1af50e519863c9ddcb3edaa16065aa49bfdf8560ab20a0bd43f45b35bf612dbf
 
-- 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
+- 적용 기준 leaseAgreementOrRenewalDate · 2020-12-10부터 미정까지(종료일 제외)
 - 요건 주 분기 선택 조건 [관찰(leaseExpiryDate) 중 하나라도 기록에 있음]에 해당하면 [(기준일(평가일)이 leaseExpiryDate의 익일 0시 이후(해당 시각 포함) 그리고 (부정(주 분기 선택 조건 [관찰(landlordNoticeDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months))))], 그 밖에는 [(부정(주 분기 선택 조건 [관찰(landlordNoticeDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~2개월 전 구간에 landlordNoticeDate 발생(평가일까지)], 그 밖에는 [임대인 만료 6~2개월 전 거절·변경 통지 (landlordNotifiedIn6To2Months)]) 그리고 부정(임차인 만료 2개월 전 통지 (tenantNotifiedBefore2Months)))]
 - 예외 (rentPeriodsInArrearsAtExpiry(scalar) ≥ 2(scalar) 또는 미결 판단 임차인으로서의 의무를 현저히 위반한 경우 (HL-SLOT-6-3-MATERIAL-BREACH · highProbability · 부담 landlord))
 - 도출 제도적 사실 implied_lease_renewal(tenant, landlord, house)
@@ -870,8 +924,8 @@
 
 원문 HL-ART-6-2 · SHA-256 415aae597a1feef45cd367ebdf94d3f9b3f85da934a0ef37b1ce6c9682364df0
 
-- 적용 기준 asOf · 2020-12-10부터 미정까지(종료일 제외)
-- 요건 주 분기 선택 조건 [관찰(leaseExpiryDate, HL-SLOT-6-3-MATERIAL-BREACH, landlordNoticeDate, landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, rentPeriodsInArrearsAtExpiry) 중 하나라도 기록에 있음 또는 판단(제도적 사실 implied_lease_renewal(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
+- 적용 기준 asOf · 2018-10-16부터 미정까지(종료일 제외)
+- 요건 주 분기 선택 조건 [관찰(leaseExpiryDate, landlordNotifiedIn6To1Months, tenantNotifiedBefore1Month, HL-SLOT-6-3-MATERIAL-BREACH, landlordNoticeDate, landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, rentPeriodsInArrearsAtExpiry) 중 하나라도 기록에 있음 또는 판단(제도적 사실 implied_lease_renewal(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
 - 예외 없음
 - 시간 효과 존속기간 24개월
 - 도출 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term
@@ -907,7 +961,7 @@
 원문 HL-ART-6_2-1-2 · SHA-256 8396a752d4d5d159db97c08f27de0d70e434c1c94020b1e012979974ceef14f1
 
 - 적용 기준 asOf · 2008-03-21부터 미정까지(종료일 제외)
-- 요건 주 분기 선택 조건 [관찰(leaseExpiryDate, HL-SLOT-6-3-MATERIAL-BREACH, landlordNoticeDate, landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, rentPeriodsInArrearsAtExpiry) 중 하나라도 기록에 있음 또는 판단(제도적 사실 implied_lease_renewal(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
+- 요건 주 분기 선택 조건 [관찰(leaseExpiryDate, landlordNotifiedIn6To1Months, tenantNotifiedBefore1Month, HL-SLOT-6-3-MATERIAL-BREACH, landlordNoticeDate, landlordNotifiedIn6To2Months, tenantNotifiedBefore2Months, rentPeriodsInArrearsAtExpiry) 중 하나라도 기록에 있음 또는 판단(제도적 사실 implied_lease_renewal(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 implied_lease_renewal(tenant, landlord, house)], 그 밖에는 [(제도적 사실 implied_lease_renewal(tenant, landlord, house) 또는 제6조 제1항에 따른 묵시적 갱신 성립 (renewedByImpliedRenewal))]
 - 예외 없음
 - 도출 지위 권능 · tenant → landlord · 작위 notify_lease_termination
 - 공통 원문 사유 공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건
@@ -919,12 +973,14 @@
 
 원문 HL-ART-6_3-1-2 · SHA-256 de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0
 
-- 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 (주 분기 선택 조건 [관찰(leaseExpiryDate, renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~2개월 전 구간에 renewalDemandDate 발생(평가일까지)], 그 밖에는 [(monthsBeforeExpiry(months) ≥ 2(months) 그리고 monthsBeforeExpiry(months) ≤ 6(months))] 그리고 (renewalUsedCount(scalar) < 1(scalar) 그리고 임차인 계약갱신 요구 행사 (tenantDemandedRenewal)))
+- 적용 기준 renewalDemandDate · 2020-07-31부터 미정까지(종료일 제외)
+- 요건 (((주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate, landlordRefusedBefore17470, thirdPartyLeaseBefore17470, leaseContinuingAt17470) 중 하나라도 기록에 있음 또는 판단(제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [((2020-07-31 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일) 또는 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate) 중 하나라도 기록에 있음]에 해당하면 [주 분기 선택 조건 [관찰(renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [leaseAgreementOrRenewalDate이(가) renewalDemandDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)]], 그 밖에는 [1(scalar) = 1(scalar)]) 그리고 (주 분기 선택 조건 [관찰(leaseExpiryDate, renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~2개월 전 구간에 renewalDemandDate 발생(평가일까지)], 그 밖에는 [(monthsBeforeExpiry(months) ≥ 2(months) 그리고 monthsBeforeExpiry(months) ≤ 6(months))] 또는 ((부정(주 분기 선택 조건 [관찰(renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [2020-12-10 ≤ renewalDemandDate], 그 밖에는 [2020-12-10 ≤ 평가일]) 또는 (부정(2020-12-10 ≤ leaseAgreementOrRenewalDate) 그리고 부정(제도적 사실 revised_lease_notice_period(tenant, landlord, house)))) 그리고 주 분기 선택 조건 [관찰(leaseExpiryDate, renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [leaseExpiryDate 기준 6~1개월 전 구간에 renewalDemandDate 발생(평가일까지)], 그 밖에는 [(monthsBeforeExpiry(months) ≥ 1(months) 그리고 monthsBeforeExpiry(months) ≤ 6(months))]))) 그리고 (renewalUsedCount(scalar) < 1(scalar) 그리고 임차인 계약갱신 요구 행사 (tenantDemandedRenewal)))
 - 예외 (maxRentPeriodsInArrearsByDemand(scalar) ≥ 2(scalar) 또는 (미결 판단 거짓이나 그 밖의 부정한 방법으로 임차함 (HL-SLOT-6_3-1-2-DISHONEST-LEASE · highProbability · 부담 landlord) 또는 (미결 판단 서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함 (HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION · highProbability · 부담 landlord) 또는 (미결 판단 임대인의 동의 없이 주택의 전부 또는 일부를 전대함 (HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT · highProbability · 부담 landlord) 또는 (미결 판단 임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함 (HL-SLOT-6_3-1-5-CULPABLE-DAMAGE · highProbability · 부담 landlord) 또는 (미결 판단 주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함 (HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS · highProbability · 부담 landlord) 또는 (미결 판단 제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함 (HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING · highProbability · 부담 landlord) 또는 (미결 판단 임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우 (HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE · highProbability · 부담 landlord) 또는 미결 판단 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유 (HL-SLOT-6_3-1-9-SERIOUS-REASON · highProbability · 부담 landlord)))))))))
 - 도출 지위 권능 · tenant → landlord · 작위 renew_lease_for_two_years_once (maxUses=1, durationYears=2)
 - 공통 원문 사유 제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도
 - 적용 배제 RULE-HL-6-1 · notwithstandingClause
+- 적용 배제 RULE-HL-6-1-PRIOR · notwithstandingClause
+- 해석 선택 [modelingAssumption] 제6조제1항 전단의 기간 → 요구 도달일에 시행 중인 규정과 대상 계약의 체결·갱신일을 기준으로 한 달 또는 두 달 전까지로 판단함 (신설 전 요구는 제외함. 개월 수만 주어지면 조회일 기준의 요약 자료로 봄)
 - 해석 선택 [modelingAssumption] 차임을 연체한 사실이 있는 경우 → 갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교 (각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인)
 - 해석 선택 [openForPlane2] 다음 각 호의 어느 하나 → 제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분 (단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음)
 - 대조 항목 ‘1회’ → `/effect/qualifiers/0/1` = `1` · 검토 대기
@@ -943,7 +999,7 @@
 원문 HL-ART-6_3-4 · SHA-256 c7de572979dc5a10d497e045b258372547e99f7b634dc503a06e8c718ac8c404
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차 (renewedByDemand)
+- 요건 (제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차 (renewedByDemand) 그리고 (주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate, landlordRefusedBefore17470, thirdPartyLeaseBefore17470, leaseContinuingAt17470) 중 하나라도 기록에 있음 또는 판단(제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [((2020-07-31 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일) 또는 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 주 분기 선택 조건 [관찰(renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [(2020-07-31 ≤ renewalDemandDate 그리고 renewalDemandDate ≤ 평가일)], 그 밖에는 [1(scalar) = 1(scalar)]))
 - 예외 없음
 - 준용 권능 취득 사건 renewalDemandDate
 - 도출 지위 권능 · tenant → landlord · 작위 notify_lease_termination
@@ -959,7 +1015,7 @@
 원문 HL-ART-6_3-5-6 · SHA-256 cee6108bb9b2fe4e782b7775cf79e72b6bd79dbb15fd7ca285805347daf2f424
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 (제6조의3 제1항 제8호 실거주 사유로 거절 (refusedUnderActualResidence) 그리고 갱신되었을 2년 기간 만료 전 제3자 임대 (leasedToThirdPartyBefore2Years))
+- 요건 (제6조의3 제1항 제8호 실거주 사유로 거절 (refusedUnderActualResidence) 그리고 (주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate, landlordRefusedBefore17470, thirdPartyLeaseBefore17470, leaseContinuingAt17470) 중 하나라도 기록에 있음 또는 판단(제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [((2020-07-31 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일) 또는 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 갱신되었을 2년 기간 만료 전 제3자 임대 (leasedToThirdPartyBefore2Years)))
 - 예외 미결 판단 실거주 거절 후 제3자 임대에 대한 정당한 사유 (HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY · highProbability · 부담 landlord)
 - 도출 지위 의무 · landlord → tenant · 작위 pay_renewal_refusal_damages
 - 도출 제도적 사실 damages_liability(tenant, landlord)
@@ -990,7 +1046,7 @@
 원문 HL-ART-7-1-2 · SHA-256 20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 ((미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함 (HL-SLOT-7-1-INCREASE · highProbability · 부담 landlord) 그리고 주 분기 선택 조건 [관찰(lastRentAgreementOrIncreaseDate) 중 하나라도 기록에 있음]에 해당하면 [lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)], 그 밖에는 [monthsSinceLastIncrease(months) ≥ 12(months)]) 그리고 주 분기 선택 조건 [관찰(currentRentWon, requestedRentWon) 중 하나라도 기록에 있음]에 해당하면 [(requestedRentWon(won) ≥ currentRentWon(won) 그리고 requestedRentWon(won) ≤ (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간))], 그 밖에는 [(requestedIncreaseRatioPct(scalar) ≥ 0(scalar) 그리고 requestedIncreaseRatioPct(scalar) × 100bp ≤ localOrdinanceCapBps 부재 확인 시 500(bps), 존재 시 최솟값(500(bps), localOrdinanceCapBps(bps)), 미입력 시 두 값의 구간)])
+- 요건 ((미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함 (HL-SLOT-7-1-INCREASE · highProbability · 부담 landlord) 그리고 주 분기 선택 조건 [관찰(lastRentAgreementOrIncreaseDate) 중 하나라도 기록에 있음]에 해당하면 [lastRentAgreementOrIncreaseDate부터 12개월 경과 (초일 불산입)], 그 밖에는 [monthsSinceLastIncrease(months) ≥ 12(months)]) 그리고 (주 분기 선택 조건 [관찰(currentRentWon, requestedRentWon) 중 하나라도 기록에 있음]에 해당하면 [(requestedRentWon(won) ≥ currentRentWon(won) 그리고 requestedRentWon(won) ≤ (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간))], 그 밖에는 [(requestedIncreaseRatioPct(scalar) ≥ 0(scalar) 그리고 requestedIncreaseRatioPct(scalar) × 100bp ≤ localOrdinanceCapBps 부재 확인 시 500(bps), 존재 시 최솟값(500(bps), localOrdinanceCapBps(bps)), 미입력 시 두 값의 구간)] 그리고 주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate, landlordRefusedBefore17470, thirdPartyLeaseBefore17470, leaseContinuingAt17470) 중 하나라도 기록에 있음 또는 판단(제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [((2020-07-31 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일) 또는 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house))], 그 밖에는 [1(scalar) = 1(scalar)]))
 - 예외 없음
 - 도출 지위 권능 · landlord → tenant · 작위 increase_rent_within_5_percent_cap (maxFractionDenominator=20, waitYears=1)
 - 산식 maxRentAfterIncreaseWon = (currentRentWon(won) + localOrdinanceCapBps 부재 확인 시 ⌊currentRentWon(won) / 20⌋, 존재 시 최솟값(⌊currentRentWon(won) / 20⌋, ⌊currentRentWon(won) × localOrdinanceCapBps(bps) / 10000⌋), 미입력 시 두 값의 구간)
@@ -1008,13 +1064,13 @@
 원문 HL-ART-7-1-2 · SHA-256 20b17332af7eb65d7ffb97fa0f15e412f6402a86c0649751d6a8810f39745ee9
 
 - 적용 기준 asOf · 2020-07-31부터 미정까지(종료일 제외)
-- 요건 (미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함 (HL-SLOT-7-1-REDUCTION · highProbability · 부담 tenant) 그리고 장래 차임·보증금 감액 청구 의사표시 (requestingRentReduction))
+- 요건 (주 분기 선택 조건 [관찰(leaseAgreementOrRenewalDate, landlordRefusedBefore17470, thirdPartyLeaseBefore17470, leaseContinuingAt17470) 중 하나라도 기록에 있음 또는 판단(제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [((2020-07-31 ≤ leaseAgreementOrRenewalDate 그리고 leaseAgreementOrRenewalDate ≤ 평가일) 또는 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (미결 판단 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함 (HL-SLOT-7-1-REDUCTION · highProbability · 부담 tenant) 그리고 장래 차임·보증금 감액 청구 의사표시 (requestingRentReduction)))
 - 예외 없음
 - 도출 지위 권능 · tenant → landlord · 작위 reduce_rent_or_deposit
 - 공통 원문 사유 제7조 제1항 전단의 양당사자 증감청구권 중 제1항 후단(1년 제한)과 제2항(5% 상한)이 적용되지 않는 감액청구권을 증액청구권과 분리 모델링
 - 해석 선택 [openForPlane2] 적절하지 아니하게 된 때 → 감액 방향의 부적정성은 임차인의 별도 평가 슬롯으로 심사 (증액의 근거나 청구 의사만으로 감액 필요성을 확정하지 않음)
 - 대조 항목 ‘증감’ → `/effect/action` = `reduce_rent_or_deposit` · 검토 대기
-- 대조 항목 ‘적절하지 아니하게 된 때’ → `/pre/args/0/args/0` = `HL-SLOT-7-1-REDUCTION` · 검토 대기
+- 대조 항목 ‘적절하지 아니하게 된 때’ → `/pre/args/1/args/0/args/0` = `HL-SLOT-7-1-REDUCTION` · 검토 대기
 
 ## RULE-HL-8-1 · 제8조 제1항·제3항 — 소액임차인 최우선변제권 (대통령령 위임 근거 조항)
 

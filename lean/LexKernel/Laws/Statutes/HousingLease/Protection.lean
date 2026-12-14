@@ -1,4 +1,5 @@
 import LexKernel.Laws.Statutes.HousingLease.Observations
+import LexKernel.Laws.Statutes.HousingLease.Transition
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Slots
@@ -19,7 +20,7 @@ def RULE_HL_7_1 : 규범 where
     그리고 .guarded ["lastRentAgreementOrIncreaseDate"]
       (.temporal (.elapsed "lastRentAgreementOrIncreaseDate" 12))
       (.cmp (u := .months) .ge (.input "monthsSinceLastIncrease") (.const 12))) 그리고
-    rentLimit
+    rentLimit 그리고 Transition.amendmentApplies
   primary := .position (.power "landlord" "tenant"
     { id := "increase_rent_within_5_percent_cap", qualifiers := [("maxFractionDenominator", "20"), ("waitYears", "1")] })
   coupledArticleJustification := some "제7조 제1항(증액청구권·1년 제한)과 제2항(20분의 1 법정 상한 및 시·도 조례 하향 상한)은 단일 증액 형성권의 요건과 정량 한도"
@@ -40,7 +41,7 @@ def RULE_HL_7_1_REDUCE : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (.slot reductionJustified
+  pre := Transition.amendmentApplies 그리고 (.slot reductionJustified
     그리고 사실 "requestingRentReduction" "장래 차임·보증금 감액 청구 의사표시")
   primary := .position (.power "tenant" "landlord"
     { id := "reduce_rent_or_deposit" })

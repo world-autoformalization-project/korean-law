@@ -25,10 +25,21 @@ private theorem possible_or_false {a b : ApproxResult ApproxBool}
 
 variable {p : Program} {c : Case} {i : Nat} {l : EvalLayer} {pos neg : List Bool}
 
+private theorem possible_or (a b : ApproxResult ApproxBool) :
+    canBeTrue (abOr a b) = (canBeTrue a || canBeTrue b) := by
+  rcases a with ⟨_|⟨_|_|_⟩,_⟩ <;> rcases b with ⟨_|⟨_|_|_⟩,_⟩ <;> rfl
+
+private theorem true_or_any (a : ApproxResult ApproxBool) :
+    abOr (.ok .tTrue) a = .ok .tTrue := by
+  rcases a with ⟨_|⟨_|_|_⟩,e⟩ <;> cases e <;> rfl
+
+/-- Neither the current nor the prior period permits the demand. -/
 theorem renewal_window_cannot_be_bypassed
     (row : p.rules[i]? = some RULE_HL_6_3_1)
     (dates : ["leaseExpiryDate","renewalDemandDate"].any c.present = true)
     (outside : (TemporalEffect.window "leaseExpiryDate" "renewalDemandDate" 6 2).holds
+      c.timeline = some false)
+    (outsidePrior : (TemporalEffect.window "leaseExpiryDate" "renewalDemandDate" 6 1).holds
       c.timeline = some false) :
     p.compiledBody c i l true pos neg = false := by
   apply Bool.eq_false_iff.mpr
@@ -36,10 +47,14 @@ theorem renewal_window_cannot_be_bypassed
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   have pre := h.1
-  simp only [RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
+  simp only [RULE_HL_6_3_1, Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
-    Bool.not_not, deMorgan_exact, outside] at pre
-  have bad := (possible_and pre).1
+    Bool.not_not, deMorgan_exact, outside, outsidePrior] at pre
+  have bad := (possible_and (possible_and pre).1).2
+  rw [possible_or, Bool.or_eq_true] at bad
+  rcases bad with no|alternative
+  · contradiction
+  have no := (possible_and alternative).2
   contradiction
 
 /-- With a supplied expiry, the coarse notice branch cannot establish an
@@ -162,6 +177,8 @@ theorem renewal_unproven_defenses
     (dates : ["leaseExpiryDate","renewalDemandDate"].any c.present = true)
     (window : (TemporalEffect.window "leaseExpiryDate" "renewalDemandDate" 6 2).holds
       c.timeline = some true)
+    (context : ∀ layer, evalCondPolarity (p.compile c layer) (p.environment c) layer
+      "tenant" false pos neg (p.lower c layer "tenant" false Transition.demandContext) = .ok .tTrue)
     (u m : Int) (hu : u < 1) (hm : m < 2)
     (used : c.fact "renewalUsedCount" = some (.number u))
     (owed : c.fact "maxRentPeriodsInArrearsByDemand" = some (.number m))
@@ -179,6 +196,7 @@ theorem renewal_unproven_defenses
     p.compiledBody c i .epistemic true pos neg = true ∧
     p.compiledBody c i .adjudicative false pos neg = true ∧
     p.compiledBody c i .pleadingClosure false pos neg = true := by
+  simp only [Program.compile, Option.map] at context
   have inProgram := List.getElem?_mem row
   obtain ⟨f2,u2⟩ := explicit_disproof (p := p)
     (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d2
@@ -202,12 +220,15 @@ theorem renewal_unproven_defenses
   have periods : aiGe (amount m) (amount 2) = .ok .tFalse := by
     simp [aiGe, aiLe, amount, ApproxResult.ok, ApproxInt.exact, hm, show ¬ 2 ≤ m by omega]
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
-    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
+    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1]
+  generalize Transition.demandContext = κ at context ⊢
+  simp only [Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
-    Bool.not_not, deMorgan_exact, OpenSlot.atom, evalAtomPolarity, window, compareAmounts, ValueExpr.eval, used, owed,
+    Bool.not_not, deMorgan_exact, OpenSlot.atom, evalAtomPolarity, window, optBoolToTruth3, true_or_any, compareAmounts, ValueExpr.eval, used, owed,
     count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2,
     show ∀ (e : CaseEnv) (n d : Bool), (CoreCond.observation d (.ok .tFalse)).reserve e n =
       .observation d (.ok .tFalse) from fun e n d => reserve_known e n d false]
+  simp only [context]
   exact ⟨rfl,rfl,rfl,rfl⟩
 
 private theorem certain_and {a b : ApproxResult ApproxBool}

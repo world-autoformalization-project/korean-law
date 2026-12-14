@@ -54,7 +54,7 @@ test("the Sunday renewal deadline does not roll forward to Monday", () => {
   const facts = { tenantDemandedRenewal: true, renewalUsedCount: 0, maxRentPeriodsInArrearsByDemand: 0,
     renewedByDemand: false, monthsBeforeExpiry: 3 };
   for (const [renewalDemandDate, expected] of [["2024-06-30", "true"], ["2024-07-01", "false"]]) {
-    const { rules } = evaluate(facts, "2024-07-02", { renewalDemandDate, leaseExpiryDate: "2024-08-31" });
+    const { rules } = evaluate(facts, "2024-07-02", { renewalDemandDate, leaseExpiryDate: "2024-08-31", leaseAgreementOrRenewalDate:"2022-08-31" });
     assert.equal(rules["RULE-HL-6_3-1"].pleadingClosure, expected);
   }
 });
