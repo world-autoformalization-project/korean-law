@@ -27,7 +27,7 @@ private def switches (c : Case) : ConditionExpr → List Json
   | .guarded keys a b =>
     let selected := Program.guardSelected c keys a
     let stipulated := a.leaves.filterMap fun
-      | .judgment k => if (c.stipulations.lookup k.canonical).isSome then some (judgment k.canonical) else none
+      | .judgment k => if (c.stipulation k).isSome then some (judgment k.canonical) else none
       | _ => none
     Json.mkObj [("branch",.str (if selected then "detailed" else "fallback")),
       ("keys",toJson keys), ("present",toJson (keys.filter c.present)),

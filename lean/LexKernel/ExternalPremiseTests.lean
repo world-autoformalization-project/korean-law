@@ -1,5 +1,6 @@
 import LexKernel.Semantics.CyclicComposition
 import LexKernel.Semantics.Justification
+import LexKernel.Application.Evaluate
 
 namespace LexKernel.ExternalPremiseTests
 
@@ -76,5 +77,65 @@ private def linked (c : Case) (q : StatutePackage) := do
 #guard linked (exampleCase none) (pkg [grant]) == some .tUnknown
 #guard linked (exampleCase none) {pkg [grant] with stipulable := []} == none
 #guard linked (exampleCase (some .tTrue)) (pkg [grant]) == none
+
+private def yes := ConditionExpr.cmp (u := .scalar) .eq (.const 1) (.const 1)
+private def checked (body : ConditionExpr) (v : Truth3) (rebut := false) :
+    Except String Truth3 := do
+  let c := exampleCase (some v)
+  let producer := {grant with pre := body, primary := issue}
+  let blocker := {grant with id := "block", pre := yes, rebuts := [issue]}
+  let laws := [pkg (producer :: (if rebut then [blocker] else []))]
+  let p ← buildProgram laws c
+  let d ← Application.checkedDecision p c
+  return p.supportTruth d.closure producer issue
+
+private def guarded := ConditionExpr.guarded [] (.either yes (.judgment issue)) (.neg yes)
+private def contradiction (x : Except String α) :=
+  match x with
+  | .error s => s == "stipulation contradicts established support"
+  | .ok _ => false
+
+#guard contradiction (checked guarded .tFalse)
+#guard contradiction (checked guarded .tUnknown)
+#guard contradiction (checked (.neg (.judgment issue)) .tFalse)
+#guard contradiction (Application.evaluate [pkg [{grant with pre := guarded,primary := issue}]]
+  (exampleCase (some .tFalse)))
+#guard (checked guarded .tFalse true).toOption == some .tFalse
+#guard (checked guarded .tTrue).toOption == some .tTrue
+-- Removing the assertion here would incorrectly switch to a true fallback.
+#guard (checked (.guarded [] (.judgment issue) yes) .tFalse).toOption == some .tFalse
+
+private def claim := Judgment.position (.claim "A" "B" {id := "pay"})
+private def duty := Judgment.position (.duty "B" "A" {id := "pay"})
+private def correlated (keys : List Judgment) : Except String Truth3 := do
+  let c := {exampleCase none with stipulations := keys.map (·,Truth3.tTrue)}
+  let r := {grant with pre := .guarded [] (.judgment claim) (.neg yes)}
+  let p ← buildProgram [{pkg [r] with stipulable := [claim]}] c
+  let d ← Application.checkedDecision p c
+  return d.closure.ruleTruth 0
+
+#guard (correlated [claim]).toOption == some .tTrue
+#guard (correlated [duty]).toOption == some .tTrue
+#guard (correlated [claim,duty]).toOption.isNone
+
+-- The February source expires in March. Its support must still agree
+-- with the assertion read by the consumer on the date of receipt.
+private def stored (v : Truth3) (rebut := false) : Except String Truth3 := do
+  let producer := {grant with
+    id := "p", primary := issue, pre := yes,
+    source := {grant.source with endDate := some mar}}
+  let consumer := {grant with
+    id := "consumer", primary := .institution "stored" [],
+    establishedAt := some "receipt", pre := .both (.supportedBy "p" issue) (.neg (.judgment issue))}
+  let blocker := {producer with id := "block", primary := grant.primary, rebuts := [issue]}
+  let c := exampleCase (some v)
+  let p ← buildProgram [pkg ([producer,consumer] ++ (if rebut then [blocker] else []))] c
+  let d ← Application.checkedDecision p c
+  return p.supportTruth d.closure consumer consumer.primary
+
+#guard contradiction (stored .tFalse)
+#guard contradiction (stored .tUnknown)
+#guard (stored .tTrue).toOption == some .tFalse
+#guard (stored .tFalse true).toOption == some .tFalse
 
 end LexKernel.ExternalPremiseTests

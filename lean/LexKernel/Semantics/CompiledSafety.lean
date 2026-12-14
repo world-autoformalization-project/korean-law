@@ -171,7 +171,7 @@ theorem Program.environment_wf (p : Program) (c : Case) : (p.environment c).wf :
   cases hkey : p.keys[j]? with
   | none => simp [hkey] at h
   | some k =>
-    cases hs : c.stipulations.find? (fun s => s.1.canonical == k) with
+    cases hs : c.stipulation k with
     | some pair =>
       simp [hkey, hs] at h
       subst r
