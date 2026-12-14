@@ -192,6 +192,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
+- Separate the availability, exercise and two-year effect of a housing renewal demand. Check independently recorded renewals against the supplied facts.
 - Select housing renewal periods by the current lease and demand dates, including the 2020 transitional exclusions and the earlier one-month deadline.
 - Preserve unassigned proof failures, flag procedural defaults at opposite polarities and retire the unchecked generic fixed-point loop.
 - Resolve correlative stipulations consistently and reject conflicts with surviving support on the selected branch.

@@ -146,20 +146,22 @@ def RULE_HL_6_2_NOTICE : 규범 where
   primary := .position (.power "tenant" "landlord" { id := "notify_lease_termination" })
   coupledArticleJustification := some "공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건"
 
+def demandConditions (act : ConditionExpr) : ConditionExpr :=
+  (Transition.demandContext 그리고 Transition.demandWindow) 그리고
+    .cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1) 그리고 act
+
 def RULE_HL_6_3_1 : 규범 where
   id := "RULE-HL-6_3-1"
-  title := "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)"
+  title := "적법한 계약갱신요구의 도달과 임대인의 거절 금지"
   source := HL_ART_6_3_1_2
   rank := .statute
   regime := .protectiveTeleological
-  category := .competence
+  category := .conduct
   mandatory := true
   proponent := "tenant"
   anchor := Transition.demand
   closedHistory := true
-  pre := ((Transition.demandContext 그리고 Transition.demandWindow)
-    그리고 .cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)
-    그리고 사실 "tenantDemandedRenewal" "임차인 계약갱신 요구 행사")
+  pre := demandConditions (사실 "tenantDemandedRenewal" "임차인의 갱신요구가 임대인에게 도달함")
   exc := some ((.cmp (u := .scalar) .ge (.input "maxRentPeriodsInArrearsByDemand") (.const 2)
       또는 .slot dishonestLease
       또는 .slot adequateCompensation
@@ -169,8 +171,8 @@ def RULE_HL_6_3_1 : 규범 where
       또는 .slot recoveryForRebuilding
       또는 .slot HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE
       또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
-  primary := .position (.power "tenant" "landlord"
-    { id := "renew_lease_for_two_years_once", qualifiers := [("maxUses", "1"), ("durationYears", "2")] })
+  primary := .position (.duty "landlord" "tenant" {id := "refuse_lease_renewal", refrain := true})
+  additional := [Concepts.demandExercised.template]
   references := ["RULE-HL-6-1",RULE_HL_6_1_PRIOR.id,"RULE-HL-7-1",Transition.ongoing.id,Transition.noticeReform.id]
   overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩,
     ⟨RULE_HL_6_1_PRIOR.id, .exclude, .notwithstandingClause⟩]
@@ -182,7 +184,54 @@ def RULE_HL_6_3_1 : 규범 where
       rationale := "각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인" },
     { phrase := "다음 각 호의 어느 하나", choice := "제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분"
       rationale := "단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음", status := .openForPlane2 }]
-  coupledArticleJustification := some "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도"
+  coupledArticleJustification := some "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도)의 공통 원문. 행사 전 권능과 갱신 후 존속기간은 별도 규칙"
+
+private def yes := ConditionExpr.cmp (u := .scalar) .eq (.const 1) (.const 1)
+
+/-- Authority is evaluated for a candidate demand date. Its availability
+    neither proves actual receipt nor displaces a tacit renewal. -/
+def RULE_HL_6_3_1_POWER : 규범 := {RULE_HL_6_3_1 with
+  id := "RULE-HL-6_3-1-POWER"
+  title := "해당 시점에 행사 가능한 1회 계약갱신요구권"
+  category := .competence
+  pre := demandConditions yes
+  primary := .position (.power "tenant" "landlord"
+    {id := "demand_lease_renewal", qualifiers := [("maxUses","1")]})
+  additional := []
+  overrides := []
+  coupledArticleJustification := some "제1항의 시기와 거절 사유 및 제2항의 행사 횟수에 따른 갱신요구권. 행사 사실과 구별" }
+
+private def observation : ConditionExpr :=
+  사실 "renewedByDemand" "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함" 그리고
+  Transition.demandContext 그리고
+  .guarded ["tenantDemandedRenewal"] (사실 "tenantDemandedRenewal" "임차인의 갱신요구가 임대인에게 도달함") yes 그리고
+  .guarded ["renewalUsedCount"] (.cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)) yes 그리고
+  .guarded [Transition.demand]
+    (.temporal (.dayLE (.fixed HL_ART_6_3_1_2.startDate) (.event Transition.demand)) 그리고
+     .temporal (.dayLE (.event Transition.demand) .asOf) 그리고
+     .guarded ["leaseExpiryDate"] Transition.demandWindow yes)
+    (.guarded ["monthsBeforeExpiry"] (Transition.demandWindow) yes)
+
+private def renewedOnDemand : ConditionExpr :=
+  .guarded ["renewedByDemand"] observation (판단 Concepts.demandExercised.template)
+
+private def demandCommitment : Commitment :=
+  {phrase := "갱신되는 임대차"
+   choice := "갱신 성립의 독립 관찰이 있으면 그 기록과 도달·횟수·기간 자료의 양립 여부를 확인함. 없으면 거절 사유 없는 적법한 요구의 도달로 갱신을 인정함"
+   rationale := "행사 전 권능과 행사 결과를 분리하고 갱신의 명시적 부인을 추론으로 덮지 않음"}
+
+def RULE_HL_6_3_2 : 규범 where
+  id := "RULE-HL-6_3-2"
+  title := "갱신요구에 따라 갱신된 임대차의 2년 존속기간"
+  source := HL_ART_6_3_1_2
+  category := .constitutive
+  proponent := "tenant"
+  pre := renewedOnDemand
+  primary := .position (.immunity "tenant" "landlord" {id := "demand_renewal_two_year_term"})
+  temporal := some (.duration 24)
+  references := [RULE_HL_6_3_1.id]
+  interpretiveCommitments := [demandCommitment]
+  coupledArticleJustification := some "공통 원문 중 제2항 후문의 갱신 후 존속기간만 규율"
 
 def RULE_HL_6_3_4 : 규범 where
   id := "RULE-HL-6_3-4"
@@ -193,20 +242,16 @@ def RULE_HL_6_3_4 : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := 사실 "renewedByDemand" "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차" 그리고
-    Transition.amendmentApplies 그리고 .guarded [Transition.demand]
-      (.temporal (.dayLE (.fixed HL_ART_6_3_1_2.startDate) (.event Transition.demand)) 그리고
-       .temporal (.dayLE (.event Transition.demand) .asOf))
-      (.cmp (u := .scalar) .eq (.const 1) (.const 1))
+  pre := renewedOnDemand
   primary := .position (.power "tenant" "landlord"
     { id := "notify_lease_termination" })
   references := ["RULE-HL-6_3-1","RULE-HL-6_2-1"]
   adaptedGrantEvent := some "renewalDemandDate"
-  interpretiveCommitments := [
+  interpretiveCommitments := [demandCommitment,
     { phrase := "제1항에 따라 갱신되는 임대차"
       choice := "갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존"
       rationale := "일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음" }]
-  mutatis := some ⟨"RULE-HL-6_2-1", "RULE-HL-6_3-4-DERIVED", "renewal", "RULE-HL-6_3-1"⟩
+  mutatis := some ⟨"RULE-HL-6_2-1", "RULE-HL-6_3-4-DERIVED", "renewal", "RULE-HL-6_3-2"⟩
 
 def RULE_HL_6_3_5 : 규범 where
   id := "RULE-HL-6_3-5"
