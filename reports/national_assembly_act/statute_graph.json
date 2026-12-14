@@ -6,8 +6,18 @@
       "RULE-KR-65-2"
     ],
     [
+      "RULE-NA-134-1",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
       "RULE-NA-134-2",
       "references",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-NA-134-2",
+      "readsJudgment",
       "RULE-KR-65-2"
     ],
     [
@@ -250,6 +260,29 @@
       "fiction": null,
       "from": "2018-04-17",
       "id": "RULE-NA-134-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -359,6 +392,29 @@
       "fiction": null,
       "from": "2018-04-17",
       "id": "RULE-NA-134-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -652,6 +708,28 @@
       "fiction": null,
       "from": "2018-04-17",
       "id": "RULE-NA-134-2-PROHIBITIONS",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

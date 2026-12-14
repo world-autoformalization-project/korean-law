@@ -31,6 +31,31 @@ fn graph(
         for (kind, target) in audit::condition_dependencies(r) {
             edges.push(json!([r["id"], kind, target]));
         }
+        // Lean supplies canonical keys and all edition candidates. Keep the
+        // precise occurrence in judgmentLinks and a compact adjacency list here.
+        if let Some(links) = r.get("judgmentLinks") {
+            let mut emitted = BTreeSet::new();
+            for link in array(links)? {
+                let kind = text(&link["kind"])?;
+                if kind == "supportedBy" {
+                    continue;
+                }
+                let producers = array(&link["producers"])?;
+                if producers.is_empty() {
+                    let source = if link["stipulable"] == true {
+                        "externalPremise"
+                    } else {
+                        "unresolvedJudgment"
+                    };
+                    edges.push(json!([r["id"], source, {"key": link["key"], "use": kind}]));
+                }
+                for producer in producers {
+                    if emitted.insert((kind, text(producer)?)) {
+                        edges.push(json!([r["id"], kind, producer]));
+                    }
+                }
+            }
+        }
         for (field, kind) in [("norms", "supportsNorm"), ("normPremises", "requiresNorm")] {
             if let Some(items) = r.get(field) {
                 for n in array(items)? {
@@ -46,6 +71,7 @@ fn graph(
         }
     }
     if !edges.is_empty() {
+        md.push_str("\n문헌 참조(references)와 판단의 생산 후보(readsJudgment), 특정 경로(supportedBy), 반박 대상(rebuts), 외부 전제(externalPremise)를 구별합니다. 판본과 분기는 사건별로 선택됩니다.\n");
         md.push('\n');
     }
     for e in &edges {

@@ -27,6 +27,16 @@
     ],
     [
       "RULE-HL-DEC-10-11-2023",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2023"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2023",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2021"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2023",
       "exclude",
       "RULE-HL-DEC-10-11-2021"
     ],
@@ -39,6 +49,16 @@
       "RULE-HL-DEC-10-11-2021",
       "references",
       "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2021",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2023"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2021",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2021"
     ],
     [
       "RULE-HL-8-1",
@@ -486,6 +506,28 @@
         ]
       },
       "id": "RULE-HL-DEC-10-11-2023",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "decree_threshold_met",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-DEC-11-2023",
+            "RULE-HL-DEC-11-2021"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 4,
       "mandatory": true,
       "mutatis": null,
@@ -741,6 +783,28 @@
         ]
       },
       "id": "RULE-HL-DEC-10-11-2021",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "decree_threshold_met",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-DEC-11-2023",
+            "RULE-HL-DEC-11-2021"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 4,
       "mandatory": true,
       "mutatis": null,

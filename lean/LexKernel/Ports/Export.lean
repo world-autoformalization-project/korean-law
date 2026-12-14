@@ -109,7 +109,34 @@ private def ruleIdentity (allRules : List StatutoryRule) (r : StatutoryRule) : L
     ("enumeration",toJson (r.enumeration.map label)), ("fiction",toJson r.fiction),
     ("coupled",toJson r.coupledArticleJustification)]
 
-def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
+/-- Static use sites include both guard arms. At runtime justification paths
+    expose only the selected arm. A public read can have several producers
+    across editions, whereas a private witness names exactly one rule. -/
+private def judgmentLinks (rules : List StatutoryRule) (allowed : List Judgment)
+    (r : StatutoryRule) : List Json :=
+  let link := fun (kind site : String) (negative : Bool) (k : Judgment) (path : Option String) =>
+    let key := k.canonical
+    let producers := (rules.filter fun a =>
+      a.claims.contains key && path.all (· == a.id)).map (·.id)
+    Json.mkObj [("kind",.str kind),("site",.str site),("key",judgment key),
+      ("negative",toJson negative),("producers",toJson producers),
+      ("stipulable",toJson (path.isNone && allowed.contains key))]
+  let rec visit (site : String) (neg : Bool) : ConditionExpr → List Json
+    | .both a b | .either a b =>
+      visit (site ++ "/args/0") neg a ++ visit (site ++ "/args/1") neg b
+    | .guarded _ a b =>
+      visit (site ++ "/args/1") neg a ++ visit (site ++ "/args/2") neg b
+    | .neg a => visit (site ++ "/args/0") (!neg) a
+    | .clause _ a => visit (site ++ "/args/1") neg a
+    | .judgment k => [link "readsJudgment" site neg k none]
+    | .supportedBy id k => [link "supportedBy" site neg k (some id)]
+    | _ => []
+  visit "/pre" false r.pre ++ (r.exc.map (visit "/exc" true)).getD [] ++
+    ((r.rebuts.zip (List.range r.rebuts.length)).map fun (k,i) => link "rebuts" ("/rebuts/" ++ toString i) true k none)
+
+def exportRule (allRules : List StatutoryRule) (r : StatutoryRule)
+    (allowed : List Judgment := []) : Json :=
+  let links := judgmentLinks allRules allowed r
   let fields : List (String × Json) := [
     ("pre",condition r.pre), ("exc",toJson (r.exc.map condition)),
     ("effect",toJson (r.effect.map position)), ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
@@ -123,7 +150,8 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule) : Json :=
     ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)]
-  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields allRules r)
+  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields allRules r ++
+    (if links.isEmpty then [] else [("judgmentLinks",toJson links)]))
 
 def exportTable (t : BiTemporalTable) : Json :=
   .mkObj [("id",.str t.id), ("rows", toJson (t.rows.map fun r => Json.mkObj [
@@ -133,10 +161,11 @@ def exportTable (t : BiTemporalTable) : Json :=
 
 def exportRegistry (laws : List StatutePackage) : Except String Json := do
   let expanded ← checkedRules laws
+  let allowed := (laws.flatMap (·.stipulable)).map Judgment.canonical
   let modules := laws.map fun p =>
     let ids := p.rules.map (·.id) ++ p.rules.filterMap (fun r => r.mutatis.map (·.derivedRuleId))
     Json.mkObj [("path",.str p.lawPath), ("title",.str p.title), ("statuteId",.str p.statuteId),
-      ("rules",toJson ((expanded.filter fun r => ids.contains r.id).map (exportRule expanded))), ("mutexes",toJson p.mutexes),
+      ("rules",toJson ((expanded.filter fun r => ids.contains r.id).map fun r => exportRule expanded r allowed)), ("mutexes",toJson p.mutexes),
       ("tables",toJson (p.tables.map exportTable)), ("inputs",toJson p.inputs), ("stipulable",toJson (p.stipulable.map judgment)), ("aggregateCaps",toJson p.aggregateCaps)]
   return .mkObj [("schema",.str "lexkernel/1"),("modules",toJson modules)]
 

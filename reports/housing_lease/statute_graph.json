@@ -11,9 +11,39 @@
       "RULE-HL-3-1"
     ],
     [
+      "RULE-HL-3-4",
+      "readsJudgment",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3-4",
+      "readsJudgment",
+      "RULE-HL-3_3-5-ACQUIRE"
+    ],
+    [
+      "RULE-HL-3-4",
+      "readsJudgment",
+      "RULE-HL-3_3-5-PRESERVE"
+    ],
+    [
       "RULE-HL-3_2-2",
       "references",
       "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_2-2",
+      "readsJudgment",
+      "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-3_2-2",
+      "readsJudgment",
+      "RULE-HL-3_3-5-ACQUIRE"
+    ],
+    [
+      "RULE-HL-3_2-2",
+      "readsJudgment",
+      "RULE-HL-3_3-5-PRESERVE"
     ],
     [
       "RULE-HL-3_3-1-APPLY",
@@ -26,9 +56,29 @@
       "RULE-HL-3_2-2"
     ],
     [
+      "RULE-HL-3_3-1-APPLY",
+      "readsJudgment",
+      "RULE-HL-6_2-1"
+    ],
+    [
+      "RULE-HL-3_3-1-APPLY",
+      "readsJudgment",
+      "RULE-HL-6_3-4-DERIVED"
+    ],
+    [
       "RULE-HL-3_3-1-ORDER",
       "references",
       "RULE-HL-3_3-1-APPLY"
+    ],
+    [
+      "RULE-HL-3_3-1-ORDER",
+      "readsJudgment",
+      "RULE-HL-6_2-1"
+    ],
+    [
+      "RULE-HL-3_3-1-ORDER",
+      "readsJudgment",
+      "RULE-HL-6_3-4-DERIVED"
     ],
     [
       "RULE-HL-3_3-5-ACQUIRE",
@@ -77,6 +127,21 @@
     ],
     [
       "RULE-HL-3_3-6",
+      "rebuts",
+      "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "rebuts",
+      "RULE-HL-DEC-10-11-2023"
+    ],
+    [
+      "RULE-HL-3_3-6",
+      "rebuts",
+      "RULE-HL-DEC-10-11-2021"
+    ],
+    [
+      "RULE-HL-3_3-6",
       "exclude",
       "RULE-HL-8-1"
     ],
@@ -91,8 +156,23 @@
       "RULE-HL-4-1"
     ],
     [
+      "RULE-HL-4-2",
+      "readsJudgment",
+      "RULE-HL-6_2-1"
+    ],
+    [
+      "RULE-HL-4-2",
+      "readsJudgment",
+      "RULE-HL-6_3-4-DERIVED"
+    ],
+    [
       "RULE-HL-ADD-17470-2-1",
       "references",
+      "RULE-HL-ADD-17470-2-2"
+    ],
+    [
+      "RULE-HL-ADD-17470-2-1",
+      "readsJudgment",
       "RULE-HL-ADD-17470-2-2"
     ],
     [
@@ -113,6 +193,16 @@
     [
       "RULE-HL-6-2",
       "references",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6-2",
+      "readsJudgment",
+      "RULE-HL-6-1-PRIOR"
+    ],
+    [
+      "RULE-HL-6-2",
+      "readsJudgment",
       "RULE-HL-6-1"
     ],
     [
@@ -141,6 +231,16 @@
       "RULE-HL-6-2"
     ],
     [
+      "RULE-HL-6_2-NOTICE",
+      "readsJudgment",
+      "RULE-HL-6-1-PRIOR"
+    ],
+    [
+      "RULE-HL-6_2-NOTICE",
+      "readsJudgment",
+      "RULE-HL-6-1"
+    ],
+    [
       "RULE-HL-6_3-1",
       "references",
       "RULE-HL-6-1"
@@ -167,6 +267,16 @@
     ],
     [
       "RULE-HL-6_3-1",
+      "readsJudgment",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "readsJudgment",
+      "RULE-HL-ADD-17363-2"
+    ],
+    [
+      "RULE-HL-6_3-1",
       "exclude",
       "RULE-HL-6-1"
     ],
@@ -186,9 +296,19 @@
       "RULE-HL-6_2-1"
     ],
     [
+      "RULE-HL-6_3-4",
+      "readsJudgment",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
       "RULE-HL-6_3-5",
       "references",
       "RULE-HL-6_3-1"
+    ],
+    [
+      "RULE-HL-6_3-5",
+      "readsJudgment",
+      "RULE-HL-ADD-17470-2-1"
     ],
     [
       "RULE-HL-6_3-6",
@@ -196,14 +316,39 @@
       "RULE-HL-6_3-5"
     ],
     [
+      "RULE-HL-6_3-6",
+      "readsJudgment",
+      "RULE-HL-6_3-5"
+    ],
+    [
+      "RULE-HL-7-1",
+      "readsJudgment",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
       "RULE-HL-7-1-REDUCE",
       "references",
       "RULE-HL-7-1"
     ],
     [
+      "RULE-HL-7-1-REDUCE",
+      "readsJudgment",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
       "RULE-HL-8-1",
       "references",
       "RULE-HL-3-1"
+    ],
+    [
+      "RULE-HL-8-1",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2023"
+    ],
+    [
+      "RULE-HL-8-1",
+      "readsJudgment",
+      "RULE-HL-DEC-11-2021"
     ],
     [
       "RULE-HL-10",
@@ -558,6 +703,50 @@
       "fiction": "임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다",
       "from": "2013-08-13",
       "id": "RULE-HL-3-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "opposing_power",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-3-1",
+            "RULE-HL-3_3-5-ACQUIRE",
+            "RULE-HL-3_3-5-PRESERVE"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": true
+        },
+        {
+          "key": {
+            "args": [
+              "opposing_power",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-3-1",
+            "RULE-HL-3_3-5-ACQUIRE",
+            "RULE-HL-3_3-5-PRESERVE"
+          ],
+          "site": "/pre/args/0/args/2/args/0",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -717,6 +906,50 @@
       "fiction": null,
       "from": "2013-08-13",
       "id": "RULE-HL-3_2-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "opposing_power",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-3-1",
+            "RULE-HL-3_3-5-ACQUIRE",
+            "RULE-HL-3_3-5-PRESERVE"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": true
+        },
+        {
+          "key": {
+            "args": [
+              "opposing_power",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-3-1",
+            "RULE-HL-3_3-5-ACQUIRE",
+            "RULE-HL-3_3-5-PRESERVE"
+          ],
+          "site": "/pre/args/0/args/2/args/0",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -891,6 +1124,29 @@
       "fiction": null,
       "from": "2013-08-13",
       "id": "RULE-HL-3_3-1-APPLY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "renewed_lease_terminated",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_2-1",
+            "RULE-HL-6_3-4-DERIVED"
+          ],
+          "site": "/pre/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1065,6 +1321,29 @@
       "fiction": null,
       "from": "2013-08-13",
       "id": "RULE-HL-3_3-1-ORDER",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "renewed_lease_terminated",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_2-1",
+            "RULE-HL-6_3-4-DERIVED"
+          ],
+          "site": "/pre/args/0/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1602,6 +1881,29 @@
       "fiction": null,
       "from": "2013-08-13",
       "id": "RULE-HL-3_3-6",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "super_priority_eligible",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "rebuts",
+          "negative": true,
+          "producers": [
+            "RULE-HL-8-1",
+            "RULE-HL-DEC-10-11-2023",
+            "RULE-HL-DEC-10-11-2021"
+          ],
+          "site": "/rebuts/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1861,6 +2163,29 @@
       "fiction": "임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다",
       "from": "2008-03-21",
       "id": "RULE-HL-4-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "renewed_lease_terminated",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_2-1",
+            "RULE-HL-6_3-4-DERIVED"
+          ],
+          "site": "/pre/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2101,6 +2426,28 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-ADD-17470-2-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_excluded_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-HL-ADD-17470-2-2"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2815,6 +3162,50 @@
       "fiction": "제1항의 경우 임대차의 존속기간은 2년으로 본다",
       "from": "2018-10-16",
       "id": "RULE-HL-6-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "implied_lease_renewal",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6-1-PRIOR",
+            "RULE-HL-6-1"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "implied_lease_renewal",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6-1-PRIOR",
+            "RULE-HL-6-1"
+          ],
+          "site": "/pre/args/2/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2977,6 +3368,52 @@
       "fiction": null,
       "from": "2008-03-21",
       "id": "RULE-HL-6_2-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "notify_lease_termination",
+                "actor": "tenant",
+                "counterparty": "landlord",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_2-NOTICE"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              {
+                "action": "notify_lease_termination",
+                "actor": "tenant",
+                "counterparty": "landlord",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_2-NOTICE"
+          ],
+          "site": "/pre/args/0/args/1/args/2",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3167,6 +3604,50 @@
       "fiction": null,
       "from": "2008-03-21",
       "id": "RULE-HL-6_2-NOTICE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "implied_lease_renewal",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6-1-PRIOR",
+            "RULE-HL-6-1"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "implied_lease_renewal",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6-1-PRIOR",
+            "RULE-HL-6-1"
+          ],
+          "site": "/pre/args/2/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3492,6 +3973,48 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-6_3-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-ADD-17470-2-1"
+          ],
+          "site": "/pre/args/0/args/0/args/0/args/1/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "revised_lease_notice_period",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-HL-ADD-17363-2"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4075,6 +4598,28 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-6_3-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-ADD-17470-2-1"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -4369,6 +4914,28 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-6_3-5",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-ADD-17470-2-1"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4586,6 +5153,27 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-6_3-6",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "damages_liability",
+              [
+                "tenant",
+                "landlord"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_3-5"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4803,6 +5391,28 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-7-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-ADD-17470-2-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5377,6 +5987,28 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-7-1-REDUCE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-ADD-17470-2-1"
+          ],
+          "site": "/pre/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5609,6 +6241,28 @@
       "fiction": null,
       "from": "2015-01-06",
       "id": "RULE-HL-8-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "decree_threshold_met",
+              [
+                "tenant",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-DEC-11-2023",
+            "RULE-HL-DEC-11-2021"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5865,6 +6519,52 @@
       "fiction": null,
       "from": "2020-07-31",
       "id": "RULE-HL-6_3-4-DERIVED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "notify_lease_termination",
+                "actor": "tenant",
+                "counterparty": "landlord",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_3-4"
+          ],
+          "site": "/pre/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              {
+                "action": "notify_lease_termination",
+                "actor": "tenant",
+                "counterparty": "landlord",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-HL-6_3-4"
+          ],
+          "site": "/pre/args/0/args/2",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

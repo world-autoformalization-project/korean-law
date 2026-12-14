@@ -18,6 +18,8 @@
 
 `그리고`, `또는`, `.neg`는 [NAND 한 종류](LexKernel/Semantics/JudgmentIR.lean)로 컴파일됩니다. [표현력 정리](LexKernel/Expressiveness.lean)와 [법령 조건식의 보존 증명](LexKernel/LoweringSafety.lean)은 비교용 명세로 동치를 검사합니다. [법령별 안전성](LexKernel/StatuteSafety.lean)은 실제 컴파일한 규칙의 요건과 예외를 검사합니다.
 
+정적 그래프의 judgmentLinks는 전제·예외의 위치, 극성, 정규 판단과 생산 후보를 기록합니다. 개별 지지는 지정 경로만, 공적 판단은 전 판본의 후보를 가리킵니다. 실제 사건의 선택은 paths의 premises와 guardSelections에서 확인합니다.
+
 ## JSONL
 
 [요청 해석기](LexKernel/Ports/StrictJson.lean)는 평가와 논증 입력에서 같은 객체 안의 중복 필드를 거부합니다. 이스케이프를 푼 이름으로 비교하며, 배열의 서로 다른 행에 같은 필드를 쓰는 것은 허용합니다. UTF-16 이스케이프는 올바른 대리쌍을 하나의 문자로 읽고 짝이 없는 대리 코드를 거부합니다.
