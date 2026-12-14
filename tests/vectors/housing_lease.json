@@ -406,7 +406,8 @@
         "asOf": "2026-11-15",
         "events": {
           "leaseExpiryDate": "2026-12-31",
-          "renewalDemandDate": "2026-11-15"
+          "renewalDemandDate": "2026-11-15",
+          "leaseAgreementOrRenewalDate": "2024-12-31"
         }
       },
       "facts": {

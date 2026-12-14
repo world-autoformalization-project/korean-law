@@ -71,6 +71,7 @@ def profiles : List Profile := [
   ⟨"appointment",[justiceSelected,justiceAppointed]⟩,
   ⟨"court",[fullConstitutionalCourt]⟩,
   ⟨"lease",[leaseFormed,opposingPower,priorityRepayment,decreeThresholdMet,superPriorityEligible,
+    revisedNoticePeriod,priorLeaseCovered,priorLeaseExcluded,
     impliedRenewal,renewedLeaseTerminated,damagesLiability]⟩,
   capacity,
   ⟨"guardianship",[act10429Commenced,guardianshipEvent,fiveYearsElapsed,formerRulesApply,declarationLapsed]⟩,

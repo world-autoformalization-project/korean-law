@@ -23,6 +23,10 @@ def superPriorityEligible : Signature := tenantAndHouse "super_priority_eligible
 private def tenancy (predicate : String) : Signature :=
   ⟨predicate,[tenant,landlord,house],by decide⟩
 
+def revisedNoticePeriod : Signature := tenancy "revised_lease_notice_period"
+def priorLeaseCovered : Signature := tenancy "prior_lease_covered_by_17470"
+def priorLeaseExcluded : Signature := tenancy "prior_lease_excluded_by_17470"
+
 def impliedRenewal : Signature := tenancy "implied_lease_renewal"
 
 def renewedLeaseTerminated : Signature := tenancy "renewed_lease_terminated"

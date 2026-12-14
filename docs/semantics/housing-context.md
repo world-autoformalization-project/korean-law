@@ -2,6 +2,17 @@
 
 [법률 원문과 판본](../../src/laws/statutes/housing_lease/source_texts.json)에 연결한 [규칙](../../lean/LexKernel/Laws/Statutes/HousingLease.lean)은 한 사건에서 심사 대상 임차인 한 명과 임대차 한 건을 전제한다. [공통 관찰](../../lean/LexKernel/Laws/Statutes/HousingLease/Observations.lean)은 이 범위 안에서만 공유한다. 다른 임대차의 자료를 같은 입력에 섞지 않는다. [사례](../../tests/vectors/housing_lease.json)와 [경계 검사](../../tests/housing-context.test.mjs)에서 아래 구분을 확인할 수 있다.
 
+## 2020년 두 개정의 적용례
+
+[법률 제17470호 부칙 제2조와 제17363호 부칙 제2조](https://www.law.go.kr/lsInfoP.do?lsiSeq=249999)의 적용일은 서로 다르다. [종전 제6조](https://www.law.go.kr/lsInfoP.do?efYd=20181016&lsiSeq=204770)는 2018년 10월 16일 시행본부터 수록했다. [적용례 규칙](../../lean/LexKernel/Laws/Statutes/HousingLease/Transition.lean)은 다음 입력을 함께 본다.
+
+- `leaseAgreementOrRenewalDate`는 이번에 만료되는 계약의 체결일 또는 그 기간을 정한 마지막 갱신일이다. `renewalDemandDate`는 다음 기간을 위한 갱신요구가 임대인에게 도달한 날이다. 2020년 7월 31일 전 도달에는 신설한 제6조의3 제1항을 선택하지 않는다. 존속 계약에도 신법이 적용된다고 해서 시행 전 요구가 소급해 효력을 얻는 것은 아니다.
+- 7월 31일 전 체결한 계약은 그날 만료 전이었는지 확인한다. 만료일이 없으면 `leaseContinuingAt17470`을 받는다. 중도에 끝나지 않은 계약을 전제한다. 시행 전 갱신거절 `landlordRefusedBefore17470`과 제3자 계약 `thirdPartyLeaseBefore17470`이 모두 확인되면 해당 개정 제6조의3과 제7조의 적용을 배제한다. 계약일과 이 적용례에 관한 자료가 모두 생략된 기존 입력은 적용 대상인 임대차라는 전제를 유지한다.
+- 2020년 12월 10일부터 체결하거나 갱신한 계약은 만료 6개월 전부터 2개월 전까지, 종전 계약은 6개월 전부터 1개월 전까지다. 두 기간이 겹치는 구간은 계약일이 없어도 판정할 수 있다. 시행 이후 마지막 한 달의 차이가 쟁점이면 계약일을 모르는 경우 미정이다. 날짜 대신 개월 수만 주면 조회일 기준의 요구로 본다.
+- 묵시적 갱신에는 종전 계약용 `landlordNotifiedIn6To1Months`, `tenantNotifiedBefore1Month`를 따로 둔다. `landlordNoticeDate`가 있으면 해당 판본의 통지기간을 날짜로 계산한다. 계약일이 없으면 묵시적 갱신에 조회일 판본을 사용하고 `anchorDefaulted`에 표시한다.
+
+[시행 전후 사례](../../tests/housing-history.test.mjs)에서 행사일, 계약일, 조회일이 다른 경우와 제3자 계약의 존부를 따로 검증한다.
+
 ## 누구에 관한 등기인가
 
 [제3조의3 제5항·제6항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1031734045)에서 같은 주택에 대한 등기가 서로 다른 임차인에게 미치는 효과를 나눈다.

@@ -464,7 +464,7 @@
     },
     {
       "phrase": "적절하지 아니하게 된 때",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "HL-SLOT-7-1-REDUCTION"
     }
   ],
@@ -3477,6 +3477,34 @@
       "phrase": "원판결의 법원",
       "path": "/pre/args/1/args/0/args/0",
       "expected": "isOriginalJudgmentCourt"
+    }
+  ],
+  "RULE-HL-6-1-PRIOR": [
+    {
+      "phrase": "다시 임대차한 것으로 본다",
+      "path": "/conclusions/0/args/0",
+      "expected": "implied_lease_renewal"
+    }
+  ],
+  "RULE-HL-ADD-17363-2": [
+    {
+      "phrase": "최초로 체결되거나 갱신된 임대차",
+      "path": "/conclusions/0/args/0",
+      "expected": "revised_lease_notice_period"
+    }
+  ],
+  "RULE-HL-ADD-17470-2-1": [
+    {
+      "phrase": "존속 중인 임대차",
+      "path": "/conclusions/0/args/0",
+      "expected": "prior_lease_covered_by_17470"
+    }
+  ],
+  "RULE-HL-ADD-17470-2-2": [
+    {
+      "phrase": "제3자와 임대차계약을 체결한 경우",
+      "path": "/conclusions/0/args/0",
+      "expected": "prior_lease_excluded_by_17470"
     }
   ]
 }

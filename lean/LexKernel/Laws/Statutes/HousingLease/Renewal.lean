@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Transition
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 import LexKernel.Laws.Statutes.HousingLease.Termination
@@ -51,6 +52,7 @@ def RULE_HL_6_1 : 규범 where
   id := "RULE-HL-6-1"
   title := "묵시적 갱신 성립 및 2기 연체·현저한 위반 배제 (제6조 제1항·제3항)"
   source := HL_ART_6_1_3
+  anchor := Transition.agreement
   rank := .statute
   regime := .protectiveTeleological
   category := .constitutive
@@ -69,8 +71,25 @@ def RULE_HL_6_1 : 규범 where
   primary := Concepts.impliedRenewal.template
   coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
 
+private def noPriorNotice : ConditionExpr :=
+  .neg (.guarded ["landlordNoticeDate"]
+    (.temporal (.window "leaseExpiryDate" "landlordNoticeDate" 6 1))
+    (사실 "landlordNotifiedIn6To1Months" "임대인 만료 6~1개월 전 거절·변경 통지")) 그리고
+    .neg (사실 "tenantNotifiedBefore1Month" "임차인 만료 1개월 전 통지")
+
+def RULE_HL_6_1_PRIOR : 규범 := {RULE_HL_6_1 with
+  id := "RULE-HL-6-1-PRIOR"
+  source := HL_ART_6_1_3_PRIOR
+  title := "종전 계약의 한 달 전 기한에 따른 묵시적 갱신"
+  pre := .guarded ["leaseExpiryDate"]
+    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noPriorNotice) noPriorNotice
+  references := ["RULE-HL-4-1",Transition.noticeReform.id]
+  interpretiveCommitments := [
+    {phrase := "1개월 전까지", choice := "시행 전 체결·갱신된 계약은 시행 후에도 종전 통지 기간을 적용함"
+     rationale := "두 달 전 기준의 통지 유무로 한 달 전 기준의 통지 유무를 대체하지 않음"}] }
+
 private def impliedRenewal : ConditionExpr :=
-  .guarded ["leaseExpiryDate",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
+  .guarded ["leaseExpiryDate","landlordNotifiedIn6To1Months","tenantNotifiedBefore1Month",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
     (판단 Concepts.impliedRenewal.template)
     ((판단 Concepts.impliedRenewal.template
       또는 사실 "renewedByImpliedRenewal" "제6조 제1항에 따른 묵시적 갱신 성립"))
@@ -136,10 +155,9 @@ def RULE_HL_6_3_1 : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["leaseExpiryDate","renewalDemandDate"]
-      (.temporal (.window "leaseExpiryDate" "renewalDemandDate" 6 2))
-      ((.cmp (u := .months) .ge (.input "monthsBeforeExpiry") (.const 2)
-        그리고 .cmp (u := .months) .le (.input "monthsBeforeExpiry") (.const 6)))
+  anchor := Transition.demand
+  closedHistory := true
+  pre := ((Transition.demandContext 그리고 Transition.demandWindow)
     그리고 .cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)
     그리고 사실 "tenantDemandedRenewal" "임차인 계약갱신 요구 행사")
   exc := some ((.cmp (u := .scalar) .ge (.input "maxRentPeriodsInArrearsByDemand") (.const 2)
@@ -153,10 +171,13 @@ def RULE_HL_6_3_1 : 규범 where
       또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
   primary := .position (.power "tenant" "landlord"
     { id := "renew_lease_for_two_years_once", qualifiers := [("maxUses", "1"), ("durationYears", "2")] })
-  references := ["RULE-HL-6-1","RULE-HL-7-1"]
-  overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩]
+  references := ["RULE-HL-6-1",RULE_HL_6_1_PRIOR.id,"RULE-HL-7-1",Transition.ongoing.id,Transition.noticeReform.id]
+  overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩,
+    ⟨RULE_HL_6_1_PRIOR.id, .exclude, .notwithstandingClause⟩]
   enumeration := some .exhaustive
   interpretiveCommitments := [
+    { phrase := "제6조제1항 전단의 기간", choice := "요구 도달일에 시행 중인 규정과 대상 계약의 체결·갱신일을 기준으로 한 달 또는 두 달 전까지로 판단함"
+      rationale := "신설 전 요구는 제외함. 개월 수만 주어지면 조회일 기준의 요약 자료로 봄" },
     { phrase := "차임을 연체한 사실이 있는 경우", choice := "갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교"
       rationale := "각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인" },
     { phrase := "다음 각 호의 어느 하나", choice := "제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분"
@@ -172,7 +193,11 @@ def RULE_HL_6_3_4 : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := 사실 "renewedByDemand" "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차"
+  pre := 사실 "renewedByDemand" "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차" 그리고
+    Transition.amendmentApplies 그리고 .guarded [Transition.demand]
+      (.temporal (.dayLE (.fixed HL_ART_6_3_1_2.startDate) (.event Transition.demand)) 그리고
+       .temporal (.dayLE (.event Transition.demand) .asOf))
+      (.cmp (u := .scalar) .eq (.const 1) (.const 1))
   primary := .position (.power "tenant" "landlord"
     { id := "notify_lease_termination" })
   references := ["RULE-HL-6_3-1","RULE-HL-6_2-1"]
@@ -193,7 +218,7 @@ def RULE_HL_6_3_5 : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := (사실 "refusedUnderActualResidence" "제6조의3 제1항 제8호 실거주 사유로 거절"
-    그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
+    그리고 Transition.amendmentApplies 그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
   exc := some (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY)
   primary := .position (.duty "landlord" "tenant"
     { id := "pay_renewal_refusal_damages" })
