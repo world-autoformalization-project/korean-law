@@ -56,6 +56,8 @@
 
 [공동 추론](../docs/semantics/relations.md#여러-법적-객체의-공동-추론)은 `joint`로 여러 표결·의안·소추·대행·임명을 한 프로그램에 전개한다. 각 행의 증거와 이력은 독립적인 주소를 사용하고, 법령이 지정한 생산자와 행사일만 공유한다.
 
+합의는 [분기 선택과 지지 검사](../docs/semantics/well-founded-semantics.md)에서 같은 정규형을 씁니다. Lean 작성자는 `Application.checkedDecision`으로 합의와 실제 지지 경로의 충돌까지 검사합니다.
+
 ## 유한 명단
 
 `rosters`는 명단별 `rows`와 `openWorld`(기본 참)를 받습니다. 행마다 고유한 `id`, 선언된 `class`, 구성원 여부 `included`를 둡니다. 생략하거나 null로 둔 소속은 미정입니다. 명단이 없을 때 인원은 0 이상으로 열려 있습니다. `ValueExpr.count`는 명단과 분류를 지정한 무차원 수량입니다. 지분은 판단에 성공한 경로에서만 `shares`의 분자·분모 쌍으로 출력합니다. 열린 명단에서는 추가 구성원을 배제하지 않습니다.

@@ -51,7 +51,7 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
   | .either a b => .either (p.sourceFormula c l who negative a) (p.sourceFormula c l who negative b)
   | .guarded keys a b =>
     let stipulated := a.leaves.any fun
-      | .judgment k => (c.stipulations.lookup k.canonical).isSome
+      | .judgment k => (c.stipulation k.canonical).isSome
       | _ => false
     if (keys.any c.present || keys.any c.deferred) || stipulated then p.sourceFormula c l who negative a
     else p.sourceFormula c l who negative b
@@ -76,8 +76,8 @@ theorem Program.lower_eq_compile (p : Program) (c : Case) (l : EvalLayer)
     simp only [Program.lower, Program.sourceFormula, Formula.compile, ha, hb]
   | clause _ a ih => exact ih negative
   | guarded keys a b ha hb =>
-    have selected : a.stipulationKeys.any (fun k => (c.stipulations.lookup k).isSome) =
-        (a.leaves.any fun | .judgment k => (c.stipulations.lookup k.canonical).isSome | _ => false) := by
+    have selected : a.stipulationKeys.any (fun k => (c.stipulation k).isSome) =
+        (a.leaves.any fun | .judgment k => (c.stipulation k.canonical).isSome | _ => false) := by
       rw [ConditionExpr.stipulationKeys, List.any_filterMap]
       apply congrArg (List.any a.leaves)
       funext x

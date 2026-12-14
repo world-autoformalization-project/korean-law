@@ -193,6 +193,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Separate housing lease opposability from findings about the validity of the underlying transaction.
 - Reject observation names used in the wrong channel, including hidden evidence and the reserved asOf date.
 - Check the chronology of administrative appeals, decisions, service and annulment filings, including the pending-review exception.
+- Check correlative stipulations against surviving support on selected branches and at every replayed date.
 - Extend verified historical coverage of administrative filings while preserving the separate civil cure boundary.
 - Select the version of Article 47 at the constitutional decision and extend the verified criminal retrial source intervals.
 - Require the direct effect of a cancellation when assessing the third party’s administrative retrial request across editions.
