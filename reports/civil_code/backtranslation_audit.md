@@ -249,10 +249,11 @@
 - 적용 기준 asOf · 1960-01-01부터 미정까지(종료일 제외)
 - 요건 (목적물 사용·수익 약정 (agreedUseAndProfit · 부담 tenant · 역할 constitutive) 그리고 차임 지급 약정 (agreedRentPayment · 부담 tenant · 역할 constitutive))
 - 예외 없음
-- 도출 지위 청구권 · tenant → landlord · 작위 use_and_profit_leased_property
+- 도출 지위 청구권 · tenant → landlord · 작위 enable_tenant_use_and_profit_from_leased_property
 - 도출 제도적 사실 lease_formed(tenant, landlord)
 - 해석 선택 [modelingAssumption] 약정 → 성립을 주장하는 임차인을 두 약정의 증명책임자로 둠 (임차인 청구 모형에서 요건별 증명책임을 고정)
-- 대조 항목 ‘사용, 수익’ → `/effect/action` = `use_and_profit_leased_property` · 검토 대기
+- 해석 선택 [modelingAssumption] 상대방에게 목적물을 사용, 수익하게 할 것 → 임차인이 임대인에게 목적물의 사용과 수익을 가능하게 하도록 청구하는 지위로 표현함 (임차인 본인의 사용 행위와 구별하고 제623조의 구체적인 인도·유지의무나 그 이행 여부는 여기서 판단하지 않음)
+- 대조 항목 ‘상대방에게 목적물을 사용, 수익하게 할 것’ → `/effect/action` = `enable_tenant_use_and_profit_from_leased_property` · 검토 대기
 
 ## RULE-CIVIL-1001 · 제5편 제1장 제1001조 (대습상속) — 상속할 직계비속 또는 형제자매의 순위를 갈음하는 직계비속
 
