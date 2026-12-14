@@ -171,7 +171,7 @@ def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except Stri
     (prior : Nat → HistoricalInputs := fun _ => {}) : Nat → List Judgment :=
   if c.stipulations.isEmpty then fun _ => []
   else
-    let public := c.stipulations.map fun (k,_) => (p.rules.length + p.keys.indexOf k.canonical,k)
+    let public := c.stipulations.map fun (k,_) => (p.rules.length + p.keys.indexOf k.canonical,k.canonical)
     let reaches := fun node =>
       let visited := reachable graph (fun _ => true) (node,false)
       public.filterMap fun (j,k) => if visited.any (·.1 == j) then some k else none

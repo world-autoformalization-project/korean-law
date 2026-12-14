@@ -71,9 +71,9 @@ private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
     (sensitivity : Option String) (query : Option EffectQuery)
     (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
-  checkStipulations p c
   let layers := p.effectLayers c
   let d := layers.decision
+  checkStipulationSupport p c d
   let transitions ← layers.closure.transitions
   let env := p.environment c
   let procedural := layers.closure.layer
@@ -138,7 +138,7 @@ private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
     Json.mkObj (layerValues d node ++ [("key",judgment k),
       ("slotDependencies",toJson (((slotDependencies compiled graph node ++ (prior node).slots).eraseDups))),
       ("stipulationDependencies",toJson ((stipulated node).map judgment)),
-      ("stipulated",toJson ((c.stipulations.lookup k).map truth)), ("paths",toJson paths)])
+      ("stipulated",toJson ((c.stipulation k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
     | some id => analysis p c id d
     | none => pure Json.null

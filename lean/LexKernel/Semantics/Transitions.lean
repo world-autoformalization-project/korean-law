@@ -269,7 +269,7 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
   let stips := c.stipulations.filterMap fun (k,_) => do
     guard (p.keys.contains k.canonical &&
       nodes.any (·.1 == p.rules.length + p.keys.indexOf k.canonical))
-    return k
+    return k.canonical
   ⟨(slots ++ earlier.flatMap (·.slots)).eraseDups,
    (stips ++ earlier.flatMap (·.stipulations)).eraseDups⟩
 
@@ -385,6 +385,11 @@ private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer) : C
 
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   (p.replayLayer c layer).1
+
+/-- Include every batch actually used to freeze a premise or duty. Its
+    producers and judgment indices can differ from today's selection. -/
+def Program.replayedDays (p : Program) (c : Case) (layer : EvalLayer) : List DutyDay :=
+  (p.authorities c.atRecord layer).days.map Prod.snd
 
 /-- Read named support from the same batches used by the obligation audit.
     A day without an exercise or checkpoint has no historical snapshot. -/

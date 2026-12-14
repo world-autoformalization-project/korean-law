@@ -456,15 +456,24 @@ def Case.deferred (c : Case) (k : String) : Bool :=
 def ConditionExpr.stipulationKeys (a : ConditionExpr) : List Judgment :=
   a.leaves.filterMap fun | .judgment k => some k.canonical | _ => none
 
+/-- The guard, evaluator and trace must all see the same public judgment,
+    including a stipulation written from its counterparty's perspective. -/
+def Case.stipulation (c : Case) (k : Judgment) : Option Truth3 :=
+  (c.stipulations.find? (fun s => s.1.canonical == k.canonical)).map Prod.snd
+
+theorem Case.stipulation_correlative (c : Case) (p : Position) :
+    c.stipulation (.position p.correlative) = c.stipulation (.position p) := by
+  simp [stipulation,Judgment.canonical,correlative_identity]
+
 /-- A fallback is provisional. A dated but not yet applicable detail
     remains unknown instead of silently selecting a different actor. -/
 def Program.guardSelected (c : Case) (ks : List String) (a : ConditionExpr) : Bool :=
-  a.stipulationKeys.any (fun k => (c.stipulations.lookup k).isSome) ||
+  a.stipulationKeys.any (fun k => (c.stipulation k).isSome) ||
     (ks.any c.present || ks.any c.deferred)
 
 theorem Program.guardSelected_iff (c : Case) (ks : List String) (a : ConditionExpr) :
     guardSelected c ks a = true ↔
-      (∃ k ∈ a.stipulationKeys, (c.stipulations.lookup k).isSome = true) ∨
+      (∃ k ∈ a.stipulationKeys, (c.stipulation k).isSome = true) ∨
       (∃ k ∈ ks, c.present k = true) ∨ (∃ k ∈ ks, c.deferred k = true) := by
   simp only [guardSelected, Bool.or_eq_true, List.any_eq_true]
 
@@ -581,8 +590,8 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
       let k ← p.keys[i]?
       -- The external-support channel may carry uncertainty. Only explicit
       -- user assertions are reported as stipulations by the application.
-      match c.stipulations.find? (fun s => s.1.canonical == k) with
-      | some (_,v) => return .ok v
+      match c.stipulation k with
+      | some v => return .ok v
       | none =>
         guard (p.openPremise k)
         return .ok .tUnknown }
