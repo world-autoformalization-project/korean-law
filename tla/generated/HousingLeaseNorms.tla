@@ -1,22 +1,31 @@
 ---- MODULE HousingLeaseNorms ----
 EXTENDS FiniteSets, Integers
-Rules == {"RULE-HL-3_3-6", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-4-DERIVED", "RULE-HL-8-1"}
+Rules == {"RULE-HL-10", "RULE-HL-3-1", "RULE-HL-3-4", "RULE-HL-3_2-2", "RULE-HL-3_3-1-APPLY", "RULE-HL-3_3-1-ORDER", "RULE-HL-3_3-5-ACQUIRE", "RULE-HL-3_3-5-PRESERVE", "RULE-HL-3_3-6", "RULE-HL-4-1", "RULE-HL-4-2", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_2-NOTICE", "RULE-HL-6_3-1", "RULE-HL-6_3-4", "RULE-HL-6_3-4-DERIVED", "RULE-HL-6_3-5", "RULE-HL-6_3-6", "RULE-HL-7-1", "RULE-HL-7-1-REDUCE", "RULE-HL-8-1"}
+InteractingRules == {"RULE-HL-3_3-6", "RULE-HL-6-1", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-4-DERIVED", "RULE-HL-8-1"}
 OverrideEdges == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-6_2-1", "RULE-HL-6-2">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1">>, <<"RULE-HL-6_3-4-DERIVED", "RULE-HL-6_3-1">>}
 ConflictPairs == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-8-1", "RULE-HL-3_3-6">>}
 VARIABLES activeRules
 
-TypeOK == activeRules \subseteq Rules
+Isolated == Rules \ InteractingRules
+
+TypeOK ==
+    /\ InteractingRules \subseteq Rules
+    /\ (OverrideEdges \cup ConflictPairs) \subseteq (InteractingRules \X InteractingRules)
+    /\ activeRules \subseteq Rules
+    /\ (activeRules \subseteq InteractingRules \/ Cardinality(activeRules) = 1)
 
 Init == activeRules = {}
 
 ActivateRule(r) ==
     /\ r \in Rules
+    /\ (activeRules = {} \/ (activeRules \subseteq InteractingRules /\ r \in InteractingRules))
     /\ r \notin activeRules
     /\ activeRules' = activeRules \cup {r}
 
 Next ==
     \/ \E r \in Rules : ActivateRule(r)
-    \/ (activeRules = Rules /\ UNCHANGED activeRules)
+    \/ (/\ (activeRules = InteractingRules \/ activeRules \cap Isolated # {})
+        /\ UNCHANGED activeRules)
 
 Spec == Init /\ [][Next]_activeRules
 
@@ -36,6 +45,9 @@ FinalEffectiveSet ==
 
 FinalEffective(r) ==
     r \in FinalEffectiveSet
+
+\* Each isolated declaration must survive its own singleton trial.
+IsolatedEffective == (activeRules \cap Isolated) \subseteq FinalEffectiveSet
 
 \* Safety Invariant: No two conflicting rules are simultaneously FinalEffective
 NoUnresolvedNormConflict ==

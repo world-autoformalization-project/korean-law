@@ -82,6 +82,11 @@ fn model(files: &mut Files, name: &str, pair: (String, String)) -> Result<()> {
 }
 
 fn norms(name: &str, rules: &[V]) -> Result<(String, String)> {
+    let all: BTreeSet<_> = rules.iter().map(|r| r["id"].to_string()).collect();
+    ensure!(
+        !all.is_empty() && all.len() == rules.len(),
+        "empty or duplicate rules in {name}"
+    );
     let mut ids = BTreeSet::new();
     let mut edges = Vec::new();
     let mut conflicts = Vec::new();
@@ -105,8 +110,17 @@ fn norms(name: &str, rules: &[V]) -> Result<(String, String)> {
         }
     }
     let body = include_str!("../../tla/NormsBody.tla.in").replace("\r\n", "\n");
-    Ok((format!("---- MODULE {name} ----\nEXTENDS FiniteSets, Integers\nRules == {{{}}}\nOverrideEdges == {{{}}}\nConflictPairs == {{{}}}\n{body}",ids.into_iter().collect::<Vec<_>>().join(", "),edges.join(", "),conflicts.join(", ")),
-    "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT NoUnresolvedNormConflict\n".into()))
+    let all = all.into_iter().collect::<Vec<_>>().join(", ");
+    let interacting = ids.into_iter().collect::<Vec<_>>().join(", ");
+    let edges = edges.join(", ");
+    let conflicts = conflicts.join(", ");
+    let spec = format!(
+        "---- MODULE {name} ----\nEXTENDS FiniteSets, Integers\n\
+         Rules == {{{all}}}\nInteractingRules == {{{interacting}}}\n\
+         OverrideEdges == {{{edges}}}\nConflictPairs == {{{conflicts}}}\n{body}"
+    );
+    let config = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT IsolatedEffective\nINVARIANT NoUnresolvedNormConflict\n";
+    Ok((spec, config.into()))
 }
 
 pub fn run(ir: &V, sync: bool) -> Result<()> {
