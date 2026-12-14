@@ -211,7 +211,7 @@ fn restrict_to_record(case: &mut V, baseline: &V) -> Result<()> {
         if visible.iter().any(|value| value == &key) {
             continue;
         }
-        for field in ["facts", "slotInputs"] {
+        for field in ["facts", "slotInputs", "units"] {
             if let Some(map) = case.get_mut(field).and_then(V::as_object_mut) {
                 map.remove(&key);
             }

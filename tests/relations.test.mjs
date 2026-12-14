@@ -157,3 +157,22 @@ test("household aggregation uses the selected edition and original threshold", (
     assert.deepEqual(run(rows,false,endpoint).allocations,[fixed("A",0)]);
   }
 });
+
+test("scope observations agree before partition into distinct households", () => {
+  const a = row("A", 100_000_000, {tenant:"A", household:"aa"});
+  const b = row("B", 100_000_000, {tenant:"B", household:"bb"});
+  for (const change of [
+    r => r.facts.region = "other",
+    r => r.facts.houseValueWon = 110_000_000,
+    r => r.timeline.events.earliestMortgageDate = "2021-06-01",
+    r => r.timeline.asOf = "2026-01-01",
+    r => r.procedure = "openRecord"
+  ]) {
+    const c = structuredClone(b);
+    change(c);
+    assert.match(run([a,c]).error, /inconsistent group context/);
+    assert.match(run([c,a]).error, /inconsistent group context/);
+    c.scope = "another";
+    assert.equal(run([a,c]).error, undefined);
+  }
+});

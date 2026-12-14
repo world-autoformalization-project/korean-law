@@ -101,6 +101,11 @@ private def target (p : Program) [p.OriginTable] (id : String) :
   let projectLayer := project p i (p.rules.length + j) r
   return (r,fun d => ⟨projectLayer d.epistemic,projectLayer d.adjudicative,projectLayer d.closure⟩)
 
+/-- Withheld evidence must not become an editable column when projected away. -/
+def checkVisibility (raw : Case) (slots : List String) : Except String Unit := do
+  for k in slots do
+    unless raw.visibleAtRecord k do throw ("slot not visible at record cutoff: " ++ k)
+
 /-- A typed trial for a family of constrained cases. Validate the base
     record and target once, before any infeasible or rejected rows can
     be discarded. Keep per-assignment errors in the caller's trial log. -/
@@ -113,9 +118,8 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let q : Ports.SlotAnalysis.Query := ⟨id,slots,some [],[],false⟩
   let _ ← q.choices
   let openKeys := p.openSlots c
+  checkVisibility raw slots
   for k in slots do
-    if (raw.evidenceFrom k).any raw.timeline.asOf.lt || (raw.disclosed k).any raw.timeline.asOf.lt then
-      throw ("slot not visible at record cutoff: " ++ k)
     unless openKeys.contains k do throw ("unknown or resolved slot: " ++ k)
   let legal := p.legalSlotIds
   return fun bits => do

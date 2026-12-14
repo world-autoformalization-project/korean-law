@@ -224,6 +224,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed spurious `RULE-CIVIL-618` overrides from `RULE-HL-3-1`, `RULE-HL-4-1`, and `RULE-HL-10` so Civil Code lease formation applies cumulatively with special Housing Lease norms.
 - Split Art. 3-3(5) into `ACQUIRE` (new acquisition) and `PRESERVE` (preservation), Art. 3-3(1)/(2) into tenant `APPLY` vs. court `ORDER`, and Art. 7 into `INCREASE` (with municipal ordinance cap) vs. `REDUCE`.
 - Updated Lean `evalArt10Validity` and `art10_favorable_clause_not_invalidated` to return `.notInvalidated` instead of conflating non-invalidation with global `.valid`.
+- Validate allocation scopes on admitted records and keep withheld observations out of grouping, trials and exploratory resubmission.
 
 ### Removed
 - Retired the TypeScript API, duplicated evaluators, generated Lean law copies and hand-maintained duplicate protocol files. See the backend migration guide for compatibility limits.

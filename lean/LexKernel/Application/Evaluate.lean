@@ -162,6 +162,7 @@ def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
     (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
   if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
+  if let some q := slots then SlotAnalysis.checkVisibility c q.slots
   let p ← buildProgram laws c slice
   render laws p c.atRecord sensitivity query slots
 

@@ -48,19 +48,27 @@ private def weight (plan : Grouping) (row : RelationRow) : Relation.Bounds :=
 
 private def groupInput (plan : Grouping) (rows : List RelationRow) :
     Except String Relation.Bounds := do
-  let some first := rows.head? | throw "empty group"
+  if rows.isEmpty then throw "empty group"
   for row in rows do
     let c := row.input
-    if c.timeline.asOf != first.input.timeline.asOf || c.procedure != first.input.procedure ||
-        plan.uniformFacts.any (fun k => c.fact k != first.input.fact k) ||
-        plan.uniformEvents.any (fun k => c.timeline.event k != first.input.timeline.event k) then
-      throw "inconsistent group context"
     match c.fact plan.sumKey with
     | some (.number n) => if n < 0 then throw "negative group amount"
     | none | some .absent => pure ()
     | _ => throw "invalid group amount"
   let r : Relation RelationRow := {rows}
   return r.aggregate (weight plan)
+
+/-- One allocation concerns one record and one set of common inputs per scope.
+    Check this before grouping, even when a group has only one member. -/
+private def checkScope (plan : Option Grouping) (rows : List RelationRow) : Except String Unit := do
+  let some first := rows.head? | return
+  let base := first.input
+  for row in rows do
+    let c := row.input
+    if c.timeline.asOf != base.timeline.asOf || c.procedure != base.procedure ||
+        plan.any (fun g => g.uniformFacts.any (fun k => c.fact k != base.fact k) ||
+          g.uniformEvents.any (fun k => c.timeline.event k != base.timeline.event k)) then
+      throw "inconsistent group context within allocation scope"
 
 /-- Partition before qualification. Unknown shared membership can change
     every share within the same scope, including those of competing groups. -/
@@ -72,6 +80,10 @@ def claimGroups (plan : Option Grouping) (rows : List RelationRow) (openWorld : 
     if row.id.trim.isEmpty || row.scope.trim.isEmpty then throw "missing participant or scope"
     if row.unresolved.any (fun k => plan.map (·.groupRole) != some k) then
       throw "unknown entity ID outside grouping role"
+  let rows := rows.map fun row => {row with input := row.input.atRecord}
+  let observed : Relation RelationRow := {rows}
+  for (_,population) in observed.groupBy (·.scope) do
+    checkScope plan population.rows
   let some g := plan | return rows.map fun r => ⟨[r],.localRow r.id,false,none,.exact 0⟩
   let keyed : Relation (Subject × RelationRow) := {rows := ← subjects g rows}
   let groups := keyed.groupBy fun (subject,row) => (row.scope,subject)

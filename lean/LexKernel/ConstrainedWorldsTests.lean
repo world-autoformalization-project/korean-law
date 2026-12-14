@@ -1,5 +1,6 @@
 import LexKernel.ConstrainedWorlds
-import LexKernel.Application.SlotAnalysis
+import LexKernel.Application.Evaluate
+import LexKernel.Application.Allocation
 
 namespace LexKernel.ConstrainedWorldsTests
 open Completion Completion.Worlds Application Truth3
@@ -30,6 +31,31 @@ private def prepare (r := rule) (raw := c) :=
 private def duplicate := {c with stipulations := [(finding,tFalse),(finding,tTrue)]}
 #guard (prepare rule duplicate).toOption.isNone
 #guard (prepare rule {duplicate with stipulations := duplicate.stipulations.reverse}).toOption.isNone
+
+-- Call the Lean entry points without JSON admission. A future observation
+-- must be neither exposed by aggregation nor offered for replacement.
+private def withheldRow := {c with
+  fact := fun k => if k == "amount" then some (.number 12) else none
+  slot := fun k => if k == "x" then some (.proved .highProbability) else none
+  disclosed := fun _ => some ⟨2026,4,2⟩}
+
+private def request : Ports.SlotAnalysis.Query := ⟨rule.id,["x"],none,[],false⟩
+#guard (prepare rule withheldRow).toOption.isNone
+private def refused : Bool := match evaluate [{lawPath := "test",statuteId := "test",title := "test",rules := [rule]}]
+    withheldRow [] none none (some request) with
+  | .error e => e == "slot not visible at record cutoff: x"
+  | _ => false
+
+#guard refused
+
+private def groups := claimGroups (some ⟨"participant","family","amount",[],[]⟩)
+  [⟨"1","scope",[],withheldRow,[]⟩,⟨"2","scope",[],withheldRow,[]⟩] false
+private def protectedTotals : Bool := match groups with
+  | .ok [a,b] => [a,b].all fun g => g.total.isNone && g.possible.hi.isNone &&
+      g.members.all fun m => (m.input.fact "amount").isNone
+  | _ => false
+
+#guard protectedTotals
 
 -- x means in the middle band, y means in the unbounded upper tail.
 -- Assignments are correlated by construction, across both slot channels.

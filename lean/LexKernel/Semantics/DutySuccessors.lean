@@ -54,7 +54,7 @@ theorem hidden_fact (p : Plan) (raw : Case) (k : String) (d : Date)
     (recorded : raw.disclosed k = some d) (late : p.knownAt.lt d = true) :
     (p.record raw).fact k = none ∧ (p.record raw).slot k = none ∧
       (p.record raw).assessment k = none := by
-  simp [Plan.record,Case.atRecord,recorded,late]
+  simp [Plan.record,Case.atRecord,Case.visibleAtRecord,recorded,late]
 
 theorem hidden_event (p : Plan) (raw : Case) (k : String) (d : Date)
     (recorded : raw.recorded k = some d) (late : p.knownAt.lt d = true) :
