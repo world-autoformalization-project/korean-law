@@ -1,4 +1,5 @@
 import LexKernel.Laws.Statutes.CivilProcedureAct
+import LexKernel.Semantics.AmountRange
 import LexKernel.Semantics.JudicialConflict
 import LexKernel.Semantics.Priority
 import LexKernel.Semantics.Specialize
@@ -95,6 +96,7 @@ structure Audit where
   current : DutyDay
   findings : List Finding
   grounds : List Ground
+  portion : Option WonRange := none
 
 /-- Do not require the target's own support to defeat a potential opponent.
     Every intermediate decision, however, is a source of the next edge. -/
@@ -163,6 +165,30 @@ theorem Audit.no_double_win (a : Audit) (pos : a.wins true = true) :
 theorem Audit.open_rulings (a : Audit) (h : a.coverage.openRulings = true) :
     a.answer = .tUnknown := by simp [answer,wins,h]
 
+/-- A non-monetary question has one audit with no numeric bounds. -/
+structure Review where
+  first : Audit
+  rest : List Audit
+
+def Review.parts (r : Review) := r.first :: r.rest
+def Review.findings (r : Review) := r.parts.flatMap (·.findings)
+def Review.current (r : Review) := r.first.current
+def Review.grounds (r : Review) := r.first.grounds
+def Review.conflict (r : Review) := r.parts.any Audit.conflict
+
+/-- Disagreement, a gap, or an unresolved part blocks a whole-claim answer. -/
+def Review.answer (r : Review) : Truth3 :=
+  if r.parts.all (fun a => a.answer == r.first.answer) then r.first.answer else .tUnknown
+
+theorem Review.unanimous (r : Review) (settled : r.answer ≠ .tUnknown)
+    (a : Audit) (mem : a ∈ r.parts) : a.answer = r.answer := by
+  unfold answer at *
+  split
+  · rename_i h
+    exact eq_of_beq (List.all_eq_true.mp h a mem)
+  · rename_i h
+    simp [h] at settled
+
 private def isPriority : Judgment → Bool
   | .institution "judicial_priority" _ => true
   | _ => false
@@ -184,14 +210,26 @@ private def checkComparisons (rules : List StatutoryRule) : Except String Unit :
         | _ => false) then
       throw "unreviewed priority used as a premise"
 
+private def amountAt (c : Case) (key : String) : Except String (Option Nat) := do
+  match c.fact key with
+  | none | some .absent => return none
+  | some (.number n) =>
+    if n < 0 then throw "negative civil amount"
+    return some n.toNat
+  | _ => throw "expected an exact civil amount"
+
+/-- Optional limits narrow, but cannot enlarge, the part reached by a
+    decision. An absent limit leaves the statutory test unchanged. -/
+abbrev Limits := List (String × WonRange)
+
 private def review (coverage : Coverage) (i : Issue) (entries : List Candidate) (raw : Case)
-    (history : Record) (current : DutyDay) (layer : EvalLayer) : Except String Audit := do
+    (limits : Limits) (history : Record) (current : DutyDay) (layer : EvalLayer) :
+    Except String Review := do
   checkComparisons current.program.editions
   let selected := entries.filter fun r => r.issue == i && r.recorded.le history.knownAt
-  let findings ← selected.mapM fun r => do
-    return Finding.mk r history (← scope r i.claimant raw layer)
-      (← scope r i.opponent raw layer)
   let names := selected.map Candidate.producer
+  let ids := limits.map Prod.fst
+  unless ids.eraseDups == ids && ids.all names.contains do throw "invalid civil portion"
   let mut grounds := []
   for r in current.program.editions do
     for k in r.claims do
@@ -203,13 +241,37 @@ private def review (coverage : Coverage) (i : Issue) (entries : List Candidate) 
             throw "invalid priority endpoints"
           if names.contains x && names.contains y then
             grounds := Ground.mk r.id (x,y) (current.support r.id k) :: grounds
-  return ⟨coverage,current,findings,grounds⟩
+  let examine := fun (portion : Option WonRange) => do
+    -- 216-2-FULL asks whether the prefix up to the right endpoint is
+    -- covered. No opposed amount cuts the interior of this portion.
+    let localCase := match portion with
+      | none => raw
+      | some p => {raw with fact := fun k =>
+          if k == queryAmount i then some (.number p.upper) else raw.fact k}
+    let findings ← selected.filterMapM fun r => do
+      if let some bound := limits.lookup r.producer then
+        if !portion.any (fun p => bound.contains p.upper) then return none
+      return some (Finding.mk r history (← scope r i.claimant localCase layer)
+        (← scope r i.opponent localCase layer))
+    return Audit.mk coverage current findings grounds portion
+  let visible := raw.atRecord
+  let some total ← amountAt visible (queryAmount i) | do
+    unless limits.isEmpty do throw "missing civil query amount for limited portions"
+    return ⟨← examine none,[]⟩
+  if h : 0 < total then
+    let amounts ← selected.filterMapM fun r =>
+      amountAt visible (observation r "" "civilSetOffOpposedWon")
+    let cuts := amounts ++ limits.flatMap (fun (_,p) => [p.lower,p.upper])
+    let claim : WonRange := ⟨0,total,h⟩
+    let first :: rest := claim.split cuts | throw "empty civil partition"
+    return ⟨← examine (some first),← rest.mapM (fun p => examine (some p))⟩
+  else throw "empty civil query amount"
 
-abbrev Result := Reviewed Audit Audit.answer
+abbrev Result := Reviewed Review Review.answer
 
 def run (coverage : Coverage) (i : Issue) (entries : List Candidate) (before after : List StatutePackage) (raw : Case)
-    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+    (layer := EvalLayer.pleadingClosure) (limits : Limits := []) : Except String Result := do
   if !raw.derivedKeys.isEmpty || i.claimant == i.opponent then throw "invalid civil review record"
-  runWith i entries before after raw layer (fun _ => true) (review coverage i entries raw) Audit.answer
+  runWith i entries before after raw layer (fun _ => true) (review coverage i entries raw limits) Review.answer
 
 end LexKernel.CivilReview
