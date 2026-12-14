@@ -25,6 +25,8 @@
 
 ## 법률 판단을 보류하는 경우
 
+[입력 이전 안내](assessment-migration.md)는 법률 평가로 바뀐 항목과 별도로 제출할 기초사실을 정리합니다.
+
 규칙으로 도출할 수 없는 적용 범위나 우선관계는 `def priority := Slot.legal "priority" "특별규정 적용"`처럼 선언합니다. 긍정 요건은 `.slot priority`, 부정 요건은 `.neg (.slot priority)`로 씁니다. 다음은 이 선언을 사용하는 [시험용 사건](../../lean/LexKernel/LegalAssessmentTests.lean)의 입력 예입니다.
 
 ```json

@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Compare each fixture’s selected guards and signed premises with registered judgment paths and norm grounds.
+- Document the assessment input migration, companion evidence and questions that remain mixed.
 - Project canonical judgment reads, external premises and rebuttal candidates with source sites and polarity.
-- Link housing protection to formation or a separate tenancy and require reasoned assessments of disputed use and Article 10 conflicts.
 - Let a statute require an explicit issue flag for an assessment without using the answer itself to switch branches.
 - Determine the reach of civil judgments from statutory grounds and evaluate separate priority arguments before a later decision.
 - Compose dated acts and transitions with signed prerequisites and check unresolved same-day dependencies.
@@ -209,7 +209,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Select housing renewal periods by the current lease and demand dates, including the 2020 transitional exclusions and the earlier one-month deadline.
 - Match argument attacks against warranted premises, support path-specific challenges and align evidence layers across argument evaluators.
 - Preserve unassigned proof failures, flag procedural defaults at opposite polarities and retire the unchecked generic fixed-point loop.
-- Resolve correlative stipulations consistently and reject conflicts with surviving support on the selected branch.
 - Separate reasoned assessments of unjust infringement, reasonable defense and repeated retrial grounds from evidence grades.
 - Replay past transitions of an expired edition and distinguish continued effects, termination and unknown survival.
 - Keep derived states and amounts unresolved across composition when pleading defaults apply to factual exceptions.
@@ -256,7 +255,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.0] - 2026-12-11
 
 ### Added
-- Link housing protection to formation or a separate tenancy and require reasoned assessments of disputed use and Article 10 conflicts.
 - `ValueExpr` and `BiTemporalTable` (`src/domain/value_expr.ts`) to embed statutory arithmetic and regional tables directly inside IR.
 - `EventTimeline` and per-rule `temporalAnchorKey` for multi-timestamp Bi-Temporal evaluation within a single case.
 - Korean Civil Code Art. 157–161 period calculator (`src/domain/temporal_calc.ts`) and first-class `TemporalEffect` IR.
@@ -275,7 +273,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-12-11
 
 ### Added
-- Link housing protection to formation or a separate tenancy and require reasoned assessments of disputed use and Article 10 conflicts.
 - Hexagonal/DDD layered architecture (`domain/`, `ports/`, `application/`, `infrastructure/`, `laws/`, `interpretive/`, `harness/`).
 - Korean legal hierarchy directory structure (`statutes/civil_code`, `statutes/housing_lease`, `decrees/housing_lease_decree`) with central `src/laws/registry.ts`.
 - ArchUnit-style mechanical architecture fitness tests (`tests/architecture.test.ts`, ArchRules 1–8).
@@ -284,6 +281,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-11
 
 ### Added
-- Link housing protection to formation or a separate tenancy and require reasoned assessments of disputed use and Article 10 conflicts.
 - Initial 2-Plane Pure Statutory Formalization prototype for the Housing Lease Protection Act (`주택임대차보호법`).
 - Lean 4 core types and theorems (`lean/LexKernel/`), TLA+ Jeonse-fraud race condition and amendment specs (`tla/`), and 7-Gate Verification Harness.
