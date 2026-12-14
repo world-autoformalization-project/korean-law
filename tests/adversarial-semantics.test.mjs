@@ -149,7 +149,7 @@ test("Art. 3(4) reports the guard change that retracts a provisional summary", (
   const run = (extra, stipulatedJudgments = []) => {
     const out = evaluate({timeline, facts:{...facts,...extra}, stipulatedJudgments});
     const path = out.judgments.flatMap(j => j.paths).find(p => p.rule === "RULE-HL-3-4");
-    return [out.rules[path.rule].epistemic, path.guardSelections[0]];
+    return [out.rules[path.rule].epistemic, path.guardSelections.find(g => g.keys.includes("housingDelivered"))];
   };
   const [base, summary] = run({});
   assert.deepEqual([base, summary.branch, summary.present], ["true", "fallback", []]);

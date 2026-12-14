@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Scope
 import LexKernel.Laws.Statutes.HousingLease.Transition
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
@@ -16,7 +17,7 @@ def RULE_HL_4_1 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := .absent "contractTermMonths" 또는 .cmp (u := .months) .lt (.input "contractTermMonths") (.const 24)
+  pre := Scope.applicable 그리고 (.absent "contractTermMonths" 또는 .cmp (u := .months) .lt (.input "contractTermMonths") (.const 24))
   exc := some (.neg (.absent "contractTermMonths") 그리고 사실 "tenantClaimsShorterTermValid" "임차인이 2년 미만 기간의 유효함을 주장")
   primary := .position (.immunity "tenant" "landlord"
     { id := "minimum_two_year_lease_term" })
@@ -35,8 +36,8 @@ def RULE_HL_4_2 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (endedLease
-    그리고 사실 "depositUnreturned" "보증금 미반환")
+  pre := Scope.applicable 그리고 ((endedLease
+    그리고 사실 "depositUnreturned" "보증금 미반환"))
   primary := .position (.immunity "tenant" "landlord"
     { id := "statutory_lease_continuation_until_deposit_return" })
   references := ["RULE-HL-4-1"]
@@ -58,8 +59,8 @@ def RULE_HL_6_1 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := .guarded ["leaseExpiryDate"]
-    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noTimelyNotice) noTimelyNotice
+  pre := Scope.applicable 그리고 (.guarded ["leaseExpiryDate"]
+    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noTimelyNotice) noTimelyNotice)
   exc := some ((.cmp (u := .scalar) .ge (.input "rentPeriodsInArrearsAtExpiry") (.const 2)
       또는 .slot HL_SLOT_6_3_MATERIAL_BREACH))
   references := ["RULE-HL-4-1"]
@@ -81,8 +82,8 @@ def RULE_HL_6_1_PRIOR : 규범 := {RULE_HL_6_1 with
   id := "RULE-HL-6-1-PRIOR"
   source := HL_ART_6_1_3_PRIOR
   title := "종전 계약의 한 달 전 기한에 따른 묵시적 갱신"
-  pre := .guarded ["leaseExpiryDate"]
-    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noPriorNotice) noPriorNotice
+  pre := Scope.applicable 그리고 (.guarded ["leaseExpiryDate"]
+    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noPriorNotice) noPriorNotice)
   references := ["RULE-HL-4-1",Transition.noticeReform.id]
   interpretiveCommitments := [
     {phrase := "1개월 전까지", choice := "시행 전 체결·갱신된 계약은 시행 후에도 종전 통지 기간을 적용함"
@@ -103,7 +104,7 @@ def RULE_HL_6_2 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := impliedRenewal
+  pre := Scope.applicable 그리고 (impliedRenewal)
   primary := .position (.immunity "tenant" "landlord"
     { id := "implied_renewal_two_year_term" })
   temporal := some (.duration 24)
@@ -142,7 +143,7 @@ def RULE_HL_6_2_NOTICE : 규범 where
   source := HL_ART_6_2_1_2
   category := .competence
   proponent := "tenant"
-  pre := impliedRenewal
+  pre := Scope.applicable 그리고 (impliedRenewal)
   primary := .position (.power "tenant" "landlord" { id := "notify_lease_termination" })
   coupledArticleJustification := some "공통 원문 중 제1항 통지 권능. 효력 발생은 별도 요건"
 
@@ -201,8 +202,7 @@ def RULE_HL_6_3_1_POWER : 규범 := {RULE_HL_6_3_1 with
   overrides := []
   coupledArticleJustification := some "제1항의 시기와 거절 사유 및 제2항의 행사 횟수에 따른 갱신요구권. 행사 사실과 구별" }
 
-private def observation : ConditionExpr :=
-  사실 "renewedByDemand" "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함" 그리고
+private def compatibleDemand : ConditionExpr :=
   Transition.demandContext 그리고
   .guarded ["tenantDemandedRenewal"] (사실 "tenantDemandedRenewal" "임차인의 갱신요구가 임대인에게 도달함") yes 그리고
   .guarded ["renewalUsedCount"] (.cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)) yes 그리고
@@ -211,6 +211,9 @@ private def observation : ConditionExpr :=
      .temporal (.dayLE (.event Transition.demand) .asOf) 그리고
      .guarded ["leaseExpiryDate"] Transition.demandWindow yes)
     (.guarded ["monthsBeforeExpiry"] (Transition.demandWindow) yes)
+
+private def observation : ConditionExpr :=
+  사실 "renewedByDemand" "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함" 그리고 compatibleDemand
 
 private def renewedOnDemand : ConditionExpr :=
   .guarded ["renewedByDemand"] observation (판단 Concepts.demandExercised.template)
@@ -263,7 +266,7 @@ def RULE_HL_6_3_5 : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := (사실 "refusedUnderActualResidence" "제6조의3 제1항 제8호 실거주 사유로 거절"
-    그리고 Transition.amendmentApplies 그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
+    그리고 compatibleDemand 그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
   exc := some (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY)
   primary := .position (.duty "landlord" "tenant"
     { id := "pay_renewal_refusal_damages" })

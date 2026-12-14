@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Scope
 import LexKernel.Laws.Statutes.HousingLease.Observations
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
@@ -16,9 +17,9 @@ def RULE_HL_3_1 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (사실 "housingDelivered" "주택 인도 완료"
+  pre := Scope.applicable 그리고 ((사실 "housingDelivered" "주택 인도 완료"
     그리고 사실 "residentRegistrationFiled" "전입신고 완료 (주민등록 간주)"
-    그리고 .temporal (.nextDay ["housingDeliveryDate", "residentRegistrationDate"]))
+    그리고 .temporal (.nextDay ["housingDeliveryDate", "residentRegistrationDate"])))
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "opposing_power_against_third_party" })
   references := ["RULE-CIVIL-618"]
@@ -38,11 +39,11 @@ def RULE_HL_3_4 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
+  pre := Scope.applicable 그리고 ((.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
       (판단 Concepts.opposingPower.template)
       ((판단 Concepts.opposingPower.template
         또는 Observations.opposition))
-    그리고 사실 "ownershipTransferred" "임차주택 양도")
+    그리고 사실 "ownershipTransferred" "임차주택 양도"))
   primary := .position (.duty "transferee" "tenant"
     { id := "assume_landlord_position_and_return_deposit" })
   references := ["RULE-HL-3-1"]
@@ -57,12 +58,12 @@ def RULE_HL_3_2_2 : 규범 where
   category := .conduct
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
+  pre := Scope.applicable 그리고 ((.guarded ["housingDelivered","residentRegistrationFiled","housingDeliveryDate","residentRegistrationDate","leaseholdRegistrationCompleted","registrationNamesTenant"]
       (판단 Concepts.opposingPower.template)
       ((판단 Concepts.opposingPower.template
         또는 Observations.opposition))
     그리고 사실 "hasFixedDate" "임대차계약증서 확정일자 구비"
-    그리고 사실 "auctionOrPublicSale" "경매 또는 공매 개시")
+    그리고 사실 "auctionOrPublicSale" "경매 또는 공매 개시"))
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "priority_deposit_repayment_over_junior_creditors" })
   references := ["RULE-HL-3-1"]
@@ -76,9 +77,9 @@ def RULE_HL_3_3_1_APPLY : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (endedLease
+  pre := Scope.applicable 그리고 ((endedLease
     그리고 사실 "depositUnreturned" "보증금 미반환"
-    그리고 Observations.registrationCause)
+    그리고 Observations.registrationCause))
   primary := .position (.power "tenant" "court"
     { id := "initiate_leasehold_registration_proceeding" })
   references := ["RULE-HL-3-1","RULE-HL-3_2-2"]
@@ -93,11 +94,11 @@ def RULE_HL_3_3_1_ORDER : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := (.guarded ["leaseEnded","depositUnreturned",termination.event]
+  pre := Scope.applicable 그리고 ((.guarded ["leaseEnded","depositUnreturned",termination.event]
       (endedLease 그리고 사실 "depositUnreturned" "보증금 미반환" 그리고
        사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
       (사실 "leaseholdRegApplicationFiled" "임차인의 임차권등기명령 신청 접수")
-    그리고 Observations.registrationCause)
+    그리고 Observations.registrationCause))
   primary := .position (.power "court" "landlord"
     { id := "issue_leasehold_registration_order" })
   references := ["RULE-HL-3_3-1-APPLY"]
@@ -119,7 +120,7 @@ def RULE_HL_3_3_5_ACQUIRE : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := Observations.registration 그리고 Observations.namedTenant 그리고 .neg Observations.priorRights
+  pre := Scope.applicable 그리고 (Observations.registration 그리고 Observations.namedTenant 그리고 .neg Observations.priorRights)
   exc := some Observations.subsequentTenant
   interpretiveCommitments := registrationScope
   primary := .position (.immunity "tenant" "thirdParty"
@@ -136,7 +137,7 @@ def RULE_HL_3_3_5_PRESERVE : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := Observations.registration 그리고 Observations.namedTenant 그리고 Observations.priorRights
+  pre := Scope.applicable 그리고 (Observations.registration 그리고 Observations.namedTenant 그리고 Observations.priorRights)
   exc := some Observations.subsequentTenant
   interpretiveCommitments := registrationScope
   primary := .position (.immunity "tenant" "thirdParty"
@@ -153,8 +154,8 @@ def RULE_HL_3_3_6 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "auctionCourt"
-  pre := (Observations.registration
-    그리고 Observations.subsequentTenant)
+  pre := Scope.applicable 그리고 ((Observations.registration
+    그리고 Observations.subsequentTenant))
   primary := .position (.noRight "tenant" "auctionCourt"
     { id := "super_priority_deposit_repayment" })
   references := ["RULE-HL-3_3-5-ACQUIRE","RULE-HL-3_3-5-PRESERVE","RULE-HL-8-1"]

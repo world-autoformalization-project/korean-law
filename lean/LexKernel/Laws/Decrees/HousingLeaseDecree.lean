@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Scope
 import LexKernel.Laws.Statutes.HousingLease.Observations
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 
@@ -69,7 +70,7 @@ private def protection (id title version : String) (source : Source) : 규범 wh
   category := .conduct
   mandatory := true
   proponent := "tenant"
-  pre := 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
+  pre := Statutes.HousingLease.Scope.applicable 그리고 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
     판단 (Statutes.HousingLease.Concepts.decreeThresholdMet.template)
   exc := some Statutes.HousingLease.Observations.subsequentTenant
   primary := .position (.claim "tenant" "auctionCourt"

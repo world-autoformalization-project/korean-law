@@ -20,6 +20,9 @@ def statute : StatutePackage where
     .nonnegative "HL-IC-NON-NEGATIVE-VALUES" ["currentRentWon","requestedRentWon","localOrdinanceCapBps",
       "maxRentPeriodsInArrearsByDemand","rentPeriodsInArrearsAtExpiry","renewalUsedCount","monthsBeforeExpiry","monthsSinceLastIncrease",
       "contractTermMonths","monthlyConvertedRentWon","actualDamagesWon"],
+    .assessmentContext residential.id "housingUseDisputed",
+    .assessmentContext temporary.id "housingUseDisputed",
+    .redundant "HL-IC-ART2-CHECK-LEASE-BASIS" ["agreedUseAndProfit","agreedRentPayment"] ["existingHousingLease"],
     .redundant "HL-IC-ART7-DATE-VS-MONTHS" ["lastRentAgreementOrIncreaseDate"] ["monthsSinceLastIncrease"],
     .redundant "HL-IC-ART6_3-CHECK-OBSERVATION-DATES" ["tenantDemandedRenewal"] ["renewedByDemand"],
     .redundant "HL-IC-ART6_3-DATE-VS-MONTHS" ["leaseExpiryDate","renewalDemandDate"] ["monthsBeforeExpiry"]]
@@ -28,6 +31,8 @@ def statute : StatutePackage where
   title := "주택임대차보호법"
   statuteId := "KR-LAW-HOUSING-LEASE"
   rules := [
+    Scope.covered,
+    Scope.excluded,
     RULE_HL_3_1,
     RULE_HL_3_4,
     RULE_HL_3_2_2,

@@ -71,7 +71,7 @@ theorem implied_renewal_after_expiry (d : Date)
   simp only [RULE_HL_6_1, Program.lower, Program.guardSelected, present, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact] at pre
-  have h := (possible_and pre).1
+  have h := (possible_and (possible_and pre).2).1
   simp [TemporalEffect.holds, expiry] at h
   cases a : d.lt c.timeline.asOf <;> simp [a] at h ⊢
   contradiction
@@ -91,12 +91,12 @@ theorem unproven_cause_blocks_registration (who : String) (std : ProofStandard)
   · have pre := h.1
     simp only [RULE_HL_3_3_1_ORDER, Observations.registrationCause, Program.lower, eval_cAnd, eval_cOr,
       eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
-    have bad := (possible_and pre).2
+    have bad := (possible_and (possible_and pre).2).2
     rcases layer with rfl|rfl <;> contradiction
   · have pre := h.1
     simp only [RULE_HL_3_3_1_APPLY, Observations.registrationCause, Program.lower, eval_cAnd, eval_cOr,
       eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact, evidence, cause] at pre
-    have bad := (possible_and (possible_and pre).2).2
+    have bad := (possible_and (possible_and (possible_and pre).2).2).2
     rcases layer with rfl|rfl <;> contradiction
 
 theorem later_tenant_blocked_by_both_decrees
