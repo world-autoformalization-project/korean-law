@@ -68,6 +68,16 @@ const core=["NormativeIR","Semantics","Core"];
 test("1 Pure domain",()=>checkGroup(/^(Core\.|Semantics\/|NormativeIR\/)/,core));
 test("2 Ports cannot reach implementations",()=>checkGroup(/^Ports\//,[...core,"Ports"]));
 test("3 Application depends on pure modules and ports",()=>checkGroup(/^Application\//,[...core,"Ports","Application"]));
+test("registered-law adapters have explicit roles outside the generic engine",()=>{
+  checkGroup(/^CivilReview\.lean$/, [...core,"Laws"]);
+  checkGroup(/^ConstrainedWorlds\.lean$/, ["CompletionBoundary"]);
+  const adapter=graph.get("LexKernel.CivilReview");
+  assert.deepEqual(adapter.filter(m=>m.startsWith("LexKernel.Laws.")),
+    ["LexKernel.Laws.Statutes.CivilProcedureAct"]);
+  const probes=graph.get("LexKernel.RegisteredCompositionTests");
+  assert.deepEqual(probes.filter(m=>m.startsWith("LexKernel.Laws.")),["LexKernel.Laws.Registry"]);
+  assert.ok(!graph.get("Main").some(m=>m.endsWith("Tests")));
+});
 test("4 Statutes are declarative and reachable from the Lean registry",()=>{
   checkGroup(/^Laws\//,["Laws","NormativeIR","Core"]);
   checkReachable(graph,["LexKernel","Main"],graph.keys());
