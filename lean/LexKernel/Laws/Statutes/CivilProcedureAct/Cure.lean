@@ -49,13 +49,13 @@ def RULE_CIVPROC_173_1 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "cureApplicant"
-  pre := .slot unavoidable 그리고 reached 그리고
+  pre := (.slot obstacle 그리고 .slot unavoidable) 그리고 reached 그리고
     .clause "period" (missed 그리고 curePeriod foreignAtRemoval)
   primary := Concepts.cureAvailable.template
   references := [RULE_CIVPROC_173_1_START.id]
   interpretiveCommitments := [
-    {phrase := "책임질 수 없는 사유", choice := "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함"
-     rationale := "기간이 지난 사실만으로 추후보완을 인정하지 않음",status := .openForPlane2},
+    {phrase := "책임질 수 없는 사유", choice := "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함"
+     rationale := "장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음",status := .openForPlane2},
     {phrase := "그 사유가 없어진 날부터", choice := "사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함"
      rationale := "불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임"},
     {phrase := "외국에 있던 당사자", choice := "사유 소멸 당시 해당 당사자의 소재를 확인함"

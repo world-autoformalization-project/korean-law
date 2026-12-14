@@ -14,11 +14,11 @@ def RULE_CIVPROC_216_1 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "proponent"
-  pre := finality 그리고 .neg setOff 그리고 .slot operativePart
+  pre := finality 그리고 .neg setOff 그리고 .slot orderText 그리고 .slot operativePart
   primary := Concepts.operativeScope.template
   references := [RULE_CIVPROC_498.id]
   interpretiveCommitments := [
-    {phrase := "주문에 포함된 것", choice := "주문에 포함되는 판단을 특정하고 상계 판단은 제2항 경로로 별도 심사함"
+    {phrase := "주문에 포함된 것", choice := "주문 문언의 증명과 그 범위에 관한 법률 판단을 나누고 상계 판단은 제2항 경로로 별도 심사함"
      rationale := "이유에 언급되는 모든 사실에 효력을 확장하거나 상계의 한도를 우회하지 않음"
      status := .openForPlane2}]
 
@@ -69,7 +69,7 @@ def RULE_CIVPROC_216_BIND : 규범 where
   references := [RULE_CIVPROC_216_1.id,RULE_CIVPROC_216_2_FULL.id,
     RULE_CIVPROC_218_1.id,RULE_CIVPROC_218_3.id]
   interpretiveCommitments := [
-    {phrase := "기판력", choice := "후소에서 전소 판단과 저촉되는 판단을 할 수 없는 범위를 특정함"
+    {phrase := "기판력", choice := "전소 판단과 저촉되는 후소 쟁점의 동일성은 증명도와 별개인 법률 판단으로 받음"
      rationale := "선행 판단의 정당성이나 후소의 구체적 재판 형식을 이 판단에서 도출하지 않음"
      status := .openForPlane2}]
 

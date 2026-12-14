@@ -23,8 +23,8 @@ def RULE_AL_5_CURE : 규범 where
   pre := (forOriginal 또는 forRetrial) 그리고 .slot foreignCure
   primary := cureAbroad.template
   interpretiveCommitments := [
-    {phrase := "국외에서의 소송행위추완", choice := "보완하는 당사자와 행위를 맞춘 뒤 국외 추완 해당성을 별도 판단함"
-     rationale := "원래의 제3자 재심청구에 관한 국외 판단과 공유하지 않음",status := .openForPlane2}]
+    {phrase := "국외에서의 소송행위추완", choice := "해당 당사자와 보완 행위의 장소 등 자료를 검토한 국외 추완 해당성을 법률 판단으로 받음"
+     rationale := "원래의 제3자 재심청구에 관한 판단과 장애 소멸 당시의 국외 체류 사실을 구별함",status := .openForPlane2}]
 
 /-- Check the peremptory clock at filing without importing other grounds
     of dismissal. Without a filing record we still require actual omission. -/

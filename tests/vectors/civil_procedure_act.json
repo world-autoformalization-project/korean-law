@@ -18,10 +18,18 @@
       },
       "slotInputs": {
         "CIVPROC-216-OPERATIVE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조 제1항",
+          "reason": "주문에 적힌 급부와 후소에서 다투는 급부의 범위가 일치한다고 보았다."
         },
         "CIVPROC-216-IDENTITY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조",
+          "reason": "후소가 전소의 기준시점과 청구 부분을 그대로 대상으로 삼는다고 보았다."
+        },
+        "CIVPROC-216-ORDER-TEXT": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -61,6 +69,12 @@
       },
       "slotInputs": {
         "CIVPROC-173-UNAVOIDABLE": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제173조 제1항",
+          "reason": "통상적인 주의를 기울여도 기간 내 소송행위를 할 수 없는 장애였다고 보았다."
+        },
+        "CIVPROC-173-OBSTACLE": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -98,10 +112,18 @@
       },
       "slotInputs": {
         "CIVPROC-216-OPERATIVE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조 제1항",
+          "reason": "주문에 적힌 급부와 후소에서 다투는 급부의 범위가 일치한다고 보았다."
         },
         "CIVPROC-216-IDENTITY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조",
+          "reason": "후소가 전소의 기준시점과 청구 부분을 그대로 대상으로 삼는다고 보았다."
+        },
+        "CIVPROC-216-ORDER-TEXT": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -144,10 +166,18 @@
       },
       "slotInputs": {
         "CIVPROC-216-OPERATIVE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조 제1항",
+          "reason": "주문에 적힌 급부와 후소에서 다투는 급부의 범위가 일치한다고 보았다."
         },
         "CIVPROC-216-IDENTITY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조",
+          "reason": "후소가 전소의 기준시점과 청구 부분을 그대로 대상으로 삼는다고 보았다."
+        },
+        "CIVPROC-216-ORDER-TEXT": {
           "kind": "proved",
           "std": "highProbability"
         }
@@ -185,10 +215,18 @@
       },
       "slotInputs": {
         "CIVPROC-216-OPERATIVE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조 제1항",
+          "reason": "주문에 적힌 급부와 후소에서 다투는 급부의 범위가 일치한다고 보았다."
         },
         "CIVPROC-216-IDENTITY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제216조",
+          "reason": "후소가 전소의 기준시점과 청구 부분을 그대로 대상으로 삼는다고 보았다."
+        },
+        "CIVPROC-216-ORDER-TEXT": {
           "kind": "proved",
           "std": "highProbability"
         }

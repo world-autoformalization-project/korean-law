@@ -1071,18 +1071,26 @@
       },
       "slotInputs": {
         "CIVPROC-173-UNAVOIDABLE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제173조 제1항",
+          "reason": "통상적인 주의를 기울여도 기간 내 소송행위를 할 수 없는 장애였다고 보았다."
         },
         "AL-SLOT-5-CURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제5조",
+          "reason": "해당 보완 행위를 외국에서 하는 경우로 보았다."
         },
         "AL-SLOT-8-CURE": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제8조 제2항",
           "reason": "이 원고의 취소소송 제기기간 도과에 관해 추후보완을 배제하는 특별규정이 없다고 보았다."
+        },
+        "CIVPROC-173-OBSTACLE": {
+          "kind": "proved",
+          "std": "highProbability"
         }
       }
     },
@@ -1132,18 +1140,26 @@
       },
       "slotInputs": {
         "CIVPROC-173-UNAVOIDABLE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제173조 제1항",
+          "reason": "통상적인 주의를 기울여도 기간 내 소송행위를 할 수 없는 장애였다고 보았다."
         },
         "AL-SLOT-5-CURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제5조",
+          "reason": "해당 보완 행위를 외국에서 하는 경우로 보았다."
         },
         "AL-SLOT-8-CURE": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제8조 제2항",
           "reason": "이 취소소송에서 국외 추완의 기간 외에는 민사소송법 제173조의 준용을 제한하는 특별규정이 없다고 보았다."
+        },
+        "CIVPROC-173-OBSTACLE": {
+          "kind": "proved",
+          "std": "highProbability"
         }
       }
     },
@@ -1188,12 +1204,16 @@
       },
       "slotInputs": {
         "CIVPROC-173-UNAVOIDABLE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "민사소송법 제173조 제1항",
+          "reason": "통상적인 주의를 기울여도 기간 내 소송행위를 할 수 없는 장애였다고 보았다."
         },
         "AL-SLOT-5-CURE": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정소송법 제5조",
+          "reason": "장애가 소멸한 당시의 소재지와 달리 보완 행위는 국내에서 하는 경우로 보았다."
         },
         "AL-SLOT-8-CURE": {
           "kind": "assessment",
@@ -1206,6 +1226,10 @@
           "value": true,
           "basis": "행정소송법 제8조 제2항과 민사소송법 제173조 제1항 단서",
           "reason": "제5조에서 정한 국외 추완에 해당하지 않는 이 신청에도 사유 소멸 당시의 소재에 관한 단서는 준용된다고 보았다."
+        },
+        "CIVPROC-173-OBSTACLE": {
+          "kind": "proved",
+          "std": "highProbability"
         }
       }
     },

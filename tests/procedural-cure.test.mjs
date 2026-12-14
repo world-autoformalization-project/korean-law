@@ -7,6 +7,7 @@ const binary = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" 
 const records = ["civil_procedure_act", "administrative_litigation_act"]
   .flatMap(name => JSON.parse(readFileSync("tests/vectors/" + name + ".json", "utf8")));
 const yes = {kind:"proved", std:"highProbability"};
+const cause = records.find(x=>x.vectorId==="CIVPROC_CURE").request.slotInputs["CIVPROC-173-UNAVOIDABLE"];
 const referral = {kind:"assessment", value:true, basis:"행정소송법 제8조 제2항",
   reason:"해당 재심청구에 대한 추후보완의 준용을 배제하는 특별규정은 없다고 보았다."};
 const rejected = {...referral, value:false, reason:"이 신청의 추후보완에는 특별규정이 우선한다고 가정했다."};
@@ -38,7 +39,7 @@ test("the civil and adapted conclusions have distinct grounds even with the same
   const admin = assess("AL_8_FOREIGN_PROVISO", "2026-12-16", {});
   const excluded = assess("AL_8_FOREIGN_PROVISO", "2026-12-16", {}, {}, {"AL-SLOT-8-CURE":rejected});
   const noCause = assess("AL_8_FOREIGN_PROVISO", "2026-12-16", {}, {},
-    {"CIVPROC-173-UNAVOIDABLE":{...yes,kind:"disproved"}});
+    {"CIVPROC-173-UNAVOIDABLE":{...cause,value:false,reason:"당사자에게 귀책이 있다고 가정했다."}});
   for (const layer of layers) {
     assert.equal(civil.claim("available")[layer],"true");
     assert.equal(civil.norm("AVAILABLE")[layer],"false");
@@ -99,7 +100,7 @@ test("the proviso needs an independent legal answer and the party's location at 
 });
 
 test("proof grades cannot supply legal scope or settle it through the applicant's burden", () => {
-  for (const key of ["AL-SLOT-8-CURE","AL-SLOT-8-FOREIGN"]) {
+  for (const key of ["AL-SLOT-8-CURE","AL-SLOT-8-FOREIGN","CIVPROC-173-UNAVOIDABLE"]) {
     for (const value of [yes,{...yes,kind:"disproved"},unresolved,{...referral,std:yes.std}]) {
       const result = evaluate("AL_8_FOREIGN_PROVISO","2026-12-16",{}, {}, {[key]:value});
       assert.ok(result.error);
@@ -107,6 +108,19 @@ test("proof grades cannot supply legal scope or settle it through the applicant'
     }
     const pending = assess("AL_8_FOREIGN_PROVISO","2026-12-16",{}, {}, {[key]:undefined});
     for (const layer of layers) assert.equal(pending.norm("AVAILABLE")[layer],"unknown");
+  }
+});
+
+test("the location of cure is assessed independently of the applicant's location at removal", () => {
+  const key = "AL-SLOT-5-CURE";
+  const day = "2026-12-31";
+  assert.ok(evaluate("AL_8_CURE",day,{}, {}, {[key]:yes}).error);
+  for (const value of [undefined,"undecided"]) {
+    const open = assess("AL_8_CURE",day,{}, {}, {[key]:value});
+    for (const layer of layers) {
+      assert.equal(open.rule("AL-5-CURE")[layer],"unknown");
+      assert.equal(open.norm("AVAILABLE")[layer],"unknown");
+    }
   }
 });
 
@@ -181,7 +195,7 @@ test("failure to prove an extension cannot prove the period elapsed for another 
     const result = assess("AL_31_THIRD", day,
       {adminRetrialShortExtended:extension, adminCureForRetrial:true, adminCureActMissed:true},
       {adminRetrialDate:day, cureObstacleEndedDate:day, adminRetrialShortEnd:"2026-10-06"},
-      {"AL-SLOT-8-CURE":referral, "CIVPROC-173-UNAVOIDABLE":yes});
+      {"AL-SLOT-8-CURE":referral, "CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause});
     for (const rule of ["AL-31-2-FILED-LATE", "AL-8-2-CURE-APPLIED"])
       for (const layer of layers) {
         const value = result.rule(rule)[layer];

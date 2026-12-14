@@ -44,15 +44,18 @@ private def trueKeys := "ground" :: entries.flatMap fun e =>
     observation e "A" "civilNamedParty",observation e "B" "civilNamedParty"]
 private def falseKeys := entries.map (common · "civilSetOffIssue")
 private def deadlines := entries.map (common · "civilAppealLastDay")
-private def slots := entries.flatMap fun e => [common e sameIssue.id,common e operativePart.id]
+private def scopeQuestions := entries.flatMap fun e => [common e sameIssue.id,common e operativePart.id]
 
 private def raw : Case where
   timeline := ⟨deadline.next,fun k => if deadlines.contains k then some deadline else none⟩
   fact := fun k => if trueKeys.contains k then some (.flag true)
     else if falseKeys.contains k then some (.flag false) else none
-  slot := fun k => if slots.contains k then some (.proved .highProbability) else none
-  assessment := fun k => if ["ab","ba","ac","cb","cd","da","bc"].contains k then
-    some ⟨true,"hypothesis","the stated priority ground applies"⟩ else none
+  slot := fun k => if entries.any (fun e => common e orderText.id == k) then
+    some (.proved .highProbability) else none
+  assessment := fun k => if scopeQuestions.contains k then
+    some ⟨true,"fixture","the operative part concerns the same disputed claim"⟩
+    else if ["ab","ba","ac","cb","cd","da","bc"].contains k then
+      some ⟨true,"hypothesis","the stated priority ground applies"⟩ else none
 
 private def run (xs : List Candidate) (gs : List StatutoryRule) (input := raw) :=
   CivilReview.run ⟨false,false⟩ issue xs (law (xs.map disposition ++ gs)) (law [grant,unlessGranted]) input
@@ -130,10 +133,29 @@ private def succession (day : Date) : Case := {raw with
     if k == observation b "B" "civilNamedParty" then some (.flag false)
     else if k == common b "civilWithoutArgument" then some (.flag true)
     else raw.fact k
-  slot := fun k =>
-    if k == observation b "B" successor.id then some (.proved .highProbability)
+  assessment := fun k =>
+    if k == observation b "B" successor.id then some ⟨true,"fixture","B qualifies as successor"⟩
     else if [custodian.id,beneficiary.id].any (fun s => k == observation b "B" s)
-      then some (.disproved .highProbability) else raw.slot k}
+      then some ⟨false,"fixture","no independent personal basis"⟩ else raw.assessment k}
+
+-- A weak proof cannot supply, or discharge, an unresolved legal assessment.
+private def openAppeal : Case := {raw with
+  timeline := ⟨deadline.next,fun k =>
+    if k == common b "civilAppealDate" then some issued.next else raw.timeline.event k⟩}
+private def undecidedScope (c : Case) (layer : Semantics.EvalLayer) : Option (List Truth3) := do
+  let t ← (CivilReview.run ⟨false,false⟩ issue [a,b] (law [disposition a,disposition b])
+    (law [grant,unlessGranted]) c layer).toOption
+  return [t.paths.answer,t.support grant.id grant.primary,t.support unlessGranted.id unlessGranted.primary]
+
+#guard [Semantics.EvalLayer.epistemic,.adjudicative,.pleadingClosure].all fun l =>
+  undecidedScope openAppeal l == some unknown &&
+    undecidedScope (hidden (common b sameIssue.id)) l == some unknown
+#guard check [a,b] [] {openAppeal with
+  slot := fun k => if k == common b admissibleAppeal.id then some (.proved .primaFacie)
+    else raw.slot k} == none
+#guard check [a,b] [] {raw with
+  slot := fun k => if k == common b sameIssue.id then some (.proved .primaFacie)
+    else raw.slot k} == none
 
 #guard check [a,b] [prefer b a] (succession ⟨2026,12,6⟩) == some (false,yes)
 #guard check [a,b] [prefer b a] (succession issued) == some (false,unknown)

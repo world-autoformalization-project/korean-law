@@ -46,8 +46,10 @@
    [제498조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0498&lsiSeq=290113&urlMode=lsScJoRltInfoR)의
    확정 장애, [제216조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1027304865)의
    주문 및 상계 대항액 한도, [제218조](https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20261002&lsiSeq=290113)의
-   인적 범위와 승계 시기의 추정을 거친다. 쟁점 동일성은 기존 `CIVPROC-216-IDENTITY`
-   슬롯에서 확인한다. 제218조제4항의 가집행 준용 경로만으로는 구속을 인정하지 않는다.
+   인적 범위와 승계 시기의 추정을 거친다. 쟁점 동일성, 상소의 적법성, 승계인 해당성은
+   [별도 법률 판단](civil-procedure.md#법률-판단과-기초사실을-입력하는-방법)으로 받는다.
+   소지와 소송수행의 기초사실 또한 대상자마다 구별한다.
+   제218조제4항의 가집행 준용 경로만으로는 구속을 인정하지 않는다.
 4. 각 판결 x의 유효한 지지 S(x)는 선고 당시의 내용 지지와 양 당사자에 대한
    구속의 [세 값 논리곱](epistemic-semantics.md)이다. `Finding.supported`는
    S(x)가 참이면 세 경로가 모두 참임을 보인다. `paths.parts`의 각 구간에서

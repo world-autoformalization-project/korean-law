@@ -2,8 +2,8 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.Administration
 
-def foreignCure : Slot :=
-  ⟨"AL-SLOT-5-CURE","이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함","cureApplicant",.highProbability⟩
+def foreignCure := Slot.legal "AL-SLOT-5-CURE"
+  "이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당하는가"
 def civilCureApplies := Slot.legal "AL-SLOT-8-CURE"
   "이 행위의 추후보완에 행정소송법상 특별규정이 없는 범위에서 민사소송법 제173조를 준용할 수 있는가"
 def foreignRemovalApplies := Slot.legal "AL-SLOT-8-FOREIGN"

@@ -41,8 +41,9 @@ private def scenario (day : Nat) (provisional : Bool) : Except String (List Trut
       | "civilSetOffIssue" => some (.flag false)
       | "civilProvisionalEnforcement" => some (.flag provisional)
       | _ => none
-    slot := fun k => if [operativePart.id,sameIssue.id].contains k then
-      some (.proved .highProbability) else none }
+    slot := fun k => if k == orderText.id then some (.proved .highProbability) else none
+    assessment := fun k => if [operativePart.id,sameIssue.id].contains k then
+      some ⟨true,"fixture","same claim and dispositive ruling"⟩ else none }
   let p ← buildProgram [statute,{
     lawPath := "test",statuteId := "test",title := "test",
     rules := [contrary,revisit]}] c
@@ -67,9 +68,11 @@ private def isolate (target : String) : Except String (List Truth3) := do
       | "civilProvisionalEnforcement" | "civilSuccessionOccurred" | "civilWithoutArgument"
       | "civilSuccessionNotStated" => some (.flag true)
       | _ => none
-    slot := fun k => if [operativePart.id,sameIssue.id,successor.id].contains k then
-      some (.proved .highProbability) else if [custodian.id,beneficiary.id].contains k then
-        some (.disproved .highProbability) else none }
+    slot := fun k => if k == orderText.id then some (.proved .highProbability) else none
+    assessment := fun k => if [operativePart.id,sameIssue.id,successor.id].contains k then
+      some ⟨true,"fixture","same claim and successor"⟩
+      else if [custodian.id,beneficiary.id].contains k then
+        some ⟨false,"fixture","no independent personal basis"⟩ else none }
   let p ← buildProgram [statute,{
     lawPath := "test",statuteId := "test",title := "test",rules := [denial]}] c
   let d := (p.historyDecision c).closure
