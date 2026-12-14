@@ -218,6 +218,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validate affirmative identity assertions only for explicitly paired parties in the selected profile.
 - Preserve ordered party and object bindings in transition records and state ports across direct and adapted exercises.
 - Reject cross-stage reuse of a factual, slot or quantity key with a different declaration in a shared case.
+- Validate civil judgment records and allocation rows before amount limits or disclosure cutoffs can hide malformed observations.
 - Keep a change unresolved when the evidence and procedural decision disagree, while retaining independently established blockers.
 - Carry the identified bill, application or seat through the obligation record without replacing the separate exercise identifier.
 - Apply retroactive effects to the persons and act bound by the same institutional conclusion.

@@ -34,8 +34,10 @@ structure Scope where
 
 def Scope.support (s : Scope) := s.day.support RULE_CIVPROC_216_BIND.id s.binding
 
-private def scope (r : Candidate) (person : String) (raw : Case) (layer : EvalLayer) :
-    Except String Scope := do
+/-- Validate both personal records before narrowing the claim. The amount
+    changes a numeric comparison, never the applicable editions or binding. -/
+private def prepareScope (r : Candidate) (person : String) (raw : Case) (layer : EvalLayer) :
+    Except String (Option WonRange → Scope) := do
   let key := observation r person
   if raw.present (key announced) || (raw.recorded (key announced)).isSome ||
       (raw.timeline.event (key "asOf")).isSome then throw "duplicate civil decision date"
@@ -57,7 +59,13 @@ private def scope (r : Candidate) (person : String) (raw : Case) (layer : EvalLa
   let (laws,c) ← Grounding.specialize pairs [statute] c (some (row,args))
   checkRecordDates (ObservationKeys.ofRules statute.rules) c
   let p ← buildProgram laws c
-  return ⟨person,bound,⟨p,c.atRecord,(p.effectsAt c layer).result⟩⟩
+  return fun portion =>
+    -- 216-2-FULL asks whether the prefix through this endpoint is covered.
+    let input := match portion with
+      | none => c
+      | some part => {c with fact := fun k =>
+          if k == "civilSetOffQueryWon" then some (.number part.upper) else c.fact k}
+    ⟨person,bound,⟨p,input.atRecord,(p.effectsAt input layer).result⟩⟩
 
 structure Finding where
   entry : Candidate
@@ -241,30 +249,27 @@ private def review (coverage : Coverage) (i : Issue) (entries : List Candidate) 
             throw "invalid priority endpoints"
           if names.contains x && names.contains y then
             grounds := Ground.mk r.id (x,y) (current.support r.id k) :: grounds
-  let examine := fun (portion : Option WonRange) => do
-    -- 216-2-FULL asks whether the prefix up to the right endpoint is
-    -- covered. No opposed amount cuts the interior of this portion.
-    let localCase := match portion with
-      | none => raw
-      | some p => {raw with fact := fun k =>
-          if k == queryAmount i then some (.number p.upper) else raw.fact k}
-    let findings ← selected.filterMapM fun r => do
+  let prepared ← selected.mapM fun r => do
+    let claimant ← prepareScope r i.claimant raw layer
+    let opponent ← prepareScope r i.opponent raw layer
+    return (r,claimant,opponent)
+  let examine := fun (portion : Option WonRange) =>
+    let findings := prepared.filterMap fun (r,claimant,opponent) => do
       if let some bound := limits.lookup r.producer then
-        if !portion.any (fun p => bound.contains p.upper) then return none
-      return some (Finding.mk r history (← scope r i.claimant localCase layer)
-        (← scope r i.opponent localCase layer))
-    return Audit.mk coverage current findings grounds portion
+        guard (portion.any fun p => bound.contains p.upper)
+      return Finding.mk r history (claimant portion) (opponent portion)
+    Audit.mk coverage current findings grounds portion
   let visible := raw.atRecord
   let some total ← amountAt visible (queryAmount i) | do
     unless limits.isEmpty do throw "missing civil query amount for limited portions"
-    return ⟨← examine none,[]⟩
+    return ⟨examine none,[]⟩
   if h : 0 < total then
     let amounts ← selected.filterMapM fun r =>
       amountAt visible (observation r "" "civilSetOffOpposedWon")
     let cuts := amounts ++ limits.flatMap (fun (_,p) => [p.lower,p.upper])
     let claim : WonRange := ⟨0,total,h⟩
     let first :: rest := claim.split cuts | throw "empty civil partition"
-    return ⟨← examine (some first),← rest.mapM (fun p => examine (some p))⟩
+    return ⟨examine (some first),rest.map (fun p => examine (some p))⟩
   else throw "empty civil query amount"
 
 abbrev Result := Reviewed Review Review.answer

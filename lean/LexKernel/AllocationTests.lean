@@ -121,6 +121,24 @@ private def commonGrant : Except String Unit := do
       (← amounts rejected) == [("x","A",60,60),("y","A",0,0)] do
     throw "an individual grant cannot authorize a grouped award"
 
+-- A misplaced proof in a later row is invalid even before disclosure.
+private def rawRows (pre : ConditionExpr) (hidden submitted : Bool) : Bool :=
+  let r := row "B"
+  let input := {r.input with
+    slot := fun k => if submitted && k == "detail" then some (.proved .highProbability) else none
+    disclosed := fun k => if hidden && k == "detail" then some ⟨2026,1,2⟩ else none}
+  let laws := [program [{ordinary with pre},one,two] [x,y]]
+  (distribution laws [row "A",{r with input}] false).toOption.isSome
+
+private def legal : ConditionExpr := .slot (.legal "detail" "scope")
+private def guarded : ConditionExpr := .guarded ["detail"] (.fact "detail" "detail") ordinary.pre
+#guard rawRows legal false false
+#guard rawRows guarded false false
+#guard rawRows (.slot (.proof ⟨"detail","detail","owner",.highProbability⟩)) true true
+#guard !rawRows legal false true
+#guard !rawRows legal true true
+#guard !rawRows guarded true true
+
 #guard partialMembership.toOption.isSome
 #guard commonGrant.toOption.isSome
 #guard check.toOption.isSome
