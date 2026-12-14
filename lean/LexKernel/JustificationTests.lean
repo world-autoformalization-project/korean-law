@@ -67,4 +67,8 @@ example : (assess trial.burdens charge allegation (trial.evidence.lookup allegat
     outcome trial broad charge = some .tFalse ∧ outcome trial broad initial = some .tTrue ∧
     outcome {trial with evidence := []} broad charge = some .tUnknown := by decide
 
+#guard (trial.resolve charge broad .epistemic).toOption == some .tUnknown
+#guard (trial.resolve charge broad .adjudicative).toOption == some .tFalse
+#guard (singleRoute (.path "base" contract) |>.resolveAll hearing).toOption.isNone
+
 end LexKernel.JustificationTests
