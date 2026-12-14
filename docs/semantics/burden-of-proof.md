@@ -28,6 +28,12 @@
 
 [관찰 일관성 증명](../../lean/LexKernel/LoweringSafety.lean)의 `unassigned_consistent`는 같은 시점·증명도에서 부담이 배정되지 않은 사실의 긍정과 부정이 모두 확정될 수 없음을 보입니다. 의결 안건과 공포자에 관한 [경계 검사](../../tests/constitutional-institutions.test.mjs)에서는 임의로 제출한 부담자만 달라져도 두 권능이 동시에 성립하던 오류를 재현합니다. 시간·절차나 할당이 다른 두 판단의 일치까지 보장하지 않습니다.
 
+### 양극성 반복의 확인
+
+한 경로의 같은 날짜에 동일한 증거가 양쪽 극성에서 모두 증명책임으로 처리되면 `judgments[].paths[].oppositeBurdenPolarities`에 입력 종류, 키와 평가일이 나타납니다. 예를 들어 상대방이 X를 부담하고 명시적으로 증명에 실패하면 X ∧ ¬X는 증거 층에서 미정이지만 두 위치의 절차상 대체값 때문에 재판 층에서 채택될 수 있습니다. 이는 해당 절차의 결과입니다. 두 진술이 모두 증명되었다고 해석할 수 없습니다. 실제 위험 부담자는 각 `evidenceReferences`에서 확인합니다. 경고는 선택된 분기의 구조를 보여 주며 결과를 변경하지 않습니다.
+
+`EpistemicStatus.evalAdjudicative`에 부담자와 역할을 주지 않으면 미정을 유지합니다. 보고된 부담자를 쓰려면 `FactFallback.fromRecord`를 선택합니다. [실행 예제](../../lean/LexKernel/LegalAssessmentTests.lean)는 입력 생략, 증명도 미달과 양극성 반복을 비교합니다.
+
 ## 종결 정책
 
 다음 표는 오류와 외부 공격이 없고 법률 판단과 다른 규칙의 결론을 포함하지 않는 단일 규칙의 본문에 대한 것입니다. `openRecord`는 재판 층을 유지합니다. `civilPleading`은 단서가 거짓일 수 있으면 그 단서를 적용하지 않습니다. 요건이 미정인 채로 남으면 채택도 미정일 수 있습니다.

@@ -68,6 +68,8 @@
 
 같은 배분 범위에서는 기록 기준일과 절차, Grouping의 공통 사실과 사건이 일치해야 합니다. 각 행을 기록 시점에 투영한 후 이 조건을 검사하고 가구별로 묶습니다. 공개 전 슬롯을 가정하려는 요청은 투영 전에 검사합니다.
 
+[증명책임](../docs/semantics/burden-of-proof.md)의 양극성 반복은 경로별 `oppositeBurdenPolarities`에 표시됩니다. 부담자 없는 증거의 미정은 Core와 컴파일러가 동일하게 처리합니다. [고정점 평가](../docs/semantics/well-founded-semantics.md)는 `refEvalProgram`을 사용합니다.
+
 동일한 슬롯 ID의 증명 기준과 부담자는 모든 선언에서 같아야 합니다. 수치 키의 단위는 양쪽 입력 분기와 출력식을 포함한 모든 사용처에서 일치해야 합니다. 선택 필드 `units`에 `{"depositWon":"won"}`처럼 지정하면 해당 값과 선언 단위를 함께 검사합니다. `timeline.requiredEvents`로 열거한 날짜가 빠지면 입력 오류입니다. 그 밖의 날짜에는 기존 기준일 정책과 `anchorDefaulted` 표시가 유지됩니다. `literalOnly`는 이식한 문언 이외의 해석 연산을 제한하는 모형 설정입니다.
 
 [표현력과 재컴파일](../docs/EXPRESSIVE_BOUNDARY.md)은 유한 독립 입력에서의 표현 가능 조건과 분기 변경 반례, 서로 다른 사건의 인식 층 비교 정리를 설명한다.

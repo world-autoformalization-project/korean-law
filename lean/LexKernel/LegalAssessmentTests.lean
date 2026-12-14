@@ -191,6 +191,40 @@ private def checkedColumns := mixed.toOption.any fun j =>
 
 #guard checkedColumns
 
+namespace Burden
+
+private def failure : EpistemicStatus String := EpistemicStatus.unproven "$opponent" .highProbability
+#guard failure.evalAdjudicative none none "A" .preconditions false none == .tUnknown
+#guard FactFallback.assess .leaveOpen failure none none none "A" false == .tUnknown
+#guard FactFallback.assess .fromRecord failure none none none "A" false == .tTrue
+#guard FactFallback.assess .leaveOpen failure none (some "A") none "A" false == .tFalse
+#guard (EpistemicStatus.proved .primaFacie).evalAdjudicative
+  (some .highProbability) none "A" .preconditions false none == .tUnknown
+
+private def test (x : ConditionExpr) := original "test" (.both x (.neg x))
+private def opposing := ConditionExpr.slot (.proof {factual with bearer := "B"})
+private def submitted := {record with slot := fun _ => some failure}
+private def risks (c : Case) (r : StatutoryRule) := do
+  let result ← (Application.evaluate [law [r]] c).toOption
+  let [path] := (children result "judgments").flatMap (children · "paths") | none
+  return (children path "oppositeBurdenPolarities").map (fun v => optional v "key")
+
+-- A procedural default can settle both occurrences of X in favor of A.
+-- The evidence layer remains unknown on that same record.
+#guard read submitted [test opposing] == some [[.tUnknown,.tTrue,.tTrue]]
+#guard risks submitted (test opposing) == some [.str "proof"]
+#guard risks submitted {original "test" opposing with exc := some opposing} == some [.str "proof"]
+#guard risks submitted (original "test" (.guarded [] opposing (.neg opposing))) == some []
+#guard risks record (test opposing) == some []
+#guard risks {record with slot := fun _ => some (.proved .highProbability)} (test opposing) == some []
+#guard risks record (test question) == some []
+
+private def reported := {record with fact := fun _ => some (.evidence failure)}
+#guard risks reported (test (.fact "f" "observation" none none none .fromRecord)) == some [.str "f"]
+#guard risks reported (test (.fact "f" "observation")) == some []
+
+end Burden
+
 namespace Choice
 
 -- There are exactly two procedures in this example. One asserted fact

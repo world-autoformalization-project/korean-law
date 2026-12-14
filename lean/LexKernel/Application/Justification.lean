@@ -47,8 +47,13 @@ private def proof (ctx : Justification.Context) (key : EvidenceRef) (v : Option 
     ("party",toJson party), ("riskFallsOn",toJson (finding.bind (·.riskFallsOn))),
     ("issue",.str ctx.issue), ("stage",.str ctx.stage)]
 
-private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
-    ConditionExpr → Option Json
+private structure ProofSite where
+  key : EvidenceRef
+  value : Option (EpistemicStatus String)
+  standard : Option ProofStandard
+  party : Option String
+
+private def proofSite (c : Case) (r : StatutoryRule) : ConditionExpr → Option ProofSite
   | .fact k _ req bearer role fallback =>
     let v := evidence c k
     let party := match role with
@@ -56,7 +61,31 @@ private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryR
         if burdenRoleIRToCore assignment == .proponent then some r.proponent
         else some (bearer.getD "$opponent")
       | none => fallback.party bearer v
-    some (proof ctx (.fact k) v req party)
+    some ⟨.fact k,v,req,party⟩
+  | .slot (.proof s) => some ⟨.slot s.id,c.slot s.id,some s.standard,some s.bearer⟩
+  | _ => none
+
+/-- Compare only selected occurrences where a procedural default actually
+    applies. Historical requirements and today's exception may read different
+    observations of the same evidence. -/
+private def exposed (r : StatutoryRule) (c : Case) (xs : List (ConditionExpr × Bool)) :=
+  xs.filterMap fun (atom,neg) => do
+    let s ← proofSite c r atom
+    let v ← s.value
+    guard (s.party.isSome && v.resolvesTo3Opt s.standard == .tUnknown)
+    return ((s.key,c.timeline.asOf),neg)
+
+private def oppositePolarities (xs : List ((EvidenceRef × Date) × Bool)) : List Json :=
+  let both := xs.filterMap fun (key,neg) =>
+    if !neg && xs.contains (key,true) then some key else none
+  both.eraseDups.map fun (ref,day) =>
+    let (kind,k) := match ref with
+      | .fact k => ("fact",k)
+      | .slot k => ("slot",k)
+    Json.mkObj [("kind",.str kind),("key",.str k),("asOf",.str day.iso)]
+
+private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
+    ConditionExpr → Option Json
   | .slot (.legal k question) =>
     let answer := c.assessment k
     let detail := answer.toList.flatMap fun a => [
@@ -65,9 +94,8 @@ private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryR
       ("disclosed",toJson ((c.disclosed k).map Date.iso))]
     some (.mkObj ([("kind",.str "assessment"),("key",.str k),("label",.str question),
       ("present",toJson answer.isSome),("epistemic",truth (c.legalTruth k))] ++ detail))
-  | .slot (.proof s) => some (proof ctx (.slot s.id) (c.slot s.id) (some s.standard) (some s.bearer))
   | e@(.temporal _) | e@(.cmp ..) | e@(.absent ..) => some (condition e)
-  | _ => none
+  | atom => (proofSite c r atom).map fun s => proof ctx s.key s.value s.standard s.party
 
 private def objections (p : Program) (d : Decision) (a : Argument) (r : StatutoryRule) : List (Json × Option String) :=
   (p.rules.zip (List.range p.rules.length)).flatMap fun (attacker,i) =>
@@ -117,8 +145,10 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     let ref ← evidenceRef input ctx r leaf
     return Json.mkObj [("negative",toJson neg),("reference",ref)]
   let evidenceRefs := refs atAct required ++ refs c exceptions
+  let risks := oppositePolarities (exposed r atAct required ++ exposed r c exceptions)
   let support := fun result => truth (p.supportTruth result r k)
-  .mkObj [("rule",.str a.id),("rebuttedBy",toJson rebutted),
+  .mkObj ((if risks.isEmpty then [] else [("oppositeBurdenPolarities",toJson risks)]) ++
+    [("rule",.str a.id),("rebuttedBy",toJson rebutted),
     ("supportTruth",support d.closure), ("ruleTruth",truth (d.closure.ruleTruth i)),
     ("supportByLayer",.mkObj [("epistemic",support d.epistemic),("adjudicative",support d.adjudicative),
       ("pleadingClosure",support d.closure)]),
@@ -136,6 +166,6 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
       | .normValid id => some id | _ => none)),
     ("stipulationDependencies",toJson ((stipulated path).map judgment)),
-    ("slotDependencies",toJson ((slotDependencies compiled graph path ++ (prior path).slots).eraseDups))]
+    ("slotDependencies",toJson ((slotDependencies compiled graph path ++ (prior path).slots).eraseDups))])
 
 end LexKernel.Application

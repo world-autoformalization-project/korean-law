@@ -6,10 +6,10 @@ import LexKernel.Semantics.JudgmentIR
 Implements the canonical, executable, law-agnostic Well-Founded Semantics over
 `CoreProgram` using a **hybrid `List Bool` finite lattice**:
 - **Execution representation:** `mkBoolList n f : List Bool` materializes each step as a concrete
-  list so `by decide` reduces in $O(n \cdot \text{steps})$ (avoiding `Fin n → Bool` closure blowup).
+  list for evaluation and reduction by `decide`.
 - **Proof interface:** total lookup `getBool xs i`, pointwise order `stateLe n a b`, and lattice
-  height measure `countUpTo k xs` prove exact fixed-point convergence (`aft_wfs_converges`) and
-  consistency (`aft_wfs_lower_le_upper`) in pure Lean 4.14.0 core with ZERO Mathlib.
+  height measure `countUpTo k xs` support the proof of `aft_wfs_converges_and_consistent`
+  in `KernelTheorems` for well-formed programs and environments.
 
 State encoding for a `CoreProgram` with `n = prog.rules.length` and `m = prog.judgments.length`:
 - Total lattice size `N = n + m`.
@@ -196,23 +196,10 @@ def lfpLoop (F : List Bool → List Bool) : Nat → List Bool → List Bool
     let nxt := F cur
     if nxt == cur then cur else lfpLoop F fuel nxt
 
-/-- Exact least fixed point `lfp(F) = lfpLoop F n (allFalse n)`. -/
+/-- For monotone, length-preserving F on n bits, this is the least fixed
+    point. See `computeLfp_spec` for the hypotheses. -/
 def computeLfp (n : Nat) (F : List Bool → List Bool) : List Bool :=
   lfpLoop F n (allFalse n)
-
-/-- Alternating fixed-point loop `(L, U) ↦ (lfp(Γ · U), lfp(Γ · L))`.
-    Running `n + 1` iterations guarantees exact convergence `(L*, U*)` with `L* ≤ U*`. -/
-def aftOuterLoop (n : Nat) (Γ : List Bool → List Bool → List Bool) :
-    Nat → List Bool → List Bool → List Bool × List Bool
-  | 0, L, U        => (L, U)
-  | fuel + 1, L, U =>
-    let L' := computeLfp n (fun cur => Γ cur U)
-    let U' := computeLfp n (fun cur => Γ cur L)
-    if L' == L && U' == U then (L, U) else aftOuterLoop n Γ fuel L' U'
-
-/-- Canonical AFT Well-Founded Semantics fixed point `(L*, U*)` for any `Γ : Pos → Neg → State`. -/
-def computeAftWfs (n : Nat) (Γ : List Bool → List Bool → List Bool) : List Bool × List Bool :=
-  aftOuterLoop n Γ (n + 1) (allFalse n) (allTrue n)
 
 /-! ## 3. CoreProgram Condition & Judgment-WFS Operator `Γ_prog` -/
 
@@ -617,7 +604,8 @@ private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
 
 /-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)
     and `Γ_U = stepProgram true` (may).
-    Starts at `(L_0, U_0) = (allFalse N, allTrue N)` and converges monotonically in `N + 1` steps! -/
+    For well-formed programs and environments, starting at
+    `(allFalse N, allTrue N)` suffices for convergence in `N + 1` steps. -/
 def refWfsLoop
     (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer) :
     Nat → List Bool → List Bool → List Bool × List Bool
