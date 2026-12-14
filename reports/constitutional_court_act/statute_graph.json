@@ -767,6 +767,46 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-4-SCOPE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "penal_invalid_ab_initio",
+              [
+                "decision",
+                "reviewedNorm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "penal_invalid_after_prior_decision",
+              [
+                "decision",
+                "reviewedNorm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-3-LIMIT"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -969,6 +1009,66 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "penal_loss_overlap_possible",
+              [
+                "decision",
+                "reviewedNorm",
+                "conviction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-4-SCOPE"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "penal_invalid_ab_initio",
+              [
+                "decision",
+                "reviewedNorm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-3"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "penal_invalid_after_prior_decision",
+              [
+                "decision",
+                "reviewedNorm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-3-LIMIT"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1257,6 +1357,49 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "constitutional_retrial_requested",
+              [
+                "decision",
+                "reviewedNorm",
+                "conviction",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-REQUEST"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "statutory_retrial_available",
+              [
+                "decision",
+                "reviewedNorm",
+                "conviction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-4"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -1377,6 +1520,28 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5-DISMISS",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-FORUM"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -1459,6 +1624,28 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5-REPEAT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-FORUM"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -1540,6 +1727,49 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5-FORUM",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "constitutional_retrial_requested",
+              [
+                "decision",
+                "reviewedNorm",
+                "conviction",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-REQUEST"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "statutory_retrial_available",
+              [
+                "decision",
+                "reviewedNorm",
+                "conviction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-4"
+          ],
+          "site": "/pre/args/0/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1746,6 +1976,28 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5-DISMISS-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-FORUM"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1873,6 +2125,28 @@
       "fiction": null,
       "from": "2014-05-20",
       "id": "RULE-CCA-47-5-REPEAT-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CCA-47-5-FORUM"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

@@ -16,6 +16,8 @@
 | RULE-CCA-47-5-DISMISS-APPLIED | 제47조 제5항 | 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)<br>지위 의무 · originalCourt → retrialApplicant · 작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial] |
 | RULE-CCA-47-5-REPEAT-APPLIED | 제47조 제5항 | 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial) |
 
+문헌 참조(references)와 판단의 생산 후보(readsJudgment), 특정 경로(supportedBy), 반박 대상(rebuts), 외부 전제(externalPremise)를 구별합니다. 판본과 분기는 사건별로 선택됩니다.
+
 - "RULE-CCA-47-4-SCOPE" → "RULE-CCA-47-3" ("references")
 - "RULE-CCA-47-4-SCOPE" → "RULE-CCA-47-3-LIMIT" ("references")
 - "RULE-CCA-47-4-SCOPE" → "RULE-CCA-47-3" ("supportedBy")

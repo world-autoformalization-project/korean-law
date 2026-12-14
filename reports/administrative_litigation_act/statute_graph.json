@@ -11,6 +11,24 @@
       "RULE-ADMIN-15-RECORD"
     ],
     [
+      "RULE-AL-18-1",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "annulment_review_required_by_other_act",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
       "RULE-AL-18-2",
       "references",
       "RULE-AL-18-4"
@@ -41,6 +59,24 @@
       "RULE-ADMIN-15-RECORD"
     ],
     [
+      "RULE-AL-18-4",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "annulment_review_required_by_other_act",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
       "RULE-AL-18-2-FILED",
       "references",
       "RULE-AL-18-2"
@@ -69,6 +105,24 @@
       "RULE-AL-20-1-APPEAL",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-AL-20-1-APPEAL",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "annulment_review_required_by_other_act",
+            [
+              "plaintiff",
+              "disposition",
+              "annulmentAction"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
     ],
     [
       "RULE-AL-20-1-UNAWARE",
@@ -316,6 +370,16 @@
       "RULE-AL-29-1-CANCEL-2017"
     ],
     [
+      "RULE-AL-29-1-2017",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-29-1-2017",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
       "RULE-AL-29-1-DIRECT-2017",
       "references",
       "RULE-AL-29-1-2017"
@@ -344,6 +408,16 @@
       "RULE-AL-29-1",
       "references",
       "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-29-1",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-29-1",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-23-2",
@@ -446,6 +520,16 @@
       "RULE-AL-29-1-CANCEL-2017"
     ],
     [
+      "RULE-AL-30-1",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-1",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
       "RULE-AL-23-6",
       "references",
       "RULE-AL-23-2"
@@ -491,6 +575,16 @@
       "RULE-AL-30-1-AT-ACT"
     ],
     [
+      "RULE-AL-30-1-CONFLICT",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-1-CONFLICT",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
       "RULE-AL-30-2",
       "references",
       "RULE-AL-29-1-CANCEL"
@@ -499,6 +593,16 @@
       "RULE-AL-30-2",
       "references",
       "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-2",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-2",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-30-3",
@@ -514,6 +618,16 @@
       "RULE-AL-30-3",
       "references",
       "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-3",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-3",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-30-2-DUTY",
@@ -546,6 +660,16 @@
       "RULE-AL-30-3-APPLIED"
     ],
     [
+      "RULE-AL-30-2-DUTY",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-2-DUTY",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
       "RULE-AL-30-2-AUTHORITY",
       "references",
       "RULE-AL-30-2-DUTY"
@@ -566,6 +690,16 @@
       "RULE-AL-30-2-DUTY"
     ],
     [
+      "RULE-AL-30-2-AUTHORITY",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-2-AUTHORITY",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
+    ],
+    [
       "RULE-AL-30-2-PERFORM",
       "references",
       "RULE-AL-30-2-AUTHORITY"
@@ -586,6 +720,16 @@
       "RULE-AL-29-1-DIRECT-2017"
     ],
     [
+      "RULE-AL-5-RETRIAL",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-5-RETRIAL",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT"
+    ],
+    [
       "RULE-AL-5-PERIOD",
       "references",
       "RULE-AL-5-RETRIAL"
@@ -604,6 +748,16 @@
       "RULE-AL-31-1",
       "references",
       "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-31-1",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-31-1",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT"
     ],
     [
       "RULE-AL-31-2",
@@ -634,6 +788,16 @@
       "RULE-AL-31-2",
       "supportedBy",
       "RULE-AL-5-RETRIAL"
+    ],
+    [
+      "RULE-AL-31-2",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-31-2",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT"
     ],
     [
       "RULE-AL-31-3",
@@ -649,6 +813,16 @@
       "RULE-AL-31-3",
       "references",
       "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-31-3",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT-2017"
+    ],
+    [
+      "RULE-AL-31-3",
+      "readsJudgment",
+      "RULE-AL-29-1-DIRECT"
     ],
     [
       "RULE-AL-31-1-POWER",
@@ -812,6 +986,24 @@
       }
     ],
     [
+      "RULE-AL-41",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "administrative_party_action_period_set_by_law",
+            [
+              "plaintiff",
+              "partyAction",
+              "statutoryPeriod"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
       "RULE-AL-29-2-STAY-2017-APPLIED",
       "references",
       "RULE-AL-29-1-2017"
@@ -895,6 +1087,16 @@
       "RULE-AL-30-3-APPLIED",
       "references",
       "RULE-AL-30-3"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
     ],
     [
       "RULE-AL-8-2-CURE-APPLIED",
@@ -1031,6 +1233,46 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_review_required_by_other_act",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [],
+          "site": "/pre/args/1/args/0",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1159,6 +1401,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_review_exception_showing_required",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-18-4"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1575,6 +1839,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_review_exception_showing_required",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-18-4"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2145,6 +2431,46 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_review_required_by_other_act",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2257,6 +2583,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-2-FILED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_without_review_decision",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-18-2"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2348,6 +2696,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-18-3-FILED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_without_review_request",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-18-3"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2444,6 +2814,46 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-APPEAL",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_review_required_by_other_act",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1/args/1/args/0/args/0/args/1/args/0",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2671,6 +3081,48 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-UNAWARE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2851,6 +3303,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-FILED-BEFORE-KNOWLEDGE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_disposition_knowledge_pending",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-UNAWARE"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2934,6 +3408,48 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-PENDING",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3239,6 +3755,48 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-2-PENDING",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3544,6 +4102,88 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-ELAPSED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4243,6 +4883,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1-FILED-LATE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_ninety_days_elapsed",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-ELAPSED"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4326,6 +4988,88 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-2-ELAPSED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4880,6 +5624,108 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_service_pending",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-PENDING"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5509,6 +6355,108 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_after_review",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-20-1-APPEAL"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_review_decision_pending",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-2-PENDING"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6112,6 +7060,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6204,6 +7174,48 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-20-2-FILED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_in_ninety_days",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_annual_limit_satisfied",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6338,6 +7350,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-1-CANCEL-2017",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6517,6 +7551,28 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-1-CANCEL",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6684,6 +7740,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-1-2017",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6781,6 +7860,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-1-DIRECT-2017",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_order_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-2017"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6858,6 +7960,29 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-1-DIRECT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_order_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6928,6 +8053,29 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -7030,6 +8178,48 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-23-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-24-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -7215,6 +8405,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-24-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -7443,6 +8655,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-2-STAY-2017",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -7524,6 +8758,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-2-LIFT-2017",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-24-1"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -7605,6 +8861,28 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-2-STAY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -7686,6 +8964,28 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-2-LIFT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-24-1"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -7768,6 +9068,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -7878,6 +9201,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-23-6",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -7962,6 +9307,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-1-AT-ACT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_binding_on_agency",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "boundAgency"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -8071,6 +9439,51 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-1-CONFLICT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_agency_bound_at_later_act",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "boundAgency",
+                "laterDisposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-1-AT-ACT"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -8203,6 +9616,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -8318,6 +9754,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -8483,6 +9942,75 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-2-DUTY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_reconsideration_required",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "agency",
+                "priorApplication",
+                "applicant"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-2"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_reconsideration_required",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "agency",
+                "priorApplication",
+                "applicant"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-3-APPLIED"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -8715,6 +10243,59 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-2-AUTHORITY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "decide_prior_application",
+                "actor": "applicant",
+                "counterparty": "agency",
+                "kind": "claim",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "priorApplication",
+                    "instance": null,
+                    "office": "issuingAgency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-2-DUTY"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -8894,6 +10475,38 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-2-PERFORM",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "decide_prior_application",
+                "actor": "agency",
+                "counterparty": "applicant",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "priorApplication",
+                    "instance": null,
+                    "office": "issuingAgency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-30-2-AUTHORITY"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9025,6 +10638,30 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-5-RETRIAL",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_cancellation_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-DIRECT-2017",
+            "RULE-AL-29-1-DIRECT"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9116,6 +10753,29 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-5-PERIOD",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_third_party_retrial_abroad",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-5-RETRIAL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9292,6 +10952,30 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_cancellation_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-DIRECT-2017",
+            "RULE-AL-29-1-DIRECT"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9447,6 +11131,72 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_cancellation_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-DIRECT-2017",
+            "RULE-AL-29-1-DIRECT"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_third_party_retrial_abroad",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-5-RETRIAL"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_within_sixty_days_abroad",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-5-PERIOD"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9759,6 +11509,30 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_cancellation_reaches_third_party",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-DIRECT-2017",
+            "RULE-AL-29-1-DIRECT"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -9888,6 +11662,50 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-1-POWER",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_third_party_retrial_ground",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_in_time",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-2"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -10005,6 +11823,38 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-2-FILED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "seek_administrative_retrial",
+                "actor": "thirdParty",
+                "counterparty": "court",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "judicialAct",
+                    "instance": null,
+                    "office": "retrialApplicant",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-1-POWER"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -10107,6 +11957,50 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-31-2-FILED-LATE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_periods_peremptory",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-3"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_in_time",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-31-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -10798,6 +12692,172 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-8-2-BASIS",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "annulment_ninety_days_peremptory",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-3"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_ninety_days_elapsed",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-ELAPSED"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_filed_after_ninety_days",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-FILED-LATE"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "annulment_filed_after_ninety_days",
+              [
+                "plaintiff",
+                "disposition",
+                "annulmentAction"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-20-1-FILED-LATE"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/2/args/1/args/1/args/1/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_periods_peremptory",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_in_time",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-31-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_filed_late",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-2-FILED-LATE"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_retrial_filed_late",
+              [
+                "disposition",
+                "part",
+                "judicialAct",
+                "thirdParty"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-31-2-FILED-LATE"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/2/args/1/args/1/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -11947,6 +14007,65 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-8-2-CURE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_cure_abroad",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-5-CURE"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/0/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_cure_abroad",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-5-CURE"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -12643,6 +14762,26 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-41",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_party_action_period_set_by_law",
+              [
+                "plaintiff",
+                "partyAction",
+                "statutoryPeriod"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -12724,6 +14863,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-2-STAY-2017-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -12809,6 +14970,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-29-2-LIFT-2017-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-24-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -12894,6 +15077,28 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-2-STAY-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -12979,6 +15184,28 @@
       "fiction": null,
       "from": "2026-05-12",
       "id": "RULE-AL-29-2-LIFT-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_lifting_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-24-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -13071,6 +15298,28 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-23-6-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_stay_in_force",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-23-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -13180,6 +15429,50 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-30-3-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -13332,6 +15625,84 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-8-2-CURE-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_cure_abroad",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-AL-5-CURE"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_cure_abroad",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-5-CURE"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -13758,6 +16129,27 @@
       "fiction": null,
       "from": "2017-07-26",
       "id": "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

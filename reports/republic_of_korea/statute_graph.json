@@ -6,13 +6,28 @@
       "RULE-KR-49-QUORUM"
     ],
     [
+      "RULE-KR-49-PASS",
+      "readsJudgment",
+      "RULE-KR-49-QUORUM"
+    ],
+    [
       "RULE-KR-49-TIE",
       "references",
       "RULE-KR-49-QUORUM"
     ],
     [
+      "RULE-KR-49-TIE",
+      "readsJudgment",
+      "RULE-KR-49-QUORUM"
+    ],
+    [
       "RULE-KR-53-1",
       "references",
+      "RULE-KR-49-PASS"
+    ],
+    [
+      "RULE-KR-53-1",
+      "readsJudgment",
       "RULE-KR-49-PASS"
     ],
     [
@@ -51,8 +66,28 @@
       "RULE-NA-134-2"
     ],
     [
+      "RULE-KR-53-1-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-KR-53-1-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-65-3"
+    ],
+    [
+      "RULE-KR-53-1-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-71"
+    ],
+    [
       "RULE-KR-53-2-POWER",
       "references",
+      "RULE-KR-53-1"
+    ],
+    [
+      "RULE-KR-53-2-POWER",
+      "readsJudgment",
       "RULE-KR-53-1"
     ],
     [
@@ -96,8 +131,33 @@
       "RULE-NA-134-2"
     ],
     [
+      "RULE-KR-53-2",
+      "readsJudgment",
+      "RULE-KR-53-3"
+    ],
+    [
+      "RULE-KR-53-2",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-KR-53-2",
+      "readsJudgment",
+      "RULE-KR-65-3"
+    ],
+    [
+      "RULE-KR-53-2",
+      "readsJudgment",
+      "RULE-KR-71"
+    ],
+    [
       "RULE-KR-53-3",
       "references",
+      "RULE-KR-53-1"
+    ],
+    [
+      "RULE-KR-53-3",
+      "readsJudgment",
       "RULE-KR-53-1"
     ],
     [
@@ -106,6 +166,11 @@
       "RULE-KR-53-2"
     ],
     [
+      "RULE-KR-53-4-DUTY",
+      "readsJudgment",
+      "RULE-KR-53-2"
+    ],
+    [
       "RULE-KR-53-4-RECONSIDER",
       "references",
       "RULE-KR-53-4-DUTY"
@@ -131,6 +196,11 @@
       "RULE-KR-53-4-RECONSIDER"
     ],
     [
+      "RULE-KR-53-4",
+      "readsJudgment",
+      "RULE-KR-53-2"
+    ],
+    [
       "RULE-KR-53-5",
       "references",
       "RULE-KR-53-1"
@@ -148,6 +218,16 @@
     [
       "RULE-KR-53-6",
       "references",
+      "RULE-KR-53-5"
+    ],
+    [
+      "RULE-KR-53-6",
+      "readsJudgment",
+      "RULE-KR-53-4"
+    ],
+    [
+      "RULE-KR-53-6",
+      "readsJudgment",
       "RULE-KR-53-5"
     ],
     [
@@ -169,6 +249,16 @@
       "RULE-KR-53-6-SPEAKER",
       "supportedBy",
       "RULE-KR-53-6"
+    ],
+    [
+      "RULE-KR-53-6-SPEAKER",
+      "readsJudgment",
+      "RULE-KR-53-4"
+    ],
+    [
+      "RULE-KR-53-6-SPEAKER",
+      "readsJudgment",
+      "RULE-KR-53-5"
     ],
     [
       "RULE-KR-53-6-PUBLISH",
@@ -214,6 +304,31 @@
       "RULE-KR-53-6-PUBLISH",
       "supportedBy",
       "RULE-NA-134-2"
+    ],
+    [
+      "RULE-KR-53-6-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-KR-53-6-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-65-3"
+    ],
+    [
+      "RULE-KR-53-6-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-71"
+    ],
+    [
+      "RULE-KR-53-6-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-53-4"
+    ],
+    [
+      "RULE-KR-53-6-PUBLISH",
+      "readsJudgment",
+      "RULE-KR-53-5"
     ],
     [
       "RULE-KR-53-6-SPEAKER-PUBLISH",
@@ -241,6 +356,21 @@
       "RULE-KR-53-6-SPEAKER-PUBLISH"
     ],
     [
+      "RULE-KR-53-7",
+      "readsJudgment",
+      "RULE-KR-53-1-PUBLISH"
+    ],
+    [
+      "RULE-KR-53-7",
+      "readsJudgment",
+      "RULE-KR-53-6-PUBLISH"
+    ],
+    [
+      "RULE-KR-53-7",
+      "readsJudgment",
+      "RULE-KR-53-6-SPEAKER-PUBLISH"
+    ],
+    [
       "RULE-KR-65-2",
       "references",
       "RULE-KR-65-1"
@@ -261,6 +391,11 @@
       "RULE-KR-65-1"
     ],
     [
+      "RULE-KR-65-2-EXERCISE",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
       "RULE-KR-65-3",
       "references",
       "RULE-KR-65-2"
@@ -274,6 +409,11 @@
       "RULE-KR-65-3",
       "supportedBy",
       "RULE-NA-134-2"
+    ],
+    [
+      "RULE-KR-65-3",
+      "readsJudgment",
+      "RULE-KR-65-2"
     ],
     [
       "RULE-KR-65-4",
@@ -291,13 +431,28 @@
       "RULE-KR-111-1-2"
     ],
     [
+      "RULE-KR-65-4",
+      "readsJudgment",
+      "RULE-KR-113-1"
+    ],
+    [
       "RULE-KR-111-1-2",
       "references",
       "RULE-KR-65-2"
     ],
     [
+      "RULE-KR-111-1-2",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
       "RULE-KR-111-4",
       "references",
+      "RULE-KR-49-PASS"
+    ],
+    [
+      "RULE-KR-111-4",
+      "readsJudgment",
       "RULE-KR-49-PASS"
     ],
     [
@@ -308,6 +463,11 @@
     [
       "RULE-KR-111-2-APPOINT",
       "references",
+      "RULE-KR-111-3"
+    ],
+    [
+      "RULE-KR-111-2-APPOINT",
+      "readsJudgment",
       "RULE-KR-111-3"
     ],
     [
@@ -359,6 +519,21 @@
       "RULE-KR-111-2-EXERCISE",
       "supportedBy",
       "RULE-NA-134-2"
+    ],
+    [
+      "RULE-KR-111-2-EXERCISE",
+      "readsJudgment",
+      "RULE-KR-65-2"
+    ],
+    [
+      "RULE-KR-111-2-EXERCISE",
+      "readsJudgment",
+      "RULE-KR-65-3"
+    ],
+    [
+      "RULE-KR-111-2-EXERCISE",
+      "readsJudgment",
+      "RULE-KR-71"
     ]
   ],
   "module": {
@@ -533,6 +708,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-49-PASS",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "assembly_ordinary_quorum",
+              [
+                "assembly",
+                "motion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-49-QUORUM"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -646,6 +842,27 @@
       "fiction": "가부동수인 때에는 부결된 것으로 본다.",
       "from": "1988-02-25",
       "id": "RULE-KR-49-TIE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "assembly_ordinary_quorum",
+              [
+                "assembly",
+                "motion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-49-QUORUM"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -857,6 +1074,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "assembly_motion_passed",
+              [
+                "assembly",
+                "motion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-49-PASS"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -1208,6 +1446,264 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-1-PUBLISH",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "promulgate_passed_bill",
+                "actor": "president",
+                "counterparty": "assembly",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/2/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "acting_presidency_started",
+              [
+                "president",
+                "substitute",
+                "actingTerm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-71"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -3368,6 +3864,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-2-POWER",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "passed_bill_received",
+              [
+                "bill",
+                "government"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -3540,6 +4057,282 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "request_reconsideration_of_bill",
+                "actor": "president",
+                "counterparty": "assembly",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-2-POWER"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "partial_or_amended_return",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-53-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/2/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "acting_presidency_started",
+              [
+                "president",
+                "substitute",
+                "actingTerm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-71"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -5738,6 +6531,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "passed_bill_received",
+              [
+                "bill",
+                "government"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -5917,6 +6731,26 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-4-DUTY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "reconsideration_requested",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -6086,6 +6920,38 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-4-RECONSIDER",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "reconsider_bill",
+                "actor": "assembly",
+                "counterparty": "president",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "plenary",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-4-DUTY"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -6200,6 +7066,44 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "reconsideration_requested",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "bill_reconsidered",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-4-RECONSIDER"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -6384,6 +7288,43 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-5",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "promulgate_unless_returned",
+                "actor": "assembly",
+                "counterparty": "president",
+                "kind": "claim",
+                "polarity": "do",
+                "qualifiers": [
+                  [
+                    "withinDays",
+                    "15"
+                  ]
+                ],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -6653,6 +7594,44 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-6",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "law_confirmed_on_revote",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-4"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "law_confirmed_by_inaction",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-5"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -6892,6 +7871,74 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-6-SPEAKER",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "promulgate_without_delay",
+                "actor": "assembly",
+                "counterparty": "president",
+                "kind": "claim",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-6"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "law_confirmed_on_revote",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-4"
+          ],
+          "site": "/pre/args/1/args/0/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "law_confirmed_by_inaction",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-5"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -7333,6 +8380,300 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-6-PUBLISH",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "promulgate_confirmed_law",
+                "actor": "president",
+                "counterparty": "assembly",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-6"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/1/args/1/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/2/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "acting_presidency_started",
+              [
+                "president",
+                "substitute",
+                "actingTerm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-71"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "law_confirmed_on_revote",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-4"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "law_confirmed_by_inaction",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-5"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -9490,6 +10831,38 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-6-SPEAKER-PUBLISH",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "promulgate_law",
+                "actor": "speaker",
+                "counterparty": "assembly",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "bill",
+                    "instance": null,
+                    "office": "assemblySpeaker",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-6-SPEAKER"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -9588,6 +10961,28 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-53-7",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "law_promulgated",
+              [
+                "bill"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-53-1-PUBLISH",
+            "RULE-KR-53-6-PUBLISH",
+            "RULE-KR-53-6-SPEAKER-PUBLISH"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -10192,6 +11587,59 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-65-2-EXERCISE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "vote_impeachment",
+                "actor": "assembly",
+                "counterparty": "officer",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "impeachmentMotion",
+                    "instance": null,
+                    "office": "plenary",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -10351,6 +11799,49 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-65-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -10544,6 +12035,58 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-65-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "adjudicate_impeachment",
+                "actor": "constitutionalCourt",
+                "counterparty": "officer",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "impeachmentMotion",
+                    "instance": null,
+                    "office": "fullBench",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-111-1-2"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_concurrence_threshold",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-113-1"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -10740,6 +12283,29 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-111-1-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -10973,6 +12539,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-111-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "assembly_motion_passed",
+              [
+                "assembly",
+                "motion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-49-PASS"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -12084,6 +13671,27 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-111-2-APPOINT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "justice_selection_supported",
+              [
+                "candidate",
+                "justiceSeat"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-111-3"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -12242,6 +13850,38 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-111-3-DUTY",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "appoint_constitutional_justice",
+                "actor": "president",
+                "counterparty": "candidate",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "justiceAppointment",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-111-2-APPOINT"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,
@@ -12449,6 +14089,264 @@
       "fiction": null,
       "from": "1988-02-25",
       "id": "RULE-KR-111-2-EXERCISE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "appoint_constitutional_justice",
+                "actor": "president",
+                "counterparty": "candidate",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": [],
+                "scopes": [
+                  {
+                    "context": "justiceAppointment",
+                    "instance": null,
+                    "office": "presidency",
+                    "parameter": true
+                  }
+                ]
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-KR-111-2-APPOINT"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/2/args/2/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "acting_presidency_started",
+              [
+                "president",
+                "substitute",
+                "actingTerm"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-KR-71"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/args/0/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution_served",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": true,
+          "producers": [
+            "RULE-NA-134-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "official_authority_suspended",
+              [
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-3"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "impeachment_resolution",
+              [
+                "assembly",
+                "officer",
+                "office",
+                "impeachmentMotion"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-KR-65-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 6,
       "mandatory": true,
       "mutatis": null,

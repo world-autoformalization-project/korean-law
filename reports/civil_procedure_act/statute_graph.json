@@ -31,6 +31,11 @@
       "RULE-CIVPROC-498-BAR"
     ],
     [
+      "RULE-CIVPROC-498",
+      "readsJudgment",
+      "RULE-CIVPROC-498-BAR"
+    ],
+    [
       "RULE-CIVPROC-216-1",
       "references",
       "RULE-CIVPROC-498"
@@ -356,6 +361,27 @@
       "fiction": null,
       "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -804,6 +830,27 @@
       "fiction": null,
       "from": "2025-03-01",
       "id": "RULE-CIVPROC-173-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "procedural_cure_obstacle_ended",
+              [
+                "cureApplicant",
+                "missedAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-173-1-START"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1299,6 +1346,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-498",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_finality_bar",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVPROC-498-BAR"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1661,6 +1729,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-216-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_final_judgment",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-498"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1768,6 +1857,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-216-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_final_judgment",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-498"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1934,6 +2044,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-216-2-FULL",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_set_off_scope",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-216-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2039,6 +2170,47 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_final_judgment",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-498"
+          ],
+          "site": "/pre/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_succession_presumed_later",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-2"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/1/args/2",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2497,6 +2669,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_final_judgment",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-498"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3130,6 +3323,27 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_final_judgment",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-498"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3224,6 +3438,28 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-4-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_succession_presumed_later",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-4-2-APPLIED"
+          ],
+          "site": "/pre/args/1/args/1/args/2",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": {
@@ -3822,6 +4058,48 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-4",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_effect_reaches_person",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-4-1-APPLIED"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_effect_reaches_person",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-4-3-APPLIED"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -3920,6 +4198,86 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-216-BIND",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_operative_scope",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-216-1"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_set_off_portion_covered",
+              [
+                "decision",
+                "claim"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-216-2-FULL"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_effect_reaches_person",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-1"
+          ],
+          "site": "/pre/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_effect_reaches_person",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-3"
+          ],
+          "site": "/pre/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4082,6 +4440,28 @@
       "fiction": null,
       "from": "2026-10-02",
       "id": "RULE-CIVPROC-218-4-1-APPLIED",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_succession_presumed_later",
+              [
+                "decision",
+                "claim",
+                "affected"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVPROC-218-4-2-APPLIED"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/2",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

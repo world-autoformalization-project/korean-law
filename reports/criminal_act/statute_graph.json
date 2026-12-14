@@ -1,9 +1,63 @@
 {
   "edges": [
     [
+      "RULE-CA-13",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "ca_13_unawareness_exception",
+            [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
       "RULE-CA-14",
       "references",
       "RULE-CA-13"
+    ],
+    [
+      "RULE-CA-14",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "ca_13_unawareness_exception",
+            [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
+      "RULE-CA-14",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "ca_14_negligence_penalty",
+            [
+              "defendant",
+              "chargedAct",
+              "offenceElement"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
     ]
   ],
   "module": {
@@ -247,6 +301,26 @@
       "fiction": null,
       "from": "2021-12-09",
       "id": "RULE-CA-13",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "ca_13_unawareness_exception",
+              [
+                "defendant",
+                "chargedAct",
+                "offenceElement"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -372,6 +446,44 @@
       "fiction": null,
       "from": "2021-12-09",
       "id": "RULE-CA-14",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "ca_13_unawareness_exception",
+              [
+                "defendant",
+                "chargedAct",
+                "offenceElement"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": true
+        },
+        {
+          "key": {
+            "args": [
+              "ca_14_negligence_penalty",
+              [
+                "defendant",
+                "chargedAct",
+                "offenceElement"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1/args/1/args/1/args/1",
+          "stipulable": true
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
