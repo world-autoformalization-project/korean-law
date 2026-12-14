@@ -343,6 +343,10 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
   let mut warnings := []
   for check in packages.flatMap (·.inputs) do
     match check with
+    | .assessmentContext key flag =>
+      if (c.assessment key).isSome then
+        let some (.flag true) := c.fact flag
+          | throw ("assessment " ++ key ++ " requires explicit context: " ++ flag)
     | .retired key replacements =>
       if (c.fact key).isSome then
         throw ("retired fact: " ++ key ++ " -> " ++ String.intercalate ", " replacements)

@@ -451,6 +451,8 @@ structure AggregateCap where
   deriving ToJson
 
 inductive InputConstraint where
+  /-- Only accept a legal answer in a record explicitly raising the issue. -/
+  | assessmentContext (assessment issue : String)
   | retired (key : String) (replacements : List String)
   | tableKey (table key : String)
   | nonnegative (id : String) (keys : List String)

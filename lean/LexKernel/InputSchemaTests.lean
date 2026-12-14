@@ -48,6 +48,23 @@ private def record (key : String) (f : Fact) : Case where
 #guard (inputDiagnostics [migration] (record "previous" .absent)).toOption.isNone
 #guard (inputDiagnostics [migration] (record "first" (.flag true))).toOption == some []
 
+private def context : InputConstraint := .assessmentContext "scope" "review"
+private def scope := ConditionExpr.slot (Slot.legal "scope" "applies")
+private def issue := ConditionExpr.fact "review" "review requested"
+#guard (ObservationKeys.checkReservedUses [scope,issue] [context] []).toOption.isSome
+#guard (ObservationKeys.checkReservedUses [issue] [context] []).toOption.isNone
+#guard (ObservationKeys.checkReservedUses [scope] [context] []).toOption.isNone
+
+private def submitted (flag : Fact) (value : Bool) :=
+  let c := {record "review" flag with
+    assessment := fun k => if k == "scope" then some ⟨value,"law","reason"⟩ else none}
+  (inputDiagnostics [{migration with inputs := [context]}] c).toOption.isSome
+#guard submitted (.flag true) true
+#guard submitted (.flag true) false
+#guard !submitted (.flag false) false
+#guard !submitted .absent true
+#guard !submitted (.evidence (.proved .highProbability)) true
+
 private def unproved : EpistemicStatus String := .unproven "$opponent" .highProbability
 private def weak : EpistemicStatus String := .disproved .primaFacie
 private def read (policy : FactFallback) (e : EpistemicStatus String)
