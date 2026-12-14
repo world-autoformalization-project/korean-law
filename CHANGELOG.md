@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Compare each fixture’s selected guards and signed premises with registered judgment paths and norm grounds.
 - Project canonical judgment reads, external premises and rebuttal candidates with source sites and polarity.
 - Link housing protection to formation or a separate tenancy and require reasoned assessments of disputed use and Article 10 conflicts.
 - Let a statute require an explicit issue flag for an assessment without using the answer itself to switch branches.
