@@ -24,8 +24,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -67,8 +69,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당한다고 가정한다."
         }
       }
     },
@@ -150,8 +154,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },

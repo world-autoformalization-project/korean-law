@@ -24,12 +24,12 @@
 원문 ADMIN-ART-15 · SHA-256 7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e
 
 - 적용 기준 asOf · 2021-03-23부터 미정까지(종료일 제외)
-- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 미결 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · highProbability · 부담 challenger))
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 법률 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · 근거와 이유 필요))
 - 예외 없음
 - 도출 제도적 사실 administrative_disposition_void_initially(agency, recipient, disposition)
 - 도출 법률행위 효력 disposition · void
 - 공통 원문 사유 처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함
-- 해석 선택 [modelingAssumption] 무효인 처분 → 처음부터 무효라는 판단은 다투는 자 부담의 고도 개연성 슬롯으로 둠 (개별 처분의 위법이나 수권 경로 실패만으로 무효를 단정하지 않음)
+- 해석 선택 [modelingAssumption] 무효인 처분 → 처분의 하자에 관한 자료와 구별하여 원시무효 여부는 근거와 이유가 있는 법률 판단으로 받음 (개별 처분의 위법이나 수권 경로 실패만으로 무효를 단정하지 않음)
 - 대조 항목 ‘무효인 처분’ → `/pre/args/1/args/0` = `ADMIN-SLOT-15-NULLITY` · 검토 대기
 - 대조 항목 ‘처음부터’ → `/conclusions/1/args/1` = `void` · 검토 대기
 
@@ -40,7 +40,7 @@
 원문 ADMIN-ART-15 · SHA-256 7cf6cee64c25a4dfcd8186984c1c4b9d3e4a3f97915711858ec296db35fa2e1e
 
 - 적용 기준 asOf · 2021-03-23부터 미정까지(종료일 제외)
-- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (부정(미결 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · highProbability · 부담 challenger)) 그리고 (주 분기 선택 조건 [관찰(adminJudgmentDate, adminFinalDate, adminAnnuls, adminFinal, adminPartCovered) 중 하나라도 기록에 있음 또는 판단(제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 중 하나라도 값에 합의함]에 해당하면 [(부정(제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 또는 (부정(이 처분을 취소하는 종국판결임 (adminAnnuls)) 또는 (부정(그 판결의 확정과 효력 유지를 확인함 (adminFinal)) 또는 부정(평가하는 처분의 이 부분이 취소 주문에 포함됨 (adminPartCovered)))))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (주 분기 선택 조건 [관찰(annulmentEffectiveDate) 중 하나라도 기록에 있음]에 해당하면 [(평가일 + 1일 ≤ annulmentEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentAnnulment)))], 그 밖에는 [기준일까지 별도 심사하는 판결 외에 취소 없음 (noAnnulment)] 그리고 (주 분기 선택 조건 [관찰(withdrawalEffectiveDate) 중 하나라도 기록에 있음]에 해당하면 [(평가일 + 1일 ≤ withdrawalEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentWithdrawal)))], 그 밖에는 [기준일까지 철회 없음 (noWithdrawal)] 그리고 주 분기 선택 조건 [관찰(dispositionExpiryDate) 중 하나라도 기록에 있음]에 해당하면 [평가일 + 1일 ≤ dispositionExpiryDate], 그 밖에는 [기준일까지 기간 만료 등 다른 소멸 사유 없음 (noOtherExpiry)])))))
+- 요건 (RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 (부정(법률 판단 처분이 처음부터 무효임 (ADMIN-SLOT-15-NULLITY · 근거와 이유 필요)) 그리고 (주 분기 선택 조건 [관찰(adminJudgmentDate, adminFinalDate, adminAnnuls, adminFinal, adminPartCovered) 중 하나라도 기록에 있음 또는 판단(제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 중 하나라도 값에 합의함]에 해당하면 [(부정(제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct)) 또는 (부정(이 처분을 취소하는 종국판결임 (adminAnnuls)) 또는 (부정(그 판결의 확정과 효력 유지를 확인함 (adminFinal)) 또는 부정(평가하는 처분의 이 부분이 취소 주문에 포함됨 (adminPartCovered)))))], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (주 분기 선택 조건 [관찰(annulmentEffectiveDate) 중 하나라도 기록에 있음]에 해당하면 [(평가일 + 1일 ≤ annulmentEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentAnnulment)))], 그 밖에는 [기준일까지 별도 심사하는 판결 외에 취소 없음 (noAnnulment)] 그리고 (주 분기 선택 조건 [관찰(withdrawalEffectiveDate) 중 하나라도 기록에 있음]에 해당하면 [(평가일 + 1일 ≤ withdrawalEffectiveDate 또는 부정(해당 소멸 행위를 한 기관에 권한이 있음 (competentWithdrawal)))], 그 밖에는 [기준일까지 철회 없음 (noWithdrawal)] 그리고 주 분기 선택 조건 [관찰(dispositionExpiryDate) 중 하나라도 기록에 있음]에 해당하면 [평가일 + 1일 ≤ dispositionExpiryDate], 그 밖에는 [기준일까지 기간 만료 등 다른 소멸 사유 없음 (noOtherExpiry)])))))
 - 예외 없음
 - 도출 제도적 사실 administrative_disposition_operative(agency, recipient, disposition)
 - 공통 원문 사유 처분의 존재와 유효 통용, 처음부터 무효인 경우를 각각 독립된 판단으로 추적함

@@ -24,8 +24,9 @@ private def review (competent linked observed : Bool) (annulled := false)
       | "annulmentSuit" | "annulmentFiled" | "competentAnnulment" | "noAnnulment"
       | "noWithdrawal" | "noOtherExpiry" => some (.flag true)
       | _ => request.fact k
-    slot := fun k => if k == Administration.initialNullity.id then some (.disproved .highProbability)
-      else request.slot k }
+    assessment := fun k => if k == Administration.initialNullity.id then
+        some ⟨false,"제15조","이 처분은 처음부터 무효가 아니라고 가정함"⟩
+      else request.assessment k }
   let result ← proceedings c Laws.RoadOccupation.reviewLaws
   let some a := result.downstream | throw "unresolved system"
   return (a.support RoadAct.RULE_ROAD_61_1_PERMIT, a.support RULE_ADMIN_15,

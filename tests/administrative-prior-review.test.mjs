@@ -109,8 +109,8 @@ test("the review route requires this disposition and a request by the reference 
 
 test("a decision may precede service, but a pending decision cannot survive service", () => {
   const past = "2026-08-10", today = "2026-08-11", next = "2026-08-17";
-  const early = {"AL-SLOT-20-1-EARLY":{kind:"proved",std:"highProbability"},
-    "AL-SLOT-20-2-EARLY":{kind:"proved",std:"highProbability"}};
+  const early = {"AL-SLOT-20-1-EARLY":{"kind":"assessment","value":true,"basis":"행정소송법 제20조 제1항 단서","reason":"송달 전 제소에도 이 사건 기산 유예가 적용한다고 가정한다."},
+    "AL-SLOT-20-2-EARLY":{"kind":"assessment","value":true,"basis":"행정소송법 제20조 제2항","reason":"재결 전 제소에도 이 사건 기간 보호가 적용한다고 가정한다."}};
   // decision, service, summary evidence, decision pending, service pending
   for (const [reviewDecisionDate,reviewServiceDate,facts,decision,service] of [
     [undefined,undefined,{},true,true],

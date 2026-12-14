@@ -9,8 +9,8 @@ def civilCureApplies := Slot.legal "AL-SLOT-8-CURE"
 def foreignRemovalApplies := Slot.legal "AL-SLOT-8-FOREIGN"
   "이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가"
 
-def initialNullity : Slot :=
-  ⟨"ADMIN-SLOT-15-NULLITY","처분이 처음부터 무효임", "challenger",.highProbability⟩
+def initialNullity := Slot.legal "ADMIN-SLOT-15-NULLITY"
+  "처분이 처음부터 무효임"
 
 def urgentLoss : Slot :=
   ⟨"AL-SLOT-18-2-URGENT","집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음","plaintiff",.primaFacie⟩
@@ -33,11 +33,11 @@ def stagedDecision : Slot :=
 def applicableReview := Slot.legal "AL-SLOT-20-1-REVIEW"
   "심판청구기간 등 적용 요건을 검토할 때 이 청구에 제20조 제1항 단서의 기산 특례가 미치는가"
 
-def earlyService : Slot :=
-  ⟨"AL-SLOT-20-1-EARLY","재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침","plaintiff",.highProbability⟩
+def earlyService := Slot.legal "AL-SLOT-20-1-EARLY"
+  "재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침"
 
-def earlyDecision : Slot :=
-  ⟨"AL-SLOT-20-2-EARLY","재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침","plaintiff",.highProbability⟩
+def earlyDecision := Slot.legal "AL-SLOT-20-2-EARLY"
+  "재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침"
 
 def justification : Slot :=
   ⟨"AL-SLOT-20-2-CAUSE","제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음","plaintiff",.highProbability⟩
