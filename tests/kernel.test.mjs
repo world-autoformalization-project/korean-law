@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { checkPaths } from "./check-judgment-paths.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
@@ -42,6 +43,8 @@ test("preserved fixtures and unique identities",()=>{
 vectors.forEach(({vectorId,expected,ruleId},i)=>test(vectorId,()=>{
   const out=actual[i];
   assert.equal(out.error,undefined);
+  const throughNorm=checkPaths(vectorId,out);
+  if(vectorId==="AL_8_CURE") assert.ok(throughNorm>0,"the referral requires an explicit norm path");
   if (ruleId) {
     const r=out.rules[ruleId];
     assert.equal(r.epistemic,expected.epistemicTruth);
