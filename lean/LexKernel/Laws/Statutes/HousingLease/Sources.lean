@@ -39,7 +39,7 @@ def HL_ART_6_1_3 : Source :=
     "1af50e519863c9ddcb3edaa16065aa49bfdf8560ab20a0bd43f45b35bf612dbf"⟩
 
 def HL_ART_6_2 : Source :=
-  ⟨"HL-ART-6-2", "제6조 제2항", ⟨2020, 12, 10⟩, none,
+  ⟨"HL-ART-6-2", "제6조 제2항", ⟨2018, 10, 16⟩, none,
     "415aae597a1feef45cd367ebdf94d3f9b3f85da934a0ef37b1ce6c9682364df0"⟩
 
 def HL_ART_6_2_1_2 : Source :=
@@ -69,5 +69,21 @@ def HL_ART_8_1_3 : Source :=
 def HL_ART_10 : Source :=
   ⟨"HL-ART-10", "제10조", ⟨2008, 3, 21⟩, none,
     "31024732e84d0b5e335a91aee7511125f6c14095487ce8a93c046ce11e4cf6e4"⟩
+
+def HL_ART_6_1_3_PRIOR : Source :=
+  ⟨"HL-ART-6-1-3-PRIOR", "제6조 제1항·제3항 (종전 규정)", ⟨2018, 10, 16⟩, some ⟨2020, 12, 10⟩,
+    "ff308887a7fa7cc0b69441576ba44c715e616dbf8e5d1c3dd555b4e9b30d4bad"⟩
+
+def HL_ADD_17363_2 : Source :=
+  ⟨"HL-ADD-17363-2", "부칙 <법률 제17363호, 2020. 6. 9.> 제2조 (계약 갱신에 관한 적용례)", ⟨2020, 12, 10⟩, none,
+    "56e8c0e14f98974684b06b4caf61bce6c815aae491320b530866c7585f03ca70"⟩
+
+def HL_ADD_17470_2_1 : Source :=
+  ⟨"HL-ADD-17470-2-1", "부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제1항", ⟨2020, 7, 31⟩, none,
+    "8dafb52624048d2b2b2120f7d64bc0175eebb0740a73f3c013f9f228f6830da8"⟩
+
+def HL_ADD_17470_2_2 : Source :=
+  ⟨"HL-ADD-17470-2-2", "부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제2항", ⟨2020, 7, 31⟩, none,
+    "a7d881317b3bb9e9e2a6a572bf0b2f777e28009c60de8f7c792ff5a84e82e3ac"⟩
 
 end LexKernel.Laws.Statutes.HousingLease

@@ -189,6 +189,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
+- Select housing renewal periods by the current lease and demand dates, including the 2020 transitional exclusions and the earlier one-month deadline.
 - Replay past transitions of an expired edition and distinguish continued effects, termination and unknown survival.
 - Keep derived states and amounts unresolved across composition when pleading defaults apply to factual exceptions.
 - Separate housing lease opposability from findings about the validity of the underlying transaction.

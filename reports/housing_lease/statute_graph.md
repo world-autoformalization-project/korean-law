@@ -12,6 +12,10 @@
 | RULE-HL-3_3-6 | 제3조의3 제6항 | 지위 무권리 · tenant → auctionCourt · 작위 super_priority_deposit_repayment |
 | RULE-HL-4-1 | 제4조 제1항 | 지위 면책 · tenant → landlord · 작위 minimum_two_year_lease_term |
 | RULE-HL-4-2 | 제4조 제2항 | 지위 면책 · tenant → landlord · 작위 statutory_lease_continuation_until_deposit_return |
+| RULE-HL-ADD-17363-2 | 부칙 <법률 제17363호, 2020. 6. 9.> 제2조 (계약 갱신에 관한 적용례) | 제도적 사실 revised_lease_notice_period(tenant, landlord, house) |
+| RULE-HL-ADD-17470-2-1 | 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제1항 | 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house) |
+| RULE-HL-ADD-17470-2-2 | 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제2항 | 제도적 사실 prior_lease_excluded_by_17470(tenant, landlord, house) |
+| RULE-HL-6-1-PRIOR | 제6조 제1항·제3항 (종전 규정) | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
 | RULE-HL-6-1 | 제6조 제1항·제3항 | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
 | RULE-HL-6-2 | 제6조 제2항 | 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term |
 | RULE-HL-6_2-1 | 제6조의2 제1항·제2항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
@@ -44,6 +48,9 @@
 - "RULE-HL-3_3-6" → "RULE-HL-8-1" ("exclude")
 - "RULE-HL-4-1" → "RULE-CIVIL-618" ("references")
 - "RULE-HL-4-2" → "RULE-HL-4-1" ("references")
+- "RULE-HL-ADD-17470-2-1" → "RULE-HL-ADD-17470-2-2" ("references")
+- "RULE-HL-6-1-PRIOR" → "RULE-HL-4-1" ("references")
+- "RULE-HL-6-1-PRIOR" → "RULE-HL-ADD-17363-2" ("references")
 - "RULE-HL-6-1" → "RULE-HL-4-1" ("references")
 - "RULE-HL-6-2" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6_2-1" → "RULE-HL-6-1" ("references")
@@ -52,8 +59,12 @@
 - "RULE-HL-6_2-1" → "RULE-HL-6_2-NOTICE" ("supportedBy")
 - "RULE-HL-6_2-1" → "RULE-HL-6-2" ("exclude")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-7-1" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-ADD-17470-2-1" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-ADD-17363-2" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("exclude")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("exclude")
 - "RULE-HL-6_3-4" → "RULE-HL-6_3-1" ("references")
 - "RULE-HL-6_3-4" → "RULE-HL-6_2-1" ("references")
 - "RULE-HL-6_3-5" → "RULE-HL-6_3-1" ("references")

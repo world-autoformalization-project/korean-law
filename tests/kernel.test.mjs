@@ -215,7 +215,7 @@ test("independent grounds for application and court order",()=>{
 });
 test("calendar inputs prevent fallback and report coexisting approximations",()=>{
   for(const [d,value] of [["2026-02-28","false"],["2026-03-01","true"],["2026-07-01","true"],["2026-07-02","false"]]){
-    const out=evaluate(request(renewal.facts,{renewalDemandDate:d,leaseExpiryDate:"2026-09-01"},"2026-08-01"));
+    const out=evaluate(request(renewal.facts,{renewalDemandDate:d,leaseExpiryDate:"2026-09-01",leaseAgreementOrRenewalDate:"2024-09-01"},"2026-08-01"));
     assert.equal(out.rules[renewalId].pleadingClosure,value,d);
     assert.ok(out.inputContradictions.includes("HL-IC-ART6_3-DATE-VS-MONTHS"));
   }

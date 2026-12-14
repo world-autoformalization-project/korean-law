@@ -536,6 +536,21 @@
       "RULE-HL-4-1"
     ],
     [
+      "RULE-HL-ADD-17470-2-1",
+      "references",
+      "RULE-HL-ADD-17470-2-2"
+    ],
+    [
+      "RULE-HL-6-1-PRIOR",
+      "references",
+      "RULE-HL-4-1"
+    ],
+    [
+      "RULE-HL-6-1-PRIOR",
+      "references",
+      "RULE-HL-ADD-17363-2"
+    ],
+    [
       "RULE-HL-6-1",
       "references",
       "RULE-HL-4-1"
@@ -578,12 +593,32 @@
     [
       "RULE-HL-6_3-1",
       "references",
+      "RULE-HL-6-1-PRIOR"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "references",
       "RULE-HL-7-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "references",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "references",
+      "RULE-HL-ADD-17363-2"
     ],
     [
       "RULE-HL-6_3-1",
       "exclude",
       "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_3-1",
+      "exclude",
+      "RULE-HL-6-1-PRIOR"
     ],
     [
       "RULE-HL-6_3-4",
@@ -10931,6 +10966,571 @@
     },
     {
       "anchor": "asOf",
+      "article": "부칙 <법률 제17363호, 2020. 6. 9.> 제2조 (계약 갱신에 관한 적용례)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "closedHistory": true,
+      "commitments": [
+        {
+          "choice": "만료를 앞둔 이번 계약의 체결일 또는 직전 갱신일을 적용례의 기준일로 확인함",
+          "phrase": "최초로 체결되거나 갱신된 임대차",
+          "rationale": "통지일이나 조회일만으로 시행 전 계약의 기간을 바꾸지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "revised_lease_notice_period",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-12-10",
+      "id": "RULE-HL-ADD-17363-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "fixed": {
+                      "date": "2020-12-10"
+                    }
+                  },
+                  "later": {
+                    "event": {
+                      "key": "leaseAgreementOrRenewalDate"
+                    }
+                  }
+                }
+              }
+            ],
+            "op": "temporal"
+          },
+          {
+            "args": [
+              {
+                "dayLE": {
+                  "days": 0,
+                  "earlier": {
+                    "event": {
+                      "key": "leaseAgreementOrRenewalDate"
+                    }
+                  },
+                  "later": "asOf"
+                }
+              }
+            ],
+            "op": "temporal"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "protectiveTeleological",
+      "sha256": "56e8c0e14f98974684b06b4caf61bce6c815aae491320b530866c7585f03ca70",
+      "source": "HL-ADD-17363-2",
+      "temporal": null,
+      "title": "계약 체결·갱신 시점에 따른 두 달 전 통지기한 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제1항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "대상 계약은 중도 종료 없이 만료일까지 존속하며 종전 계약에는 제2항도 확인함",
+          "phrase": "존속 중인 임대차",
+          "rationale": "시행일에 계약이 존속하더라도 시행 전 요구를 신설 권능의 행사로 소급하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "prior_lease_covered_by_17470",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-ADD-17470-2-1",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "dayLE": {
+                      "days": 0,
+                      "earlier": {
+                        "fixed": {
+                          "date": "2020-07-31"
+                        }
+                      },
+                      "later": {
+                        "event": {
+                          "key": "leaseAgreementOrRenewalDate"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "op": "temporal"
+              }
+            ],
+            "op": "not"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  [
+                    "leaseExpiryDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "dayLE": {
+                          "days": 0,
+                          "earlier": {
+                            "fixed": {
+                              "date": "2020-07-31"
+                            }
+                          },
+                          "later": {
+                            "event": {
+                              "key": "leaseExpiryDate"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "op": "temporal"
+                  },
+                  {
+                    "args": [
+                      "leaseContinuingAt17470",
+                      "시행 당시 이 임대차가 존속 중이었음",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "guarded",
+                "stipulationKeys": []
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "prior_lease_excluded_by_17470",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "not"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-ADD-17470-2-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "8dafb52624048d2b2b2120f7d64bc0175eebb0740a73f3c013f9f228f6830da8",
+      "source": "HL-ADD-17470-2-1",
+      "temporal": null,
+      "title": "시행 당시 존속하던 임대차에 대한 갱신요구 및 차임 규정의 적용",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제2항",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "두 사건이 각각 2020년 7월 31일 전에 있었는지 확인함",
+          "phrase": "시행 전에",
+          "rationale": "거절 또는 제3자와의 계약 중 하나만으로는 적용을 배제하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "prior_lease_excluded_by_17470",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": null,
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-ADD-17470-2-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              "landlordRefusedBefore17470",
+              "시행 전에 임대인이 해당 임대차의 갱신을 거절함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              "thirdPartyLeaseBefore17470",
+              "시행 전에 같은 임대인이 해당 주택에 관하여 제3자와 임대차계약을 체결함",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "landlord",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [],
+      "regime": "protectiveTeleological",
+      "sha256": "a7d881317b3bb9e9e2a6a572bf0b2f777e28009c60de8f7c792ff5a84e82e3ac",
+      "source": "HL-ADD-17470-2-2",
+      "temporal": null,
+      "title": "시행 전 갱신거절과 제3자 계약의 적용 제외",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "leaseAgreementOrRenewalDate",
+      "article": "제6조 제1항·제3항 (종전 규정)",
+      "authorizes": [],
+      "canonical": null,
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "시행 전 체결·갱신된 계약은 시행 후에도 종전 통지 기간을 적용함",
+          "phrase": "1개월 전까지",
+          "rationale": "두 달 전 기준의 통지 유무로 한 달 전 기준의 통지 유무를 대체하지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            "implied_lease_renewal",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": null,
+      "enumeration": null,
+      "exc": {
+        "args": [
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "rentPeriodsInArrearsAtExpiry",
+                  "scalar"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  2,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              "HL-SLOT-6-3-MATERIAL-BREACH",
+              "임차인으로서의 의무를 현저히 위반한 경우",
+              "landlord",
+              "highProbability"
+            ],
+            "op": "slot"
+          }
+        ],
+        "op": "or"
+      },
+      "fiction": "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다",
+      "from": "2018-10-16",
+      "id": "RULE-HL-6-1-PRIOR",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": null,
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          [
+            "leaseExpiryDate"
+          ],
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "nextDay": {
+                      "byEvent": null,
+                      "keys": [
+                        "leaseExpiryDate"
+                      ]
+                    }
+                  }
+                ],
+                "op": "temporal"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "landlordNoticeDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "window": {
+                                  "endMonths": 1,
+                                  "event": "landlordNoticeDate",
+                                  "expiry": "leaseExpiryDate",
+                                  "startMonths": 6
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "landlordNotifiedIn6To1Months",
+                              "임대인 만료 6~1개월 전 거절·변경 통지",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      }
+                    ],
+                    "op": "not"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "tenantNotifiedBefore1Month",
+                          "임차인 만료 1개월 전 통지",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "not"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "landlordNoticeDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "window": {
+                              "endMonths": 1,
+                              "event": "landlordNoticeDate",
+                              "expiry": "leaseExpiryDate",
+                              "startMonths": 6
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          "landlordNotifiedIn6To1Months",
+                          "임대인 만료 6~1개월 전 거절·변경 통지",
+                          null,
+                          null,
+                          null
+                        ],
+                        "op": "fact"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": []
+                  }
+                ],
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "tenantNotifiedBefore1Month",
+                      "임차인 만료 1개월 전 통지",
+                      null,
+                      null,
+                      null
+                    ],
+                    "op": "fact"
+                  }
+                ],
+                "op": "not"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "guarded",
+        "stipulationKeys": []
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-4-1",
+        "RULE-HL-ADD-17363-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "ff308887a7fa7cc0b69441576ba44c715e616dbf8e5d1c3dd555b4e9b30d4bad",
+      "source": "HL-ART-6-1-3-PRIOR",
+      "temporal": null,
+      "title": "종전 계약의 한 달 전 기한에 따른 묵시적 갱신",
+      "to": "2020-12-10",
+      "validity": null
+    },
+    {
+      "anchor": "leaseAgreementOrRenewalDate",
       "article": "제6조 제1항·제3항",
       "authorizes": [],
       "canonical": null,
@@ -11211,7 +11811,7 @@
       "enumeration": null,
       "exc": null,
       "fiction": "제1항의 경우 임대차의 존속기간은 2년으로 본다",
-      "from": "2020-12-10",
+      "from": "2018-10-16",
       "id": "RULE-HL-6-2",
       "level": 5,
       "mandatory": true,
@@ -11230,6 +11830,8 @@
         "args": [
           [
             "leaseExpiryDate",
+            "landlordNotifiedIn6To1Months",
+            "tenantNotifiedBefore1Month",
             "HL-SLOT-6-3-MATERIAL-BREACH",
             "landlordNoticeDate",
             "landlordNotifiedIn6To2Months",
@@ -11580,6 +12182,8 @@
         "args": [
           [
             "leaseExpiryDate",
+            "landlordNotifiedIn6To1Months",
+            "tenantNotifiedBefore1Month",
             "HL-SLOT-6-3-MATERIAL-BREACH",
             "landlordNoticeDate",
             "landlordNotifiedIn6To2Months",
@@ -11663,7 +12267,7 @@
       "validity": null
     },
     {
-      "anchor": "asOf",
+      "anchor": "renewalDemandDate",
       "article": "제6조의3 제1항·제2항",
       "authorizes": [],
       "canonical": {
@@ -11684,7 +12288,14 @@
         ]
       },
       "category": "competence",
+      "closedHistory": true,
       "commitments": [
+        {
+          "choice": "요구 도달일에 시행 중인 규정과 대상 계약의 체결·갱신일을 기준으로 한 달 또는 두 달 전까지로 판단함",
+          "phrase": "제6조제1항 전단의 기간",
+          "rationale": "신설 전 요구는 제외함. 개월 수만 주어지면 조회일 기준의 요약 자료로 봄",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교",
           "phrase": "차임을 연체한 사실이 있는 경우",
@@ -11905,77 +12516,451 @@
           "kind": "exclude",
           "reason": "notwithstandingClause",
           "target": "RULE-HL-6-1"
+        },
+        {
+          "kind": "exclude",
+          "reason": "notwithstandingClause",
+          "target": "RULE-HL-6-1-PRIOR"
         }
       ],
       "pre": {
         "args": [
           {
             "args": [
-              [
-                "leaseExpiryDate",
-                "renewalDemandDate"
-              ],
               {
                 "args": [
                   {
-                    "window": {
-                      "endMonths": 2,
-                      "event": "renewalDemandDate",
-                      "expiry": "leaseExpiryDate",
-                      "startMonths": 6
-                    }
+                    "args": [
+                      [
+                        "leaseAgreementOrRenewalDate",
+                        "landlordRefusedBefore17470",
+                        "thirdPartyLeaseBefore17470",
+                        "leaseContinuingAt17470"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "fixed": {
+                                          "date": "2020-07-31"
+                                        }
+                                      },
+                                      "later": {
+                                        "event": {
+                                          "key": "leaseAgreementOrRenewalDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "leaseAgreementOrRenewalDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "prior_lease_covered_by_17470",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": [
+                      {
+                        "args": [
+                          "prior_lease_covered_by_17470",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      [
+                        "leaseAgreementOrRenewalDate"
+                      ],
+                      {
+                        "args": [
+                          [
+                            "renewalDemandDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "leaseAgreementOrRenewalDate",
+                                  "later": "renewalDemandDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": []
                   }
                 ],
-                "op": "temporal"
+                "op": "and"
               },
               {
                 "args": [
                   {
                     "args": [
-                      "ge",
+                      [
+                        "leaseExpiryDate",
+                        "renewalDemandDate"
+                      ],
                       {
                         "args": [
-                          "monthsBeforeExpiry",
-                          "months"
+                          {
+                            "window": {
+                              "endMonths": 2,
+                              "event": "renewalDemandDate",
+                              "expiry": "leaseExpiryDate",
+                              "startMonths": 6
+                            }
+                          }
                         ],
-                        "op": "input"
+                        "op": "temporal"
                       },
                       {
                         "args": [
-                          2,
-                          "months"
+                          {
+                            "args": [
+                              "ge",
+                              {
+                                "args": [
+                                  "monthsBeforeExpiry",
+                                  "months"
+                                ],
+                                "op": "input"
+                              },
+                              {
+                                "args": [
+                                  2,
+                                  "months"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          },
+                          {
+                            "args": [
+                              "le",
+                              {
+                                "args": [
+                                  "monthsBeforeExpiry",
+                                  "months"
+                                ],
+                                "op": "input"
+                              },
+                              {
+                                "args": [
+                                  6,
+                                  "months"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
                         ],
-                        "op": "const"
+                        "op": "and"
                       }
                     ],
-                    "op": "cmp"
+                    "op": "guarded",
+                    "stipulationKeys": []
                   },
                   {
                     "args": [
-                      "le",
                       {
                         "args": [
-                          "monthsBeforeExpiry",
-                          "months"
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "renewalDemandDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "renewalDemandDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "revised_lease_notice_period",
+                                          [
+                                            "tenant",
+                                            "landlord",
+                                            "house"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ],
+                                    "op": "judgment"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          }
                         ],
-                        "op": "input"
+                        "op": "or"
                       },
                       {
                         "args": [
-                          6,
-                          "months"
+                          [
+                            "leaseExpiryDate",
+                            "renewalDemandDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "window": {
+                                  "endMonths": 1,
+                                  "event": "renewalDemandDate",
+                                  "expiry": "leaseExpiryDate",
+                                  "startMonths": 6
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "ge",
+                                  {
+                                    "args": [
+                                      "monthsBeforeExpiry",
+                                      "months"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "months"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              },
+                              {
+                                "args": [
+                                  "le",
+                                  {
+                                    "args": [
+                                      "monthsBeforeExpiry",
+                                      "months"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      6,
+                                      "months"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "and"
+                          }
                         ],
-                        "op": "const"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
-                    "op": "cmp"
+                    "op": "and"
                   }
                 ],
-                "op": "and"
+                "op": "or"
               }
             ],
-            "op": "guarded",
-            "stipulationKeys": []
+            "op": "and"
           },
           {
             "args": [
@@ -12021,7 +13006,10 @@
       "rebuts": [],
       "references": [
         "RULE-HL-6-1",
-        "RULE-HL-7-1"
+        "RULE-HL-6-1-PRIOR",
+        "RULE-HL-7-1",
+        "RULE-HL-ADD-17470-2-1",
+        "RULE-HL-ADD-17363-2"
       ],
       "regime": "protectiveTeleological",
       "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
@@ -12105,13 +13093,199 @@
       "overrides": [],
       "pre": {
         "args": [
-          "renewedByDemand",
-          "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
-          null,
-          null,
-          null
+          {
+            "args": [
+              "renewedByDemand",
+              "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
+              null,
+              null,
+              null
+            ],
+            "op": "fact"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  [
+                    "leaseAgreementOrRenewalDate",
+                    "landlordRefusedBefore17470",
+                    "thirdPartyLeaseBefore17470",
+                    "leaseContinuingAt17470"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "fixed": {
+                                      "date": "2020-07-31"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "prior_lease_covered_by_17470",
+                              [
+                                "tenant",
+                                "landlord",
+                                "house"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded",
+                "stipulationKeys": [
+                  {
+                    "args": [
+                      "prior_lease_covered_by_17470",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ]
+              },
+              {
+                "args": [
+                  [
+                    "renewalDemandDate"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "fixed": {
+                                  "date": "2020-07-31"
+                                }
+                              },
+                              "later": {
+                                "event": {
+                                  "key": "renewalDemandDate"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "renewalDemandDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded",
+                "stipulationKeys": []
+              }
+            ],
+            "op": "and"
+          }
         ],
-        "op": "fact"
+        "op": "and"
       },
       "proponent": "tenant",
       "protectedParty": null,
@@ -12220,13 +13394,124 @@
           },
           {
             "args": [
-              "leasedToThirdPartyBefore2Years",
-              "갱신되었을 2년 기간 만료 전 제3자 임대",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  [
+                    "leaseAgreementOrRenewalDate",
+                    "landlordRefusedBefore17470",
+                    "thirdPartyLeaseBefore17470",
+                    "leaseContinuingAt17470"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "fixed": {
+                                      "date": "2020-07-31"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "prior_lease_covered_by_17470",
+                              [
+                                "tenant",
+                                "landlord",
+                                "house"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      }
+                    ],
+                    "op": "cmp"
+                  }
+                ],
+                "op": "guarded",
+                "stipulationKeys": [
+                  {
+                    "args": [
+                      "prior_lease_covered_by_17470",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ]
+              },
+              {
+                "args": [
+                  "leasedToThirdPartyBefore2Years",
+                  "갱신되었을 2년 기간 만료 전 제3자 임대",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -12721,69 +14006,56 @@
           },
           {
             "args": [
-              [
-                "currentRentWon",
-                "requestedRentWon"
-              ],
               {
                 "args": [
+                  [
+                    "currentRentWon",
+                    "requestedRentWon"
+                  ],
                   {
                     "args": [
-                      "ge",
                       {
                         "args": [
-                          "requestedRentWon",
-                          "won"
-                        ],
-                        "op": "input"
-                      },
-                      {
-                        "args": [
-                          "currentRentWon",
-                          "won"
-                        ],
-                        "op": "input"
-                      }
-                    ],
-                    "op": "cmp"
-                  },
-                  {
-                    "args": [
-                      "le",
-                      {
-                        "args": [
-                          "requestedRentWon",
-                          "won"
-                        ],
-                        "op": "input"
-                      },
-                      {
-                        "args": [
+                          "ge",
                           {
                             "args": [
-                              "currentRentWon",
+                              "requestedRentWon",
                               "won"
                             ],
                             "op": "input"
                           },
                           {
                             "args": [
-                              "localOrdinanceCapBps",
+                              "currentRentWon",
+                              "won"
+                            ],
+                            "op": "input"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          "le",
+                          {
+                            "args": [
+                              "requestedRentWon",
+                              "won"
+                            ],
+                            "op": "input"
+                          },
+                          {
+                            "args": [
                               {
                                 "args": [
-                                  {
-                                    "args": [
-                                      "currentRentWon",
-                                      "won"
-                                    ],
-                                    "op": "input"
-                                  },
-                                  20
+                                  "currentRentWon",
+                                  "won"
                                 ],
-                                "op": "divFloor"
+                                "op": "input"
                               },
                               {
                                 "args": [
+                                  "localOrdinanceCapBps",
                                   {
                                     "args": [
                                       {
@@ -12801,85 +14073,91 @@
                                     "args": [
                                       {
                                         "args": [
-                                          "currentRentWon",
-                                          "won"
+                                          {
+                                            "args": [
+                                              "currentRentWon",
+                                              "won"
+                                            ],
+                                            "op": "input"
+                                          },
+                                          20
                                         ],
-                                        "op": "input"
+                                        "op": "divFloor"
                                       },
                                       {
                                         "args": [
-                                          "localOrdinanceCapBps",
-                                          "bps"
+                                          {
+                                            "args": [
+                                              "currentRentWon",
+                                              "won"
+                                            ],
+                                            "op": "input"
+                                          },
+                                          {
+                                            "args": [
+                                              "localOrdinanceCapBps",
+                                              "bps"
+                                            ],
+                                            "op": "input"
+                                          }
                                         ],
-                                        "op": "input"
+                                        "op": "applyRate"
                                       }
                                     ],
-                                    "op": "applyRate"
+                                    "op": "min"
                                   }
                                 ],
-                                "op": "min"
+                                "op": "ifAbsent"
                               }
                             ],
-                            "op": "ifAbsent"
+                            "op": "add"
                           }
                         ],
-                        "op": "add"
+                        "op": "cmp"
                       }
                     ],
-                    "op": "cmp"
-                  }
-                ],
-                "op": "and"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      "ge",
-                      {
-                        "args": [
-                          "requestedIncreaseRatioPct",
-                          "scalar"
-                        ],
-                        "op": "input"
-                      },
-                      {
-                        "args": [
-                          0,
-                          "scalar"
-                        ],
-                        "op": "const"
-                      }
-                    ],
-                    "op": "cmp"
+                    "op": "and"
                   },
                   {
                     "args": [
-                      "le",
                       {
                         "args": [
+                          "ge",
                           {
                             "args": [
                               "requestedIncreaseRatioPct",
                               "scalar"
                             ],
                             "op": "input"
-                          }
-                        ],
-                        "op": "percentToBps"
-                      },
-                      {
-                        "args": [
-                          "localOrdinanceCapBps",
-                          {
-                            "args": [
-                              500,
-                              "bps"
-                            ],
-                            "op": "const"
                           },
                           {
                             "args": [
+                              0,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      },
+                      {
+                        "args": [
+                          "le",
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "requestedIncreaseRatioPct",
+                                  "scalar"
+                                ],
+                                "op": "input"
+                              }
+                            ],
+                            "op": "percentToBps"
+                          },
+                          {
+                            "args": [
+                              "localOrdinanceCapBps",
                               {
                                 "args": [
                                   500,
@@ -12889,26 +14167,144 @@
                               },
                               {
                                 "args": [
-                                  "localOrdinanceCapBps",
-                                  "bps"
+                                  {
+                                    "args": [
+                                      500,
+                                      "bps"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      "localOrdinanceCapBps",
+                                      "bps"
+                                    ],
+                                    "op": "input"
+                                  }
                                 ],
-                                "op": "input"
+                                "op": "min"
                               }
                             ],
-                            "op": "min"
+                            "op": "ifAbsent"
                           }
                         ],
-                        "op": "ifAbsent"
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "guarded",
+                "stipulationKeys": []
+              },
+              {
+                "args": [
+                  [
+                    "leaseAgreementOrRenewalDate",
+                    "landlordRefusedBefore17470",
+                    "thirdPartyLeaseBefore17470",
+                    "leaseContinuingAt17470"
+                  ],
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "fixed": {
+                                      "date": "2020-07-31"
+                                    }
+                                  },
+                                  "later": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  }
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "dayLE": {
+                                  "days": 0,
+                                  "earlier": {
+                                    "event": {
+                                      "key": "leaseAgreementOrRenewalDate"
+                                    }
+                                  },
+                                  "later": "asOf"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "prior_lease_covered_by_17470",
+                              [
+                                "tenant",
+                                "landlord",
+                                "house"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ],
+                        "op": "judgment"
+                      }
+                    ],
+                    "op": "or"
+                  },
+                  {
+                    "args": [
+                      "eq",
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
+                      },
+                      {
+                        "args": [
+                          1,
+                          "scalar"
+                        ],
+                        "op": "const"
                       }
                     ],
                     "op": "cmp"
                   }
                 ],
-                "op": "and"
+                "op": "guarded",
+                "stipulationKeys": [
+                  {
+                    "args": [
+                      "prior_lease_covered_by_17470",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ]
               }
             ],
-            "op": "guarded",
-            "stipulationKeys": []
+            "op": "and"
           }
         ],
         "op": "and"
@@ -12996,22 +14392,133 @@
         "args": [
           {
             "args": [
-              "HL-SLOT-7-1-REDUCTION",
-              "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함",
-              "tenant",
-              "highProbability"
+              [
+                "leaseAgreementOrRenewalDate",
+                "landlordRefusedBefore17470",
+                "thirdPartyLeaseBefore17470",
+                "leaseContinuingAt17470"
+              ],
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "fixed": {
+                                  "date": "2020-07-31"
+                                }
+                              },
+                              "later": {
+                                "event": {
+                                  "key": "leaseAgreementOrRenewalDate"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "dayLE": {
+                              "days": 0,
+                              "earlier": {
+                                "event": {
+                                  "key": "leaseAgreementOrRenewalDate"
+                                }
+                              },
+                              "later": "asOf"
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "prior_lease_covered_by_17470",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ],
+                    "op": "judgment"
+                  }
+                ],
+                "op": "or"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
             ],
-            "op": "slot"
+            "op": "guarded",
+            "stipulationKeys": [
+              {
+                "args": [
+                  "prior_lease_covered_by_17470",
+                  [
+                    "tenant",
+                    "landlord",
+                    "house"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ]
           },
           {
             "args": [
-              "requestingRentReduction",
-              "장래 차임·보증금 감액 청구 의사표시",
-              null,
-              null,
-              null
+              {
+                "args": [
+                  "HL-SLOT-7-1-REDUCTION",
+                  "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함",
+                  "tenant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "requestingRentReduction",
+                  "장래 차임·보증금 감액 청구 의사표시",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              }
             ],
-            "op": "fact"
+            "op": "and"
           }
         ],
         "op": "and"
