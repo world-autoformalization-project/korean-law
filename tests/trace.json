@@ -3529,5 +3529,17 @@
       "path": "/conclusions/0/args/0",
       "expected": "housing_lease_temporary_exclusion"
     }
+  ],
+  "RULE-HL-6-1-PRIOR-EXPIRY": [
+    {
+      "phrase": "1개월 전까지",
+      "path": "/anchor",
+      "expected": "leaseExpiryDate"
+    },
+    {
+      "phrase": "다시 임대차한 것으로 본다",
+      "path": "/conclusions/0/args/0",
+      "expected": "implied_lease_renewal"
+    }
   ]
 }

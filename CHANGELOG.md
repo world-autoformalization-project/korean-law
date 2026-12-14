@@ -195,6 +195,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Accept a shared fact’s original proof report on its active support path while leaving any unassigned procedural risk open.
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
+- Preserve pre-reform housing notice deadlines on later review, check partial demand dates and flag inconsistent continuation, refusal or renewal records.
+- Require a reasoned legal assessment of statutory conflict under Article 10 while preserving separate evidence of disadvantage to the tenant.
+- Gate housing protections on residential use and Article 11 when disputed, with distinct civil formation and existing tenancy grounds.
 - Separate the availability, exercise and two-year effect of a housing renewal demand. Check independently recorded renewals against the supplied facts.
 - Select housing renewal periods by the current lease and demand dates, including the 2020 transitional exclusions and the earlier one-month deadline.
 - Match argument attacks against warranted premises, support path-specific challenges and align evidence layers across argument evaluators.
