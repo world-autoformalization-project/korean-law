@@ -74,7 +74,9 @@ private def supplyResult := do
     fact := fun k =>
       if ["housingDelivered","leaseholdRegistrationCompleted"].contains k then some (.flag false)
       else record.fact k
-    slot := fun k => if [unfavorableClause.id,contraryClause.id].contains k then
+    assessment := fun k => if k == contraryClause.id then
+      some ⟨true,"주택임대차보호법 제4조","임차인의 유효 주장 없이 최단기간을 단축하는 약정"⟩ else none
+    slot := fun k => if k == unfavorableClause.id then
       some (.proved .highProbability) else none}
   let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
   let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared .literal .advantageous⟩]

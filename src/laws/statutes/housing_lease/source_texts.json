@@ -229,5 +229,27 @@
     "effectiveTo": null,
     "verbatimText": "② 제1항에도 불구하고 이 법 시행 전에 임대인이 갱신을 거절하고 제3자와 임대차계약을 체결한 경우에는 이를 적용하지 아니한다.",
     "verbatimHash": "a7d881317b3bb9e9e2a6a572bf0b2f777e28009c60de8f7c792ff5a84e82e3ac"
+  },
+  {
+    "id": "HL-ART-2",
+    "statuteId": "KR-LAW-HOUSING-LEASE",
+    "statuteTitle": "주택임대차보호법",
+    "articlePath": "제2조",
+    "rank": "statute",
+    "effectiveFrom": "2008-03-21",
+    "effectiveTo": null,
+    "verbatimText": "이 법은 주거용 건물(이하 “주택”이라 한다)의 전부 또는 일부의 임대차에 관하여 적용한다. 그 임차주택(賃借住宅)의 일부가 주거 외의 목적으로 사용되는 경우에도 또한 같다.",
+    "verbatimHash": "4b513e222e813d7b714acffe09c2bcca2c17f03c2b9136f8a95361a3aa611d8a"
+  },
+  {
+    "id": "HL-ART-11",
+    "statuteId": "KR-LAW-HOUSING-LEASE",
+    "statuteTitle": "주택임대차보호법",
+    "articlePath": "제11조",
+    "rank": "statute",
+    "effectiveFrom": "2008-03-21",
+    "effectiveTo": null,
+    "verbatimText": "이 법은 일시사용하기 위한 임대차임이 명백한 경우에는 적용하지 아니한다.",
+    "verbatimHash": "4c90d6d0651d7d866f6b1f8e827c41a0f3b9246e97d6870af6078794bf50e469"
   }
 ]

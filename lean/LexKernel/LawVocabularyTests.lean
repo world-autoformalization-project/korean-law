@@ -31,7 +31,10 @@ private def pair (law : StatutoryRule) (s : Signature) (x y : Judgment) :
       id := law.id ++ "/" ++ tag
       pre := .both law.pre (.fact tag "record applies to this row")
       primary := j, additional := []}
-  let rules := [row "thisRow" x,row "otherRow" y]
+  -- Keep the declarations used by the housing scope guard in this miniature registry.
+  let dependencies := if law.id == HousingLease.RULE_HL_3_1.id then
+    [HousingLease.Scope.covered,HousingLease.Scope.excluded,CivilCode.RULE_CIVIL_618] else []
+  let rules := [row "thisRow" x,row "otherRow" y] ++ dependencies
   let c := if law.roster.isSome then record else {record with rosters := []}
   let p ← buildProgram [{lawPath := "example",title := "example",statuteId := "example",rules}] c
   let r := (p.decideCase c).closure

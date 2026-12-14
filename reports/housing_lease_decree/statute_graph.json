@@ -28,6 +28,11 @@
     [
       "RULE-HL-DEC-10-11-2023",
       "readsJudgment",
+      "RULE-HL-2"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2023",
+      "readsJudgment",
       "RULE-HL-DEC-11-2023"
     ],
     [
@@ -49,6 +54,11 @@
       "RULE-HL-DEC-10-11-2021",
       "references",
       "RULE-HL-8-1"
+    ],
+    [
+      "RULE-HL-DEC-10-11-2021",
+      "readsJudgment",
+      "RULE-HL-2"
     ],
     [
       "RULE-HL-DEC-10-11-2021",
@@ -510,6 +520,26 @@
         {
           "key": {
             "args": [
+              "housing_lease_act_applies",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-2"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
               "decree_threshold_met",
               [
                 "tenant",
@@ -524,7 +554,7 @@
             "RULE-HL-DEC-11-2023",
             "RULE-HL-DEC-11-2021"
           ],
-          "site": "/pre/args/1",
+          "site": "/pre/args/1/args/1",
           "stipulable": false
         }
       ],
@@ -627,28 +657,93 @@
         "args": [
           {
             "args": [
-              "hasOpposingPowerBeforeAuctionReg",
-              "경매신청 등기 전 대항요건 구비",
-              null,
-              null,
-              null
-            ],
-            "op": "fact"
-          },
-          {
-            "args": [
+              [
+                "agreedUseAndProfit",
+                "agreedRentPayment",
+                "existingHousingLease",
+                "housingUseDisputed"
+              ],
               {
                 "args": [
-                  "decree_threshold_met",
+                  {
+                    "args": [
+                      "housing_lease_act_applies",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "guarded",
+            "stipulationKeys": [
+              {
+                "args": [
+                  "housing_lease_act_applies",
                   [
                     "tenant",
+                    "landlord",
                     "house"
                   ]
                 ],
                 "op": "institution"
               }
+            ]
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "hasOpposingPowerBeforeAuctionReg",
+                  "경매신청 등기 전 대항요건 구비",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "decree_threshold_met",
+                      [
+                        "tenant",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
             ],
-            "op": "judgment"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -787,6 +882,26 @@
         {
           "key": {
             "args": [
+              "housing_lease_act_applies",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-HL-2"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
               "decree_threshold_met",
               [
                 "tenant",
@@ -801,7 +916,7 @@
             "RULE-HL-DEC-11-2023",
             "RULE-HL-DEC-11-2021"
           ],
-          "site": "/pre/args/1",
+          "site": "/pre/args/1/args/1",
           "stipulable": false
         }
       ],
@@ -898,28 +1013,93 @@
         "args": [
           {
             "args": [
-              "hasOpposingPowerBeforeAuctionReg",
-              "경매신청 등기 전 대항요건 구비",
-              null,
-              null,
-              null
-            ],
-            "op": "fact"
-          },
-          {
-            "args": [
+              [
+                "agreedUseAndProfit",
+                "agreedRentPayment",
+                "existingHousingLease",
+                "housingUseDisputed"
+              ],
               {
                 "args": [
-                  "decree_threshold_met",
+                  {
+                    "args": [
+                      "housing_lease_act_applies",
+                      [
+                        "tenant",
+                        "landlord",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "guarded",
+            "stipulationKeys": [
+              {
+                "args": [
+                  "housing_lease_act_applies",
                   [
                     "tenant",
+                    "landlord",
                     "house"
                   ]
                 ],
                 "op": "institution"
               }
+            ]
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "hasOpposingPowerBeforeAuctionReg",
+                  "경매신청 등기 전 대항요건 구비",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "decree_threshold_met",
+                      [
+                        "tenant",
+                        "house"
+                      ]
+                    ],
+                    "op": "institution"
+                  }
+                ],
+                "op": "judgment"
+              }
             ],
-            "op": "judgment"
+            "op": "and"
           }
         ],
         "op": "and"

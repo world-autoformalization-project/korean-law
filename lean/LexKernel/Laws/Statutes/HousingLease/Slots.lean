@@ -2,6 +2,12 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.HousingLease
 
+def residential := Slot.legal "HL-SLOT-2-RESIDENTIAL"
+  "건물의 전부 또는 일부가 주거용이고 임차주택의 일부를 다른 용도로 사용하는 경우도 포함함"
+
+def temporary := Slot.legal "HL-SLOT-11-TEMPORARY"
+  "일시사용하기 위한 임대차임이 명백함"
+
 def HL_SLOT_6_3_MATERIAL_BREACH : Slot where
   id := "HL-SLOT-6-3-MATERIAL-BREACH"
   label := "임차인으로서의 의무를 현저히 위반한 경우"
@@ -62,10 +68,8 @@ def reductionJustified : Slot where
   label := "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함"
   bearer := "tenant"
 
-def contraryClause : Slot where
-  id := "HL-SLOT-10-CONTRARY"
-  label := "해당 약정이 주택임대차보호법을 위반함"
-  bearer := "tenant"
+def contraryClause := Slot.legal "HL-SLOT-10-CONTRARY"
+  "이 약정에 적용되는 주택임대차보호법의 규정과 약정 내용이 충돌하는가"
 
 def unfavorableClause : Slot where
   id := "HL-SLOT-10-UNFAVORABLE"

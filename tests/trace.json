@@ -216,7 +216,7 @@
   "RULE-HL-3-1": [
     {
       "phrase": "그 다음 날부터",
-      "path": "/pre/args/1/args/1/args/0/nextDay/keys/1",
+      "path": "/pre/args/1/args/1/args/1/args/0/nextDay/keys/1",
       "expected": "residentRegistrationDate"
     },
     {
@@ -261,7 +261,7 @@
     },
     {
       "phrase": "임차권등기를 마치면",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "registrationNamesTenant"
     },
     {
@@ -278,7 +278,7 @@
     },
     {
       "phrase": "임차권등기를 마치면",
-      "path": "/pre/args/1/args/0/args/0",
+      "path": "/pre/args/1/args/1/args/0/args/0",
       "expected": "registrationNamesTenant"
     }
   ],
@@ -290,14 +290,14 @@
     },
     {
       "phrase": "그 이후에",
-      "path": "/pre/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/0",
       "expected": "subsequentToLeaseholdRegOrder"
     }
   ],
   "RULE-HL-4-1": [
     {
       "phrase": "기간을 정하지 아니하거나",
-      "path": "/pre/args/0/op",
+      "path": "/pre/args/1/args/0/op",
       "expected": "absent"
     }
   ],
@@ -316,7 +316,7 @@
     },
     {
       "phrase": "그 기간이 끝난 때",
-      "path": "/pre/args/1/args/0/args/0/nextDay/keys/0",
+      "path": "/pre/args/1/args/1/args/0/args/0/nextDay/keys/0",
       "expected": "leaseExpiryDate"
     },
     {
@@ -478,12 +478,12 @@
     },
     {
       "phrase": "이 법에 위반된 약정",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/1/args/0/args/0",
       "expected": "HL-SLOT-10-CONTRARY"
     },
     {
       "phrase": "임차인에게 불리한 것",
-      "path": "/pre/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/0",
       "expected": "HL-SLOT-10-UNFAVORABLE"
     }
   ],
@@ -3514,6 +3514,20 @@
       "phrase": "2년",
       "path": "/temporal/duration/months",
       "expected": 24
+    }
+  ],
+  "RULE-HL-2": [
+    {
+      "phrase": "주거용 건물",
+      "path": "/conclusions/0/args/0",
+      "expected": "housing_lease_act_applies"
+    }
+  ],
+  "RULE-HL-11": [
+    {
+      "phrase": "일시사용",
+      "path": "/conclusions/0/args/0",
+      "expected": "housing_lease_temporary_exclusion"
     }
   ]
 }

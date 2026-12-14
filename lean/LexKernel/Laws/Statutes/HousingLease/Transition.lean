@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Scope
 import LexKernel.Laws.Statutes.HousingLease.Concepts
 import LexKernel.Laws.Statutes.HousingLease.Sources
 
@@ -62,7 +63,7 @@ def ongoing : 규범 where
 
 /-- Undated summaries concern a lease in scope. Supplying transition facts
     requires the detailed test and cannot silently recover that assumption. -/
-def amendmentApplies : ConditionExpr :=
+def amendmentApplies : ConditionExpr := Scope.applicable 그리고
   .guarded [agreement,refusal,replacement,"leaseContinuingAt17470"]
     ((since HL_ADD_17470_2_1 (.event agreement) 그리고 .temporal (.dayLE (.event agreement) .asOf)) 또는
       판단 Concepts.priorLeaseCovered.template)

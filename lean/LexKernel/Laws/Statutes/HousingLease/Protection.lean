@@ -1,3 +1,4 @@
+import LexKernel.Laws.Statutes.HousingLease.Scope
 import LexKernel.Laws.Statutes.HousingLease.Observations
 import LexKernel.Laws.Statutes.HousingLease.Transition
 import LexKernel.Laws.Statutes.HousingLease.Concepts
@@ -60,10 +61,10 @@ def RULE_HL_8_1 : 규범 where
   category := .conduct
   mandatory := true
   proponent := "tenant"
-  pre := 사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
+  pre := Scope.applicable 그리고 (사실 "hasOpposingPowerBeforeAuctionReg" "경매신청 등기 전 대항요건 구비" 그리고
     .guarded ["depositWon", "region", "earliestMortgageDate"]
       (판단 Concepts.decreeThresholdMet.template)
-      (사실 "withinDecreeSmallTenantThreshold" "정량 입력 부재 시에만 제공된 기준 판단 사용")
+      (사실 "withinDecreeSmallTenantThreshold" "정량 입력 부재 시에만 제공된 기준 판단 사용"))
   exc := some Observations.subsequentTenant
   primary := .position (.claim "tenant" "auctionCourt"
     { id := "super_priority_deposit_repayment" })
@@ -81,9 +82,9 @@ def RULE_HL_10 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := .slot contraryClause 그리고 .slot unfavorableClause
+  pre := Scope.applicable 그리고 (.slot contraryClause 그리고 .slot unfavorableClause)
   interpretiveCommitments := [
-    { phrase := "임차인에게 불리한 것", choice := "법 위반과 불리함을 임차인 측 별도 평가 슬롯으로 심사"
+    { phrase := "임차인에게 불리한 것", choice := "적용 조항 위반은 근거와 이유가 있는 법률 판단으로, 임차인에게 불리한 결과는 별도의 사실 평가로 심사"
       rationale := "한 판단으로 다른 판단을 대신하지 않음", status := .openForPlane2 }]
   primary := .position (.disability "landlord" "tenant"
     { id := "enforce_tenant_unfavorable_waiver" })
