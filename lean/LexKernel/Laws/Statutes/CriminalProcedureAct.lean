@@ -117,8 +117,8 @@ def RULE_CPA_434_2 : 규범 where
   interpretiveCommitments := [
     {phrase := "전항의 결정", choice := "이유 없다는 실제 기각결정의 존재·효력을 확인함"
      rationale := "재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음"},
-    {phrase := "누구든지 동일한 이유", choice := "청구인의 동일성을 요구하지 않고 같은 판결에 대한 이유의 동일성을 별도로 심사함"
-     rationale := "새로운 이유나 사정 변경에까지 제한을 전파하지 않음",status := .openForPlane2}]
+    {phrase := "누구든지 동일한 이유", choice := "청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음"
+     rationale := "기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음",status := .openForPlane2}]
 
 def statute : StatutePackage where
   lawPath := "statutes/criminal_procedure_act"

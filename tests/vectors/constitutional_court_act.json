@@ -315,8 +315,10 @@
           "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         },
         "CPA-SLOT-434-2-SAME": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "형사소송법 제434조 제2항과 앞선 기각결정",
+          "reason": "같은 판결에 대해 앞서 기각한 사유를 그대로 다시 주장함"
         }
       }
     },

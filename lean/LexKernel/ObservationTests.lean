@@ -35,9 +35,11 @@ private def run (age : Nat) (defense keep : Bool) : Except String (List Truth3) 
       else if k == "defendedOwnInterest" then some (.flag defense)
       else if k == "defendedAnotherInterest" then some (.flag false)
       else record.fact k
-    slot := fun k =>
-      if [presentAttack.id, unlawfulAttack.id, reasonableDefense.id].contains k then
-        some (.proved .highProbability) else none }
+    slot := fun k => if k == presentAttack.id then some (.proved .highProbability) else none
+    assessment := fun k =>
+      if k == unlawfulAttack.id then some ⟨true, "제21조 제1항", "침해를 허용할 근거가 없음"⟩
+      else if k == reasonableDefense.id then some ⟨true, "제21조 제1항", "침해를 막는 데 필요한 범위의 방위임"⟩
+      else none }
   let pkg := if keep then statute else {statute with rules := statute.rules.filter (·.id != RULE_CA_9.id)}
   let r ← resolveCase [pkg] c ⟨"test","test"⟩ {arguments := [], attacks := []}
   return [← r.lookup .epistemic RULE_CA_9.primary, ← r.status .epistemic RULE_CA_21_1.id]

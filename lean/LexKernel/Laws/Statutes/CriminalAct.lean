@@ -81,11 +81,11 @@ def RULE_CA_21_1 : 규범 where
   primary := noPunishment
   additional := [Concepts.justifiedDefense.template]
   interpretiveCommitments := [
-    { phrase := "현재의 부당한 침해", choice := "한 방위행위와 그 대상인 동일 침해의 현재성과 부당성을 따로 판단"
-      rationale := "한 쟁점의 판단만으로 다른 쟁점을 확정하지 않음"
+    { phrase := "현재의 부당한 침해", choice := "방위행위 당시 침해의 현재성은 시점에 관한 증거로 확인하고 같은 침해의 부당성은 근거와 이유가 있는 법률 판단으로 받음"
+      rationale := "시점 확인만으로 부당성을 정하지 않으며 현재성의 최저 입력 등급은 법정 증명도나 피고인의 증명책임을 정하지 않음"
       status := .openForPlane2 },
-    { phrase := "상당한 이유", choice := "법원의 외부 평가를 사용하고 세 슬롯은 모든 등급의 확정 입력을 수용"
-      rationale := "최저 입력 등급은 기술적 하한이며 법정 증명도나 피고인의 증명책임을 정하지 않음"
+    { phrase := "상당한 이유", choice := "해당 침해에 대한 이 방위행위의 상당한 이유를 별도의 근거와 이유가 있는 법률 판단으로 받음"
+      rationale := "침해의 부당성이나 자료의 증명도만으로 방위행위의 상당성을 정하지 않음"
       status := .openForPlane2 }]
 
 def statute : StatutePackage where
