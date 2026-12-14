@@ -44,9 +44,12 @@ def exclusion : 규범 where
      rationale := "거절 또는 제3자와의 계약 중 하나만으로는 적용을 배제하지 않음"}]
 
 private def prior := ConditionExpr.neg (since HL_ADD_17470_2_1 (.event agreement))
+private def continuing := 사실 "leaseContinuingAt17470" "시행 당시 이 임대차가 존속 중이었음"
+
 private def continued := ConditionExpr.guarded ["leaseExpiryDate"]
-  (since HL_ADD_17470_2_1 (.event "leaseExpiryDate"))
-  (사실 "leaseContinuingAt17470" "시행 당시 이 임대차가 존속 중이었음")
+  (since HL_ADD_17470_2_1 (.event "leaseExpiryDate") 그리고
+   .guarded ["leaseContinuingAt17470"] continuing yes)
+  continuing
 
 def ongoing : 규범 where
   id := "RULE-HL-ADD-17470-2-1"
@@ -58,7 +61,7 @@ def ongoing : 규범 where
   primary := Concepts.priorLeaseCovered.template
   references := [exclusion.id]
   interpretiveCommitments := [
-    {phrase := "존속 중인 임대차", choice := "대상 계약은 중도 종료 없이 만료일까지 존속하며 종전 계약에는 제2항도 확인함"
+    {phrase := "존속 중인 임대차", choice := "실제 존속 자료가 없을 때만 예정 만료일까지 존속을 가정하며 종전 계약에는 제2항도 확인함"
      rationale := "시행일에 계약이 존속하더라도 시행 전 요구를 신설 권능의 행사로 소급하지 않음"}]
 
 /-- Undated summaries concern a lease in scope. Supplying transition facts
@@ -69,22 +72,36 @@ def amendmentApplies : ConditionExpr := Scope.applicable 그리고
       판단 Concepts.priorLeaseCovered.template)
     yes
 
+private def summaryWindow (last : Nat) : ConditionExpr :=
+  .cmp (u := .months) .ge (.input "monthsBeforeExpiry") (.const last) 그리고
+  .cmp (u := .months) .le (.input "monthsBeforeExpiry") (.const 6)
+
 def window (last : Nat) : ConditionExpr :=
   .guarded ["leaseExpiryDate",demand]
     (.temporal (.window "leaseExpiryDate" demand 6 last))
-    (.cmp (u := .months) .ge (.input "monthsBeforeExpiry") (.const last) 그리고
-     .cmp (u := .months) .le (.input "monthsBeforeExpiry") (.const 6))
+    (summaryWindow last)
 
 def demandContext := amendmentApplies 그리고 ConditionExpr.guarded [agreement]
-  (.guarded [demand] (.temporal (.onOrBefore agreement demand)) yes) yes
+  (.guarded [demand] (.temporal (.onOrBefore agreement demand))
+    (.guarded ["leaseExpiryDate"] (.temporal (.onOrBefore agreement "leaseExpiryDate")) yes)) yes
 
 /-- The six-to-two-month core is shared by both periods. In the extra
     month only the prior edition suffices. -/
-def demandWindow : ConditionExpr :=
+def applicableWindow (test : Nat → ConditionExpr) : ConditionExpr :=
   let beforeReform := ConditionExpr.neg (ConditionExpr.guarded [demand]
-    (since HL_ADD_17363_2 (.event demand)) (since HL_ADD_17363_2 .asOf))
+    (since HL_ADD_17363_2 (.event demand))
+    (.guarded ["leaseExpiryDate"] (since HL_ADD_17363_2 (.event "leaseExpiryDate"))
+      (since HL_ADD_17363_2 .asOf)))
   let legacy := beforeReform 또는 (.neg (since HL_ADD_17363_2 (.event agreement)) 그리고
     .neg (판단 Concepts.revisedNoticePeriod.template))
-  window 2 또는 (legacy 그리고 window 1)
+  test 2 또는 (legacy 그리고 test 1)
+
+def demandWindow : ConditionExpr := applicableWindow window
+
+/-- A separate observation needs a consistency check even if a date is
+    missing. A month count cannot override a complete pair of dates. -/
+def compatibleWindow : ConditionExpr :=
+  let summary := ConditionExpr.guarded ["monthsBeforeExpiry"] (applicableWindow summaryWindow) yes
+  .guarded [demand] (.guarded ["leaseExpiryDate"] demandWindow summary) summary
 
 end LexKernel.Laws.Statutes.HousingLease.Transition

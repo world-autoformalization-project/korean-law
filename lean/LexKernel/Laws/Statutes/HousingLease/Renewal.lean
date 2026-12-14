@@ -60,14 +60,16 @@ def RULE_HL_6_1 : 규범 where
   mandatory := true
   proponent := "tenant"
   pre := Scope.applicable 그리고 (.guarded ["leaseExpiryDate"]
-    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고 noTimelyNotice) noTimelyNotice)
+    (.temporal (.nextDay ["leaseExpiryDate"]) 그리고
+     .temporal (.dayLE (.fixed HL_ART_6_1_3.startDate) (.event "leaseExpiryDate")) 그리고
+     noTimelyNotice) noTimelyNotice)
   exc := some ((.cmp (u := .scalar) .ge (.input "rentPeriodsInArrearsAtExpiry") (.const 2)
       또는 .slot HL_SLOT_6_3_MATERIAL_BREACH))
   references := ["RULE-HL-4-1"]
   interpretiveCommitments := [
     { phrase := "2기의 차임액에 달하도록 연체", choice := "만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교"
       rationale := "달력상의 연체 기간 및 이미 해소된 연체 이력과 구별" },
-    { phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "날짜 단위에서 만료 전 의제 방지" }]
+    { phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "만료 전 의제와 시행 전에 이미 만료된 임대차에 대한 두 달 기한의 적용을 방지" }]
   fiction := some "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
   primary := Concepts.impliedRenewal.template
   coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
@@ -88,6 +90,19 @@ def RULE_HL_6_1_PRIOR : 규범 := {RULE_HL_6_1 with
   interpretiveCommitments := [
     {phrase := "1개월 전까지", choice := "시행 전 체결·갱신된 계약은 시행 후에도 종전 통지 기간을 적용함"
      rationale := "두 달 전 기준의 통지 유무로 한 달 전 기준의 통지 유무를 대체하지 않음"}] }
+
+/-- A later review must not silently switch a past expiry to the new
+    deadline. An agreement date, if available, always selects the ordinary
+    edition. Before the reform the ordinary fallback already reads it. -/
+def RULE_HL_6_1_PRIOR_EXPIRY : 규범 := {RULE_HL_6_1_PRIOR with
+  id := "RULE-HL-6-1-PRIOR-EXPIRY"
+  title := "체결·갱신일 미상인 시행 전 만료 계약의 묵시적 갱신"
+  anchor := "leaseExpiryDate"
+  pre := .guarded [Transition.agreement] (.cmp (u := .scalar) .eq (.const 1) (.const 0))
+    (.temporal (.dayLE (.fixed HL_ART_6_1_3.startDate) .asOf) 그리고 RULE_HL_6_1_PRIOR.pre)
+  interpretiveCommitments := [
+    {phrase := "1개월 전까지", choice := "체결·갱신일이 없고 시행 전 만료가 확인되면 나중에 조회해도 종전 통지 기한으로 심사함"
+     rationale := "만료된 임대차가 만료 후에 처음 체결되거나 갱신되었다고 볼 수 없음"}] }
 
 private def impliedRenewal : ConditionExpr :=
   .guarded ["leaseExpiryDate","landlordNotifiedIn6To1Months","tenantNotifiedBefore1Month",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
@@ -174,9 +189,10 @@ def RULE_HL_6_3_1 : 규범 where
       또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
   primary := .position (.duty "landlord" "tenant" {id := "refuse_lease_renewal", refrain := true})
   additional := [Concepts.demandExercised.template]
-  references := ["RULE-HL-6-1",RULE_HL_6_1_PRIOR.id,"RULE-HL-7-1",Transition.ongoing.id,Transition.noticeReform.id]
+  references := ["RULE-HL-6-1",RULE_HL_6_1_PRIOR.id,RULE_HL_6_1_PRIOR_EXPIRY.id,"RULE-HL-7-1",Transition.ongoing.id,Transition.noticeReform.id]
   overrides := [⟨"RULE-HL-6-1", .exclude, .notwithstandingClause⟩,
-    ⟨RULE_HL_6_1_PRIOR.id, .exclude, .notwithstandingClause⟩]
+    ⟨RULE_HL_6_1_PRIOR.id, .exclude, .notwithstandingClause⟩,
+    ⟨RULE_HL_6_1_PRIOR_EXPIRY.id, .exclude, .notwithstandingClause⟩]
   enumeration := some .exhaustive
   interpretiveCommitments := [
     { phrase := "제6조제1항 전단의 기간", choice := "요구 도달일에 시행 중인 규정과 대상 계약의 체결·갱신일을 기준으로 한 달 또는 두 달 전까지로 판단함"
@@ -208,9 +224,10 @@ private def compatibleDemand : ConditionExpr :=
   .guarded ["renewalUsedCount"] (.cmp (u := .scalar) .lt (.input "renewalUsedCount") (.const 1)) yes 그리고
   .guarded [Transition.demand]
     (.temporal (.dayLE (.fixed HL_ART_6_3_1_2.startDate) (.event Transition.demand)) 그리고
-     .temporal (.dayLE (.event Transition.demand) .asOf) 그리고
-     .guarded ["leaseExpiryDate"] Transition.demandWindow yes)
-    (.guarded ["monthsBeforeExpiry"] (Transition.demandWindow) yes)
+     .temporal (.dayLE (.event Transition.demand) .asOf))
+    (.guarded ["leaseExpiryDate"]
+      (.temporal (.dayLE (.fixed HL_ART_6_3_1_2.startDate) (.event "leaseExpiryDate"))) yes) 그리고
+  Transition.compatibleWindow
 
 private def observation : ConditionExpr :=
   사실 "renewedByDemand" "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함" 그리고 compatibleDemand

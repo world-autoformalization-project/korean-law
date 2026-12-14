@@ -47,7 +47,7 @@ theorem renewal_window_cannot_be_bypassed
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   have pre := h.1
-  simp only [RULE_HL_6_3_1, demandConditions, Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
+  simp only [RULE_HL_6_3_1, demandConditions, Transition.demandWindow, Transition.applicableWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, outside, outsidePrior] at pre
   have bad := (possible_and (possible_and pre).1).2
@@ -222,7 +222,7 @@ theorem renewal_unproven_defenses
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, demandConditions]
   generalize Transition.demandContext = κ at context ⊢
-  simp only [Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
+  simp only [Transition.demandWindow, Transition.applicableWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, OpenSlot.atom, evalAtomPolarity, window, optBoolToTruth3, true_or_any, compareAmounts, ValueExpr.eval, used, owed,
     count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2,

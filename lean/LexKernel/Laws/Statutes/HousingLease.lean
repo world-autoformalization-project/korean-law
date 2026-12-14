@@ -24,6 +24,8 @@ def statute : StatutePackage where
     .assessmentContext temporary.id "housingUseDisputed",
     .redundant "HL-IC-ART2-CHECK-LEASE-BASIS" ["agreedUseAndProfit","agreedRentPayment"] ["existingHousingLease"],
     .redundant "HL-IC-ART7-DATE-VS-MONTHS" ["lastRentAgreementOrIncreaseDate"] ["monthsSinceLastIncrease"],
+    .redundant "HL-IC-17470-CHECK-CONTINUATION" ["leaseExpiryDate"] ["leaseContinuingAt17470"],
+    .redundant "HL-IC-ART6_3-CHECK-REFUSAL-AND-RENEWAL" ["refusedUnderActualResidence"] ["renewedByDemand"],
     .redundant "HL-IC-ART6_3-CHECK-OBSERVATION-DATES" ["tenantDemandedRenewal"] ["renewedByDemand"],
     .redundant "HL-IC-ART6_3-DATE-VS-MONTHS" ["leaseExpiryDate","renewalDemandDate"] ["monthsBeforeExpiry"]]
   stipulable := [Concepts.opposingPower.template]
@@ -47,6 +49,7 @@ def statute : StatutePackage where
     Transition.ongoing,
     Transition.exclusion,
     RULE_HL_6_1_PRIOR,
+    RULE_HL_6_1_PRIOR_EXPIRY,
     RULE_HL_6_1,
     RULE_HL_6_2,
     RULE_HL_6_2_1,

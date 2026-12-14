@@ -61,6 +61,7 @@
 | RULE-HL-ADD-17470-2-1 | 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제1항 | 제도적 사실 prior_lease_covered_by_17470(tenant, landlord, house) |
 | RULE-HL-ADD-17470-2-2 | 부칙 <법률 제17470호, 2020. 7. 31.> 제2조 제2항 | 제도적 사실 prior_lease_excluded_by_17470(tenant, landlord, house) |
 | RULE-HL-6-1-PRIOR | 제6조 제1항·제3항 (종전 규정) | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
+| RULE-HL-6-1-PRIOR-EXPIRY | 제6조 제1항·제3항 (종전 규정) | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
 | RULE-HL-6-1 | 제6조 제1항·제3항 | 제도적 사실 implied_lease_renewal(tenant, landlord, house) |
 | RULE-HL-6-2 | 제6조 제2항 | 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term |
 | RULE-HL-6_2-1 | 제6조의2 제1항·제2항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
@@ -398,11 +399,15 @@
 - "RULE-HL-6-1-PRIOR" → "RULE-HL-4-1" ("references")
 - "RULE-HL-6-1-PRIOR" → "RULE-HL-ADD-17363-2" ("references")
 - "RULE-HL-6-1-PRIOR" → "RULE-HL-2" ("readsJudgment")
+- "RULE-HL-6-1-PRIOR-EXPIRY" → "RULE-HL-4-1" ("references")
+- "RULE-HL-6-1-PRIOR-EXPIRY" → "RULE-HL-ADD-17363-2" ("references")
+- "RULE-HL-6-1-PRIOR-EXPIRY" → "RULE-HL-2" ("readsJudgment")
 - "RULE-HL-6-1" → "RULE-HL-4-1" ("references")
 - "RULE-HL-6-1" → "RULE-HL-2" ("readsJudgment")
 - "RULE-HL-6-2" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6-2" → "RULE-HL-2" ("readsJudgment")
 - "RULE-HL-6-2" → "RULE-HL-6-1-PRIOR" ("readsJudgment")
+- "RULE-HL-6-2" → "RULE-HL-6-1-PRIOR-EXPIRY" ("readsJudgment")
 - "RULE-HL-6-2" → "RULE-HL-6-1" ("readsJudgment")
 - "RULE-HL-6_2-1" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6_2-1" → "RULE-HL-6-2" ("references")
@@ -411,9 +416,11 @@
 - "RULE-HL-6_2-1" → "RULE-HL-6-2" ("exclude")
 - "RULE-HL-6_2-NOTICE" → "RULE-HL-2" ("readsJudgment")
 - "RULE-HL-6_2-NOTICE" → "RULE-HL-6-1-PRIOR" ("readsJudgment")
+- "RULE-HL-6_2-NOTICE" → "RULE-HL-6-1-PRIOR-EXPIRY" ("readsJudgment")
 - "RULE-HL-6_2-NOTICE" → "RULE-HL-6-1" ("readsJudgment")
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-6-1-PRIOR" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-6-1-PRIOR-EXPIRY" ("references")
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-7-1" ("references")
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17470-2-1" ("references")
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17363-2" ("references")
@@ -422,6 +429,7 @@
 - "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17363-2" ("readsJudgment")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("references")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR-EXPIRY" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-7-1" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-ADD-17470-2-1" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-ADD-17363-2" ("references")
@@ -430,6 +438,7 @@
 - "RULE-HL-6_3-1" → "RULE-HL-ADD-17363-2" ("readsJudgment")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("exclude")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("exclude")
+- "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR-EXPIRY" ("exclude")
 - "RULE-HL-6_3-2" → "RULE-HL-6_3-1" ("references")
 - "RULE-HL-6_3-2" → "RULE-HL-2" ("readsJudgment")
 - "RULE-HL-6_3-2" → "RULE-HL-ADD-17470-2-1" ("readsJudgment")

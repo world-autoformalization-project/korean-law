@@ -1,7 +1,7 @@
 ---- MODULE HousingLeaseNorms ----
 EXTENDS FiniteSets, Integers
-Rules == {"RULE-HL-3_3-6", "RULE-HL-6-1", "RULE-HL-6-1-PRIOR", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-2", "RULE-HL-6_3-4-DERIVED", "RULE-HL-8-1"}
-OverrideEdges == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-6_2-1", "RULE-HL-6-2">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1-PRIOR">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1">>, <<"RULE-HL-6_3-4-DERIVED", "RULE-HL-6_3-2">>}
+Rules == {"RULE-HL-3_3-6", "RULE-HL-6-1", "RULE-HL-6-1-PRIOR", "RULE-HL-6-1-PRIOR-EXPIRY", "RULE-HL-6-2", "RULE-HL-6_2-1", "RULE-HL-6_3-1", "RULE-HL-6_3-2", "RULE-HL-6_3-4-DERIVED", "RULE-HL-8-1"}
+OverrideEdges == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-6_2-1", "RULE-HL-6-2">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1-PRIOR">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1-PRIOR-EXPIRY">>, <<"RULE-HL-6_3-1", "RULE-HL-6-1">>, <<"RULE-HL-6_3-4-DERIVED", "RULE-HL-6_3-2">>}
 ConflictPairs == {<<"RULE-HL-3_3-6", "RULE-HL-8-1">>, <<"RULE-HL-8-1", "RULE-HL-3_3-6">>}
 VARIABLES activeRules
 
