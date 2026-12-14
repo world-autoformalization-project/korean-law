@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Project canonical judgment reads, external premises and rebuttal candidates with source sites and polarity.
+- Let a statute require an explicit issue flag for an assessment without using the answer itself to switch branches.
 - Determine the reach of civil judgments from statutory grounds and evaluate separate priority arguments before a later decision.
 - Compose dated acts and transitions with signed prerequisites and check unresolved same-day dependencies.
 - Certify observations of constrained worlds and evaluate unbounded threshold cases through the slot analysis service.

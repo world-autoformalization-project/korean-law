@@ -105,12 +105,17 @@ def check (v : ObservationKeys) : Except String Unit := do
 def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputConstraint)
     (tables : List BiTemporalTable) : Except String Unit := do
   let assessments := leaves.filterMap fun | .slot (.legal k _) => some k | _ => none
+  for constraint in constraints do
+    if let .assessmentContext key flag := constraint then
+      unless assessments.contains key do throw ("undeclared contextual assessment: " ++ key)
+      unless leaves.any (fun | .fact k _ _ _ _ _ => k == flag | _ => false) do
+        throw ("undeclared assessment context flag: " ++ flag)
   if assessments.isEmpty then return
   let reserved := constraints.flatMap fun
     | .tableKey _ k | .retired k _ => [k]
     | .nonnegative _ ks => ks
     | .ratio _ a b c _ => [a,b,c]
-    | .redundant .. => []
+    | .redundant .. | .assessmentContext .. => []
   let selectors := (tables.flatMap (·.rows)).flatMap fun row => row.matchKeys.map Prod.fst
   for k in reserved ++ selectors do
     if assessments.contains k then throw ("legal assessment used as fact: " ++ k)
