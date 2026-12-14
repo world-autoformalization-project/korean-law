@@ -6998,7 +6998,7 @@
       "article": "제3편 제2장 제7절 제618조 (임대차의 의의)",
       "authorizes": [],
       "canonical": {
-        "action": "use_and_profit_leased_property",
+        "action": "enable_tenant_use_and_profit_from_leased_property",
         "actor": "tenant",
         "counterparty": "landlord",
         "kind": "claim",
@@ -7012,13 +7012,19 @@
           "phrase": "약정",
           "rationale": "임차인 청구 모형에서 요건별 증명책임을 고정",
           "status": "modelingAssumption"
+        },
+        {
+          "choice": "임차인이 임대인에게 목적물의 사용과 수익을 가능하게 하도록 청구하는 지위로 표현함",
+          "phrase": "상대방에게 목적물을 사용, 수익하게 할 것",
+          "rationale": "임차인 본인의 사용 행위와 구별하고 제623조의 구체적인 인도·유지의무나 그 이행 여부는 여기서 판단하지 않음",
+          "status": "modelingAssumption"
         }
       ],
       "conclusions": [
         {
           "args": [
             {
-              "action": "use_and_profit_leased_property",
+              "action": "enable_tenant_use_and_profit_from_leased_property",
               "actor": "tenant",
               "counterparty": "landlord",
               "kind": "claim",
@@ -7044,7 +7050,7 @@
       "delegation": null,
       "derivedFrom": null,
       "effect": {
-        "action": "use_and_profit_leased_property",
+        "action": "enable_tenant_use_and_profit_from_leased_property",
         "actor": "tenant",
         "counterparty": "landlord",
         "kind": "claim",
@@ -7060,7 +7066,7 @@
       "mandatory": false,
       "mutatis": null,
       "opposite": {
-        "action": "use_and_profit_leased_property",
+        "action": "enable_tenant_use_and_profit_from_leased_property",
         "actor": "landlord",
         "counterparty": "tenant",
         "kind": "privilege",

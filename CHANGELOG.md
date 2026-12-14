@@ -202,6 +202,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Check isolated statutory rules in each normative TLC model and verify the exact number of states explored.
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
 - Preserve pre-reform housing notice deadlines on later review, check partial demand dates and flag inconsistent continuation, refusal or renewal records.
+- Identify the landlord’s enabling conduct in the Article 618 claim while preserving lease formation as a separate judgment.
 - Require a reasoned legal assessment of statutory conflict under Article 10 while preserving separate evidence of disadvantage to the tenant.
 - Gate housing protections on residential use and Article 11 when disputed, with distinct civil formation and existing tenancy grounds.
 - Separate the availability, exercise and two-year effect of a housing renewal demand. Check independently recorded renewals against the supplied facts.

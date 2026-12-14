@@ -93,3 +93,7 @@
 | `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` |
 | `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` |
 | `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` |
+
+## 제618조의 청구와 상관 의무
+
+임대차 성립은 두 약정으로 확인하는 별도 판단입니다. 청구의 행위 ID는 `enable_tenant_use_and_profit_from_leased_property`입니다. 청구권자는 임차인이고 사용·수익을 가능하게 할 의무자는 임대인입니다. 임차인이 직접 하는 사용 행위와 구분합니다. 제623조의 인도나 상태 유지에 대한 개별 청구 및 그 이행기는 이 선언에서 도출하지 않습니다.

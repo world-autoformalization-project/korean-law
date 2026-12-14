@@ -6,6 +6,14 @@ import LexKernel.Semantics.Grounding
 namespace LexKernel.LawVocabularyTests
 open Grounding Laws.Statutes Laws.Constitution
 
+-- The tenant claims enabling conduct from the landlord.
+private def enablingDuty : Judgment :=
+  .position (.duty "landlord" "tenant" {id := "enable_tenant_use_and_profit_from_leased_property"})
+#guard CivilCode.RULE_CIVIL_618.primary.canonical == enablingDuty.canonical
+#guard CivilCode.RULE_CIVIL_618.primary.canonical !=
+  (Judgment.position (.duty "tenant" "landlord" {id := "enable_tenant_use_and_profit_from_leased_property"})).canonical
+#guard CivilCode.RULE_CIVIL_618.additional == [CivilCode.Concepts.leaseFormed.template]
+
 private def record : Case where
   timeline := ⟨⟨2026,5,2⟩,fun k =>
     if ["housingDeliveryDate","residentRegistrationDate","civilActDate"].contains k
