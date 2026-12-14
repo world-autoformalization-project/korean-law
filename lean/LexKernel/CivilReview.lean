@@ -17,7 +17,7 @@ def queryAmount (i : Issue) : String :=
 /-- Only person-specific evidence varies between evaluations of one decision. -/
 def observation (r : Candidate) (person key : String) : String :=
   if key == "civilSetOffQueryWon" then queryAmount r.issue else
-  let personal := [successor.id,custodian.id,beneficiary.id,"civilNamedParty",
+  let personal := [successor.id,possession.id,custodian.id,litigant.id,beneficiary.id,"civilNamedParty",
     "civilSuccessionDate","civilLaterSameDay","civilSuccessionStatementDate",
     "civilStatementLaterSameDay","civilSuccessionOccurred","civilSuccessionNotStated",
     "civilEarlierSuccessionEstablished"]

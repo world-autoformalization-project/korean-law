@@ -16,6 +16,41 @@
 
 상소 포기·취하, 상급심의 재판 결과, 재심, 외국재판의 승인, 집행정지와 후소 판결 형식은 이 범위에서 도출하지 않는다. 슬롯의 질문과 증명 기준, 같은 날의 순서와 미진술 처리에는 별도 법률 검토가 필요하다. [CLI 경계 검사](../../tests/civil-procedure.test.mjs)를 함께 확인한다.
 
+## 법률 판단과 기초사실을 입력하는 방법
+
+아래 표에서 법률 판단은 모두 `slotInputs`의 `assessment`다. 근거와 해당 사건의
+적용 이유를 적는다. 판단을 보류하면 세 평가 층에서 해당 판단은 미정이다.
+저조한 증명도나 증명 실패로 법률 평가를 대신할 수 없으며, 독립된 다른 요건이
+거짓이거나 대체 근거가 참이면 규칙 전체의 결과는 이미 정해질 수 있다.
+
+| 조문 | 사실 자료 또는 증명 슬롯 | 법률 판단 |
+|---|---|---|
+| 제173조 제1항 | 기간 안에 행위를 막은 장애 `CIVPROC-173-OBSTACLE` | 당사자에게 귀책이 없는 사유인지 `CIVPROC-173-UNAVOIDABLE` |
+| 제216조 제1항 | 주문의 문언 `CIVPROC-216-ORDER-TEXT` | 판단이 주문에 포함되는지 `CIVPROC-216-OPERATIVE` |
+| 제216조 | 특정한 청구 부분, 대상자, 기준일, 상계 대항액 등 | 전소와 후소의 쟁점 동일성 `CIVPROC-216-IDENTITY` |
+| 제218조 제1항 | 승계일 또는 승계 사실과 시기 추정 자료 | 해당 당사자의 승계인인지 `CIVPROC-218-SUCCESSOR` |
+| 제218조 제1항 | 목적물 소지 `CIVPROC-218-POSSESSION` | 당사자 또는 승계인을 위한 소지인지 `CIVPROC-218-HOLDER` |
+| 제218조 제3항 | 다른 사람의 소송수행 `CIVPROC-218-LITIGANT` | 효력 대상자를 위한 소송인지 `CIVPROC-218-BENEFICIARY` |
+| 제498조 | 기록된 상소의 제기일과 상소기간 말일 | 해당 부분 상소제기의 적법성 `CIVPROC-498-ADMISSIBLE` |
+
+이전 입력에서 위 법률 판단 키에 적은 `proved`·`disproved`는 거부한다. 혼합 질문에서는
+사실에 관한 증명만 새 증명 슬롯으로 옮긴다. 기존의 증명도와 부담자를 그 사실에 유지했다.
+법률 판단은 자료와 이유를 검토한 뒤 별도로 입력한다. 예를 들어 주문 경로라면 다음 두 입력이 필요하다.
+
+```json
+{
+  "CIVPROC-216-ORDER-TEXT": {"kind":"proved","std":"highProbability"},
+  "CIVPROC-216-OPERATIVE": {
+    "kind":"assessment","value":true,"basis":"민사소송법 제216조 제1항",
+    "reason":"전소 주문에서 지급을 명한 대여금 원금 자체가 후소의 대상이다."
+  }
+}
+```
+
+[법률 판단의 입력 규약](epistemic-semantics.md)과
+[상소 및 인적 범위 사례](../../tests/civil-procedure.test.mjs)에서
+공개일이 늦은 자료와 미제출, 명시적 부정을 구분한다.
+
 ## 불변기간을 놓친 소송행위의 추후보완
 
 [민사소송법 제173조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0173&lsiSeq=290113&urlMode=lsScJoRltInfoR)는 [2025년 3월 1일 시행본](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=&chrClsCd=010202&efYd=20250301&lsiSeq=258669&urlMode=lsInfoP)부터 같은 문언이 이어진다. [개정 연혁](https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010102&lsId=001700) 중 2025년 7월 12일의 개인정보 보호와 2026년 10월 2일의 형사사법체계 정비는 이 조를 변경하지 않았다. 이식 범위의 시작은 제173조에 한해 2025년 3월 1일로 두었다.

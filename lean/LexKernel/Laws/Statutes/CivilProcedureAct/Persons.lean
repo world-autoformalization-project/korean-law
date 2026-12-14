@@ -51,7 +51,8 @@ def RULE_CIVPROC_218_2 : 규범 where
     {phrase := "추정한다", choice := "승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함"
      rationale := "이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음"}]
 
-private def direct := 사실 "civilNamedParty" "이 효력 대상자가 소송의 당사자임" 또는 .slot custodian
+private def direct := 사실 "civilNamedParty" "이 효력 대상자가 소송의 당사자임" 또는
+  (.slot possession 그리고 .slot custodian)
 
 /-- The temporal premise only concerns successors. When the statute is
     applied by analogy its timing witness must come from the same path. -/
@@ -73,7 +74,9 @@ def RULE_CIVPROC_218_1 : 규범 where
   interpretiveCommitments := [
     {phrase := "종결한 뒤", choice := "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음"
      rationale := "승계일이 기준일과 같으면 시각의 선후를 추가 확인함"},
-    {phrase := "그를 위하여", choice := "해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함"
+    {phrase := "승계인", choice := "승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함"
+     rationale := "승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음",status := .openForPlane2},
+    {phrase := "그를 위하여", choice := "소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음"
      rationale := "현실적인 점유만으로 효력 범위를 넓히지 않음",status := .openForPlane2}]
 
 def RULE_CIVPROC_218_3 : 규범 where
@@ -83,11 +86,11 @@ def RULE_CIVPROC_218_3 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "proponent"
-  pre := instrument 그리고 .slot beneficiary
+  pre := instrument 그리고 .slot litigant 그리고 .slot beneficiary
   primary := Concepts.reachesPerson.template
   references := [RULE_CIVPROC_498.id]
   interpretiveCommitments := [
-    {phrase := "다른 사람을 위하여", choice := "해당 타인을 위한 소송수행에 해당하는지 별도 심사함"
+    {phrase := "다른 사람을 위하여", choice := "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함"
      rationale := "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",status := .openForPlane2}]
 
 private def provisionalGate := withinEdition 그리고

@@ -6,24 +6,30 @@ import { readFileSync } from "node:fs";
 const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
 const base = JSON.parse(readFileSync("tests/vectors/civil_procedure_act.json"))[0].request;
 const day = n => "2026-12-" + String(n).padStart(2, "0");
-const yes = { kind: "proved", std: "highProbability" };
-const no = { ...yes, kind: "disproved" };
+const proved = { kind: "proved", std: "highProbability" };
+const disproved = { ...proved, kind: "disproved" };
+const yes = { kind: "assessment", value: true, basis: "시험용 법률 판단", reason: "해당 요건에 포섭된다고 가정한다." };
+const no = { ...yes, value: false, reason: "해당 요건에 포섭되지 않는다고 가정한다." };
 const thirdParty = { civilNamedParty: false, civilWithoutArgument: false };
 const successor = { "218-SUCCESSOR": yes, "218-HOLDER": no, "218-BENEFICIARY": no };
 
-function evaluate({ facts, events, slots, grounding, procedure, recorded, asOf } = {}) {
+function requestCase({ facts, events, slots, grounding, procedure, recorded, disclosed, asOf } = {}) {
   const request = {
     grounding, procedure,
-    timeline: { ...base.timeline, recorded, asOf: asOf ?? day(22), events: {
+    timeline: { ...base.timeline, recorded, disclosed, asOf: asOf ?? day(22), events: {
       ...base.timeline.events, civilArgumentCloseDate: day(5), ...events
     } },
     facts: { ...base.facts, ...facts },
     slotInputs: { ...base.slotInputs, ...Object.fromEntries(
       Object.entries(slots ?? {}).map(([k, v]) => ["CIVPROC-" + k, v])) }
   };
-  const out = JSON.parse(execFileSync(cli, ["eval"], {
+  return JSON.parse(execFileSync(cli, ["eval"], {
     input: JSON.stringify(request) + "\n", maxBuffer: 4 * 1024 * 1024
   }));
+}
+
+function evaluate(input) {
+  const out = requestCase(input);
   assert.equal(out.error, undefined);
   const row = id => out.rules["RULE-CIVPROC-" + id];
   const state = id => row(id).pleadingClosure;
@@ -34,7 +40,7 @@ test("the procedural cure period runs from removal of the obstacle for the same 
   const row = (asOf,abroad,slots = {},facts = {},events = {}) => evaluate({
     asOf,events:{civilPeremptoryLastDay:"2026-11-26",cureObstacleEndedDate:day(1),...events},
     facts:{civilPeremptoryMissed:true,curePartyAbroadAtRemoval:abroad,cureTwoWeeksExtended:false,
-      cureThirtyExtended:false,...facts},slots:{"173-UNAVOIDABLE":yes,...slots}
+      cureThirtyExtended:false,...facts},slots:{"173-OBSTACLE":proved,"173-UNAVOIDABLE":yes,...slots}
   });
   for (const [asOf,abroad,expected] of [
     [day(15),undefined,"true"],[day(16),undefined,"unknown"],[day(16),false,"false"],
@@ -46,6 +52,8 @@ test("the procedural cure period runs from removal of the obstacle for the same 
   }
   assert.equal(row(day(16),true,{"173-UNAVOIDABLE":no}).state("173-1"),"false");
   assert.equal(row(day(16),true,{"173-UNAVOIDABLE":undefined}).state("173-1"),"unknown");
+  assert.equal(row(day(16),true,{"173-OBSTACLE":undefined}).state("173-1"),"unknown");
+  assert.equal(row(day(16),true,{"173-OBSTACLE":disproved}).state("173-1"),"false");
   assert.equal(row(day(16),true,{},{civilPeremptoryMissed:false}).state("173-1"),"false");
   assert.equal(row(day(16),false,{},{cureTwoWeeksExtended:undefined}).state("173-1"),"unknown");
   assert.equal(row(day(16),true,{},{},{cureObstacleEndedDate:undefined}).state("173-1"),"unknown");
@@ -71,6 +79,36 @@ test("timely proper appeal blocks finality even against a contrary summary", () 
   assert.equal(evaluate({ facts: { civilOtherFinalityRequirements: undefined } }).bound, "unknown");
   assert.equal(evaluate({ slots: { "216-OPERATIVE": no } }).bound, "false");
   assert.equal(evaluate({ slots: { "216-IDENTITY": no } }).bound, "false");
+});
+
+test("legal scope and admissibility stay open at all layers without a reasoned assessment", () => {
+  for (const slot of ["173-UNAVOIDABLE","216-OPERATIVE","216-IDENTITY","218-SUCCESSOR",
+    "218-HOLDER","218-BENEFICIARY","498-ADMISSIBLE"]) {
+    for (const bad of [proved,{...proved,std:"primaFacie"},{...yes,reason:" "}]) {
+      assert.ok(requestCase({slots:{[slot]:bad}}).error,slot);
+    }
+  }
+  const open = [
+    evaluate({slots:{"216-IDENTITY":"undecided"}}),
+    evaluate({slots:{"216-OPERATIVE":undefined}}),
+    evaluate({events:{civilAppealDate:day(20)}}),
+    evaluate({events:{civilAppealDate:day(20)},slots:{"498-ADMISSIBLE":no},
+      disclosed:{"CIVPROC-498-ADMISSIBLE":day(23)}}),
+    evaluate({facts:thirdParty,events:{civilSuccessionDate:day(8)},
+      slots:{...successor,"218-SUCCESSOR":undefined}})
+  ];
+  for (const q of open) for (const layer of ["epistemic","adjudicative","pleadingClosure"])
+    assert.equal(q.row("216-BIND")[layer],"unknown");
+  assert.equal(evaluate({slots:{"216-ORDER-TEXT":disproved}}).bound,"false");
+  assert.equal(evaluate({slots:{"216-ORDER-TEXT":undefined}}).bound,"unknown");
+  for (const [legal,proof] of [["218-HOLDER","218-POSSESSION"],["218-BENEFICIARY","218-LITIGANT"]]) {
+    const bound = (record,answer) => evaluate({facts:thirdParty,
+      slots:{...successor,"218-SUCCESSOR":no,[proof]:record,[legal]:answer}}).bound;
+    assert.equal(bound(proved,yes),"true");
+    assert.equal(bound(disproved,yes),"false");
+    assert.equal(bound(proved,undefined),"unknown");
+    assert.equal(bound(undefined,yes),"unknown");
+  }
 });
 
 test("only the adjudicated set-off amount is covered and does not pass through the order route", () => {
@@ -125,7 +163,7 @@ test("the three provisional paths never establish final judgment binding", () =>
   const facts = { ...thirdParty, civilProvisionalEnforcement: true,
     civilSuccessionOccurred: true, civilSuccessionNotStated: true };
   for (const slot of ["218-HOLDER", "218-BENEFICIARY", "218-SUCCESSOR"]) {
-    const slots = { ...successor, "218-SUCCESSOR": no, [slot]: yes };
+    const slots = { ...successor, "218-SUCCESSOR": no, "218-POSSESSION":proved, "218-LITIGANT":proved, [slot]: yes };
     const interim = evaluate({ facts, slots, asOf: day(21) });
     assert.equal(interim.state("218-4"), "true");
     assert.equal(interim.state("218-4-2-APPLIED"), slot === "218-SUCCESSOR" ? "true" : "false");

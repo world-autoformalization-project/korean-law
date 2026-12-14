@@ -7,6 +7,10 @@ const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? "
 const samples = JSON.parse(readFileSync("tests/vectors/administrative_litigation_act.json"));
 const yes = { kind: "proved", std: "highProbability" };
 const no = { ...yes, kind: "disproved" };
+const cause = samples.find(x=>x.vectorId==="AL_8_CURE").request.slotInputs["CIVPROC-173-UNAVOIDABLE"];
+const domestic = {kind:"assessment",value:false,basis:"행정소송법 제5조",
+  reason:"해당 소송행위의 보완은 국내에서 이루어지는 것으로 보았다."};
+const atFault = {...cause,value:false,reason:"가정한 장애는 당사자에게 책임을 돌릴 수 있다."};
 const referral = {kind:"assessment",value:true,basis:"행정소송법 제8조 제2항",
   reason:"이 제3자 재심청구의 추후보완을 제한하는 별도의 특별규정이 없다고 보았다."};
 const rejected = {kind:"assessment",value:false,basis:"행정소송법 제8조 제2항",
@@ -275,13 +279,15 @@ test("the administrative cure adapts the missed clock, retaining cause, dates an
   assert.equal(q({annulmentFiled:true}).state(applied),"unknown");
   assert.equal(q({},{"AL-SLOT-8-CURE":undefined}).state(applied),"unknown");
   assert.equal(q({},{"AL-SLOT-8-CURE":rejected}).state(applied),"false");
-  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":no}).state(applied),"false");
-  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":no}).state("AL-8-2-CURE"),"true");
+  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":atFault}).state(applied),"false");
+  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":atFault}).state("AL-8-2-CURE"),"true");
+  assert.equal(q({},{"CIVPROC-173-UNAVOIDABLE":undefined}).state(applied),"unknown");
+  assert.equal(q({},{"CIVPROC-173-OBSTACLE":no}).state(applied),"false");
   assert.equal(q({},{"AL-SLOT-5-CURE":undefined}).state(applied),"unknown");
-  assert.equal(q({},{"AL-SLOT-5-CURE":no}).state(applied),"false");
-  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":no}).state(applied),"unknown");
+  assert.equal(q({},{"AL-SLOT-5-CURE":domestic}).state(applied),"false");
+  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":domestic}).state(applied),"unknown");
   const proviso = samples.find(x => x.vectorId === "AL_8_FOREIGN_PROVISO").request.slotInputs["AL-SLOT-8-FOREIGN"];
-  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":no,"AL-SLOT-8-FOREIGN":proviso})
+  assert.equal(q({curePartyAbroadAtRemoval:true},{"AL-SLOT-5-CURE":domestic,"AL-SLOT-8-FOREIGN":proviso})
     .state(applied),"true");
   assert.equal(q({},{},{cureObstacleEndedDate:"2027-01-01"}).state(applied),"false");
   assert.equal(q({},{},{cureObstacleEndedDate:undefined}).state(applied),"unknown");
@@ -298,7 +304,7 @@ test("the administrative cure adapts the missed clock, retaining cause, dates an
     asOf:"2026-10-26",events:{adminFinalKnownDate:learned,adminRetrialDate:undefined,
       cureObstacleEndedDate:"2026-10-12"},
     facts:{adminRetrialFiled:false,adminCureForRetrial:true,adminCureActMissed:true},
-    slots:{"AL-SLOT-5-RETRIAL":proof,"CIVPROC-173-UNAVOIDABLE":yes,"AL-SLOT-8-CURE":referral}
+    slots:{"AL-SLOT-5-RETRIAL":proof,"CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause,"AL-SLOT-8-CURE":referral}
   });
   assert.equal(third(no).state(applied),"true");
   assert.equal(third(yes).state(applied),"false");
@@ -350,7 +356,7 @@ test("the cure checks the particular peremptory clock on the actual filing date"
   const third = (date,injury) => evaluate("31_THIRD",{
     asOf:"2026-10-26",facts:{adminCureForRetrial:true,adminCureActMissed:true},
     events:{adminFinalKnownDate:"2026-09-07",adminRetrialDate:date,cureObstacleEndedDate:"2026-10-12"},
-    slots:{"AL-SLOT-31-INJURY":injury,"AL-SLOT-8-CURE":referral,"CIVPROC-173-UNAVOIDABLE":yes}
+    slots:{"AL-SLOT-31-INJURY":injury,"AL-SLOT-8-CURE":referral,"CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause}
   });
   for (const injury of [no,undefined,yes]) {
     const timely = third("2026-10-07",injury);

@@ -36,7 +36,7 @@ def RULE_CIVPROC_498_BAR : 규범 where
   interpretiveCommitments := [
     {phrase := "상소를 제기할 수 있는 기간", choice := "상소 가능한 부분 하나에 대해 계산을 마친 상소기간 말일을 받아 당일까지 확정 장애로 둠"
      rationale := "송달·불변기간·휴일 조정과 포기 여부는 별도의 심사가 필요함"},
-    {phrase := "적법한 상소제기", choice := "이 부분의 상소 한 건을 대상으로 실제 제기일을 우선하고 적법성은 별도로 판단함"
+    {phrase := "적법한 상소제기", choice := "이 부분의 상소 한 건에 관해 실제 제기일을 우선하고 적법성은 별도 법률 판단으로 받음"
      rationale := "기간 내 제기한 적법한 상소의 취하나 상급심 재판은 이 경로의 범위 밖임"
      status := .openForPlane2}]
 

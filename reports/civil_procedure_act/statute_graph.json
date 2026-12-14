@@ -321,9 +321,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
+          "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
           "phrase": "책임질 수 없는 사유",
-          "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
+          "rationale": "장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음",
           "status": "openForPlane2"
         },
         {
@@ -392,12 +392,24 @@
         "args": [
           {
             "args": [
-              "CIVPROC-173-UNAVOIDABLE",
-              "당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음",
-              "cureApplicant",
-              "highProbability"
+              {
+                "args": [
+                  "CIVPROC-173-OBSTACLE",
+                  "해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음",
+                  "cureApplicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "CIVPROC-173-UNAVOIDABLE",
+                  "이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           },
           {
             "args": [
@@ -1043,7 +1055,7 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "이 부분의 상소 한 건을 대상으로 실제 제기일을 우선하고 적법성은 별도로 판단함",
+          "choice": "이 부분의 상소 한 건에 관해 실제 제기일을 우선하고 적법성은 별도 법률 판단으로 받음",
           "phrase": "적법한 상소제기",
           "rationale": "기간 내 제기한 적법한 상소의 취하나 상급심 재판은 이 경로의 범위 밖임",
           "status": "openForPlane2"
@@ -1213,11 +1225,9 @@
                                   {
                                     "args": [
                                       "CIVPROC-498-ADMISSIBLE",
-                                      "선고된 이 부분에 대한 상소가 적법함",
-                                      "appellant",
-                                      "highProbability"
+                                      "선고된 이 부분에 대한 상소제기가 적법한가"
                                     ],
-                                    "op": "slot"
+                                    "op": "legalAssessment"
                                   }
                                 ],
                                 "op": "and"
@@ -1508,11 +1518,9 @@
                                           {
                                             "args": [
                                               "CIVPROC-498-ADMISSIBLE",
-                                              "선고된 이 부분에 대한 상소가 적법함",
-                                              "appellant",
-                                              "highProbability"
+                                              "선고된 이 부분에 대한 상소제기가 적법한가"
                                             ],
-                                            "op": "slot"
+                                            "op": "legalAssessment"
                                           }
                                         ],
                                         "op": "and"
@@ -1701,7 +1709,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "주문에 포함되는 판단을 특정하고 상계 판단은 제2항 경로로 별도 심사함",
+          "choice": "주문 문언의 증명과 그 범위에 관한 법률 판단을 나누고 상계 판단은 제2항 경로로 별도 심사함",
           "phrase": "주문에 포함된 것",
           "rationale": "이유에 언급되는 모든 사실에 효력을 확장하거나 상계의 한도를 우회하지 않음",
           "status": "openForPlane2"
@@ -1793,12 +1801,24 @@
               },
               {
                 "args": [
-                  "CIVPROC-216-OPERATIVE",
-                  "후소에서 다투는 이 판단이 전소 주문에 포함됨",
-                  "proponent",
-                  "highProbability"
+                  {
+                    "args": [
+                      "CIVPROC-216-ORDER-TEXT",
+                      "전소 판결의 주문 문언이 확인됨",
+                      "proponent",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "CIVPROC-216-OPERATIVE",
+                      "후소에서 다투는 이 판단이 전소 주문의 객관적 범위에 포함되는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               }
             ],
             "op": "and"
@@ -2141,7 +2161,13 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함",
+          "choice": "승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함",
+          "phrase": "승계인",
+          "rationale": "승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음",
+          "status": "openForPlane2"
+        },
+        {
+          "choice": "소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음",
           "phrase": "그를 위하여",
           "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
           "status": "openForPlane2"
@@ -2256,12 +2282,24 @@
                           },
                           {
                             "args": [
-                              "CIVPROC-218-HOLDER",
-                              "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
-                              "proponent",
-                              "highProbability"
+                              {
+                                "args": [
+                                  "CIVPROC-218-POSSESSION",
+                                  "효력 대상자가 이 청구의 목적물을 소지하고 있음",
+                                  "proponent",
+                                  "highProbability"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  "CIVPROC-218-HOLDER",
+                                  "이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가"
+                                ],
+                                "op": "legalAssessment"
+                              }
                             ],
-                            "op": "slot"
+                            "op": "and"
                           }
                         ],
                         "op": "or"
@@ -2507,12 +2545,24 @@
                   },
                   {
                     "args": [
-                      "CIVPROC-218-HOLDER",
-                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
-                      "proponent",
-                      "highProbability"
+                      {
+                        "args": [
+                          "CIVPROC-218-POSSESSION",
+                          "효력 대상자가 이 청구의 목적물을 소지하고 있음",
+                          "proponent",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "CIVPROC-218-HOLDER",
+                          "이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   }
                 ],
                 "op": "or"
@@ -2522,11 +2572,9 @@
                   {
                     "args": [
                       "CIVPROC-218-SUCCESSOR",
-                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
-                      "proponent",
-                      "highProbability"
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   },
                   {
                     "args": [
@@ -2727,11 +2775,9 @@
                   {
                     "args": [
                       "CIVPROC-218-SUCCESSOR",
-                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
-                      "proponent",
-                      "highProbability"
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   },
                   {
                     "args": [
@@ -3294,7 +3340,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "해당 타인을 위한 소송수행에 해당하는지 별도 심사함",
+          "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",
           "phrase": "다른 사람을 위하여",
           "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
           "status": "openForPlane2"
@@ -3376,12 +3422,24 @@
           },
           {
             "args": [
-              "CIVPROC-218-BENEFICIARY",
-              "이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임",
-              "proponent",
-              "highProbability"
+              {
+                "args": [
+                  "CIVPROC-218-LITIGANT",
+                  "다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함",
+                  "proponent",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "CIVPROC-218-BENEFICIARY",
+                  "그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "and"
@@ -3545,12 +3603,24 @@
                   },
                   {
                     "args": [
-                      "CIVPROC-218-HOLDER",
-                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
-                      "proponent",
-                      "highProbability"
+                      {
+                        "args": [
+                          "CIVPROC-218-POSSESSION",
+                          "효력 대상자가 이 청구의 목적물을 소지하고 있음",
+                          "proponent",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "CIVPROC-218-HOLDER",
+                          "이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   }
                 ],
                 "op": "or"
@@ -4169,7 +4239,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "후소에서 전소 판단과 저촉되는 판단을 할 수 없는 범위를 특정함",
+          "choice": "전소 판단과 저촉되는 후소 쟁점의 동일성은 증명도와 별개인 법률 판단으로 받음",
           "phrase": "기판력",
           "rationale": "선행 판단의 정당성이나 후소의 구체적 재판 형식을 이 판단에서 도출하지 않음",
           "status": "openForPlane2"
@@ -4367,11 +4437,9 @@
               {
                 "args": [
                   "CIVPROC-216-IDENTITY",
-                  "해당 판단과 저촉되는 후소 쟁점이 동일한 대상과 기준시점의 권리관계에 관한 것임",
-                  "proponent",
-                  "highProbability"
+                  "해당 판단과 저촉되는 후소 쟁점이 동일한 대상과 기준시점의 권리관계에 관한 것인가"
                 ],
-                "op": "slot"
+                "op": "legalAssessment"
               }
             ],
             "op": "and"
@@ -4411,7 +4479,13 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함",
+          "choice": "승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함",
+          "phrase": "승계인",
+          "rationale": "승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음",
+          "status": "openForPlane2"
+        },
+        {
+          "choice": "소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음",
           "phrase": "그를 위하여",
           "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
           "status": "openForPlane2"
@@ -4544,12 +4618,24 @@
                       },
                       {
                         "args": [
-                          "CIVPROC-218-HOLDER",
-                          "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
-                          "proponent",
-                          "highProbability"
+                          {
+                            "args": [
+                              "CIVPROC-218-POSSESSION",
+                              "효력 대상자가 이 청구의 목적물을 소지하고 있음",
+                              "proponent",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              "CIVPROC-218-HOLDER",
+                              "이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가"
+                            ],
+                            "op": "legalAssessment"
+                          }
                         ],
-                        "op": "slot"
+                        "op": "and"
                       }
                     ],
                     "op": "or"
@@ -4792,12 +4878,24 @@
                   },
                   {
                     "args": [
-                      "CIVPROC-218-HOLDER",
-                      "효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함",
-                      "proponent",
-                      "highProbability"
+                      {
+                        "args": [
+                          "CIVPROC-218-POSSESSION",
+                          "효력 대상자가 이 청구의 목적물을 소지하고 있음",
+                          "proponent",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "CIVPROC-218-HOLDER",
+                          "이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   }
                 ],
                 "op": "or"
@@ -4807,11 +4905,9 @@
                   {
                     "args": [
                       "CIVPROC-218-SUCCESSOR",
-                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
-                      "proponent",
-                      "highProbability"
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   },
                   {
                     "args": [
@@ -5025,11 +5121,9 @@
                   {
                     "args": [
                       "CIVPROC-218-SUCCESSOR",
-                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함",
-                      "proponent",
-                      "highProbability"
+                      "효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   },
                   {
                     "args": [
@@ -5593,7 +5687,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "해당 타인을 위한 소송수행에 해당하는지 별도 심사함",
+          "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",
           "phrase": "다른 사람을 위하여",
           "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
           "status": "openForPlane2"
@@ -5688,12 +5782,24 @@
           },
           {
             "args": [
-              "CIVPROC-218-BENEFICIARY",
-              "이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임",
-              "proponent",
-              "highProbability"
+              {
+                "args": [
+                  "CIVPROC-218-LITIGANT",
+                  "다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함",
+                  "proponent",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "CIVPROC-218-BENEFICIARY",
+                  "그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "and"

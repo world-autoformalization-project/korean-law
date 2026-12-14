@@ -2077,7 +2077,7 @@
   "RULE-CIVPROC-173-1": [
     {
       "phrase": "책임질 수 없는 사유",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/0/args/1/args/0",
       "expected": "CIVPROC-173-UNAVOIDABLE"
     },
     {
@@ -2099,6 +2099,11 @@
       "phrase": "30일",
       "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days",
       "expected": 31
+    },
+    {
+      "phrase": "책임질 수 없는 사유",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "CIVPROC-173-OBSTACLE"
     }
   ],
   "RULE-CIVPROC-173-2": [
@@ -2116,8 +2121,13 @@
     },
     {
       "phrase": "주문에 포함된 것",
-      "path": "/pre/args/1/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/1/args/0",
       "expected": "CIVPROC-216-OPERATIVE"
+    },
+    {
+      "phrase": "주문에 포함된 것",
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "CIVPROC-216-ORDER-TEXT"
     }
   ],
   "RULE-CIVPROC-216-2": [
@@ -2179,13 +2189,18 @@
     },
     {
       "phrase": "청구의 목적물을 소지한 사람",
-      "path": "/pre/args/1/args/0/args/1/args/0",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/0",
       "expected": "CIVPROC-218-HOLDER"
     },
     {
       "phrase": "승계인",
       "path": "/pre/args/0/args/1/args/1/args/1/args/2/args/0",
       "expected": "RULE-CIVPROC-218-2"
+    },
+    {
+      "phrase": "청구의 목적물을 소지한 사람",
+      "path": "/pre/args/1/args/0/args/1/args/0/args/0",
+      "expected": "CIVPROC-218-POSSESSION"
     }
   ],
   "RULE-CIVPROC-218-2": [
@@ -2203,8 +2218,13 @@
   "RULE-CIVPROC-218-3": [
     {
       "phrase": "다른 사람을 위하여",
-      "path": "/pre/args/1/args/0",
+      "path": "/pre/args/1/args/1/args/0",
       "expected": "CIVPROC-218-BENEFICIARY"
+    },
+    {
+      "phrase": "다른 사람을 위하여",
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "CIVPROC-218-LITIGANT"
     }
   ],
   "RULE-CIVPROC-218-4": [
@@ -2450,8 +2470,13 @@
     },
     {
       "phrase": "민사소송법",
-      "path": "/pre/args/0/args/0",
+      "path": "/pre/args/0/args/1/args/0",
       "expected": "CIVPROC-173-UNAVOIDABLE"
+    },
+    {
+      "phrase": "민사소송법",
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "CIVPROC-173-OBSTACLE"
     }
   ],
   "RULE-AL-8-2-EXCLUSION": [

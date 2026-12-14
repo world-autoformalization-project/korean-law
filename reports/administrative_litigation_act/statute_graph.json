@@ -12374,9 +12374,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "보완하는 당사자와 행위를 맞춘 뒤 국외 추완 해당성을 별도 판단함",
+          "choice": "해당 당사자와 보완 행위의 장소 등 자료를 검토한 국외 추완 해당성을 법률 판단으로 받음",
           "phrase": "국외에서의 소송행위추완",
-          "rationale": "원래의 제3자 재심청구에 관한 국외 판단과 공유하지 않음",
+          "rationale": "원래의 제3자 재심청구에 관한 판단과 장애 소멸 당시의 국외 체류 사실을 구별함",
           "status": "openForPlane2"
         }
       ],
@@ -12634,11 +12634,9 @@
           {
             "args": [
               "AL-SLOT-5-CURE",
-              "이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함",
-              "cureApplicant",
-              "highProbability"
+              "이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당하는가"
             ],
-            "op": "slot"
+            "op": "legalAssessment"
           }
         ],
         "op": "and"
@@ -15585,9 +15583,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함",
+          "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
           "phrase": "책임질 수 없는 사유",
-          "rationale": "기간이 지난 사실만으로 추후보완을 인정하지 않음",
+          "rationale": "장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음",
           "status": "openForPlane2"
         },
         {
@@ -15743,12 +15741,24 @@
         "args": [
           {
             "args": [
-              "CIVPROC-173-UNAVOIDABLE",
-              "당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음",
-              "cureApplicant",
-              "highProbability"
+              {
+                "args": [
+                  "CIVPROC-173-OBSTACLE",
+                  "해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음",
+                  "cureApplicant",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "CIVPROC-173-UNAVOIDABLE",
+                  "이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           },
           {
             "args": [

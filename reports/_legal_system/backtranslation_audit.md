@@ -2341,18 +2341,19 @@
 원문 CIVPROC-ART-173-1 · SHA-256 ddd4f6def38d16c0890bfb92f3a32e35a5a7c92a500e272a4b92d6306188f786
 
 - 적용 기준 cureObstacleEndedDate · 2025-03-01부터 미정까지(종료일 제외)
-- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 (주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정(사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval)) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))) [period]))
+- 요건 ((미결 판단 해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음 (CIVPROC-173-OBSTACLE · highProbability · 부담 cureApplicant) 그리고 법률 판단 이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가 (CIVPROC-173-UNAVOIDABLE · 근거와 이유 필요)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (((이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed) 그리고 (주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)])) 그리고 civilPeremptoryLastDay + 1일 ≤ 평가일) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정(사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval)) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd)))))) [period]))
 - 예외 없음
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 공통 원문 사유 사유 소멸 시점에 적용할 조항과 해당 소송행위의 추후보완 가능성을 분리함
-- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함 (기간이 지난 사실만으로 추후보완을 인정하지 않음)
+- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
 - 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
 - 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
-- 대조 항목 ‘책임질 수 없는 사유’ → `/pre/args/0/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
+- 대조 항목 ‘책임질 수 없는 사유’ → `/pre/args/0/args/1/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
 - 대조 항목 ‘그 사유가 없어진 날부터’ → `/anchor` = `cureObstacleEndedDate` · 검토 대기
 - 대조 항목 ‘2주 이내’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `15` · 검토 대기
 - 대조 항목 ‘외국에 있던 당사자’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `curePartyAbroadAtRemoval` · 검토 대기
 - 대조 항목 ‘30일’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `31` · 검토 대기
+- 대조 항목 ‘책임질 수 없는 사유’ → `/pre/args/0/args/0/args/0` = `CIVPROC-173-OBSTACLE` · 검토 대기
 
 ## RULE-CIVPROC-173-2 · 제173조 제2항 — 추후보완 기간에 대한 제172조 적용 배제
 
@@ -2374,12 +2375,12 @@
 원문 CIVPROC-ART-498 · SHA-256 696f17d25eecef7e83fea2b99190753040e01d499b035f6964a3b549898c035c
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 civilJudgmentDate이(가) civilAppealLastDay 당일 또는 그 이전) 그리고 (부정(civilAppealLastDay + 1일 ≤ 평가일) 또는 주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [((civilAppealDate ≤ 평가일 그리고 (civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전 그리고 (civilAppealDate이(가) civilAppealLastDay 당일 또는 그 이전 그리고 미결 판단 선고된 이 부분에 대한 상소가 적법함 (CIVPROC-498-ADMISSIBLE · highProbability · 부담 appellant)))) 또는 (부정(civilAppealDate ≤ 평가일) 그리고 부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))))], 그 밖에는 [부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))]))
+- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 civilJudgmentDate이(가) civilAppealLastDay 당일 또는 그 이전) 그리고 (부정(civilAppealLastDay + 1일 ≤ 평가일) 또는 주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [((civilAppealDate ≤ 평가일 그리고 (civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전 그리고 (civilAppealDate이(가) civilAppealLastDay 당일 또는 그 이전 그리고 법률 판단 선고된 이 부분에 대한 상소제기가 적법한가 (CIVPROC-498-ADMISSIBLE · 근거와 이유 필요)))) 또는 (부정(civilAppealDate ≤ 평가일) 그리고 부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))))], 그 밖에는 [부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))]))
 - 예외 없음
 - 도출 제도적 사실 civil_finality_bar(decision, claim)
 - 공통 원문 사유 상소로 인한 확정 장애와 기간 도과 후의 제한된 확정 판단을 구별함
 - 해석 선택 [modelingAssumption] 상소를 제기할 수 있는 기간 → 상소 가능한 부분 하나에 대해 계산을 마친 상소기간 말일을 받아 당일까지 확정 장애로 둠 (송달·불변기간·휴일 조정과 포기 여부는 별도의 심사가 필요함)
-- 해석 선택 [openForPlane2] 적법한 상소제기 → 이 부분의 상소 한 건을 대상으로 실제 제기일을 우선하고 적법성은 별도로 판단함 (기간 내 제기한 적법한 상소의 취하나 상급심 재판은 이 경로의 범위 밖임)
+- 해석 선택 [openForPlane2] 적법한 상소제기 → 이 부분의 상소 한 건에 관해 실제 제기일을 우선하고 적법성은 별도 법률 판단으로 받음 (기간 내 제기한 적법한 상소의 취하나 상급심 재판은 이 경로의 범위 밖임)
 - 대조 항목 ‘상소를 제기할 수 있는 기간’ → `/pre/args/0/args/1/args/0/onOrBefore/later` = `civilAppealLastDay` · 검토 대기
 - 대조 항목 ‘적법한 상소제기’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0` = `CIVPROC-498-ADMISSIBLE` · 검토 대기
 
@@ -2390,7 +2391,7 @@
 원문 CIVPROC-ART-498 · SHA-256 696f17d25eecef7e83fea2b99190753040e01d499b035f6964a3b549898c035c
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 civilJudgmentDate이(가) civilAppealLastDay 당일 또는 그 이전) 그리고 (civilAppealLastDay + 1일 ≤ 평가일 그리고 (부정(주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [((civilAppealDate ≤ 평가일 그리고 (civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전 그리고 (civilAppealDate이(가) civilAppealLastDay 당일 또는 그 이전 그리고 미결 판단 선고된 이 부분에 대한 상소가 적법함 (CIVPROC-498-ADMISSIBLE · highProbability · 부담 appellant)))) 또는 (부정(civilAppealDate ≤ 평가일) 그리고 부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))))], 그 밖에는 [부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))]) 그리고 (부정(제도적 사실 civil_finality_bar(decision, claim)) 그리고 (이 부분에 대한 그 밖의 확정 요건을 충족하고 확정 효력이 유지됨 (civilOtherFinalityRequirements) 그리고 주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])))))
+- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 civilJudgmentDate이(가) civilAppealLastDay 당일 또는 그 이전) 그리고 (civilAppealLastDay + 1일 ≤ 평가일 그리고 (부정(주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [((civilAppealDate ≤ 평가일 그리고 (civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전 그리고 (civilAppealDate이(가) civilAppealLastDay 당일 또는 그 이전 그리고 법률 판단 선고된 이 부분에 대한 상소제기가 적법한가 (CIVPROC-498-ADMISSIBLE · 근거와 이유 필요)))) 또는 (부정(civilAppealDate ≤ 평가일) 그리고 부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))))], 그 밖에는 [부정(상소기간 내 이 부분에 대한 적법한 상소제기가 없었음 (civilNoTimelyAppeal))]) 그리고 (부정(제도적 사실 civil_finality_bar(decision, claim)) 그리고 (이 부분에 대한 그 밖의 확정 요건을 충족하고 확정 효력이 유지됨 (civilOtherFinalityRequirements) 그리고 주 분기 선택 조건 [관찰(civilAppealDate) 중 하나라도 기록에 있음]에 해당하면 [civilJudgmentDate이(가) civilAppealDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])))))
 - 예외 없음
 - 도출 제도적 사실 civil_final_judgment(decision, claim)
 - 공통 원문 사유 상소로 인한 확정 장애와 기간 도과 후의 제한된 확정 판단을 구별함
@@ -2405,13 +2406,14 @@
 원문 CIVPROC-ART-216-1 · SHA-256 cc2420fed42ff6e03008197d3d5af73c01f612d055e718ee90547969f9e8b225
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) 그리고 (부정(조회 대상은 상계를 주장한 청구의 성립 여부임 (civilSetOffIssue)) 그리고 미결 판단 후소에서 다투는 이 판단이 전소 주문에 포함됨 (CIVPROC-216-OPERATIVE · highProbability · 부담 proponent)))
+- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) 그리고 (부정(조회 대상은 상계를 주장한 청구의 성립 여부임 (civilSetOffIssue)) 그리고 (미결 판단 전소 판결의 주문 문언이 확인됨 (CIVPROC-216-ORDER-TEXT · highProbability · 부담 proponent) 그리고 법률 판단 후소에서 다투는 이 판단이 전소 주문의 객관적 범위에 포함되는가 (CIVPROC-216-OPERATIVE · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 civil_operative_scope(decision, claim)
 - 공통 원문 사유 주문 범위와 특정 후소 당사자에 대한 구속을 분리함
-- 해석 선택 [openForPlane2] 주문에 포함된 것 → 주문에 포함되는 판단을 특정하고 상계 판단은 제2항 경로로 별도 심사함 (이유에 언급되는 모든 사실에 효력을 확장하거나 상계의 한도를 우회하지 않음)
+- 해석 선택 [openForPlane2] 주문에 포함된 것 → 주문 문언의 증명과 그 범위에 관한 법률 판단을 나누고 상계 판단은 제2항 경로로 별도 심사함 (이유에 언급되는 모든 사실에 효력을 확장하거나 상계의 한도를 우회하지 않음)
 - 대조 항목 ‘확정판결’ → `/pre/args/0/args/0` = `RULE-CIVPROC-498` · 검토 대기
-- 대조 항목 ‘주문에 포함된 것’ → `/pre/args/1/args/1/args/0` = `CIVPROC-216-OPERATIVE` · 검토 대기
+- 대조 항목 ‘주문에 포함된 것’ → `/pre/args/1/args/1/args/1/args/0` = `CIVPROC-216-OPERATIVE` · 검토 대기
+- 대조 항목 ‘주문에 포함된 것’ → `/pre/args/1/args/1/args/0/args/0` = `CIVPROC-216-ORDER-TEXT` · 검토 대기
 
 ## RULE-CIVPROC-216-2 · 제216조 제2항 — 상계로 대항한 금액 한도 내의 기판력
 
@@ -2450,17 +2452,19 @@
 원문 CIVPROC-ART-218-1 · SHA-256 f3b892e278665b939b304b59443774ed7a8dbf9cfeebe8d6ead4b764c3d983bf
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 ((RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 미결 판단 효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함 (CIVPROC-218-HOLDER · highProbability · 부담 proponent)) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-2의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))])) [instrument] 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 미결 판단 효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함 (CIVPROC-218-HOLDER · highProbability · 부담 proponent)) 또는 (미결 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함 (CIVPROC-218-SUCCESSOR · highProbability · 부담 proponent) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
+- 요건 ((RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-2의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))])) [instrument] 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 (법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 해석 선택 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
-- 해석 선택 [openForPlane2] 그를 위하여 → 해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함 (현실적인 점유만으로 효력 범위를 넓히지 않음)
+- 해석 선택 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
+- 해석 선택 [openForPlane2] 그를 위하여 → 소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음 (현실적인 점유만으로 효력 범위를 넓히지 않음)
 - 대조 항목 ‘당사자’ → `/pre/args/1/args/0/args/0/args/0` = `civilNamedParty` · 검토 대기
 - 대조 항목 ‘승계인’ → `/pre/args/1/args/1/args/0/args/0` = `CIVPROC-218-SUCCESSOR` · 검토 대기
 - 대조 항목 ‘종결한 뒤’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key` = `civilArgumentCloseDate` · 검토 대기
 - 대조 항목 ‘판결을 선고한 뒤’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/0/args/1/args/0/args/0/dayLE/earlier/event/key` = `civilJudgmentDate` · 검토 대기
-- 대조 항목 ‘청구의 목적물을 소지한 사람’ → `/pre/args/1/args/0/args/1/args/0` = `CIVPROC-218-HOLDER` · 검토 대기
+- 대조 항목 ‘청구의 목적물을 소지한 사람’ → `/pre/args/1/args/0/args/1/args/1/args/0` = `CIVPROC-218-HOLDER` · 검토 대기
 - 대조 항목 ‘승계인’ → `/pre/args/0/args/1/args/1/args/1/args/2/args/0` = `RULE-CIVPROC-218-2` · 검토 대기
+- 대조 항목 ‘청구의 목적물을 소지한 사람’ → `/pre/args/1/args/0/args/1/args/0/args/0` = `CIVPROC-218-POSSESSION` · 검토 대기
 
 ## RULE-CIVPROC-218-2 · 제218조 제2항 — 승계사실 미진술에 따른 승계 시기의 추정
 
@@ -2469,7 +2473,7 @@
 원문 CIVPROC-ART-218-2 · SHA-256 6529674ce959322112c5f80bca34f86b4e5357c44a0d106cdb1a4802a355a7f2
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) [instrument] 그리고 ((미결 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함 (CIVPROC-218-SUCCESSOR · highProbability · 부담 proponent) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
+- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) [instrument] 그리고 ((법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
 - 예외 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [기준시각 이전 또는 그 시각에 이미 승계한 것으로 확인됨 (civilEarlierSuccessionEstablished)]
 - 도출 제도적 사실 civil_succession_presumed_later(decision, claim, affected)
 - 해석 선택 [modelingAssumption] 진술하지 아니한 때 → 진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함 (예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음)
@@ -2484,11 +2488,12 @@
 원문 CIVPROC-ART-218-3 · SHA-256 8f428bf11ec51ca97a42300ed1c479c5906b2251a44d7c58be1d89f5ae6c172c
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) [instrument] 그리고 미결 판단 이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임 (CIVPROC-218-BENEFICIARY · highProbability · 부담 proponent))
+- 요건 (RULE-CIVPROC-498의 지지 경로로 성립한 판단 (제도적 사실 civil_final_judgment(decision, claim)) [instrument] 그리고 (미결 판단 다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함 (CIVPROC-218-LITIGANT · highProbability · 부담 proponent) 그리고 법률 판단 그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가 (CIVPROC-218-BENEFICIARY · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
-- 해석 선택 [openForPlane2] 다른 사람을 위하여 → 해당 타인을 위한 소송수행에 해당하는지 별도 심사함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
-- 대조 항목 ‘다른 사람을 위하여’ → `/pre/args/1/args/0` = `CIVPROC-218-BENEFICIARY` · 검토 대기
+- 해석 선택 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
+- 대조 항목 ‘다른 사람을 위하여’ → `/pre/args/1/args/1/args/0` = `CIVPROC-218-BENEFICIARY` · 검토 대기
+- 대조 항목 ‘다른 사람을 위하여’ → `/pre/args/1/args/0/args/0` = `CIVPROC-218-LITIGANT` · 검토 대기
 
 ## RULE-CIVPROC-218-4-1 · 제218조 제4항 — 가집행 선고에 대한 준용 · 제218조 제1항
 
@@ -2497,7 +2502,7 @@
 원문 CIVPROC-ART-218-4 · SHA-256 0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 미결 판단 효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함 (CIVPROC-218-HOLDER · highProbability · 부담 proponent)) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-4-2-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))]))
+- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-4-2-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))]))
 - 예외 없음
 - 도출 제도적 사실 civil_provisional_timing_for_person(decision, claim, affected)
 - 공통 원문 사유 준용 대상인 제1항·제2항·제3항의 전개 경로와 적용 결과를 구분함
@@ -2555,11 +2560,11 @@
 원문 CIVPROC-ART-216-1 · SHA-256 cc2420fed42ff6e03008197d3d5af73c01f612d055e718ee90547969f9e8b225
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 ((RULE-CIVPROC-216-1의 지지 경로로 성립한 판단 (제도적 사실 civil_operative_scope(decision, claim)) 또는 RULE-CIVPROC-216-2-FULL의 지지 경로로 성립한 판단 (제도적 사실 civil_set_off_portion_covered(decision, claim))) 그리고 ((RULE-CIVPROC-218-1의 지지 경로로 성립한 판단 (제도적 사실 civil_effect_reaches_person(decision, claim, affected)) 또는 RULE-CIVPROC-218-3의 지지 경로로 성립한 판단 (제도적 사실 civil_effect_reaches_person(decision, claim, affected))) 그리고 미결 판단 해당 판단과 저촉되는 후소 쟁점이 동일한 대상과 기준시점의 권리관계에 관한 것임 (CIVPROC-216-IDENTITY · highProbability · 부담 proponent)))
+- 요건 ((RULE-CIVPROC-216-1의 지지 경로로 성립한 판단 (제도적 사실 civil_operative_scope(decision, claim)) 또는 RULE-CIVPROC-216-2-FULL의 지지 경로로 성립한 판단 (제도적 사실 civil_set_off_portion_covered(decision, claim))) 그리고 ((RULE-CIVPROC-218-1의 지지 경로로 성립한 판단 (제도적 사실 civil_effect_reaches_person(decision, claim, affected)) 또는 RULE-CIVPROC-218-3의 지지 경로로 성립한 판단 (제도적 사실 civil_effect_reaches_person(decision, claim, affected))) 그리고 법률 판단 해당 판단과 저촉되는 후소 쟁점이 동일한 대상과 기준시점의 권리관계에 관한 것인가 (CIVPROC-216-IDENTITY · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 civil_res_judicata(decision, claim, affected)
 - 공통 원문 사유 주문 범위와 특정 후소 당사자에 대한 구속을 분리함
-- 해석 선택 [openForPlane2] 기판력 → 후소에서 전소 판단과 저촉되는 판단을 할 수 없는 범위를 특정함 (선행 판단의 정당성이나 후소의 구체적 재판 형식을 이 판단에서 도출하지 않음)
+- 해석 선택 [openForPlane2] 기판력 → 전소 판단과 저촉되는 후소 쟁점의 동일성은 증명도와 별개인 법률 판단으로 받음 (선행 판단의 정당성이나 후소의 구체적 재판 형식을 이 판단에서 도출하지 않음)
 - 대조 항목 ‘기판력’ → `/pre/args/1/args/1/args/0` = `CIVPROC-216-IDENTITY` · 검토 대기
 - 대조 항목 ‘확정판결’ → `/pre/args/1/args/0/args/0/args/0` = `RULE-CIVPROC-218-1` · 검토 대기
 
@@ -2570,12 +2575,13 @@
 원문 CIVPROC-ART-218-4 · SHA-256 0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 ((((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 미결 판단 효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함 (CIVPROC-218-HOLDER · highProbability · 부담 proponent)) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-4-2-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))])) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 미결 판단 효력 대상자가 당사자 또는 효력이 미치는 승계인을 위하여 이 청구의 목적물을 소지함 (CIVPROC-218-HOLDER · highProbability · 부담 proponent)) 또는 (미결 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함 (CIVPROC-218-SUCCESSOR · highProbability · 부담 proponent) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
+- 요건 ((((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-4-2-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))])) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 (법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 원규칙 RULE-CIVPROC-218-1
 - 해석 선택 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
-- 해석 선택 [openForPlane2] 그를 위하여 → 해당 당사자나 효력이 미치는 승계인을 위한 목적물 소지 여부를 별도로 판단함 (현실적인 점유만으로 효력 범위를 넓히지 않음)
+- 해석 선택 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
+- 해석 선택 [openForPlane2] 그를 위하여 → 소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음 (현실적인 점유만으로 효력 범위를 넓히지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-1` · 검토 대기
 - 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
 - 대조 항목 ‘제1항 내지 제3항’ → `/pre/args/0/args/1/args/1/args/2/args/0` = `RULE-CIVPROC-218-4-2-APPLIED` · 검토 대기
@@ -2587,7 +2593,7 @@
 원문 CIVPROC-ART-218-4 · SHA-256 0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((미결 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당함 (CIVPROC-218-SUCCESSOR · highProbability · 부담 proponent) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
+- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
 - 예외 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [기준시각 이전 또는 그 시각에 이미 승계한 것으로 확인됨 (civilEarlierSuccessionEstablished)]
 - 도출 제도적 사실 civil_succession_presumed_later(decision, claim, affected)
 - 원규칙 RULE-CIVPROC-218-2
@@ -2603,11 +2609,11 @@
 원문 CIVPROC-ART-218-4 · SHA-256 0b73ce62e8aae014aac9b29d1d7690ef17a5be9a3f06b36ab18080d29395d4fc
 
 - 적용 기준 asOf · 2026-10-02부터 미정까지(종료일 제외)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 미결 판단 이 효력 대상자를 위하여 다른 사람이 원고나 피고가 된 경우임 (CIVPROC-218-BENEFICIARY · highProbability · 부담 proponent))
+- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 (미결 판단 다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함 (CIVPROC-218-LITIGANT · highProbability · 부담 proponent) 그리고 법률 판단 그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가 (CIVPROC-218-BENEFICIARY · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 원규칙 RULE-CIVPROC-218-3
-- 해석 선택 [openForPlane2] 다른 사람을 위하여 → 해당 타인을 위한 소송수행에 해당하는지 별도 심사함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
+- 해석 선택 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-3` · 검토 대기
 - 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
 
@@ -3541,11 +3547,11 @@
 원문 AL-ART-5 · SHA-256 4f0b474eec555c2d5c192a9ee8bc8aa5e7f0cc2823db5b92360bf6ad0e60eea4
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)]))) 그리고 미결 판단 이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당함 (AL-SLOT-5-CURE · highProbability · 부담 cureApplicant))
+- 요건 (((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)]))) 그리고 법률 판단 이 당사자의 이 행위에 대한 보완이 국외에서의 소송행위추완에 해당하는가 (AL-SLOT-5-CURE · 근거와 이유 필요))
 - 예외 없음
 - 도출 제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)
 - 공통 원문 사유 국외 재심청구의 해당 여부와 60일 충족, 별도 소송행위추완의 30일 적용을 구분함
-- 해석 선택 [openForPlane2] 국외에서의 소송행위추완 → 보완하는 당사자와 행위를 맞춘 뒤 국외 추완 해당성을 별도 판단함 (원래의 제3자 재심청구에 관한 국외 판단과 공유하지 않음)
+- 해석 선택 [openForPlane2] 국외에서의 소송행위추완 → 해당 당사자와 보완 행위의 장소 등 자료를 검토한 국외 추완 해당성을 법률 판단으로 받음 (원래의 제3자 재심청구에 관한 판단과 장애 소멸 당시의 국외 체류 사실을 구별함)
 - 대조 항목 ‘국외에서의 소송행위추완’ → `/pre/args/1/args/0` = `AL-SLOT-5-CURE` · 검토 대기
 
 ## RULE-AL-8-2-BASIS · 제8조 제2항 — 행정소송 불변기간 도과와 추후보완 규정의 준용 범위
@@ -3718,19 +3724,20 @@
 원문 AL-ART-8-2 · SHA-256 e3540615f4e2f31868d35b750c215d0f6ed24cb1655478557f5b6214c7f9d002
 
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (미결 판단 당사자가 책임질 수 없는 사유로 해당 불변기간을 지킬 수 없었음 (CIVPROC-173-UNAVOIDABLE · highProbability · 부담 cureApplicant) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))))))))
+- 요건 ((미결 판단 해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음 (CIVPROC-173-OBSTACLE · highProbability · 부담 cureApplicant) 그리고 법률 판단 이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가 (CIVPROC-173-UNAVOIDABLE · 근거와 이유 필요)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))))))))
 - 예외 없음
 - 지지 규범 NORM-AL-CURE-AVAILABLE · 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 원규칙 RULE-CIVPROC-173-1
-- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 당사자의 무귀책과 이 사유로 인한 불변기간 준수 불능을 함께 심사함 (기간이 지난 사실만으로 추후보완을 인정하지 않음)
+- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
 - 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
 - 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
 - 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-AVAILABLE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-1` · 검토 대기
-- 대조 항목 ‘민사소송법’ → `/pre/args/0/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
+- 대조 항목 ‘민사소송법’ → `/pre/args/0/args/1/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
+- 대조 항목 ‘민사소송법’ → `/pre/args/0/args/0/args/0` = `CIVPROC-173-OBSTACLE` · 검토 대기
 
 ## RULE-AL-8-2-EXCLUSION-APPLIED · 제8조 제2항 — 행정소송 추후보완 기간에 대한 민사소송법 제173조 제2항의 준용 (준용 전개)
 
