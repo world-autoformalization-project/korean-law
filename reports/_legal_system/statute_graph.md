@@ -63,7 +63,9 @@
 | RULE-HL-6-2 | 제6조 제2항 | 지위 면책 · tenant → landlord · 작위 implied_renewal_two_year_term |
 | RULE-HL-6_2-1 | 제6조의2 제1항·제2항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
 | RULE-HL-6_2-NOTICE | 제6조의2 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 notify_lease_termination |
-| RULE-HL-6_3-1 | 제6조의3 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 renew_lease_for_two_years_once (maxUses=1, durationYears=2) |
+| RULE-HL-6_3-1-POWER | 제6조의3 제1항·제2항 | 지위 권능 · tenant → landlord · 작위 demand_lease_renewal (maxUses=1) |
+| RULE-HL-6_3-1 | 제6조의3 제1항·제2항 | 지위 의무 · landlord → tenant · 부작위 refuse_lease_renewal<br>제도적 사실 lease_renewal_demand_exercised(tenant, landlord, house) |
+| RULE-HL-6_3-2 | 제6조의3 제1항·제2항 | 지위 면책 · tenant → landlord · 작위 demand_renewal_two_year_term |
 | RULE-HL-6_3-4 | 제6조의3 제4항 | 지위 권능 · tenant → landlord · 작위 notify_lease_termination |
 | RULE-HL-6_3-5 | 제6조의3 제5항·제6항 | 지위 의무 · landlord → tenant · 작위 pay_renewal_refusal_damages<br>제도적 사실 damages_liability(tenant, landlord) |
 | RULE-HL-6_3-6 | 제6조의3 제5항·제6항 | 지위 청구권 · tenant → landlord · 작위 pay_statutory_max_three_formula_damages |
@@ -390,6 +392,13 @@
 - "RULE-HL-6_2-1" → "RULE-HL-6-2" ("exclude")
 - "RULE-HL-6_2-NOTICE" → "RULE-HL-6-1-PRIOR" ("readsJudgment")
 - "RULE-HL-6_2-NOTICE" → "RULE-HL-6-1" ("readsJudgment")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-6-1" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-6-1-PRIOR" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-7-1" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17470-2-1" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17363-2" ("references")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17470-2-1" ("readsJudgment")
+- "RULE-HL-6_3-1-POWER" → "RULE-HL-ADD-17363-2" ("readsJudgment")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("references")
 - "RULE-HL-6_3-1" → "RULE-HL-7-1" ("references")
@@ -399,9 +408,15 @@
 - "RULE-HL-6_3-1" → "RULE-HL-ADD-17363-2" ("readsJudgment")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1" ("exclude")
 - "RULE-HL-6_3-1" → "RULE-HL-6-1-PRIOR" ("exclude")
+- "RULE-HL-6_3-2" → "RULE-HL-6_3-1" ("references")
+- "RULE-HL-6_3-2" → "RULE-HL-ADD-17470-2-1" ("readsJudgment")
+- "RULE-HL-6_3-2" → "RULE-HL-ADD-17363-2" ("readsJudgment")
+- "RULE-HL-6_3-2" → "RULE-HL-6_3-1" ("readsJudgment")
 - "RULE-HL-6_3-4" → "RULE-HL-6_3-1" ("references")
 - "RULE-HL-6_3-4" → "RULE-HL-6_2-1" ("references")
 - "RULE-HL-6_3-4" → "RULE-HL-ADD-17470-2-1" ("readsJudgment")
+- "RULE-HL-6_3-4" → "RULE-HL-ADD-17363-2" ("readsJudgment")
+- "RULE-HL-6_3-4" → "RULE-HL-6_3-1" ("readsJudgment")
 - "RULE-HL-6_3-5" → "RULE-HL-6_3-1" ("references")
 - "RULE-HL-6_3-5" → "RULE-HL-ADD-17470-2-1" ("readsJudgment")
 - "RULE-HL-6_3-6" → "RULE-HL-6_3-5" ("references")
@@ -416,7 +431,7 @@
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_2-1" ("references")
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-4" ("references")
 - "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-4" ("supportedBy")
-- "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-1" ("exclude")
+- "RULE-HL-6_3-4-DERIVED" → "RULE-HL-6_3-2" ("exclude")
 - "RULE-HL-DEC-11-2023" → "RULE-HL-8-1" ("references")
 - "RULE-HL-8-1" → "RULE-HL-DEC-11-2023" ("delegates")
 - "RULE-HL-DEC-11-2021" → "RULE-HL-8-1" ("references")

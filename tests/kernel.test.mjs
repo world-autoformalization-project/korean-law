@@ -175,7 +175,8 @@ test("invalid inputs and attempts to bypass public evaluator",()=>{
 
 test("unresolved later termination and norm validity stay distinct",()=>{
   const out=evaluate(request({...renewal.facts,renewedByDemand:undefined}));
-  const rule=out.rules[renewalId];
+  assert.equal(out.rules[renewalId].pleadingClosure,"true");
+  const rule=out.rules["RULE-HL-6_3-2"];
   assert.equal(rule.pleadingClosure,"unknown");
   assert.equal(rule.normValid,"true");
   assert.equal(rule.procedurallyEstablished,"true");
