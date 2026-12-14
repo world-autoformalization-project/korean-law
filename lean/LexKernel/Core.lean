@@ -572,7 +572,8 @@ def EpistemicStatus.resolvesTo3Opt {Actor : Type}
   | .presumed _ _   => .tTrue
   | .unproven _ _   => .tUnknown
 
-/-- Canonical adjudicative Non Liquet resolution for any `EpistemicStatus String`. -/
+/-- Only an assigned risk can settle an evidentiary unknown. The caller
+    resolves any explicit permission to read a reported bearer first. -/
 def EpistemicStatus.evalAdjudicative
     (s : EpistemicStatus String)
     (req : Option ProofStandard)
@@ -581,14 +582,18 @@ def EpistemicStatus.evalAdjudicative
     (branch : BranchKind)
     (negatedInBranch : Bool)
     (explicitRole : Option BurdenRole) : Truth3 :=
-  match s.resolvesTo3Opt req with
-  | .tTrue  => .tTrue
-  | .tFalse => .tFalse
-  | .tUnknown =>
-    let inputBearer := match s with | .unproven b _ => some b | _ => none
-    let effBearer := resolveEffectiveBearer staticBearer inputBearer
-    if resolveUnprovenUnderBurden effBearer proponentActor branch negatedInBranch explicitRole
-    then .tTrue else .tFalse
+  let assigned := normalizeBearer staticBearer
+  if assigned.isNone && explicitRole.isNone then s.resolvesTo3Opt req else
+    match s.resolvesTo3Opt req with
+    | .tTrue  => .tTrue
+    | .tFalse => .tFalse
+    | .tUnknown =>
+      if resolveUnprovenUnderBurden assigned proponentActor branch negatedInBranch explicitRole
+      then .tTrue else .tFalse
+
+theorem EpistemicStatus.unassigned (s : EpistemicStatus String) (req : Option ProofStandard)
+    (actor : String) (br : BranchKind) (neg : Bool) :
+    s.evalAdjudicative req none actor br neg none = s.resolvesTo3Opt req := rfl
 
 def evalIntCmp (op : CmpOp) (x y : Int) : Truth3 :=
   match op with
@@ -820,7 +825,10 @@ theorem epistemicStatus_epistemic_refines_adjudicative
     (sb : Option String) (prop : String) (br : BranchKind) (neg : Bool) (role : Option BurdenRole) :
     (s.resolvesTo3Opt req).infoLe (s.evalAdjudicative req sb prop br neg role) = true := by
   unfold EpistemicStatus.evalAdjudicative
-  cases s.resolvesTo3Opt req <;> rfl
+  dsimp only
+  split
+  · exact truth3_infoLe_refl _
+  · cases s.resolvesTo3Opt req <;> rfl
 
 theorem epistemicInput_epistemic_refines_adjudicative
     (inp : EpistemicInput) (req : Option ProofStandard)
@@ -943,14 +951,14 @@ theorem adjudicative_unproven_constitutive_fails
     (EpistemicStatus.unproven bearer std).evalAdjudicative
       req sb prop .preconditions false (some .proponent) = .tFalse := by
   dsimp [EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt, resolveUnprovenUnderBurden]
-  cases resolveEffectiveBearer sb (some bearer) <;> simp
+  cases normalizeBearer sb <;> rfl
 
 theorem adjudicative_unproven_impeditive_in_exceptions_fails_exception
     (bearer prop : String) (sb : Option String) (std : ProofStandard) (req : Option ProofStandard) :
     (EpistemicStatus.unproven bearer std).evalAdjudicative
       req sb prop .exceptions false (some .opponent) = .tFalse := by
   dsimp [EpistemicStatus.evalAdjudicative, EpistemicStatus.resolvesTo3Opt, resolveUnprovenUnderBurden]
-  cases resolveEffectiveBearer sb (some bearer) <;> simp
+  cases normalizeBearer sb <;> rfl
 
 theorem nullableInt_evalIntCmpEpistemic_lt_eq_true_elim
     {inp : NullableInt} {req : Option ProofStandard} {y : Int}

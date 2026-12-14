@@ -495,8 +495,7 @@ def FactFallback.assess (policy : FactFallback) (e : EpistemicStatus String)
     (standard : Option ProofStandard) (bearer : Option String) (role : Option BurdenRoleIR)
     (proponent : String) (negative : Bool) : Truth3 :=
   let party := policy.party bearer (some e)
-  if party.isNone && role.isNone then e.resolvesTo3Opt standard
-  else e.evalAdjudicative standard party proponent .preconditions negative (role.map burdenRoleIRToCore)
+  e.evalAdjudicative standard party proponent .preconditions negative (role.map burdenRoleIRToCore)
 
 def OpenSlot.atom : OpenSlot → CoreAtom
   | .proof s => .slot s.id s.standard s.bearer none
