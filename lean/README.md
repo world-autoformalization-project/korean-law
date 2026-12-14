@@ -231,4 +231,4 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [행사의 선행 요건](../docs/semantics/causal-composition.md)은 각 행사일에 수권을 평가하고 여러 전이와 즉시 행사를 하나의 고정점에 연결합니다.
 
-[후소에서의 판단](../docs/semantics/civil-review.md)은 전소 판결의 확정과 기판력 범위를 먼저 평가하고, 별도 근거가 있는 우선관계를 반영합니다. 판결 목록과 비교 근거 목록을 각각 열어 둘 수 있습니다.
+[후소에서의 판단](../docs/semantics/civil-review.md)은 전소 판결의 확정과 기판력 범위를 먼저 평가하고, 별도 근거가 있는 우선관계를 반영합니다. 판결 목록과 비교 근거 목록을 각각 열어 둘 수 있습니다. 금액이 일부만 겹치면 `paths.parts`에서 구간별 충돌과 우선관계를 확인합니다. 전액에 대한 전제는 모든 구간의 확정 판단이 같을 때만 확정됩니다.

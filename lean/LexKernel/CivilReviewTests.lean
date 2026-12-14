@@ -78,7 +78,7 @@ private def no := [Truth3.tFalse,.tFalse,.tTrue]
 
 private def indirect (input : Case) : Option Bool := do
   let t ← (run [a,b,c] [prefer a c,prefer c b] input).toOption
-  return stronger t.paths.order "a" "b"
+  return stronger t.paths.first.order "a" "b"
 
 private def hidden (k : String) : Case := {raw with
   disclosed := fun s => if s == k then some deadline.next.next else none}
@@ -147,8 +147,12 @@ private def offset (n : Int) : Case := {raw with
     else raw.fact k}
 
 #guard check [a,b] [prefer b a] (offset 100) == some (true,no)
-#guard check [a,b] [prefer b a] (offset 101) == some (false,yes)
+#guard check [a,b] [] (offset 100) == some (true,unknown)
+#guard check [a,b] [] (offset 101) == some (true,unknown)
+#guard check [a,b] [prefer b a] (offset 101) == some (true,unknown)
+#guard check [a,b] [prefer a b] (offset 101) == some (true,yes)
 #guard check [a,b] [prefer b a] (offset (-1)) == none
+#guard check [a,b] [] (offset 0) == none
 
 -- Both decisions cover the same requested prefix of the claim.
 private def bothOffset (n : Int) : Case := {(offset n) with
@@ -159,10 +163,50 @@ private def bothOffset (n : Int) : Case := {(offset n) with
 #guard common a "civilSetOffQueryWon" == common b "civilSetOffQueryWon"
 #guard common a "civilSetOffOpposedWon" != common b "civilSetOffOpposedWon"
 #guard check [a,b] [] (bothOffset 100) == some (true,unknown)
-#guard check [a,b] [] (bothOffset 101) == some (false,unknown)
+#guard check [a,b] [] (bothOffset 101) == some (true,unknown)
 #guard check [a,b] [] {(bothOffset 100) with
   disclosed := fun k => if k == queryAmount issue then some deadline.next.next else none} ==
     some (false,unknown)
+
+private def portions (xs : List Candidate) (gs : List StatutoryRule) (input : Case)
+    (limits : Limits := []) : Option (List (Option WonRange × Bool × Truth3) × List Truth3) := do
+  let t ← (CivilReview.run ⟨false,false⟩ issue xs (law (xs.map disposition ++ gs))
+    (law [grant,unlessGranted]) input (limits := limits)).toOption
+  return (t.paths.parts.map fun p => (p.portion,p.conflict,p.answer),
+    [t.paths.answer,t.support grant.id grant.primary,t.support unlessGranted.id unlessGranted.primary])
+
+private def left : WonRange := ⟨0,100,by decide⟩
+private def right : WonRange := ⟨100,101,by decide⟩
+private def splitResult (v : Truth3) := some ([(some left,true,v),(some right,false,Truth3.tTrue)],unknown)
+#guard portions [a,b] [] (offset 101) == splitResult .tUnknown
+#guard portions [b,a] [prefer b a] (offset 101) == splitResult .tFalse
+#guard portions [a,b] [prefer b a] (bothOffset 101) ==
+  some ([(some left,true,.tFalse),(some right,false,.tUnknown)],unknown)
+
+-- Non-overlapping holdings never conflict. A gap blocks either polarity.
+private def ordinary : Case := {raw with
+  fact := fun k => if k == queryAmount issue then some (.number 101) else raw.fact k}
+#guard portions [a,b] [prefer b a] ordinary [("a",left),("b",right)] ==
+  some ([(some left,false,.tTrue),(some right,false,.tFalse)],unknown)
+#guard portions [a,c] [] ordinary [("a",left),("c",right)] ==
+  some ([(some left,false,.tTrue),(some right,false,.tTrue)],yes)
+#guard portions [b] [] ordinary [("b",right)] ==
+  some ([(some left,false,.tUnknown),(some right,false,.tFalse)],unknown)
+#guard portions [a,b] [prefer b a] (offset 101) [("b",right)] ==
+  some ([(some left,false,.tTrue),(some right,false,.tTrue)],yes)
+#guard portions [a,b] [] ordinary [("a",left),("a",right)] == none
+#guard portions [a] [] ordinary [("b",left)] == none
+#guard portions [a] [] raw [("a",left)] == none
+
+-- The priority bridge through c exists only where c applies.
+#guard portions [a,b,c] [prefer a c,prefer c b] ordinary [("c",left)] ==
+  some ([(some left,true,.tTrue),(some right,true,.tUnknown)],unknown)
+#guard portions [a,b] [] {(offset 101) with
+  disclosed := fun k =>
+    if k == common b "civilSetOffOpposedWon" then some deadline.next.next else none} ==
+  some ([(some ⟨0,101,by decide⟩,false,.tUnknown)],unknown)
+#guard portions [a,b] [] (offset 1000000000000) ==
+  some ([(some left,true,.tUnknown),(some ⟨100,1000000000000,by decide⟩,false,.tTrue)],unknown)
 
 private def impossible : Date := ⟨2027,2,30⟩
 #guard check [a] [] {raw with timeline := ⟨⟨2027,3,5⟩,fun k =>
