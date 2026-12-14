@@ -90,7 +90,7 @@ theorem Case.withheld_assessment_irrelevant (c : Case) (k : String) (value : Leg
     (later : (c.disclosed k).any c.timeline.asOf.lt = true) :
     ({c with assessment := fun j => if j = k then some value else c.assessment j} : Case).atRecord =
       c.atRecord := by
-  simp only [atRecord]
+  simp only [atRecord, visibleAtRecord]
   congr 1
   funext j
   by_cases h : j = k <;> simp [h,later]

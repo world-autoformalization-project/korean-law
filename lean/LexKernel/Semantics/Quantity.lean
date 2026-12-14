@@ -53,12 +53,15 @@ def Case.hasSlot (c : Case) (k : String) : Bool :=
 def Case.legalTruth (c : Case) (k : String) : Truth3 :=
   optBoolToTruth3 ((c.assessment k).map LegalAssessment.value)
 
+def Case.visibleAtRecord (c : Case) (k : String) : Bool :=
+  !((c.evidenceFrom k).any c.timeline.asOf.lt || (c.disclosed k).any c.timeline.asOf.lt)
+
 /-- Normalize before selecting sources or guards. Explicitly withheld records
     are indistinguishable from absent inputs. Scheduled dates without a later
     record date remain available to prospective comparisons. -/
 def Case.atRecord (c : Case) : Case :=
   let later := c.timeline.asOf.lt
-  let visible := fun k => !((c.evidenceFrom k).any later || (c.disclosed k).any later)
+  let visible := c.visibleAtRecord
   let event := fun k => if (c.recorded k).any later then none else c.timeline.event k
   {c with
     timeline := ⟨c.timeline.asOf,event⟩

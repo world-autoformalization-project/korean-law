@@ -239,7 +239,7 @@ theorem undisclosed (c : Case) (issued d : Date) (k : String)
     (date : c.disclosed k = some d) (later : c.timeline.asOf.lt d = true) :
     (atIssuance c issued).fact k = none ∧ (atIssuance c issued).slot k = none ∧
     (atIssuance c issued).assessment k = none := by
-  simp [atIssuance, Case.atExercise, Case.atRecord, date, later]
+  simp [atIssuance, Case.atExercise, Case.atRecord, Case.visibleAtRecord, date, later]
 
 /-- This API takes Lean records directly. Check dates and their channels
     before filtering the record, including the evidence of inactive rules. -/

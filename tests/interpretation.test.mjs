@@ -71,8 +71,9 @@ test("authority follows the weakest factor and aggregation, with transitive depe
 
 test("withheld proposal factors and caller slots match omission in every mode", () => {
   for (const args of [[], ["--interpretive"], ["--explore"]]) {
-    const hidden = scenario({ priorFalseRefusalHistory: true, cpiOrTaxChangePct: 9 });
-    hidden.timeline.disclosed = { priorFalseRefusalHistory: "2026-06-02", [residence]: "2026-06-02" };
+    const hidden = scenario({ priorFalseRefusalHistory: true, cpiOrTaxChangePct: 9, depositWon: 12000000 });
+    hidden.units = {depositWon:"won"};
+    hidden.timeline.disclosed = { depositWon: "2026-06-02", priorFalseRefusalHistory: "2026-06-02", [residence]: "2026-06-02" };
     hidden.timeline.evidenceFrom = { cpiOrTaxChangePct: "2026-06-02" };
     hidden.slotInputs = { [residence]: { kind: "disproved", std: "highProbability" } };
     const visible = structuredClone(hidden);
