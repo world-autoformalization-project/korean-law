@@ -1357,7 +1357,7 @@
 원문 CCA-ART-47-2 · SHA-256 26c59574532bb36697f938d52f40bcd6d2c334f44f823fe2cb9025875c4de3ef
 
 - 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 부정(미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant)))
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 부정(법률 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 invalid_from_decision(decision, reviewedNorm)
 - 해석 선택 [modelingAssumption] 결정이 있는 날부터 → 제3항이 적용되지 않는 대상은 결정일을 포함함 (형벌 관련성 미확정은 비형벌 규정으로 간주하지 않음)
@@ -1371,7 +1371,7 @@
 원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
 
 - 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 주 분기 선택 조건 [관찰(priorConstitutionalityDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (법률 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · 근거와 이유 필요) 그리고 (부정(같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality)) 그리고 주 분기 선택 조건 [관찰(priorConstitutionalityDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [0(scalar) = 0(scalar)])))
 - 예외 없음
 - 도출 제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)
 - 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
@@ -1386,7 +1386,7 @@
 원문 CCA-ART-47-3 · SHA-256 ed82367abcf4787450c891074093068d895623235c3c9815d71d40b802f9d466
 
 - 적용 기준 unconstitutionalityDate · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (미결 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · highProbability · 부담 applicant) 그리고 (같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality) 그리고 priorConstitutionalityDate + 1일 ≤ unconstitutionalityDate)))
+- 요건 ((대상 법률 또는 조항에 대한 위헌결정이 있음 (normDeclaredUnconstitutional) 그리고 unconstitutionalityDate ≤ 평가일) 그리고 (법률 판단 위헌으로 결정된 대상이 형벌에 관한 법률 또는 조항인지 (CCA-SLOT-47-PENAL · 근거와 이유 필요) 그리고 (같은 대상에 대한 선행 합헌결정이 있음 (priorConstitutionality) 그리고 priorConstitutionalityDate + 1일 ≤ unconstitutionalityDate)))
 - 예외 없음
 - 도출 제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)
 - 공통 원문 사유 전부 소급과 종전 합헌결정 다음 날까지의 소급은 효력 상실의 기산점이 다름
@@ -1419,7 +1419,7 @@
 원문 CCA-ART-47-4 · SHA-256 75c04f676ce52db4da42f32ba25d82042b895da9cabfec273e2814ed38c162fc
 
 - 적용 기준 asOf · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 (RULE-CCA-47-4-SCOPE의 지지 경로로 성립한 판단 (제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)) 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 미결 판단 종전 합헌결정 다음 날부터의 효력 상실이 이 유죄판결의 해당 조항 적용에 미침 (CCA-SLOT-47-4-SCOPE · highProbability · 부담 applicant))))
+- 요건 (RULE-CCA-47-4-SCOPE의 지지 경로로 성립한 판단 (제도적 사실 penal_loss_overlap_possible(decision, reviewedNorm, conviction)) 그리고 (RULE-CCA-47-3의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_ab_initio(decision, reviewedNorm)) 또는 (RULE-CCA-47-3-LIMIT의 지지 경로로 성립한 판단 (제도적 사실 penal_invalid_after_prior_decision(decision, reviewedNorm)) 그리고 법률 판단 종전 합헌결정 다음 날부터의 효력 상실이 이 유죄판결의 해당 조항 적용에 미침 (CCA-SLOT-47-4-SCOPE · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)
 - 공통 원문 사유 소급 기간과 겹칠 가능성이 있는 유죄 확정판결과 해당 판결에 대한 실제 청구사유를 구별함
@@ -1450,7 +1450,7 @@
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
 - 적용 기준 retrialRequestDate · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 (RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant)))
+- 요건 (RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 법률 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)
 - 공통 원문 사유 위헌결정을 원용한 청구 기록과 그 청구에 준용하는 절차를 구별함
@@ -1495,7 +1495,7 @@
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
 - 적용 기준 retrialRequestDate · 2014-05-20부터 미정까지(종료일 제외)
-- 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 미결 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · highProbability · 부담 applicant))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
+- 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 법률 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · 근거와 이유 필요))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
 - 원규칙 RULE-CPA-423

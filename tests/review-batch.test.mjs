@@ -7,7 +7,7 @@ const suffix=process.platform==="win32"?".exe":"";
 const cli="rust/target/debug/lexctl"+suffix;
 const kernel="lean/.lake/build/bin/lexkernel"+suffix;
 const [base,limited]=JSON.parse(readFileSync("tests/vectors/constitutional_court_act.json")).map(v=>v.request);
-const ordinary={...base,slotInputs:{"CCA-SLOT-47-PENAL":{kind:"disproved",std:"highProbability"}}};
+const ordinary={...base,slotInputs:{"CCA-SLOT-47-PENAL":{"kind":"assessment","value":false,"basis":"제47조 적용 대상 검토서","reason":"대상 조항의 내용 및 효력 범위를 검토한 결과"}}};
 const statute="KR-LAW-CRIMINAL-ACT";
 const dispute={timeline:{asOf:"2026-10-15",events:{criminalActDate:"2026-09-29"}},facts:{completedAgeAtActYears:13}};
 function entry(id,req=ordinary,source="CA-ART-9",decision=id,scope="case",editionFrom){
