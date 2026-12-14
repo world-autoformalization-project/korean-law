@@ -24,6 +24,7 @@ import LexKernel.CrossDomainTests
 import LexKernel.SensitivityTests
 import LexKernel.CompletionTests
 import LexKernel.ConstrainedWorldsTests
+import LexKernel.RegisteredCompositionTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
 import LexKernel.LegalAssessmentTests
