@@ -30,6 +30,11 @@ structure Finding where
 def Finding.established (f : Finding) : Truth3 :=
   if f.riskFallsOn.isSome then .tFalse else f.epistemic
 
+/-- Positive allegations have no additional civil exception to discharge. -/
+def Finding.read (f : Finding) : EvalLayer → Truth3
+  | .epistemic => f.epistemic
+  | .adjudicative | .pleadingClosure => f.established
+
 def Burden.assess (b : Burden) : Option (EpistemicStatus String) → Finding
   | none => ⟨.tUnknown, none⟩
   | some v =>
@@ -60,15 +65,22 @@ structure Argument where
 
 inductive Target where
   | premise (key : Judgment)
+  | path (producer : String) (key : Judgment)
   | conclusion (key : Judgment)
   | inference (name : String)
   | undercut (name : String)
   deriving Repr, DecidableEq
 
-def Target.hits (a : Argument) : Target → Bool
-  | .premise key => a.premises.any (·.canonical == key.canonical)
+/-- A public challenge follows the judgment through every warrant.
+    A path challenge reaches only consumers of that named witness. -/
+def Target.hitsWith (a : Argument) (paths : List (String × Judgment)) : Target → Bool
+  | .premise key => a.premises.any (·.canonical == key.canonical) ||
+      paths.any (·.2.canonical == key.canonical)
+  | .path producer key => paths.any fun (id,k) => id == producer && k.canonical == key.canonical
   | .conclusion key => a.conclusion.canonical == key.canonical
   | .inference name | .undercut name => a.inference == name
+
+def Target.hits (a : Argument) : Target → Bool := Target.hitsWith a []
 
 structure Attack where
   attacker : String
@@ -111,7 +123,8 @@ structure Dispute where
 
 /-- Conjunctive argument network. An attack only operates if its own
     argument survives. A preference can block an attack, never add support. -/
-def Dispute.compile (d : Dispute) (ctx : Context) : Except String CoreProgram := do
+def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicative) :
+    Except String CoreProgram := do
   let ids := d.arguments.map (·.id)
   unless ids.eraseDups == ids && !ids.any isBlankString do throw "ambiguous argument"
   let keys := (d.arguments.map (·.conclusion.canonical)).eraseDups
@@ -128,7 +141,7 @@ def Dispute.compile (d : Dispute) (ctx : Context) : Except String CoreProgram :=
   unless inputs.eraseDups == inputs do throw "ambiguous evidence"
   let rows ← d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => assess d.burdens ctx k (d.evidence.lookup k)
-    let asserted := findings.foldl (fun v f => k3And2 v f.established) Truth3.tTrue
+    let asserted := findings.foldl (fun v f => k3And2 v (f.read layer)) Truth3.tTrue
     let pre := a.premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k.canonical)))) (CoreCond.cConst (.ok asserted))
     let defeats := indexed.filterMap fun (b,i) =>
@@ -145,16 +158,18 @@ structure Resolution where
   program : CoreProgram
   result : RefEvalResult
 
-def Dispute.resolveAll (d : Dispute) (ctx : Context) : Except String Resolution := do
-  let prog ← d.compile ctx
-  return ⟨prog, refEvalProgram prog {factVal := fun _ => .ok .tUnknown} .epistemic⟩
+def Dispute.resolveAll (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicative) :
+    Except String Resolution := do
+  let prog ← d.compile ctx layer
+  return ⟨prog, refEvalProgram prog {factVal := fun _ => .ok .tUnknown} layer⟩
 
 def Resolution.lookup (r : Resolution) (key : Judgment) : Except String Truth3 := do
   unless r.program.judgments.contains key.ir do throw "unbound conclusion"
   return r.result.judgmentTruth r.program (r.program.judgments.indexOf key.ir)
 
-def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment) : Except String Truth3 := do
-  (← d.resolveAll ctx).lookup key
+def Dispute.resolve (d : Dispute) (ctx : Context) (key : Judgment)
+    (layer := EvalLayer.adjudicative) : Except String Truth3 := do
+  (← d.resolveAll ctx layer).lookup key
 
 /-- Include rebuttals of this path without borrowing alternative producers. -/
 @[nospecialize] def supportNode (p : Program) [table : p.OriginTable] (producer : Nat) (r : StatutoryRule) (k : Judgment) : Nat :=

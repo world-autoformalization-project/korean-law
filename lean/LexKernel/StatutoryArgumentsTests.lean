@@ -149,4 +149,40 @@ private def procedure (mode : Procedure) := do
 #guard (procedure .civilPleading).toOption == some [.tUnknown,.tTrue]
 #guard (procedure .openRecord).toOption == some [.tUnknown,.tUnknown]
 
+namespace Scope
+
+private def reader (id : String) (premises : List Judgment := []) : Argument :=
+  {id,inference := "read." ++ id,conclusion := .institution id [],premises}
+
+private def examine (target : Justification.Target) (repeatPublic := false)
+    (protect := false) : Except String (List Truth3) := do
+  let d : Dispute := {
+    arguments := [objection,reader "direct" [shared],
+      reader "first" (if repeatPublic then [shared] else []),reader "second"]
+    attacks := [⟨objection.id,target⟩]
+    preferences := if protect then [⟨ctx,"first",objection.id,"scope"⟩] else [] }
+  let r ← run d [⟨"first",original.id,shared,.read⟩,⟨"second",alternative.id,shared,.read⟩]
+  return [← r.status .epistemic "direct",← r.status .epistemic "first",
+    ← r.status .epistemic "second",← r.support .epistemic original.id shared,
+    ← r.lookup .epistemic shared]
+
+private def denied := some [Truth3.tFalse,.tFalse,.tFalse,.tTrue,.tTrue]
+#guard (examine (.premise shared)).toOption == denied
+#guard (examine (.premise shared) true).toOption == denied
+#guard (examine (.path original.id shared)).toOption == some [.tTrue,.tFalse,.tTrue,.tTrue,.tTrue]
+#guard (examine (.path original.id shared) false true).toOption == some (List.replicate 5 .tTrue)
+#guard (examine (.path original.id original.primary)).toOption.isNone
+#guard (examine (.path downstream.id shared)).toOption.isNone
+
+private def paired (layer : EvalLayer) : Except String (Truth3 × Truth3) := do
+  let d := {disputed with attacks := []}
+  let separate := {d with evidence := [(allegation,.proved .primaFacie)]}
+  let joined ← resolveCase [] record ctx d
+  return (← separate.resolve ctx objection.conclusion layer,← joined.lookup layer objection.conclusion)
+
+#guard (paired .epistemic).toOption == some (.tUnknown,.tUnknown)
+#guard (paired .adjudicative).toOption == some (.tFalse,.tFalse)
+#guard (paired .pleadingClosure).toOption == some (.tFalse,.tFalse)
+end Scope
+
 end LexKernel.StatutoryArgumentsTests

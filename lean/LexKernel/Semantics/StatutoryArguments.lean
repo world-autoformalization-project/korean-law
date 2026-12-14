@@ -106,9 +106,13 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
       for r in p.rules do
         if r.claims.contains k && !allowInterpretiveOp r.regime op direction then
           throw ("interpretation not permitted at " ++ r.id)
+  let pathsFor := fun id =>
+    ((ws.filter (·.argument == id)).map fun w => (w.producer,w.key.canonical)).eraseDups
+  let targets := fun (a : Argument) (t : Justification.Target) =>
+    t.hitsWith a (pathsFor a.id)
   for edge in d.attacks do
     unless args.contains edge.attacker do throw "unknown argument attacker"
-    unless d.arguments.any (edge.target.hits ·) || ws.any (fun w =>
+    unless d.arguments.any (targets · edge.target) || ws.any (fun w =>
         w.argument == edge.attacker && match w.permission with
           | .challenge id .. => Target.ruleName edge.target == some id
           | _ => false) do throw "unbound or unwarranted attack"
@@ -119,14 +123,13 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
   d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => do
       return (k, ← assess d.burdens ctx k (← observation p c k))
-    let paths := (ws.filter (·.argument == a.id)).map fun w => (w.producer,w.key.canonical)
     let defeats := indexed.filterMap fun (id,i) =>
       let hits := fun e => match d.arguments.find? (·.id == id) with
-        | some b => Justification.Target.hits b e
+        | some b => targets b e
         | none => Target.ruleName e == some id
       if d.attacks.any (fun e => e.attacker == a.id && hits e.target &&
           !e.blocked ctx d.preferences id) then some i else none
-    return ⟨a, paths.eraseDups, findings, defeats⟩
+    return ⟨a, pathsFor a.id, findings, defeats⟩
 
 /-- Rebuttals follow a judgment onto every new private witness. A witness
     itself has exactly one producer. Native judgment indices never move. -/
@@ -151,7 +154,7 @@ private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) 
   let rows := plans.map fun x =>
     let a := x.argument
     let asserted := x.findings.foldl (fun v (_,f) =>
-      k3And2 v (if layer == .epistemic then f.epistemic else f.established)) Truth3.tTrue
+      k3And2 v (f.read layer)) Truth3.tTrue
     let premises := a.premises.map Judgment.ir ++ x.paths.map (fun (id,k) => pathKey id k)
     let pre := premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k)))) (CoreCond.cConst (.ok asserted))
