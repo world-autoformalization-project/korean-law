@@ -21,8 +21,10 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
@@ -66,8 +68,10 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
@@ -109,8 +113,10 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
@@ -154,12 +160,16 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         },
         "CCA-SLOT-47-4-SCOPE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
@@ -237,12 +247,16 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         },
         "CCA-SLOT-47-5-PROCEDURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
@@ -289,12 +303,16 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         },
         "CCA-SLOT-47-5-PROCEDURE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         },
         "CPA-SLOT-434-2-SAME": {
           "kind": "proved",
@@ -347,8 +365,10 @@
       },
       "slotInputs": {
         "CCA-SLOT-47-PENAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "제47조 적용 대상 검토서",
+          "reason": "대상 조항의 내용 및 효력 범위를 검토한 결과"
         }
       }
     },
