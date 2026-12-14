@@ -27,7 +27,9 @@ private def publish : Case where
   timeline := ⟨decree.date,fun k => if k == decree.event then some ⟨2026,8,28⟩ else none⟩
   fact k := if ["roadDecreePublished","decreeNoSpecialCommencement","decreeConcernsRoadFacilityKinds"].contains k
     then some (.flag true) else none
-  slot k := if k == Constitution.RepublicOfKorea.decreeSpecificity.id then some (.proved .highProbability)
+  slot _ := none
+  assessment k := if k == Constitution.RepublicOfKorea.decreeSpecificity.id then
+    some ⟨true,"헌법 제75조 및 도로법 제61조 제3항","시설의 종류로 한정된 위임 안에 가로등 지정이 포함됨"⟩
     else none
 
 def request : Case where
@@ -58,7 +60,7 @@ private def evaluate (application : Case) (issuance := publish) (bill := vote) :
 #guard (evaluate {request with timeline := ⟨request.timeline.asOf,fun k =>
   if k == "roadPermitDate" then some decree.date.previous else none⟩}).toOption ==
   some ([.tTrue,.tTrue],some .tFalse)
-#guard (evaluate request {publish with slot := fun _ => none}).toOption == some ([.tTrue,.tUnknown],none)
+#guard (evaluate request {publish with assessment := fun _ => none}).toOption == some ([.tTrue,.tUnknown],none)
 #guard (evaluate request (deny publish "decreeConcernsRoadFacilityKinds")).toOption ==
   some ([.tTrue,.tFalse],some .tFalse)
 #guard (evaluate request (deny publish "decreeNoSpecialCommencement")).toOption ==

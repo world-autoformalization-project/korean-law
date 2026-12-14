@@ -64,7 +64,7 @@
 
 개시일은 포함하고 종료일 `actingPresidencyEnd`는 제외한다. 종료일이 개시일보다 늦어야 한다. 종료일이 없으면 조회일까지 계속됨(`actingPresidencyContinues`)을 확인한다. 계속되지 않는다는 진술만으로 과거 행사일 당시 자격의 소멸을 추정하지 않는다. 대행 개시는 과거 사실이므로 종료 후에도 `RULE-KR-71`의 지지는 남는다. 각 행위 키에 `.bySubstitute`와 `.inActingScope`를 붙여 대행자와의 동일성, 그 행위에 대한 대행 권한 범위를 입력한다. 한 행위의 자격을 다른 행위에 재사용하지 않는다.
 
-대행자 본래 직위에 대한 소추는 송달 전 대행 행위를 막지 않는다. 정지가 대행 권한에도 미치는지는 `KR-SLOT-71-SUSPENSION`에서 별도 확인한다. 같은 사람이라는 이유로 다른 직위의 권한 행사까지 일률적으로 배제하지 않는다.
+대행자 본래 직위에 대한 소추는 송달 전 대행 행위를 막지 않는다. 정지가 대행 권한에도 미치는지는 각 소추별 `KR-SLOT-71-SUSPENSION`에 법률 평가로 입력한다. [헌법 제65조 제3항과 제71조](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=19880225&lsiSeq=61603)를 해당 직위와 행사에 어떻게 적용했는지 밝힌다. `KR-SLOT-71-INABILITY`에서 대통령의 실제 직무수행 불능을 평가하는 것과 구별한다. 같은 사람이라는 이유로 다른 직위의 권한 행사까지 일률적으로 배제하지 않는다.
 
 | 행위 키 | 소추 대상자와의 동일성 | 대행 상세 자료가 없는 경우 다른 행위자의 자격 |
 |---|---|---|
@@ -84,7 +84,7 @@
 
 [소추ㆍ심판 규칙](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Impeachment.lean)은 다음 세 문제를 분리한다.
 
-- **실체적 근거와 의결**. 제65조 제1항의 직무상 위배 여부는 [빈 슬롯](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Slots.lean)이다. 국회 부담과 고도 개연성은 검사용 가정이다. 비대통령인 경우 `impeachingPresident: false`와 `otherImpeachableOfficer: true`를 함께 확인한다. 제2항은 표결일과 명단으로 형식상 소추 의결을 확인한다. `RULE-KR-65-2-EXERCISE`는 이 의결과 제1항의 권능 지지를 모두 요구한다.
+- **실체적 근거와 의결**. 제65조 제1항의 직무상 위배 여부는 [빈 슬롯](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Slots.lean)이다. `KR-SLOT-65-1-VIOLATION`에는 위배 여부의 법률 평가를 입력한다. 적용 조항과 판단 이유를 함께 적는다. 찬성표 수나 국회 측의 증명 정도로 위배 여부를 정하지 않는다. 비대통령인 경우 `impeachingPresident: false`와 `otherImpeachableOfficer: true`를 함께 확인한다. 제2항은 표결일과 명단으로 형식상 소추 의결을 확인한다. `RULE-KR-65-2-EXERCISE`는 이 의결과 제1항의 권능 지지를 모두 요구한다.
 - **정지와 심판 관할**. 실체적 근거가 다투어져도 형식상 소추가 의결되면 그 사건의 사물관할을 표시한다. 사건 접수나 현재의 계속 여부를 판정하지 않으며 종국결정 뒤에도 이 사건의 관할 표시가 남는다. 이 표시로 다시 심판할 수 있다고 추론하지 않는다. [국회법 제134조 제2항](../../lean/LexKernel/Laws/Statutes/NationalAssemblyAct.lean)의 [법률 제15620호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=203246) 시행일인 2018년 4월 17일 이후의 송달을 다룬다. 헌법과 국회법을 함께 불러온다. 의결일 `impeachmentVoteDate` 이후(당일 포함) 정지 효력이 발생하는 송달일 `impeachmentServiceDate`부터 심판일 `impeachmentDecisionDate` 전날까지를 정지로 본다. 심판일이 없으면 `impeachmentStillPending`을 확인한다. 송달일이 없으면 미정이며, 명시적인 미송달은 `impeachmentNotServed`로 입력한다. 송달 기록이 있으면 날짜를 우선한다. 송달 전의 대통령 행사는 나중에 조회해도 보존한다. 심판 종결 사실만으로 권한 회복을 인정하지 않는다. 송달 뒤 동일인의 행사는 인용됐으면 배제하고 비인용이라도 심판일 미상이면 미정이다. 심판일 당일에는 복귀를 가정하지 않고 기각 등 인용되지 않은 경우에만 다음 날부터 동일인의 행사를 인정한다. 송달 수령인별 효력과 당일 시각의 구별은 이식하지 않았다.
 - **인용과 파면**. 제113조의 찬성 수를 충족해도 제111조의 관할 근거, 실제 인용 선고(`impeachmentGranted`)와 결정일을 확인해야 파면을 도출한다. 찬성 수 미달만으로 기각을 추론하지 않는다. 파면으로 민사ㆍ형사책임이 면제되지 않는다는 결론은 실제 책임 성립과 구별한다.
 

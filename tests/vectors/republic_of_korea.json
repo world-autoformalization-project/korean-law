@@ -319,8 +319,10 @@
       },
       "slotInputs": {
         "KR-SLOT-65-1-VIOLATION": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "헌법 제65조 제1항 및 제53조 제3항",
+          "reason": "가정한 사례에서 대통령이 이송된 법률안의 일부에 한하여 재의를 요구한 행위는 직무상 금지 규정을 위반함"
         }
       },
       "rosters": {
@@ -497,8 +499,10 @@
       },
       "slotInputs": {
         "KR-SLOT-75-SPECIFIC": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "헌법 제75조 및 도로법 제61조 제3항",
+          "reason": "점용허가 대상 시설 종류로 한정한 수권에 가로등 지정이 포함됨"
         }
       }
     },

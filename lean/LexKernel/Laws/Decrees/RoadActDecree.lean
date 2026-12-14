@@ -23,7 +23,7 @@ def RULE_ROAD_DEC_55_1 : 규범 where
   references := [RULE_ROAD_61_3.id]
   interpretiveCommitments := [
     {phrase := "그 밖에 이와 유사한 것"
-     choice := "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 신청인 부담 슬롯으로 둠"
+     choice := "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 열거된 시설과의 비교 근거를 갖춘 법률 평가로 둠"
      rationale := "제1호 불해당만으로 다른 호의 대상까지 부정하지 않음"}]
 
 theorem authorized : Authorizes RULE_ROAD_61_3 RULE_ROAD_DEC_55_1 delegation := by

@@ -136,26 +136,30 @@ test("plans, row vocabulary and dates are closed even beyond a suspended step", 
   assert.equal(result.at(-1).status,"assessed");
 });
 
-test("a burden can defeat a claim without disproving the enabling decree", () => {
+test("a delegation assessment is independent of evidentiary burdens on factual premises", () => {
+  const key = "KR-SLOT-75-SPECIFIC";
   const variants = [
-    change((c,b,d) => d.slotInputs["KR-SLOT-75-SPECIFIC"].std = "primaFacie"),
-    change((c,b,d) => d.slotInputs["KR-SLOT-75-SPECIFIC"].kind = "disproved"),
+    change((c,b,d)=>d.slotInputs[key]={kind:"proved",std:"highProbability"}),
+    change((c,b,d)=>d.slotInputs[key].reason=" "),
+    change((c,b,d)=>d.slotInputs[key].basis=""),
+    change((c,b,d)=>d.slotInputs[key]={...d.slotInputs[key],value:false,reason:"이 안건에 관한 위임의 범위가 특정되지 않음"}),
     change((c,b,d) => delete d.slotInputs),
     ...["$proponent","$opponent"].map(burdenBearer =>
       change((c,b,d) => d.facts.decreeConcernsRoadFacilityKinds =
         {kind:"unproven",std:"highProbability",burdenBearer})),
     change((c,b,d) => {
-      d.slotInputs["KR-SLOT-75-SPECIFIC"].std = "primaFacie";
+      d.slotInputs[key]="undecided";
       d.facts.decreeNoSpecialCommencement = false;
     })
   ];
   const results = run(variants);
   assert.deepEqual(results,run(variants,true));
-  const [weak,refuted,silent,reportedA,reportedB,independent] = results;
+  const [grade,blank,unfounded,refuted,silent,reportedA,reportedB,independent] = results;
+  for(const invalid of [grade,blank,unfounded])assert.ok(invalid.error);
   const exercise = r => r.steps[1].exercise;
-  assert.equal(exercise(weak).closure,"false");
+  for(const reported of [reportedA,reportedB])assert.equal(exercise(reported).closure,"unknown");
   assert.equal(exercise(silent).closure,"unknown");
-  for (const r of [weak,silent,reportedA,reportedB]) {
+  for (const r of [silent,reportedA,reportedB]) {
     assert.equal(exercise(r).epistemic,"unknown");
     assert.equal(exercise(r).sharedSupport,"unknown");
     assert.deepEqual(effects(r),["true","unknown"]);
@@ -169,5 +173,28 @@ test("a burden can defeat a claim without disproving the enabling decree", () =>
     assert.deepEqual(effects(r),["true","false"]);
     assert.equal(r.status,"assessed");
     assert.equal(rule(r,"ROAD-DEC-55-1").available,false);
+  }
+});
+
+test("the scope of the listed facilities is a legal assessment distinct from proving a named kind",()=>{
+  const key="ROAD-SLOT-55-SIMILAR";
+  const onlySimilarity=answer=>{
+    const c=permitOnly();
+    Object.assign(c.dispute.facts,{roadFacilityIsLamp:false,roadFacilityOtherNamedKind:false});
+    c.dispute.slotInputs[key]=answer;
+    return c;
+  };
+  const positive={kind:"assessment",value:true,basis:"도로법 시행령 제55조 제1호",
+    reason:"가정한 시설은 도로의 야간 조명 기능과 설치 형태가 가로등과 유사함"};
+  const negative={...positive,value:false,reason:"제1호 열거 시설과 기능 및 설치 형태가 다름"};
+  const named=permitOnly();
+  named.dispute.slotInputs[key]=negative;
+  const variants=[onlySimilarity(positive),onlySimilarity(negative),onlySimilarity("undecided"),
+    named,onlySimilarity({kind:"proved",std:"highProbability"})];
+  const rows=run(variants);
+  assert.deepEqual(rows,run(variants,true));
+  assert.ok(rows.pop().error);
+  for(const id of ["ROAD-DEC-55-1","ROAD-61-1-PERMIT"]) {
+    assert.deepEqual(rows.map(r=>rule(r,id).closure),["true","false","unknown","true"]);
   }
 });

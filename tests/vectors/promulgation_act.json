@@ -16,8 +16,10 @@
       },
       "slotInputs": {
         "KR-SLOT-75-SPECIFIC": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "헌법 제75조 및 도로법 제61조 제3항",
+          "reason": "점용허가 대상 시설 종류로 한정한 수권에 가로등 지정이 포함됨"
         }
       }
     },
@@ -50,8 +52,10 @@
       },
       "slotInputs": {
         "KR-SLOT-75-SPECIFIC": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "헌법 제75조 및 도로법 제61조 제3항",
+          "reason": "점용허가 대상 시설 종류로 한정한 수권에 가로등 지정이 포함됨"
         }
       }
     },

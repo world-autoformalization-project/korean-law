@@ -3076,11 +3076,9 @@
                                                                               {
                                                                                 "args": [
                                                                                   "KR-SLOT-71-SUSPENSION",
-                                                                                  "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
-                                                                                  "assembly",
-                                                                                  "highProbability"
+                                                                                  "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미치는가"
                                                                                 ],
-                                                                                "op": "slot"
+                                                                                "op": "legalAssessment"
                                                                               }
                                                                             ],
                                                                             "op": "and"
@@ -5734,11 +5732,9 @@
                                                                                       {
                                                                                         "args": [
                                                                                           "KR-SLOT-71-SUSPENSION",
-                                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
-                                                                                          "assembly",
-                                                                                          "highProbability"
+                                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미치는가"
                                                                                         ],
-                                                                                        "op": "slot"
+                                                                                        "op": "legalAssessment"
                                                                                       }
                                                                                     ],
                                                                                     "op": "and"
@@ -9946,11 +9942,9 @@
                                                                           {
                                                                             "args": [
                                                                               "KR-SLOT-71-SUSPENSION",
-                                                                              "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
-                                                                              "assembly",
-                                                                              "highProbability"
+                                                                              "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미치는가"
                                                                             ],
-                                                                            "op": "slot"
+                                                                            "op": "legalAssessment"
                                                                           }
                                                                         ],
                                                                         "op": "and"
@@ -11079,9 +11073,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "직무 관련 위배 여부를 국회 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "직무집행에 관한 구체적 위배 여부는 적용 조항과 이유를 밝힌 법률 평가로 둠",
           "phrase": "그 직무집행에 있어서 헌법이나 법률을 위배한 때",
-          "rationale": "이 조문에 증명도 규정이 없어 실체적 소추 근거를 시험하는 모형의 전제로 한정함",
+          "rationale": "가결 사실이나 표결 수만으로 직무상 위배를 확정하지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -11204,11 +11198,9 @@
           {
             "args": [
               "KR-SLOT-65-1-VIOLATION",
-              "직무집행에서 헌법 또는 법률을 위배함",
-              "assembly",
-              "highProbability"
+              "이 소추 대상자가 직무집행에서 헌법 또는 법률을 위배했는가"
             ],
-            "op": "slot"
+            "op": "legalAssessment"
           }
         ],
         "op": "and"
@@ -12893,7 +12885,7 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "대행자 자신에 대한 비대통령 소추의 정지가 이 대행 권한에도 미치는지는 국회 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "대행자 자신에 대한 비대통령 소추의 정지가 이 대행 권한에도 미치는지는 각 소추의 범위에 관한 독립된 법률 평가로 둠",
           "phrase": "그 권한을 대행한다",
           "rationale": "소추 대상자의 동일성만으로 별도 직위의 권한 정지 범위를 확정하지 않음",
           "status": "modelingAssumption"
@@ -13189,7 +13181,7 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "위임 범위의 구체성과 해당 안건의 범위 내 해당성을 모두 확인한 법률 평가를 요구함",
           "phrase": "구체적으로 범위를 정하여 위임받은 사항",
           "rationale": "위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함",
           "status": "modelingAssumption"
@@ -13267,11 +13259,9 @@
       "pre": {
         "args": [
           "KR-SLOT-75-SPECIFIC",
-          "이 대통령령안에 대한 법률의 위임 범위가 구체적이고 안건이 그 범위에 속함",
-          "president",
-          "highProbability"
+          "법률의 위임 범위가 구체적이고 이 대통령령안이 그 범위에 속하는가"
         ],
-        "op": "slot"
+        "op": "legalAssessment"
       },
       "proponent": "president",
       "protectedParty": null,
@@ -15612,11 +15602,9 @@
                                                                       {
                                                                         "args": [
                                                                           "KR-SLOT-71-SUSPENSION",
-                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
-                                                                          "assembly",
-                                                                          "highProbability"
+                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미치는가"
                                                                         ],
-                                                                        "op": "slot"
+                                                                        "op": "legalAssessment"
                                                                       }
                                                                     ],
                                                                     "op": "and"

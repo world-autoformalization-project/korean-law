@@ -178,6 +178,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Exercise rule partitions, constrained observations and causal cycles on registered statutory declarations during Lean verification.
+- Separate legal assessments of impeachment grounds, acting authority, decree delegation and road facility coverage from proof grades.
 - Require reasoned legal assessments for the penal classification, temporal reach and procedural scope of constitutional review.
 - Separate civil procedure assessments from proof of the underlying order, possession, litigation and filing obstacles, including adapted cure proceedings.
 - Require reasoned Civil Act assessments of third-party status, the scope of cancellation authority and conduct under the succession amendment, with separate factual inputs.
