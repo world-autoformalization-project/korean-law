@@ -632,8 +632,10 @@
       ],
       "slotInputs": {
         "HL-SLOT-10-CONTRARY": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "주택임대차보호법 제4조 제1항",
+          "reason": "임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"
         },
         "HL-SLOT-10-UNFAVORABLE": {
           "kind": "proved",
@@ -661,8 +663,10 @@
       ],
       "slotInputs": {
         "HL-SLOT-10-CONTRARY": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "주택임대차보호법 제4조 제1항",
+          "reason": "임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"
         },
         "HL-SLOT-10-UNFAVORABLE": {
           "kind": "disproved",

@@ -39,7 +39,7 @@
 원문 HL-DEC-10-11-2023 · SHA-256 6189b6b24858a76d8942d052f8fdd9329cec06235a0ff6f222bf7fedd98d10b9
 
 - 적용 기준 earliestMortgageDate · 2023-02-21부터 미정까지(종료일 제외)
-- 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
+- 요건 (주 분기 선택 조건 [관찰(agreedUseAndProfit, agreedRentPayment, existingHousingLease, housingUseDisputed, HL-SLOT-2-RESIDENTIAL, HL-SLOT-11-TEMPORARY) 중 하나라도 기록에 있음 또는 판단(제도적 사실 housing_lease_act_applies(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 housing_lease_act_applies(tenant, landlord, house)], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house)))
 - 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2023-02-21)
@@ -65,7 +65,7 @@
 원문 HL-DEC-10-11-2021 · SHA-256 07d6d79656730ff5b1f7b017349ea0d255983ae7c7325ba7a50698983f486a32
 
 - 적용 기준 earliestMortgageDate · 2021-05-11부터 2023-02-21까지(종료일 제외)
-- 요건 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house))
+- 요건 (주 분기 선택 조건 [관찰(agreedUseAndProfit, agreedRentPayment, existingHousingLease, housingUseDisputed, HL-SLOT-2-RESIDENTIAL, HL-SLOT-11-TEMPORARY) 중 하나라도 기록에 있음 또는 판단(제도적 사실 housing_lease_act_applies(tenant, landlord, house)) 중 하나라도 값에 합의함]에 해당하면 [제도적 사실 housing_lease_act_applies(tenant, landlord, house)], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 (경매신청 등기 전 대항요건 구비 (hasOpposingPowerBeforeAuctionReg) 그리고 제도적 사실 decree_threshold_met(tenant, house)))
 - 예외 그 등기 완료 후 해당 주택 또는 해당 부분을 임차한 후속 임차인 (subsequentToLeaseholdRegOrder)
 - 배분 단위 동일 tenant 또는 동일 household · 합산 depositWon · 공통 사실 ["region","houseValueWon"] · 공통 사건 ["earliestMortgageDate"]
 - 도출 지위 청구권 · tenant → auctionCourt · 작위 super_priority_decree_protected_amount (decreeVersion=2021-05-11)

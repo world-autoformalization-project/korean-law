@@ -2,6 +2,8 @@
 
 | 규칙 | 근거 | 효과 |
 |---|---|---|
+| RULE-HL-2 | 제2조 | 제도적 사실 housing_lease_act_applies(tenant, landlord, house) |
+| RULE-HL-11 | 제11조 | 제도적 사실 housing_lease_temporary_exclusion(tenant, landlord, house) |
 | RULE-HL-3-1 | 제3조 제1항 | 지위 면책 · tenant → thirdParty · 작위 opposing_power_against_third_party<br>제도적 사실 opposing_power(tenant, house) |
 | RULE-HL-3-4 | 제3조 제4항 | 지위 의무 · transferee → tenant · 작위 assume_landlord_position_and_return_deposit |
 | RULE-HL-3_2-2 | 제3조의2 제2항 | 지위 청구권 · tenant → auctionCourt · 작위 priority_deposit_repayment_over_junior_creditors |
@@ -32,6 +34,8 @@
 | RULE-HL-10 | 제10조 | 지위 무권능 · landlord → tenant · 작위 enforce_tenant_unfavorable_waiver<br>법률행위 효력 tenant_unfavorable_waiver · void |
 | RULE-HL-6_3-4-DERIVED | 제6조의3 제4항 | 제도적 사실 renewed_lease_terminated(tenant, landlord, house) |
 
+- "RULE-HL-2" → "RULE-CIVIL-618" ("references")
+- "RULE-HL-2" → "RULE-HL-11" ("references")
 - "RULE-HL-3-1" → "RULE-CIVIL-618" ("references")
 - "RULE-HL-3-4" → "RULE-HL-3-1" ("references")
 - "RULE-HL-3_2-2" → "RULE-HL-3-1" ("references")

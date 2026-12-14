@@ -188,6 +188,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Require a reasoned legal assessment of statutory conflict under Article 10 while preserving separate evidence of disadvantage to the tenant.
+- Gate housing protections on residential use and Article 11 when disputed, with distinct civil formation and existing tenancy grounds.
 - Separate the availability, exercise and two-year effect of a housing renewal demand. Check independently recorded renewals against the supplied facts.
 - Select housing renewal periods by the current lease and demand dates, including the 2020 transitional exclusions and the earlier one-month deadline.
 - Replay past transitions of an expired edition and distinguish continued effects, termination and unknown survival.

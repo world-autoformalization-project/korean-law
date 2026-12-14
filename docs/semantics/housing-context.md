@@ -2,6 +2,15 @@
 
 [법률 원문과 판본](../../src/laws/statutes/housing_lease/source_texts.json)에 연결한 [규칙](../../lean/LexKernel/Laws/Statutes/HousingLease.lean)은 한 사건에서 심사 대상 임차인 한 명과 임대차 한 건을 전제한다. [공통 관찰](../../lean/LexKernel/Laws/Statutes/HousingLease/Observations.lean)은 이 범위 안에서만 공유한다. 다른 임대차의 자료를 같은 입력에 섞지 않는다. [사례](../../tests/vectors/housing_lease.json)와 [경계 검사](../../tests/housing-context.test.mjs)에서 아래 구분을 확인할 수 있다.
 
+## 보호법 적용 전제와 임대차의 근거
+
+[주택임대차보호법 제2조·제11조](https://www.law.go.kr/LSW/lsInfoP.do?lsId=001248)의 [적용범위](../../lean/LexKernel/Laws/Statutes/HousingLease/Scope.lean)는 [별도 사례](../../tests/housing-scope.test.mjs)로 검증한다. 기존 API에서는 적용 대상 주택임대차 사건을 전제한다. 별도 자료가 전혀 없으면 이 전제로 개별 조항만 평가하며, 임대차 성립 자체를 확정하지 않는다.
+
+- `agreedUseAndProfit`이나 `agreedRentPayment` 중 하나라도 입력하면 해당 주택과 당사자에 관한 민법 제618조의 성립 판단을 읽는다. 미비한 약정 자료나 약정 부인을 종전 전제로 대체하지 않는다.
+- `existingHousingLease`는 동일한 주택과 당사자 사이에 이미 성립한 임대차에 관한 별도 근거다. 예를 들어 승계 전의 임대차와 새 약정의 성립 여부는 다를 수 있다. 두 경로를 함께 입력하면 `HL-IC-ART2-CHECK-LEASE-BASIS`가 자료의 관계를 점검하도록 표시한다.
+- `HL-SLOT-2-RESIDENTIAL`은 일부 겸용을 포함한 주거용 여부, `HL-SLOT-11-TEMPORARY`는 일시사용 목적이 명백한지를 심사한다. 각 평가가 제공되면 해당 전제를 교체한다. 기간이 짧다는 사정만으로 제외 사유를 인정하지 않는다. `undecided`는 평가를 제공하지 않은 것과 같으므로 용도가 쟁점이면 `housingUseDisputed: true`를 함께 적는다. 이때 두 항목 모두 심사한다. 독립된 슬롯의 민감도를 조사하면 기본 전제에 반하는 주거용 부인과 일시사용 인정도 결과를 바꿀 수 있다.
+- 제6조의3 제5항의 실거주 거절 관찰 역시 명시한 요구의 시점·행사 여부·횟수와 양립해야 한다. 적용범위는 시행령의 보호액 청구에도 필요하다. 보증금 액수가 기준을 충족하는지에 관한 수치 비교는 별도 결론이다.
+
 ## 2020년 두 개정의 적용례
 
 [법률 제17470호 부칙 제2조와 제17363호 부칙 제2조](https://www.law.go.kr/lsInfoP.do?lsiSeq=249999)의 적용일은 서로 다르다. [종전 제6조](https://www.law.go.kr/lsInfoP.do?efYd=20181016&lsiSeq=204770)는 2018년 10월 16일 시행본부터 수록했다. [적용례 규칙](../../lean/LexKernel/Laws/Statutes/HousingLease/Transition.lean)은 다음 입력을 함께 본다.
@@ -61,7 +70,7 @@
 | `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` | 개별 약정의 법 위반 |
 | `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` | 같은 약정이 임차인에게 불리한지 |
 
-제6조의3 제1항 제2호부터 제9호는 임대인 측에서 주장하는 각 호 전체의 평가다. 세부 평가 요소를 별도 사실에서 추론하지 않는다. 제10조는 임차인 측 두 평가가 모두 있어야 해당 약정의 무효가 성립한다.
+제6조의3 제1항 제2호부터 제9호는 임대인 측에서 주장하는 각 호 전체의 평가다. 세부 평가 요소를 별도 사실에서 추론하지 않는다. 제10조는 적용 조항의 위반과 임차인에 대한 불리한 결과가 모두 있어야 해당 약정의 무효가 성립한다. `HL-SLOT-10-CONTRARY`에는 `kind: "assessment"`, 결론 `value`, 적용 조항 `basis`, 판단 이유 `reason`을 제출한다. 증명 정도나 입증책임으로 이 법률 판단을 대체할 수 없다. `HL-SLOT-10-UNFAVORABLE`은 임차인 측이 별도로 제시하는 사실 평가다.
 
 [제7조 제1항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031734231)의 증액 필요성은 임대인 측 `HL-SLOT-7-1-INCREASE`로, 감액 필요성은 임차인 측 `HL-SLOT-7-1-REDUCTION`으로 받는다. 종전 `HL-SLOT-7-1-INAPPROPRIATE-RENT`는 더 이상 등록되지 않는다. 한 방향의 증명을 다른 방향의 증명이나 반증으로 사용하지 않는다. 서로 모순되는 두 평가를 동시에 제공한 경우 사실관계와 증거의 정합성을 별도로 살핀다.
 

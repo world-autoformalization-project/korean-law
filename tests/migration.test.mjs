@@ -70,7 +70,7 @@ test("unproven refusal grounds remain individually decisive until one is proved"
   { sensitivity, slotInputs: { ...cleared, [residence]: evidence, [reason]: unproven } });
   const open = run(unproven);
   assert.equal(open.rules[sensitivity].pleadingClosure, "true");
-  assert.deepEqual(open.sensitivity.critical.sort(), [residence, reason]);
+  assert.deepEqual(open.sensitivity.critical.sort(), ["HL-SLOT-11-TEMPORARY","HL-SLOT-2-RESIDENTIAL",residence,reason]);
   const closed = run({ kind: "proved", std: "highProbability" });
   assert.equal(closed.rules[sensitivity].pleadingClosure, "false");
   assert.deepEqual(closed.sensitivity.critical, []);

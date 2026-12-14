@@ -33,7 +33,7 @@ test("listed assumptions can contradict the current procedural result without re
   assert.equal(out.sensitivity.current,"true");
   assert.equal(out.sensitivity.scope,"independentOpenSlots");
   assert.equal(out.sensitivity.caseChecksRepeated,false);
-  assert.deepEqual(out.sensitivity.critical.sort(),[a,b]);
+  assert.deepEqual(out.sensitivity.critical.sort(),["HL-SLOT-11-TEMPORARY","HL-SLOT-2-RESIDENTIAL",a,b]);
   const x = out.slotAnalysis;
   assert.equal(x.current.epistemic.rule,"unknown");
   assert.equal(x.current.pleadingClosure.rule,"true");
@@ -135,7 +135,7 @@ test("the rent rule remains executable when agreement on correlated assessments 
 });
 
 test("the maximum independent table stays within the declared search budget",()=>{
-  const slots = [...rent.slotAnalysis.slots,a,b,"HL-SLOT-10-CONTRARY"];
+  const slots = [...rent.slotAnalysis.slots,a,b,"HL-SLOT-10-UNFAVORABLE"];
   const [out,invalid] = run([{...rent,slotAnalysis:{...rent.slotAnalysis,slots,assignments:undefined}},
     request({expressionCheck:"true"})]);
   assert.equal(out.slotAnalysis.rows.length,32);
@@ -144,7 +144,7 @@ test("the maximum independent table stays within the declared search budget",()=
 });
 
 test("fewest specified coordinates across all witness pairs, even after permuting rows or columns",()=>{
-  const slots = [...rent.slotAnalysis.slots,"HL-SLOT-10-CONTRARY"];
+  const slots = [...rent.slotAnalysis.slots,"HL-SLOT-10-UNFAVORABLE"];
   const permutations = [[0,1,2],[1,0,2],[0,2,1],[1,2,0],[2,0,1],[2,1,0]];
   // FTT,TFT,TTF admits a cost-three pair TUU/UTT, but UFU/FUU costs two.
   // With TTT replacing TTF, the optimum is unique.

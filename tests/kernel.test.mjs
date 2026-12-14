@@ -148,7 +148,10 @@ const renewalId="RULE-HL-6_3-1";
 test("civil default, open record, forced exception and sensitivity",()=>{
   const r=evaluate({...renewal,sensitivity:renewalId});
   assert.equal(r.rules[renewalId].pleadingClosure,"true");
-  assert.equal(r.sensitivity.critical.length,2);
+  assert.deepEqual(r.sensitivity.critical.sort(),[
+    "HL-SLOT-11-TEMPORARY","HL-SLOT-2-RESIDENTIAL",
+    "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON"
+  ]);
   assert.equal(evaluate({...renewal,procedure:"openRecord"}).rules[renewalId].pleadingClosure,"unknown");
   const overdue={...renewal,facts:{...renewal.facts,maxRentPeriodsInArrearsByDemand:2},sensitivity:renewalId};
   assert.deepEqual(evaluate(overdue).sensitivity.critical,[]);
@@ -197,7 +200,12 @@ test("insufficient information does not grant a monetary benefit",()=>{
   assert.equal(r.computedValues.protectedAmountWon.hi,55000000);
 });
 test("lease formation, continuation and partial voidness coexist",()=>{
-  const out=evaluate({...request({agreedUseAndProfit:true,agreedRentPayment:true,leaseEnded:true,depositUnreturned:true}),slotInputs:{"HL-SLOT-10-CONTRARY":proved,"HL-SLOT-10-UNFAVORABLE":proved}});
+  const facts={agreedUseAndProfit:true,agreedRentPayment:true,leaseEnded:true,depositUnreturned:true};
+  const out=evaluate({...request(facts),slotInputs:{
+    "HL-SLOT-10-CONTRARY":{kind:"assessment",value:true,basis:"주택임대차보호법 제4조 제1항",
+      reason:"임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"},
+    "HL-SLOT-10-UNFAVORABLE":proved
+  }});
   assert.equal(judgment(out,"lease_formed").pleadingClosure,"true");
   assert.ok(out.rules["RULE-HL-4-2"].fiction);
   assert.equal(out.rules["RULE-CIVIL-618"].validity,null);
