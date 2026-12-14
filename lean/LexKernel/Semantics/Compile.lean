@@ -339,6 +339,18 @@ def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
     | _ => false) ||
   r.leaves.any (fun | .slot (.proof s) => s.bearer == who | _ => false)
 
+/-- A second inquiry can read a proof report made by the proponent of
+    its active source. Require the exact judgment path and shared fact.
+    This never assigns risk or imports a party into a fromRecord policy. -/
+def StatutoryRule.readsProofReport (r : StatutoryRule) (active : List StatutoryRule)
+    (key who : String) : Bool :=
+  r.leaves.any fun
+    | .supportedBy id conclusion => active.any fun source =>
+      source.id == id && source.proponent == who &&
+      source.claims.contains conclusion.canonical &&
+      source.leaves.any (fun | .fact k _ _ _ _ _ => k == key | _ => false)
+    | _ => false
+
 def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) := do
   let mut warnings := []
   for check in packages.flatMap (·.inputs) do
@@ -428,10 +440,11 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     for leaf in r.leaves do
       if let .normValid id := leaf then
         unless rules.any (·.id == id) do throw ("unavailable norm: " ++ id)
-      if let .fact key _ _ bearer role _ := leaf then
+      if let .fact key _ _ bearer role policy := leaf then
         if (c.fact key).isSome && (evidence c key).isNone then throw ("expected boolean evidence: " ++ key)
         if let some (.unproven who _) := evidence c key then
-          if bearer.isNone && role.isNone && !r.acceptsBearer who then
+          if bearer.isNone && role.isNone && !r.acceptsBearer who &&
+              !(policy == .leaveOpen && r.readsProofReport rules key who) then
             throw ("unknown burden bearer: " ++ key)
   let ids := rules.map (·.id)
   unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
