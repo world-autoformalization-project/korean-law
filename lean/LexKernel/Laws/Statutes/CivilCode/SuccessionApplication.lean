@@ -16,8 +16,8 @@ private def loss : 규범 where
   interpretiveCommitments := [
     { phrase := "제1001조 및 제1010조", choice := "시행 전에 개시된 상속 중 제1004조의2 관련 부분에 한정"
       rationale := "시행 후 개시 사건은 본문 경로가 처리하며 제1008조 단서와 다른 대습 사유를 포함하지 않음" },
-    { phrase := "해당하는 행위", choice := "해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인"
-      rationale := "행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음" }]
+    { phrase := "해당하는 행위", choice := "해당 피대습자가 실제로 한 행위의 일자와 각 호 해당성에 관한 법률상 평가를 독립적으로 확인"
+      rationale := "행위 일자로 법률상 평가를 대체하거나 행위가 각 호에 해당한다는 이유만으로 상속권 상실을 추론하지 않음" }]
 
 private def prior : PriorApplication where
   event := "successionOpeningDate"

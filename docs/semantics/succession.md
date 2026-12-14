@@ -14,7 +14,7 @@
 
 1. 평가일이 2026년 3월 17일 이후여야 새 규범을 사용할 수 있다.
 2. 이 경로는 상속이 2024년 4월 25일부터 2026년 3월 16일까지 개시된 경우만 다룬다. 시행일부터 개시된 사건은 본문 경로가 처리한다.
-3. 시행 전 행위일 `civilLossConductDate`와 법정 행위 해당성 슬롯 `CIVIL-SLOT-LOSS-CONDUCT`가 필요하다. 누락을 부정으로 간주하지 않는다.
+3. `civilLossConductDate`는 피대습자가 실제로 한 행위의 날짜다. 그 행위가 [제1004조의2 제1항 또는 제3항 각 호](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032403131)에 해당하는지는 `CIVIL-SLOT-LOSS-CONDUCT`에 법률상 평가로 입력한다. `kind: "assessment"`, `value`, `basis`, `reason`에 판단 결과와 해당 호의 근거 및 이유를 기록한다. 증명 객체는 이 평가를 대신할 수 없으며 입력이 없으면 해당성은 미정으로 남는다.
 4. 적용례의 명명된 지지와 상속권 상실 사실 `predecessorLostRight1004_2`가 모두 있어야 직계비속 대습과 지분 계산으로 이어진다. 선사망, 결격 또는 행위 자체는 상실 선고를 대신하지 않는다. 이 경로에서는 배우자가 포함된 명부의 배분을 유보한다.
 
 [경계 검사](../../tests/succession-application.test.mjs)는 이 경로의 성립과 실효를 확인한다. 이 경로가 거짓이어도 구법상 상속 자격이 없다는 뜻은 아니다.

@@ -105,6 +105,8 @@ def RULE_CIVIL_140 : 규범 where
   primary := cancellationPower
   references := origins.map (·.rule.id)
   interpretiveCommitments := [
+    { phrase := "대리인", choice := "대리의 근거 사실과 해당 취소 권한의 법률상 평가를 제114조 제1항과 공통으로 확인"
+      rationale := "본인이나 승계인이 직접 취소하는 경우에는 대리 관련 입력을 요구하지 않음" },
     { phrase := "취소할 수 있는 법률행위", choice := "한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사"
       rationale := "미성년자의 동의 흠결도 포함하며 포괄적 취소에 관해 추인과 취소권 기간은 별도 확인을 요구" }]
 
@@ -219,14 +221,15 @@ def RULE_CIVIL_141_RESTITUTION : 규범 where
       rationale := "제한능력자인 원행위자와 취소권 행사자를 구별하고 현존이익의 가액은 산정하지 않음" }]
 
 private def protection (o : Origin) (goodFaith : Slot) : ConditionExpr :=
-  cancelled 그리고 exercised o 그리고 .slot protectedThirdParty 그리고 .slot goodFaith
+  cancelled 그리고 exercised o 그리고
+    (.slot thirdPartyFacts 그리고 .slot protectedThirdParty) 그리고 .slot goodFaith
 
 private def immunity (action : String) : Judgment :=
   .position (.immunity "thirdParty" "canceller" {id := action})
 
 private def protectionChoice : Commitment :=
-  { phrase := "선의의 제삼자", choice := "보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형"
-    rationale := "상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출" }
+  { phrase := "선의의 제삼자", choice := "보호를 구하는 자의 관여 사실과 원인별 선의는 그가 증명하고 제삼자 해당성은 법률상 평가로 확인"
+    rationale := "관여 사실만으로 보호 범위를 정하지 않고 상대방의 인식과 구분하여 대항 제한만 도출" }
 
 def RULE_CIVIL_109_2 : 규범 where
   id := "RULE-CIVIL-109-2"

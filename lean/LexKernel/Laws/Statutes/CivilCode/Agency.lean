@@ -16,7 +16,8 @@ def actingPersonally : ConditionExpr :=
     (successorParty 그리고 .neg originalParty))
 
 def authorizedAgent : ConditionExpr :=
-  agentParty 그리고 .neg originalParty 그리고 .neg successorParty 그리고 .slot authorityScope
+  agentParty 그리고 .neg originalParty 그리고 .neg successorParty 그리고
+    .slot agencyBasis 그리고 .slot authorityScope
 
 def noticeReceived : Judgment :=
   Concepts.noticeReceived.template
@@ -38,6 +39,8 @@ def RULE_CIVIL_114_1 : 규범 where
   references := ["RULE-CIVIL-111-1"]
   primary := representedNotice
   interpretiveCommitments := [
+    { phrase := "권한내에서", choice := "취소권 행사자가 대리의 근거 사실을 증명하고 이 취소가 권한 범위에 드는지는 별도로 평가"
+      rationale := "대리인으로 행위한 사실이나 권한 수여 사실만으로 해당 취소의 권한을 확정하지 않음" },
     { phrase := "직접 본인에게", choice := "도달한 대리인의 취소 의사표시를 표의자 본인에게 귀속"
       rationale := "귀속과 본래의 취소원인 및 취소권 존속을 구별하고 현명한 능동대리만 심사" }]
 

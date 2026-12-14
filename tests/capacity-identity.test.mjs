@@ -66,10 +66,14 @@ for (const [exe, args] of endpoints) {
     assert.equal(run("X", successor).rules["RULE-CIVIL-141"].scopedEffect.applies, "true");
     const agent = { cancellerIsDeclarant: false, cancellerIsAgent: true };
     for (const [authority, disclosed, expected] of [
-      [yes, true, "true"], [yes, false, "false"], [no, true, "false"], [undefined, true, "unknown"]
+      [true, true, "true"], [true, false, "false"], [false, true, "false"], [undefined, true, "unknown"]
     ]) {
       const { rules } = run("X", { ...agent, cancellationDisclosedPrincipal: disclosed }, {
-        slotInputs: { ...request.slotInputs, "CIVIL-SLOT-CANCELLATION-AUTHORITY": authority }
+        slotInputs: { ...request.slotInputs, "CIVIL-SLOT-AGENCY-BASIS": yes,
+          "CIVIL-SLOT-CANCELLATION-AUTHORITY": authority === undefined ? undefined : {
+            kind: "assessment", value: authority, basis: "민법 제114조 제1항 및 제140조",
+            reason: authority ? "이번 취소를 직접 위임했다." : "통지 수령만을 위임했다."
+          } }
       });
       assert.equal(rules["RULE-CIVIL-114-1"].pleadingClosure, expected);
       assert.equal(rules["RULE-CIVIL-141"].scopedEffect.applies, expected);

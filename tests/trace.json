@@ -109,7 +109,7 @@
   "RULE-CIVIL-114-1": [
     {
       "phrase": "권한내에서",
-      "path": "/pre/args/0/args/1/args/1/args/1/args/0",
+      "path": "/pre/args/0/args/1/args/1/args/1/args/1/args/0",
       "expected": "CIVIL-SLOT-CANCELLATION-AUTHORITY"
     },
     {
