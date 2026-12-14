@@ -141,9 +141,8 @@ private structure Scheme where
 
 /-- Each relation supplies a single scope. Two independently named amounts
     may share a producer or grant only if it has one binding context. -/
-private def schemes (laws : List StatutePackage) (scope : String) (caps : List AggregateCap) :
+private def schemes (rules : List StatutoryRule) (scope : String) (caps : List AggregateCap) :
     Except String (List Scheme) := do
-  let rules ← checkedRules laws
   let mut result : List Scheme := []
   for cap in caps do
     if [cap.scopeRole,cap.amountKey,cap.capKey].any isBlankString then throw "invalid aggregate scheme"
@@ -165,10 +164,15 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     (openWorld : Bool) : Except String Json := do
   let caps := laws.flatMap (·.aggregateCaps)
   let some first := caps.head? | throw "missing aggregate scheme"
-  let plans ← schemes laws first.scopeRole caps
+  let rules ← checkedRules laws
+  let plans ← schemes rules first.scopeRole caps
+  let names := ObservationKeys.ofRules rules
   let multiple := caps.length > 1
   let roles := plans.filterMap fun s => s.plan.map (·.groupRole)
   for row in rows do
+    -- Grouping projects each input to the visible record.
+    names.checkGuards row.input
+    names.checkSlots row.input
     if row.unresolved.any (fun role => !roles.contains role ||
         plans.any (fun s => s.plan.any (·.identityRole == role))) then
       throw "unknown entity ID outside grouping role"

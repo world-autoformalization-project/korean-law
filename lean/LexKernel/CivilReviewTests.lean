@@ -213,6 +213,22 @@ private def impossible : Date := ⟨2027,2,30⟩
   if k == common a "civilAppealLastDay" then some impossible else none⟩} == none
 #guard check [a,b] [] (succession impossible) == none
 private def invalidDate (key k : String) := if k == key then some impossible else none
+
+-- The record for b remains subject to validation even when its only
+-- permitted won lies strictly beyond the query.
+private def excluded (input : Case) := portions [a,b] [] input [("b",right)]
+#guard excluded (offset 100) == some ([(some left,false,.tTrue)],yes)
+#guard excluded {(offset 100) with timeline := ⟨raw.timeline.asOf,fun k =>
+  if k == common b announced then some issued else raw.timeline.event k⟩} == none
+#guard excluded {(offset 100) with
+  recorded := invalidDate (common b "civilAppealLastDay")} == none
+#guard excluded {(offset 100) with
+  fact := fun k =>
+    if k == observation b "B" successor.id then some (.flag true) else (offset 100).fact k} == none
+#guard excluded {(offset 100) with
+  fact := fun k =>
+    if k == observation b "A" "civilNamedParty" then some (.number 1) else (offset 100).fact k} == none
+
 #guard check [a] [] {raw with recorded := invalidDate (common a "civilAppealLastDay")} == none
 #guard check [a] [] {raw with evidenceFrom := invalidDate (common a sameIssue.id)} == none
 #guard check [a,b] [prefer a b] {raw with disclosed := invalidDate "ab"} == none
