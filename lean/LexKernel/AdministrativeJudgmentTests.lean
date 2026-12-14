@@ -34,10 +34,14 @@ private def scenario (repeated covered agency : Bool) : Except String (List Trut
       | "adminPartCovered" => some (.flag covered)
       | "adminAgencyIsParty" => some (.flag agency)
       | _ => none
-    slot := fun k => if k == inconsistent.id || (k == overlap.id && repeated)
-      then some (.proved .highProbability)
-      else if [overlap.id,related.id,Administration.initialNullity.id].contains k
-        then some (.disproved .highProbability) else none }
+    slot := fun k => if k == overlap.id then
+        some (if repeated then .proved .highProbability else .disproved .highProbability)
+      else none
+    assessment := fun k =>
+      if k == inconsistent.id then some ⟨true,"제30조","주문에 저촉된다고 가정함"⟩
+      else if k == related.id then some ⟨false,"제30조","다른 관계행정청이 아님"⟩
+      else if k == Administration.initialNullity.id then some ⟨false,"제15조","원시무효가 아님"⟩
+      else none }
   let selected := [merits,available,RULE_ADMIN_15_RECORD,RULE_ADMIN_15,RULE_AL_29_1_CANCEL,
     RULE_AL_29_1,RULE_AL_30_1,RULE_AL_30_1_AT_ACT,RULE_AL_30_1_CONFLICT]
   let p ← buildProgram (Laws.registry ++ [{

@@ -47,7 +47,7 @@ for (const [exe,args] of [["lean/.lake/build/bin/lexkernel" + ext,[]],["rust/tar
     assert.equal(separate.error, undefined);
     assert.equal(separate.rules["RULE-AL-31-1"].epistemic, "true");
     assert.equal(separate.rules["RULE-AL-30-1"].epistemic, "true");
-    const related = query(record("B", { adminAgencyIsParty: false }, {}, { "AL-SLOT-30-RELATED": yes }));
+    const related = query(record("B", { adminAgencyIsParty: false }, {}, { "AL-SLOT-30-RELATED": {"kind":"assessment","value":true,"basis":"행정소송법 제30조","reason":"해당 기관이 이 사건에 기속되는 관계행정청에 해당한다고 가정한다."} }));
     assert.equal(related.error, undefined);
     assert.equal(related.rules["RULE-AL-30-1"].epistemic, "true");
     assert.equal(related.rules["RULE-AL-29-1"].epistemic, "true");

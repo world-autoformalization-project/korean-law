@@ -16,6 +16,11 @@ const referral = {kind:"assessment",value:true,basis:"행정소송법 제8조 �
 const rejected = {kind:"assessment",value:false,basis:"행정소송법 제8조 제2항",
   reason:"이 사건에서는 특별규정이 민사소송법 제173조의 준용을 배제한다고 가정했다."};
 
+const legal = (value, basis, subject) => ({kind:"assessment",value,basis,
+  reason:subject+(value?"에 해당한다고 가정한다.":"에 해당하지 않는다고 가정한다.")});
+const related = value => legal(value,"행정소송법 제30조","이 사건 관계행정청");
+const foreign = value => legal(value,"행정소송법 제5조","이 제3자의 국외 재심청구");
+
 function evaluate(name, { facts, events, slots, asOf, grounding, evidenceFrom } = {}) {
   const original = samples.find(x => x.vectorId === "AL_" + name).request;
   const request = { grounding,
@@ -98,9 +103,9 @@ test("a stay binds the party agency without a third party or a cancellation judg
   }
   const other = proof => evaluate("29_STAY",{facts:{adminAgencyIsParty:false},
     slots:{"AL-SLOT-30-RELATED":proof}});
-  assert.equal(other(yes).binding.epistemic,"true");
-  assert.equal(other(no).binding.epistemic,"false");
-  assert.equal(other(no).state("AL-29-2-STAY-APPLIED"),"true");
+  assert.equal(other(related(true)).binding.epistemic,"true");
+  assert.equal(other(related(false)).binding.epistemic,"false");
+  assert.equal(other(related(false)).state("AL-29-2-STAY-APPLIED"),"true");
   assert.equal(other(undefined).binding.epistemic,"unknown");
   assert.equal(evaluate("29_STAY",{facts:{...facts,adminStay:undefined}}).binding.epistemic,"unknown");
   assert.equal(evaluate("29_STAY",{facts:{...facts,adminStay:false}}).binding.epistemic,"false");
@@ -133,8 +138,8 @@ test("both grounds for a new decision create just one debt, owed on the same app
   assert.equal(d.discharged, "true");
   assert.equal(d.outstanding, "false");
   assert.equal(debt({ facts: { adminSameApplication: false } }).outstanding, "true");
-  assert.equal(debt({ slots: { "AL-SLOT-30-COMPLIANCE": no } }).outstanding, "true");
-  assert.equal(debt({ slots: { "AL-SLOT-30-COMPETENCE": no } }).outstanding, "true");
+  assert.equal(debt({ slots: { "AL-SLOT-30-COMPLIANCE": {"kind":"assessment","value":false,"basis":"행정소송법 제30조","reason":"재처분이 확정된 주문과 그 전제인 위법사유에 부합하지 않는다고 가정한다."} } }).outstanding, "true");
+  assert.equal(debt({ slots: { "AL-SLOT-30-COMPETENCE": {"kind":"assessment","value":false,"basis":"행정소송법 제30조","reason":"해당 기관의 현재 관할과 재처분 권한이 인정하지 않는다고 가정한다."} } }).outstanding, "true");
   assert.equal(debt({ events: { adminReconsideredDate: "2026-08-28" } }).outstanding, "true");
   assert.equal(debt({ facts: { adminPriorApplication: false } }).created, "false");
 });
@@ -200,7 +205,7 @@ test("the third-party retrial reads the direct effect in the filing-date edition
     assert.equal(after.state("AL-31-2-FILED"),"true");
     assert.equal(after.state("AL-31-1-POWER"),"false");
   }
-  const ordinary = evaluate("31_PRIOR",{slots:{"AL-SLOT-5-RETRIAL":no}});
+  const ordinary = evaluate("31_PRIOR",{slots:{"AL-SLOT-5-RETRIAL":{"kind":"assessment","value":false,"basis":"행정소송법 제5조","reason":"청구 장소와 방식을 검토하여 국외 청구에 해당하지 않는다고 가정한다."}}});
   assert.equal(ordinary.state("AL-31-2-FILED"),"false");
   const open = evaluate("31_PRIOR",{slots:{"AL-SLOT-5-RETRIAL":undefined}});
   assert.equal(open.state("AL-31-2-FILED"),"unknown");
@@ -240,8 +245,8 @@ test("only the third-party retrial short clock changes for an overseas request",
   });
   for (const [day,proof,expected] of [
     ["2026-10-06",undefined,"true"],["2026-10-07",undefined,"unknown"],
-    ["2026-10-07",no,"false"],["2026-10-07",yes,"true"],
-    ["2026-11-05",yes,"true"],["2026-11-06",yes,"false"],
+    ["2026-10-07",foreign(false),"false"],["2026-10-07",foreign(true),"true"],
+    ["2026-11-05",foreign(true),"true"],["2026-11-06",foreign(true),"false"],
     ["2026-11-06",undefined,"false"]
   ]) {
     const row = d(day,proof);
@@ -250,19 +255,19 @@ test("only the third-party retrial short clock changes for an overseas request",
     }
   }
   const after = "2026-11-06";
-  assert.equal(d(after,yes).state("AL-31-2-FILED"),"true");
-  assert.equal(d(after,yes,{adminRetrialForeignExtended:undefined}).state("AL-31-2"),"unknown");
-  assert.equal(d(after,yes,{adminRetrialShortExtended:true},{adminRetrialShortEnd:after})
+  assert.equal(d(after,foreign(true)).state("AL-31-2-FILED"),"true");
+  assert.equal(d(after,foreign(true),{adminRetrialForeignExtended:undefined}).state("AL-31-2"),"unknown");
+  assert.equal(d(after,foreign(true),{adminRetrialShortExtended:true},{adminRetrialShortEnd:after})
     .state("AL-31-2"),"false");
-  assert.equal(d("2026-10-07",no,{adminRetrialForeignExtended:true},{adminRetrialForeignEnd:after})
+  assert.equal(d("2026-10-07",foreign(false),{adminRetrialForeignExtended:true},{adminRetrialForeignEnd:after})
     .state("AL-31-2"),"false");
-  assert.equal(d("2026-11-09",yes,{adminRetrialForeignExtended:true},
+  assert.equal(d("2026-11-09",foreign(true),{adminRetrialForeignExtended:true},
     {adminFinalKnownDate:"2026-09-08",adminRetrialForeignEnd:"2026-11-09"}).state("AL-31-2"),"true");
-  assert.equal(d(after,yes,{adminThirdParty:false}).state("AL-5-RETRIAL"),"false");
-  assert.equal(d(after,yes,{}, {adminFinalKnownDate:undefined}).state("AL-31-2"),"unknown");
-  assert.equal(d(after,yes).state("AL-20-1-PENDING"),"false");
-  assert.equal(d(after,yes,{shortPeriodExtended:false}).state("AL-20-1"),"false");
-  const annual = evaluate("31_LATE",{slots:{[key]:yes}});
+  assert.equal(d(after,foreign(true),{adminThirdParty:false}).state("AL-5-RETRIAL"),"false");
+  assert.equal(d(after,foreign(true),{}, {adminFinalKnownDate:undefined}).state("AL-31-2"),"unknown");
+  assert.equal(d(after,foreign(true)).state("AL-20-1-PENDING"),"false");
+  assert.equal(d(after,foreign(true),{shortPeriodExtended:false}).state("AL-20-1"),"false");
+  const annual = evaluate("31_LATE",{slots:{[key]:foreign(true)}});
   assert.equal(annual.state("AL-5-PERIOD"),"true");
   assert.equal(annual.state("AL-31-2-FILED"),"false");
 });
@@ -306,9 +311,9 @@ test("the administrative cure adapts the missed clock, retaining cause, dates an
     facts:{adminRetrialFiled:false,adminCureForRetrial:true,adminCureActMissed:true},
     slots:{"AL-SLOT-5-RETRIAL":proof,"CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause,"AL-SLOT-8-CURE":referral}
   });
-  assert.equal(third(no).state(applied),"true");
-  assert.equal(third(yes).state(applied),"false");
-  assert.equal(third(no,"2026-11-02").state(applied),"false");
+  assert.equal(third(foreign(false)).state(applied),"true");
+  assert.equal(third(foreign(true)).state(applied),"false");
+  assert.equal(third(foreign(false),"2026-11-02").state(applied),"false");
   assert.equal(third(undefined).state(applied),"unknown");
 });
 
