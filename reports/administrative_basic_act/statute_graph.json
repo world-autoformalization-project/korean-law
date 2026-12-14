@@ -39,6 +39,16 @@
       "RULE-ADMIN-15",
       "supportedBy",
       "RULE-ADMIN-15-RECORD"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL-2017"
+    ],
+    [
+      "RULE-ADMIN-15",
+      "readsJudgment",
+      "RULE-AL-29-1-CANCEL"
     ]
   ],
   "module": {
@@ -89,6 +99,29 @@
       "fiction": null,
       "from": "2021-03-23",
       "id": "RULE-ADMIN-15-RECORD",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "road_occupation_permit_issued",
+              [
+                "roadAuthority",
+                "applicant",
+                "facility",
+                "roadApplication"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ROAD-61-1-PERMIT"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -299,6 +332,28 @@
       "fiction": null,
       "from": "2021-03-23",
       "id": "RULE-ADMIN-15-VOID",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -400,6 +455,49 @@
       "fiction": null,
       "from": "2021-03-23",
       "id": "RULE-ADMIN-15",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "administrative_disposition_recorded",
+              [
+                "agency",
+                "recipient",
+                "disposition"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-ADMIN-15-RECORD"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "administrative_court_cancelled_part",
+              [
+                "disposition",
+                "part",
+                "judicialAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-AL-29-1-CANCEL-2017",
+            "RULE-AL-29-1-CANCEL"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/1/args/0/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

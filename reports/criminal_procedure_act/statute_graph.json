@@ -6,8 +6,35 @@
       "RULE-CPA-307-1"
     ],
     [
+      "RULE-CPA-307-2",
+      "readsJudgment",
+      "RULE-CPA-307-1"
+    ],
+    [
       "RULE-CPA-325",
       "references",
+      "RULE-CPA-307-2"
+    ],
+    [
+      "RULE-CPA-325",
+      "externalPremise",
+      {
+        "key": {
+          "args": [
+            "cpa_325_case_not_criminal",
+            [
+              "defendant",
+              "chargedFacts"
+            ]
+          ],
+          "op": "institution"
+        },
+        "use": "readsJudgment"
+      }
+    ],
+    [
+      "RULE-CPA-325",
+      "readsJudgment",
       "RULE-CPA-307-2"
     ],
     [
@@ -188,6 +215,26 @@
       "fiction": null,
       "from": "2008-01-01",
       "id": "RULE-CPA-307-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "evidence_basis",
+              [
+                "chargedFacts"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CPA-307-1"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -323,6 +370,44 @@
       "fiction": null,
       "from": "2008-01-01",
       "id": "RULE-CPA-325",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "cpa_325_case_not_criminal",
+              [
+                "defendant",
+                "chargedFacts"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [],
+          "site": "/pre/args/1/args/1/args/0",
+          "stipulable": true
+        },
+        {
+          "key": {
+            "args": [
+              "charged_facts_established",
+              [
+                "defendant",
+                "chargedFacts"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CPA-307-2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -629,6 +714,28 @@
       "fiction": null,
       "from": "2004-10-16",
       "id": "RULE-CPA-434-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CPA-423"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -761,6 +868,28 @@
       "fiction": null,
       "from": "2004-10-16",
       "id": "RULE-CPA-434-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "retrial_original_court",
+              [
+                "conviction",
+                "originalCourt",
+                "retrial"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CPA-423"
+          ],
+          "site": "/pre/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

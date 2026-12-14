@@ -286,6 +286,11 @@
       "RULE-CIVIL-1001"
     ],
     [
+      "RULE-CIVIL-1010-1",
+      "readsJudgment",
+      "RULE-CIVIL-1001"
+    ],
+    [
       "RULE-CIVIL-1010-1-SOLE",
       "references",
       "RULE-CIVIL-1010-1"
@@ -316,6 +321,16 @@
       "RULE-CIVIL-1009-2"
     ],
     [
+      "RULE-CIVIL-1010-2",
+      "readsJudgment",
+      "RULE-CIVIL-1010-1"
+    ],
+    [
+      "RULE-CIVIL-1010-2",
+      "readsJudgment",
+      "RULE-CIVIL-1003-2"
+    ],
+    [
       "RULE-CIVIL-1001-LOSS-PRIOR",
       "references",
       "RULE-CIVIL-ADD-21454-2"
@@ -366,6 +381,21 @@
       "RULE-CIVIL-1010-1-LOSS-PRIOR"
     ],
     [
+      "RULE-CIVIL-6",
+      "readsJudgment",
+      "RULE-CIVIL-4-1960"
+    ],
+    [
+      "RULE-CIVIL-6",
+      "readsJudgment",
+      "RULE-CIVIL-4-2013"
+    ],
+    [
+      "RULE-CIVIL-6",
+      "readsJudgment",
+      "RULE-CIVIL-826_2"
+    ],
+    [
       "RULE-CIVIL-5-1",
       "references",
       "RULE-CIVIL-6"
@@ -376,14 +406,69 @@
       "RULE-CIVIL-826_2"
     ],
     [
+      "RULE-CIVIL-5-1",
+      "readsJudgment",
+      "RULE-CIVIL-4-1960"
+    ],
+    [
+      "RULE-CIVIL-5-1",
+      "readsJudgment",
+      "RULE-CIVIL-4-2013"
+    ],
+    [
+      "RULE-CIVIL-5-1",
+      "readsJudgment",
+      "RULE-CIVIL-826_2"
+    ],
+    [
+      "RULE-CIVIL-5-1",
+      "readsJudgment",
+      "RULE-CIVIL-6"
+    ],
+    [
       "RULE-CIVIL-5-2",
       "references",
       "RULE-CIVIL-5-1"
     ],
     [
+      "RULE-CIVIL-5-2",
+      "readsJudgment",
+      "RULE-CIVIL-5-1"
+    ],
+    [
+      "RULE-CIVIL-17-1",
+      "readsJudgment",
+      "RULE-CIVIL-4-1960"
+    ],
+    [
+      "RULE-CIVIL-17-1",
+      "readsJudgment",
+      "RULE-CIVIL-4-2013"
+    ],
+    [
+      "RULE-CIVIL-17-1",
+      "readsJudgment",
+      "RULE-CIVIL-826_2"
+    ],
+    [
       "RULE-CIVIL-17-1",
       "exclude",
       "RULE-CIVIL-5-2"
+    ],
+    [
+      "RULE-CIVIL-17-2",
+      "readsJudgment",
+      "RULE-CIVIL-4-1960"
+    ],
+    [
+      "RULE-CIVIL-17-2",
+      "readsJudgment",
+      "RULE-CIVIL-4-2013"
+    ],
+    [
+      "RULE-CIVIL-17-2",
+      "readsJudgment",
+      "RULE-CIVIL-826_2"
     ],
     [
       "RULE-CIVIL-17-2",
@@ -406,13 +491,38 @@
       "RULE-CIVIL-ADD-10429-2-2-5Y"
     ],
     [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-2-2-EVENT"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-1",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-2-2-5Y"
+    ],
+    [
       "RULE-CIVIL-ADD-10429-2-2-EVENT",
       "references",
       "RULE-CIVIL-ADD-10429-1"
     ],
     [
+      "RULE-CIVIL-ADD-10429-2-2-EVENT",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
       "RULE-CIVIL-ADD-10429-2-2-5Y",
       "references",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2-5Y",
+      "readsJudgment",
       "RULE-CIVIL-ADD-10429-1"
     ],
     [
@@ -436,13 +546,38 @@
       "RULE-CIVIL-ADD-10429-2-2-5Y"
     ],
     [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-1"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-2-2-EVENT"
+    ],
+    [
+      "RULE-CIVIL-ADD-10429-2-2",
+      "readsJudgment",
+      "RULE-CIVIL-ADD-10429-2-2-5Y"
+    ],
+    [
       "RULE-CIVIL-770-1",
       "references",
       "RULE-CIVIL-768"
     ],
     [
+      "RULE-CIVIL-770-1",
+      "readsJudgment",
+      "RULE-CIVIL-768"
+    ],
+    [
       "RULE-CIVIL-770-2",
       "references",
+      "RULE-CIVIL-768"
+    ],
+    [
+      "RULE-CIVIL-770-2",
+      "readsJudgment",
       "RULE-CIVIL-768"
     ]
   ],
@@ -620,6 +755,64 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-109-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_act_cancelled",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MISTAKE",
+                "source",
+                "scope",
+                "CIVIL-ART-109-1",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-MISTAKE"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -785,6 +978,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-110-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "third_party_inducement_restriction_cleared",
+              [
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-110-2"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1002,6 +1216,64 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-110-3",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_act_cancelled",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "INDUCEMENT",
+                "source",
+                "scope",
+                "CIVIL-ART-110-1",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-INDUCEMENT"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1235,6 +1507,28 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-114-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_received",
+              [
+                "canceller",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-111-1"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1410,6 +1704,89 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-140",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MISTAKE",
+                "source",
+                "scope",
+                "CIVIL-ART-109-1"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-109-1"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "INDUCEMENT",
+                "source",
+                "scope",
+                "CIVIL-ART-110-1"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-110-1"
+          ],
+          "site": "/pre/args/0/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MINOR",
+                "source",
+                "scope",
+                "CIVIL-ART-5-2"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-5-2"
+          ],
+          "site": "/pre/args/0/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1764,6 +2141,28 @@
       "fiction": "취소된 행위의 당사자 사이에서 원행위 시점부터 무효로 봄",
       "from": "2026-03-17",
       "id": "RULE-CIVIL-141",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_act_cancelled",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -1871,6 +2270,64 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-141-RESTITUTION",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_act_cancelled",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MINOR",
+                "source",
+                "scope",
+                "CIVIL-ART-5-2",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-MINOR"
+          ],
+          "site": "/pre/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2036,6 +2493,116 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-142",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MISTAKE",
+                "source",
+                "scope",
+                "CIVIL-ART-109-1",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-MISTAKE"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "INDUCEMENT",
+                "source",
+                "scope",
+                "CIVIL-ART-110-1",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-INDUCEMENT"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "civil_act_cancelled_by_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MINOR",
+                "source",
+                "scope",
+                "CIVIL-ART-5-2",
+                "canceller",
+                "party",
+                "canceller",
+                "counterparty",
+                "party",
+                "counterparty",
+                "receipt",
+                "time",
+                "cancellationReceiptDate"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-142-MINOR"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2222,6 +2789,97 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-142-MINOR",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "cancel_civil_act",
+                "actor": "canceller",
+                "counterparty": "counterparty",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-140"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MINOR",
+                "source",
+                "scope",
+                "CIVIL-ART-5-2"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-5-2"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_received",
+              [
+                "canceller",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-111-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_attributed_to_principal",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-114-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2513,6 +3171,97 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-142-MISTAKE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "cancel_civil_act",
+                "actor": "canceller",
+                "counterparty": "counterparty",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-140"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "MISTAKE",
+                "source",
+                "scope",
+                "CIVIL-ART-109-1"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-109-1"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_received",
+              [
+                "canceller",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-111-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_attributed_to_principal",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-114-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -2804,6 +3553,97 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-142-INDUCEMENT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              {
+                "action": "cancel_civil_act",
+                "actor": "canceller",
+                "counterparty": "counterparty",
+                "kind": "power",
+                "polarity": "do",
+                "qualifiers": []
+              }
+            ],
+            "op": "position"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-140"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "typed/v1",
+              [
+                "rescission_ground",
+                "civilAct",
+                "action",
+                "civilAct",
+                "cause",
+                "scope",
+                "INDUCEMENT",
+                "source",
+                "scope",
+                "CIVIL-ART-110-1"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-110-1"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_received",
+              [
+                "canceller",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-111-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/0/args/1",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "cancellation_notice_attributed_to_principal",
+              [
+                "declarant",
+                "counterparty",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-114-1"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4046,6 +4886,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "descendants_take_predecessor_rank",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1001"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4118,6 +4979,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-1-SOLE",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "limited_to_predecessor_share",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1010-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4271,6 +5153,46 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "limited_to_predecessor_share",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1010-1"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "predeceased_spouse_substitutes",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1003-2"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4661,6 +5583,28 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1001-LOSS-PRIOR",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "earlier_succession_loss_provisions_apply",
+              [
+                "estate",
+                "predecessor",
+                "lossConduct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-21454-2"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4851,6 +5795,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-1-LOSS-PRIOR",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "earlier_loss_substitution",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1001-LOSS-PRIOR"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -4925,6 +5890,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-1-SOLE-LOSS-PRIOR",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "earlier_loss_predecessor_limit",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1010-1-LOSS-PRIOR"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5072,6 +6058,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-1010-2-LOSS-PRIOR",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "earlier_loss_predecessor_limit",
+              [
+                "civilSubstitutes",
+                "predecessor"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-1010-1-LOSS-PRIOR"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5489,6 +6496,47 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-6",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_age_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-4-1960",
+            "RULE-CIVIL-4-2013"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_deemed_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-826_2"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5705,6 +6753,66 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-5-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_age_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-4-1960",
+            "RULE-CIVIL-4-2013"
+          ],
+          "site": "/pre/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_deemed_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-826_2"
+          ],
+          "site": "/pre/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "independent_disposition",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-6"
+          ],
+          "site": "/exc/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5874,6 +6982,27 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-5-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "representative_consent_required",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-5-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -5966,6 +7095,47 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-17-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_age_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-4-1960",
+            "RULE-CIVIL-4-2013"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_deemed_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-826_2"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6129,6 +7299,47 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-17-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_age_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-4-1960",
+            "RULE-CIVIL-4-2013"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_deemed_majority",
+              [
+                "declarant",
+                "civilAct"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-826_2"
+          ],
+          "site": "/pre/args/0/args/1/args/1/args/1/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6369,6 +7580,58 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-ADD-10429-2-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_10429_commenced",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-1"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_10429_guardianship_event",
+              [
+                "person"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-2-2-EVENT"
+          ],
+          "site": "/pre/args/1/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_10429_five_years_elapsed",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": true,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-2-2-5Y"
+          ],
+          "site": "/pre/args/1/args/0/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6511,6 +7774,24 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-ADD-10429-2-2-EVENT",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_10429_commenced",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-1"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6656,6 +7937,24 @@
       "fiction": null,
       "from": "2018-07-01",
       "id": "RULE-CIVIL-ADD-10429-2-2-5Y",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_10429_commenced",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-1"
+          ],
+          "site": "/pre",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6724,6 +8023,58 @@
       "fiction": null,
       "from": "2013-07-01",
       "id": "RULE-CIVIL-ADD-10429-2-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "civil_10429_commenced",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-1"
+          ],
+          "site": "/pre/args/0/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_10429_guardianship_event",
+              [
+                "person"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-2-2-EVENT"
+          ],
+          "site": "/pre/args/1/args/0",
+          "stipulable": false
+        },
+        {
+          "key": {
+            "args": [
+              "civil_10429_five_years_elapsed",
+              []
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-ADD-10429-2-2-5Y"
+          ],
+          "site": "/pre/args/1/args/1",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -6964,6 +8315,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-770-1",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "blood_relative",
+              [
+                "self",
+                "relative"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-768"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
@@ -7123,6 +8495,27 @@
       "fiction": null,
       "from": "2026-03-17",
       "id": "RULE-CIVIL-770-2",
+      "judgmentLinks": [
+        {
+          "key": {
+            "args": [
+              "blood_relative",
+              [
+                "self",
+                "relative"
+              ]
+            ],
+            "op": "institution"
+          },
+          "kind": "readsJudgment",
+          "negative": false,
+          "producers": [
+            "RULE-CIVIL-768"
+          ],
+          "site": "/pre/args/0",
+          "stipulable": false
+        }
+      ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,

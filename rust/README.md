@@ -39,3 +39,5 @@ The audit renders fixed dates, record-relative dates and day offsets. Lean calcu
 법령 원자가 사건의 증명책임 배정을 명시적으로 수용한 경우 역번역에 `fromRecord`를 표시합니다. 배정을 허용할지는 Lean 선언이 정합니다.
 
 The Korean audit renders branch selection from the observation names and canonical stipulation keys exported by Lean. A listed key is a potential trigger. The interface still checks whether callers may supply that judgment.
+
+Lean emits judgmentLinks per occurrence. The graph projects their producer IDs for every edition, including imported rules. External premises have no internal producer. References identify citations. Read the selected judgment paths in an evaluation to see which branches survived.
