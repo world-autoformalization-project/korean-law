@@ -81,7 +81,7 @@ test("an adapted notice uses the grant available on receipt", () => {
   for (const [date,power] of [["2026-04-01","false"],["2026-01-31","true"],["2026-01-30","true"]]) {
     const out = evaluate(request("2026-09-01",
       { renewedByDemand:true, renewedByImpliedRenewal:false },
-      { renewalDemandDate:date, leaseExpiryDate:"2026-08-31" }));
+      { renewalDemandDate:date, leaseExpiryDate:"2026-07-30" }));
     assert.equal(out.rules["RULE-HL-6_3-4"].pleadingClosure,"true");
     const act = transition(out,demand);
     assert.deepEqual([act.power,act.valid,act.effective],[power,power,power]);

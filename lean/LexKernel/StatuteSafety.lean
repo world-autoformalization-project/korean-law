@@ -47,7 +47,7 @@ theorem renewal_window_cannot_be_bypassed
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at h
   have pre := h.1
-  simp only [RULE_HL_6_3_1, Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
+  simp only [RULE_HL_6_3_1, demandConditions, Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact, outside, outsidePrior] at pre
   have bad := (possible_and (possible_and pre).1).2
@@ -124,7 +124,7 @@ theorem renewal_limit_and_arrears (u m : Int)
     Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true] at active
   constructor
   · have pre := active.1
-    simp only [RULE_HL_6_3_1, Program.lower, eval_cAnd, eval_cOr,
+    simp only [RULE_HL_6_3_1, demandConditions, Program.lower, eval_cAnd, eval_cOr,
       eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at pre
     have count := (possible_and (possible_and pre).2).1
     by_cases h : 1 ≤ u
@@ -134,7 +134,7 @@ theorem renewal_limit_and_arrears (u m : Int)
     · omega
   · have exc := active.2
     cases l <;>
-      simp only [RULE_HL_6_3_1, Option.map, Program.lower, eval_cAnd, eval_cOr,
+      simp only [RULE_HL_6_3_1, demandConditions, Option.map, Program.lower, eval_cAnd, eval_cOr,
       eval_observation, evalCondPolarity, abAnd_true, neg_twice, Bool.not_not, deMorgan_exact] at exc
     all_goals
       have periods := (possible_or_false exc).1
@@ -199,28 +199,28 @@ theorem renewal_unproven_defenses
   simp only [Program.compile, Option.map] at context
   have inProgram := List.getElem?_mem row
   obtain ⟨f2,u2⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d2
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d2
   obtain ⟨f3,u3⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d3
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d3
   obtain ⟨f4,u4⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d4
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d4
   obtain ⟨f5,u5⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d5
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d5
   obtain ⟨f6,u6⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d6
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d6
   obtain ⟨f7,u7⟩ := explicit_disproof (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) d7
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) d7
   obtain ⟨v1,e1⟩ := explicit_unproven (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) residence
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) residence
   obtain ⟨v2,e2⟩ := explicit_unproven (p := p)
-    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, ConditionExpr.leaves]⟩) serious
+    (List.mem_flatMap.mpr ⟨_, inProgram, by simp [StatutoryRule.leaves, RULE_HL_6_3_1, demandConditions, ConditionExpr.leaves]⟩) serious
   have count : aiLt (amount u) (amount 1) = .ok .tTrue := by
     simp [aiLt, aiLe, amount, ApproxResult.ok, ApproxInt.exact, hu, show ¬ 1 ≤ u by omega]
     rfl
   have periods : aiGe (amount m) (amount 2) = .ok .tFalse := by
     simp [aiGe, aiLe, amount, ApproxResult.ok, ApproxInt.exact, hm, show ¬ 2 ≤ m by omega]
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
-    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1]
+    Option.getD_some, ruleBodyActive, RULE_HL_6_3_1, demandConditions]
   generalize Transition.demandContext = κ at context ⊢
   simp only [Transition.demandWindow, Transition.window, Transition.demand, Program.lower, Program.guardSelected, dates, Bool.or_true, ↓reduceIte,
     eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
@@ -274,7 +274,7 @@ theorem renewal_requires_demand_and_counts
     (∃ u, c.fact "renewalUsedCount" = some (.number u) ∧ u < 1) ∧
     (∃ m, c.fact "maxRentPeriodsInArrearsByDemand" = some (.number m) ∧ m < 2) := by
   simp only [Program.compiledBody, Program.compile, List.getElem?_map, row, Option.map,
-    Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true, RULE_HL_6_3_1,
+    Option.getD_some, ruleBodyActive, ↓reduceIte, Bool.and_eq_true, RULE_HL_6_3_1, demandConditions,
     Program.lower, eval_cAnd, eval_cOr, eval_observation, evalCondPolarity, abAnd_true, neg_twice,
     Bool.not_not, deMorgan_exact] at active
   obtain ⟨count,demand⟩ := certain_and (certain_and active.1).2

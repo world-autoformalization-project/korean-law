@@ -363,11 +363,6 @@
   ],
   "RULE-HL-6_3-1": [
     {
-      "phrase": "1회",
-      "path": "/effect/qualifiers/0/1",
-      "expected": "1"
-    },
-    {
       "phrase": "차임을 연체한 사실",
       "path": "/exc/args/0/args/1/args/0",
       "expected": "maxRentPeriodsInArrearsByDemand"
@@ -3505,6 +3500,20 @@
       "phrase": "제3자와 임대차계약을 체결한 경우",
       "path": "/conclusions/0/args/0",
       "expected": "prior_lease_excluded_by_17470"
+    }
+  ],
+  "RULE-HL-6_3-1-POWER": [
+    {
+      "phrase": "1회",
+      "path": "/effect/qualifiers/0/1",
+      "expected": "1"
+    }
+  ],
+  "RULE-HL-6_3-2": [
+    {
+      "phrase": "2년",
+      "path": "/temporal/duration/months",
+      "expected": 24
     }
   ]
 }

@@ -141,6 +141,31 @@
       "RULE-HL-6-2"
     ],
     [
+      "RULE-HL-6_3-1-POWER",
+      "references",
+      "RULE-HL-6-1"
+    ],
+    [
+      "RULE-HL-6_3-1-POWER",
+      "references",
+      "RULE-HL-6-1-PRIOR"
+    ],
+    [
+      "RULE-HL-6_3-1-POWER",
+      "references",
+      "RULE-HL-7-1"
+    ],
+    [
+      "RULE-HL-6_3-1-POWER",
+      "references",
+      "RULE-HL-ADD-17470-2-1"
+    ],
+    [
+      "RULE-HL-6_3-1-POWER",
+      "references",
+      "RULE-HL-ADD-17363-2"
+    ],
+    [
       "RULE-HL-6_3-1",
       "references",
       "RULE-HL-6-1"
@@ -174,6 +199,11 @@
       "RULE-HL-6_3-1",
       "exclude",
       "RULE-HL-6-1-PRIOR"
+    ],
+    [
+      "RULE-HL-6_3-2",
+      "references",
+      "RULE-HL-6_3-1"
     ],
     [
       "RULE-HL-6_3-4",
@@ -228,7 +258,7 @@
     [
       "RULE-HL-6_3-4-DERIVED",
       "exclude",
-      "RULE-HL-6_3-1"
+      "RULE-HL-6_3-2"
     ]
   ],
   "module": {
@@ -343,6 +373,17 @@
             "monthsSinceLastIncrease"
           ],
           "id": "HL-IC-ART7-DATE-VS-MONTHS"
+        }
+      },
+      {
+        "redundant": {
+          "canonical": [
+            "tenantDemandedRenewal"
+          ],
+          "coarse": [
+            "renewedByDemand"
+          ],
+          "id": "HL-IC-ART6_3-CHECK-OBSERVATION-DATES"
         }
       },
       {
@@ -3273,7 +3314,7 @@
       "article": "제6조의3 제1항·제2항",
       "authorizes": [],
       "canonical": {
-        "action": "renew_lease_for_two_years_once",
+        "action": "demand_lease_renewal",
         "actor": "tenant",
         "counterparty": "landlord",
         "kind": "power",
@@ -3282,10 +3323,6 @@
           [
             "maxUses",
             "1"
-          ],
-          [
-            "durationYears",
-            "2"
           ]
         ]
       },
@@ -3315,7 +3352,7 @@
         {
           "args": [
             {
-              "action": "renew_lease_for_two_years_once",
+              "action": "demand_lease_renewal",
               "actor": "tenant",
               "counterparty": "landlord",
               "kind": "power",
@@ -3324,10 +3361,6 @@
                 [
                   "maxUses",
                   "1"
-                ],
-                [
-                  "durationYears",
-                  "2"
                 ]
               ]
             }
@@ -3336,11 +3369,11 @@
         }
       ],
       "conflicts": [],
-      "coupled": "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도·2년 존속)은 단일 계약갱신 형성권의 요건과 행사 한도",
+      "coupled": "제1항의 시기와 거절 사유 및 제2항의 행사 횟수에 따른 갱신요구권. 행사 사실과 구별",
       "delegation": null,
       "derivedFrom": null,
       "effect": {
-        "action": "renew_lease_for_two_years_once",
+        "action": "demand_lease_renewal",
         "actor": "tenant",
         "counterparty": "landlord",
         "kind": "power",
@@ -3349,12 +3382,740 @@
           [
             "maxUses",
             "1"
-          ],
-          [
-            "durationYears",
-            "2"
           ]
         ]
+      },
+      "enumeration": "exhaustive",
+      "exc": {
+        "args": [
+          {
+            "args": [
+              "ge",
+              {
+                "args": [
+                  "maxRentPeriodsInArrearsByDemand",
+                  "scalar"
+                ],
+                "op": "input"
+              },
+              {
+                "args": [
+                  2,
+                  "scalar"
+                ],
+                "op": "const"
+              }
+            ],
+            "op": "cmp"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "HL-SLOT-6_3-1-2-DISHONEST-LEASE",
+                  "거짓이나 그 밖의 부정한 방법으로 임차함",
+                  "landlord",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION",
+                      "서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함",
+                      "landlord",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT",
+                          "임대인의 동의 없이 주택의 전부 또는 일부를 전대함",
+                          "landlord",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE",
+                              "임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함",
+                              "landlord",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS",
+                                  "주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함",
+                                  "landlord",
+                                  "highProbability"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING",
+                                      "제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함",
+                                      "landlord",
+                                      "highProbability"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
+                                          "임대인(직계존비속 포함)이 목적 주택에 실제 거주하려는 경우",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      },
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-9-SERIOUS-REASON",
+                                          "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  }
+                                ],
+                                "op": "or"
+                              }
+                            ],
+                            "op": "or"
+                          }
+                        ],
+                        "op": "or"
+                      }
+                    ],
+                    "op": "or"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "op": "or"
+      },
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-1-POWER",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "demand_lease_renewal",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": [
+          [
+            "maxUses",
+            "1"
+          ]
+        ]
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "leaseAgreementOrRenewalDate",
+                        "landlordRefusedBefore17470",
+                        "thirdPartyLeaseBefore17470",
+                        "leaseContinuingAt17470"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "fixed": {
+                                          "date": "2020-07-31"
+                                        }
+                                      },
+                                      "later": {
+                                        "event": {
+                                          "key": "leaseAgreementOrRenewalDate"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "dayLE": {
+                                      "days": 0,
+                                      "earlier": {
+                                        "event": {
+                                          "key": "leaseAgreementOrRenewalDate"
+                                        }
+                                      },
+                                      "later": "asOf"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "prior_lease_covered_by_17470",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ],
+                            "op": "judgment"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": [
+                      {
+                        "args": [
+                          "prior_lease_covered_by_17470",
+                          [
+                            "tenant",
+                            "landlord",
+                            "house"
+                          ]
+                        ],
+                        "op": "institution"
+                      }
+                    ]
+                  },
+                  {
+                    "args": [
+                      [
+                        "leaseAgreementOrRenewalDate"
+                      ],
+                      {
+                        "args": [
+                          [
+                            "renewalDemandDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "onOrBefore": {
+                                  "earlier": "leaseAgreementOrRenewalDate",
+                                  "later": "renewalDemandDate"
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          "eq",
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          },
+                          {
+                            "args": [
+                              1,
+                              "scalar"
+                            ],
+                            "op": "const"
+                          }
+                        ],
+                        "op": "cmp"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": []
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      [
+                        "leaseExpiryDate",
+                        "renewalDemandDate"
+                      ],
+                      {
+                        "args": [
+                          {
+                            "window": {
+                              "endMonths": 2,
+                              "event": "renewalDemandDate",
+                              "expiry": "leaseExpiryDate",
+                              "startMonths": 6
+                            }
+                          }
+                        ],
+                        "op": "temporal"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              "ge",
+                              {
+                                "args": [
+                                  "monthsBeforeExpiry",
+                                  "months"
+                                ],
+                                "op": "input"
+                              },
+                              {
+                                "args": [
+                                  2,
+                                  "months"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          },
+                          {
+                            "args": [
+                              "le",
+                              {
+                                "args": [
+                                  "monthsBeforeExpiry",
+                                  "months"
+                                ],
+                                "op": "input"
+                              },
+                              {
+                                "args": [
+                                  6,
+                                  "months"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "guarded",
+                    "stipulationKeys": []
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  [
+                                    "renewalDemandDate"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "renewalDemandDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": []
+                              }
+                            ],
+                            "op": "not"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-12-10"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "not"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "revised_lease_notice_period",
+                                          [
+                                            "tenant",
+                                            "landlord",
+                                            "house"
+                                          ]
+                                        ],
+                                        "op": "institution"
+                                      }
+                                    ],
+                                    "op": "judgment"
+                                  }
+                                ],
+                                "op": "not"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "or"
+                      },
+                      {
+                        "args": [
+                          [
+                            "leaseExpiryDate",
+                            "renewalDemandDate"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "window": {
+                                  "endMonths": 1,
+                                  "event": "renewalDemandDate",
+                                  "expiry": "leaseExpiryDate",
+                                  "startMonths": 6
+                                }
+                              }
+                            ],
+                            "op": "temporal"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  "ge",
+                                  {
+                                    "args": [
+                                      "monthsBeforeExpiry",
+                                      "months"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "months"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              },
+                              {
+                                "args": [
+                                  "le",
+                                  {
+                                    "args": [
+                                      "monthsBeforeExpiry",
+                                      "months"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      6,
+                                      "months"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "and"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "or"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "lt",
+                  {
+                    "args": [
+                      "renewalUsedCount",
+                      "scalar"
+                    ],
+                    "op": "input"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              },
+              {
+                "args": [
+                  "eq",
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  },
+                  {
+                    "args": [
+                      1,
+                      "scalar"
+                    ],
+                    "op": "const"
+                  }
+                ],
+                "op": "cmp"
+              }
+            ],
+            "op": "and"
+          }
+        ],
+        "op": "and"
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6-1",
+        "RULE-HL-6-1-PRIOR",
+        "RULE-HL-7-1",
+        "RULE-HL-ADD-17470-2-1",
+        "RULE-HL-ADD-17363-2"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
+      "source": "HL-ART-6_3-1-2",
+      "temporal": null,
+      "title": "해당 시점에 행사 가능한 1회 계약갱신요구권",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "renewalDemandDate",
+      "article": "제6조의3 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "refuse_lease_renewal",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "claim",
+        "polarity": "refrain",
+        "qualifiers": []
+      },
+      "category": "conduct",
+      "closedHistory": true,
+      "commitments": [
+        {
+          "choice": "요구 도달일에 시행 중인 규정과 대상 계약의 체결·갱신일을 기준으로 한 달 또는 두 달 전까지로 판단함",
+          "phrase": "제6조제1항 전단의 기간",
+          "rationale": "신설 전 요구는 제외함. 개월 수만 주어지면 조회일 기준의 요약 자료로 봄",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "갱신요구일까지 연체액이 약정상 두 지급기의 차임액에 도달한 적이 있는지 비교",
+          "phrase": "차임을 연체한 사실이 있는 경우",
+          "rationale": "각 시점의 차임액을 기준으로 하며 완납 후에도 과거 도달 사실은 별도 확인",
+          "status": "modelingAssumption"
+        },
+        {
+          "choice": "제2호부터 제9호까지 호별 요건 전체의 평가를 임대인 측 슬롯으로 구분",
+          "phrase": "다음 각 호의 어느 하나",
+          "rationale": "단순 합의나 파손·멸실·철거 계획만으로 각 호 요건을 충족시키지 않음",
+          "status": "openForPlane2"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "refuse_lease_renewal",
+              "actor": "landlord",
+              "counterparty": "tenant",
+              "kind": "duty",
+              "polarity": "refrain",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        },
+        {
+          "args": [
+            "lease_renewal_demand_exercised",
+            [
+              "tenant",
+              "landlord",
+              "house"
+            ]
+          ],
+          "op": "institution"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "제6조의3 제1항(계약갱신요구권·9개 한정열거 거절사유)과 제2항(1회 행사 한도)의 공통 원문. 행사 전 권능과 갱신 후 존속기간은 별도 규칙",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "refuse_lease_renewal",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "duty",
+        "polarity": "refrain",
+        "qualifiers": []
       },
       "enumeration": "exhaustive",
       "exc": {
@@ -3496,21 +4257,12 @@
       "mandatory": true,
       "mutatis": null,
       "opposite": {
-        "action": "renew_lease_for_two_years_once",
+        "action": "refuse_lease_renewal",
         "actor": "landlord",
         "counterparty": "tenant",
-        "kind": "immunity",
+        "kind": "privilege",
         "polarity": "do",
-        "qualifiers": [
-          [
-            "maxUses",
-            "1"
-          ],
-          [
-            "durationYears",
-            "2"
-          ]
-        ]
+        "qualifiers": []
       },
       "outputs": {},
       "overrides": [
@@ -3989,7 +4741,7 @@
               {
                 "args": [
                   "tenantDemandedRenewal",
-                  "임차인 계약갱신 요구 행사",
+                  "임차인의 갱신요구가 임대인에게 도달함",
                   null,
                   null,
                   null
@@ -4017,7 +4769,1091 @@
       "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
       "source": "HL-ART-6_3-1-2",
       "temporal": null,
-      "title": "계약갱신요구권 (1회 한정 형성권 + 9개 한정열거 거절사유 단서)",
+      "title": "적법한 계약갱신요구의 도달과 임대인의 거절 금지",
+      "to": null,
+      "validity": null
+    },
+    {
+      "anchor": "asOf",
+      "article": "제6조의3 제1항·제2항",
+      "authorizes": [],
+      "canonical": {
+        "action": "demand_renewal_two_year_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "category": "constitutive",
+      "commitments": [
+        {
+          "choice": "갱신 성립의 독립 관찰이 있으면 그 기록과 도달·횟수·기간 자료의 양립 여부를 확인함. 없으면 거절 사유 없는 적법한 요구의 도달로 갱신을 인정함",
+          "phrase": "갱신되는 임대차",
+          "rationale": "행사 전 권능과 행사 결과를 분리하고 갱신의 명시적 부인을 추론으로 덮지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
+      "conclusions": [
+        {
+          "args": [
+            {
+              "action": "demand_renewal_two_year_term",
+              "actor": "tenant",
+              "counterparty": "landlord",
+              "kind": "immunity",
+              "polarity": "do",
+              "qualifiers": []
+            }
+          ],
+          "op": "position"
+        }
+      ],
+      "conflicts": [],
+      "coupled": "공통 원문 중 제2항 후문의 갱신 후 존속기간만 규율",
+      "delegation": null,
+      "derivedFrom": null,
+      "effect": {
+        "action": "demand_renewal_two_year_term",
+        "actor": "tenant",
+        "counterparty": "landlord",
+        "kind": "immunity",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "enumeration": null,
+      "exc": null,
+      "fiction": null,
+      "from": "2020-07-31",
+      "id": "RULE-HL-6_3-2",
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
+      "opposite": {
+        "action": "demand_renewal_two_year_term",
+        "actor": "landlord",
+        "counterparty": "tenant",
+        "kind": "power",
+        "polarity": "do",
+        "qualifiers": []
+      },
+      "outputs": {},
+      "overrides": [],
+      "pre": {
+        "args": [
+          [
+            "renewedByDemand"
+          ],
+          {
+            "args": [
+              {
+                "args": [
+                  "renewedByDemand",
+                  "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "leaseAgreementOrRenewalDate",
+                            "landlordRefusedBefore17470",
+                            "thirdPartyLeaseBefore17470",
+                            "leaseContinuingAt17470"
+                          ],
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-07-31"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "prior_lease_covered_by_17470",
+                                      [
+                                        "tenant",
+                                        "landlord",
+                                        "house"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "judgment"
+                              }
+                            ],
+                            "op": "or"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": [
+                          {
+                            "args": [
+                              "prior_lease_covered_by_17470",
+                              [
+                                "tenant",
+                                "landlord",
+                                "house"
+                              ]
+                            ],
+                            "op": "institution"
+                          }
+                        ]
+                      },
+                      {
+                        "args": [
+                          [
+                            "leaseAgreementOrRenewalDate"
+                          ],
+                          {
+                            "args": [
+                              [
+                                "renewalDemandDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "leaseAgreementOrRenewalDate",
+                                      "later": "renewalDemandDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          [
+                            "tenantDemandedRenewal"
+                          ],
+                          {
+                            "args": [
+                              "tenantDemandedRenewal",
+                              "임차인의 갱신요구가 임대인에게 도달함",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
+                        ],
+                        "op": "guarded",
+                        "stipulationKeys": []
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              [
+                                "renewalUsedCount"
+                              ],
+                              {
+                                "args": [
+                                  "lt",
+                                  {
+                                    "args": [
+                                      "renewalUsedCount",
+                                      "scalar"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              [
+                                "renewalDemandDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-07-31"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "renewalDemandDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "renewalDemandDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "leaseExpiryDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  [
+                                                    "leaseExpiryDate",
+                                                    "renewalDemandDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "window": {
+                                                          "endMonths": 2,
+                                                          "event": "renewalDemandDate",
+                                                          "expiry": "leaseExpiryDate",
+                                                          "startMonths": 6
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "ge",
+                                                          {
+                                                            "args": [
+                                                              "monthsBeforeExpiry",
+                                                              "months"
+                                                            ],
+                                                            "op": "input"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              2,
+                                                              "months"
+                                                            ],
+                                                            "op": "const"
+                                                          }
+                                                        ],
+                                                        "op": "cmp"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "le",
+                                                          {
+                                                            "args": [
+                                                              "monthsBeforeExpiry",
+                                                              "months"
+                                                            ],
+                                                            "op": "input"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              6,
+                                                              "months"
+                                                            ],
+                                                            "op": "const"
+                                                          }
+                                                        ],
+                                                        "op": "cmp"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              [
+                                                                "renewalDemandDate"
+                                                              ],
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "renewalDemandDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": "asOf"
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "guarded",
+                                                            "stipulationKeys": []
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "leaseAgreementOrRenewalDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "revised_lease_notice_period",
+                                                                      [
+                                                                        "tenant",
+                                                                        "landlord",
+                                                                        "house"
+                                                                      ]
+                                                                    ],
+                                                                    "op": "institution"
+                                                                  }
+                                                                ],
+                                                                "op": "judgment"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "leaseExpiryDate",
+                                                        "renewalDemandDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "window": {
+                                                              "endMonths": 1,
+                                                              "event": "renewalDemandDate",
+                                                              "expiry": "leaseExpiryDate",
+                                                              "startMonths": 6
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "ge",
+                                                              {
+                                                                "args": [
+                                                                  "monthsBeforeExpiry",
+                                                                  "months"
+                                                                ],
+                                                                "op": "input"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  1,
+                                                                  "months"
+                                                                ],
+                                                                "op": "const"
+                                                              }
+                                                            ],
+                                                            "op": "cmp"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "le",
+                                                              {
+                                                                "args": [
+                                                                  "monthsBeforeExpiry",
+                                                                  "months"
+                                                                ],
+                                                                "op": "input"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  6,
+                                                                  "months"
+                                                                ],
+                                                                "op": "const"
+                                                              }
+                                                            ],
+                                                            "op": "cmp"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": [
+                                          {
+                                            "args": [
+                                              "revised_lease_notice_period",
+                                              [
+                                                "tenant",
+                                                "landlord",
+                                                "house"
+                                              ]
+                                            ],
+                                            "op": "institution"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "monthsBeforeExpiry"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          [
+                                            "leaseExpiryDate",
+                                            "renewalDemandDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "window": {
+                                                  "endMonths": 2,
+                                                  "event": "renewalDemandDate",
+                                                  "expiry": "leaseExpiryDate",
+                                                  "startMonths": 6
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "ge",
+                                                  {
+                                                    "args": [
+                                                      "monthsBeforeExpiry",
+                                                      "months"
+                                                    ],
+                                                    "op": "input"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      2,
+                                                      "months"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              },
+                                              {
+                                                "args": [
+                                                  "le",
+                                                  {
+                                                    "args": [
+                                                      "monthsBeforeExpiry",
+                                                      "months"
+                                                    ],
+                                                    "op": "input"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      6,
+                                                      "months"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": []
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "renewalDemandDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "renewalDemandDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "leaseAgreementOrRenewalDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "revised_lease_notice_period",
+                                                              [
+                                                                "tenant",
+                                                                "landlord",
+                                                                "house"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
+                                                        ],
+                                                        "op": "judgment"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "leaseExpiryDate",
+                                                "renewalDemandDate"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "window": {
+                                                      "endMonths": 1,
+                                                      "event": "renewalDemandDate",
+                                                      "expiry": "leaseExpiryDate",
+                                                      "startMonths": 6
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "ge",
+                                                      {
+                                                        "args": [
+                                                          "monthsBeforeExpiry",
+                                                          "months"
+                                                        ],
+                                                        "op": "input"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "months"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "le",
+                                                      {
+                                                        "args": [
+                                                          "monthsBeforeExpiry",
+                                                          "months"
+                                                        ],
+                                                        "op": "input"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          6,
+                                                          "months"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "guarded",
+                                            "stipulationKeys": []
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": [
+                                  {
+                                    "args": [
+                                      "revised_lease_notice_period",
+                                      [
+                                        "tenant",
+                                        "landlord",
+                                        "house"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ]
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": [
+                              {
+                                "args": [
+                                  "revised_lease_notice_period",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ]
+                          }
+                        ],
+                        "op": "and"
+                      }
+                    ],
+                    "op": "and"
+                  }
+                ],
+                "op": "and"
+              }
+            ],
+            "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "lease_renewal_demand_exercised",
+                  [
+                    "tenant",
+                    "landlord",
+                    "house"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
+          }
+        ],
+        "op": "guarded",
+        "stipulationKeys": [
+          {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          {
+            "args": [
+              "revised_lease_notice_period",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          }
+        ]
+      },
+      "proponent": "tenant",
+      "protectedParty": null,
+      "rank": "statute",
+      "rebuts": [],
+      "references": [
+        "RULE-HL-6_3-1"
+      ],
+      "regime": "protectiveTeleological",
+      "sha256": "de44698a71fe3b03dd5f4d6f987431384434bd99880a77249d1e69c7cb9348e0",
+      "source": "HL-ART-6_3-1-2",
+      "temporal": {
+        "duration": {
+          "months": 24
+        }
+      },
+      "title": "갱신요구에 따라 갱신된 임대차의 2년 존속기간",
       "to": null,
       "validity": null
     },
@@ -4036,6 +5872,12 @@
       },
       "category": "competence",
       "commitments": [
+        {
+          "choice": "갱신 성립의 독립 관찰이 있으면 그 기록과 도달·횟수·기간 자료의 양립 여부를 확인함. 없으면 거절 사유 없는 적법한 요구의 도달로 갱신을 인정함",
+          "phrase": "갱신되는 임대차",
+          "rationale": "행사 전 권능과 행사 결과를 분리하고 갱신의 명시적 부인을 추론으로 덮지 않음",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존",
           "phrase": "제1항에 따라 갱신되는 임대차",
@@ -4079,7 +5921,7 @@
       "mandatory": true,
       "mutatis": {
         "derivedRuleId": "RULE-HL-6_3-4-DERIVED",
-        "newOverrideTarget": "RULE-HL-6_3-1",
+        "newOverrideTarget": "RULE-HL-6_3-2",
         "replaceClause": "renewal",
         "targetRuleId": "RULE-HL-6_2-1"
       },
@@ -4095,71 +5937,118 @@
       "overrides": [],
       "pre": {
         "args": [
-          {
-            "args": [
-              "renewedByDemand",
-              "제6조의3 제1항 계약갱신요구권 행사로 갱신된 임대차",
-              null,
-              null,
-              null
-            ],
-            "op": "fact"
-          },
+          [
+            "renewedByDemand"
+          ],
           {
             "args": [
               {
                 "args": [
-                  [
-                    "leaseAgreementOrRenewalDate",
-                    "landlordRefusedBefore17470",
-                    "thirdPartyLeaseBefore17470",
-                    "leaseContinuingAt17470"
-                  ],
+                  "renewedByDemand",
+                  "제6조의3 제1항에 따른 갱신 성립을 별도로 확인함",
+                  null,
+                  null,
+                  null
+                ],
+                "op": "fact"
+              },
+              {
+                "args": [
                   {
                     "args": [
                       {
                         "args": [
+                          [
+                            "leaseAgreementOrRenewalDate",
+                            "landlordRefusedBefore17470",
+                            "thirdPartyLeaseBefore17470",
+                            "leaseContinuingAt17470"
+                          ],
                           {
                             "args": [
                               {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "fixed": {
-                                      "date": "2020-07-31"
-                                    }
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-07-31"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
                                   },
-                                  "later": {
-                                    "event": {
-                                      "key": "leaseAgreementOrRenewalDate"
-                                    }
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "event": {
+                                              "key": "leaseAgreementOrRenewalDate"
+                                            }
+                                          },
+                                          "later": "asOf"
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
                                   }
-                                }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "prior_lease_covered_by_17470",
+                                      [
+                                        "tenant",
+                                        "landlord",
+                                        "house"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ],
+                                "op": "judgment"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "or"
                           },
                           {
                             "args": [
+                              "eq",
                               {
-                                "dayLE": {
-                                  "days": 0,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "leaseAgreementOrRenewalDate"
-                                    }
-                                  },
-                                  "later": "asOf"
-                                }
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
                               }
                             ],
-                            "op": "temporal"
+                            "op": "cmp"
                           }
                         ],
-                        "op": "and"
-                      },
-                      {
-                        "args": [
+                        "op": "guarded",
+                        "stipulationKeys": [
                           {
                             "args": [
                               "prior_lease_covered_by_17470",
@@ -4171,123 +6060,879 @@
                             ],
                             "op": "institution"
                           }
-                        ],
-                        "op": "judgment"
-                      }
-                    ],
-                    "op": "or"
-                  },
-                  {
-                    "args": [
-                      "eq",
-                      {
-                        "args": [
-                          1,
-                          "scalar"
-                        ],
-                        "op": "const"
+                        ]
                       },
                       {
                         "args": [
-                          1,
-                          "scalar"
-                        ],
-                        "op": "const"
-                      }
-                    ],
-                    "op": "cmp"
-                  }
-                ],
-                "op": "guarded",
-                "stipulationKeys": [
-                  {
-                    "args": [
-                      "prior_lease_covered_by_17470",
-                      [
-                        "tenant",
-                        "landlord",
-                        "house"
-                      ]
-                    ],
-                    "op": "institution"
-                  }
-                ]
-              },
-              {
-                "args": [
-                  [
-                    "renewalDemandDate"
-                  ],
-                  {
-                    "args": [
-                      {
-                        "args": [
+                          [
+                            "leaseAgreementOrRenewalDate"
+                          ],
                           {
-                            "dayLE": {
-                              "days": 0,
-                              "earlier": {
-                                "fixed": {
-                                  "date": "2020-07-31"
-                                }
+                            "args": [
+                              [
+                                "renewalDemandDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "onOrBefore": {
+                                      "earlier": "leaseAgreementOrRenewalDate",
+                                      "later": "renewalDemandDate"
+                                    }
+                                  }
+                                ],
+                                "op": "temporal"
                               },
-                              "later": {
-                                "event": {
-                                  "key": "renewalDemandDate"
-                                }
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
                               }
-                            }
-                          }
-                        ],
-                        "op": "temporal"
-                      },
-                      {
-                        "args": [
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
                           {
-                            "dayLE": {
-                              "days": 0,
-                              "earlier": {
-                                "event": {
-                                  "key": "renewalDemandDate"
-                                }
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
                               },
-                              "later": "asOf"
-                            }
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
                           }
                         ],
-                        "op": "temporal"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       }
                     ],
                     "op": "and"
                   },
                   {
                     "args": [
-                      "eq",
                       {
                         "args": [
-                          1,
-                          "scalar"
+                          [
+                            "tenantDemandedRenewal"
+                          ],
+                          {
+                            "args": [
+                              "tenantDemandedRenewal",
+                              "임차인의 갱신요구가 임대인에게 도달함",
+                              null,
+                              null,
+                              null
+                            ],
+                            "op": "fact"
+                          },
+                          {
+                            "args": [
+                              "eq",
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              },
+                              {
+                                "args": [
+                                  1,
+                                  "scalar"
+                                ],
+                                "op": "const"
+                              }
+                            ],
+                            "op": "cmp"
+                          }
                         ],
-                        "op": "const"
+                        "op": "guarded",
+                        "stipulationKeys": []
                       },
                       {
                         "args": [
-                          1,
-                          "scalar"
+                          {
+                            "args": [
+                              [
+                                "renewalUsedCount"
+                              ],
+                              {
+                                "args": [
+                                  "lt",
+                                  {
+                                    "args": [
+                                      "renewalUsedCount",
+                                      "scalar"
+                                    ],
+                                    "op": "input"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              },
+                              {
+                                "args": [
+                                  "eq",
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  },
+                                  {
+                                    "args": [
+                                      1,
+                                      "scalar"
+                                    ],
+                                    "op": "const"
+                                  }
+                                ],
+                                "op": "cmp"
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": []
+                          },
+                          {
+                            "args": [
+                              [
+                                "renewalDemandDate"
+                              ],
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "dayLE": {
+                                          "days": 0,
+                                          "earlier": {
+                                            "fixed": {
+                                              "date": "2020-07-31"
+                                            }
+                                          },
+                                          "later": {
+                                            "event": {
+                                              "key": "renewalDemandDate"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "op": "temporal"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "dayLE": {
+                                              "days": 0,
+                                              "earlier": {
+                                                "event": {
+                                                  "key": "renewalDemandDate"
+                                                }
+                                              },
+                                              "later": "asOf"
+                                            }
+                                          }
+                                        ],
+                                        "op": "temporal"
+                                      },
+                                      {
+                                        "args": [
+                                          [
+                                            "leaseExpiryDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  [
+                                                    "leaseExpiryDate",
+                                                    "renewalDemandDate"
+                                                  ],
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "window": {
+                                                          "endMonths": 2,
+                                                          "event": "renewalDemandDate",
+                                                          "expiry": "leaseExpiryDate",
+                                                          "startMonths": 6
+                                                        }
+                                                      }
+                                                    ],
+                                                    "op": "temporal"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          "ge",
+                                                          {
+                                                            "args": [
+                                                              "monthsBeforeExpiry",
+                                                              "months"
+                                                            ],
+                                                            "op": "input"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              2,
+                                                              "months"
+                                                            ],
+                                                            "op": "const"
+                                                          }
+                                                        ],
+                                                        "op": "cmp"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          "le",
+                                                          {
+                                                            "args": [
+                                                              "monthsBeforeExpiry",
+                                                              "months"
+                                                            ],
+                                                            "op": "input"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              6,
+                                                              "months"
+                                                            ],
+                                                            "op": "const"
+                                                          }
+                                                        ],
+                                                        "op": "cmp"
+                                                      }
+                                                    ],
+                                                    "op": "and"
+                                                  }
+                                                ],
+                                                "op": "guarded",
+                                                "stipulationKeys": []
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              [
+                                                                "renewalDemandDate"
+                                                              ],
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "renewalDemandDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": "asOf"
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "guarded",
+                                                            "stipulationKeys": []
+                                                          }
+                                                        ],
+                                                        "op": "not"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "dayLE": {
+                                                                      "days": 0,
+                                                                      "earlier": {
+                                                                        "fixed": {
+                                                                          "date": "2020-12-10"
+                                                                        }
+                                                                      },
+                                                                      "later": {
+                                                                        "event": {
+                                                                          "key": "leaseAgreementOrRenewalDate"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ],
+                                                                "op": "temporal"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      "revised_lease_notice_period",
+                                                                      [
+                                                                        "tenant",
+                                                                        "landlord",
+                                                                        "house"
+                                                                      ]
+                                                                    ],
+                                                                    "op": "institution"
+                                                                  }
+                                                                ],
+                                                                "op": "judgment"
+                                                              }
+                                                            ],
+                                                            "op": "not"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "or"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "leaseExpiryDate",
+                                                        "renewalDemandDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "window": {
+                                                              "endMonths": 1,
+                                                              "event": "renewalDemandDate",
+                                                              "expiry": "leaseExpiryDate",
+                                                              "startMonths": 6
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "ge",
+                                                              {
+                                                                "args": [
+                                                                  "monthsBeforeExpiry",
+                                                                  "months"
+                                                                ],
+                                                                "op": "input"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  1,
+                                                                  "months"
+                                                                ],
+                                                                "op": "const"
+                                                              }
+                                                            ],
+                                                            "op": "cmp"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "le",
+                                                              {
+                                                                "args": [
+                                                                  "monthsBeforeExpiry",
+                                                                  "months"
+                                                                ],
+                                                                "op": "input"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  6,
+                                                                  "months"
+                                                                ],
+                                                                "op": "const"
+                                                              }
+                                                            ],
+                                                            "op": "cmp"
+                                                          }
+                                                        ],
+                                                        "op": "and"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              "eq",
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              },
+                                              {
+                                                "args": [
+                                                  1,
+                                                  "scalar"
+                                                ],
+                                                "op": "const"
+                                              }
+                                            ],
+                                            "op": "cmp"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": [
+                                          {
+                                            "args": [
+                                              "revised_lease_notice_period",
+                                              [
+                                                "tenant",
+                                                "landlord",
+                                                "house"
+                                              ]
+                                            ],
+                                            "op": "institution"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "op": "and"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  [
+                                    "monthsBeforeExpiry"
+                                  ],
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          [
+                                            "leaseExpiryDate",
+                                            "renewalDemandDate"
+                                          ],
+                                          {
+                                            "args": [
+                                              {
+                                                "window": {
+                                                  "endMonths": 2,
+                                                  "event": "renewalDemandDate",
+                                                  "expiry": "leaseExpiryDate",
+                                                  "startMonths": 6
+                                                }
+                                              }
+                                            ],
+                                            "op": "temporal"
+                                          },
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  "ge",
+                                                  {
+                                                    "args": [
+                                                      "monthsBeforeExpiry",
+                                                      "months"
+                                                    ],
+                                                    "op": "input"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      2,
+                                                      "months"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              },
+                                              {
+                                                "args": [
+                                                  "le",
+                                                  {
+                                                    "args": [
+                                                      "monthsBeforeExpiry",
+                                                      "months"
+                                                    ],
+                                                    "op": "input"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      6,
+                                                      "months"
+                                                    ],
+                                                    "op": "const"
+                                                  }
+                                                ],
+                                                "op": "cmp"
+                                              }
+                                            ],
+                                            "op": "and"
+                                          }
+                                        ],
+                                        "op": "guarded",
+                                        "stipulationKeys": []
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      [
+                                                        "renewalDemandDate"
+                                                      ],
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "renewalDemandDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": "asOf"
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "guarded",
+                                                    "stipulationKeys": []
+                                                  }
+                                                ],
+                                                "op": "not"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "dayLE": {
+                                                              "days": 0,
+                                                              "earlier": {
+                                                                "fixed": {
+                                                                  "date": "2020-12-10"
+                                                                }
+                                                              },
+                                                              "later": {
+                                                                "event": {
+                                                                  "key": "leaseAgreementOrRenewalDate"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ],
+                                                        "op": "temporal"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              "revised_lease_notice_period",
+                                                              [
+                                                                "tenant",
+                                                                "landlord",
+                                                                "house"
+                                                              ]
+                                                            ],
+                                                            "op": "institution"
+                                                          }
+                                                        ],
+                                                        "op": "judgment"
+                                                      }
+                                                    ],
+                                                    "op": "not"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "or"
+                                          },
+                                          {
+                                            "args": [
+                                              [
+                                                "leaseExpiryDate",
+                                                "renewalDemandDate"
+                                              ],
+                                              {
+                                                "args": [
+                                                  {
+                                                    "window": {
+                                                      "endMonths": 1,
+                                                      "event": "renewalDemandDate",
+                                                      "expiry": "leaseExpiryDate",
+                                                      "startMonths": 6
+                                                    }
+                                                  }
+                                                ],
+                                                "op": "temporal"
+                                              },
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      "ge",
+                                                      {
+                                                        "args": [
+                                                          "monthsBeforeExpiry",
+                                                          "months"
+                                                        ],
+                                                        "op": "input"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          1,
+                                                          "months"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  },
+                                                  {
+                                                    "args": [
+                                                      "le",
+                                                      {
+                                                        "args": [
+                                                          "monthsBeforeExpiry",
+                                                          "months"
+                                                        ],
+                                                        "op": "input"
+                                                      },
+                                                      {
+                                                        "args": [
+                                                          6,
+                                                          "months"
+                                                        ],
+                                                        "op": "const"
+                                                      }
+                                                    ],
+                                                    "op": "cmp"
+                                                  }
+                                                ],
+                                                "op": "and"
+                                              }
+                                            ],
+                                            "op": "guarded",
+                                            "stipulationKeys": []
+                                          }
+                                        ],
+                                        "op": "and"
+                                      }
+                                    ],
+                                    "op": "or"
+                                  },
+                                  {
+                                    "args": [
+                                      "eq",
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      },
+                                      {
+                                        "args": [
+                                          1,
+                                          "scalar"
+                                        ],
+                                        "op": "const"
+                                      }
+                                    ],
+                                    "op": "cmp"
+                                  }
+                                ],
+                                "op": "guarded",
+                                "stipulationKeys": [
+                                  {
+                                    "args": [
+                                      "revised_lease_notice_period",
+                                      [
+                                        "tenant",
+                                        "landlord",
+                                        "house"
+                                      ]
+                                    ],
+                                    "op": "institution"
+                                  }
+                                ]
+                              }
+                            ],
+                            "op": "guarded",
+                            "stipulationKeys": [
+                              {
+                                "args": [
+                                  "revised_lease_notice_period",
+                                  [
+                                    "tenant",
+                                    "landlord",
+                                    "house"
+                                  ]
+                                ],
+                                "op": "institution"
+                              }
+                            ]
+                          }
                         ],
-                        "op": "const"
+                        "op": "and"
                       }
                     ],
-                    "op": "cmp"
+                    "op": "and"
                   }
                 ],
-                "op": "guarded",
-                "stipulationKeys": []
+                "op": "and"
               }
             ],
             "op": "and"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  "lease_renewal_demand_exercised",
+                  [
+                    "tenant",
+                    "landlord",
+                    "house"
+                  ]
+                ],
+                "op": "institution"
+              }
+            ],
+            "op": "judgment"
           }
         ],
-        "op": "and"
+        "op": "guarded",
+        "stipulationKeys": [
+          {
+            "args": [
+              "prior_lease_covered_by_17470",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          },
+          {
+            "args": [
+              "revised_lease_notice_period",
+              [
+                "tenant",
+                "landlord",
+                "house"
+              ]
+            ],
+            "op": "institution"
+          }
+        ]
       },
       "proponent": "tenant",
       "protectedParty": null,
@@ -5874,7 +8519,7 @@
         {
           "kind": "exclude",
           "reason": "notwithstandingClause",
-          "target": "RULE-HL-6_3-1"
+          "target": "RULE-HL-6_3-2"
         }
       ],
       "pre": {

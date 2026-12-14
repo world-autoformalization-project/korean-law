@@ -21,6 +21,7 @@ def statute : StatutePackage where
       "maxRentPeriodsInArrearsByDemand","rentPeriodsInArrearsAtExpiry","renewalUsedCount","monthsBeforeExpiry","monthsSinceLastIncrease",
       "contractTermMonths","monthlyConvertedRentWon","actualDamagesWon"],
     .redundant "HL-IC-ART7-DATE-VS-MONTHS" ["lastRentAgreementOrIncreaseDate"] ["monthsSinceLastIncrease"],
+    .redundant "HL-IC-ART6_3-CHECK-OBSERVATION-DATES" ["tenantDemandedRenewal"] ["renewedByDemand"],
     .redundant "HL-IC-ART6_3-DATE-VS-MONTHS" ["leaseExpiryDate","renewalDemandDate"] ["monthsBeforeExpiry"]]
   stipulable := [Concepts.opposingPower.template]
   lawPath := "statutes/housing_lease"
@@ -45,7 +46,9 @@ def statute : StatutePackage where
     RULE_HL_6_2,
     RULE_HL_6_2_1,
     RULE_HL_6_2_NOTICE,
+    RULE_HL_6_3_1_POWER,
     RULE_HL_6_3_1,
+    RULE_HL_6_3_2,
     RULE_HL_6_3_4,
     RULE_HL_6_3_5,
     RULE_HL_6_3_6,
