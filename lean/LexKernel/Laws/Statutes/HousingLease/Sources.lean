@@ -2,6 +2,14 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel.Laws.Statutes.HousingLease
 
+def HL_ART_2 : Source :=
+  ⟨"HL-ART-2", "제2조", ⟨2008, 3, 21⟩, none,
+    "4b513e222e813d7b714acffe09c2bcca2c17f03c2b9136f8a95361a3aa611d8a"⟩
+
+def HL_ART_11 : Source :=
+  ⟨"HL-ART-11", "제11조", ⟨2008, 3, 21⟩, none,
+    "4c90d6d0651d7d866f6b1f8e827c41a0f3b9246e97d6870af6078794bf50e469"⟩
+
 def HL_ART_3_1 : Source :=
   ⟨"HL-ART-3-1", "제3조 제1항", ⟨2008, 3, 21⟩, none,
     "92f0d69730fc45acc5b5e3f69b17bada54adf3223e5694331ddfeabd683f1495"⟩

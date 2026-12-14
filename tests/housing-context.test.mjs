@@ -91,13 +91,20 @@ test("each refusal ground is evaluated for the landlord in its own context", () 
   }
 });
 
-test("Art. 10 requires both independent assessments", () => {
+test("Art. 10 separates a legal conflict from the actual disadvantage", () => {
   const contrary = "HL-SLOT-10-CONTRARY";
   const unfavorable = "HL-SLOT-10-UNFAVORABLE";
-  for (const [a,b] of [[contrary,unfavorable],[unfavorable,contrary]]) {
-    assert.deepEqual(evaluate({},{[a]:proved}).status("10"),["unknown"]);
-    assert.deepEqual(evaluate({},{[a]:proved,[b]:disproved}).status("10"),["false"]);
-    assert.deepEqual(evaluate({},{[a]:proved,[b]:proved}).status("10"),["true"]);
+  const conflict = {"kind":"assessment","value":true,"basis":"주택임대차보호법 제4조 제1항","reason":"임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"};
+  const compatible = {...conflict,value:false, reason:"임차인이 단기 유효를 주장할 수 있도록 하는 약정"};
+  assert.deepEqual(evaluate({},{[contrary]:conflict}).status("10"),["unknown"]);
+  assert.deepEqual(evaluate({},{[unfavorable]:proved}).status("10"),["unknown"]);
+  assert.deepEqual(evaluate({},{[contrary]:compatible,[unfavorable]:proved}).status("10"),["false"]);
+  assert.deepEqual(evaluate({},{[contrary]:conflict,[unfavorable]:disproved}).status("10"),["false"]);
+  assert.deepEqual(evaluate({},{[contrary]:conflict,[unfavorable]:proved}).status("10"),["true"]);
+  for (const slotInputs of [{[contrary]:proved},{[contrary]:{...conflict,basis:""}},{[unfavorable]:conflict}]) {
+    const input=JSON.stringify({timeline:{asOf:"2026-06-01"},facts:{},slotInputs})+"\n";
+    const out=JSON.parse(execFileSync(cli,["eval"],{input,encoding:"utf8"}));
+    assert.ok(out.error);
   }
 });
 
