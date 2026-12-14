@@ -208,9 +208,9 @@
   ],
   "RULE-CIVIL-618": [
     {
-      "phrase": "사용, 수익",
+      "phrase": "상대방에게 목적물을 사용, 수익하게 할 것",
       "path": "/effect/action",
-      "expected": "use_and_profit_leased_property"
+      "expected": "enable_tenant_use_and_profit_from_leased_property"
     }
   ],
   "RULE-HL-3-1": [
