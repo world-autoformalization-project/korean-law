@@ -195,6 +195,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Accept a shared fact’s original proof report on its active support path while leaving any unassigned procedural risk open.
+- Check isolated statutory rules in each normative TLC model and verify the exact number of states explored.
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
 - Preserve pre-reform housing notice deadlines on later review, check partial demand dates and flag inconsistent continuation, refusal or renewal records.
 - Require a reasoned legal assessment of statutory conflict under Article 10 while preserving separate evidence of disadvantage to the tenant.

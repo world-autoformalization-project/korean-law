@@ -1,22 +1,31 @@
 ---- MODULE PromulgationActNorms ----
 EXTENDS FiniteSets, Integers
-Rules == {}
+Rules == {"RULE-PROM-13"}
+InteractingRules == {}
 OverrideEdges == {}
 ConflictPairs == {}
 VARIABLES activeRules
 
-TypeOK == activeRules \subseteq Rules
+Isolated == Rules \ InteractingRules
+
+TypeOK ==
+    /\ InteractingRules \subseteq Rules
+    /\ (OverrideEdges \cup ConflictPairs) \subseteq (InteractingRules \X InteractingRules)
+    /\ activeRules \subseteq Rules
+    /\ (activeRules \subseteq InteractingRules \/ Cardinality(activeRules) = 1)
 
 Init == activeRules = {}
 
 ActivateRule(r) ==
     /\ r \in Rules
+    /\ (activeRules = {} \/ (activeRules \subseteq InteractingRules /\ r \in InteractingRules))
     /\ r \notin activeRules
     /\ activeRules' = activeRules \cup {r}
 
 Next ==
     \/ \E r \in Rules : ActivateRule(r)
-    \/ (activeRules = Rules /\ UNCHANGED activeRules)
+    \/ (/\ (activeRules = InteractingRules \/ activeRules \cap Isolated # {})
+        /\ UNCHANGED activeRules)
 
 Spec == Init /\ [][Next]_activeRules
 
@@ -36,6 +45,9 @@ FinalEffectiveSet ==
 
 FinalEffective(r) ==
     r \in FinalEffectiveSet
+
+\* Each isolated declaration must survive its own singleton trial.
+IsolatedEffective == (activeRules \cap Isolated) \subseteq FinalEffectiveSet
 
 \* Safety Invariant: No two conflicting rules are simultaneously FinalEffective
 NoUnresolvedNormConflict ==

@@ -41,6 +41,19 @@ function tlc() {
       const ok = violation ? r.status === 12 && log.includes("Invariant "+violation+" is violated")
         : r.status === 0 && log.includes("No error has been found");
       if (!ok) throw Error(name+" exit "+r.status+"\n"+log);
+      if (name.endsWith("Norms")) {
+        const source = readFileSync(join(folder, name + ".tla"), "utf8");
+        function members(id) {
+          const line = source.split(/\r?\n/).find(s => s.startsWith(id + " == {"));
+          if (!line || !line.endsWith("}")) throw Error(name + " missing " + id);
+          return JSON.parse("[" + line.slice(line.indexOf("{") + 1, -1) + "]");
+        }
+        const rules = members("Rules"), interacting = members("InteractingRules");
+        const expected = (1n << BigInt(interacting.length)) + BigInt(rules.length - interacting.length);
+        const count = log.match(/([\d,]+) distinct states found/);
+        if (!rules.length || !count || BigInt(count[1].replaceAll(",", "")) !== expected)
+          throw Error(name + " incomplete rule coverage, expected " + expected + " states");
+      }
       console.log(name, violation || "OK", log.match(/\d+ distinct states found/)?.[0] ?? "");
     } finally { rmSync(cwd,{recursive:true,force:true}); }
   }
