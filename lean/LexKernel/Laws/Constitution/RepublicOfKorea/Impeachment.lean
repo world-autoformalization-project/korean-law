@@ -29,8 +29,8 @@ def RULE_KR_65_1 : 규범 where
   primary := power
   interpretiveCommitments := [
     {phrase := "그 직무집행에 있어서 헌법이나 법률을 위배한 때"
-     choice := "직무 관련 위배 여부를 국회 부담의 고도 개연성 슬롯으로 둠"
-     rationale := "이 조문에 증명도 규정이 없어 실체적 소추 근거를 시험하는 모형의 전제로 한정함"}]
+     choice := "직무집행에 관한 구체적 위배 여부는 적용 조항과 이유를 밝힌 법률 평가로 둠"
+     rationale := "가결 사실이나 표결 수만으로 직무상 위배를 확정하지 않음"}]
 
 private def roll : RosterSpec where
   id := "impeachmentMembers"

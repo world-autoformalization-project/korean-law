@@ -1855,11 +1855,9 @@
                                                                       {
                                                                         "args": [
                                                                           "KR-SLOT-71-SUSPENSION",
-                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미침",
-                                                                          "assembly",
-                                                                          "highProbability"
+                                                                          "대행자 본래 직위의 권한행사 정지가 이 대행 권한에도 미치는가"
                                                                         ],
-                                                                        "op": "slot"
+                                                                        "op": "legalAssessment"
                                                                       }
                                                                     ],
                                                                     "op": "and"

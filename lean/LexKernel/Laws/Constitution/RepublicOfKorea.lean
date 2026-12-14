@@ -83,7 +83,7 @@ def RULE_KR_75 : 규범 where
     ⟨⟨⟨"president"⟩,⟨"presidency"⟩⟩,{id := "issue_delegated_decree"},⟨"decree"⟩⟩ "assembly"
   interpretiveCommitments := [
     {phrase := "구체적으로 범위를 정하여 위임받은 사항"
-     choice := "위임의 구체성과 해당 안건의 범위 판단은 대통령 부담의 고도 개연성 슬롯으로 둠"
+     choice := "위임 범위의 구체성과 해당 안건의 범위 내 해당성을 모두 확인한 법률 평가를 요구함"
      rationale := "위임명령 경로만 다루며 집행명령은 별도로 판단해야 함. 개별 법률의 수권 규칙은 해당 법률에서 확인함"}]
 
 def statute : StatutePackage where

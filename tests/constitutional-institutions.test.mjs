@@ -378,10 +378,21 @@ test("a Prime Minister's own suspension needs both service and scope to affect s
   check(pm,{"65-3":true,"71":true,"111-2-EXERCISE":true});
   const served=patch(pm,{events:{impeachmentServiceDate:"2026-03-03"}});
   check(served,{"65-3":true,"111-2-EXERCISE":"unknown"});
-  for(const kind of ["proved","disproved"]) {
-    check({...served,slotInputs:{"KR-SLOT-71-SUSPENSION":{kind,std:"highProbability"}}},
-      {"111-2-EXERCISE":kind==="disproved"});
+  for(const value of [true,false]) {
+    const answer={kind:"assessment",value,basis:"헌법 제65조 제3항 및 제71조",
+      reason:value?"정지된 직위에 기초한 대행에도 정지가 미침":"정지는 본래 직무에 한정됨"};
+    check({...served,slotInputs:{"KR-SLOT-71-SUSPENSION":answer}},
+      {"111-2-EXERCISE":!value});
   }
+});
+
+test("the legal ground for impeachment stays independent of a passing vote",()=>{
+  const key="KR-SLOT-65-1-VIOLATION";
+  const positive=decided.slotInputs[key];
+  check({...pending,slotInputs:{[key]:positive}},{"65-1":true,"65-2":true,"65-2-EXERCISE":true});
+  check({...pending,slotInputs:{[key]:{...positive,value:false,reason:"법률안 전체에 대한 적법한 재의 요구임"}}},
+    {"65-1":false,"65-2":true,"65-2-EXERCISE":false});
+  check({...pending,slotInputs:{[key]:"undecided"}},{"65-1":"unknown","65-2":true,"65-2-EXERCISE":"unknown"});
 });
 
 test("the three routes have separate quotas, evidence and appointment duties",()=>{

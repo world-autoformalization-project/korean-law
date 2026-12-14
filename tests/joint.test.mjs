@@ -28,13 +28,16 @@ const bill = (bill, day = "2026-02-10", promulgator = "P") =>
   row("legislation","law-"+bill,{assembly:"A",bill,government:"G",incumbent:"P",promulgator,returningOfficer:"P"},
     {assemblyMotionIsBill:true,noBillReturnWithin15Days:true,billPromulgatedBySpeaker:false,noSpecialCommencement:true},
     {billGovernmentReceiptDate:"2026-02-02",billPromulgationDate:day});
-const proved = {kind:"proved",std:"highProbability"};
+const violation = {kind:"assessment",value:true,basis:"헌법 제65조 제1항 및 제7조 제1항",
+  reason:"가정된 행위에서 공익을 배제하고 전적으로 사익을 추구해 공무원의 헌법상 의무를 위반함"};
+const suspension = value => ({kind:"assessment",value,basis:"헌법 제65조 제3항 및 제71조",
+  reason:value?"이 소추에서 정지된 직위에 기초한 대행에도 정지가 미침":"이 소추의 정지는 본래 직무에 한정됨"});
 function motion(id, officer = "P", date = "2026-02-10", office = "presidency") {
   const q = row("impeachment","case-"+id,{assembly:"A",impeachmentMotion:id,officer,office,constitutionalCourt:"CC"},
     {impeachmentStillPending:true,otherImpeachableOfficer:true},
     {impeachmentVoteDate:"2026-02-03",impeachmentServiceDate:date},
     {impeachmentMembers:roster("signedYes","signedYes","unsignedOther")});
-  q.slotInputs = {"KR-SLOT-65-1-VIOLATION":proved};
+  q.slotInputs = {"KR-SLOT-65-1-VIOLATION":violation};
   return q;
 }
 const appoint = (id, day = "2026-02-10", appointer = "P") =>
@@ -157,7 +160,7 @@ test("the caller cannot spoof a producer, override a join, or supply evidence in
     session(vote("B"),badType),session(vote("B"),localVote),session(vote("B"),vote("B")),
     session(hidden,motion("1")),session(forged),session(appoint("J","2026-02-12","stranger")),
     session({...vote("B"),ruleIds:["RULE-KR-49-PASS"]}),{...session(vote("B")),relations:[]},
-    session({...vote("B"),stipulatedJudgments:[]}),session({...appoint("J"),slotInputs:{"KR-SLOT-65-1-VIOLATION":proved}})
+    session({...vote("B"),stipulatedJudgments:[]}),session({...appoint("J"),slotInputs:{"KR-SLOT-65-1-VIOLATION":violation}})
   ];
   for (const q of run(bad)) assert.ok(q.error,"accepted malformed joint input");
 });
@@ -170,8 +173,8 @@ test("each substitute faces every linked suspension with the burden local to tha
   j.facts["appoint_constitutional_justice.inActingScope"] = true;
   const first = motion("1","S","2026-02-07","minister");
   const second = motion("2","S","2026-02-09","other");
-  first.slotInputs["KR-SLOT-71-SUSPENSION"] = {...proved,kind:"disproved"};
-  second.slotInputs["KR-SLOT-71-SUSPENSION"] = proved;
+  first.slotInputs["KR-SLOT-71-SUSPENSION"] = suspension(false);
+  second.slotInputs["KR-SLOT-71-SUSPENSION"] = suspension(true);
   const [free,barred] = run([session(j,term,first),session(j,term,first,second)]);
   assert.equal(appointed(free,"J"),"true");
   assert.equal(appointed(barred,"J"),"false");
@@ -353,8 +356,8 @@ test("the same substitute may act again only within a separately supported term 
   unsupported.facts.primeMinisterAvailable = false;
   const first = motion("M","S","2026-02-12","minister");
   const second = motion("N","S","2026-02-07","minister");
-  first.slotInputs["KR-SLOT-71-SUSPENSION"] = proved;
-  second.slotInputs["KR-SLOT-71-SUSPENSION"] = {...proved,kind:"disproved"};
+  first.slotInputs["KR-SLOT-71-SUSPENSION"] = suspension(true);
+  second.slotInputs["KR-SLOT-71-SUSPENSION"] = suspension(false);
   const [yes,no,bar,reverse,holder] = run([session(s,t,early,gap,late),session(s,unsupported,early,gap,late),
     session(s,t,early,late,first,second),session(second,first,late,early,t,s),
     session(s,t,appoint("P1","2026-02-09"),appoint("P2","2026-02-10"),appoint("P3","2026-02-13"))]);
@@ -365,4 +368,17 @@ test("the same substitute may act again only within a separately supported term 
   assert.equal(appointed(holder,"P1"),"false");
   assert.equal(appointed(holder,"P2"),"true");
   assert.equal(appointed(holder,"P3"),"false");
+});
+
+test("joint impeachment rows cannot qualify proof grades as a legal conclusion",()=>{
+  const requests = ["KR-SLOT-65-1-VIOLATION","KR-SLOT-71-SUSPENSION"].map(key=>{
+    const q=motion("A");
+    q.slotInputs[key]={kind:"proved",std:"beyondReasonableDoubt"};
+    return session(vote("B"),bill("B"),appoint("J"),q);
+  });
+  for(const cli of [false,true]){
+    const [valid,...invalid]=run([session(vote("B"),bill("B"),appoint("J"),motion("A")),...requests],cli);
+    assert.equal(valid.error,undefined);
+    for(const out of invalid)assert.match(out.error,/wrong slot input kind/);
+  }
 });

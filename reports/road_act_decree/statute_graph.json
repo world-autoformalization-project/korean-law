@@ -30,7 +30,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 신청인 부담 슬롯으로 둠",
+          "choice": "가로등·나머지 명시 열거·유사성을 독립 경로로 두고 유사성은 열거된 시설과의 비교 근거를 갖춘 법률 평가로 둠",
           "phrase": "그 밖에 이와 유사한 것",
           "rationale": "제1호 불해당만으로 다른 호의 대상까지 부정하지 않음",
           "status": "modelingAssumption"
@@ -95,11 +95,9 @@
               {
                 "args": [
                   "ROAD-SLOT-55-SIMILAR",
-                  "제1호에 열거된 것과 유사한 시설",
-                  "applicant",
-                  "highProbability"
+                  "이 시설이 도로법 시행령 제55조 제1호에 열거된 시설과 유사한 것에 해당하는가"
                 ],
-                "op": "slot"
+                "op": "legalAssessment"
               }
             ],
             "op": "or"
