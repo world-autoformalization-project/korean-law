@@ -26,10 +26,10 @@
 원문 CIVIL-ART-109-2 · SHA-256 284b130e2e7e62201cbfc2a7a5e6c023634fd81c4061cb2cc8659ccc443a3b47
 
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 (RULE-CIVIL-142-MISTAKE의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)) 그리고 (미결 판단 취소에 대한 보호를 구하는 자의 제삼자 해당성 (CIVIL-SLOT-THIRD-PARTY · highProbability · 부담 thirdParty) 그리고 미결 판단 착오에 관한 제삼자의 선의 (CIVIL-SLOT-MISTAKE-GOOD-FAITH · highProbability · 부담 thirdParty))))
+- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 (RULE-CIVIL-142-MISTAKE의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)) 그리고 ((미결 판단 보호를 구하는 자가 주장한 원행위 관련 거래 등 관여 사실이 있었음 (CIVIL-SLOT-THIRD-PARTY-FACTS · highProbability · 부담 thirdParty) 그리고 법률 판단 이 관여 사실에 비추어 취소에 대한 보호를 구하는 자가 해당 조항의 제삼자에 해당하는가 (CIVIL-SLOT-THIRD-PARTY · 근거와 이유 필요)) 그리고 미결 판단 착오에 관한 제삼자의 선의 (CIVIL-SLOT-MISTAKE-GOOD-FAITH · highProbability · 부담 thirdParty))))
 - 예외 없음
 - 도출 지위 면책 · thirdParty → canceller · 작위 assert_mistake_cancellation
-- 해석 선택 [modelingAssumption] 선의의 제삼자 → 보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형 (상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출)
+- 해석 선택 [modelingAssumption] 선의의 제삼자 → 보호를 구하는 자의 관여 사실과 원인별 선의는 그가 증명하고 제삼자 해당성은 법률상 평가로 확인 (관여 사실만으로 보호 범위를 정하지 않고 상대방의 인식과 구분하여 대항 제한만 도출)
 - 대조 항목 ‘전항’ → `/pre/args/1/args/0/args/0` = `RULE-CIVIL-142-MISTAKE` · 검토 대기
 - 대조 항목 ‘선의’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-MISTAKE-GOOD-FAITH` · 검토 대기
 - 대조 항목 ‘대항하지 못한다’ → `/effect/kind` = `immunity` · 검토 대기
@@ -73,10 +73,10 @@
 원문 CIVIL-ART-110-3 · SHA-256 85f95621d42196ab54fffc174372b076b334715096973e858e9c769c2fdbf42d
 
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 (RULE-CIVIL-142-INDUCEMENT의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)) 그리고 (미결 판단 취소에 대한 보호를 구하는 자의 제삼자 해당성 (CIVIL-SLOT-THIRD-PARTY · highProbability · 부담 thirdParty) 그리고 미결 판단 사기·강박에 관한 제삼자의 선의 (CIVIL-SLOT-INDUCEMENT-GOOD-FAITH · highProbability · 부담 thirdParty))))
+- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 (RULE-CIVIL-142-INDUCEMENT의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate)) 그리고 ((미결 판단 보호를 구하는 자가 주장한 원행위 관련 거래 등 관여 사실이 있었음 (CIVIL-SLOT-THIRD-PARTY-FACTS · highProbability · 부담 thirdParty) 그리고 법률 판단 이 관여 사실에 비추어 취소에 대한 보호를 구하는 자가 해당 조항의 제삼자에 해당하는가 (CIVIL-SLOT-THIRD-PARTY · 근거와 이유 필요)) 그리고 미결 판단 사기·강박에 관한 제삼자의 선의 (CIVIL-SLOT-INDUCEMENT-GOOD-FAITH · highProbability · 부담 thirdParty))))
 - 예외 없음
 - 도출 지위 면책 · thirdParty → canceller · 작위 assert_inducement_cancellation
-- 해석 선택 [modelingAssumption] 선의의 제삼자 → 보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형 (상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출)
+- 해석 선택 [modelingAssumption] 선의의 제삼자 → 보호를 구하는 자의 관여 사실과 원인별 선의는 그가 증명하고 제삼자 해당성은 법률상 평가로 확인 (관여 사실만으로 보호 범위를 정하지 않고 상대방의 인식과 구분하여 대항 제한만 도출)
 - 대조 항목 ‘전2항’ → `/pre/args/1/args/0/args/0` = `RULE-CIVIL-142-INDUCEMENT` · 검토 대기
 - 대조 항목 ‘선의’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-INDUCEMENT-GOOD-FAITH` · 검토 대기
 - 대조 항목 ‘대항하지 못한다’ → `/effect/kind` = `immunity` · 검토 대기
@@ -102,11 +102,12 @@
 원문 CIVIL-ART-114-1 · SHA-256 53febbeab635a3bb499af4ea0fff33b9a3a80296aad70dc84ba25a2718338cd9
 
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 ((이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 (부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 미결 판단 해당 취소가 대리권 범위에 속함 (CIVIL-SLOT-CANCELLATION-AUTHORITY · highProbability · 부담 canceller)))) 그리고 (본인을 위한 취소임을 표시함 (cancellationDisclosedPrincipal · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 RULE-CIVIL-111-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct))))
+- 요건 ((이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 (부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (미결 판단 권한 수여 등 이번 대리의 근거로 주장한 사실이 있었음 (CIVIL-SLOT-AGENCY-BASIS · highProbability · 부담 canceller) 그리고 법률 판단 이 근거에서 인정되는 대리권 범위에 해당 취소가 포함되는가 (CIVIL-SLOT-CANCELLATION-AUTHORITY · 근거와 이유 필요))))) 그리고 (본인을 위한 취소임을 표시함 (cancellationDisclosedPrincipal · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 RULE-CIVIL-111-1의 지지 경로로 성립한 판단 (제도적 사실 cancellation_notice_received(canceller, counterparty, civilAct))))
 - 예외 없음
 - 도출 제도적 사실 cancellation_notice_attributed_to_principal(declarant, counterparty, civilAct)
+- 해석 선택 [modelingAssumption] 권한내에서 → 취소권 행사자가 대리의 근거 사실을 증명하고 이 취소가 권한 범위에 드는지는 별도로 평가 (대리인으로 행위한 사실이나 권한 수여 사실만으로 해당 취소의 권한을 확정하지 않음)
 - 해석 선택 [modelingAssumption] 직접 본인에게 → 도달한 대리인의 취소 의사표시를 표의자 본인에게 귀속 (귀속과 본래의 취소원인 및 취소권 존속을 구별하고 현명한 능동대리만 심사)
-- 대조 항목 ‘권한내에서’ → `/pre/args/0/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-CANCELLATION-AUTHORITY` · 검토 대기
+- 대조 항목 ‘권한내에서’ → `/pre/args/0/args/1/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-CANCELLATION-AUTHORITY` · 검토 대기
 - 대조 항목 ‘본인을 위한 것임을 표시’ → `/pre/args/1/args/0/args/0` = `cancellationDisclosedPrincipal` · 검토 대기
 - 대조 항목 ‘직접 본인에게’ → `/conclusions/0/args/0` = `cancellation_notice_attributed_to_principal` · 검토 대기
 
@@ -117,9 +118,10 @@
 원문 CIVIL-ART-140 · SHA-256 d0d3585404d4139ddeebca075546db9be6176a6318eb0db63b41c49bc88bbf3f
 
 - 적용 기준 civilActDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 ((RULE-CIVIL-109-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1)) 또는 (RULE-CIVIL-110-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1)) 또는 RULE-CIVIL-5-2의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2)))) 그리고 (((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 또는 (이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 (부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 미결 판단 해당 취소가 대리권 범위에 속함 (CIVIL-SLOT-CANCELLATION-AUTHORITY · highProbability · 부담 canceller))))) 그리고 (추인·기간 경과 등으로 인한 취소권 소멸 없음 (cancellationPowerPreserved · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지))))
+- 요건 ((RULE-CIVIL-109-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1)) 또는 (RULE-CIVIL-110-1의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1)) 또는 RULE-CIVIL-5-2의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2)))) 그리고 (((부정(이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 ((이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive))) 또는 (이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive))))) 또는 (이번 표시에 표의자의 대리인 자격으로 행위 (cancellerIsAgent · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 (부정(이번 표시에 표의자 본인 자격으로 행위 (cancellerIsDeclarant · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (부정(이번 표시에 승계인 자격으로 행위 (cancellerIsSuccessor · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 그리고 (미결 판단 권한 수여 등 이번 대리의 근거로 주장한 사실이 있었음 (CIVIL-SLOT-AGENCY-BASIS · highProbability · 부담 canceller) 그리고 법률 판단 이 근거에서 인정되는 대리권 범위에 해당 취소가 포함되는가 (CIVIL-SLOT-CANCELLATION-AUTHORITY · 근거와 이유 필요)))))) 그리고 (추인·기간 경과 등으로 인한 취소권 소멸 없음 (cancellationPowerPreserved · 증명도 highProbability · 부담 canceller · 역할 constitutive) 그리고 civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지))))
 - 예외 없음
 - 도출 지위 권능 · canceller → counterparty · 작위 cancel_civil_act
+- 해석 선택 [modelingAssumption] 대리인 → 대리의 근거 사실과 해당 취소 권한의 법률상 평가를 제114조 제1항과 공통으로 확인 (본인이나 승계인이 직접 취소하는 경우에는 대리 관련 입력을 요구하지 않음)
 - 해석 선택 [modelingAssumption] 취소할 수 있는 법률행위 → 한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사 (미성년자의 동의 흠결도 포함하며 포괄적 취소에 관해 추인과 취소권 기간은 별도 확인을 요구)
 - 대조 항목 ‘대리인’ → `/pre/args/1/args/0/args/1/args/0/args/0` = `cancellerIsAgent` · 검토 대기
 - 대조 항목 ‘승계인’ → `/pre/args/1/args/0/args/0/args/1/args/1/args/0/args/0` = `cancellerIsSuccessor` · 검토 대기
@@ -376,11 +378,11 @@
 원문 CIVIL-ADD-21454-2 · SHA-256 7d0fd026a8446073a092aec7cd76341275b65723ab337a01c7f3deab06a4d321
 
 - 적용 기준 asOf · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (2024-04-25 ≤ successionOpeningDate 그리고 (부정(2026-03-17 ≤ successionOpeningDate) 그리고 (부정(2026-03-17 ≤ civilLossConductDate) 그리고 미결 판단 제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함 (CIVIL-SLOT-LOSS-CONDUCT · highProbability · 부담 heir))))
+- 요건 (2024-04-25 ≤ successionOpeningDate 그리고 (부정(2026-03-17 ≤ successionOpeningDate) 그리고 (부정(2026-03-17 ≤ civilLossConductDate) 그리고 법률 판단 기록된 행위가 제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당하는가 (CIVIL-SLOT-LOSS-CONDUCT · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 earlier_succession_loss_provisions_apply(estate, predecessor, lossConduct)
 - 해석 선택 [modelingAssumption] 제1001조 및 제1010조 → 시행 전에 개시된 상속 중 제1004조의2 관련 부분에 한정 (시행 후 개시 사건은 본문 경로가 처리하며 제1008조 단서와 다른 대습 사유를 포함하지 않음)
-- 해석 선택 [modelingAssumption] 해당하는 행위 → 해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인 (행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음)
+- 해석 선택 [modelingAssumption] 해당하는 행위 → 해당 피대습자가 실제로 한 행위의 일자와 각 호 해당성에 관한 법률상 평가를 독립적으로 확인 (행위 일자로 법률상 평가를 대체하거나 행위가 각 호에 해당한다는 이유만으로 상속권 상실을 추론하지 않음)
 - 대조 항목 ‘2024년 4월 25일 이후’ → `/pre/args/0/args/0/dayLE/earlier/fixed/date` = `2024-04-25` · 검토 대기
 - 대조 항목 ‘이 법 시행 전에’ → `/pre/args/1/args/1/args/0/args/0/args/0/dayLE/earlier/fixed/date` = `2026-03-17` · 검토 대기
 - 대조 항목 ‘해당하는 행위’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-LOSS-CONDUCT` · 검토 대기

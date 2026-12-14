@@ -249,3 +249,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [후소에서의 판단](../docs/semantics/civil-review.md)은 전소 판결의 확정과 기판력 범위를 먼저 평가하고, 별도 근거가 있는 우선관계를 반영합니다. 판결 목록과 비교 근거 목록을 각각 열어 둘 수 있습니다. 금액이 일부만 겹치면 `paths.parts`에서 구간별 충돌과 우선관계를 확인합니다. 전액에 대한 전제는 모든 구간의 확정 판단이 같을 때만 확정됩니다.
 
 [민사소송법 입력](../docs/semantics/civil-procedure.md)에서 상소 적법성, 쟁점 동일성 및 효력 대상자 자격은 법률 판단으로 받습니다. 주문 문언·목적물 소지·소송수행·추후보완 장애의 증명은 별도 슬롯에 기록합니다.
+
+[민법 취소](../docs/semantics/civil-cancellation.md)는 제삼자 해당성과 대리권 범위를 법률상 평가로 받고 관여 사실과 대리의 근거 사실은 따로 확인합니다. [상속 적용례](../docs/semantics/succession.md)에서도 행위일, 법정 행위 해당성 평가, 상속권 상실을 구분합니다.

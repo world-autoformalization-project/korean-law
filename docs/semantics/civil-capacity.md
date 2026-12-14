@@ -13,7 +13,8 @@
 | 법정대리인이 그 재산의 처분을 허락했고 행위 당시에도 그 허락이 있었는가 | `facts.dispositionPermissionAtAct` |
 | 이 처분이 허락에서 정한 범위에 드는가 | [빈 슬롯](../../lean/LexKernel/Laws/Statutes/CivilCode/Slots.lean) `slotInputs.CIVIL-SLOT-DISPOSITION-SCOPE` |
 | 법정대리인이 이 개별 법률행위에 동의했는가 | 제5조 제2항의 `facts.representativeConsentAtAct` |
-| 대리인의 취소가 대리권 범위에 드는가 | 제114조의 `slotInputs.CIVIL-SLOT-CANCELLATION-AUTHORITY` |
+| 이번 대리의 근거가 되는 사실이 있었는가 | 제114조와 제140조의 증명 슬롯 `CIVIL-SLOT-AGENCY-BASIS` |
+| 대리인의 취소가 대리권 범위에 드는가 | 제114조와 제140조의 법률상 평가 `CIVIL-SLOT-CANCELLATION-AUTHORITY` |
 
 제6조의 두 입력에 상대방 부담과 고도의 개연성 기준을 적용한 것은 모형 선택이다. 허락의 효력과 재산의 동일성은 외부에서 확인한다. 액수나 재산 명칭으로 허락의 범위를 추정하지 않는다. 종전의 단일 키 `dispositionWithinPermission`은 사용하지 않는다. 종전 값이 거짓이었다면 허락 자체가 없었는지, 실제 처분이 범위를 벗어났는지 자료에 따라 구분해야 한다.
 

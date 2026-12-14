@@ -8,6 +8,15 @@ const {request} = JSON.parse(readFileSync("tests/vectors/civil_code.json"))
   .find(v => v.vectorId === "CIVIL_THIRD_PARTY_FRAUD");
 const yes = {kind:"proved",std:"highProbability"};
 const no = {kind:"disproved",std:"highProbability"};
+const grant = "CIVIL-SLOT-AGENCY-BASIS";
+const scope = "CIVIL-SLOT-CANCELLATION-AUTHORITY";
+const authoritySlots = value => ({
+  [grant]:yes,
+  [scope]: value === undefined ? undefined : {
+    kind:"assessment",value,basis:"민법 제114조 제1항 및 제140조",
+    reason:value ? "취소까지 명시적으로 맡긴 범위에 든다." : "대금 수령만 맡겨 취소까지 포함되지 않는다."
+  }
+});
 function evaluate({facts,slots,events,asOf} = {}) {
   const input = JSON.stringify({
     timeline:{asOf:asOf ?? request.timeline.asOf,events:{...request.timeline.events,...events}},
@@ -48,7 +57,10 @@ test("mistake requires materiality and distinguishes a missing defence from fail
 });
 
 test("lack of third-party protection cannot undo cancellation or imply opposability", () => {
-  for (const [slot,value,expected] of [["THIRD-PARTY",no,"false"],
+  const outside = {kind:"assessment",value:false,basis:"민법 제110조 제3항",
+    reason:"단순한 계약 중개만으로 이 거래의 제삼자에 해당하지 않는다."};
+  for (const [slot,value,expected] of [["THIRD-PARTY",outside,"false"],["THIRD-PARTY",undefined,"unknown"],
+    ["THIRD-PARTY-FACTS",no,"false"],["THIRD-PARTY-FACTS",undefined,"unknown"],
     ["INDUCEMENT-GOOD-FAITH",no,"false"],["INDUCEMENT-GOOD-FAITH",undefined,"unknown"]]) {
     const r = evaluate({slots:{["CIVIL-SLOT-"+slot]:value}});
     assert.equal(r("110-3").pleadingClosure,expected);
@@ -80,14 +92,33 @@ test("directed notice, chronology and the continued power are independent prereq
 });
 
 test("Art. 114(1) attributes the notice only if agency, authority and disclosure are established", () => {
-  for (const [authority,disclosed,expected] of [[yes,true,"true"],[yes,false,"false"],
-    [undefined,true,"unknown"],[no,true,"false"]]) {
+  for (const [authority,disclosed,expected] of [[true,true,"true"],[true,false,"false"],
+    [undefined,true,"unknown"],[false,true,"false"]]) {
     const r = evaluate({facts:{cancellerIsDeclarant:false,cancellerIsAgent:true,
-      cancellationDisclosedPrincipal:disclosed},slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":authority}});
+      cancellationDisclosedPrincipal:disclosed},slots:authoritySlots(authority)});
     assert.equal(r("111-1").pleadingClosure,"true");
     assert.equal(r("114-1").pleadingClosure,expected);
     assert.equal(r("141").pleadingClosure,expected);
     if (!disclosed) assert.equal(r("140").effect.kind,"power");
+  }
+});
+
+test("a proof cannot answer a legal question, even in a branch the applicant does not use", () => {
+  for (const key of [scope,"CIVIL-SLOT-THIRD-PARTY","CIVIL-SLOT-LOSS-CONDUCT"]) {
+    const input = JSON.stringify({...request,slotInputs:{...request.slotInputs,[key]:yes}})+"\n";
+    const out = JSON.parse(execFileSync(cli,["eval"],{input,encoding:"utf8"}));
+    assert.match(out.error,/wrong slot input kind/);
+    assert.equal(out.rules,undefined);
+  }
+});
+
+test("a legal assessment cannot prove the facts on which the agent relies", () => {
+  const facts = {cancellerIsDeclarant:false,cancellerIsAgent:true,cancellationDisclosedPrincipal:true};
+  const failed = {kind:"unproven",std:"highProbability",burdenBearer:"canceller"};
+  for (const [basis,expected] of [[undefined,"unknown"],[no,"false"],[failed,"false"]]) {
+    const r = evaluate({facts,slots:{...authoritySlots(true),[grant]:basis}});
+    for (const id of ["114-1","140","142","141"]) assert.equal(r(id).pleadingClosure,expected,id);
+    if (basis === failed) assert.equal(r("140").epistemic,"unknown");
   }
 });
 
@@ -111,7 +142,7 @@ test("Art. 141 preserves the original actor's limited restitution independently 
     [true,true,undefined,"unknown"],[true,false,yes,"false"],[false,true,yes,"false"]]) {
     const r = evaluate({facts:{declarantHadLimitedCapacity:limited,declarantReceivedBenefit:received,
       cancellerIsDeclarant:false,cancellerIsAgent:true,cancellationDisclosedPrincipal:true},
-      slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":yes,"CIVIL-SLOT-RETAINED-BENEFIT":retained}});
+      slots:{...authoritySlots(true),"CIVIL-SLOT-RETAINED-BENEFIT":retained}});
     assert.equal(r("141").validity,"LexKernel.LegalValidity.void");
     const duty = r("141-RESTITUTION");
     assert.equal(duty.pleadingClosure,expected);
@@ -187,8 +218,8 @@ test("a later ground cannot borrow a minor's completed exercise for a different 
 
 test("authority, agency, attribution and address must hold at receipt, even in a later record", () => {
   const agency = {facts:{cancellerIsDeclarant:false,cancellerIsAgent:true,cancellationDisclosedPrincipal:true},
-    slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":yes}};
-  for (const key of ["cancellationPowerPreserved","CIVIL-SLOT-CANCELLATION-AUTHORITY",
+    slots:authoritySlots(true)};
+  for (const key of ["cancellationPowerPreserved",grant,scope,
     "cancellationDisclosedPrincipal","cancellationDirectedToCounterparty","civilCounterpartyDetermined"]) {
     const late = cancellation({...agency,timeline:{evidenceFrom:{[key]:"2026-06-16"}}});
     for (const id of ["140","114-1"]) assert.equal(late.status(id),"true",key);
@@ -197,7 +228,7 @@ test("authority, agency, attribution and address must hold at receipt, even in a
     const provedLater = cancellation({...agency,timeline:{disclosed:{[key]:"2026-06-16"}}});
     assert.equal(provedLater.status("141"),"true",key);
   }
-  const noAgency = cancellation({...agency,slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":no}});
+  const noAgency = cancellation({...agency,slots:authoritySlots(false)});
   assert.equal(noAgency.status("142-MINOR"),"false");
 });
 
@@ -239,7 +270,7 @@ test("Art. 6 separates permission, scope of that permission and individual conse
   assert.equal(individual.status("5-1"),"true");
   assert.equal(individual.status("5-2"),"false");
   const unrelated = cancellation({facts:{dispositionPermissionAtAct:true},
-    slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":yes}});
+    slots:authoritySlots(true)});
   assert.equal(unrelated.status("6"),"unknown");
   assert.equal(unrelated.rule("5-1").epistemic,"unknown");
   assert.equal(unrelated.status("5-1"),"unknown");
@@ -262,9 +293,9 @@ test("Art. 6 checks the two observations at the modeled proof threshold", () => 
 test("one notice cannot borrow an alternative capacity to bypass authority", () => {
   for (const facts of [{cancellerIsAgent:true}, {cancellerIsSuccessor:true},
     {cancellerIsDeclarant:false,cancellerIsSuccessor:true,cancellerIsAgent:true}]) {
-    for (const authority of [yes,no]) {
+    for (const authority of [true,false]) {
       const r = evaluate({facts:{...facts,cancellationDisclosedPrincipal:true},
-        slots:{"CIVIL-SLOT-CANCELLATION-AUTHORITY":authority}});
+        slots:authoritySlots(authority)});
       for (const id of ["114-1","140","142","141"]) assert.equal(r(id).pleadingClosure,"false",id);
     }
   }

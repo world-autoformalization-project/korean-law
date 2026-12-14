@@ -3769,9 +3769,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형",
+          "choice": "보호를 구하는 자의 관여 사실과 원인별 선의는 그가 증명하고 제삼자 해당성은 법률상 평가로 확인",
           "phrase": "선의의 제삼자",
-          "rationale": "상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출",
+          "rationale": "관여 사실만으로 보호 범위를 정하지 않고 상대방의 인식과 구분하여 대항 제한만 도출",
           "status": "modelingAssumption"
         }
       ],
@@ -3936,12 +3936,24 @@
                 "args": [
                   {
                     "args": [
-                      "CIVIL-SLOT-THIRD-PARTY",
-                      "취소에 대한 보호를 구하는 자의 제삼자 해당성",
-                      "thirdParty",
-                      "highProbability"
+                      {
+                        "args": [
+                          "CIVIL-SLOT-THIRD-PARTY-FACTS",
+                          "보호를 구하는 자가 주장한 원행위 관련 거래 등 관여 사실이 있었음",
+                          "thirdParty",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "CIVIL-SLOT-THIRD-PARTY",
+                          "이 관여 사실에 비추어 취소에 대한 보호를 구하는 자가 해당 조항의 제삼자에 해당하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   },
                   {
                     "args": [
@@ -4230,9 +4242,9 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "보호를 구하는 제삼자가 해당성과 선의를 증명하는 모형",
+          "choice": "보호를 구하는 자의 관여 사실과 원인별 선의는 그가 증명하고 제삼자 해당성은 법률상 평가로 확인",
           "phrase": "선의의 제삼자",
-          "rationale": "상대방의 인식과 별개로 해당 취소원인에 대한 선의를 심사하고 대항 제한만 도출",
+          "rationale": "관여 사실만으로 보호 범위를 정하지 않고 상대방의 인식과 구분하여 대항 제한만 도출",
           "status": "modelingAssumption"
         }
       ],
@@ -4397,12 +4409,24 @@
                 "args": [
                   {
                     "args": [
-                      "CIVIL-SLOT-THIRD-PARTY",
-                      "취소에 대한 보호를 구하는 자의 제삼자 해당성",
-                      "thirdParty",
-                      "highProbability"
+                      {
+                        "args": [
+                          "CIVIL-SLOT-THIRD-PARTY-FACTS",
+                          "보호를 구하는 자가 주장한 원행위 관련 거래 등 관여 사실이 있었음",
+                          "thirdParty",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "CIVIL-SLOT-THIRD-PARTY",
+                          "이 관여 사실에 비추어 취소에 대한 보호를 구하는 자가 해당 조항의 제삼자에 해당하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   },
                   {
                     "args": [
@@ -4530,6 +4554,12 @@
       "category": "constitutive",
       "commitments": [
         {
+          "choice": "취소권 행사자가 대리의 근거 사실을 증명하고 이 취소가 권한 범위에 드는지는 별도로 평가",
+          "phrase": "권한내에서",
+          "rationale": "대리인으로 행위한 사실이나 권한 수여 사실만으로 해당 취소의 권한을 확정하지 않음",
+          "status": "modelingAssumption"
+        },
+        {
           "choice": "도달한 대리인의 취소 의사표시를 표의자 본인에게 귀속",
           "phrase": "직접 본인에게",
           "rationale": "귀속과 본래의 취소원인 및 취소권 존속을 구별하고 현명한 능동대리만 심사",
@@ -4637,12 +4667,24 @@
                       },
                       {
                         "args": [
-                          "CIVIL-SLOT-CANCELLATION-AUTHORITY",
-                          "해당 취소가 대리권 범위에 속함",
-                          "canceller",
-                          "highProbability"
+                          {
+                            "args": [
+                              "CIVIL-SLOT-AGENCY-BASIS",
+                              "권한 수여 등 이번 대리의 근거로 주장한 사실이 있었음",
+                              "canceller",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                              "이 근거에서 인정되는 대리권 범위에 해당 취소가 포함되는가"
+                            ],
+                            "op": "legalAssessment"
+                          }
                         ],
-                        "op": "slot"
+                        "op": "and"
                       }
                     ],
                     "op": "and"
@@ -4717,6 +4759,12 @@
       },
       "category": "competence",
       "commitments": [
+        {
+          "choice": "대리의 근거 사실과 해당 취소 권한의 법률상 평가를 제114조 제1항과 공통으로 확인",
+          "phrase": "대리인",
+          "rationale": "본인이나 승계인이 직접 취소하는 경우에는 대리 관련 입력을 요구하지 않음",
+          "status": "modelingAssumption"
+        },
         {
           "choice": "한 표시에서 본인·승계인·대리인 중 한 자격을 명시하고 같은 행위의 취소 원인과 해당 권능을 심사",
           "phrase": "취소할 수 있는 법률행위",
@@ -5073,12 +5121,24 @@
                               },
                               {
                                 "args": [
-                                  "CIVIL-SLOT-CANCELLATION-AUTHORITY",
-                                  "해당 취소가 대리권 범위에 속함",
-                                  "canceller",
-                                  "highProbability"
+                                  {
+                                    "args": [
+                                      "CIVIL-SLOT-AGENCY-BASIS",
+                                      "권한 수여 등 이번 대리의 근거로 주장한 사실이 있었음",
+                                      "canceller",
+                                      "highProbability"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "CIVIL-SLOT-CANCELLATION-AUTHORITY",
+                                      "이 근거에서 인정되는 대리권 범위에 해당 취소가 포함되는가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
                                 ],
-                                "op": "slot"
+                                "op": "and"
                               }
                             ],
                             "op": "and"
@@ -8457,9 +8517,9 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "해당 피대습자에 대한 관련 행위의 법적 평가와 일자를 독립적으로 확인",
+          "choice": "해당 피대습자가 실제로 한 행위의 일자와 각 호 해당성에 관한 법률상 평가를 독립적으로 확인",
           "phrase": "해당하는 행위",
-          "rationale": "행위가 있어도 상속권 상실이 확정됐다고 추론하지 않음",
+          "rationale": "행위 일자로 법률상 평가를 대체하거나 행위가 각 호에 해당한다는 이유만으로 상속권 상실을 추론하지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -8571,11 +8631,9 @@
                   {
                     "args": [
                       "CIVIL-SLOT-LOSS-CONDUCT",
-                      "제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당함",
-                      "heir",
-                      "highProbability"
+                      "기록된 행위가 제1004조의2 제1항 각 호 또는 제3항 각 호의 행위에 해당하는가"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   }
                 ],
                 "op": "and"

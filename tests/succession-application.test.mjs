@@ -68,6 +68,10 @@ test("Act 21454 separates commencement, opening, conduct and legal loss",()=>{
   const unrecorded=run(c=>c.timeline.recorded={civilLossConductDate:"2026-07-01"});
   assert.equal(unrecorded(special).epistemic,"unknown");
   assert.equal(run(c=>delete c.slotInputs)(sole).epistemic,"unknown");
+  const outside = run(c=>Object.assign(c.slotInputs["CIVIL-SLOT-LOSS-CONDUCT"],{
+    value:false, reason:"기록된 사정을 고려하여 부양의무의 중대한 위반에는 미달한다고 보았다."
+  }));
+  for (const id of [special,sole]) assert.equal(outside(id).pleadingClosure,"false");
 });
 test("only the loss branch can allocate prior shares, with no implied spouse eligibility",()=>{
   const rows=c=>c.rosters.civilSubstitutes.rows;

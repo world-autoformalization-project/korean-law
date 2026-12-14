@@ -144,10 +144,13 @@ private def fraud : Case := {
     else if ["cancellerIsAgent","cancellerIsSuccessor"].contains k then some (.flag false)
     else record.fact k
   slot := fun k =>
-    if [capacityTrick.id,inducedByFraud.id,protectedThirdParty.id,inducementGoodFaith.id,
+    if [capacityTrick.id,inducedByFraud.id,thirdPartyFacts.id,inducementGoodFaith.id,
         mistakeGoodFaith.id].contains k then some (.proved .highProbability)
     else if k == materialMistake.id then some (.disproved .highProbability)
-    else record.slot k }
+    else record.slot k
+  assessment := fun k => if k == protectedThirdParty.id then
+    some ⟨true,"민법 제110조 제3항","원행위에 기초한 후속 거래의 상대방을 보호 범위에 포함했다."⟩
+    else record.assessment k }
 private def readProtection (source : StatutoryRule) : Warrant :=
   ⟨reason.id,source.id,source.primary,.read⟩
 private def protectedPath (source : StatutoryRule) := do

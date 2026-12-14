@@ -128,9 +128,15 @@
           "kind": "proved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-THIRD-PARTY": {
+        "CIVIL-SLOT-THIRD-PARTY-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "CIVIL-SLOT-THIRD-PARTY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민법 제109조 제2항 및 제110조 제3항",
+          "reason": "원행위에 기초하여 별도 거래로 권리를 취득한 사람을 보호 범위에 포함했다."
         },
         "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH": {
           "kind": "proved",
@@ -618,9 +624,15 @@
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-THIRD-PARTY": {
+        "CIVIL-SLOT-THIRD-PARTY-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "CIVIL-SLOT-THIRD-PARTY": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "민법 제109조 제2항 및 제110조 제3항",
+          "reason": "후속 거래로 권리를 취득한 사람을 두 조항의 제삼자로 보되 이번 취소의 원인은 별도로 판단한다."
         },
         "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH": {
           "kind": "proved",
@@ -697,8 +709,10 @@
       },
       "slotInputs": {
         "CIVIL-SLOT-LOSS-CONDUCT": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "법률 제21454호 부칙 제2조와 민법 제1004조의2 제1항 제1호",
+          "reason": "기록된 장기간의 부양 거부를 피상속인에 대한 부양의무의 중대한 위반으로 평가했다."
         }
       }
     },
