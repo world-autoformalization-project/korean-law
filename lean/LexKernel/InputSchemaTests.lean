@@ -23,6 +23,25 @@ private def past := ConditionExpr.fact "arrears" "ever overdue"
 #guard (checkObservationSchema [.fact "s" "label",.slot high] []).toOption.isNone
 #guard (checkObservationSchema [.slot high] [("s",.won)]).toOption.isNone
 
+private def first : StatutoryRule where
+  id := "first"
+  title := "first inquiry"
+  source := ⟨"source","article",⟨2026,1,1⟩,none,"hash"⟩
+  proponent := "applicant"
+  pre := overdue
+  primary := .institution "expired" ["contract"]
+private def second : StatutoryRule := {first with
+  id := "second", proponent := "reviewer"
+  pre := .both overdue (.supportedBy first.id first.primary)
+  primary := .institution "review" ["contract"]}
+
+#guard second.readsProofReport [first] "arrears" "applicant"
+#guard !second.readsProofReport [] "arrears" "applicant"
+#guard !second.readsProofReport [first] "other" "applicant"
+#guard !second.readsProofReport [first] "arrears" "stranger"
+#guard !second.readsProofReport [{first with primary := second.primary}] "arrears" "applicant"
+#guard !second.readsProofReport [{first with id := "unrelated"}] "arrears" "applicant"
+
 private def guarded : ConditionExpr := .guarded ["detail"]
   (.cmp (u := .won) .le (.input "key") (.const 20))
   (.cmp (u := .months) .le (.input "key") (.const 2))
