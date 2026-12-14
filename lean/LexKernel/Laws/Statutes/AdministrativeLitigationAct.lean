@@ -145,7 +145,7 @@ def RULE_AL_20_1 : 규범 where
     {phrase := "90일 이내"
      choice := "초일을 빼고 90일째까지 인정하며 토요일·공휴일 연장은 검토한 말일을 별도 입력함"
      rationale := "연장 여부가 없으면 통상 기간 경과 후 미정으로 남김"},
-    {phrase := "송달받은 날부터", choice := "송달 전 제소에 기산 유예가 미치는지는 원고 부담의 고도 개연성 슬롯으로 둠"
+    {phrase := "송달받은 날부터", choice := "송달 전 제소에 기산 유예가 미치는지는 독립된 법률 판단으로 둠"
      rationale := "기산 전에는 기간 도과나 전치 요건 충족을 추론하지 않음",status := .openForPlane2}]
 
 private def annualWindow (event : String) := ConditionExpr.neg (.temporal (.elapsed event 12)) 또는
@@ -179,7 +179,7 @@ def RULE_AL_20_2 : 규범 where
     {phrase := "1년"
      choice := "초일을 빼고 12개월이 경과하기 전까지 인정하며 토요일·공휴일 연장은 검토한 말일로 받음"
      rationale := "90일 기간의 인지일·송달일과 이 항의 처분일·재결일을 구별함"},
-    {phrase := "裁決이 있은 날부터", choice := "재결 전 제소의 보호 여부는 원고 부담의 고도 개연성 슬롯으로 둠"
+    {phrase := "裁決이 있은 날부터", choice := "재결 전 제소의 보호 여부는 독립된 법률 판단으로 둠"
      rationale := "재결일이 오지 않은 상태와 이미 1년이 지난 상태를 구별함",status := .openForPlane2},
     {phrase := "정당한 사유"
      choice := "원고 부담의 고도 개연성 슬롯으로 두고 이 항의 1년 요건에만 적용함"

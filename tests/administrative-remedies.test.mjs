@@ -54,7 +54,7 @@ const ordinary = (asOf, events = {}, facts = {}, slots = {}) => ({
     ...facts
   },
   slotInputs: {
-    "ADMIN-SLOT-15-NULLITY": proof("disproved"), "AL-SLOT-20-1-REVIEW": appealScope(),
+    "ADMIN-SLOT-15-NULLITY": {"kind":"assessment","value":false,"basis":"행정기본법 제15조 단서","reason":"이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."}, "AL-SLOT-20-1-REVIEW": appealScope(),
     "AL-SLOT-20-2-CAUSE": proof("disproved"), ...slots
   }
 });
@@ -84,7 +84,7 @@ test("nullity, withdrawal and expiry are independent of the deadline and the fil
     [ordinary(day, ended), {"ADMIN-15":"unknown"}],
     [ordinary(day, {withdrawalEffectiveDate:"2026-09-03"}, {competentWithdrawal:true}), {"ADMIN-15":true}],
     [ordinary(day, {dispositionExpiryDate:day}), {"ADMIN-15":false}],
-    [ordinary(day, {}, {}, {"ADMIN-SLOT-15-NULLITY":proof()}), {"ADMIN-15":false, "ADMIN-15-VOID":true}],
+    [ordinary(day, {}, {}, {"ADMIN-SLOT-15-NULLITY":{"kind":"assessment","value":true,"basis":"행정기본법 제15조 단서","reason":"이 처분의 하자를 검토하여 처음부터 무효에 해당한다고 가정한다."}}), {"ADMIN-15":false, "ADMIN-15-VOID":true}],
     [ordinary(day, {}, {}, {"ADMIN-SLOT-15-NULLITY":undefined}), {"ADMIN-15":"unknown"}],
     [ordinary(day, {}, {noWithdrawal:undefined}), {"ADMIN-15":"unknown"}]
   ]);
@@ -145,7 +145,7 @@ test("prior review, pending periods and the filing-date assessment are independe
         args:["plaintiff","disposition","annulmentAction"]}, value:String(mandatory)
     }]
   });
-  const early = {"AL-SLOT-20-1-EARLY":proof(),"AL-SLOT-20-2-EARLY":proof()};
+  const early = {"AL-SLOT-20-1-EARLY":{"kind":"assessment","value":true,"basis":"행정소송법 제20조 제1항 단서","reason":"송달 전 제소에도 이 사건 기산 유예가 적용한다고 가정한다."},"AL-SLOT-20-2-EARLY":{"kind":"assessment","value":true,"basis":"행정소송법 제20조 제2항","reason":"재결 전 제소에도 이 사건 기간 보호가 적용한다고 가정한다."}};
   const pending = {"AL-20-1-PENDING":true,"AL-20-2-PENDING":true,
     "AL-20-1-ELAPSED":false,"AL-20-2-ELAPSED":false,"AL-20-2-FILED":"unknown"};
   const noDates = {reviewDecisionDate:undefined,reviewServiceDate:undefined};
@@ -196,4 +196,14 @@ test("filing does not supply the missing knowledge date or imply elapsed time", 
       {"AL-20-1-UNAWARE":false,[flag]:true,"AL-20-1":true,"AL-20-1-ELAPSED":false}],
     [ordinary(day,{dispositionKnownDate:"2026-05-30"}),{"AL-20-1-UNAWARE":false,[flag]:false}]
   ]);
+});
+
+test("nullity requires a legal ground and cannot follow from grading evidence",()=>{
+  for(const value of [{kind:"proved",std:"primaFacie"},{kind:"unproven",std:"highProbability",burdenBearer:"challenger"}]){
+    const request={timeline:{asOf:"2026-10-10",events:{dispositionDate:"2026-10-01"}},
+      facts:{dispositionObserved:true,noAnnulment:true,noWithdrawal:true,noOtherExpiry:true},
+      slotInputs:{"ADMIN-SLOT-15-NULLITY":value}};
+    const result=JSON.parse(execFileSync(exe,[],{input:JSON.stringify(request)+"\n"}));
+    assert.equal(result.error,"wrong slot input kind: ADMIN-SLOT-15-NULLITY");
+  }
 });

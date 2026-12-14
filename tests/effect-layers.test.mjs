@@ -55,16 +55,17 @@ for (const [exe, args] of endpoints) {
     assert.equal(late.transitions.find(r => r.rule === id).exercise, "unknown");
   });
 
-  test(exe + " below-threshold performance differs from missing performance evidence", () => {
+  test(exe + " compliance requires legal reasons even when performance is recorded", () => {
     const request = example("administrative_litigation_act", "AL_30_PROCEDURE");
     const key = "AL-SLOT-30-COMPLIANCE";
     const duty = () => run(request).obligations.find(r => r.rule === "RULE-AL-30-2-DUTY");
+    const assessment = request.slotInputs[key];
     request.slotInputs[key] = weak;
-    const debt = duty();
-    assert.deepEqual(readings(debt, x => x.performances[0].effective), ["unknown", "false", "false"]);
-    assert.deepEqual(readings(debt, x => x.outstanding), ["unknown", "true", "true"]);
-    assert.equal(debt.layers.epistemic.currentDuty, null);
-    assert.equal(debt.layers.adjudicative.currentDuty.actor, "agency");
+    const out = JSON.parse(execFileSync(exe + ext, args, {input:JSON.stringify(request)+"\n",maxBuffer:4*1024*1024}));
+    assert.equal(out.error,"wrong slot input kind: "+key);
+    request.slotInputs[key] = "undecided";
+    assert.deepEqual(readings(duty(), x => x.performances[0].effective), ["unknown", "unknown", "unknown"]);
+    request.slotInputs[key] = assessment;
     request.timeline.evidenceFrom = { [key]: "2026-09-09" };
     assert.deepEqual(readings(duty(), x => x.discharged), ["unknown", "unknown", "unknown"]);
   });

@@ -188,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Separate administrative legal assessments of nullity, filing periods and binding effect from proof grades.
 - Accept a shared fact’s original proof report on its active support path while leaving any unassigned procedural risk open.
 - Preserve conflicting civil judgments and supported priorities on overlapping portions before deciding the whole claim.
 - Replay past transitions of an expired edition and distinguish continued effects, termination and unknown survival.

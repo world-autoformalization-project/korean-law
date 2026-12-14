@@ -48,7 +48,7 @@ def RULE_ADMIN_15_VOID : 규범 where
   references := [RULE_ADMIN_15_RECORD.id]
   interpretiveCommitments := [
     {phrase := "무효인 처분"
-     choice := "처음부터 무효라는 판단은 다투는 자 부담의 고도 개연성 슬롯으로 둠"
+     choice := "처분의 하자에 관한 자료와 구별하여 원시무효 여부는 근거와 이유가 있는 법률 판단으로 받음"
      rationale := "개별 처분의 위법이나 수권 경로 실패만으로 무효를 단정하지 않음"}]
 
 private def continuing (event absent label : String) (competence : Option String) : ConditionExpr :=

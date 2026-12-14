@@ -40131,7 +40131,7 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "처음부터 무효라는 판단은 다투는 자 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "처분의 하자에 관한 자료와 구별하여 원시무효 여부는 근거와 이유가 있는 법률 판단으로 받음",
           "phrase": "무효인 처분",
           "rationale": "개별 처분의 위법이나 수권 경로 실패만으로 무효를 단정하지 않음",
           "status": "modelingAssumption"
@@ -40195,11 +40195,9 @@
           {
             "args": [
               "ADMIN-SLOT-15-NULLITY",
-              "처분이 처음부터 무효임",
-              "challenger",
-              "highProbability"
+              "처분이 처음부터 무효임"
             ],
-            "op": "slot"
+            "op": "legalAssessment"
           }
         ],
         "op": "and"
@@ -40300,11 +40298,9 @@
                   {
                     "args": [
                       "ADMIN-SLOT-15-NULLITY",
-                      "처분이 처음부터 무효임",
-                      "challenger",
-                      "highProbability"
+                      "처분이 처음부터 무효임"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   }
                 ],
                 "op": "not"
@@ -44475,7 +44471,7 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "송달 전 제소에 기산 유예가 미치는지는 원고 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "송달 전 제소에 기산 유예가 미치는지는 독립된 법률 판단으로 둠",
           "phrase": "송달받은 날부터",
           "rationale": "기산 전에는 기간 도과나 전치 요건 충족을 추론하지 않음",
           "status": "openForPlane2"
@@ -45049,11 +45045,9 @@
                       {
                         "args": [
                           "AL-SLOT-20-1-EARLY",
-                          "재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침",
-                          "plaintiff",
-                          "highProbability"
+                          "재결서 정본 송달 전의 이 제소에도 제1항 단서의 기산 유예가 미침"
                         ],
-                        "op": "slot"
+                        "op": "legalAssessment"
                       }
                     ],
                     "op": "and"
@@ -45098,7 +45092,7 @@
           "status": "modelingAssumption"
         },
         {
-          "choice": "재결 전 제소의 보호 여부는 원고 부담의 고도 개연성 슬롯으로 둠",
+          "choice": "재결 전 제소의 보호 여부는 독립된 법률 판단으로 둠",
           "phrase": "裁決이 있은 날부터",
           "rationale": "재결일이 오지 않은 상태와 이미 1년이 지난 상태를 구별함",
           "status": "openForPlane2"
@@ -45664,11 +45658,9 @@
                       {
                         "args": [
                           "AL-SLOT-20-2-EARLY",
-                          "재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침",
-                          "plaintiff",
-                          "highProbability"
+                          "재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침"
                         ],
-                        "op": "slot"
+                        "op": "legalAssessment"
                       }
                     ],
                     "op": "and"
@@ -47437,11 +47429,9 @@
               {
                 "args": [
                   "AL-SLOT-30-RELATED",
-                  "이 사건에 관하여 기속되는 다른 관계행정청임",
-                  "applicant",
-                  "highProbability"
+                  "이 사건에 관하여 기속되는 다른 관계행정청임"
                 ],
-                "op": "slot"
+                "op": "legalAssessment"
               }
             ],
             "op": "or"
@@ -47754,11 +47744,9 @@
                   {
                     "args": [
                       "AL-SLOT-30-CONFLICT",
-                      "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨",
-                      "applicant",
-                      "highProbability"
+                      "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   }
                 ],
                 "op": "and"
@@ -48394,11 +48382,9 @@
               {
                 "args": [
                   "AL-SLOT-30-COMPETENCE",
-                  "이전 신청을 다시 처리할 권한이 해당 처분청에 있음",
-                  "agency",
-                  "highProbability"
+                  "이전 신청을 다시 처리할 권한이 해당 처분청에 있음"
                 ],
-                "op": "slot"
+                "op": "legalAssessment"
               },
               {
                 "args": [
@@ -48581,11 +48567,9 @@
                   {
                     "args": [
                       "AL-SLOT-30-COMPLIANCE",
-                      "이 재처분이 판결 취지에 부합함",
-                      "agency",
-                      "highProbability"
+                      "이 재처분이 판결 취지에 부합함"
                     ],
-                    "op": "slot"
+                    "op": "legalAssessment"
                   }
                 ],
                 "op": "and"
@@ -48677,11 +48661,9 @@
           {
             "args": [
               "AL-SLOT-5-RETRIAL",
-              "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
-              "thirdParty",
-              "highProbability"
+              "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함"
             ],
-            "op": "slot"
+            "op": "legalAssessment"
           }
         ],
         "op": "and"
@@ -49863,11 +49845,9 @@
                                                       {
                                                         "args": [
                                                           "AL-SLOT-5-RETRIAL",
-                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
-                                                          "thirdParty",
-                                                          "highProbability"
+                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함"
                                                         ],
-                                                        "op": "slot"
+                                                        "op": "legalAssessment"
                                                       }
                                                     ],
                                                     "op": "not"
@@ -49935,11 +49915,9 @@
                                               {
                                                 "args": [
                                                   "AL-SLOT-5-RETRIAL",
-                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
-                                                  "thirdParty",
-                                                  "highProbability"
+                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함"
                                                 ],
-                                                "op": "slot"
+                                                "op": "legalAssessment"
                                               },
                                               {
                                                 "args": [
@@ -51059,11 +51037,9 @@
                                                                       {
                                                                         "args": [
                                                                           "AL-SLOT-5-RETRIAL",
-                                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
-                                                                          "thirdParty",
-                                                                          "highProbability"
+                                                                          "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함"
                                                                         ],
-                                                                        "op": "slot"
+                                                                        "op": "legalAssessment"
                                                                       }
                                                                     ],
                                                                     "op": "not"
@@ -51131,11 +51107,9 @@
                                                               {
                                                                 "args": [
                                                                   "AL-SLOT-5-RETRIAL",
-                                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함",
-                                                                  "thirdParty",
-                                                                  "highProbability"
+                                                                  "이 제3자의 해당 재심청구가 국외에서의 청구에 해당함"
                                                                 ],
-                                                                "op": "slot"
+                                                                "op": "legalAssessment"
                                                               },
                                                               {
                                                                 "args": [
@@ -52735,11 +52709,9 @@
               {
                 "args": [
                   "AL-SLOT-30-RELATED",
-                  "이 사건에 관하여 기속되는 다른 관계행정청임",
-                  "applicant",
-                  "highProbability"
+                  "이 사건에 관하여 기속되는 다른 관계행정청임"
                 ],
-                "op": "slot"
+                "op": "legalAssessment"
               }
             ],
             "op": "or"

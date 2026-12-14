@@ -177,8 +177,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -221,8 +223,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-20-2-CAUSE": {
           "kind": "disproved",
@@ -270,8 +274,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-20-2-CAUSE": {
           "kind": "proved",
@@ -323,8 +329,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-20-1-REVIEW": {
           "kind": "assessment",
@@ -436,8 +444,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -479,8 +489,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -526,12 +538,16 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-30-RELATED": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정소송법 제30조",
+          "reason": "해당 기관이 이 사건에 기속되는 관계행정청에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -583,8 +599,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -670,8 +688,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -722,8 +742,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -775,8 +797,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -829,16 +853,20 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-30-OVERLAP": {
           "kind": "proved",
           "std": "highProbability"
         },
         "AL-SLOT-30-CONFLICT": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "후속 조치가 취소된 범위의 판결 취지에 저촉한다고 가정한다."
         }
       }
     },
@@ -888,20 +916,26 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-30-RELATED": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "해당 기관이 이 사건에 기속되는 관계행정청에 해당한다고 가정한다."
         },
         "AL-SLOT-30-OVERLAP": {
           "kind": "disproved",
           "std": "highProbability"
         },
         "AL-SLOT-30-CONFLICT": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "후속 조치가 취소된 범위의 판결 취지에 저촉한다고 가정한다."
         }
       }
     },
@@ -951,16 +985,22 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-30-COMPETENCE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "해당 기관의 현재 관할과 재처분 권한이 인정한다고 가정한다."
         },
         "AL-SLOT-30-COMPLIANCE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "재처분이 확정된 주문과 그 전제인 위법사유에 부합한다고 가정한다."
         }
       }
     },
@@ -1015,16 +1055,22 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-30-COMPETENCE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "해당 기관의 현재 관할과 재처분 권한이 인정한다고 가정한다."
         },
         "AL-SLOT-30-COMPLIANCE": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제30조",
+          "reason": "재처분이 확정된 주문과 그 전제인 위법사유에 부합한다고 가정한다."
         }
       }
     },
@@ -1263,8 +1309,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-31-INJURY": {
           "kind": "proved",
@@ -1279,8 +1327,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-5-RETRIAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제5조",
+          "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당한다고 가정한다."
         }
       }
     },
@@ -1339,8 +1389,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-31-INJURY": {
           "kind": "proved",
@@ -1355,8 +1407,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-5-RETRIAL": {
-          "kind": "proved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": true,
+          "basis": "행정소송법 제5조",
+          "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당한다고 가정한다."
         }
       }
     },
@@ -1414,8 +1468,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-31-INJURY": {
           "kind": "proved",
@@ -1430,8 +1486,10 @@
           "std": "highProbability"
         },
         "AL-SLOT-5-RETRIAL": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정소송법 제5조",
+          "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당하지 않는다고 가정한다."
         }
       }
     },
@@ -1488,8 +1546,10 @@
       },
       "slotInputs": {
         "ADMIN-SLOT-15-NULLITY": {
-          "kind": "disproved",
-          "std": "highProbability"
+          "kind": "assessment",
+          "value": false,
+          "basis": "행정기본법 제15조 단서",
+          "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
         "AL-SLOT-31-INJURY": {
           "kind": "proved",
