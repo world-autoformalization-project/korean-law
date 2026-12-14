@@ -57,14 +57,17 @@
 원문 CA-ART-21-1 · SHA-256 c1c3ebff85a8f099cdebc1de52f801ddf70280b1d5772a9b8bf471ffdf105734
 
 - 적용 기준 criminalActDate · 2021-12-09부터 미정까지(종료일 제외)
-- 요건 (criminalActDate ≤ 평가일 그리고 (미결 판단 이 방위행위 당시 해당 법익 침해의 현재성 (CA-SLOT-21-1-PRESENT · primaFacie · 부담 court) 그리고 (미결 판단 해당 방위행위의 대상인 동일 침해의 부당성 (CA-SLOT-21-1-UNLAWFUL · primaFacie · 부담 court) 그리고 ((해당 피고인이 자신의 법익을 방위하려고 한 행위 (defendedOwnInterest · 부담 court) 또는 해당 피고인이 타인의 법익을 방위하려고 한 행위 (defendedAnotherInterest · 부담 court)) 그리고 미결 판단 해당 침해에 대한 이 방위행위의 상당한 이유 (CA-SLOT-21-1-REASONABLE · primaFacie · 부담 court)))))
+- 요건 (criminalActDate ≤ 평가일 그리고 (미결 판단 이 방위행위 당시 해당 법익 침해의 현재성 (CA-SLOT-21-1-PRESENT · primaFacie · 부담 court) 그리고 (법률 판단 해당 방위행위의 대상인 동일 침해의 부당성 (CA-SLOT-21-1-UNLAWFUL · 근거와 이유 필요) 그리고 ((해당 피고인이 자신의 법익을 방위하려고 한 행위 (defendedOwnInterest · 부담 court) 또는 해당 피고인이 타인의 법익을 방위하려고 한 행위 (defendedAnotherInterest · 부담 court)) 그리고 법률 판단 해당 침해에 대한 이 방위행위의 상당한 이유 (CA-SLOT-21-1-REASONABLE · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 지위 의무 · court → defendant · 부작위 punish_charged_act
 - 도출 제도적 사실 justified_defense(defendant, chargedAct)
-- 해석 선택 [openForPlane2] 현재의 부당한 침해 → 한 방위행위와 그 대상인 동일 침해의 현재성과 부당성을 따로 판단 (한 쟁점의 판단만으로 다른 쟁점을 확정하지 않음)
-- 해석 선택 [openForPlane2] 상당한 이유 → 법원의 외부 평가를 사용하고 세 슬롯은 모든 등급의 확정 입력을 수용 (최저 입력 등급은 기술적 하한이며 법정 증명도나 피고인의 증명책임을 정하지 않음)
+- 해석 선택 [openForPlane2] 현재의 부당한 침해 → 방위행위 당시 침해의 현재성은 시점에 관한 증거로 확인하고 같은 침해의 부당성은 근거와 이유가 있는 법률 판단으로 받음 (시점 확인만으로 부당성을 정하지 않으며 현재성의 최저 입력 등급은 법정 증명도나 피고인의 증명책임을 정하지 않음)
+- 해석 선택 [openForPlane2] 상당한 이유 → 해당 침해에 대한 이 방위행위의 상당한 이유를 별도의 근거와 이유가 있는 법률 판단으로 받음 (침해의 부당성이나 자료의 증명도만으로 방위행위의 상당성을 정하지 않음)
+- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/op` = `slot` · 검토 대기
 - 대조 항목 ‘현재의’ → `/pre/args/1/args/0/args/0` = `CA-SLOT-21-1-PRESENT` · 검토 대기
+- 대조 항목 ‘부당한 침해’ → `/pre/args/1/args/1/args/0/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘부당한 침해’ → `/pre/args/1/args/1/args/0/args/0` = `CA-SLOT-21-1-UNLAWFUL` · 검토 대기
 - 대조 항목 ‘자기 또는 타인’ → `/pre/args/1/args/1/args/1/args/0/op` = `or` · 검토 대기
+- 대조 항목 ‘상당한 이유’ → `/pre/args/1/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘상당한 이유’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CA-SLOT-21-1-REASONABLE` · 검토 대기
 - 대조 항목 ‘벌하지 아니한다’ → `/effect/polarity` = `refrain` · 검토 대기

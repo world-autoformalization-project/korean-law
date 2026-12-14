@@ -6,6 +6,16 @@ const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? "
 const slot = "CPA-SLOT-307-2-CHARGED-FACTS";
 const proved = { kind: "proved", std: "beyondReasonableDoubt" };
 const failed = { ...proved, kind: "unproven", burdenBearer: "defendant" };
+const present = "CA-SLOT-21-1-PRESENT";
+const unlawful = "CA-SLOT-21-1-UNLAWFUL";
+const reasonable = "CA-SLOT-21-1-REASONABLE";
+const defense = {
+  [present]: proved,
+  [unlawful]: { kind: "assessment", value: true, basis: "형법 제21조 제1항",
+    reason: "침해를 허용할 근거가 없음" },
+  [reasonable]: { kind: "assessment", value: true, basis: "형법 제21조 제1항",
+    reason: "침해를 막는 데 필요한 범위의 방위임" }
+};
 const merits = { criminalMeritsDecisionDue: true, chargedFactsBasedOnEvidence: true };
 const ca13 = "ca_13_unawareness_exception";
 const ca14 = "ca_14_negligence_penalty";
@@ -79,11 +89,6 @@ test("special law and negligent causation are necessary, neither entails punishm
 });
 
 test("criminal age and justified defense are independent paths to one duty", () => {
-  const defense = {
-    "CA-SLOT-21-1-PRESENT": proved,
-    "CA-SLOT-21-1-UNLAWFUL": proved,
-    "CA-SLOT-21-1-REASONABLE": proved
-  };
   const run = (age, slotInputs = defense, other = true) => review(undefined,
     { completedAgeAtActYears: age, defendedOwnInterest: false, defendedAnotherInterest: other }, { slotInputs });
   assert.ok(run(-1).error);
@@ -98,10 +103,38 @@ test("criminal age and justified defense are independent paths to one duty", () 
   assert.equal(run(14, defense, false).rules["RULE-CA-21-1"].pleadingClosure, "false");
   for (const key of Object.keys(defense)) {
     const open = run(14, { ...defense, [key]: "undecided" });
-    assert.equal(open.rules["RULE-CA-21-1"].pleadingClosure, "unknown");
-    const rejected = run(13, { ...defense, [key]: { ...proved, kind: "disproved" } });
-    assert.equal(rejected.rules["RULE-CA-21-1"].pleadingClosure, "false");
+    assert.deepEqual(layers(open.rules["RULE-CA-21-1"]), Array(3).fill("unknown"));
+    const negative = key === present ? { ...proved, kind: "disproved" } :
+      { ...defense[key], value: false, reason: key === unlawful ? "허용된 침해임" : "방위 범위를 초과함" };
+    const rejected = run(13, { ...defense, [key]: negative });
+    assert.deepEqual(layers(rejected.rules["RULE-CA-21-1"]), Array(3).fill("false"));
     assert.equal(rejected.rules["RULE-CA-9"].pleadingClosure, "true");
+  }
+});
+
+test("Article 21 keeps timing evidence separate from the two reasoned assessments", () => {
+  const run = (changes, disclosed) => review(undefined, { defendedOwnInterest: true }, {
+    slotInputs: { ...defense, ...changes }, timeline: { ...timeline, disclosed }
+  });
+  const rule = "RULE-CA-21-1";
+  const ref = (out, key) => path(out, rule).evidenceReferences.find(e => e.reference.key === key).reference;
+  const accepted = run({});
+  assert.deepEqual(layers(accepted.rules[rule]), Array(3).fill("true"));
+  assert.equal(ref(accepted, present).requiredStandard, "primaFacie");
+  assert.equal(run({ [present]: defense[unlawful] }).error, "wrong slot input kind: " + present);
+  for (const key of [unlawful, reasonable]) {
+    const value = defense[key];
+    const r = ref(accepted, key);
+    assert.deepEqual([r.kind, r.basis, r.reason], ["assessment", value.basis, value.reason]);
+    assert.equal(r.riskFallsOn, undefined);
+    assert.equal(r.requiredStandard, undefined);
+    const hidden = { [key]: "2026-06-02" };
+    const pending = run({}, hidden);
+    assert.deepEqual(layers(pending.rules[rule]), Array(3).fill("unknown"));
+    assert.equal(ref(pending, key).basis, undefined);
+    for (const wrong of [proved, failed, { ...value, reason: "" }, { ...value, std: "primaFacie" }])
+      assert.ok(run({ [key]: wrong }).error);
+    assert.equal(run({ [key]: proved }, hidden).error, "wrong slot input kind: " + key);
   }
 });
 
@@ -155,8 +188,7 @@ test("alleged dates must be visible and cannot postdate an adjudication", () => 
     criminalElementUnawarenessFound:true};
   const check = (timeline, expected) => {
     const r = review(undefined, facts, {timeline, stipulatedJudgments:[stip(ca13,false),stip(cpa325,true)],
-      slotInputs: { [slot]:proved, "CA-SLOT-21-1-PRESENT":proved, "CA-SLOT-21-1-UNLAWFUL":proved,
-        "CA-SLOT-21-1-REASONABLE":proved }}).rules;
+      slotInputs: { [slot]:proved, ...defense }}).rules;
     for (const id of ["CA-9","CA-13","CA-21-1","CPA-307-1","CPA-307-2","CPA-325"])
       assert.deepEqual(layers(r["RULE-"+id]),Array(3).fill(expected),id);
   };

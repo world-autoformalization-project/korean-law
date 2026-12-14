@@ -143,19 +143,37 @@ test("a rejected ground is insufficient for dismissal and a duty is insufficient
   }
   const repeat = JSON.parse(readFileSync("tests/vectors/constitutional_court_act.json"))
     .find(v=>v.vectorId==="CCA_47_REPEATED").request;
-  const why = kind => ({...repeat,slotInputs:{...repeat.slotInputs,
-    "CPA-SLOT-434-2-SAME":kind&&{kind,std:"highProbability"}}});
-  check(repeat,{[bar]:true,[dismissal]:false});
-  check(why(undefined),{[bar]:"unknown"});
-  check(why("disproved"),{[bar]:false});
+  const same = "CPA-SLOT-434-2-SAME";
+  const answer = repeat.slotInputs[same];
+  const why = value => ({...repeat,slotInputs:{...repeat.slotInputs,[same]:value}});
+  for (const kind of ["proved","disproved","unproven"]) {
+    const evidence = {kind,std:"highProbability",...kind==="unproven" && {burdenBearer:"court"}};
+    assert.equal(evaluate(why(evidence)).error,"wrong slot input kind: "+same);
+  }
+  for (const wrong of [{...answer,basis:""}, {...answer,burdenBearer:"court"}])
+    assert.ok(evaluate(why(wrong)).error);
+  for (const [value,expected] of [[answer,true],[undefined,"unknown"],["undecided","unknown"],
+      [{...answer,value:false,reason:"앞선 결정에서 판단하지 않은 사유임"},false]]) {
+    const applied = check(why(value),{[bar]:expected,[dismissal]:false});
+    const direct = check(facts(why(value),{ordinaryCriminalRetrial:true,constitutionalRetrialRequested:false}),
+      {[bar]:false,[dismissal]:false});
+    for (const [row,id] of [[direct,"RULE-CPA-434-2"],[applied,"RULE-CCA-47-"+bar]]) {
+      for (const layer of ["epistemic","adjudicative","pleadingClosure"])
+        assert.equal(row.rules[id][layer],String(expected));
+      if (expected === "unknown") continue;
+      const path = row.judgments.flatMap(j=>j.paths).find(p=>p.rule===id);
+      const ref = path.evidenceReferences.find(e=>e.reference.key===same).reference;
+      assert.deepEqual([ref.kind,ref.basis,ref.reason],["assessment",value.basis,value.reason]);
+      assert.equal(ref.riskFallsOn,undefined);
+      assert.equal(ref.requiredStandard,undefined);
+    }
+  }
+  check({...repeat,timeline:{...repeat.timeline,disclosed:{[same]:"2026-12-16"}}},{[bar]:"unknown"});
   check(facts(repeat,{effectiveReasonDismissal:false}),{[bar]:false});
   check(facts(repeat,{effectiveReasonDismissal:undefined}),{[bar]:"unknown"});
   check(dates(repeat,{retrialDismissalDate:"2026-10-01"}),{[bar]:false});
   check(dates(repeat,{retrialDismissalDate:"2026-12-16"}),{[bar]:false});
   check(dates(repeat,{retrialDismissalDate:undefined}),{[bar]:"unknown"});
-  const direct = check(facts(repeat,{ordinaryCriminalRetrial:true,constitutionalRetrialRequested:false}),
-    {[bar]:false,[dismissal]:false});
-  assert.equal(direct.rules["RULE-CPA-434-2"].epistemic,"true");
   const actual = evaluate(facts(due,{ordinaryCriminalRetrial:true,constitutionalRetrialRequested:false}));
   assert.equal(actual.rules["RULE-CPA-434-1"].epistemic,"true");
   assert.equal(actual.rules["RULE-CPA-434-2"].epistemic,"unknown");

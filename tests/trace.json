@@ -657,8 +657,18 @@
   "RULE-CA-21-1": [
     {
       "phrase": "현재의",
+      "path": "/pre/args/1/args/0/op",
+      "expected": "slot"
+    },
+    {
+      "phrase": "현재의",
       "path": "/pre/args/1/args/0/args/0",
       "expected": "CA-SLOT-21-1-PRESENT"
+    },
+    {
+      "phrase": "부당한 침해",
+      "path": "/pre/args/1/args/1/args/0/op",
+      "expected": "legalAssessment"
     },
     {
       "phrase": "부당한 침해",
@@ -669,6 +679,11 @@
       "phrase": "자기 또는 타인",
       "path": "/pre/args/1/args/1/args/1/args/0/op",
       "expected": "or"
+    },
+    {
+      "phrase": "상당한 이유",
+      "path": "/pre/args/1/args/1/args/1/args/1/op",
+      "expected": "legalAssessment"
     },
     {
       "phrase": "상당한 이유",
@@ -3454,6 +3469,11 @@
     },
     {
       "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/1/args/1/op",
+      "expected": "legalAssessment"
+    },
+    {
+      "phrase": "준용한다",
       "path": "/pre/args/1/args/1/args/1/args/1/args/0",
       "expected": "CPA-SLOT-434-2-SAME"
     }
@@ -3475,6 +3495,11 @@
       "phrase": "전항의 결정",
       "path": "/pre/args/1/args/1/args/1/args/0/args/0",
       "expected": "effectiveReasonDismissal"
+    },
+    {
+      "phrase": "동일한 이유",
+      "path": "/pre/args/1/args/1/args/1/args/1/op",
+      "expected": "legalAssessment"
     },
     {
       "phrase": "동일한 이유",
