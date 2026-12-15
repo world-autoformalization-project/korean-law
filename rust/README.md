@@ -73,3 +73,5 @@ The Korean audit renders branch selection from the observation names and canonic
 Lean emits judgmentLinks per occurrence. The graph projects their producer IDs for every edition, including imported rules. External premises have no internal producer. References identify citations. Read the selected judgment paths in an evaluation to see which branches survived.
 
 검토표를 읽을 때 줄바꿈을 LF로 확인합니다. 대조표 생성·판정 및 서명 검증 코드의 변경도 재검토 사유입니다.
+
+원문 해시 갱신은 대상 파일을 모두 파싱하고 검증한 뒤 쓰기를 시작합니다. 디스크 쓰기 실패 시 여러 파일을 함께 되돌리지는 않습니다. 저장소 JSON과 평가 입출력은 중복 필드를 거부하는 공통 디코더를 사용합니다. 규칙별 검토표와 모듈 보고서는 같은 `RuleComparison`을 사용합니다. 원문 안의 마크다운 제목은 규칙 경계를 결정하지 않습니다. 검토 지문은 `lean/LexKernel`과 `rust/src` 아래의 구현 파일을 하위 모듈까지 수집하며 Rust 의존성 선언과 잠금 파일도 포함합니다.

@@ -7,7 +7,7 @@ fn registry() -> V {
     ));
     let output = kernel.arg("export").output().unwrap();
     assert!(output.status.success());
-    serde_json::from_slice(&output.stdout).unwrap()
+    strict_json::parse(std::str::from_utf8(&output.stdout).unwrap()).unwrap()
 }
 
 #[test]
@@ -77,6 +77,50 @@ fn rejects_unreviewed_changes_to_source_or_ast() {
     assert!(audit::report(m, &src, &links).is_err());
     links[id] = json!([]);
     assert!(audit::report(m, &src, &links).is_err());
+}
+
+#[test]
+fn review_boundaries_come_from_rule_identity_even_when_prose_contains_headings() {
+    let mut ir = registry();
+    let m = &mut ir["modules"][0];
+    let mut sources = read(&format!(
+        "../src/laws/{}/source_texts.json",
+        m["path"].as_str().unwrap()
+    ))
+    .unwrap();
+    let links = read("../tests/trace.json").unwrap();
+    let id = m["rules"][0]["source"].clone();
+    let source = sources
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|s| s["id"] == id)
+        .unwrap();
+    let body = format!(
+        "{}\n## Other · heading\nMore text",
+        source["verbatimText"].as_str().unwrap()
+    );
+    let hash = port::digest(&body);
+    source["verbatimText"] = json!(body);
+    source["verbatimHash"] = json!(hash);
+    for rule in m["rules"].as_array_mut().unwrap() {
+        if rule["source"] == id {
+            rule["sha256"] = json!(hash);
+        }
+    }
+    let checked = audit::report(m, &sources, &links).unwrap();
+    let first = &checked.sections()[0];
+    let original = first.render(None);
+    assert!(original.contains("## Other · heading\nMore text"));
+    assert!(original.contains("대조 항목"));
+    assert_eq!(first.source["id"], id);
+    assert_eq!(first.rule["id"], first.id);
+    let labeled = checked.render(&std::collections::BTreeMap::from([(
+        first.id.to_owned(),
+        "재검토",
+    )]));
+    assert!(labeled.contains(&first.render(Some("재검토"))));
+    assert_eq!(original, first.render(None));
 }
 
 #[test]

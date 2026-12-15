@@ -205,6 +205,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Preserve the edition selected by an explicit statutory anchor when an exercise or status is assessed on a later date.
 - Keep legal fictions and presumptions out of submitted evidence in statutory and argument evaluation, including withheld observations.
+- Reject ambiguous JSON before locking source files and render review sheets and module reports from the same verified rule comparisons.
 - Separate administrative legal assessments of nullity, filing periods and binding effect from proof grades.
 - Accept a shared fact’s original proof report on its active support path while leaving any unassigned procedural risk open.
 - Check isolated statutory rules in each normative TLC model and verify the exact number of states explored.

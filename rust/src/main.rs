@@ -24,7 +24,7 @@ fn array(v: &V) -> Result<&Vec<V>> {
     v.as_array().context("expected array")
 }
 fn read(path: &str) -> Result<V> {
-    serde_json::from_slice(&std::fs::read(path).with_context(|| path.to_owned())?)
+    strict_json::parse(&std::fs::read_to_string(path).with_context(|| path.to_owned())?)
         .with_context(|| path.to_owned())
 }
 fn kernel() -> Command {
@@ -47,9 +47,7 @@ fn evaluate(mode: Mode) -> Result<()> {
             let case = strict_json::parse(&line)?;
             interpretive::evaluate(case, mode, &mut |request| {
                 writeln!(input, "{request}")?;
-                Ok(serde_json::from_str(
-                    &output.next().context("kernel closed")??,
-                )?)
+                strict_json::parse(&output.next().context("kernel closed")??)
             })
         };
         println!(
@@ -77,7 +75,7 @@ fn main() -> Result<()> {
                 "{}",
                 String::from_utf8_lossy(&out.stderr)
             );
-            let ir = serde_json::from_slice(&out.stdout)?;
+            let ir = strict_json::parse(std::str::from_utf8(&out.stdout)?)?;
             audit::validate(&ir)?;
             if args[0] == "review" {
                 let annotation = if args.len() == 3 {
