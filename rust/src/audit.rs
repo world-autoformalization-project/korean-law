@@ -1,10 +1,13 @@
 //! Render the exported executable tree. A human still reviews legal equivalence.
+mod declarations;
 mod links;
+mod time;
 use crate::{array, text, V};
 use anyhow::{bail, ensure, Context, Result};
 pub(crate) use links::condition_dependencies;
 use links::Views;
 use std::collections::{BTreeMap, BTreeSet};
+use time::{declared_flag, expiry_policy, state_changes, temporal};
 
 fn position_label(kind: &str) -> Result<&str> {
     Ok(match kind {
@@ -273,80 +276,10 @@ fn render(v: &V) -> Result<String> {
             e(2)?
         ),
         "count" => format!("명단 {}의 {} 소속 인원", s(0), a[1]),
-        "lookup" => format!("표 {}의 {} (지역 {}, 기준일 {})", s(0), s(1), s(2), s(3)),
+        "lookup" => format!("표 {}의 {} (선택 키 {}, 기준일 {})", s(0), s(1), s(2), s(3)),
         x => bail!("unsupported IR node: {x}"),
     })
 }
-fn day_point(point: &V) -> Result<&str> {
-    if point == "asOf" {
-        return Ok("평가일");
-    }
-    if let Some(v) = point.get("fixed") {
-        return date(&v["date"]);
-    }
-    nonblank(&point["event"]["key"])
-}
-
-fn temporal(t: &V) -> Result<String> {
-    if let Some(v) = t.get("dayLE") {
-        let a = day_point(&v["earlier"])?;
-        let b = day_point(&v["later"])?;
-        let n = v["days"].as_u64().context("day offset")?;
-        return Ok(if n == 0 {
-            format!("{a} ≤ {b}")
-        } else {
-            format!("{a} + {n}일 ≤ {b}")
-        });
-    }
-    if let Some(v) = t.get("nextDay") {
-        let keys = array(&v["keys"])?
-            .iter()
-            .map(nonblank)
-            .collect::<Result<Vec<_>>>()?;
-        ensure!(!keys.is_empty(), "empty next-day events");
-        let reference = if v["byEvent"].is_null() {
-            "평가일"
-        } else {
-            nonblank(&v["byEvent"])?
-        };
-        let start = if keys.len() == 1 {
-            keys[0].to_owned()
-        } else {
-            format!("{} 중 가장 늦은 날", keys.join(", "))
-        };
-        return Ok(format!(
-            "기준일({reference})이 {start}의 익일 0시 이후(해당 시각 포함)"
-        ));
-    }
-    if let Some(v) = t.get("onOrBefore") {
-        return Ok(format!(
-            "{}이(가) {} 당일 또는 그 이전",
-            nonblank(&v["earlier"])?,
-            nonblank(&v["later"])?
-        ));
-    }
-    if let Some(v) = t.get("elapsed") {
-        return Ok(format!(
-            "{}부터 {}개월 경과 (초일 불산입)",
-            show(&v["event"]),
-            v["months"]
-        ));
-    }
-    if let Some(v) = t.get("duration") {
-        return Ok(format!("존속기간 {}개월", v["months"]));
-    }
-    if let Some(v) = t.get("window") {
-        return Ok(format!(
-            "{} 기준 {}~{}개월 전 구간에 {} 발생(평가일까지)",
-            show(&v["expiry"]),
-            v["startMonths"],
-            v["endMonths"],
-            nonblank(&v["event"])?
-        ));
-    }
-    bail!("unknown temporal effect")
-}
-
 fn nonblank(v: &V) -> Result<&str> {
     let s = text(v)?;
     ensure!(!s.trim().is_empty(), "empty identifier or label");
@@ -787,13 +720,24 @@ impl RuleComparison<'_> {
 
 pub struct Comparison<'a> {
     title: &'a str,
+    declarations: String,
     rules: Vec<RuleComparison<'a>>,
     tables: String,
 }
 
 impl Comparison<'_> {
-    pub fn sections(&self) -> &[RuleComparison<'_>] {
-        &self.rules
+    /// Include shared policies and tables in each standalone review. Neither
+    /// a Markdown heading nor a caller-provided ID selects its subject.
+    pub fn reviews(&self) -> impl Iterator<Item = (&RuleComparison<'_>, String)> {
+        self.rules.iter().map(|rule| {
+            let text = format!(
+                "{}\n{}{}",
+                self.declarations,
+                rule.render(None),
+                self.tables
+            );
+            (rule, text)
+        })
     }
 
     pub fn render(&self, labels: &BTreeMap<String, &str>) -> String {
@@ -806,6 +750,7 @@ impl Comparison<'_> {
             "# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. {summary}\n",
             self.title
         );
+        out += &self.declarations;
         for rule in &self.rules {
             out.push('\n');
             out += &rule.render(labels.get(rule.id).copied());
@@ -818,6 +763,7 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
     let mut seen = BTreeSet::new();
     let mut rules = Vec::new();
     let title = text(&m["title"])?;
+    let declarations = declarations::module(m)?;
     let mut records = BTreeMap::new();
     for src in array(sources)? {
         let id = nonblank(&src["id"])?;
@@ -882,11 +828,11 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
             show(&src["id"]),
             show(&r["sha256"])
         );
+        out += &declarations::rule(r)?;
         out += &format!(
-            "- 적용 기준 {} · {}부터 {}까지(종료일 제외)\n- 요건 {}\n- 예외 {}\n",
+            "- 적용 기준 {} · {}\n- 요건 {}\n- 예외 {}\n",
             show(&r["anchor"]),
-            show(&r["from"]),
-            r["to"].as_str().unwrap_or("미정"),
+            time::interval(r)?,
             render(&r["pre"])?,
             render(&r["exc"])?
         );
@@ -904,6 +850,9 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
                     );
                 }
             }
+        }
+        if declared_flag(r, "closedHistory")? {
+            out += "- 판본의 적용 기간 밖에서는 이 규칙에 따른 도출 경로가 없다고 명시함\n";
         }
         if !r["temporal"].is_null() {
             out += &format!("- 시간 효과 {}\n", temporal(&r["temporal"])?);
@@ -954,8 +903,11 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
                     accrual["trigger"]["days"]
                         .as_u64()
                         .context("invalid trigger delay")?,
-                    nonblank(&accrual["onExpiry"])?,
-                    accrual["violationAfter"]
+                    expiry_policy(&accrual["onExpiry"])?,
+                    match &accrual["violationAfter"] {
+                        V::Null => "미지정".to_owned(),
+                        n => format!("{}일", n.as_u64().context("invalid violation delay")?),
+                    }
                 );
                 if !accrual["alternative"].is_null() {
                     let alt = &accrual["alternative"];
@@ -1003,48 +955,17 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
                 out += &describe(&spec["violation"], "위반")?;
             }
         }
-        if let Some(spec) = r.get("transition") {
-            out += &format!(
-                "- 상태 전이 {}의 권능으로 {} → {} · 대상 {} · 관할 {} · 행위 {} ({}) · {}부터 {}개월 · 관찰 {} · 적법성 {}\n",
-                nonblank(&spec["power"])?, nonblank(&spec["actor"])?, nonblank(&spec["recipient"])?,
-                nonblank(&spec["objectId"])?, nonblank(&spec["jurisdiction"])?, nonblank(&spec["act"])?,
-                nonblank(&spec["exercise"])?, nonblank(&spec["event"])?,
-                spec["afterMonths"].as_u64().context("invalid transition delay")?,
-                nonblank(&spec["observed"])?, spec["lawful"].as_str().unwrap_or("미지정")
-            );
-        }
-        if let Some(event) = r.get("establishedAt") {
-            out += &format!("- 지위 개시 당시 요건 {}\n", nonblank(event)?);
-        }
-        if let Some(event) = r.get("exerciseAt") {
-            out += &format!("- 행사 당시 권능과 요건 {}\n", nonblank(event)?);
-        }
-        if let Some(end) = r.get("effectiveUntil") {
-            out += &format!("- 효력 종료 사건 {} (종료일 제외)\n", nonblank(end)?);
-        }
-        if r["permanentSupersession"] == true {
-            out += "- 대체 효력 발생 후 원래 효과는 종기에도 회복되지 않음\n";
-        }
-        if let Some(ids) = r.get("supersedes") {
-            out += &format!(
-                "- 상태 효과 대체 {}\n",
-                array(ids)?
-                    .iter()
-                    .map(nonblank)
-                    .collect::<Result<Vec<_>>>()?
-                    .join(", ")
-            );
-        }
+        out += &state_changes(r)?;
         for label in conclusions(r)? {
             out += &format!("- 도출 {label}\n");
         }
+        out += &declarations::comparisons(r)?;
         for (k, v) in r["outputs"].as_object().context("outputs")? {
             out += &format!("- 산식 {k} = {}\n", render(v)?);
         }
         for (key, label) in [
             ("fiction", "간주"),
             ("derivedFrom", "원규칙"),
-            ("delegation", "위임 근거"),
             ("coupled", "공통 원문 사유"),
         ] {
             if !r[key].is_null() {
@@ -1086,47 +1007,7 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
             let target = r.pointer(path).context("invalid trace path")?;
             ensure!(
                 !phrase.trim().is_empty()
-                    && matches!(
-                        path.split('/').nth(1),
-                        Some(
-                            "pre"
-                                | "transition"
-                                | "exerciseAt"
-                                | "establishedAt"
-                                | "effectiveUntil"
-                                | "supersedes"
-                                | "permanentSupersession"
-                                | "obligation"
-                                | "scopedEffect"
-                                | "roster"
-                                | "grouping"
-                                | "adaptedGrantEvent"
-                                | "exc"
-                                | "effect"
-                                | "temporal"
-                                | "outputs"
-                                | "mutatis"
-                                | "derivedFrom"
-                                | "validity"
-                                | "delegation"
-                                | "authorizes"
-                                | "overrides"
-                                | "conclusions"
-                                | "rebuts"
-                                | "anchor"
-                                | "fiction"
-                                | "mandatory"
-                                | "protectedParty"
-                                | "enumeration"
-                                | "proponent"
-                                | "regime"
-                                | "category"
-                                | "commitments"
-                                | "norms"
-                                | "normPremises"
-                                | "adaptedNorms"
-                        )
-                    )
+                    && declarations::traceable(path.split('/').nth(1).context("trace root")?)?
                     && body.contains(phrase)
                     && !target.is_null()
                     && target == &link["expected"],
@@ -1148,7 +1029,7 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
     ensure!(seen.len() == records.len(), "unmapped source");
     let mut out = String::new();
     for t in array(&m["tables"])? {
-        out += &format!("\n## 지역별 기준표 {}\n", show(&t["id"]));
+        out += &format!("\n## 기준표 {}\n\n", nonblank(&t["id"])?);
         let rows = array(&t["rows"])?;
         ensure!(!rows.is_empty(), "empty table");
         for (i, row) in rows.iter().enumerate() {
@@ -1168,17 +1049,12 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
                 src["effectiveFrom"] == row["from"] && src["effectiveTo"] == row["to"],
                 "table date drift"
             );
-            out += &format!(
-                "\n- {} {} {}원",
-                show(&row["from"]),
-                row["keys"],
-                row["values"]
-            );
+            out += &declarations::table_row(row)?;
         }
-        out.push('\n');
     }
     Ok(Comparison {
         title,
+        declarations,
         rules,
         tables: out,
     })

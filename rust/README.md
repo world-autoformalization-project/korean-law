@@ -12,6 +12,10 @@ Build with `npm run build` first. Rust mutation tests use the compiled Lean expo
 
 Transition audits display the producer, participants, object, jurisdiction, act, event, delay and observed state. Lean verifies the authorization and executes the change of state.
 
+역번역에는 판본 적용 기간 밖의 경로 부재 선언(`closedHistory`), 기존 상태의 종료(`terminatesState`), 판본 종료 후 전이 효과의 처리(`transitionExpiry`)를 표시합니다. 세 필드를 원문 대조 경로로 지정할 수 있습니다. 의무와 전이 모두 존속·종료·미정 중 선언된 처리 방식을 표시합니다.
+
+The [declaration renderer](src/audit/declarations.rs) includes module input constraints, permitted premises, allocation limits and mutual exclusions. Rule comparisons show rank, category, interpretation, parties, references, delegations and adaptations. Candidate conflicts and judgment dependencies are static indices from Lean. A new rule or module field must be classified before the audit can be published.
+
 The audit lists each grouped allocation rule’s identity, shared membership, input sum and consistency keys. Group formation and all amount decisions remain in Lean.
 
 Roster rows pass through to Lean. The audit renders class filters, uniqueness constraints and fractional weights.
@@ -79,3 +83,5 @@ Lean emits judgmentLinks per occurrence. The graph projects their producer IDs f
 [판단 인용 감사](src/audit/links.rs)는 Lean이 내보낸 `positionViews`에서 관계의 두 관점을 조회합니다. 원 표현식 순회는 사용 위치·극성·생산자와 등록된 규범 효력 참조의 누락을 검사하는 데만 씁니다. 그래프의 출처는 `judgmentLinks`와 `validityUses`입니다.
 
 [유한 프로토콜](src/protocol.rs)에서 `Model::parse`가 모든 분기와 갱신 대상을 검사합니다. 탐색과 TLA+ 생성은 같은 변수 순서와 타입이 정해진 식을 공유합니다. 연산자 해석은 [식 모듈](src/protocol/expr.rs)에 두고, 입력 구조와 이름 검증은 [파서](src/protocol/parse.rs)가 맡습니다.
+
+개별 검토표도 채택한 입력 정책과 기준표를 함께 표시합니다. 각 규칙의 검토문과 공통 선언은 같은 모듈 대조표에서 가져옵니다. 자동 계산한 규범 효력 참조 목록의 정확성은 원 표현식과 대조하며 원문 구절의 직접 연결 대상에서는 제외합니다.
