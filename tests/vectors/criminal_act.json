@@ -74,9 +74,15 @@
         "criminalElementUnawarenessFound": true
       },
       "slotInputs": {
-        "CA-SLOT-14-NEGLECT": {
+        "CA-SLOT-14-NEGLECT-FACTS": {
           "kind": "proved",
           "std": "beyondReasonableDoubt"
+        },
+        "CA-SLOT-14-NEGLECT-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-CA-14",
+          "reason": "검증 사례에서 구체 행동, 주의 기준, 인식 실패의 관련성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "procedure": "openRecord",
@@ -128,9 +134,15 @@
         "criminalElementUnawarenessFound": true
       },
       "slotInputs": {
-        "CA-SLOT-14-NEGLECT": {
+        "CA-SLOT-14-NEGLECT-FACTS": {
           "kind": "proved",
           "std": "beyondReasonableDoubt"
+        },
+        "CA-SLOT-14-NEGLECT-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-CA-14",
+          "reason": "검증 사례에서 구체 행동, 주의 기준, 인식 실패의 관련성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "procedure": "openRecord",

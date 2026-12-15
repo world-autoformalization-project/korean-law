@@ -63,20 +63,20 @@
 
 | 종전 사실 | 새 슬롯 | 판단 범위 |
 |---|---|---|
-| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE` | 거짓 또는 부정한 임차 방법 |
-| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION` | 합의 및 상당한 보상 제공 |
-| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT` | 동의 없는 전대 |
-| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE` | 임차인의 고의 또는 중과실로 인한 파손 |
-| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS` | 멸실로 인한 임대차 목적 달성 불능 |
-| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` | 해당 목의 사유와 철거·재건축을 위한 점유 회복 필요성 |
+| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS`와 `HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT` | 거짓 또는 부정한 임차 방법 |
+| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS`와 `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT` | 합의 및 상당한 보상 제공 |
+| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS`와 `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT` | 동의 없는 전대 |
+| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS`와 `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT` | 임차인의 고의 또는 중과실로 인한 파손 |
+| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS`와 `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT` | 멸실로 인한 임대차 목적 달성 불능 |
+| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS`와 `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT` | 해당 목의 사유와 철거·재건축을 위한 점유 회복 필요성 |
 | `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` | 개별 약정의 법 위반 |
-| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` | 같은 약정이 임차인에게 불리한지 |
+| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE-FACTS`와 `HL-SLOT-10-UNFAVORABLE-ASSESSMENT` | 같은 약정이 임차인에게 불리한지 |
 
-제6조의3 제1항 제2호부터 제9호는 임대인 측에서 주장하는 각 호 전체의 평가다. 세부 평가 요소를 별도 사실에서 추론하지 않는다. 제10조는 적용 조항의 위반과 임차인에 대한 불리한 결과가 모두 있어야 해당 약정의 무효가 성립한다. `HL-SLOT-10-CONTRARY`에는 `kind: "assessment"`, 결론 `value`, 적용 조항 `basis`, 판단 이유 `reason`을 제출한다. 증명 정도나 입증책임으로 이 법률 판단을 대체할 수 없다. `HL-SLOT-10-UNFAVORABLE`은 임차인 측이 별도로 제시하는 사실 평가다.
+제6조의3 제1항 제2~7호와 제9호는 [사실 증명과 법률 평가](assessment-migration.md)를 각각 받는다. 제8호의 거주 의사는 계속 증명 대상으로 둔다. 제10조는 적용 조항의 위반과 임차인에 대한 불리한 결과가 모두 있어야 해당 약정의 무효가 성립한다. `HL-SLOT-10-CONTRARY`에는 `kind: "assessment"`, 결론 `value`, 적용 조항 `basis`, 판단 이유 `reason`을 제출한다. 증명 정도나 입증책임으로 이 법률 판단을 대체할 수 없다. `HL-SLOT-10-UNFAVORABLE-FACTS`와 `HL-SLOT-10-UNFAVORABLE-ASSESSMENT`는 임차인에게 생기는 부담·이익과 불리성의 평가를 구분한다.
 
-[제7조 제1항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031734231)의 증액 필요성은 임대인 측 `HL-SLOT-7-1-INCREASE`로, 감액 필요성은 임차인 측 `HL-SLOT-7-1-REDUCTION`으로 받는다. 종전 `HL-SLOT-7-1-INAPPROPRIATE-RENT`는 더 이상 등록되지 않는다. 한 방향의 증명을 다른 방향의 증명이나 반증으로 사용하지 않는다. 서로 모순되는 두 평가를 동시에 제공한 경우 사실관계와 증거의 정합성을 별도로 살핀다.
+[제7조 제1항](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031734231)에 따라 증액에 관한 변동 사실과 필요성은 `HL-SLOT-7-1-INCREASE-FACTS`와 `HL-SLOT-7-1-INCREASE-ASSESSMENT`로, 감액에 관한 변동 사실과 필요성은 `HL-SLOT-7-1-REDUCTION-FACTS`와 `HL-SLOT-7-1-REDUCTION-ASSESSMENT`으로 받는다. 종전 `HL-SLOT-7-1-INAPPROPRIATE-RENT`는 더 이상 등록되지 않는다. 한 방향의 증명을 다른 방향의 증명이나 반증으로 사용하지 않는다. 서로 모순되는 두 평가를 동시에 제공한 경우 사실관계와 증거의 정합성을 별도로 살핀다.
 
-탐색 모드의 [실험적 제안](../../src/interpretive/housing_lease.rs)은 물가·조세의 상승 또는 약정 차임보다 높은 시장 차임을 양수로, 하락 또는 더 낮은 시장 차임을 음수로 받는다. 0을 제외한 부호가 모두 같을 때 그 방향에만 제안한다. 방향이 섞이거나 모두 0이면 보류한다. 물가·조세 3%, 시장 차임 괴리 5%라는 절댓값 기준과 부호 해석은 실험용이다. 기본 모드에서 이 수치가 법정 요건을 자동으로 충족시키지 않는다.
+탐색 모드의 [실험적 제안](../../src/interpretive/housing_lease.rs)은 물가·조세의 상승 또는 약정 차임보다 높은 시장 차임을 양수로, 하락 또는 더 낮은 시장 차임을 음수로 받는다. 0을 제외한 부호가 모두 같을 때 그 방향에만 제안한다. 방향이 섞이거나 모두 0이면 보류한다. 물가·조세 3%, 시장 차임 괴리 5%라는 절댓값 기준과 부호 해석은 실험용이다. 탐색 모드에서도 이 제안은 기초사실에 한정한다. 조정이 필요하다는 법률 평가를 대신하지 않는다.
 
 ## 폐기한 단일 사실 입력
 
@@ -85,14 +85,14 @@
 | 폐기 키 | 대체 키 |
 |---|---|
 | `overdueRentMonths` | `rentPeriodsInArrearsAtExpiry`, `maxRentPeriodsInArrearsByDemand` |
-| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE` |
-| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION` |
-| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT` |
-| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE` |
-| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS` |
-| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING` |
+| `fraudulentLease` | `HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS`와 `HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT` |
+| `agreedCompensation` | `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS`와 `HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT` |
+| `unauthorizedSublease` | `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS`와 `HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT` |
+| `grossNegligenceDamage` | `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS`와 `HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT` |
+| `housingDestroyed` | `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS`와 `HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT` |
+| `demolitionOrReconstruction` | `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS`와 `HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT` |
 | `clauseViolatesHousingLeaseAct` | `HL-SLOT-10-CONTRARY` |
-| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE` |
+| `clauseUnfavorableToTenant` | `HL-SLOT-10-UNFAVORABLE-FACTS`와 `HL-SLOT-10-UNFAVORABLE-ASSESSMENT` |
 
 ## 제618조의 청구와 상관 의무
 

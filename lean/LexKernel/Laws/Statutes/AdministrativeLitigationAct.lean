@@ -159,7 +159,7 @@ def RULE_AL_20_2_ELAPSED : 규범 := clock "RULE-AL-20-2-ELAPSED"
    (appeal 그리고 .neg waitingDecision 그리고 decisionOrder 그리고 longExpired "reviewDecisionDate")) longElapsed.template
 
 private def year (event : String) :=
-  since event 그리고 (annualWindow event 또는 .slot justification)
+  since event 그리고 (annualWindow event 또는 (.both (.slot justificationFacts) (.slot justification)))
 
 def RULE_AL_20_2 : 규범 where
   id := "RULE-AL-20-2"

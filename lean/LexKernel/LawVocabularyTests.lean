@@ -22,9 +22,11 @@ private def record : Case where
     if k == "otherRow" then some (.flag false)
     else if ["thisRow","housingDelivered","residentRegistrationFiled","assemblyOrdinaryVote"].contains k
       then some (.flag true) else none
+  assessment k := if k == CivilCode.materialMistake.id then
+    some ⟨true,"민법 제109조","목적물의 동일성에 관한 착오로 가정"⟩ else none
   slot k :=
-    if k == CivilCode.materialMistake.id then some (.proved .highProbability)
-    else if k == CivilCode.grossNegligence.id then some (.disproved .highProbability)
+    if k == CivilCode.materialMistakeFacts.id then some (.proved .highProbability)
+    else if k == CivilCode.grossNegligenceFacts.id then some (.disproved .highProbability)
     else none
   rosters := [("assemblyMembers",rosterOf [⟨"member","yes",.tTrue⟩] false)]
 

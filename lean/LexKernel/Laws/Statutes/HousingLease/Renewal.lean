@@ -64,7 +64,7 @@ def RULE_HL_6_1 : 규범 where
      .temporal (.dayLE (.fixed HL_ART_6_1_3.startDate) (.event "leaseExpiryDate")) 그리고
      noTimelyNotice) noTimelyNotice)
   exc := some ((.cmp (u := .scalar) .ge (.input "rentPeriodsInArrearsAtExpiry") (.const 2)
-      또는 .slot HL_SLOT_6_3_MATERIAL_BREACH))
+      또는 (.both (.slot HL_SLOT_6_3_MATERIAL_BREACHFacts) (.slot HL_SLOT_6_3_MATERIAL_BREACH))))
   references := ["RULE-HL-4-1"]
   interpretiveCommitments := [
     { phrase := "2기의 차임액에 달하도록 연체", choice := "만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교"
@@ -105,7 +105,7 @@ def RULE_HL_6_1_PRIOR_EXPIRY : 규범 := {RULE_HL_6_1_PRIOR with
      rationale := "만료된 임대차가 만료 후에 처음 체결되거나 갱신되었다고 볼 수 없음"}] }
 
 private def impliedRenewal : ConditionExpr :=
-  .guarded ["leaseExpiryDate","landlordNotifiedIn6To1Months","tenantNotifiedBefore1Month",HL_SLOT_6_3_MATERIAL_BREACH.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
+  .guarded ["leaseExpiryDate","landlordNotifiedIn6To1Months","tenantNotifiedBefore1Month",HL_SLOT_6_3_MATERIAL_BREACHFacts.id,"landlordNoticeDate","landlordNotifiedIn6To2Months","tenantNotifiedBefore2Months","rentPeriodsInArrearsAtExpiry"]
     (판단 Concepts.impliedRenewal.template)
     ((판단 Concepts.impliedRenewal.template
       또는 사실 "renewedByImpliedRenewal" "제6조 제1항에 따른 묵시적 갱신 성립"))
@@ -179,14 +179,14 @@ def RULE_HL_6_3_1 : 규범 where
   closedHistory := true
   pre := demandConditions (사실 "tenantDemandedRenewal" "임차인의 갱신요구가 임대인에게 도달함")
   exc := some ((.cmp (u := .scalar) .ge (.input "maxRentPeriodsInArrearsByDemand") (.const 2)
-      또는 .slot dishonestLease
-      또는 .slot adequateCompensation
-      또는 .slot subleaseWithoutConsent
-      또는 .slot culpableDamage
-      또는 .slot purposeDefeatedByLoss
-      또는 .slot recoveryForRebuilding
+      또는 (.both (.slot dishonestLeaseFacts) (.slot dishonestLease))
+      또는 (.both (.slot adequateCompensationFacts) (.slot adequateCompensation))
+      또는 (.both (.slot subleaseWithoutConsentFacts) (.slot subleaseWithoutConsent))
+      또는 (.both (.slot culpableDamageFacts) (.slot culpableDamage))
+      또는 (.both (.slot purposeDefeatedByLossFacts) (.slot purposeDefeatedByLoss))
+      또는 (.both (.slot recoveryForRebuildingFacts) (.slot recoveryForRebuilding))
       또는 .slot HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE
-      또는 .slot HL_SLOT_6_3_1_9_SERIOUS_REASON))
+      또는 (.both (.slot HL_SLOT_6_3_1_9_SERIOUS_REASONFacts) (.slot HL_SLOT_6_3_1_9_SERIOUS_REASON))))
   primary := .position (.duty "landlord" "tenant" {id := "refuse_lease_renewal", refrain := true})
   additional := [Concepts.demandExercised.template]
   references := ["RULE-HL-6-1",RULE_HL_6_1_PRIOR.id,RULE_HL_6_1_PRIOR_EXPIRY.id,"RULE-HL-7-1",Transition.ongoing.id,Transition.noticeReform.id]
@@ -284,7 +284,7 @@ def RULE_HL_6_3_5 : 규범 where
   proponent := "tenant"
   pre := (사실 "refusedUnderActualResidence" "제6조의3 제1항 제8호 실거주 사유로 거절"
     그리고 compatibleDemand 그리고 사실 "leasedToThirdPartyBefore2Years" "갱신되었을 2년 기간 만료 전 제3자 임대")
-  exc := some (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY)
+  exc := some ((.both (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTYFacts) (.slot HL_SLOT_6_3_5_JUST_CAUSE_THIRD_PARTY)))
   primary := .position (.duty "landlord" "tenant"
     { id := "pay_renewal_refusal_damages" })
   references := ["RULE-HL-6_3-1"]

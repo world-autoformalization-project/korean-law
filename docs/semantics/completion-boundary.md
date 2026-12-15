@@ -53,7 +53,7 @@ Lean에서 `leastExtension`은 유한 입력을 직접 열거한다. `condition`
 `slotAnalysis.expressionCheck`를 true로 지정하면 [슬롯 분석](slot-analysis.md)의 각 층과 출력에 대해 [검사기](../../lean/LexKernel/Semantics/ExpressionCheck.lean)를 실행한다. 예를 들어 다음 한 줄을 `node scripts/run.mjs eval`에 입력한다.
 
 ```json
-{"timeline":{"asOf":"2026-06-01"},"facts":{"monthsSinceLastIncrease":13,"currentRentWon":1000000,"requestedRentWon":1030000,"localOrdinanceCapBps":300},"slotAnalysis":{"rule":"RULE-HL-7-1","slots":["HL-SLOT-7-1-INCREASE","HL-SLOT-7-1-REDUCTION"],"assignments":[[true,false],[false,true]],"expressionCheck":true}}
+{"timeline":{"asOf":"2026-06-01"},"facts":{"monthsSinceLastIncrease":13,"currentRentWon":1000000,"requestedRentWon":1030000,"localOrdinanceCapBps":300},"slotAnalysis":{"rule":"RULE-HL-7-1","slots":["HL-SLOT-7-1-INCREASE-FACTS","HL-SLOT-7-1-REDUCTION-FACTS"],"assignments":[[true,false],[false,true]],"expressionCheck":true},"slotInputs":{"HL-SLOT-7-1-INCREASE-ASSESSMENT":{"kind":"assessment","value":true,"basis":"주택임대차보호법 제7조","reason":"해당 변동 사실이 인정된다면 그 방향의 조정이 필요하다고 가정한다."},"HL-SLOT-7-1-REDUCTION-ASSESSMENT":{"kind":"assessment","value":true,"basis":"주택임대차보호법 제7조","reason":"해당 변동 사실이 인정된다면 그 방향의 조정이 필요하다고 가정한다."}}}
 ```
 
 [등록된 증액 규칙](../../lean/LexKernel/Laws/Statutes/HousingLease/Protection.lean)에서 이 사건의 수치 조건은 충족된다. 증액 필요성은 미정이다. 사용자가 증액과 감액의 필요성 중 정확히 하나만 인정하는 두 경우를 비교한다고 가정한다. 다른 상황, 특히 어느 쪽도 인정하지 않는 상황의 배제는 이 비교만의 선택이다. 두 방향의 필요성을 직접 연결하는 새 법적 규칙은 추가하지 않는다.
@@ -68,7 +68,7 @@ Lean에서 `leastExtension`은 유한 입력을 직접 열거한다. `condition`
 
 [탐색](../../lean/LexKernel/Semantics/ExpressionCheck.lean)은 부분 입력 3ⁿ개의 공통값을 한 번 계산한다. 공통 구체화가 있는 두 입력은 어떤 불리언 벡터로 함께 구체화할 수 있다. 각 불리언 벡터 아래에서 가장 적은 지정을 요구하는 참과 거짓을 각각 고른 뒤 최소 합을 택한다. 각 출력마다 벡터와 후보의 대조는 최대 2ⁿ × 3ⁿ회다. 이 상한은 한 번의 벡터 비교에 드는 좌표별 검사와 초기 공통값 계산은 제외한다.
 
-예를 들어 위 증액 사례에 `HL-SLOT-10-UNFAVORABLE` 열을 덧붙여 FTT, TFT, TTF 세 행만 가정한다. TUU와 UTT는 비용 3이다. UFU와 FUU는 비용 2로 충분하다. 셋째 열은 이 증액 규칙의 직접 요건이 아니다. 이 예시는 비교하는 행을 어떻게 정하는지에 따라 간접적인 관련이 생길 수 있음을 보인다.
+예를 들어 위 증액 사례에 `HL-SLOT-10-UNFAVORABLE-FACTS` 열을 덧붙여 FTT, TFT, TTF 세 행만 가정한다. TUU와 UTT는 비용 3이다. UFU와 FUU는 비용 2로 충분하다. 셋째 열은 이 증액 규칙의 직접 요건이 아니다. 이 예시는 비교하는 행을 어떻게 정하는지에 따라 간접적인 관련이 생길 수 있음을 보인다.
 
 `representable`이면 해당 함수를 실현하는 조건식이 존재한다(`obstruction_none_iff`). 조건식의 크기, 경로와 절차의 대체 가능성, 법적 판단의 확정성은 보장하지 않는다. 예를 들어 위 사건에서 경과 개월 수를 빼면 결과가 미정 또는 거짓이어서 공통값은 미정이지만 함수는 표현 가능하다. 통과한 행이 하나도 없으면 `noAcceptedRows`로 표시한다.
 

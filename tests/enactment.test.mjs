@@ -95,7 +95,7 @@ test("disputes use only reached editions and cannot change a prior act", () => {
   const [before,late,unknown,annulled] = run([
     early,
     change((c,b,d,q) => q.timeline.events.roadPermitDate = "2026-09-17"),
-    change((c,b,d,q) => delete q.slotInputs["ROAD-SLOT-61-CONDITIONS"]),
+    change((c,b,d,q) => delete q.slotInputs["ROAD-SLOT-61-CONDITIONS-FACTS"]),
     change((c,b,d,q) => {
       q.timeline.events.annulmentEffectiveDate = "2026-12-01";
       q.facts.competentAnnulment = true;

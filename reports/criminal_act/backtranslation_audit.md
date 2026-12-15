@@ -42,12 +42,13 @@
 원문 CA-ART-14 · SHA-256 03da1758faa4e33d3bdfe9d098cb865190f7a154350ef324bc4e035c2abb66b1
 
 - 적용 기준 criminalActDate · 2021-12-09부터 미정까지(종료일 제외)
-- 요건 (criminalActDate ≤ 평가일 그리고 (해당 피고인이 이 행위에서 해당 성립요소인 사실을 인식하지 못했음이 확인됨 (criminalElementUnawarenessFound · 부담 $proponent) 그리고 (미결 판단 해당 피고인이 정상적 주의를 게을리하여 이 행위의 해당 성립요소인 사실을 인식하지 못함 (CA-SLOT-14-NEGLECT · beyondReasonableDoubt · 부담 prosecutor) 그리고 (제도적 사실 ca_13_unawareness_exception(defendant, chargedAct, offenceElement) 그리고 제도적 사실 ca_14_negligence_penalty(defendant, chargedAct, offenceElement)))))
+- 요건 (criminalActDate ≤ 평가일 그리고 (해당 피고인이 이 행위에서 해당 성립요소인 사실을 인식하지 못했음이 확인됨 (criminalElementUnawarenessFound · 부담 $proponent) 그리고 ((미결 판단 피고인이 해당 성립요소인 사실을 인식하지 못한 경위에 관하여 주장된 사실이 있음 (CA-SLOT-14-NEGLECT-FACTS · beyondReasonableDoubt · 부담 prosecutor) 그리고 법률 판단 그 불인식이 정상적인 주의를 게을리함으로 인한 것인가 (CA-SLOT-14-NEGLECT-ASSESSMENT · 근거와 이유 필요)) 그리고 (제도적 사실 ca_13_unawareness_exception(defendant, chargedAct, offenceElement) 그리고 제도적 사실 ca_14_negligence_penalty(defendant, chargedAct, offenceElement)))))
 - 예외 없음
 - 도출 제도적 사실 negligence_special_basis(defendant, chargedAct)
 - 해석 선택 [openForPlane2] 주의(注意)를 게을리하여 → 주의 해태와 불인식의 인과관계를 검사 부담의 단일 슬롯으로 둠 (공소사실의 일부로 심리하는 경우를 상정하고 구체적 주의 기준은 열어 둠)
 - 해석 선택 [modelingAssumption] 경우에만 → 불인식 예외와 이 과실행위를 처벌하는 특별규정의 적용을 각각 확인 (일반적 예외 판단만으로 과실처벌 규정을 추론하지 않으며 다른 구성요건과 위법성 및 책임도 별도 검토함)
-- 대조 항목 ‘주의(注意)를 게을리하여’ → `/pre/args/1/args/1/args/0/args/0` = `CA-SLOT-14-NEGLECT` · 검토 대기
+- 대조 항목 ‘주의(注意)를 게을리하여’ → `/pre/args/1/args/1/args/0/args/0/args/0` = `CA-SLOT-14-NEGLECT-FACTS` · 검토 대기
+- 대조 항목 ‘주의(注意)를 게을리하여’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `CA-SLOT-14-NEGLECT-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘법률에 특별한 규정이 있는 경우에만’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `ca_14_negligence_penalty` · 검토 대기
 
 ## RULE-CA-21-1 · 제21조 제1항 — 자기 또는 타인의 법익을 위한 정당방위
@@ -57,14 +58,15 @@
 원문 CA-ART-21-1 · SHA-256 c1c3ebff85a8f099cdebc1de52f801ddf70280b1d5772a9b8bf471ffdf105734
 
 - 적용 기준 criminalActDate · 2021-12-09부터 미정까지(종료일 제외)
-- 요건 (criminalActDate ≤ 평가일 그리고 (미결 판단 이 방위행위 당시 해당 법익 침해의 현재성 (CA-SLOT-21-1-PRESENT · primaFacie · 부담 court) 그리고 (법률 판단 해당 방위행위의 대상인 동일 침해의 부당성 (CA-SLOT-21-1-UNLAWFUL · 근거와 이유 필요) 그리고 ((해당 피고인이 자신의 법익을 방위하려고 한 행위 (defendedOwnInterest · 부담 court) 또는 해당 피고인이 타인의 법익을 방위하려고 한 행위 (defendedAnotherInterest · 부담 court)) 그리고 법률 판단 해당 침해에 대한 이 방위행위의 상당한 이유 (CA-SLOT-21-1-REASONABLE · 근거와 이유 필요)))))
+- 요건 (criminalActDate ≤ 평가일 그리고 ((미결 판단 해당 침해와 방위행위의 시간적 관계에 관해 주장된 사실이 있음 (CA-SLOT-21-1-PRESENT-FACTS · primaFacie · 부담 court) 그리고 법률 판단 방위행위 당시 해당 침해의 현재성이 인정되는가 (CA-SLOT-21-1-PRESENT-ASSESSMENT · 근거와 이유 필요)) 그리고 (법률 판단 해당 방위행위의 대상인 동일 침해의 부당성 (CA-SLOT-21-1-UNLAWFUL · 근거와 이유 필요) 그리고 ((해당 피고인이 자신의 법익을 방위하려고 한 행위 (defendedOwnInterest · 부담 court) 또는 해당 피고인이 타인의 법익을 방위하려고 한 행위 (defendedAnotherInterest · 부담 court)) 그리고 법률 판단 해당 침해에 대한 이 방위행위의 상당한 이유 (CA-SLOT-21-1-REASONABLE · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 지위 의무 · court → defendant · 부작위 punish_charged_act
 - 도출 제도적 사실 justified_defense(defendant, chargedAct)
 - 해석 선택 [openForPlane2] 현재의 부당한 침해 → 방위행위 당시 침해의 현재성은 시점에 관한 증거로 확인하고 같은 침해의 부당성은 근거와 이유가 있는 법률 판단으로 받음 (시점 확인만으로 부당성을 정하지 않으며 현재성의 최저 입력 등급은 법정 증명도나 피고인의 증명책임을 정하지 않음)
 - 해석 선택 [openForPlane2] 상당한 이유 → 해당 침해에 대한 이 방위행위의 상당한 이유를 별도의 근거와 이유가 있는 법률 판단으로 받음 (침해의 부당성이나 자료의 증명도만으로 방위행위의 상당성을 정하지 않음)
-- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/op` = `slot` · 검토 대기
-- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/args/0` = `CA-SLOT-21-1-PRESENT` · 검토 대기
+- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/op` = `and` · 검토 대기
+- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/args/0/args/0` = `CA-SLOT-21-1-PRESENT-FACTS` · 검토 대기
+- 대조 항목 ‘현재의’ → `/pre/args/1/args/0/args/1/args/0` = `CA-SLOT-21-1-PRESENT-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘부당한 침해’ → `/pre/args/1/args/1/args/0/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘부당한 침해’ → `/pre/args/1/args/1/args/0/args/0` = `CA-SLOT-21-1-UNLAWFUL` · 검토 대기
 - 대조 항목 ‘자기 또는 타인’ → `/pre/args/1/args/1/args/1/args/0/op` = `or` · 검토 대기

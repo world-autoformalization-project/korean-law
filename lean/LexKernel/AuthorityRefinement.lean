@@ -257,7 +257,7 @@ private def record (t : Trial) (n : Nat) : Case where
     | "billPublicationByImpeachedOfficer" => some (.flag (t.actor == .incumbent))
     | "promulgate_law.bySubstitute" => some (.flag (t.actor == .substitute))
     | _ => none
-  slot k := if k == presidentialInability.id then some (.disproved .highProbability) else none
+  slot k := if k == presidentialInabilityFacts.id then some (.disproved .highProbability) else none
   rosters := [
     ("assemblyMembers",rosterOf ((List.range 3).map fun i =>
       ⟨toString i,if i < t.absent then "absent" else if n < 2 then "abstain" else "yes",.tTrue⟩) false),

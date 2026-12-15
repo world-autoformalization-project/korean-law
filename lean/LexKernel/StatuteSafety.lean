@@ -183,15 +183,15 @@ theorem renewal_unproven_defenses
     (used : c.fact "renewalUsedCount" = some (.number u))
     (owed : c.fact "maxRentPeriodsInArrearsByDemand" = some (.number m))
     (demand : c.fact "tenantDemandedRenewal" = some (.flag true))
-    (d2 : c.slot dishonestLease.id = some (.disproved .beyondReasonableDoubt))
-    (d3 : c.slot adequateCompensation.id = some (.disproved .beyondReasonableDoubt))
-    (d4 : c.slot subleaseWithoutConsent.id = some (.disproved .beyondReasonableDoubt))
-    (d5 : c.slot culpableDamage.id = some (.disproved .beyondReasonableDoubt))
-    (d6 : c.slot purposeDefeatedByLoss.id = some (.disproved .beyondReasonableDoubt))
-    (d7 : c.slot recoveryForRebuilding.id = some (.disproved .beyondReasonableDoubt))
+    (d2 : c.slot dishonestLeaseFacts.id = some (.disproved .beyondReasonableDoubt))
+    (d3 : c.slot adequateCompensationFacts.id = some (.disproved .beyondReasonableDoubt))
+    (d4 : c.slot subleaseWithoutConsentFacts.id = some (.disproved .beyondReasonableDoubt))
+    (d5 : c.slot culpableDamageFacts.id = some (.disproved .beyondReasonableDoubt))
+    (d6 : c.slot purposeDefeatedByLossFacts.id = some (.disproved .beyondReasonableDoubt))
+    (d7 : c.slot recoveryForRebuildingFacts.id = some (.disproved .beyondReasonableDoubt))
     (b1 b2 : String) (s1 s2 : ProofStandard)
     (residence : c.slot HL_SLOT_6_3_1_8_ACTUAL_RESIDENCE.id = some (.unproven b1 s1))
-    (serious : c.slot HL_SLOT_6_3_1_9_SERIOUS_REASON.id = some (.unproven b2 s2)) :
+    (serious : c.slot HL_SLOT_6_3_1_9_SERIOUS_REASONFacts.id = some (.unproven b2 s2)) :
     p.compiledBody c i .epistemic false pos neg = false ∧
     p.compiledBody c i .epistemic true pos neg = true ∧
     p.compiledBody c i .adjudicative false pos neg = true ∧
@@ -228,8 +228,12 @@ theorem renewal_unproven_defenses
     count, periods, evidence, demand, f2, u2, f3, u3, f4, u4, f5, u5, f6, u6, f7, u7, v1, e1, v2, e2,
     show ∀ (e : CaseEnv) (n d : Bool), (CoreCond.observation d (.ok .tFalse)).reserve e n =
       .observation d (.ok .tFalse) from fun e n d => reserve_known e n d false]
-  simp only [context]
-  exact ⟨rfl,rfl,rfl,rfl⟩
+  obtain ⟨verdict,hv⟩ : ∃ v, (p.environment c).slotVal HL_SLOT_6_3_1_9_SERIOUS_REASON.id =
+      ApproxResult.ok v := ⟨_, rfl⟩
+  -- Even an adverse legal assessment cannot prove an unproven factual ground.
+  simp only [HL_SLOT_6_3_1_9_SERIOUS_REASON, OpenSlot.id] at hv
+  simp only [context, HL_SLOT_6_3_1_9_SERIOUS_REASON, hv]
+  cases verdict <;> exact ⟨rfl,rfl,rfl,rfl⟩
 
 private theorem certain_and {a b : ApproxResult ApproxBool}
     (h : isDefTrue (abAnd a b) = true) :

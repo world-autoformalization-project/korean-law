@@ -2,8 +2,13 @@
   "RULE-CIVIL-109-1": [
     {
       "phrase": "중요부분",
-      "path": "/pre/args/0/args/0",
-      "expected": "CIVIL-SLOT-MATERIAL-MISTAKE"
+      "path": "/pre/args/0/args/0/args/0",
+      "expected": "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS"
+    },
+    {
+      "phrase": "중요부분",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT"
     },
     {
       "phrase": "취소하지 못한다",
@@ -12,8 +17,13 @@
     },
     {
       "phrase": "중대한 과실",
-      "path": "/pre/args/1/args/0/args/0",
-      "expected": "CIVIL-SLOT-GROSS-NEGLIGENCE"
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS"
+    },
+    {
+      "phrase": "중대한 과실",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "CIVIL-SLOT-GROSS-NEGLIGENCE-ASSESSMENT"
     },
     {
       "phrase": "취소할 수 있다",
@@ -68,8 +78,13 @@
     },
     {
       "phrase": "알 수 있었을 경우",
-      "path": "/pre/args/1/args/1/args/0",
-      "expected": "CIVIL-SLOT-COULD-KNOW"
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-COULD-KNOW-FACTS"
+    },
+    {
+      "phrase": "알 수 있었을 경우",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-COULD-KNOW-ASSESSMENT"
     },
     {
       "phrase": "경우에 한하여",
@@ -185,8 +200,13 @@
     },
     {
       "phrase": "이익이 현존하는 한도",
-      "path": "/pre/args/1/args/1/args/1/args/0",
-      "expected": "CIVIL-SLOT-RETAINED-BENEFIT"
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-RETAINED-BENEFIT-FACTS"
+    },
+    {
+      "phrase": "이익이 현존하는 한도",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT"
     },
     {
       "phrase": "상환(償還)할 책임",
@@ -369,33 +389,63 @@
     },
     {
       "phrase": "부정한 방법",
-      "path": "/exc/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-2-DISHONEST-LEASE"
+      "path": "/exc/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS"
+    },
+    {
+      "phrase": "부정한 방법",
+      "path": "/exc/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT"
     },
     {
       "phrase": "상당한 보상",
-      "path": "/exc/args/1/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION"
+      "path": "/exc/args/1/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS"
+    },
+    {
+      "phrase": "상당한 보상",
+      "path": "/exc/args/1/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT"
     },
     {
       "phrase": "동의 없이",
-      "path": "/exc/args/1/args/1/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT"
+      "path": "/exc/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS"
+    },
+    {
+      "phrase": "동의 없이",
+      "path": "/exc/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT"
     },
     {
       "phrase": "중대한 과실",
-      "path": "/exc/args/1/args/1/args/1/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE"
+      "path": "/exc/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS"
+    },
+    {
+      "phrase": "중대한 과실",
+      "path": "/exc/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT"
     },
     {
       "phrase": "목적을 달성하지 못할",
-      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS"
+      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS"
+    },
+    {
+      "phrase": "목적을 달성하지 못할",
+      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT"
     },
     {
       "phrase": "점유를 회복할 필요",
-      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
-      "expected": "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING"
+      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS"
+    },
+    {
+      "phrase": "점유를 회복할 필요",
+      "path": "/exc/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT"
     }
   ],
   "RULE-HL-6_3-4": [
@@ -447,8 +497,13 @@
     },
     {
       "phrase": "적절하지 아니하게 된 때",
-      "path": "/pre/args/0/args/0/args/0",
-      "expected": "HL-SLOT-7-1-INCREASE"
+      "path": "/pre/args/0/args/0/args/0/args/0",
+      "expected": "HL-SLOT-7-1-INCREASE-FACTS"
+    },
+    {
+      "phrase": "적절하지 아니하게 된 때",
+      "path": "/pre/args/0/args/0/args/1/args/0",
+      "expected": "HL-SLOT-7-1-INCREASE-ASSESSMENT"
     }
   ],
   "RULE-HL-7-1-REDUCE": [
@@ -459,8 +514,13 @@
     },
     {
       "phrase": "적절하지 아니하게 된 때",
-      "path": "/pre/args/1/args/0/args/0",
-      "expected": "HL-SLOT-7-1-REDUCTION"
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "HL-SLOT-7-1-REDUCTION-FACTS"
+    },
+    {
+      "phrase": "적절하지 아니하게 된 때",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "HL-SLOT-7-1-REDUCTION-ASSESSMENT"
     }
   ],
   "RULE-HL-8-1": [
@@ -483,8 +543,13 @@
     },
     {
       "phrase": "임차인에게 불리한 것",
-      "path": "/pre/args/1/args/1/args/0",
-      "expected": "HL-SLOT-10-UNFAVORABLE"
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "HL-SLOT-10-UNFAVORABLE-FACTS"
+    },
+    {
+      "phrase": "임차인에게 불리한 것",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "HL-SLOT-10-UNFAVORABLE-ASSESSMENT"
     }
   ],
   "RULE-HL-6_3-4-DERIVED": [
@@ -582,8 +647,13 @@
   "RULE-CA-14": [
     {
       "phrase": "주의(注意)를 게을리하여",
-      "path": "/pre/args/1/args/1/args/0/args/0",
-      "expected": "CA-SLOT-14-NEGLECT"
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0",
+      "expected": "CA-SLOT-14-NEGLECT-FACTS"
+    },
+    {
+      "phrase": "주의(注意)를 게을리하여",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0",
+      "expected": "CA-SLOT-14-NEGLECT-ASSESSMENT"
     },
     {
       "phrase": "법률에 특별한 규정이 있는 경우에만",
@@ -658,12 +728,17 @@
     {
       "phrase": "현재의",
       "path": "/pre/args/1/args/0/op",
-      "expected": "slot"
+      "expected": "and"
     },
     {
       "phrase": "현재의",
-      "path": "/pre/args/1/args/0/args/0",
-      "expected": "CA-SLOT-21-1-PRESENT"
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "CA-SLOT-21-1-PRESENT-FACTS"
+    },
+    {
+      "phrase": "현재의",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "CA-SLOT-21-1-PRESENT-ASSESSMENT"
     },
     {
       "phrase": "부당한 침해",
@@ -947,8 +1022,13 @@
     },
     {
       "phrase": "범위를 정하여",
-      "path": "/pre/args/1/args/1/args/0",
-      "expected": "CIVIL-SLOT-DISPOSITION-SCOPE"
+      "path": "/pre/args/1/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-DISPOSITION-SCOPE-FACTS"
+    },
+    {
+      "phrase": "범위를 정하여",
+      "path": "/pre/args/1/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT"
     },
     {
       "phrase": "임의로 처분",
@@ -998,8 +1078,13 @@
   "RULE-CIVIL-17-1": [
     {
       "phrase": "능력자로 믿게",
-      "path": "/pre/args/1/args/0",
-      "expected": "CIVIL-SLOT-CAPACITY-TRICK"
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-CAPACITY-TRICK-FACTS"
+    },
+    {
+      "phrase": "능력자로 믿게",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-CAPACITY-TRICK-ASSESSMENT"
     },
     {
       "phrase": "취소할 수 없다",
@@ -1010,8 +1095,13 @@
   "RULE-CIVIL-17-2": [
     {
       "phrase": "동의가 있는 것으로 믿게",
-      "path": "/pre/args/1/args/0",
-      "expected": "CIVIL-SLOT-CONSENT-TRICK"
+      "path": "/pre/args/1/args/0/args/0",
+      "expected": "CIVIL-SLOT-CONSENT-TRICK-FACTS"
+    },
+    {
+      "phrase": "동의가 있는 것으로 믿게",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "CIVIL-SLOT-CONSENT-TRICK-ASSESSMENT"
     },
     {
       "phrase": "제1항과 같다",
@@ -1750,8 +1840,13 @@
     },
     {
       "phrase": "사고로 인하여 직무를 수행할 수 없을 때",
-      "path": "/pre/args/0/args/1/args/0",
-      "expected": "KR-SLOT-71-INABILITY"
+      "path": "/pre/args/0/args/1/args/0/args/0",
+      "expected": "KR-SLOT-71-INABILITY-FACTS"
+    },
+    {
+      "phrase": "사고로 인하여 직무를 수행할 수 없을 때",
+      "path": "/pre/args/0/args/1/args/1/args/0",
+      "expected": "KR-SLOT-71-INABILITY-ASSESSMENT"
     },
     {
       "phrase": "국무총리",
@@ -2563,18 +2658,33 @@
     },
     {
       "phrase": "긴급한 필요",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0",
-      "expected": "AL-SLOT-18-2-URGENT"
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-18-2-URGENT-FACTS"
+    },
+    {
+      "phrase": "긴급한 필요",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-18-2-URGENT-ASSESSMENT"
     },
     {
       "phrase": "의결 또는 재결",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
-      "expected": "AL-SLOT-18-2-UNABLE"
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-18-2-UNABLE-FACTS"
+    },
+    {
+      "phrase": "의결 또는 재결",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-18-2-UNABLE-ASSESSMENT"
     },
     {
       "phrase": "그 밖의 정당한 사유",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0",
-      "expected": "AL-SLOT-18-2-OTHER"
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-2-OTHER-FACTS"
+    },
+    {
+      "phrase": "그 밖의 정당한 사유",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-18-2-OTHER-ASSESSMENT"
     }
   ],
   "RULE-AL-18-3": [
@@ -2585,18 +2695,33 @@
     },
     {
       "phrase": "동종사건",
-      "path": "/pre/args/1/args/1/args/0/args/1/args/0",
-      "expected": "AL-SLOT-18-3-SIMILAR"
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-3-SIMILAR-FACTS"
+    },
+    {
+      "phrase": "동종사건",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/1/args/0",
+      "expected": "AL-SLOT-18-3-SIMILAR-ASSESSMENT"
     },
     {
       "phrase": "내용상 관련되는 처분",
-      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0",
-      "expected": "AL-SLOT-18-3-LINKED"
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-18-3-LINKED-FACTS"
+    },
+    {
+      "phrase": "내용상 관련되는 처분",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-18-3-LINKED-ASSESSMENT"
     },
     {
       "phrase": "단계적으로 진행되는 처분",
-      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0",
-      "expected": "AL-SLOT-18-3-STAGED"
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-18-3-STAGED-FACTS"
+    },
+    {
+      "phrase": "단계적으로 진행되는 처분",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-18-3-STAGED-ASSESSMENT"
     },
     {
       "phrase": "변론종결후",
@@ -2806,8 +2931,13 @@
     },
     {
       "phrase": "정당한 사유",
-      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/0",
-      "expected": "AL-SLOT-20-2-CAUSE"
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-20-2-CAUSE-FACTS"
+    },
+    {
+      "phrase": "정당한 사유",
+      "path": "/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-20-2-CAUSE-ASSESSMENT"
     }
   ],
   "RULE-AL-20-3": [
@@ -3087,8 +3217,13 @@
   "RULE-AL-30-1-CONFLICT": [
     {
       "phrase": "그 사건에 관하여",
-      "path": "/pre/args/1/args/1/args/0/args/0",
-      "expected": "AL-SLOT-30-OVERLAP"
+      "path": "/pre/args/1/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-30-OVERLAP-FACTS"
+    },
+    {
+      "phrase": "그 사건에 관하여",
+      "path": "/pre/args/1/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-30-OVERLAP-ASSESSMENT"
     },
     {
       "phrase": "기속한다",
@@ -3196,13 +3331,23 @@
     },
     {
       "phrase": "권리 또는 이익의 침해",
-      "path": "/pre/args/1/args/0/args/0",
-      "expected": "AL-SLOT-31-INJURY"
+      "path": "/pre/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-31-INJURY-FACTS"
+    },
+    {
+      "phrase": "권리 또는 이익의 침해",
+      "path": "/pre/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-31-INJURY-ASSESSMENT"
     },
     {
       "phrase": "책임없는 사유",
-      "path": "/pre/args/1/args/1/args/1/args/0/args/0",
-      "expected": "AL-SLOT-31-EXCUSE"
+      "path": "/pre/args/1/args/1/args/1/args/0/args/0/args/0",
+      "expected": "AL-SLOT-31-EXCUSE-FACTS"
+    },
+    {
+      "phrase": "책임없는 사유",
+      "path": "/pre/args/1/args/1/args/1/args/0/args/1/args/0",
+      "expected": "AL-SLOT-31-EXCUSE-ASSESSMENT"
     },
     {
       "phrase": "참가하지 못함",
@@ -3211,8 +3356,13 @@
     },
     {
       "phrase": "영향을 미칠",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0",
-      "expected": "AL-SLOT-31-MATERIAL"
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+      "expected": "AL-SLOT-31-MATERIAL-FACTS"
+    },
+    {
+      "phrase": "영향을 미칠",
+      "path": "/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0",
+      "expected": "AL-SLOT-31-MATERIAL-ASSESSMENT"
     },
     {
       "phrase": "제출하지 못한",

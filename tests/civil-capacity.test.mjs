@@ -29,7 +29,8 @@ test("consent, exceptions, permission and deemed majority each defeat the minori
   for(const key of Object.keys(minor().facts).filter(k=>k!=="completedCivilAgeAtAct")){
     const req = minor();
     if (key === "dispositionPermissionAtAct") {
-      req.slotInputs["CIVIL-SLOT-DISPOSITION-SCOPE"] = {kind:"proved",std:"highProbability"};
+      req.slotInputs["CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT"] = {kind:"assessment",value:true,basis:"RULE-CIVIL-6",reason:"이 사례에서 다음 평가를 채택함. 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함"};
+      req.slotInputs["CIVIL-SLOT-DISPOSITION-SCOPE-FACTS"] = {kind:"proved",std:"highProbability"};
     }
     req.facts[key] = true;
     assert.equal(evaluate(req)[ground].epistemic,"false",key);
@@ -50,6 +51,11 @@ test("neither deception exclusion defeats an independently established fraud gro
     const fraud = fixture("CIVIL_THIRD_PARTY_FRAUD");
     Object.assign(fraud.facts,req.facts);
     Object.assign(fraud.slotInputs,req.slotInputs,{[id]:{kind:"proved",std:"highProbability"}});
+    assert.equal(evaluate(fraud)[ground].epistemic,"unknown");
+    fraud.slotInputs[id.replace(/-FACTS$/, "-ASSESSMENT")] = {
+      kind:"assessment",value:true,basis:"민법 제17조",
+      reason:"상대방의 믿음을 유발한 수단이 해당 항의 속임수에 해당한다고 가정한다."
+    };
     const rules = evaluate(fraud);
     assert.equal(rules[ground].epistemic,"false");
     for(const n of ["110-1","140","141"]) assert.equal(rules["RULE-CIVIL-"+n].epistemic,"true",n);

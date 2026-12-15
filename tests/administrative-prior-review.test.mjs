@@ -24,8 +24,8 @@ function evaluate(name, opts) {
   return (n,layer) => result("18-"+n,layer);
 }
 
-const waiting = {"AL-SLOT-18-2-URGENT":no,"AL-SLOT-18-2-UNABLE":no,"AL-SLOT-18-2-OTHER":no};
-const bypass = {"AL-SLOT-18-3-SIMILAR":no,"AL-SLOT-18-3-LINKED":no,"AL-SLOT-18-3-STAGED":no};
+const waiting = {"AL-SLOT-18-2-URGENT-FACTS":no,"AL-SLOT-18-2-UNABLE-FACTS":no,"AL-SLOT-18-2-OTHER-FACTS":no};
+const bypass = {"AL-SLOT-18-3-SIMILAR-FACTS":no,"AL-SLOT-18-3-LINKED-FACTS":no,"AL-SLOT-18-3-STAGED-FACTS":no};
 
 test("sixty completed days require evidence of a pending appeal and a matching ground", () => {
   const prior = evaluate("WAIT",{asOf:"2026-01-05",slots:waiting,events:{
@@ -50,7 +50,8 @@ test("sixty completed days require evidence of a pending appeal and a matching g
 
 test("urgent loss, institutional inability and other cause need their own showing", () => {
   for (const id of Object.keys(waiting)) {
-    const d = evidence => evaluate("WAIT",{asOf:"2026-06-20",slots:{...waiting,[id]:evidence}});
+    const d = evidence => evaluate("WAIT",{asOf:"2026-06-20",slots:{...waiting,[id]:evidence,
+      [id.replace(/-FACTS$/,'-ASSESSMENT')]:{kind:"assessment",value:true,basis:"행정소송법 제18조제2항",reason:"각 사례에서 재결을 거치지 않을 사유의 법적 평가를 긍정함"}}});
     assert.equal(d(yes)(2),"true");
     assert.equal(d(no)(2),"false");
     assert.equal(d(open)(2),"unknown");
@@ -61,17 +62,18 @@ test("urgent loss, institutional inability and other cause need their own showin
   assert.equal(evaluate("WAIT",{mandatory:"false"})(2),"false");
   assert.equal(evaluate("WAIT",{mandatory:"false"})(1),"true");
   assert.equal(evaluate("WAIT",{facts:{administrativeAppealFiled:false}})(2),"false");
-  assert.equal(evaluate("WAIT",{asOf:"2026-06-21",slots:{...waiting,"AL-SLOT-20-2-CAUSE":yes}})(2),"false");
+  assert.equal(evaluate("WAIT",{asOf:"2026-06-21",slots:{...waiting,"AL-SLOT-20-2-CAUSE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-AL-20-2",reason:"이 사례에서 다음 평가를 채택함. 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음"},
+    "AL-SLOT-20-2-CAUSE-FACTS":yes}})(2),"false");
 });
 
 test("omitting an appeal has distinct related decisions, changes of disposition and notice", () => {
   const d = (events,facts,slots) => evaluate("BYPASS",{events,
     facts:{adminChangedSuit:no,adminIncorrectBypassNotice:no,...facts},slots:{...bypass,...slots}});
   for (const id of Object.keys(bypass)) {
-    const event = id.endsWith("SIMILAR") ? "adminSimilarDecisionDate" : "adminLinkedDecisionDate";
-    assert.equal(d({[event]:"2026-08-10"},{},{[id]:yes})(3),"true");
-    assert.equal(d({[event]:"2026-08-12"},{},{[id]:yes})(3),"false");
-    assert.equal(d({},{},{[id]:yes})(3),"unknown");
+    const event = id.endsWith("SIMILAR-FACTS") ? "adminSimilarDecisionDate" : "adminLinkedDecisionDate";
+    assert.equal(d({[event]:"2026-08-10"},{},{[id]:yes,[id.replace(/-FACTS$/,'-ASSESSMENT')]:{kind:"assessment",value:true,basis:"행정소송법 제18조제3항",reason:"각 사례에서 해당 선행 재결과의 관계를 인정함"}})(3),"true");
+    assert.equal(d({[event]:"2026-08-12"},{},{[id]:yes,[id.replace(/-FACTS$/,'-ASSESSMENT')]:{kind:"assessment",value:true,basis:"행정소송법 제18조제3항",reason:"각 사례에서 해당 선행 재결과의 관계를 인정함"}})(3),"false");
+    assert.equal(d({},{},{[id]:yes,[id.replace(/-FACTS$/,'-ASSESSMENT')]:{kind:"assessment",value:true,basis:"행정소송법 제18조제3항",reason:"각 사례에서 해당 선행 재결과의 관계를 인정함"}})(3),"unknown");
   }
   const changes = {adminHearingClosedDate:"2026-06-01"};
   assert.equal(d(changes,{adminChangedSuit:yes})(3),"unknown");

@@ -55,7 +55,7 @@ const ordinary = (asOf, events = {}, facts = {}, slots = {}) => ({
   },
   slotInputs: {
     "ADMIN-SLOT-15-NULLITY": {"kind":"assessment","value":false,"basis":"행정기본법 제15조 단서","reason":"이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."}, "AL-SLOT-20-1-REVIEW": appealScope(),
-    "AL-SLOT-20-2-CAUSE": proof("disproved"), ...slots
+    "AL-SLOT-20-2-CAUSE-FACTS": proof("disproved"), ...slots
   }
 });
 
@@ -93,7 +93,8 @@ test("nullity, withdrawal and expiry are independent of the deadline and the fil
 test("two independent clocks, anniversary, reviewed extension and actual filing", () => {
   const late = "2026-09-02";
   const annual = {dispositionKnownDate:"2027-05-23"};
-  const cause = {"AL-SLOT-20-2-CAUSE":proof()};
+  const cause = {"AL-SLOT-20-2-CAUSE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-AL-20-2",reason:"이 사례에서 다음 평가를 채택함. 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음"},
+    "AL-SLOT-20-2-CAUSE-FACTS":proof()};
   check([
     [ordinary("2026-09-01", {}, {annulmentSuit:false}), {"AL-20-1":false,"AL-20-2":false,"AL-20-2-FILED":false}],
     [ordinary("2026-09-01", {}, {dispositionObserved:false}), {"ADMIN-15-RECORD":false,"AL-20-1":false}],
@@ -107,7 +108,7 @@ test("two independent clocks, anniversary, reviewed extension and actual filing"
     [ordinary("2027-06-02", annual), {"AL-20-2":false,"AL-20-2-FILED":false}],
     [ordinary("2027-06-02", annual, {}, cause), {"AL-20-2":true,"AL-20-2-FILED":true}],
     [ordinary("2027-06-02", {}, {}, cause), {"AL-20-1":false,"AL-20-2":true,"AL-20-2-FILED":false}],
-    [ordinary("2027-06-02", annual, {}, {"AL-SLOT-20-2-CAUSE":undefined}), {"AL-20-2":"unknown"}]
+    [ordinary("2027-06-02", annual, {}, {"AL-SLOT-20-2-CAUSE-FACTS":undefined}), {"AL-20-2":"unknown"}]
   ]);
 });
 
@@ -174,7 +175,8 @@ test("prior review, pending periods and the filing-date assessment are independe
       "AL-20-2":true,"AL-20-2-FILED":"unknown"}],
     [req("2026-11-16",false,{}, {},early),{"AL-20-1-PENDING":false,"AL-20-1-ELAPSED":true,
       "AL-20-2-FILED":false}],
-    [ordinary("2027-06-02",{dispositionKnownDate:"2027-05-15"},{},{"AL-SLOT-20-2-CAUSE":proof()}),
+    [ordinary("2027-06-02",{dispositionKnownDate:"2027-05-15"},{},{"AL-SLOT-20-2-CAUSE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-AL-20-2",reason:"이 사례에서 다음 평가를 채택함. 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음"},
+    "AL-SLOT-20-2-CAUSE-FACTS":proof()}),
       {"AL-20-2-ELAPSED":true,"AL-20-2":true,"AL-20-2-FILED":true}],
     [ordinary("2026-09-02",{},{shortPeriodExtended:undefined}),{"AL-20-1-ELAPSED":"unknown"}]
   ]);

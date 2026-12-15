@@ -263,32 +263,32 @@
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS": {
           "kind": "unproven",
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -325,31 +325,31 @@
           "kind": "proved",
           "std": "primaFacie"
         },
-        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -443,9 +443,15 @@
         "localOrdinanceCapBps": 300
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-INCREASE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1",
+          "reason": "검증 사례에서 경제 변동 자료와 증액 방향의 평가에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "ruleIds": [
@@ -476,9 +482,15 @@
         "requestedIncreaseRatioPct": 4
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-INCREASE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1",
+          "reason": "검증 사례에서 경제 변동 자료와 증액 방향의 평가에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "ruleIds": [
@@ -507,9 +519,15 @@
         "requestedRentWon": 1030000
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-INCREASE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1",
+          "reason": "검증 사례에서 경제 변동 자료와 증액 방향의 평가에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "ruleIds": [
@@ -538,9 +556,15 @@
         "requestedRentWon": 1060000
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-INCREASE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1",
+          "reason": "검증 사례에서 경제 변동 자료와 증액 방향의 평가에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "ruleIds": [
@@ -570,9 +594,15 @@
         "localOrdinanceCapBps": null
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-INCREASE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1",
+          "reason": "검증 사례에서 경제 변동 자료와 증액 방향의 평가에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       },
       "ruleIds": [
@@ -602,7 +632,7 @@
         "localOrdinanceCapBps": null
       },
       "slotInputs": {
-        "HL-SLOT-7-1-INCREASE": {
+        "HL-SLOT-7-1-INCREASE-FACTS": {
           "kind": "unproven",
           "burdenBearer": "landlord",
           "std": "highProbability"
@@ -637,9 +667,15 @@
           "basis": "주택임대차보호법 제4조 제1항",
           "reason": "임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"
         },
-        "HL-SLOT-10-UNFAVORABLE": {
+        "HL-SLOT-10-UNFAVORABLE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-10-UNFAVORABLE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-10",
+          "reason": "검증 사례에서 비교 기준과 불리한 효과에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -668,7 +704,7 @@
           "basis": "주택임대차보호법 제4조 제1항",
           "reason": "임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"
         },
-        "HL-SLOT-10-UNFAVORABLE": {
+        "HL-SLOT-10-UNFAVORABLE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -845,36 +881,36 @@
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS": {
           "kind": "unproven",
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6-3-MATERIAL-BREACH": {
+        "HL-SLOT-6-3-MATERIAL-BREACH-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -937,7 +973,7 @@
         "rentPeriodsInArrearsAtExpiry": 0
       },
       "slotInputs": {
-        "HL-SLOT-6-3-MATERIAL-BREACH": {
+        "HL-SLOT-6-3-MATERIAL-BREACH-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -1070,36 +1106,36 @@
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-9-SERIOUS-REASON": {
+        "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS": {
           "kind": "unproven",
           "burdenBearer": "landlord",
           "std": "highProbability"
         },
-        "HL-SLOT-6-3-MATERIAL-BREACH": {
+        "HL-SLOT-6-3-MATERIAL-BREACH-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-2-DISHONEST-LEASE": {
+        "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION": {
+        "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT": {
+        "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE": {
+        "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS": {
+        "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING": {
+        "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -1155,7 +1191,7 @@
         "tenantNotifiedBefore2Months": false
       },
       "slotInputs": {
-        "HL-SLOT-6-3-MATERIAL-BREACH": {
+        "HL-SLOT-6-3-MATERIAL-BREACH-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -1185,9 +1221,15 @@
         "requestingRentReduction": true
       },
       "slotInputs": {
-        "HL-SLOT-7-1-REDUCTION": {
+        "HL-SLOT-7-1-REDUCTION-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "HL-SLOT-7-1-REDUCTION-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-HL-7-1-REDUCE",
+          "reason": "검증 사례에서 같은 지표를 공유하되 감액 방향은 별도에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },

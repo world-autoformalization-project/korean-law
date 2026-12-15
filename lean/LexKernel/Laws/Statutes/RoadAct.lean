@@ -88,7 +88,7 @@ def RULE_ROAD_61_1 : 규범 where
   proponent := "applicant"
   pre := 사실 "newPrivateRoadOccupation" "민간의 시설 신설을 위한 신규 도로점용허가 신청" 그리고
     사실 "competentRoadAuthority" "신청 도로를 관할하는 도로관리청" 그리고
-    판단 Concepts.listedKind.template 그리고 .slot additionalConditions
+    판단 Concepts.listedKind.template 그리고 (.both (.slot additionalConditionsFacts) (.slot additionalConditions))
   primary := permitPower.template "applicant"
   references := [RULE_ROAD_61_3.id]
   interpretiveCommitments := [

@@ -63,7 +63,7 @@ def RULE_AL_30_1_CONFLICT : 규범 where
   category := .constitutive
   proponent := "applicant"
   pre := cancellation 그리고 .supportedBy RULE_AL_30_1_AT_ACT.id boundAtAct.template 그리고
-    .slot overlap 그리고 .slot inconsistent
+    (.both (.slot overlapFacts) (.slot overlap)) 그리고 .slot inconsistent
   primary := conflict.template
   references := RULE_AL_30_1_AT_ACT.id :: cancellationSources
   interpretiveCommitments := [

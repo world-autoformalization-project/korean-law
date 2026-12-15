@@ -72,7 +72,8 @@ test("a negative stipulation blocks both consumers of opposing power", () => {
 });
 
 test("Art. 6(3) breach prevents a coarse renewal flag from granting a term or termination", () => {
-  const slotInputs = { "HL-SLOT-6-3-MATERIAL-BREACH": proved };
+  const slotInputs = { "HL-SLOT-6-3-MATERIAL-BREACH-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-6-1-PRIOR",reason:"이 사례에서 다음 평가를 채택함. 임차인으로서의 의무를 현저히 위반한 경우"},
+    "HL-SLOT-6-3-MATERIAL-BREACH-FACTS": proved };
   for (const sent of [false, true]) {
     const facts = { renewedByImpliedRenewal: true, tenantSentTerminationNotice: sent, renewedByDemand: false };
     const events = sent ? { terminationNoticeReceiptDate: "2026-01-01" } : {};

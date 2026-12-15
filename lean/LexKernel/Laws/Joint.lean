@@ -57,7 +57,7 @@ private def supervision (all : List Instance) (row : Instance)
   let candidates ← terms.filterM fun t => return !acting || (← t.get "substitute") == actor
   if acting && candidates.isEmpty then throw "missing acting term for actor"
   let grants := if candidates.isEmpty then [none] else candidates.map some
-  let termInputs := ["actingPresidencyStart","actingPresidencyEnd","presidencyVacant",presidentialInability.id,
+  let termInputs := ["actingPresidencyStart","actingPresidencyEnd","presidencyVacant",presidentialInabilityFacts.id,presidentialInability.id,
     "substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember",
     "substituteNextInOrder","actingPresidencyContinues"]
   let motions ← (all.filter (·.profile == "impeachment")).filterM fun m =>

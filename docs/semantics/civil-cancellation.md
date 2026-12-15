@@ -69,4 +69,4 @@
 
 두 ID가 같아도 본인 자격을 추가하지 않는다. 자료의 누락이나 미증명 역시 그대로 보존한다. 통지자 X가 본인 자격을 명시적으로 부정한 경우 대리·승계는 각자의 요건에 따라 평가한다. 다른 프로필이나 구체화하지 않은 사건에 이 연결을 유추하지 않는다. ID는 한 사건 안에서 인물을 일관되게 식별한다는 전제를 두며 별명이나 신분 기록을 대조하는 기능은 없다. Lean에서 `Grounding.specialize`를 직접 호출할 때는 심사할 조건을 `links`로 넘긴다. 등록 법령의 평가에서는 `Laws.partyConstraints`를 사용한다.
 
-제110조 제2항의 `counterpartyKnewInducement`는 상대방이 실제로 알았는지에 관한 증거다. 상대방이 알 수 있었는지는 `CIVIL-SLOT-COULD-KNOW`에서 평가한다. 보호를 구하는 제삼자의 선의는 별개의 사람과 쟁점에 관한 슬롯이다.
+제110조 제2항의 `counterpartyKnewInducement`는 상대방이 실제로 알았는지에 관한 증거다. 상대방이 알 수 있었는지는 `CIVIL-SLOT-COULD-KNOW-FACTS`와 `CIVIL-SLOT-COULD-KNOW-ASSESSMENT`에서 평가한다. 보호를 구하는 제삼자의 선의는 별개의 사람과 쟁점에 관한 슬롯이다.

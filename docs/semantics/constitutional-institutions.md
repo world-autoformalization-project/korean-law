@@ -60,11 +60,11 @@
 
 [제71조 규칙](../../lean/LexKernel/Laws/Constitution/RepublicOfKorea/Presidency.lean)은 대행의 개시와 개별 권한 행사를 구분한다. [공통 직위 모형](../../lean/LexKernel/NormativeIR/Office.lean)은 기관·직위·사람·행위·대상을 일치시키고 행사일에 적용되는 직위 보유, 대행과 정지를 조합한다. 같은 기관이 가진 권능은 특정인의 정지로 소멸하지 않는다.
 
-한 사건에서 대행 기간은 하나다. `actingPresidencyStart`의 궐위(`presidencyVacant`) 또는 사고에 따른 직무수행 불능(`KR-SLOT-71-INABILITY`)을 확인한다. 소추만으로 슬롯을 채우지 않는다. 국무총리(`substituteIsPrimeMinister`)가 대행할 수 있으면(`primeMinisterAvailable`) 후순위자의 대행은 성립하지 않는다. 총리가 대행할 수 없으면 후보자가 총리가 아님을 확인하고 국무위원 신분(`substituteIsCouncilMember`)과 법정 순서(`substituteNextInOrder`)를 요구한다. 각 국무위원의 순서는 외부에서 확인한다. 대행 개시 요건은 `establishedAt`으로 개시 당시에 평가한다. 개시 뒤부터 적용되는 증거(`timeline.evidenceFrom`)는 이전의 순위·신분을 확정하지 못한다. 개시 당시 사실이 나중에 공개된 경우(`timeline.disclosed`)에는 공개 후 조회에서 그 근거를 반영한다. 개별 행위의 범위는 해당 행사일에 평가한다.
+한 사건에서 대행 기간은 하나다. `actingPresidencyStart`의 궐위(`presidencyVacant`) 또는 사고에 따른 직무수행 불능(`KR-SLOT-71-INABILITY-FACTS`와 `KR-SLOT-71-INABILITY-ASSESSMENT`)을 확인한다. 소추만으로 슬롯을 채우지 않는다. 국무총리(`substituteIsPrimeMinister`)가 대행할 수 있으면(`primeMinisterAvailable`) 후순위자의 대행은 성립하지 않는다. 총리가 대행할 수 없으면 후보자가 총리가 아님을 확인하고 국무위원 신분(`substituteIsCouncilMember`)과 법정 순서(`substituteNextInOrder`)를 요구한다. 각 국무위원의 순서는 외부에서 확인한다. 대행 개시 요건은 `establishedAt`으로 개시 당시에 평가한다. 개시 뒤부터 적용되는 증거(`timeline.evidenceFrom`)는 이전의 순위·신분을 확정하지 못한다. 개시 당시 사실이 나중에 공개된 경우(`timeline.disclosed`)에는 공개 후 조회에서 그 근거를 반영한다. 개별 행위의 범위는 해당 행사일에 평가한다.
 
 개시일은 포함하고 종료일 `actingPresidencyEnd`는 제외한다. 종료일이 개시일보다 늦어야 한다. 종료일이 없으면 조회일까지 계속됨(`actingPresidencyContinues`)을 확인한다. 계속되지 않는다는 진술만으로 과거 행사일 당시 자격의 소멸을 추정하지 않는다. 대행 개시는 과거 사실이므로 종료 후에도 `RULE-KR-71`의 지지는 남는다. 각 행위 키에 `.bySubstitute`와 `.inActingScope`를 붙여 대행자와의 동일성, 그 행위에 대한 대행 권한 범위를 입력한다. 한 행위의 자격을 다른 행위에 재사용하지 않는다.
 
-대행자 본래 직위에 대한 소추는 송달 전 대행 행위를 막지 않는다. 정지가 대행 권한에도 미치는지는 각 소추별 `KR-SLOT-71-SUSPENSION`에 법률 평가로 입력한다. [헌법 제65조 제3항과 제71조](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=19880225&lsiSeq=61603)를 해당 직위와 행사에 어떻게 적용했는지 밝힌다. `KR-SLOT-71-INABILITY`에서 대통령의 실제 직무수행 불능을 평가하는 것과 구별한다. 같은 사람이라는 이유로 다른 직위의 권한 행사까지 일률적으로 배제하지 않는다.
+대행자 본래 직위에 대한 소추는 송달 전 대행 행위를 막지 않는다. 정지가 대행 권한에도 미치는지는 각 소추별 `KR-SLOT-71-SUSPENSION`에 법률 평가로 입력한다. [헌법 제65조 제3항과 제71조](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=19880225&lsiSeq=61603)를 해당 직위와 행사에 어떻게 적용했는지 밝힌다. `KR-SLOT-71-INABILITY-FACTS`와 `KR-SLOT-71-INABILITY-ASSESSMENT`에서 대통령의 실제 직무수행 불능을 평가하는 것과 구별한다. 같은 사람이라는 이유로 다른 직위의 권한 행사까지 일률적으로 배제하지 않는다.
 
 | 행위 키 | 소추 대상자와의 동일성 | 대행 상세 자료가 없는 경우 다른 행위자의 자격 |
 |---|---|---|

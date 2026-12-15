@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
 const cleared = {
-  "HL-SLOT-6_3-1-2-DISHONEST-LEASE":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS":{kind:"disproved",std:"highProbability"},
 };
 
 const kernel = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
@@ -62,12 +62,14 @@ test("the Sunday renewal deadline does not roll forward to Monday", () => {
 test("unproven refusal grounds remain individually decisive until one is proved", () => {
   const sensitivity = "RULE-HL-6_3-1";
   const residence = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
-  const reason = "HL-SLOT-6_3-1-9-SERIOUS-REASON";
+  const reason = "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS";
   const unproven = { kind: "unproven", std: "highProbability", burdenBearer: "landlord" };
   const run = evidence => evaluate({
     tenantDemandedRenewal: true, renewalUsedCount: 0, maxRentPeriodsInArrearsByDemand: 0, renewedByDemand: false
   }, "2026-04-01", { leaseExpiryDate: "2026-08-31", renewalDemandDate: "2026-04-01" },
-  { sensitivity, slotInputs: { ...cleared, [residence]: evidence, [reason]: unproven } });
+  { sensitivity, slotInputs: { ...cleared,
+    "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-6_3-1-POWER",reason:"이 사례에서 다음 평가를 채택함. 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유"},
+    [residence]: evidence, [reason]: unproven } });
   const open = run(unproven);
   assert.equal(open.rules[sensitivity].pleadingClosure, "true");
   assert.deepEqual(open.sensitivity.critical.sort(), [residence,reason]);

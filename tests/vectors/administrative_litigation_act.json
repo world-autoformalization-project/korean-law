@@ -228,7 +228,7 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-20-2-CAUSE": {
+        "AL-SLOT-20-2-CAUSE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -279,9 +279,15 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-20-2-CAUSE": {
+        "AL-SLOT-20-2-CAUSE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "AL-SLOT-20-2-CAUSE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-20-2",
+          "reason": "검증 사례에서 기간 경과 원인과 정당성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -858,15 +864,21 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-30-OVERLAP": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
         "AL-SLOT-30-CONFLICT": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제30조",
           "reason": "후속 조치가 취소된 범위의 판결 취지에 저촉한다고 가정한다."
+        },
+        "AL-SLOT-30-OVERLAP-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-30-OVERLAP-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-30-1-CONFLICT",
+          "reason": "검증 사례에서 사유·기간의 교집합을 부분별로 보존에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -927,15 +939,15 @@
           "basis": "행정소송법 제30조",
           "reason": "해당 기관이 이 사건에 기속되는 관계행정청에 해당한다고 가정한다."
         },
-        "AL-SLOT-30-OVERLAP": {
-          "kind": "disproved",
-          "std": "highProbability"
-        },
         "AL-SLOT-30-CONFLICT": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제30조",
           "reason": "후속 조치가 취소된 범위의 판결 취지에 저촉한다고 가정한다."
+        },
+        "AL-SLOT-30-OVERLAP-FACTS": {
+          "kind": "disproved",
+          "std": "highProbability"
         }
       }
     },
@@ -1338,23 +1350,41 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-31-INJURY": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-EXCUSE": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-MATERIAL": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
         "AL-SLOT-5-RETRIAL": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제5조",
           "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당한다고 가정한다."
+        },
+        "AL-SLOT-31-INJURY-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 손해 사실과 법률상 보호 범위에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-EXCUSE-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 불참 원인과 귀책에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-MATERIAL-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 누락된 방어방법과 결과에 미칠 가능성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -1418,23 +1448,41 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-31-INJURY": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-EXCUSE": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-MATERIAL": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
         "AL-SLOT-5-RETRIAL": {
           "kind": "assessment",
           "value": true,
           "basis": "행정소송법 제5조",
           "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당한다고 가정한다."
+        },
+        "AL-SLOT-31-INJURY-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 손해 사실과 법률상 보호 범위에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-EXCUSE-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 불참 원인과 귀책에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-MATERIAL-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 누락된 방어방법과 결과에 미칠 가능성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -1497,23 +1545,41 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-31-INJURY": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-EXCUSE": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "AL-SLOT-31-MATERIAL": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
         "AL-SLOT-5-RETRIAL": {
           "kind": "assessment",
           "value": false,
           "basis": "행정소송법 제5조",
           "reason": "청구 장소와 방식을 검토하여 국외 청구에 해당하지 않는다고 가정한다."
+        },
+        "AL-SLOT-31-INJURY-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-INJURY-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 손해 사실과 법률상 보호 범위에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-EXCUSE-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-EXCUSE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 불참 원인과 귀책에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-MATERIAL-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 누락된 방어방법과 결과에 미칠 가능성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -1575,17 +1641,35 @@
           "basis": "행정기본법 제15조 단서",
           "reason": "이 처분의 하자를 검토하여 처음부터 무효에 해당하지 않는다고 가정한다."
         },
-        "AL-SLOT-31-INJURY": {
+        "AL-SLOT-31-INJURY-FACTS": {
           "kind": "proved",
           "std": "highProbability"
         },
-        "AL-SLOT-31-EXCUSE": {
+        "AL-SLOT-31-INJURY-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 손해 사실과 법률상 보호 범위에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-EXCUSE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
         },
-        "AL-SLOT-31-MATERIAL": {
+        "AL-SLOT-31-EXCUSE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 불참 원인과 귀책에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "AL-SLOT-31-MATERIAL-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "AL-SLOT-31-MATERIAL-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-AL-31-1",
+          "reason": "검증 사례에서 누락된 방어방법과 결과에 미칠 가능성에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },

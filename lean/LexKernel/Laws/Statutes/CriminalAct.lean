@@ -55,7 +55,7 @@ def RULE_CA_14 : 규범 where
   regime := .criminalStrict
   category := .constitutive
   proponent := "prosecutor"
-  pre := actDated 그리고 unaware 그리고 .slot neglectCause 그리고
+  pre := actDated 그리고 unaware 그리고 (.both (.slot neglectCauseFacts) (.slot neglectCause)) 그리고
     exceptionApplies 그리고 판단 Concepts.negligenceProvision.template
   references := [RULE_CA_13.id]
   primary := Concepts.negligenceBasis.template
@@ -74,7 +74,7 @@ def RULE_CA_21_1 : 규범 where
   anchor := "criminalActDate"
   regime := .criminalStrict
   proponent := "court"
-  pre := actDated 그리고 .slot presentAttack 그리고 .slot unlawfulAttack 그리고
+  pre := actDated 그리고 (.both (.slot presentAttackFacts) (.slot presentAttack)) 그리고 .slot unlawfulAttack 그리고
     (.fact "defendedOwnInterest" "해당 피고인이 자신의 법익을 방위하려고 한 행위" none (some "court") 또는
       .fact "defendedAnotherInterest" "해당 피고인이 타인의 법익을 방위하려고 한 행위" none (some "court")) 그리고
     .slot reasonableDefense

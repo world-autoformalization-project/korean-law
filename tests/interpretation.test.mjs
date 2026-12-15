@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
 const residence = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
 const renewal = "RULE-HL-6_3-1";
-const reduction = "HL-SLOT-7-1-REDUCTION";
+const reduction = "HL-SLOT-7-1-REDUCTION-FACTS";
 const evidence = {kind:"proved", std:"highProbability"};
 const scenario = (more = {}) => ({
   timeline: {asOf:"2026-06-01"},

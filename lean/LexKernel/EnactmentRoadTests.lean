@@ -36,7 +36,9 @@ def request : Case where
   timeline := ⟨⟨2026,9,21⟩,fun k => if k == "roadPermitDate" then some decree.date else none⟩
   fact k := if ["newPrivateRoadOccupation","roadFacilityIsLamp","competentRoadAuthority","roadPermitIssued"].contains k
     then some (.flag true) else none
-  slot k := if k == RoadAct.additionalConditions.id then some (.proved .highProbability) else none
+  assessment k := if k == RoadAct.additionalConditions.id then
+    some ⟨true,"도로법 제61조","별도 기준과 절차도 모두 충족한 사례임"⟩ else none
+  slot k := if k == RoadAct.additionalConditionsFacts.id then some (.proved .highProbability) else none
 
 private def deny (c : Case) (key : String) :=
   {c with fact := fun k => if k == key then some (.flag false) else c.fact k}

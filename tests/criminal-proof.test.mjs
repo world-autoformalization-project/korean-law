@@ -6,11 +6,14 @@ const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? "
 const slot = "CPA-SLOT-307-2-CHARGED-FACTS";
 const proved = { kind: "proved", std: "beyondReasonableDoubt" };
 const failed = { ...proved, kind: "unproven", burdenBearer: "defendant" };
-const present = "CA-SLOT-21-1-PRESENT";
+const present = "CA-SLOT-21-1-PRESENT-FACTS";
 const unlawful = "CA-SLOT-21-1-UNLAWFUL";
 const reasonable = "CA-SLOT-21-1-REASONABLE";
+const current = "CA-SLOT-21-1-PRESENT-ASSESSMENT";
 const defense = {
   [present]: proved,
+  [current]: { kind:"assessment", value:true, basis:"형법 제21조 제1항",
+    reason:"방위행위 당시 해당 침해가 계속되고 있었다고 보았다." },
   [unlawful]: { kind: "assessment", value: true, basis: "형법 제21조 제1항",
     reason: "침해를 허용할 근거가 없음" },
   [reasonable]: { kind: "assessment", value: true, basis: "형법 제21조 제1항",
@@ -74,7 +77,8 @@ test("special law and negligent causation are necessary, neither entails punishm
   const run = (special, negligence, criminalActDate = "2021-12-09") => review(undefined, facts, {
       stipulatedJudgments: special === undefined ? [] : [stip(ca13, special), stip(ca14, special)],
       procedure: "civilPleading", timeline: { asOf: "2026-06-01", events: { criminalActDate } },
-      slotInputs: { "CA-SLOT-14-NEGLECT": negligence }
+      slotInputs: { "CA-SLOT-14-NEGLECT-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CA-14",reason:"이 사례에서 다음 평가를 채택함. 해당 피고인이 정상적 주의를 게을리하여 이 행위의 해당 성립요소인 사실을 인식하지 못함"},
+    "CA-SLOT-14-NEGLECT-FACTS": negligence }
     }).rules;
   assert.equal(run(undefined, proved, "2021-12-08")["RULE-CA-13"], undefined);
   assert.equal(run(undefined, proved)["RULE-CA-13"].pleadingClosure, "unknown");
@@ -105,14 +109,14 @@ test("criminal age and justified defense are independent paths to one duty", () 
     const open = run(14, { ...defense, [key]: "undecided" });
     assert.deepEqual(layers(open.rules["RULE-CA-21-1"]), Array(3).fill("unknown"));
     const negative = key === present ? { ...proved, kind: "disproved" } :
-      { ...defense[key], value: false, reason: key === unlawful ? "허용된 침해임" : "방위 범위를 초과함" };
+      { ...defense[key], value: false, reason: key === current ? "이미 종료된 침해임" : key === unlawful ? "허용된 침해임" : "방위 범위를 초과함" };
     const rejected = run(13, { ...defense, [key]: negative });
     assert.deepEqual(layers(rejected.rules["RULE-CA-21-1"]), Array(3).fill("false"));
     assert.equal(rejected.rules["RULE-CA-9"].pleadingClosure, "true");
   }
 });
 
-test("Article 21 keeps timing evidence separate from the two reasoned assessments", () => {
+test("Article 21 keeps timing evidence separate from three reasoned assessments", () => {
   const run = (changes, disclosed) => review(undefined, { defendedOwnInterest: true }, {
     slotInputs: { ...defense, ...changes }, timeline: { ...timeline, disclosed }
   });
@@ -122,7 +126,7 @@ test("Article 21 keeps timing evidence separate from the two reasoned assessment
   assert.deepEqual(layers(accepted.rules[rule]), Array(3).fill("true"));
   assert.equal(ref(accepted, present).requiredStandard, "primaFacie");
   assert.equal(run({ [present]: defense[unlawful] }).error, "wrong slot input kind: " + present);
-  for (const key of [unlawful, reasonable]) {
+  for (const key of [current, unlawful, reasonable]) {
     const value = defense[key];
     const r = ref(accepted, key);
     assert.deepEqual([r.kind, r.basis, r.reason], ["assessment", value.basis, value.reason]);
@@ -165,7 +169,8 @@ test("a legal assessment is distinct from a factual observation and from proof o
 test("an exception to Article 13 cannot serve as the negligence provision in Article 14", () => {
   const run = (assessments, found=true) => review(undefined, {
     criminalElementUnawarenessFound:found
-  }, {slotInputs:{"CA-SLOT-14-NEGLECT":proved}, stipulatedJudgments:assessments}).rules;
+  }, {slotInputs:{"CA-SLOT-14-NEGLECT-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CA-14",reason:"이 사례에서 다음 평가를 채택함. 해당 피고인이 정상적 주의를 게을리하여 이 행위의 해당 성립요소인 사실을 인식하지 못함"},
+    "CA-SLOT-14-NEGLECT-FACTS":proved}, stipulatedJudgments:assessments}).rules;
   const verify = (rules,a,b) => {
     assert.deepEqual(layers(rules["RULE-CA-13"]), Array(3).fill(a));
     assert.deepEqual(layers(rules["RULE-CA-14"]), Array(3).fill(b));

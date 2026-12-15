@@ -331,7 +331,8 @@ test("acting authority needs a trigger, the eligible officer in order, a term an
   check(unable,{"71":"unknown","111-2-EXERCISE":"unknown"});
   for(const kind of ["proved","disproved"]) {
     const v=kind==="proved";
-    check({...unable,slotInputs:{"KR-SLOT-71-INABILITY":{kind,std:"highProbability"}}},
+    check({...unable,slotInputs:{"KR-SLOT-71-INABILITY-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-KR-53-1-PUBLISH",reason:"이 사례에서 다음 평가를 채택함. 사고로 인하여 대통령이 직무를 수행할 수 없음"},
+    "KR-SLOT-71-INABILITY-FACTS":{kind,std:"highProbability"}}},
       {"71":v,"111-2-EXERCISE":v});
   }
   for(const justiceAppointmentDate of ["2026-02-28","2026-03-04"]) {
@@ -441,8 +442,9 @@ test("acting authority uses evidence applicable at the start, not a later appoin
   cabinet.timeline.evidenceFrom={substituteNextInOrder:after};
   check(cabinet,{"71":"unknown","111-2-EXERCISE":"unknown"});
   const unable=patch(appointment,{facts:{presidencyVacant:false}});
-  unable.slotInputs={"KR-SLOT-71-INABILITY":{kind:"proved",std:"highProbability"}};
-  unable.timeline.evidenceFrom={"KR-SLOT-71-INABILITY":after};
+  unable.slotInputs={"KR-SLOT-71-INABILITY-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-KR-53-1-PUBLISH",reason:"이 사례에서 다음 평가를 채택함. 사고로 인하여 대통령이 직무를 수행할 수 없음"},
+    "KR-SLOT-71-INABILITY-FACTS":{kind:"proved",std:"highProbability"}};
+  unable.timeline.evidenceFrom={"KR-SLOT-71-INABILITY-FACTS":after};
   check(unable,{"71":"unknown","111-2-EXERCISE":"unknown"});
   const scope=patch(appointment);
   scope.timeline.evidenceFrom={"appoint_constitutional_justice.inActingScope":after};

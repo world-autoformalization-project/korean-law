@@ -12,23 +12,41 @@ def foreignRemovalApplies := Slot.legal "AL-SLOT-8-FOREIGN"
 def initialNullity := Slot.legal "ADMIN-SLOT-15-NULLITY"
   "처분이 처음부터 무효임"
 
-def urgentLoss : Slot :=
-  ⟨"AL-SLOT-18-2-URGENT","집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음","plaintiff",.primaFacie⟩
+def urgentLossFacts : Slot :=
+  ⟨"AL-SLOT-18-2-URGENT-FACTS","집행 또는 절차 속행으로 예상되는 손해의 발생 경위·규모·시기에 관한 기초 사실이 있음","plaintiff",.primaFacie⟩
 
-def unableToDecide : Slot :=
-  ⟨"AL-SLOT-18-2-UNABLE","법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음","plaintiff",.primaFacie⟩
+def urgentLoss := Slot.legal "AL-SLOT-18-2-URGENT-ASSESSMENT"
+  "중대한 손해를 예방할 긴급한 필요가 인정되는가"
 
-def otherReviewCause : Slot :=
-  ⟨"AL-SLOT-18-2-OTHER","재결을 거치지 않을 그 밖의 정당한 사유가 있음","plaintiff",.primaFacie⟩
+def unableToDecideFacts : Slot :=
+  ⟨"AL-SLOT-18-2-UNABLE-FACTS","심판기관의 의결 또는 재결을 방해하는 것으로 주장된 사정이 있음","plaintiff",.primaFacie⟩
 
-def similarDismissal : Slot :=
-  ⟨"AL-SLOT-18-3-SIMILAR","해당 재결이 동종사건에 관한 행정심판의 기각재결임","plaintiff",.primaFacie⟩
+def unableToDecide := Slot.legal "AL-SLOT-18-2-UNABLE-ASSESSMENT"
+  "그 사정이 법령상 의결 또는 재결을 하지 못할 사유인가"
 
-def linkedDecision : Slot :=
-  ⟨"AL-SLOT-18-3-LINKED","내용상 관련된 처분 중 하나가 이 재결을 거침","plaintiff",.primaFacie⟩
+def otherReviewCauseFacts : Slot :=
+  ⟨"AL-SLOT-18-2-OTHER-FACTS","재결을 거치지 않은 이유로 주장된 사정이 있었음","plaintiff",.primaFacie⟩
 
-def stagedDecision : Slot :=
-  ⟨"AL-SLOT-18-3-STAGED","같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침","plaintiff",.primaFacie⟩
+def otherReviewCause := Slot.legal "AL-SLOT-18-2-OTHER-ASSESSMENT"
+  "그 사정이 재결을 거치지 않을 그 밖의 정당한 사유인가"
+
+def similarDismissalFacts : Slot :=
+  ⟨"AL-SLOT-18-3-SIMILAR-FACTS","다른 사건에 관하여 행정심판 기각재결이 있었음","plaintiff",.primaFacie⟩
+
+def similarDismissal := Slot.legal "AL-SLOT-18-3-SIMILAR-ASSESSMENT"
+  "그 기각재결이 동종사건에 관한 것인가"
+
+def linkedDecisionFacts : Slot :=
+  ⟨"AL-SLOT-18-3-LINKED-FACTS","해당 재결의 대상 처분과 이 처분의 내용상 연결 근거로 든 구체적 사실이 있음","plaintiff",.primaFacie⟩
+
+def linkedDecision := Slot.legal "AL-SLOT-18-3-LINKED-ASSESSMENT"
+  "이들 처분이 내용상 서로 관련된 처분인가"
+
+def stagedDecisionFacts : Slot :=
+  ⟨"AL-SLOT-18-3-STAGED-FACTS","해당 재결의 대상 처분과 이 처분의 순서·추진 경위에 관한 주장 사실이 있음","plaintiff",.primaFacie⟩
+
+def stagedDecision := Slot.legal "AL-SLOT-18-3-STAGED-ASSESSMENT"
+  "이들 처분이 같은 목적을 위하여 단계적으로 진행되는 처분인가"
 
 def applicableReview := Slot.legal "AL-SLOT-20-1-REVIEW"
   "심판청구기간 등 적용 요건을 검토할 때 이 청구에 제20조 제1항 단서의 기산 특례가 미치는가"
@@ -39,7 +57,10 @@ def earlyService := Slot.legal "AL-SLOT-20-1-EARLY"
 def earlyDecision := Slot.legal "AL-SLOT-20-2-EARLY"
   "재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침"
 
-def justification : Slot :=
-  ⟨"AL-SLOT-20-2-CAUSE","제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음","plaintiff",.highProbability⟩
+def justificationFacts : Slot :=
+  ⟨"AL-SLOT-20-2-CAUSE-FACTS","제소에 이르기까지 1년을 넘긴 원인으로 주장된 사정이 있었음","plaintiff",.highProbability⟩
+
+def justification := Slot.legal "AL-SLOT-20-2-CAUSE-ASSESSMENT"
+  "그 사정이 제20조제2항의 정당한 사유인가"
 
 end LexKernel.Laws.Statutes.Administration

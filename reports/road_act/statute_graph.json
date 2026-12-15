@@ -662,7 +662,7 @@
                                 "actingPresidencyStart",
                                 "actingPresidencyEnd",
                                 "presidencyVacant",
-                                "KR-SLOT-71-INABILITY",
+                                "KR-SLOT-71-INABILITY-FACTS",
                                 "substituteIsPrimeMinister",
                                 "primeMinisterAvailable",
                                 "substituteIsCouncilMember",
@@ -744,12 +744,24 @@
                                                       },
                                                       {
                                                         "args": [
-                                                          "KR-SLOT-71-INABILITY",
-                                                          "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                                                          "substitute",
-                                                          "highProbability"
+                                                          {
+                                                            "args": [
+                                                              "KR-SLOT-71-INABILITY-FACTS",
+                                                              "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                                                              "substitute",
+                                                              "highProbability"
+                                                            ],
+                                                            "op": "slot"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "KR-SLOT-71-INABILITY-ASSESSMENT",
+                                                              "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                                                            ],
+                                                            "op": "legalAssessment"
+                                                          }
                                                         ],
-                                                        "op": "slot"
+                                                        "op": "and"
                                                       }
                                                     ],
                                                     "op": "or"
@@ -1360,7 +1372,7 @@
                                     "actingPresidencyStart",
                                     "actingPresidencyEnd",
                                     "presidencyVacant",
-                                    "KR-SLOT-71-INABILITY",
+                                    "KR-SLOT-71-INABILITY-FACTS",
                                     "substituteIsPrimeMinister",
                                     "primeMinisterAvailable",
                                     "substituteIsCouncilMember",
@@ -1436,7 +1448,7 @@
                                         "actingPresidencyStart",
                                         "actingPresidencyEnd",
                                         "presidencyVacant",
-                                        "KR-SLOT-71-INABILITY",
+                                        "KR-SLOT-71-INABILITY-FACTS",
                                         "substituteIsPrimeMinister",
                                         "primeMinisterAvailable",
                                         "substituteIsCouncilMember",
@@ -2849,12 +2861,24 @@
                   },
                   {
                     "args": [
-                      "ROAD-SLOT-61-CONDITIONS",
-                      "이 신규 도로점용허가의 나머지 기준·절차 요건 충족",
-                      "applicant",
-                      "highProbability"
+                      {
+                        "args": [
+                          "ROAD-SLOT-61-CONDITIONS-FACTS",
+                          "신청된 점용의 구체적 내용과 신청·처리 경과가 주장한 사실과 일치함",
+                          "applicant",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "ROAD-SLOT-61-CONDITIONS-ASSESSMENT",
+                          "별도로 판단한 요건을 제외한 이 허가의 적용 기준과 절차 요건을 모두 충족하는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   }
                 ],
                 "op": "and"
