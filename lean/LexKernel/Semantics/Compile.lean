@@ -47,7 +47,9 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         | some s, none => pure s.authorization
         | none, none => pure r.pre
       expanded := expanded ++ [{ target with
-        id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
+        id := spec.derivedRuleId, title := r.title ++ " (준용 전개)"
+        -- Only the adapting provision certifies the coverage of its edition.
+        source := r.source, closedHistory := r.closedHistory
         -- Borrowing a rule does not confer its rank or its power to delegate.
         rank := r.rank, delegatedFrom := r.delegatedFrom, authorizes := []
         derivedFrom := some target.id, transition

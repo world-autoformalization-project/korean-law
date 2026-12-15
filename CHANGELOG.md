@@ -236,6 +236,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep act assessments open when the opposing answer has a gap in its declared history or unresolved external support. The Lean position comparison moved from `LexKernel.conflict` to `Position.conflicts`.
 
 - Validate declared observation channels and calendar dates before statutory selection even for direct Lean records. Keep unresolved path projections undated.
+- Take historical coverage for an adapted rule from the provision that declares its source interval.
 - Preserve uncertainty in historical norm validity queries when a declared edition falls outside its recorded coverage.
 - Reject burden reports on proved or disproved evidence and emit them only for unproven proposals.
 - Keep missing exercise or commencement editions open during enactment so a coverage gap cannot establish a negative downstream premise.
