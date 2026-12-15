@@ -148,7 +148,7 @@ impl Evidence {
             .iter()
             .map(text)
             .collect::<Result<BTreeSet<_>>>()?;
-        let proposals = housing_lease::proposals(&case["facts"], &available)?;
+        let suggestions = housing_lease::proposals(&case["facts"], &available);
         if case.get("slotInputs").is_none() {
             case["slotInputs"] = json!({});
         }
@@ -169,9 +169,24 @@ impl Evidence {
             entry[channel] = v.clone();
             supplied.push(entry);
         }
+        // An optional method cannot veto a legal assessment. Only an
+        // actionable request to apply that method needs valid factors.
+        let mut invalid = vec![];
+        for issue in suggestions.invalid {
+            let candidates: Vec<_> = issue.candidates.iter().map(|m| m.slot()).collect();
+            let blocked = candidates.iter().all(|id| slots.contains_key(*id));
+            ensure!(
+                blocked || !mode.admits(AGGREGATION),
+                "expected {} factor {}",
+                issue.expected,
+                issue.name
+            );
+            invalid.push(json!({"name":issue.name, "expected":issue.expected,
+                "candidateSlots":candidates, "callerSpecified":blocked}));
+        }
         let mut decisions = vec![];
         let mut downgraded = vec![];
-        for p in proposals {
+        for p in suggestions.ready {
             let id = p.method.slot();
             let report = p.evidence.into_report();
             let authority = p.factor_authority.min(AGGREGATION);
@@ -206,11 +221,13 @@ impl Evidence {
         for (id, date) in origins {
             case["timeline"]["evidenceFrom"][id] = date;
         }
-        Ok(
-            json!({"mode":mode.name(),"callerAssertions":self.caller,"suppliedSlots":supplied,
+        let mut report = json!({"mode":mode.name(),"callerAssertions":self.caller,"suppliedSlots":supplied,
             "proposalAuthority":AGGREGATION.name(),"sourceTier":SourceTier::PluginInternal.name(),
-            "proposals":decisions,"applied":self.applied,"downgradedSlotIds":downgraded}),
-        )
+            "proposals":decisions,"applied":self.applied,"downgradedSlotIds":downgraded});
+        if !invalid.is_empty() {
+            report["invalidFactors"] = V::Array(invalid);
+        }
+        Ok(report)
     }
 
     fn annotate(&self, output: &mut V) -> Result<()> {

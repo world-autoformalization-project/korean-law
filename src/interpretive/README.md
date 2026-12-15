@@ -17,6 +17,7 @@
 ## 제안과 근거
 
 - 먼저 기본 사건을 평가하고 Lean이 `proofSlotIds`로 지정한 증거 슬롯만 다룹니다. 실거주 요소에는 참·거짓을, 경제지표에는 부호 있는 64비트 정수 퍼센트를 받습니다. 모르는 값은 생략합니다.
+- 형식이 맞지 않는 요소가 있으면 그 방법은 일부 값만으로 제안하지 않습니다. 기본 모드와 해석 모드에서는 법령 판정과 다른 방법의 설명을 유지하고, `interpretation.invalidFactors`에 요소명·기대 형식·후보 슬롯·사용자 지정 여부를 표시합니다. 배분은 각 관계에서 따로 처리합니다. 탐색 모드에서 실제로 제안할 수 있는 미지정 후보가 남은 경우에만 해당 입력을 오류로 돌려줍니다. 비공개 요소는 어느 모드에서도 진단하지 않습니다.
 - `interpretation.proposals`의 `evaluatedFactors`는 제공한 값, 참고 출처와 개별 근거를 보여 줍니다. 요소의 참고 문헌과 집계 방법의 출처를 구분합니다. 집계는 두 방법 모두 `pluginInternal`이며, 최종 권위는 요소와 집계 중 낮은 값인 `experimentalHeuristic`입니다.
 - `status`는 `applied`, `withheldByMode`, `callerSpecified` 중 하나입니다. 직접 입력한 슬롯은 `suppliedSlots`에, 명시적 미결을 제외한 입력은 `callerAssertions`에 기록됩니다. 입력의 진정성은 확인하지 않습니다.
 - 새로운 방법을 추가할 때는 슬롯 ID와 근거를 Rust 코드에 고정하고 모드별 허용 여부, 사용자 입력 우선순위와 간접 영향을 [통합 테스트](../../tests/interpretation.test.mjs)에서 확인합니다.
