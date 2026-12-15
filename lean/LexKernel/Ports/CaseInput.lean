@@ -1,19 +1,16 @@
+import LexKernel.Ports.InputFields
 import LexKernel.Semantics.Transitions
 import LexKernel.Semantics.Inquiries
 
 namespace LexKernel.Ports
 open Lean
 
-abbrev Fields := List (String × Json)
+/-- Common evidence channels. Scope-specific metadata belongs to a request
+    or a relation row, not to the case or to its open observation maps. -/
+def recordFields : List String :=
+  ["facts","timeline","procedure","units","slotInputs","stipulatedJudgments","rosters","inquiries"]
 
-def fields (j : Json) : Except String Fields := do
-  return (← j.getObj?).fold (fun xs k v => (k,v)::xs) []
-
-def optional (j : Json) (key : String) (fallback : Json := Json.null) :=
-  (j.getObjVal? key).toOption.getD fallback
-
-def string (j : Json) (key : String) : Except String String := do
-  (← j.getObjVal? key).getStr?
+def disputeFields : List String := recordFields ++ ["effectQuery","grounding"]
 
 def parseDate (s : String) : Except String Date :=
   match Date.parse s with
@@ -22,9 +19,7 @@ def parseDate (s : String) : Except String Date :=
 
 def parseEffectQuery (j : Json) : Except String (Option EffectQuery) := do
   let .ok q := j.getObjVal? "effectQuery" | return none
-  for (key,_) in ← fields q do
-    unless ["legalDate","person","objectId","jurisdiction"].contains key do
-      throw ("unsupported effect query field: " ++ key)
+  onlyFields "unsupported effect query field: " q ["legalDate","person","objectId","jurisdiction"]
   let name := fun k => do
     let v ← string q k
     if isBlankString v then throw ("blank effect query field: " ++ k)
@@ -33,8 +28,9 @@ def parseEffectQuery (j : Json) : Except String (Option EffectQuery) := do
     ← name "jurisdiction"⟩
 
 def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
-  for (key,_) in ← fields j do
-    unless ["kind","std","burdenBearer"].contains key do throw ("unsupported evidence field: " ++ key)
+  onlyFields "unsupported evidence field: " j ["kind","std","burdenBearer"]
+  if let .ok bearer := j.getObjVal? "burdenBearer" then
+    let _ ← bearer.getStr?
   let std ← match ← string j "std" with
     | "highProbability" => pure ProofStandard.highProbability
     | "primaFacie" => pure .primaFacie
@@ -51,9 +47,7 @@ def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
   | _ => throw "unknown evidence kind"
 
 private def parseAssessment (j : Json) : Except String LegalAssessment := do
-  for (key,_) in ← fields j do
-    unless ["kind","value","basis","reason"].contains key do
-      throw ("unsupported assessment field: " ++ key)
+  onlyFields "unsupported assessment field: " j ["kind","value","basis","reason"]
   let basis ← string j "basis"
   let reason ← string j "reason"
   unless hasVisibleText basis && hasVisibleText reason do throw "missing assessment basis or reason"
@@ -78,7 +72,9 @@ def parseFact (j : Json) : Except String Fact := do
   | _ => throw "invalid fact"
 
 def parseStipulation (j : Json) : Except String (Judgment × Truth3) := do
+  onlyFields "unsupported stipulation field: " j ["key","value"]
   let key ← j.getObjVal? "key"
+  onlyFields "unsupported stipulation key field: " key ["kind","predicateId","args"]
   unless (← string key "kind") == "institutionalFact" do throw "invalid stipulation"
   let args ← (← (← key.getObjVal? "args").getArr?).toList.mapM Json.getStr?
   let v ← match ← string j "value" with
@@ -89,11 +85,9 @@ def parseStipulation (j : Json) : Except String (Judgment × Truth3) := do
   return (.institution (← string key "predicateId") args, v)
 
 private def parseRoster (j : Json) : Except String Roster := do
-  for (k,_) in ← fields j do
-    unless ["openWorld","rows"].contains k do throw ("unknown roster field " ++ k)
+  onlyFields "unknown roster field " j ["openWorld","rows"]
   let rows ← (← (← j.getObjVal? "rows").getArr?).toList.mapM fun row => do
-    for (k,_) in ← fields row do
-      unless ["id","class","included"].contains k do throw ("unknown member field " ++ k)
+    onlyFields "unknown member field " row ["id","class","included"]
     let membership ← match optional row "included" with
       | .bool true => pure Truth3.tTrue
       | .bool false => pure Truth3.tFalse
@@ -114,7 +108,8 @@ def checkRequestedUnits (laws : List StatutePackage) (j : Json) : Except String 
 /-- Check the supplied names before visibility filtering. The caller may
     supply additional observations for external interpretation, but they
     cannot shadow a statutory event, slot, roster or fact. -/
-def checkEvidenceKeys (laws : List StatutePackage) (j : Json) : Except String Unit := do
+def checkEvidenceKeys (laws : List StatutePackage) (j : Json) (closedSlots := true) :
+    Except String Unit := do
   let schema := ObservationKeys.ofRules (laws.flatMap (·.rules))
   let t ← j.getObjVal? "timeline"
   let facts ← fields (optional j "facts" (.mkObj []))
@@ -129,6 +124,7 @@ def checkEvidenceKeys (laws : List StatutePackage) (j : Json) : Except String Un
   for (key,_) in slots do
     if declared.contains key || schema.events.contains key || schema.rosters.contains key then
       throw ("non-slot supplied as slot: " ++ key)
+    if closedSlots && !schema.slots.contains key then throw ("unknown slot: " ++ key)
   for (key,_) in events do
     if declared.contains key || schema.slots.contains key || schema.rosters.contains key then
       throw ("non-event supplied as event: " ++ key)
@@ -137,9 +133,7 @@ def timelineFields : List String :=
   ["asOf","events","recorded","requiredEvents","evidenceFrom","disclosed"]
 
 private def checkRecordNames (j timeline : Json) : Except String Unit := do
-  for (field,_) in ← fields timeline do
-    unless timelineFields.contains field do
-      throw ("unknown timeline field: " ++ field)
+  onlyFields "unknown timeline field: " timeline timelineFields
   let mut used := ["asOf"]
   for channel in [optional timeline "events" (.mkObj []),optional j "facts" (.mkObj []),
       optional j "slotInputs" (.mkObj []),optional j "rosters" (.mkObj [])] do

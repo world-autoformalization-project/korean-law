@@ -79,116 +79,6 @@ struct Proposal {
 
 const AGGREGATION: Authority = Authority::ExperimentalHeuristic;
 
-// Do not forward asserted provenance, injected plugins, or a per-row mode.
-// Evidence values are still independently validated by the Lean decoder.
-pub fn prepare(case: &V, nested: bool) -> Result<()> {
-    let fields = case.as_object().context("expected case")?;
-    if let Some(rows) = fields.get("joint") {
-        ensure!(!nested, "nested joint evaluation");
-        for key in fields.keys() {
-            ensure!(
-                matches!(
-                    key.as_str(),
-                    "joint" | "openWorld" | "timeline" | "procedure"
-                ),
-                "unsupported joint field {key}"
-            );
-        }
-        for row in array(rows)? {
-            prepare(row, true)?;
-        }
-        return Ok(());
-    }
-    ensure!(
-        !nested || !fields.contains_key("normReview"),
-        "nested normReview"
-    );
-    ensure!(
-        !nested || !fields.contains_key("slotAnalysis"),
-        "nested slotAnalysis"
-    );
-    if let Some(rows) = fields.get("relations") {
-        ensure!(!nested, "nested relations");
-        for key in fields.keys() {
-            ensure!(
-                matches!(key.as_str(), "relations" | "openWorld"),
-                "unsupported distribution field {key}"
-            );
-        }
-        for row in array(rows)? {
-            prepare(row, true)?;
-        }
-        return Ok(());
-    }
-    for key in fields.keys() {
-        ensure!(
-            matches!(
-                key.as_str(),
-                "id" | "scope"
-                    | "roleBindings"
-                    | "grounding"
-                    | "normReview"
-                    | "timeline"
-                    | "rosters"
-                    | "pathQuery"
-                    | "effectQuery"
-                    | "rosterAnalysis"
-                    | "slotAnalysis"
-                    | "units"
-                    | "facts"
-                    | "procedure"
-                    | "sensitivity"
-                    | "inquiries"
-                    | "slotInputs"
-                    | "stipulatedJudgments"
-            ),
-            "unsupported case field {key}"
-        );
-    }
-    for name in ["facts", "slotInputs"] {
-        if let Some(values) = case.get(name) {
-            for value in values
-                .as_object()
-                .context("expected evidence map")?
-                .values()
-            {
-                if let Some(e) = value.as_object() {
-                    if name == "slotInputs" && value["kind"] == "assessment" {
-                        ensure!(
-                            e.len() == 4
-                                && value["value"].is_boolean()
-                                && value["basis"].is_string()
-                                && value["reason"].is_string(),
-                            "invalid legal assessment fields"
-                        );
-                        continue;
-                    }
-                    for (key, value) in e {
-                        ensure!(
-                            matches!(key.as_str(), "kind" | "std" | "burdenBearer")
-                                && value.is_string(),
-                            "unsupported evidence field {key}"
-                        );
-                    }
-                }
-            }
-        }
-    }
-    if let Some(stips) = case.get("stipulatedJudgments") {
-        for s in array(stips)? {
-            ensure!(
-                s.as_object()
-                    .is_some_and(|o| o.keys().all(|k| matches!(k.as_str(), "key" | "value")))
-                    && s["key"].as_object().is_some_and(|o| o
-                        .keys()
-                        .all(|k| matches!(k.as_str(), "kind" | "predicateId" | "args"))),
-                "unsupported stipulation fields"
-            );
-        }
-    }
-    Ok(())
-}
-
 #[derive(Default)]
 struct Evidence {
     applied: BTreeSet<&'static str>,
@@ -393,15 +283,10 @@ type Kernel<'a> = dyn FnMut(&V) -> Result<V> + 'a;
 pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     // A dossier has separate records and a separate dispute. Never pool
     // evidence or propose a slot across their independently grounded scopes.
-    if let Some(rows) = case.get("normReviews") {
+    if case.get("normReviews").is_some() {
         ensure!(mode == Mode::Strict, "normReviews requires strict mode");
-        for row in array(rows)? {
-            prepare(&row["record"], false)?;
-        }
-        prepare(&case["dispute"], true)?;
         return query(&case);
     }
-    prepare(&case, false)?;
     ensure!(
         mode == Mode::Strict || case.get("slotAnalysis").is_none(),
         "slotAnalysis requires strict mode"
@@ -460,19 +345,30 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     Ok(out)
 }
 
+// Relation identity belongs to the distribution. Only the observations
+// of the validated row may be replayed as a single case.
+fn individual(row: &V, query: &mut Kernel) -> Result<V> {
+    let mut input = row.clone();
+    let fields = input.as_object_mut().context("expected relation")?;
+    for k in ["id", "scope", "roleBindings"] {
+        fields.remove(k);
+    }
+    query(&input)
+}
+
 fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     let mut relations = vec![];
     let mut by_id = BTreeMap::new();
     let mut changed = false;
     for row in case["relations"].as_array_mut().context("relations")? {
-        let single = query(row)?;
+        let single = individual(row, query)?;
         let mut evidence = Evidence::default();
         let provenance = evidence.apply(row, &single, mode)?;
         let single = if evidence.applied.is_empty() {
             single
         } else {
             changed = true;
-            query(row)?
+            individual(row, query)?
         };
         if single.get("error").is_some() {
             return Ok(single);
@@ -571,7 +467,6 @@ mod tests {
             json!({"kind":"assessment","value":false,"basis":"scope","reason":"distinct acts"});
         let mut case = json!({"slotInputs":{id:answer},
             "facts":{"workplaceOrSchoolProximity":true,"landlordConcreteResidencePlan":true}});
-        prepare(&case, false)?;
         let mut baseline = json!({"legalSlotIds":[id],"rules":{"r":{"slotDependencies":[id]}}});
         let mut caller = Evidence::default();
         let report = caller.apply(&mut case, &baseline, Mode::Exploratory)?;

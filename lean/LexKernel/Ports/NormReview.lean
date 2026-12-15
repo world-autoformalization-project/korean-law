@@ -6,13 +6,8 @@ open Lean Grounding
 
 def reviewTarget (request : Json) (policy : Cessation.Policy) (bindings : Option (String × List Argument)) :
     Except String Cessation.Edition := do
-  for (k,_) in ← fields request do
-    unless ["normReview","grounding","timeline","rosters","effectQuery","units","facts",
-        "procedure","slotInputs","stipulatedJudgments","inquiries"].contains k do
-      throw ("unsupported normReview field: " ++ k)
   let j ← request.getObjVal? "normReview"
-  for (k,_) in ← fields j do
-    unless ["statuteId","sourceId","editionFrom"].contains k do throw "unexpected normReview field"
+  onlyFields "unexpected normReview field: " j ["statuteId","sourceId","editionFrom"]
   let some (_,args) := bindings | throw "expected grounded decision"
   unless (← string (← request.getObjVal? "grounding") "profile") == policy.profile do
     throw "expected registered review profile"

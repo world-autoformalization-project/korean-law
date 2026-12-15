@@ -242,7 +242,18 @@ fn source_normalization_preserves_internal_whitespace() {
 }
 
 #[test]
-fn authority_cannot_be_self_certified() {
+fn rejected_evidence_is_never_annotated() {
     let req = json!({"facts":{},"slotInputs":{"x":{"sourceTier":"judicial","kind":"proved","std":"highProbability"}}});
-    assert!(interpretive::prepare(&req, false).is_err());
+    // A port rejection must never be reinterpreted as permission to
+    // consider proposals or annotate evidence, even in exploratory mode.
+    let rejected = json!({"error":"unsupported evidence field: sourceTier"});
+    let mut calls = 0;
+    let out = interpretive::evaluate(req.clone(), Mode::Exploratory, &mut |case| {
+        calls += 1;
+        assert_eq!(case, &req);
+        Ok(rejected.clone())
+    })
+    .unwrap();
+    assert_eq!(calls, 1);
+    assert_eq!(out, rejected);
 }

@@ -27,9 +27,7 @@ def Query.choices (q : Query) : Except String (List Assignment) := do
     dated assertion into an undated hypothesis. -/
 def parse (j : Json) (c : Case) : Except String (Option Query) := do
   let .ok q := j.getObjVal? "slotAnalysis" | return none
-  for (k,_) in ← fields q do
-    unless ["rule","slots","assignments","expressionCheck"].contains k do
-      throw ("unknown slotAnalysis field: " ++ k)
+  onlyFields "unknown slotAnalysis field: " q ["rule","slots","assignments","expressionCheck"]
   let rule ← string q "rule"
   let columns ← (← q.getObjVal? "slots").getArr?
   if columns.size > 5 then throw "slotAnalysis limit: 5 slots"

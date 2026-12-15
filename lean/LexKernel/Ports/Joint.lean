@@ -7,9 +7,7 @@ import LexKernel.Semantics.Joint
 namespace LexKernel.Ports.Joint
 open Lean Grounding Grounding.Joint
 
-private def exact (j : Json) (keys : List String) : Except String Unit := do
-  for (k,_) in ← fields j do
-    unless keys.contains k do throw ("unexpected joint field: " ++ k)
+private abbrev exact := onlyFields "unexpected joint field: "
 
 private def parseRow (j : Json) : Except String Row := do
   exact j ["grounding","timeline","rosters","facts","slotInputs","units"]

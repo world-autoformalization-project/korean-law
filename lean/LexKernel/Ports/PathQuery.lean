@@ -10,9 +10,7 @@ def guardPathInputs (j : Json) : Except String Unit := do
     for (key,_) in ← fields (optional obj field (.mkObj [])) do
       if key.startsWith "pathQuery/" then throw ("reserved pathQuery input: " ++ field)
 
-private def checkFields (j : Json) (allowed : List String) : Except String Unit := do
-  for (key,_) in ← fields j do
-    unless allowed.contains key do throw ("unsupported pathQuery field: " ++ key)
+private abbrev checkFields := onlyFields "unsupported pathQuery field: "
 
 private def parseEdge (row : Json) : Except String ((Entity .party × Entity .party) × Truth3) := do
   checkFields row ["from","to","included"]
