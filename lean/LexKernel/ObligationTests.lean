@@ -65,7 +65,8 @@ private def run (c : Case) (extra : List StatutoryRule := []) (s := spec) :
 #guard (run {record (some 7) with evidenceFrom := fun k =>
     if ["authorized","received"].contains k then some (day 9) else none}).toOption ==
   some [.tTrue,.tUnknown,.tUnknown,.tFalse]
-#guard (run {record (some 7) with recorded := fun _ => some (day 20)}).toOption ==
+#guard (run {record (some 7) with recorded := fun k =>
+    if ["funded","payment"].contains k then some (day 20) else none}).toOption ==
   some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
 
 -- An observation supporting the public conclusion cannot repair a defeated
@@ -158,7 +159,7 @@ private def objection (k : Judgment) := {attack k with
   some [.tTrue,.tFalse,.tTrue,.tFalse,.tFalse,.tTrue,.tTrue]
 #guard (history openLoan accrued none [attack origin.primary]).toOption ==
   some [.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse,.tFalse]
-#guard (history {openLoan with recorded := fun _ => some (day 19)}).toOption ==
+#guard (history {openLoan with recorded := fun k => if k == "funded" then some (day 19) else none}).toOption ==
   some [.tUnknown,.tUnknown,.tFalse,.tFalse,.tFalse,.tUnknown,.tUnknown]
 
 private def releaseSpec := {accrued with performances := [⟨"other",paid⟩],releases := spec.performances}

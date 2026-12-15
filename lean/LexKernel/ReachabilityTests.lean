@@ -34,7 +34,7 @@ private def shortcut : Query .party :=
 example : (result shortcut).map Result.forward = some .tTrue := by native_decide
 example : (result shortcut).bind Result.forwardDistance = none := by native_decide
 
-private def snapshot (pre : ConditionExpr) : Except String (Truth3 × Truth3) := do
+private def snapshot (pre : ConditionExpr) (q := query [("x","y")]) : Except String (Truth3 × Truth3) := do
   let spec : TransitionSpec :=
     ⟨"grant","x","y","item","J","change","exercise","event",0,"prior",none⟩
   let grant : StatutoryRule := {
@@ -48,7 +48,7 @@ private def snapshot (pre : ConditionExpr) : Except String (Truth3 × Truth3) :=
     timeline := ⟨⟨2026,3,1⟩,fun k => if k == "event" then some ⟨2026,2,1⟩ else none⟩
     fact := fun k => if k == "exercise" then some (.flag true) else none
     slot := fun _ => none }
-  let c := Projection.attach ⟨"test"⟩ raw (← (query [("x","y")]).evaluate)
+  let c := Projection.attach ⟨"test"⟩ raw (← q.evaluate)
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "test", rules := [grant,act]}] c
   let operative := p.effectsAt c .pleadingClosure
   let d := operative.result
@@ -59,6 +59,10 @@ private def links : Projection := ⟨"test"⟩
 #guard (snapshot (links.test .forward "now")).toOption == some (.tTrue,.tUnknown)
 #guard (snapshot (.cmp .eq (links.distance .forwardDistance) (.const 1))).toOption ==
   some (.tTrue,.tUnknown)
+-- A possible path without a known length carries no asserted date.
+#guard (snapshot (links.test .forward "now") (query [] true)).toOption == some (.tUnknown,.tUnknown)
+#guard (snapshot (.cmp .eq (links.distance .forwardDistance) (.const 1)) shortcut).toOption ==
+  some (.tUnknown,.tUnknown)
 private def emptyQuery := Lean.Json.mkObj [("name",.str "test"),("from",.str "a"),
   ("to",.str "b"),("edges",.arr #[])]
 #guard (withPathQuery (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])

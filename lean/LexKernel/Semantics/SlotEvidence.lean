@@ -52,18 +52,13 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   let ids := stages.map (·.target.id)
   if names.isEmpty || names.any isBlankString || names.eraseDups != names || ids.eraseDups != ids then
     throw "missing or duplicate proceeding or destination"
-  let reserved := fun k => k == "asOf" || (raw.timeline.event k).isSome ||
+  let reserved := fun k => k == "asOf" || raw.derivedKeys.contains k || (raw.timeline.event k).isSome ||
     (raw.recorded k).isSome || (raw.assessment k).isSome || (raw.rosters.lookup k).isSome || (raw.fact k).isSome
   if !raw.stipulations.isEmpty || isBlankString source || reserved source || ids.contains source then
     throw "ambiguous evidence source or stipulated result"
-  let dates := [some raw.timeline.asOf,raw.evidenceFrom source,raw.disclosed source]
-  if (raw.timeline.event "asOf").isSome || dates.any (·.any fun d => Date.parse d.iso != some d) then
-    throw "invalid observation date or cutoff"
-  match raw.slot source with
-  | some e => e.checkObservation
-  | none =>
-    if (raw.evidenceFrom source).isSome || (raw.disclosed source).isSome then
-      throw "dates without slot evidence"
+  raw.checkCutoff
+  raw.checkEvidenceDates source
+  if let some e := raw.slot source then e.checkObservation
   let mut all := []
   for s in stages do
     let key := s.target.id

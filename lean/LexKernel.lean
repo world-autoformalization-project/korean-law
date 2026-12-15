@@ -30,6 +30,7 @@ import LexKernel.ConstrainedWorldsTests
 import LexKernel.RegisteredCompositionTests
 import LexKernel.RosterTests
 import LexKernel.InputSchemaTests
+import LexKernel.RecordBoundaryTests
 import LexKernel.QuantitySchemaTests
 import LexKernel.LegalAssessmentTests
 import LexKernel.RulePartitionTests

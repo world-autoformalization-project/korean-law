@@ -47,7 +47,8 @@ private def suite (rules : List StatutoryRule) : List StatutePackage :=
   [{lawPath := "test", title := "sample", statuteId := "sample", rules}]
 
 private def input : Case :=
-  {timeline := record mar, fact := fun _ => some (.flag true), slot := fun _ => none}
+  {timeline := record mar, fact := fun k => if k == "ready" then some (.flag true) else none,
+   slot := fun _ => none}
 
 private def projection (rules : List StatutoryRule) : Except String (String × String × String) := do
   let result ← evaluate (suite rules) input [] none (some view)

@@ -37,7 +37,7 @@ private def duplicate := {c with stipulations := [(finding,tFalse),(finding,tTru
 private def withheldRow := {c with
   fact := fun k => if k == "amount" then some (.number 12) else none
   slot := fun k => if k == "x" then some (.proved .highProbability) else none
-  disclosed := fun _ => some ⟨2026,4,2⟩}
+  disclosed := fun k => if ["amount","x"].contains k then some ⟨2026,4,2⟩ else none}
 
 private def request : Ports.SlotAnalysis.Query := ⟨rule.id,["x"],none,[],false⟩
 #guard (prepare rule withheldRow).toOption.isNone
@@ -47,6 +47,13 @@ private def refused : Bool := match evaluate [{lawPath := "test",statuteId := "t
   | _ => false
 
 #guard refused
+-- A distinct malformed input cannot compete with the visibility error.
+-- A date on the absent legal answer is rejected during raw admission.
+private def phantom := {withheldRow with disclosed := fun _ => some ⟨2026,4,2⟩}
+private def phantomError : Bool := match buildProgram [{lawPath := "test",statuteId := "test",title := "test",rules := [rule]}] phantom with
+  | .error e => e == "date without evidence: y"
+  | _ => false
+#guard phantomError
 
 private def groups := claimGroups (some ⟨"participant","family","amount",[],[]⟩)
   [⟨"1","scope",[],withheldRow,[]⟩,⟨"2","scope",[],withheldRow,[]⟩] false

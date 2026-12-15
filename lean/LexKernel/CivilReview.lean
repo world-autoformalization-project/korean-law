@@ -57,7 +57,6 @@ private def prepareScope (r : Candidate) (person : String) (raw : Case) (layer :
   let pairs ← Concepts.profile.bind row args
   let some bound := pairs.lookup Concepts.binding.template | throw "missing civil binding"
   let (laws,c) ← Grounding.specialize pairs [statute] c (some (row,args))
-  checkRecordDates (ObservationKeys.ofRules statute.rules) c
   let p ← buildProgram laws c
   return fun portion =>
     -- 216-2-FULL asks whether the prefix through this endpoint is covered.

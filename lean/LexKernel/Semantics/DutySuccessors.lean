@@ -248,7 +248,7 @@ def Result.support (r : Result) (id : String) (key : Judgment) :=
 private def validate (p : Plan) (raw : Case) (before after : List StatutoryRule) :
     Except String Unit := do
   let dates := [p.through,p.knownAt,raw.timeline.asOf]
-  if dates.any (fun d => Date.parse d.iso != some d) ||
+  if !dates.all Date.isValid ||
       !p.through.le p.knownAt || !p.knownAt.lt raw.timeline.asOf then throw "unordered duty snapshot"
   if !raw.stipulations.isEmpty then throw "duty composition does not admit stipulations"
   for k in [p.key "owed",p.key "balance"] do
@@ -256,6 +256,7 @@ private def validate (p : Plan) (raw : Case) (before after : List StatutoryRule)
         (raw.evidenceFrom k).isSome || (raw.rosters.lookup k).isSome then
       throw "duty input collision"
   checkSharedObservations (before ++ after)
+  (ObservationKeys.ofRules (before ++ after)).checkRecord raw
   Composition.isolated before after
   let keys := ObservationKeys.ofRules before
   if (keys.facts ++ keys.events ++ keys.slots ++ keys.rosters).any reserved then

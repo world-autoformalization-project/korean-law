@@ -53,7 +53,8 @@ private def frozen := {base with
   pre := .judgment conclusion, primary := .institution "later" []}
 #guard values (assess frozen [old]) == some (toJson ["false","true"])
 #guard values (assess frozen [old] {c with
-  slot := fun _ => some (.proved .primaFacie), evidenceFrom := fun _ => some ⟨2026,3,1⟩}) ==
+  slot := fun k => if k == "x" then some (.proved .primaFacie) else none,
+  evidenceFrom := fun k => if k == "x" then some ⟨2026,3,1⟩ else none}) ==
   some (toJson ["unknown"])
 
 -- A different producer can keep the public result fixed as the named

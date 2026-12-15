@@ -7,18 +7,32 @@ def monthDays (y m : Nat) : Nat :=
     if y % 400 == 0 || (y % 4 == 0 && y % 100 != 0) then 29 else 28
   else if [4, 6, 9, 11].contains m then 30 else 31
 
+/-- Calendar domain of the four-digit statutory input format. -/
+def Date.isValid (d : Date) : Bool :=
+  d.year > 0 && d.year ≤ 9999 && d.month > 0 && d.month ≤ 12 &&
+    d.day > 0 && d.day ≤ monthDays d.year d.month
+
 def Date.parse (s : String) : Option Date := do
   let [ys,ms,ds] := s.splitOn "-" | none
   guard (ys.length == 4 && ms.length == 2 && ds.length == 2)
-  let (y,m,d) := (← ys.toNat?, ← ms.toNat?, ← ds.toNat?)
-  guard (y > 0 && m > 0 && m ≤ 12 && d > 0 && d ≤ monthDays y m)
-  return ⟨y,m,d⟩
+  let d : Date := ⟨← ys.toNat?, ← ms.toNat?, ← ds.toNat?⟩
+  guard d.isValid
+  return d
+
+theorem Date.valid_of_parse {s : String} {d : Date} (ok : Date.parse s = some d) :
+    d.isValid = true := by
+  unfold Date.parse at ok
+  split at ok
+  · simp [Option.bind_eq_some,guard] at ok
+    obtain ⟨_,y,_,m,_,n,_,valid,rfl⟩ := ok
+    exact valid
+  · contradiction
 
 /-- Empty periods are necessary for an edition wholly cut off by a
     cessation decision. Reversed intervals and invalid days are errors. -/
 def Source.validPeriod (s : Source) : Bool :=
-  Date.parse s.startDate.iso == some s.startDate &&
-    s.endDate.all (fun d => Date.parse d.iso == some d && s.startDate.le d)
+  s.startDate.isValid &&
+    s.endDate.all (fun d => d.isValid && s.startDate.le d)
 
 def Source.specified (s : Source) : Bool :=
   ![s.id,s.article,s.sha256].any isBlankString && s.validPeriod
@@ -71,8 +85,7 @@ structure EventTimeline where
 
 def DatePoint.resolve (t : EventTimeline) : DatePoint → Option Date
   | .fixed d => do
-    guard (d.year > 0 && d.year ≤ 9999 && d.month > 0 && d.month ≤ 12 &&
-      d.day > 0 && d.day ≤ monthDays d.year d.month)
+    guard d.isValid
     return d
   | .event k => t.event k
   | .asOf => some t.asOf

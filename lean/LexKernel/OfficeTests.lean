@@ -35,7 +35,8 @@ private def check (e : Exercise) (day : Nat) (a := mandates)
     timeline := ⟨⟨2026,1,20⟩,fun k =>
       let dates := [("signature",day),("service",3),("appointmentDate",4),("expiry",6)]
       (dates.lookup k).map (fun d => ⟨2026,1,d⟩)⟩
-    fact := fun k => if k == "missing" then none else some (.flag (k != "grant" || granted))
+    fact := fun k => if ["grant","tenure","appointment","order"].contains k then
+      some (.flag (k != "grant" || granted)) else none
     slot := fun _ => none }
   let pkg : StatutePackage := {
     title := "sample", lawPath := "test", statuteId := "example", rules := [power,exercise] }

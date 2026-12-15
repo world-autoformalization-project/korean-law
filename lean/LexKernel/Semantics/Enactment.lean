@@ -104,7 +104,7 @@ private def Plan.validate (p : Plan) : Except String Unit := do
         unless owner.date.lt m.date do throw "non-prior legislative authority"
         if p.measures.any (fun other => other.date == m.date && other.change.prior == some owner.id) then
           throw "simultaneous authority change"
-    unless Date.parse m.date.iso == some m.date do throw "invalid change date"
+    unless m.date.isValid do throw "invalid change date"
     if let some t := m.change.text then
       checkText t m rank
     for r in target.rules do
@@ -142,9 +142,7 @@ structure Assessment (packages : List StatutePackage) (plan : Option Plan := non
 private def assess (plan : Plan) (valid : plan.validate = .ok ())
     (packages : List StatutePackage) (raw : Case) : Except String (Assessment packages (some plan)) := do
   let c := raw.atRecord
-  unless Date.parse c.timeline.asOf.iso == some c.timeline.asOf do throw "invalid cutoff"
-  unless c.stipulations.isEmpty && (c.timeline.event "asOf").isNone do
-    throw "stipulated judgment or shadowed cutoff"
+  unless c.stipulations.isEmpty do throw "stipulated judgment in enactment"
   match h : plan.compile valid packages raw with
   | .error msg => throw msg
   | .ok p =>
@@ -379,7 +377,7 @@ private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
     let previous ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with
       timeline := {c.timeline with asOf := m.date.previous}, procedure := .openRecord}
     if let some d := a.input.timeline.event m.event then
-      unless Date.parse d.iso == some d && (a.input.recorded m.event).all d.le do
+      unless d.isValid && (a.input.recorded m.event).all d.le do
         throw "invalid exercise date or recording order"
     let predecessor := (m.change.prior.map (status history.val)).getD .tTrue
     let listed := (List.mergeSort_perm plan.measures order).mem_iff.mp h

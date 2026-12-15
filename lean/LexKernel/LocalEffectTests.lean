@@ -140,7 +140,7 @@ private def points := [atB 4,atB 5,atB 7,atB 8,{atB 6 with person := "A"},{atB 6
 
 private def finding : Option Cessation.Finding :=
   let result : Cessation.Outcome := ⟨"court",some (day 5)⟩
-  if h : result.endDate.all (fun d => Date.parse d.iso == some d) then
+  if h : result.endDate.all Date.isValid then
     some ⟨"cut",{target := ⟨"sample",some "source"⟩,fromDate := some (day 1)},day 8,result,h⟩
   else none
 private def remains (r : StatutoryRule) (n known : Nat) :=

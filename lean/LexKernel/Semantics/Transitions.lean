@@ -154,10 +154,11 @@ def StatutoryRule.availableAtOccurrence (r : StatutoryRule) (atCase : Case) : Bo
   r.source.startDate.le atCase.timeline.asOf && r.activeAt atCase
 
 theorem StatutoryRule.explicit_anchor_preserved (r : StatutoryRule) (c : Case)
-    (anchor occurrence : Date) (chosen : c.timeline.event r.anchor = some anchor)
+    (anchor occurrence : Date) (named : r.anchor ≠ "asOf")
+    (chosen : c.timeline.event r.anchor = some anchor)
     (begun : r.source.startDate.le occurrence = true) :
     r.availableAtOccurrence (c.atExercise occurrence) = r.activeAt c := by
-  simp [availableAtOccurrence, activeAt, Case.atExercise, Case.anchor, chosen, begun]
+  simp [availableAtOccurrence, activeAt, Case.atExercise, Case.anchor, named, chosen, begun]
 
 private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
   let atCase := c.atExercise date
