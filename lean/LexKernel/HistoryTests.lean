@@ -231,6 +231,24 @@ private def triggered := {immediate with
 #guard (immediateCase grant (input mar) {immediate with establishedAt := some "end"}).isNone
 #guard (immediateCase grant (input mar) {triggered with establishedAt := some "asOf"}).isNone
 
+-- The contract date selects the text. Receipt on the exclusive end
+-- date of that edition fixes the premises without selecting it again.
+private def contractCase (asOf : Date) (contract := jan) :=
+  {input mar with timeline := ⟨asOf,fun k =>
+    if k == "contract" then some contract else (input mar).timeline.event k⟩}
+private def savedEdition (r : StatutoryRule) :=
+  {r with anchor := "contract", source := {r.source with endDate := some feb}}
+#guard immediateCase grant (contractCase feb) (savedEdition immediate) == some (.tTrue,[])
+#guard immediateCase grant (contractCase apr) (savedEdition immediate) == some (.tTrue,[])
+#guard immediateCase grant (contractCase feb) (savedEdition triggered) == some (.tTrue,[])
+#guard immediateCase grant (contractCase apr) (savedEdition triggered) == some (.tTrue,[])
+#guard immediateCase grant (contractCase apr) {savedEdition triggered with closedHistory := true} ==
+  some (.tTrue,[])
+#guard immediateCase grant (contractCase apr feb) {savedEdition triggered with closedHistory := true} ==
+  some (.tFalse,[])
+#guard immediateCase grant {contractCase apr with evidenceFrom := fun _ => some mar}
+  (savedEdition triggered) == some (.tUnknown,[])
+
 -- Today's second grant cannot support a first exercise at an earlier date.
 private def succession (date : Date) (reverse : Bool) : Except String Truth3 := do
   let a := {immediate with
