@@ -594,13 +594,41 @@ def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :
 def Program.openPremise (p : Program) (k : Judgment) : Bool :=
   p.externalPremises.contains k || p.uncovered.any (·.1 == k)
 
-def Program.proofSlot (p : Program) : String → Option Slot :=
-  let slots := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun | .slot (.proof s) => some s | _ => none)
-  fun k => slots.find? (·.id == k)
+/-- Proof thresholds are scoped to the selected editions. Materialize the
+    declarations before building the callbacks used by every iteration. -/
+def Program.proofSlots (p : Program) : List Slot :=
+  (slotOccurrences (p.rules.flatMap StatutoryRule.leaves)).filterMap fun
+    | .proof s => some s
+    | _ => none
+
+private def proofReader (slots : List Slot) (k : String) := slots.find? (·.id == k)
+
+def Program.proofSlot (p : Program) : String → Option Slot := proofReader p.proofSlots
+
+/-- Selecting the proof declarations has exactly the original leaf order.
+    In particular, a legal assessment never supplies a proof standard. -/
+theorem Program.proofSlots_eq (p : Program) : p.proofSlots =
+    (p.rules.flatMap StatutoryRule.leaves).filterMap
+      (fun | .slot (.proof s) => some s | _ => none) := by
+  unfold proofSlots slotOccurrences
+  generalize p.rules.flatMap StatutoryRule.leaves = xs
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    cases x <;> try exact ih
+    rename_i s
+    cases s <;> simp only [List.filterMap_cons, ih]
+
+theorem Program.has_proofSlot (p : Program) {s : Slot}
+    (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves) :
+    (p.proofSlot s.id).isSome := by
+  apply List.find?_isSome.mpr
+  rw [proofSlots_eq]
+  exact ⟨s, List.mem_filterMap.mpr ⟨.slot s,member,rfl⟩, by simp⟩
 
 def Program.environment (p : Program) (c : Case) : CaseEnv :=
-  let declared := p.proofSlot
-  let value := fun k => match declared k with
+  let slots := p.proofSlots
+  let value := fun k => match proofReader slots k with
     | some s => (c.slot k).map (·.resolvesTo3Opt (some s.standard))
     | none => (c.assessment k).map (fun a => optBoolToTruth3 (some a.value))
   { factVal := fun _ => .ok .tUnknown
@@ -616,6 +644,16 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
         guard (p.openPremise k)
         return .ok .tUnknown }
 
+/-- The case reader uses the same declaration for the epistemic result
+    and for the question whether a failure of proof is explicit. -/
+theorem Program.proof_read (p : Program) (c : Case) {k : String} {s : Slot}
+    (found : p.proofSlot k = some s) :
+    let reading := (c.slot k).map (·.resolvesTo3Opt (some s.standard))
+    (p.environment c).slotVal k = .ok (reading.getD .tUnknown) ∧
+    (p.environment c).slotExplicitUnproven k = (reading == some .tUnknown) := by
+  unfold proofSlot at found
+  simp [environment,found]
+
 /-- With no proof policy on this key, all polarities and procedural layers
     read exactly the legal answer. No proof input can change it. -/
 theorem Program.legal_read (p : Program) [p.OriginTable] (c : Case) (k question : String)
@@ -624,6 +662,7 @@ theorem Program.legal_read (p : Program) [p.OriginTable] (c : Case) (k question 
     evalCondPolarity (p.compile c l) (p.environment c) l who negative pos neg
       (p.lower c l who negative (.slot (.legal k question))) = .ok (c.legalTruth k) ∧
     (p.environment c).slotExplicitUnproven k = false := by
+  unfold proofSlot at legal
   simp only [lower,OpenSlot.atom,evalCondPolarity,evalAtomPolarity,environment,legal,Case.legalTruth]
   cases c.assessment k with
   | none => exact ⟨rfl,rfl⟩

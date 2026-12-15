@@ -68,7 +68,7 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
     (leaves.flatMap fun | .temporal t => t.eventKeys | _ => []) ++
     (aux.filterMap fun | .table _ k => some k | _ => none)
   { flags := (flags ++ states).eraseDups
-    slotDeclarations := (leaves.filterMap fun | .slot s => some s | _ => none).eraseDups
+    slotDeclarations := (slotOccurrences leaves).eraseDups
     quantities := ((rules.flatMap StatutoryRule.inputs).map Prod.fst).eraseDups
     selectors := (aux.filterMap fun | .table k _ => some k | _ => none).eraseDups
     rosters := ((rules.filterMap (·.roster)).map (·.id)).eraseDups
@@ -79,9 +79,7 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
 
 def slots (v : ObservationKeys) := v.slotDeclarations.map OpenSlot.id
 
-def legalKeys (v : ObservationKeys) := v.slotDeclarations.filterMap fun
-  | .legal k _ => some k
-  | _ => none
+def legalKeys (v : ObservationKeys) := legalQuestions v.slotDeclarations
 
 def facts (v : ObservationKeys) := v.flags ++ v.quantities ++ v.selectors ++ v.otherFacts
 
@@ -104,7 +102,7 @@ def check (v : ObservationKeys) : Except String Unit := do
     expression in an active rule. A table token remains a separate vocabulary. -/
 def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputConstraint)
     (tables : List BiTemporalTable) : Except String Unit := do
-  let assessments := leaves.filterMap fun | .slot (.legal k _) => some k | _ => none
+  let assessments := legalQuestions (slotOccurrences leaves)
   let mut contextual := []
   for constraint in constraints do
     if let .assessmentContext key flag := constraint then

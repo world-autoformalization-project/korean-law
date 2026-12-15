@@ -72,7 +72,7 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
     if reserved key || (raw.slot key).isSome || (raw.evidenceFrom key).isSome ||
         (raw.disclosed key).isSome then throw ("occupied destination: " ++ key)
     let rules ← checkedRules s.laws
-    let slots := (rules.flatMap StatutoryRule.leaves).filterMap fun | .slot x => some x | _ => none
+    let slots := slotOccurrences (rules.flatMap StatutoryRule.leaves)
     unless slots.any (·.id == key) do throw ("undeclared destination: " ++ key)
     checkSlotSchema (.proof s.target :: slots)
     all := rules ++ all
