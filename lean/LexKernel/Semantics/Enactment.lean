@@ -374,8 +374,8 @@ private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
     let history := trace
     let basis := basisFor history.val m
     let a ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with procedure := .openRecord}
-    let previous ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with
-      timeline := {c.timeline with asOf := m.date.previous}, procedure := .openRecord}
+    let previous ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c.withCutoff m.date.previous with
+      procedure := .openRecord}
     if let some d := a.input.timeline.event m.event then
       unless d.isValid && (a.input.recorded m.event).all d.le do
         throw "invalid exercise date or recording order"

@@ -136,18 +136,6 @@ private def Program.preTruth (p : Program) (c : Case) (l : EvalLayer) (result : 
   if isDefTrue (eval result.lower result.upper) then .tTrue
   else if canBeTrue (eval result.upper result.lower) then .tUnknown else .tFalse
 
-/-- Re-select editions at exercise. Scheduled dates (e.g. a future expiry)
-    remain available for comparisons. Only explicitly later records are hidden. -/
-def Case.atExercise (c : Case) (date : Date) : Case :=
-  let event := c.timeline.event
-  let visible := fun k => !(c.evidenceFrom k).any (date.lt ·)
-  {c with
-    timeline := ⟨date,event⟩
-    evidenceFrom := fun k => if c.present k then c.evidenceFrom k else none
-    fact := fun k => if visible k then c.fact k else none
-    assessment := fun k => if visible k then c.assessment k else none
-    slot := fun k => if visible k then c.slot k else none}
-
 /-- The declared anchor selects the edition. Even a scheduled anchor
     cannot make that edition available before its commencement. -/
 def StatutoryRule.availableAtOccurrence (r : StatutoryRule) (atCase : Case) : Bool :=

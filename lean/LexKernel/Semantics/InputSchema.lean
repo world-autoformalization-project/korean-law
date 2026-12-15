@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Quantity
+import LexKernel.Semantics.Case
 
 namespace LexKernel
 open Semantics

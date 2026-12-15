@@ -64,14 +64,12 @@ theorem Clock.acyclic (c : Clock) (strict : c.joint = false) (d : Date) (a : Str
   exact (Nat.ne_of_lt lt) (Option.some.inj (h.symm.trans k))
 
 /-- Keep the actual day, source selection and projected transitions together. -/
-def atDay (c : Case) (d : Date) := {c with timeline := {c.timeline with asOf := d}}
-
 structure Snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer) where
   day : Date
   program : Program
-  built : buildProgram laws (atDay raw day) = .ok program
+  built : buildProgram laws (raw.withCutoff day) = .ok program
   history : HistoryEffects
-  computed : program.effectsAt (atDay raw day) layer = history
+  computed : program.effectsAt (raw.withCutoff day) layer = history
   rows : List TransitionRecord
   projected : history.transitions = .ok rows
 
@@ -79,14 +77,14 @@ variable {laws : List StatutePackage} {raw : Case} {layer : EvalLayer}
 
 theorem Snapshot.at_own_date (s : Snapshot laws raw layer) (r : TransitionRecord)
     (h : r ∈ s.rows) :
-    ∃ p rows, buildProgram laws (atDay raw s.day) = .ok p ∧
-      (p.effectsAt (atDay raw s.day) layer).transitions = .ok rows ∧ r ∈ rows := by
+    ∃ p rows, buildProgram laws (raw.withCutoff s.day) = .ok p ∧
+      (p.effectsAt (raw.withCutoff s.day) layer).transitions = .ok rows ∧ r ∈ rows := by
   exact ⟨s.program,s.rows,s.built,by rw [s.computed,s.projected],h⟩
 
 private def snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
     (d : Date) : Except String (Snapshot laws raw layer) := do
   if raw.timeline.asOf.lt d || !d.isValid then throw "invalid causal date"
-  let c := atDay raw d
+  let c := raw.withCutoff d
   let p ← certifyResult (buildProgram laws c)
   let history := p.val.effectsAt c layer
   let rows ← certifyResult history.transitions
@@ -352,7 +350,7 @@ def Snapshot.state (s : Snapshot laws raw layer) (nodes : List Node) (initial : 
     authorization is necessary here and its active state is separately
     checked at every read. Neither is inferred from this network. -/
 def Snapshot.base (s : Snapshot laws raw layer) (n : Node) : Truth3 :=
-  if (atDay raw s.day).atRecord.timeline.event n.event != some s.day then .tUnknown else
+  if (raw.withCutoff s.day).atRecord.timeline.event n.event != some s.day then .tUnknown else
   match n.state with
   | none => s.program.supportTruth s.history.result n.rule n.rule.primary
   | some address =>
@@ -368,7 +366,7 @@ def Snapshot.read (s : Snapshot laws raw layer) (nodes : List Node) (initial : S
   match n.state with
   | some address => s.state nodes initial address
   | none =>
-    match (atDay raw s.day).atRecord.timeline.event n.event with
+    match (raw.withCutoff s.day).atRecord.timeline.event n.event with
     | none => .fixed .tUnknown
     | some d =>
       let order := match consumer with
