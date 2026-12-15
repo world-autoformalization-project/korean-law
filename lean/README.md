@@ -107,7 +107,7 @@
 
 [추론 근거 공격](../docs/semantics/justification.md)은 맥락별 선호의 적용 범위를 독립적인 논증별로 검사한다.
 
-[사건 이력](../docs/semantics/transitions.md)은 행사 당시 권능과 자료의 적용일·기록일을 구별한다.
+[사건 이력](../docs/semantics/transitions.md)은 행사 당시 권능과 자료의 적용일·기록일을 구별한다. Lean에서 `let h := p.effectsAt c .pleadingClosure`를 한 번 얻고 `h.transitions`, `h.obligations`, `h.snapshot`, `h.prior`를 읽는다. 기존의 `Program.transitions`, `Program.obligations`처럼 별도 판정값을 받는 경로는 제거했다. 합의 전제와 상태 관찰의 충돌까지 검사할 때는 `let run ← Application.checkedEffects p c`로 실행을 얻는다. `run.layers`와 `Application.dependencyTrace run`이 같은 입력과 실행을 공유한다.
 
 규칙에 `obligation`을 선언하면 단일 사건의 `obligations`에 의무 발생, 존속, 이행, 별도 해소, 기한 위반을 구분해 표시한다. [의무 이력](../docs/semantics/transitions.md#의무의-이력)에서 `accrual`은 발생일의 판단을 보존하고 판본 종료 시의 처리 방침을 지정한다. [잔액과 이전](LexKernel/Semantics/Obligations.lean)은 날짜별 이행액과 당사자 변경을 추적한다.
 

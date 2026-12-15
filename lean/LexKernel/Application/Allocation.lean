@@ -6,7 +6,6 @@ open Lean Semantics Ports
 
 private structure EvaluatedInput where
   program : Program
-  decision : Decision
   trace : DependencyTrace program
 
 /-- Keep the support with the bound rule until after conflict discovery.
@@ -33,10 +32,10 @@ private structure Contribution where
 
 /-- Attach the actual path before grounding removes the original role
     names. Multiple source conclusions can bind to the same effect. -/
-private def supportedRule (p : Program) [p.OriginTable] (d : Decision) (trace : DependencyTrace p)
+private def supportedRule (p : Program) [p.OriginTable] (trace : DependencyTrace p)
     (row : RelationRow) (actor : String → String) (rule : StatutoryRule) (i : Nat)
     (shared : Bool) (required : List Nat) : SupportedRule :=
-  let accepted := p.established d.closure rule
+  let accepted := p.established trace.decision.closure rule
   let bound := BoundRule.mk row.id row.scope rule.id (bindEffects actor accepted)
   let support := fun (effect : Option Judgment) =>
     let paths := accepted.filterMap fun k =>
@@ -64,7 +63,8 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
         pure {row.input with fact := fun k => if k == g.sumKey then some total else row.input.fact k}
       else throw "inconsistent group interval"
   let p ← buildProgram laws c
-  let d ← checkedDecision p c
+  let execution ← checkedEffects p c
+  let d := execution.layers.decision
   let matchesCap := p.rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
   if matchesCap.isEmpty then throw ("no applicable aggregate rule for date of " ++ row.id)
   let [r] := matchesCap | throw "ambiguous aggregate rule"
@@ -114,14 +114,15 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
     if amounts.any (fun key => (producer.outputs.lookup key).isSome) then
       producer.id :: producer.delegatedFrom.toList.map (·.parentId)
     else []
-  let trace := dependencyTrace p c d
+  let trace := dependencyTrace execution
   let substituted := group.uncertain || group.members.length > 1
   let context ← if includeOrdinary && substituted then do
       let original ← buildProgram laws row.input
-      let decision ← checkedDecision original row.input
-      pure (EvaluatedInput.mk original decision (dependencyTrace original row.input decision))
-    else pure (EvaluatedInput.mk p d trace)
-  let ⟨individual,decision,originalTrace⟩ := context
+      let originalRun ← checkedEffects original row.input
+      pure (EvaluatedInput.mk original (dependencyTrace originalRun))
+    else pure (EvaluatedInput.mk p trace)
+  let ⟨individual,originalTrace⟩ := context
+  let decision := originalTrace.decision
   -- A group total can select a detailed branch even when the member
   -- supplied no value. Only the amount and its grant read that branch.
   let slots := if !includeOrdinary then trace.proofSlotIds (some shared)
@@ -131,7 +132,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let ordinary := if !includeOrdinary then [] else
     (individual.rules.zip (List.range individual.rules.length)).filterMap fun (rule,i) =>
       if !reserved.contains rule.id && decision.closure.ruleTruth i == .tTrue then
-        some (supportedRule individual decision originalTrace row actor rule i false [])
+        some (supportedRule individual originalTrace row actor rule i false [])
       else none
   -- The amount uses both primary conclusions, even when a different
   -- conclusion from the amount rule is the one being displayed.
@@ -139,7 +140,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
     if shared rule.id then some (Justification.supportNode p i rule rule.primary) else none
   let active := (p.rules.zip (List.range p.rules.length)).filterMap fun (rule,i) =>
     if shared rule.id && d.closure.ruleTruth i == .tTrue then
-      some (supportedRule p d trace row groupActor rule i true (if rule.id == r.id then required else []))
+      some (supportedRule p trace row groupActor rule i true (if rule.id == r.id then required else []))
     else none
   return ⟨status,claim,limit,ordinary,active,r.id,(row.id,slots)⟩
 

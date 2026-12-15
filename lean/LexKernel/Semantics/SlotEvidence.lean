@@ -87,9 +87,9 @@ private def assess (source : String) (raw : Case) (s : Stage) :
   match h : buildProgram s.laws c with
   | .error e => throw e
   | .ok p =>
-    let d := p.historyDecision c
-    let _ ← p.transitions c d.closure
-    return ⟨s,p,d,h,rfl⟩
+    let layers := p.effectLayers c
+    let _ ← layers.closure.transitions
+    return ⟨s,p,layers.decision,h,p.effectLayers_decision c⟩
 
 /-- The author names each permitted use explicitly. No conclusions, earlier
     burden resolutions or modified cases pass between proceedings. -/

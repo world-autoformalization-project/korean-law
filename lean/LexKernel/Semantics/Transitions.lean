@@ -212,16 +212,16 @@ structure HistoricalInputs where
 private structure AtExercise where
   power : Truth3
   exercise : Truth3
-  inputs : HistoricalInputs := {}
+  inputs : Thunk HistoricalInputs := Thunk.mk fun _ => {}
 
 private structure Replay where
   prior : List (String × AtExercise) := []
   days : List (Date × DutyDay) := []
-  dependencies : List ((String × Judgment) × HistoricalInputs) := []
+  dependencies : List ((String × Judgment) × Thunk HistoricalInputs) := []
 
 private def Replay.inherited (h : Replay) (r : StatutoryRule) : List HistoricalInputs :=
-  ((h.prior.lookup r.id).map (·.inputs)).toList ++ r.leaves.filterMap fun
-    | .supportedBy id k => h.dependencies.lookup (id,k.canonical)
+  ((h.prior.lookup r.id).map (·.inputs.get)).toList ++ r.leaves.filterMap fun
+    | .supportedBy id k => (h.dependencies.lookup (id,k.canonical)).map Thunk.get
     | _ => none
 
 private def Program.dutyRules (p : Program) :=
@@ -313,9 +313,12 @@ private def Program.pastTransitions (p : Program) (t : EventTimeline) :=
 /-- One WFS per distinct earlier date. Each batch sees exactly the same
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
-private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
-    (trace := false) : Replay := Id.run do
+private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : Replay := Id.run do
   let source := if p.editions.isEmpty then p.rules else p.editions
+  -- A program without dated premises, transitions or accruals has no
+  -- batches at any layer. Avoid sorting the empty schedule even in proofs.
+  unless source.any (fun r => r.premiseDate.isSome || r.transition.isSome ||
+      r.obligation.any (·.accrual.isSome)) do return {}
   let events := source.filterMap fun r =>
     (r.premiseDate.orElse fun _ => r.transition.map (·.event)).map (r,·)
   -- Normally today's fixed point already evaluates today's exercises.
@@ -340,19 +343,19 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
     let compiled := old.compileAt input layer prior
     let env := old.environment input
     let fixed := refEvalProgram compiled env layer
-    let graph := if trace then compiled.graph else []
+    -- Share the dated graph lazily. Truth queries never have to force it.
+    let graph := Thunk.mk fun _ => compiled.graph
     let previous := {history with prior}
     history := {history with days := (date,⟨old,input,fixed⟩) :: history.days}
-    if trace then
-      for (r,s,a) in p.dutyRules do
-        if a.date c.timeline != some date then continue
-        let k := (Judgment.position s.duty).canonical
+    for (r,s,a) in p.dutyRules do
+      if a.date c.timeline != some date || !old.rules.any (·.id == r.id) then continue
+      let k := (Judgment.position s.duty).canonical
+      let deps := Thunk.mk fun _ =>
         let node := if old.origins.contains (r.id,k) then
             old.rules.length + old.keys.length + old.origins.indexOf (r.id,k)
           else (old.rules.map (·.id)).indexOf r.id
-        if !old.rules.any (·.id == r.id) then continue
-        let deps := old.pastInputs input compiled previous (reachable graph (fun _ => true) (node,false))
-        history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
+        old.pastInputs input compiled previous (reachable graph.get (fun _ => true) (node,false))
+      history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
     for (day,r) in dated do
       if day != date then continue
       let r := if r.normPremises.isEmpty then r else (old.rules.find? (·.id == r.id)).getD r
@@ -370,11 +373,10 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
         let eval := fun a b => evalCondPolarity compiled env layer r.proponent false a b body
         if isDefTrue (eval fixed.lower fixed.upper) then Truth3.tTrue
         else if canBeTrue (eval fixed.upper fixed.lower) then .tUnknown else .tFalse
-      let inputs := if trace then
-          let nodes := (cond.dependencies compiled false).flatMap (reachable graph (fun _ => true))
-          let inherited := old.pastInputs input compiled previous ((old.rules.findIdx? (·.id == r.id)).toList.map (·,false) ++ nodes)
-          {inherited with slots := (cond.slots ++ inherited.slots).eraseDups}
-        else {}
+      let inputs := Thunk.mk fun _ =>
+        let nodes := (cond.dependencies compiled false).flatMap (reachable graph.get (fun _ => true))
+        let inherited := old.pastInputs input compiled previous ((old.rules.findIdx? (·.id == r.id)).toList.map (·,false) ++ nodes)
+        {inherited with slots := (cond.slots ++ inherited.slots).eraseDups}
       let exercised := status (old.lower input layer r.proponent false exercise)
       prior := (r.id,⟨status cond,exercised,inputs⟩) :: prior
   return {history with prior}
@@ -392,36 +394,29 @@ private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer) : C
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   (p.replayLayer c layer).1
 
-/-- Include every batch actually used to freeze a premise or duty. Its
-    producers and judgment indices can differ from today's selection. -/
-def Program.replayedDays (p : Program) (c : Case) (layer : EvalLayer) : List DutyDay :=
-  (p.authorities c.atRecord layer).days.map Prod.snd
+/-- A filtered batch for this date, when present, takes precedence over
+    the current selection. Consult the current result only at the cutoff. -/
+private def Replay.snapshot (h : Replay) (current : DutyDay) (d : Date) : Option DutyDay :=
+  (h.days.lookup d).orElse fun _ => if d == current.input.timeline.asOf then some current else none
 
-/-- Read named support from the same batches used by the obligation audit.
-    A day without an exercise or checkpoint has no historical snapshot. -/
-def Program.dutySnapshot (p : Program) (raw : Case) (layer : EvalLayer) : Date → Option DutyDay :=
-  let c := raw.atRecord
-  let (compiled,h) := p.replayLayer c layer
-  let current : DutyDay := ⟨p,c,refEvalProgram compiled (p.environment c) layer⟩
-  fun d => (h.days.lookup d).orElse fun _ =>
-    if d == c.timeline.asOf then some current else none
+/-- Inputs are carried by the same batches that froze their truth values.
+    The selected producers at the cutoff need not have existed then. -/
+private def Replay.inputs (h : Replay) (p : Program) (compiled : CoreProgram) :
+    Nat → HistoricalInputs :=
+  if h.prior.isEmpty && h.dependencies.isEmpty then fun _ => {} else
+    let graph := Thunk.mk fun _ => compiled.graph
+    fun i =>
+      let inherited := (reachable graph.get (fun _ => true) (i,false)).flatMap fun (j,_) =>
+        ((p.rules[j]?).map h.inherited).getD []
+      ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩
 
-/-- Preserve historical inputs even if their earlier source expired or a
-    different producer independently proves the same proposition today. -/
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
     CoreProgram × (Nat → HistoricalInputs) :=
-  let c := c.atRecord
-  if !p.editions.any (fun r => r.obligation.any (·.accrual.isSome)) &&
-      !p.rules.any (fun r => r.transition.isSome || r.premiseDate.isSome || r.obligation.any (·.accrual.isSome)) then
-    (p.compile c layer,fun _ => {}) else
-  let h := p.authorities c layer true
-  let compiled := (p.withAccruals c.timeline h).compileAt c layer h.prior
-  if h.prior.isEmpty && h.dependencies.isEmpty then (compiled,fun _ => {}) else
-    let graph := compiled.graph
-    (compiled,fun i =>
-      let inherited := (reachable graph (fun _ => true) (i,false)).flatMap fun (j,_) =>
-        ((p.rules[j]?).map h.inherited).getD []
-      ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩)
+  let (compiled,h) := p.replayLayer c layer
+  (compiled,h.inputs p compiled)
+
+theorem Program.historyTrace_layer (p : Program) (c : Case) (layer : EvalLayer) :
+    (p.historyTrace c layer).1 = p.historyLayer c layer := rfl
 
 def Program.historyDecision (p : Program) (c : Case) : Decision :=
   let c := c.atRecord
@@ -563,7 +558,7 @@ private def Program.projectObligations (p : Program) (c : Case) (result : RefEva
   if !source.any (·.obligation.isSome) then [] else
   let now := c.timeline.asOf
   let current : DutyDay := ⟨p,c,result⟩
-  let snapshot := fun d => (h.days.lookup d).orElse fun _ => if d == now then some current else none
+  let snapshot := h.snapshot current
   source.filterMap fun r => do
     let s ← r.obligation
     guard (s.accrual.isSome || p.rules.any (·.id == r.id))
@@ -615,32 +610,23 @@ private def Program.projectObligations (p : Program) (c : Case) (result : RefEva
 def Procedure.closureLayer (procedure : Procedure) :=
   if procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
 
-/-- Compatibility projection for callers holding the operative fixed point.
-    Use `effectsAt` for a layer-specific query. -/
-def Program.transitions (p : Program) (c : Case) (result : RefEvalResult) :
-    Except String (List TransitionRecord) :=
-  if !p.rules.any (·.transition.isSome) && !p.editions.any (·.transition.isSome) then .ok [] else
-  let c := c.atRecord
-  let l := c.procedure.closureLayer
-  p.projectTransitions c l result (p.authorities c l)
-
-/-- Compatibility projection for callers holding the operative fixed point. -/
-def Program.obligations (p : Program) (c : Case) (result : RefEvalResult) :
-    List ObligationRecord :=
-  let source := if p.editions.isEmpty then p.rules else p.editions
-  if !source.any (·.obligation.isSome) then [] else
-  let c := c.atRecord
-  p.projectObligations c result (p.authorities c c.procedure.closureLayer)
-
-/-- The effective layer governs every exercise, accrual, checkpoint and
-    present support query. A caller never supplies a second fixed point. -/
+/-- The layer, decision and provenance are produced together. No public
+    projection can pair a different fixed point with these dated batches. -/
 structure HistoryEffects where
-  observedAt : Date
+  private mk ::
+  current : DutyDay
   layer : EvalLayer
   compiled : CoreProgram
-  result : RefEvalResult
-  transitions : Except String (List TransitionRecord)
-  obligations : List ObligationRecord
+  prior : Nat → HistoricalInputs
+  days : List (Date × DutyDay)
+  snapshot : Date → Option DutyDay
+  private transitionRows : Thunk (Except String (List TransitionRecord))
+  private dutyRows : Thunk (List ObligationRecord)
+
+def HistoryEffects.observedAt (h : HistoryEffects) := h.current.input.timeline.asOf
+def HistoryEffects.result (h : HistoryEffects) := h.current.result
+def HistoryEffects.transitions (h : HistoryEffects) := h.transitionRows.get
+def HistoryEffects.obligations (h : HistoryEffects) := h.dutyRows.get
 
 /-- Read the two public conclusions from one evaluated layer. Unasserted
     answers supply no support. Neither silence nor conflicting determinate
@@ -670,7 +656,10 @@ private def Program.replayEffects (p : Program) (c : Case) (l : EvalLayer) : His
   let c := c.atRecord
   let (compiled,h) := p.replayLayer c l
   let result := refEvalProgram compiled (p.environment c) l
-  ⟨c.timeline.asOf,l,compiled,result,p.projectTransitions c l result h,p.projectObligations c result h⟩
+  let current : DutyDay := ⟨p,c,result⟩
+  ⟨current,l,compiled,h.inputs p compiled,h.days,h.snapshot current,
+   Thunk.mk (fun _ => p.projectTransitions c l result h),
+   Thunk.mk (fun _ => p.projectObligations c result h)⟩
 
 def Program.effectsAt (p : Program) (c : Case) (layer : EvalLayer) : HistoryEffects :=
   p.replayEffects c (match layer with
@@ -678,6 +667,7 @@ def Program.effectsAt (p : Program) (c : Case) (layer : EvalLayer) : HistoryEffe
     | other => other)
 
 structure EffectLayers where
+  private mk ::
   epistemic : HistoryEffects
   adjudicative : HistoryEffects
   closure : HistoryEffects
@@ -699,11 +689,22 @@ theorem Program.effectLayers_decision (p : Program) (c : Case) :
 
 theorem Program.closure_effects (p : Program) (c : Case) :
     (p.effectLayers c).closure = p.effectsAt c .pleadingClosure := by
-  simp only [Program.effectLayers, Program.effectsAt, Procedure.closureLayer]
-  split <;> rfl
+  have choose (run : EvalLayer → HistoryEffects) :
+      (if c.procedure == .civilPleading then run .pleadingClosure else run .adjudicative) =
+        run c.procedure.closureLayer := by unfold Procedure.closureLayer; split <;> rfl
+  exact choose (p.replayEffects c)
+
+theorem Program.effectsAt_trace (p : Program) (c : Case) (l : EvalLayer) :
+    let h := p.effectsAt c l
+    (h.compiled,h.prior) = p.historyTrace c h.layer := by
+  let layer := (p.effectsAt c l).layer
+  change p.historyTrace c.atRecord layer = p.historyTrace c layer
+  unfold Program.historyTrace Program.replayLayer
+  rw [Case.atRecord_idem]
 
 theorem Program.open_effects (p : Program) (c : Case) (h : c.procedure = .openRecord) :
     p.effectsAt c .pleadingClosure = p.effectsAt c .adjudicative := by
-  simp [Program.effectsAt, Procedure.closureLayer,h]
+  exact congrArg (p.replayEffects c)
+    (show c.procedure.closureLayer = .adjudicative by simp [Procedure.closureLayer,h])
 
 end LexKernel

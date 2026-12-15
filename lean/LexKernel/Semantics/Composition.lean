@@ -174,7 +174,7 @@ structure Result where
   transferred : delivered sourceCase records input awards states = true
   closure : RefEvalResult
   decided : sourceDecision = producer.historyDecision sourceCase
-  recorded : producer.transitions sourceCase sourceDecision.closure = .ok records
+  recorded : (producer.effectLayers sourceCase).closure.transitions = .ok records
   distributed : distribute producer sourceCase sourceDecision plan = .ok awards
   observed : plan.states.mapM (observe producer sourceCase records) = .ok states
   concluded : closure = (consumer.historyDecision input).closure
@@ -275,8 +275,9 @@ private def runStages (producer consumer : Case → Except String Program)
   let visible := raw.atRecord
   let c := {visible with rosters := visible.stageRosters before}
   let p ← producer c
-  let d := p.historyDecision c
-  let records ← certify (p.transitions c d.closure)
+  let source := p.effectLayers c
+  let d := source.decision
+  let records ← certify source.closure.transitions
   let awards ← certify (distribute p c d plan)
   let states ← certify (plan.states.mapM (observe p c records.val))
   let input ← transfer raw c (visible.stageRosters after)
@@ -287,10 +288,11 @@ private def runStages (producer consumer : Case → Except String Program)
   validate p.editions q.editions [] []
   validate q.editions p.editions (awards.val.flatMap fun a =>
     [a.origin.port.address "award",a.origin.port.address "principal"]) (states.val.map (·.port.address))
-  let result := q.historyDecision input.val
-  let _ ← q.transitions input.val result.closure
+  let target := q.effectLayers input.val
+  let _ ← target.closure.transitions
   return ⟨c,plan,p,d,records.val,awards.val,states.val,q,input.val,schema.property,input.property,
-    result.closure,rfl,records.property,awards.property,states.property,rfl⟩
+    target.closure.result,p.effectLayers_decision c,records.property,awards.property,states.property,
+    congrArg Decision.closure (q.effectLayers_decision input.val)⟩
 
 /-- A single pass. Both rule programs use the case's timeline and procedure.
     The intermediate case is derived internally from checked producer results.

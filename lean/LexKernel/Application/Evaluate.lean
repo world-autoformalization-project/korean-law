@@ -89,13 +89,13 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     (sensitivity : Option String) (query : Option EffectQuery)
     (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
-  let layers := p.effectLayers c
+  let execution ← checkedEffects p c
+  let layers := execution.layers
   let d := layers.decision
-  checkStipulationSupport p c d
   let transitions ← layers.closure.transitions
   let env := p.environment c
   let procedural := layers.closure.layer
-  let trace := dependencyTrace p c d
+  let trace := dependencyTrace execution
   let compiled := trace.compiled
   let epistemic := layers.epistemic.compiled
   let mut results := []
@@ -146,7 +146,7 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
       let (r,i) := pair
       if r.claims.contains k then
-        some (justificationPath p c d trace k r i)
+        some (justificationPath p trace k r i)
       else none
     let node := p.rules.length + j
     Json.mkObj (layerValues d node ++ trace.fields [node] ++ [("key",judgment k),
