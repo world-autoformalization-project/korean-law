@@ -44,7 +44,7 @@ def optHiLe : Option Int → Option Int → Prop
   | none, some _   => False
   | some a, some b => a ≤ b
 
-/-- Precision order `a ⊑_p b` (`b ⊆ a`, i.e., `a.lo ≤ b.lo` and `b.hi ≤ a.hi`). -/
+/-- Endpoint containment represents reverse inclusion for well-formed intervals. -/
 def ApproxInt.le (a b : ApproxInt) : Prop :=
   optLoLe a.lo b.lo ∧ optHiLe b.hi a.hi
 

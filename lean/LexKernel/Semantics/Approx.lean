@@ -1,29 +1,26 @@
 import LexKernel.Semantics.Interval
 
 /-!
-# LexKernel.Semantics.Approx — Common AFT Partial-Information Semantics (v0.7 Stage 1 / S1)
+# LexKernel.Semantics.Approx — Partial information and errors
 
-Single Source of Truth for LexKernel's Approximation Fixpoint Theory (Denecker–Marek–Truszczyński)
-partial-information algebra over extended concrete domains `D ⊎ {⊥_err}` (`Option D`).
+Each domain uses `ApproxResult α` over concrete outcomes `Option D`.
+The abstract value domain determines which sets of normal outcomes can be represented.
+The error bit independently records whether `none` is possible.
 
-Every domain (`ApproxBool`, `ApproxInt`, `ApproxDate`, `ApproxSet`) shares the exact same
-orthogonal product wrapper `ApproxResult α = { val : Option α, canErr : Bool }`, guaranteeing:
-1. **γ-Soundness:** `∀ w ∈ γ(σ), f(w) ∈ γ(f̂(σ))`
-2. **Precision Monotonicity:** `σ₁ ⊑_p σ₂ → f̂(σ₁) ⊑_p f̂(σ₂)`
-
-Pure Lean 4.14 Core (ZERO Mathlib dependencies).
+Theorems named `*_gamma_sound` establish inclusion of concrete results, while
+`*_gamma_iff` characterize membership in both directions under their stated hypotheses.
+Precision monotonicity is a separate property of each operation.
 -/
 
 namespace LexKernel.Semantics
 
 open LexKernel
 
-/-! ## 1. Unified Orthogonal Product Wrapper `ApproxResult α` (`P(D ⊎ {⊥_err})`) -/
+/-! ## 1. Common representation of normal outcomes and possible error -/
 
-/-- Orthogonal decomposition of any subset `S ⊆ D ⊎ {⊥_err}` into `(S ∩ D, ⊥_err ∈ S)`.
-    - `ok v`           : `val = some v, canErr = false` (`⊥_err ∉ S`)
-    - `mayErr v`       : `val = some v, canErr = true`  (`S ∩ D ≠ ∅` and `⊥_err ∈ S`)
-    - `definitelyErr`  : `val = none,   canErr = true`  (`S = {⊥_err}`) -/
+/-- `ok v` and `mayErr v` use the same normal outcomes, only the latter also allows error.
+    With no normal value, `definitelyErr` denotes the singleton error and `⟨none, false⟩`
+    denotes the empty set. -/
 structure ApproxResult (α : Type) where
   val    : Option α
   canErr : Bool
@@ -44,7 +41,12 @@ def ApproxResult.inGamma {D α : Type} (mem : D → α → Prop)
   | none   => r.canErr = true
   | some d => ∃ v, r.val = some v ∧ mem d v
 
-/-- Precision order `a ⊑_p b` (`b` is at least as precise as `a`, i.e., `γ(b) ⊆ γ(a)`). -/
+theorem ApproxResult.inGamma_of_val_none {D α : Type} (mem : D → α → Prop)
+    {r : ApproxResult α} (h : r.val = none) (z : Option D) :
+    r.inGamma mem z ↔ z = none ∧ r.canErr = true := by
+  cases z <;> simp [inGamma, h]
+
+/-- Structural precision. If the value order respects membership, `a ⊑ b` implies `γ(b) ⊆ γ(a)`. -/
 def ApproxResult.infoLe {α : Type} (le : α → α → Prop)
     (a b : ApproxResult α) : Prop :=
   (b.canErr = true → a.canErr = true) ∧
@@ -80,7 +82,22 @@ theorem ApproxResult.infoLe_imp_gamma_subset {D α : Type}
     rcases hle.2 vb hvb with ⟨va, hva, hle'⟩
     exact ⟨va, hva, hCompat va vb d hle' hmem⟩
 
-/-! ## 2. Domain 1: `ApproxBool` (Exact `P(Bool ⊎ {⊥_err})` — Subsumes `Truth3` & `CondEval`) -/
+/-- Reverse inclusion characterizes structural precision if each normal value in the
+    refinement is inhabited and its containment in another value implies precision. -/
+theorem ApproxResult.infoLe_iff_gamma_subset {D α : Type}
+    {mem : D → α → Prop} {le : α → α → Prop} (a b : ApproxResult α)
+    (hCompat : ∀ va vb d, le va vb → mem d vb → mem d va)
+    (hInhabited : ∀ vb, b.val = some vb → ∃ d, mem d vb)
+    (hReflect : ∀ va vb, b.val = some vb → (∀ d, mem d vb → mem d va) → le va vb) :
+    ApproxResult.infoLe le a b ↔ ∀ z, b.inGamma mem z → a.inGamma mem z := by
+  refine ⟨fun h => infoLe_imp_gamma_subset hCompat h, fun h => ⟨h none, ?_⟩⟩
+  intro vb hb
+  obtain ⟨d, hd⟩ := hInhabited vb hb
+  obtain ⟨va, ha, _⟩ := h (some d) ⟨vb, hb, hd⟩
+  refine ⟨va, ha, hReflect va vb hb fun x hx => ?_⟩
+  simpa [inGamma, ha] using h (some x) ⟨vb, hb, hx⟩
+
+/-! ## 2. Boolean results represent all subsets of `{false, true, error}`. -/
 
 abbrev ApproxBool := Truth3
 
@@ -97,7 +114,17 @@ theorem ApproxBool.le_compat (va vb : ApproxBool) (d : Bool)
     ApproxBool.mem d va := by
   cases va <;> cases vb <;> cases d <;> simp_all [ApproxBool.le, Truth3.infoLe, ApproxBool.mem]
 
-/-- Concrete strict-false Kleene operations on `Option Bool` (`none = ⊥_err`). -/
+/-- On the Boolean domain, reverse inclusion also implies the structural precision order. -/
+theorem ApproxBool.infoLe_iff_gamma_subset (a b : ApproxResult ApproxBool) :
+    ApproxResult.infoLe ApproxBool.le a b ↔ ∀ z, b.inGamma ApproxBool.mem z → a.inGamma ApproxBool.mem z := by
+  apply ApproxResult.infoLe_iff_gamma_subset a b ApproxBool.le_compat
+  · rintro (_|_|_) _ <;> simp [ApproxBool.mem]
+  · intro va vb _ h
+    have ht := h true
+    have hf := h false
+    cases va <;> cases vb <;> simp_all [ApproxBool.mem, ApproxBool.le, Truth3.infoLe]
+
+/-- Concrete Boolean operations. False absorbs error in conjunction and true in disjunction. -/
 def cBoolNot : Option Bool → Option Bool
   | none   => none
   | some b => some (!b)
@@ -135,8 +162,7 @@ private def approxBoolJoin (a b : Option ApproxBool) : Option ApproxBool :=
   | some .tFalse, some .tFalse   => some .tFalse
   | some _, some _               => some .tUnknown
 
-/-- Exact AFT Kleene conjunction over `P(Bool ⊎ {⊥_err})`:
-    `false && ⊥_err = false`, while `true && ⊥_err = ⊥_err`. -/
+/-- Conjunction short-circuits on false even for an empty other operand. -/
 def abAnd (a b : ApproxResult ApproxBool) : ApproxResult ApproxBool :=
   let hasFalseA := approxBoolHasFalse a.val
   let hasFalseB := approxBoolHasFalse b.val
@@ -155,8 +181,7 @@ def abAnd (a b : ApproxResult ApproxBool) : ApproxResult ApproxBool :=
     (b.canErr && (hasTrueA || a.canErr))
   { val := outVal, canErr := outErr }
 
-/-- Exact AFT Kleene disjunction over `P(Bool ⊎ {⊥_err})`:
-    `true || ⊥_err = true`, while `false || ⊥_err = ⊥_err`. -/
+/-- Disjunction short-circuits on true even for an empty other operand. -/
 def abOr (a b : ApproxResult ApproxBool) : ApproxResult ApproxBool :=
   let hasFalseA := approxBoolHasFalse a.val
   let hasFalseB := approxBoolHasFalse b.val
@@ -175,16 +200,15 @@ def abOr (a b : ApproxResult ApproxBool) : ApproxResult ApproxBool :=
     (b.canErr && (hasFalseA || a.canErr))
   { val := outVal, canErr := outErr }
 
+theorem abNot_gamma_iff (a : ApproxResult ApproxBool) (z : Option Bool) :
+    (abNot a).inGamma ApproxBool.mem z ↔ ∃ x, a.inGamma ApproxBool.mem x ∧ cBoolNot x = z := by
+  rcases z with _|(_|_) <;> rcases a with ⟨_|(_|_|_), e⟩ <;>
+    simp [Option.exists, Bool.exists_bool, ApproxResult.inGamma, ApproxBool.mem, cBoolNot, abNot, k3Not]
+
 theorem abNot_gamma_sound (a : ApproxResult ApproxBool) (x : Option Bool)
     (hx : a.inGamma ApproxBool.mem x) :
-    (abNot a).inGamma ApproxBool.mem (cBoolNot x) := by
-  rcases a with ⟨va, ea⟩
-  cases va with
-  | none => cases x <;> simp_all [ApproxResult.inGamma, abNot, cBoolNot]
-  | some ta =>
-    cases ta <;> cases ea <;> cases x with
-    | none => simp_all [ApproxResult.inGamma, abNot, cBoolNot]
-    | some b => cases b <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abNot, cBoolNot, k3Not]
+    (abNot a).inGamma ApproxBool.mem (cBoolNot x) :=
+  (abNot_gamma_iff _ _).mpr ⟨x, hx, rfl⟩
 
 theorem abNot_info_monotone {a1 a2 : ApproxResult ApproxBool}
     (h : ApproxResult.infoLe ApproxBool.le a1 a2) :
@@ -202,39 +226,45 @@ theorem abNot_info_monotone {a1 a2 : ApproxResult ApproxBool}
       cases t1 <;> cases t2 <;> cases e1 <;> cases e2 <;>
         simp_all [ApproxResult.infoLe, ApproxBool.le, Truth3.infoLe, abNot, k3Not]
 
+theorem ApproxBool.gamma_empty_iff (a : ApproxResult ApproxBool) :
+    (¬ ∃ z, a.inGamma ApproxBool.mem z) ↔ a = ⟨none, false⟩ := by
+  rcases a with ⟨_|(_|_|_), _|_⟩ <;>
+    simp [Option.exists, Bool.exists_bool, ApproxResult.inGamma, ApproxBool.mem]
+
+/-- Empty operands do not denote errors. The absorbing results below cannot arise from
+    a concrete pair because there is no choice for the first operand. -/
+example :
+    let empty : ApproxResult ApproxBool := ⟨none, false⟩
+    (¬ ∃ z, empty.inGamma ApproxBool.mem z) ∧
+    (abAnd empty (.ok .tFalse)).inGamma ApproxBool.mem (some false) ∧
+    (abOr empty (.ok .tTrue)).inGamma ApproxBool.mem (some true) :=
+  ⟨(ApproxBool.gamma_empty_iff _).mpr rfl, ⟨.tFalse, rfl, rfl⟩, ⟨.tTrue, rfl, rfl⟩⟩
+
+private theorem memBoolGamma (a : ApproxResult ApproxBool) (z : Option Bool) :
+    a.inGamma ApproxBool.mem z ↔
+      (match z with
+       | none => a.canErr
+       | some false => approxBoolHasFalse a.val
+       | some true => approxBoolHasTrue a.val) = true := by
+  rcases a with ⟨_|(_|_|_), e⟩ <;> rcases z with _|(_|_) <;>
+    simp [ApproxResult.inGamma, ApproxBool.mem, approxBoolHasFalse, approxBoolHasTrue]
+
+theorem abAnd_gamma_iff (a b : ApproxResult ApproxBool)
+    (ha : ∃ x, a.inGamma ApproxBool.mem x) (hb : ∃ y, b.inGamma ApproxBool.mem y)
+    (z : Option Bool) :
+    (abAnd a b).inGamma ApproxBool.mem z ↔
+      ∃ x y, a.inGamma ApproxBool.mem x ∧ b.inGamma ApproxBool.mem y ∧ cBoolAnd x y = z := by
+  rcases z with _|(_|_) <;>
+    simp [Option.exists, Bool.exists_bool, memBoolGamma, cBoolAnd, abAnd] at ha hb ⊢
+  · simp only [and_or_left, or_assoc, and_comm, or_left_comm, or_comm, or_self_left, or_self]
+  · cases fa : approxBoolHasFalse a.val <;> cases fb : approxBoolHasFalse b.val <;>
+      simp [fa, fb] at ha hb ⊢ <;> split <;> simp_all [approxBoolHasFalse]
+  · split <;> simp_all [approxBoolHasTrue]
+
 theorem abAnd_gamma_sound (a b : ApproxResult ApproxBool) (x y : Option Bool)
     (hx : a.inGamma ApproxBool.mem x) (hy : b.inGamma ApproxBool.mem y) :
-    (abAnd a b).inGamma ApproxBool.mem (cBoolAnd x y) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => cases ea <;> cases eb <;> cases x <;> cases y <;> simp_all [ApproxResult.inGamma, abAnd, cBoolAnd]
-    | some tb =>
-      cases tb <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y with
-        | none => simp_all [ApproxResult.inGamma, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx => simp_all [ApproxResult.inGamma]
-  | some ta =>
-    cases vb with
-    | none =>
-      cases ta <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y <;> simp_all [ApproxResult.inGamma, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx =>
-        cases bx <;> cases y <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-    | some tb =>
-      cases ta <;> cases tb <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y with
-        | none => simp_all [ApproxResult.inGamma, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx =>
-        cases bx <;> cases y with
-        | none => simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abAnd, cBoolAnd, approxBoolHasFalse, approxBoolHasTrue]
+    (abAnd a b).inGamma ApproxBool.mem (cBoolAnd x y) :=
+  (abAnd_gamma_iff a b ⟨x, hx⟩ ⟨y, hy⟩ _).mpr ⟨x, y, hx, hy, rfl⟩
 
 private theorem abHasFalse_mono {a b : Option ApproxBool}
     (h : ∀ vb, b = some vb → ∃ va, a = some va ∧ ApproxBool.le va vb) :
@@ -300,39 +330,22 @@ theorem abAnd_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       (fun h => by simp only [Bool.or_eq_true] at h ⊢; exact h.elim (fun x => Or.inl (hfA x)) (fun x => Or.inr (hfB x)))
       v2 hv2
 
+theorem abOr_gamma_iff (a b : ApproxResult ApproxBool)
+    (ha : ∃ x, a.inGamma ApproxBool.mem x) (hb : ∃ y, b.inGamma ApproxBool.mem y)
+    (z : Option Bool) :
+    (abOr a b).inGamma ApproxBool.mem z ↔
+      ∃ x y, a.inGamma ApproxBool.mem x ∧ b.inGamma ApproxBool.mem y ∧ cBoolOr x y = z := by
+  rcases z with _|(_|_) <;>
+    simp [Option.exists, Bool.exists_bool, memBoolGamma, cBoolOr, abOr] at ha hb ⊢
+  · simp only [and_or_left, or_assoc, and_comm, or_left_comm, or_comm, or_self_left, or_self]
+  · split <;> simp_all [approxBoolHasFalse]
+  · cases ta : approxBoolHasTrue a.val <;> cases tb : approxBoolHasTrue b.val <;>
+      simp [ta, tb] at ha hb ⊢ <;> split <;> simp_all [approxBoolHasTrue]
+
 theorem abOr_gamma_sound (a b : ApproxResult ApproxBool) (x y : Option Bool)
     (hx : a.inGamma ApproxBool.mem x) (hy : b.inGamma ApproxBool.mem y) :
-    (abOr a b).inGamma ApproxBool.mem (cBoolOr x y) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => cases ea <;> cases eb <;> cases x <;> cases y <;> simp_all [ApproxResult.inGamma, abOr, cBoolOr]
-    | some tb =>
-      cases tb <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y with
-        | none => simp_all [ApproxResult.inGamma, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx => simp_all [ApproxResult.inGamma]
-  | some ta =>
-    cases vb with
-    | none =>
-      cases ta <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y <;> simp_all [ApproxResult.inGamma, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx =>
-        cases bx <;> cases y <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-    | some tb =>
-      cases ta <;> cases tb <;> cases ea <;> cases eb <;> cases x with
-      | none =>
-        cases y with
-        | none => simp_all [ApproxResult.inGamma, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-      | some bx =>
-        cases bx <;> cases y with
-        | none => simp_all [ApproxResult.inGamma, ApproxBool.mem, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
-        | some by_ => cases by_ <;> simp_all [ApproxResult.inGamma, ApproxBool.mem, abOr, cBoolOr, approxBoolHasFalse, approxBoolHasTrue]
+    (abOr a b).inGamma ApproxBool.mem (cBoolOr x y) :=
+  (abOr_gamma_iff a b ⟨x, hx⟩ ⟨y, hy⟩ _).mpr ⟨x, y, hx, hy, rfl⟩
 
 theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
     (ha : ApproxResult.infoLe ApproxBool.le a1 a2)
@@ -368,10 +381,40 @@ theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
       (fun h => by simp only [Bool.and_eq_true] at h ⊢; exact ⟨hfA h.1, hfB h.2⟩)
       v2 hv2
 
-/-! ## 3. Domain 2: `ApproxInt` (Extended Integer Interval Lattice `[lo, hi]`) -/
+/-! ## 3. Domain 2: `ApproxInt` (Extended Integer Intervals `[lo, hi]`) -/
 
 def ApproxResult.wfInt (r : ApproxResult ApproxInt) : Prop :=
   ∀ v, r.val = some v → v.wf
+
+/-- A well-formed refinement has witnesses for every finite endpoint and no gap. -/
+theorem ApproxInt.infoLe_iff_gamma_subset (a b : ApproxResult ApproxInt) (hwf : b.wfInt) :
+    ApproxResult.infoLe ApproxInt.le a b ↔ ∀ z, b.inGamma ApproxInt.mem z → a.inGamma ApproxInt.mem z := by
+  apply ApproxResult.infoLe_iff_gamma_subset a b ApproxInt.le_compat
+  · rintro ⟨lo, hi⟩ hb
+    have hw := hwf _ hb
+    refine ⟨lo.getD (hi.getD 0), ?_⟩
+    cases lo <;> cases hi <;> simp_all [wf, mem, leLo, leHi]
+  · rintro ⟨la, ha⟩ ⟨lb, hb⟩ heq h
+    have hw := hwf _ heq
+    -- Test each endpoint. For an unbounded side, try a point beyond the proposed bound.
+    let below := la.getD 0 - 1
+    let above := ha.getD 0 + 1
+    have hl := h (lb.getD (min below (hb.getD below)))
+    have hh := h (hb.getD (max above (lb.getD above)))
+    dsimp [below] at hl
+    dsimp [above] at hh
+    cases la <;> cases ha <;> cases lb <;> cases hb <;>
+      simp [wf, le, optLoLe, optHiLe, mem, leLo, leHi] at hw hl hh ⊢ <;>
+      omega
+
+/-- A reversed interval contains no integer but still has a structural value. -/
+example :
+    let empty : ApproxResult ApproxInt := ⟨none, false⟩
+    let invalid := ApproxResult.ok (ApproxInt.mk (some 1) (some 0))
+    (∀ z, invalid.inGamma ApproxInt.mem z → empty.inGamma ApproxInt.mem z) ∧
+    ¬ ApproxResult.infoLe ApproxInt.le empty invalid := by
+  simp [Option.forall, ApproxResult.inGamma, ApproxInt.mem, leLo, leHi, ApproxResult.ok, ApproxResult.infoLe]
+  omega
 
 private def optAddLo : Option Int → Option Int → Option Int
   | some a, some b => some (a + b)
@@ -470,10 +513,8 @@ def aiMul (a b : ApproxResult ApproxInt) : ApproxResult ApproxInt :=
   { val := match a.val, b.val with | some x, some y => some (aiMulInterval x y) | _, _ => none
   , canErr := a.canErr || b.canErr }
 
-/-- Exact γ-sound & precision-monotone floor division (`Int.fdiv`) over `ApproxResult ApproxInt`:
-    - Denominator `[0, 0]` → `definitelyErr` (`val = none, canErr = true`)
-    - Denominator containing `0` and non-zero values (e.g. `[-1, 1]`) → splits around `0` and returns `mayErr`!
-    - Denominator strictly positive or strictly negative → exact 4-corner `Int.fdiv` hull! -/
+/-- Interval floor division. A zero divisor adds error. For finite inputs, split around
+    zero and bound each nonzero part by its corners. Unbounded inputs can return `top`. -/
 def aiFdiv (a b : ApproxResult ApproxInt) : ApproxResult ApproxInt :=
   match a.val, b.val with
   | none, _ | _, none => { val := none, canErr := a.canErr || b.canErr }
@@ -504,7 +545,7 @@ def aiFdiv (a b : ApproxResult ApproxInt) : ApproxResult ApproxInt :=
       | none, none =>
         { val := some ApproxInt.top, canErr := true }
 
-/-- Interval `<=` returning exact `ApproxResult ApproxBool`. -/
+/-- Interval comparison using the extreme endpoints, propagating possible error. -/
 def aiLe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool :=
   match a.val, b.val with
   | none, _ | _, none => { val := none, canErr := a.canErr || b.canErr }
@@ -523,7 +564,7 @@ def aiLe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool :=
       else .tUnknown
     { val := some tv, canErr := a.canErr || b.canErr }
 
-/-- Exact AFT conditional `if(cond, t, e)` — identical-branch collapse falls out of `joinApproxInt`! -/
+/-- An unknown test joins branch intervals, filling any gap between them. -/
 def aiIf (cond : ApproxResult ApproxBool) (t e : ApproxResult ApproxInt) : ApproxResult ApproxInt :=
   match cond.val with
   | none           => { val := none, canErr := cond.canErr }
@@ -1713,6 +1754,21 @@ theorem aiLe_gamma_sound (a b : ApproxResult ApproxInt) (x y : Option Int)
               omega
         · trivial
 
+/-- With an unknown test and two exact alternatives, the normal result is their interval hull. -/
+theorem aiIf_unknown_exact_gamma_iff (x y z : Int) :
+    (aiIf (.ok .tUnknown) (.ok (.exact x)) (.ok (.exact y))).inGamma ApproxInt.mem (some z) ↔
+      min x y ≤ z ∧ z ≤ max x y := by
+  simp [aiIf, ApproxResult.ok, ApproxInt.exact, joinApproxInt, optMinLo, optMaxHi,
+    ApproxResult.inGamma, ApproxInt.mem, leLo, leHi, intMin, intMax]
+  split <;> omega
+
+/-- The hull contains 1 even though neither branch can produce it. -/
+example :
+    (aiIf (.ok .tUnknown) (.ok (.exact 0)) (.ok (.exact 2))).inGamma ApproxInt.mem (some 1) ∧
+    (∀ c, cIntIf c (some 0) (some 2) ≠ some 1) := by
+  refine ⟨(aiIf_unknown_exact_gamma_iff _ _ _).mpr (by decide), ?_⟩
+  rintro (_|(_|_)) <;> decide
+
 theorem aiIf_gamma_sound (c : ApproxResult ApproxBool) (t e : ApproxResult ApproxInt)
     (xc : Option Bool) (xt xe : Option Int)
     (hc : c.inGamma ApproxBool.mem xc)
@@ -2032,7 +2088,7 @@ theorem aiIf_info_monotone {c1 c2 : ApproxResult ApproxBool}
           rcases hJoinMono ht.2 he.2 hv2 with ⟨v1, hJ1, hle1⟩
           exact ⟨v1, by simp [aiIf, hC1, hJ1], hle1⟩
 
-/-- Derived interval comparisons (`<`, `>=`, `>`, `==`, `!=`) with exact AFT soundness & monotonicity. -/
+/-- Derived comparisons reuse `aiLe`, `abAnd` and `abNot`. -/
 def aiLt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe b a)
 def aiGe (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := aiLe b a
 def aiGt (a b : ApproxResult ApproxInt) : ApproxResult ApproxBool := abNot (aiLe a b)
@@ -2182,7 +2238,7 @@ theorem ApproxSet.infoLe_imp_gamma_subset {α : Type} {a b : ApproxSet α}
       intro x hxS
       exact h2 x (hSb x hxS)
 
-/-! ## 5. Exact Sound & Tight Interval Pro-Rata Allocation (`allocation_cap_soundness`) -/
+/-! ## 5. Interval Bounds for Pro-Rata Allocation (`allocation_cap_soundness`) -/
 
 /-- Exact concrete pro-rata allocation for non-negative claim `a`, other claims sum `sOther`, and cap `c`:
     `min(a, ⌊a * c / (a + sOther)⌋)`. Note `a = 0` or `c = 0` yields `0` cleanly (even at `sOther = 0`). -/
@@ -2607,6 +2663,14 @@ def approxBoolToTruth3 (r : ApproxResult ApproxBool) : Truth3 :=
   else match r.val with
     | some t => t
     | none   => .tUnknown
+
+/-- A definite Boolean projection is equivalent to exactly one concrete outcome,
+    with no possible error. The empty set projects to unknown. -/
+theorem approxBoolToTruth3_definite_iff (a : ApproxResult ApproxBool) (b : Bool) :
+    approxBoolToTruth3 a = (if b then .tTrue else .tFalse) ↔
+      ∀ z, a.inGamma ApproxBool.mem z ↔ z = some b := by
+  rcases a with ⟨_|(_|_|_), _|_⟩ <;> cases b <;>
+    simp [approxBoolToTruth3, Option.forall, Bool.forall_bool, ApproxResult.inGamma, ApproxBool.mem]
 
 def evalMismatchCmpApprox : CmpOp → ApproxResult ApproxBool
   | .eq => ApproxResult.ok .tFalse
