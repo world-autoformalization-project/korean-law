@@ -109,6 +109,16 @@ def Judgment.canonical : Judgment → Judgment
   | .position p => .position (canonicalPosition p)
   | k => k
 
+/-- The two endpoints describe one position. Other judgment kinds have
+    a single public description. -/
+def Judgment.views : Judgment → List Judgment
+  | .position p => [.position p, .position p.correlative]
+  | k => [k]
+
+theorem Judgment.mem_views_iff (query declared : Judgment) :
+    query ∈ declared.views ↔ query.canonical = declared.canonical := by
+  cases query <;> cases declared <;> simp [views, canonical, canonicalPosition_eq_iff]
+
 structure Slot where
   id : String
   label : String
