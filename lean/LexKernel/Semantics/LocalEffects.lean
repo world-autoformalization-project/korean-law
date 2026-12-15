@@ -339,8 +339,7 @@ structure Point where
   rule : StatutoryRule
   day : Date
 
-def valid : Scope Point := ⟨fun p =>
-  p.rule.source.startDate.le p.day && p.rule.source.endDate.all (p.day.lt ·)⟩
+def valid : Scope Point := ⟨fun p => p.rule.source.isEffectiveOn p.day⟩
 
 def removed (fs : List Finding) : Scope Point := ⟨fun p =>
   fs.any fun f => f.edition.matches p.module p.rule &&
@@ -361,7 +360,7 @@ theorem surviving (fs : List Finding) (p : Point) :
   have start : (limits fs p.module p.rule).source.startDate = p.rule.source.startDate := by
     rcases limits_origin fs p.module p.rule with same | ⟨_,_,_,same⟩ <;> rw [same]
   apply Bool.eq_iff_iff.mpr
-  simp [Scope.minus,valid,removed,start,limits_before,and_assoc]
+  simp [Scope.minus,valid,Source.isEffectiveOn,Date.inPeriod,removed,start,limits_before,and_assoc]
 
 end Editions
 

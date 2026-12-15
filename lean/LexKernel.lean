@@ -56,6 +56,7 @@ import LexKernel.ExternalPremiseTests
 import LexKernel.ObservationTests
 import LexKernel.InterpretationTests
 import LexKernel.OfficeTests
+import LexKernel.SourcePeriodTests
 import LexKernel.ObligationTests
 import LexKernel.DutySuccessorTests
 import LexKernel.ProfileTests

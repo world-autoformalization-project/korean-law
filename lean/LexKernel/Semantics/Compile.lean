@@ -283,6 +283,10 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   unless ids.eraseDups == ids do throw "duplicate rule"
+  for r in rules do
+    if [r.id,r.title,r.anchor,r.proponent].any isBlankString then
+      throw ("invalid rule identity: " ++ r.id)
+    unless r.source.specified do throw ("invalid statutory source: " ++ r.id)
   checkNorms rules
   checkEffects rules
   let leaves := rules.flatMap StatutoryRule.leaves
@@ -292,9 +296,6 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
   for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
       packages.flatMap (·.stipulable) do
     k.checkIdentity
-  for r in rules do
-    if [r.id,r.title,r.anchor,r.proponent].any isBlankString then
-      throw ("invalid rule identity: " ++ r.id)
   let observations ← checkedObservations rules
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)
@@ -469,8 +470,7 @@ def coverageAt (allRules rules : List StatutoryRule)
     return (k, (missing.map (·.source.id)).eraseDups)
 
 def StatutoryRule.activeAt (r : StatutoryRule) (c : Case) : Bool :=
-  let d := c.anchor r.anchor
-  r.source.startDate.le d && (r.source.endDate.map (d.lt ·)).getD true
+  r.source.isEffectiveOn (c.anchor r.anchor)
 
 /-- Restrict an already visible case to the rosters read by one stage.
     No unused roster is silently discarded: callers separately validate

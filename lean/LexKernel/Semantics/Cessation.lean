@@ -113,9 +113,7 @@ def Edition.validate (e : Edition) (laws : List StatutePackage) : Except String 
         throw "expected an independently encoded norm"
   for r in targets do
     let s := r.source
-    unless r.rank == .statute && !isBlankString m.statuteId && !isBlankString s.id &&
-        !isBlankString s.sha256 && Date.parse s.startDate.iso == some s.startDate &&
-        s.endDate.all (fun d => Date.parse d.iso == some d && s.startDate.le d) do
+    unless r.rank == .statute && !isBlankString m.statuteId && s.specified do
       throw "expected reviewed statutory text"
     for other in targets do
       let o := other.source

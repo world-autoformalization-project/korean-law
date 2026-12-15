@@ -202,6 +202,17 @@ structure Source where
   sha256 : String
   deriving Repr
 
+/-- A record names one text. A span also carries the statute to which it
+    belongs. The owning statute and the repository record have distinct IDs. -/
+def Source.span (s : Source) (statuteId : String) : SourceSpan :=
+  ⟨statuteId,s.article,s.startDate,s.endDate,s.sha256⟩
+
+def Source.isEffectiveOn (s : Source) (day : Date) : Bool :=
+  day.inPeriod s.startDate s.endDate
+
+theorem Source.span_period (s : Source) (law : String) (day : Date) :
+    (s.span law).isEffectiveOn day = s.isEffectiveOn day := rfl
+
 structure Delegation where
   parentId : String
   subject : String

@@ -25,7 +25,7 @@ private def mandates : Authority where
 private def check (e : Exercise) (day : Nat) (a := mandates)
     (granted := true) : Option (Truth3 × Truth3) := do
   let power : StatutoryRule := {
-    id := "authority", title := "authority", source := ⟨"source","sample",⟨2025,1,1⟩,none,""⟩
+    id := "authority", title := "authority", source := ⟨"source","sample",⟨2025,1,1⟩,none,"fixture"⟩
     pre := 사실 "grant" "company power", proponent := "company", primary := sign.position "client" }
   let exercise := { power with
     id := "exercise", exerciseAt := some e.event

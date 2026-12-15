@@ -2698,8 +2698,7 @@ def lookupTableApproxInt
       | none   => ApproxResult.definitelyErr
     | some resolvedKeys =>
       let matched := rows.find? fun r =>
-        Date.le r.effectiveFrom asOf &&
-        (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+        asOf.inPeriod r.effectiveFrom r.effectiveTo &&
         rowMatchesKeys r resolvedKeys
       match matched with
       | none =>

@@ -184,6 +184,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bind transitions, obligations, historical support and justification to one replay per effective layer. Remove projections accepting an external fixed point.
 - Derive correlative position identities and graph dependencies in Lean and reject missing, ambiguous or altered uses in the Rust audit.
 - Require meaningful names on every judgment, including unscoped positions, rule proponents, proof slots and legal assessments. Check both correlative perspectives through the same identity.
+- Check all edition dates, use one half-open interval for rules and tables, and select joint inventory observers by the same visible anchor as the governing rule.
 - Share slot declarations across schema checks and case readers and capture selected proof thresholds once per evaluation environment.
 - Keep law declarations independent of executable semantics and use one proposition role and burden mapping across evaluation, validation and justification.
 - Decode case and relation envelopes once in Lean, rejecting misplaced scope and unsupported channels consistently across the CLI and kernel.

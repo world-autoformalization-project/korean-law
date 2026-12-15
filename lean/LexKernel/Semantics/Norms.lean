@@ -30,11 +30,6 @@ def checkNorms (rules : List StatutoryRule) : Except String Unit := do
     for n in r.normPremises do
       unless rules.any n.matches do throw ("missing norm ground: " ++ n.id.name)
   for (r,n) in assignments do
-    let s := r.source
-    if [r.id,s.id,s.article,s.sha256,r.anchor].any isBlankString ||
-        Date.parse s.startDate.iso != some s.startDate ||
-        s.endDate.any (fun d => Date.parse d.iso != some d || d.lt s.startDate) then
-      throw ("invalid norm source: " ++ r.id)
     unless r.conclusions.any (·.canonical == n.key.canonical) do
       throw ("unsupported norm conclusion: " ++ r.id)
     -- A surviving historical debt is read from the creation path, which

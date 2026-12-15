@@ -273,10 +273,6 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
   let observations := ObservationKeys.ofRules (first ++ last)
   checkRecordDates observations raw
   observations.checkRecord raw
-  for r in first ++ last do
-    if Date.parse r.source.startDate.iso != some r.source.startDate ||
-        r.source.endDate.any (fun d => Date.parse d.iso != some d || d.lt r.source.startDate) then
-      throw "invalid judicial program edition"
   Composition.isolated first last
   validateSources i entries first
   let keys := ObservationKeys.ofRules first

@@ -46,9 +46,7 @@ private def observation (p : Program) (c : Case) (ref : EvidenceRef) :
     could otherwise name a newly appended row after extension. -/
 private def checkSelection (p : Program) (c : Case) : Except String Unit := do
   let ids := p.rules.map (·.id)
-  let active := fun (r : StatutoryRule) =>
-    let date := c.anchor r.anchor
-    r.source.startDate.le date && (r.source.endDate.map (date.lt ·)).getD true
+  let active := fun (r : StatutoryRule) => r.activeAt c
   unless ids.eraseDups == ids && p.rules.all active &&
       (p.editions.isEmpty || (p.editions.filter active).map (·.id) == ids) do
     throw "stale or ambiguous statutory selection"
