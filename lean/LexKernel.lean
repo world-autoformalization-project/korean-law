@@ -8,6 +8,7 @@ import LexKernel.Theorems
 import LexKernel.LicensingTests
 import LexKernel.Application.Evaluate
 import LexKernel.RevisionTests
+import LexKernel.IdentityTests
 import LexKernel.RentSafety
 import LexKernel.StatuteSafety
 import LexKernel.Expressiveness

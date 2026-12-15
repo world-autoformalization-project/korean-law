@@ -36,13 +36,29 @@ def checkDimensions (inputs : List (String × Dimension)) : Except String Unit :
     unless !isBlankString k && inputs.lookup k == some u do
       throw ("conflicting quantity dimensions: " ++ k)
 
-/-- A name made up only of whitespace, controls or common invisible fillers is blank. -/
-def hasVisibleText (s : String) : Bool :=
-  s.data.any fun c =>
-    let n := c.toNat
-    !isWhitespaceChar c && n ≥ 0x21 && !(0x7F ≤ n && n ≤ 0x9F) &&
-      !(0x200B ≤ n && n ≤ 0x200F) && !(0x202A ≤ n && n ≤ 0x202E) &&
-      !(0x2060 ≤ n && n ≤ 0x206F) && ![0xAD,0x115F,0x1160,0x2800,0x3164,0xFFA0].contains n
+/-- Validate both descriptions through one canonical identity. Scopes are
+    optional. The parties, act and every supplied qualifier are not. -/
+def Judgment.checkIdentity (k : Judgment) : Except String Unit := do
+  match k.canonical with
+  | .institution name args =>
+    if (name :: args).any isBlankString then throw "invalid institutional fact"
+  | .validity act _ =>
+    if isBlankString act then throw "invalid act identity"
+  | .finding act question _ =>
+    if isBlankString act || isBlankString question.parts.2 then throw "invalid act finding"
+  | .position p =>
+    let (_,a,b,act) := positionParts p
+    if [a,b,act.id].any isBlankString then throw "invalid legal relation"
+    if act.qualifiers.any (fun (key,value) => isBlankString key || isBlankString value) then
+      throw "invalid action qualifier"
+    for scope in act.scopes do
+      if [scope.office,scope.context].any isBlankString ||
+          scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
+        throw "invalid action scope"
+
+theorem Judgment.checkIdentity_correlative (p : Position) :
+    checkIdentity (.position p.correlative) = checkIdentity (.position p) := by
+  simp only [checkIdentity, Judgment.canonical, correlative_identity]
 
 /-- The evidence algebra also describes the results of legal inferences.
     A reported observation cannot itself enact a presumption or a fiction. -/
@@ -71,7 +87,7 @@ def legalQuestions (slots : List OpenSlot) : List String :=
 def checkSlotSchema (slots : List OpenSlot) : Except String Unit := do
   for s in slots do
     let valid := match s with
-      | .proof p => !isBlankString p.id && !isBlankString p.label && !isBlankString p.bearer
+      | .proof p => hasVisibleText p.id && hasVisibleText p.label && hasVisibleText p.bearer
       | .legal id label => hasVisibleText id && hasVisibleText label
     unless valid && slots.all (fun other => other.id != s.id || other == s) do
       throw ("inconsistent slot declaration: " ++ s.id)
@@ -86,7 +102,7 @@ def checkObservationSchema (leaves : List ConditionExpr)
   checkDimensions inputs
   let facts := leaves.filterMap fun | .fact k label .. => some (k,label) | _ => none
   for (k,label) in facts do
-    unless !isBlankString k && facts.lookup k == some label do
+    unless hasVisibleText k && hasVisibleText label && facts.lookup k == some label do
       throw ("inconsistent fact declaration: " ++ k)
     if (inputs.lookup k).isSome then throw ("quantity used as boolean: " ++ k)
   for s in slots do

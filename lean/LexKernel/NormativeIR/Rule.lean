@@ -7,6 +7,16 @@ open Lean
 
 abbrev Position := HohfeldPosition String
 
+def positionParts : Position → String × String × String × ActionTerm
+  | .claim a b t => ("claim",a,b,t)
+  | .duty a b t => ("duty",a,b,t)
+  | .privilege a b t => ("privilege",a,b,t)
+  | .noRight a b t => ("noRight",a,b,t)
+  | .power a b t => ("power",a,b,t)
+  | .liability a b t => ("liability",a,b,t)
+  | .immunity a b t => ("immunity",a,b,t)
+  | .disability a b t => ("disability",a,b,t)
+
 /-- Reduce both descriptions of one legal relation to the same typed identity. -/
 def canonicalPosition : Position → Position
   | p@(.duty ..) | p@(.noRight ..) | p@(.liability ..) | p@(.disability ..) => p.correlative

@@ -16,6 +16,12 @@
 
 법령 선언은 `Core`와 `NormativeIR`에만 의존합니다. `Semantics`가 선언을 실행식으로 옮깁니다. 요건사실의 네 역할은 `PropositionRole`로 통일하고, 절차상 위험이 어느 편에 있는지는 `PropositionRole.toBurdenRole`로 정합니다. 기존 `BurdenRoleIR`을 직접 참조하는 Lean 코드는 `LexKernel.PropositionRole`을 사용합니다. 권리저지사실의 이름은 공개 형식과 같은 `obstructive`입니다.
 
+## 식별자와 표시 문구
+
+[Judgment.checkIdentity](LexKernel/Semantics/InputSchema.lean)는 상관관계 양쪽의 이름을 같은 표준형에서 확인한다. 별도 범위가 없는 법률관계도 양 당사자와 행위가 필요하다. 기관 사실은 인수가 없을 수 있다. 선언한 인수를 빈 문자열로 채우는 것은 허용하지 않는다.
+
+[hasVisibleText](LexKernel/Core.lean)는 공백, 제어 문자, 점자 공백, [Unicode 17의 Default_Ignorable_Code_Point](https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt)만 들어 있는 이름과 근거 문구를 거른다. 텍스트 중간의 문자를 지우거나 비슷해 보이는 두 이름을 같은 식별자로 바꾸지 않는다. 같은 표기가 다른 개념을 뜻할 수 있으므로 역할과 적용 범위는 명시적으로 선언한다.
+
 ## 개념과 실행 규칙
 
 `primary`와 `additional`은 한 규칙이 지지하는 비어 있지 않은 결론 목록입니다. `.institution`은 제도적 사실, `.position`은 지위, `.validity`는 지정된 행위의 효력입니다. `.normValid`는 조건에서만 조회할 수 있습니다. `.judgment`는 결론의 지지 여부를, `.supportedBy`는 특정 규칙에서 그 결론으로 가는 경로를 조회합니다.
