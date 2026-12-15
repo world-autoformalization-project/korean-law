@@ -220,6 +220,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep act assessments open when the opposing answer has a gap in its declared history or unresolved external support. The Lean position comparison moved from `LexKernel.conflict` to `Position.conflicts`.
 - Preserve uncertainty in historical norm validity queries when a declared edition falls outside its recorded coverage.
 - Reject burden reports on proved or disproved evidence and emit them only for unproven proposals.
+- Keep missing exercise or commencement editions open during enactment so a coverage gap cannot establish a negative downstream premise.
 - Preserve the edition selected by an explicit statutory anchor when an exercise or status is assessed on a later date.
 - Keep legal fictions and presumptions out of submitted evidence in statutory and argument evaluation, including withheld observations.
 - Reject ambiguous JSON before locking source files and render review sheets and module reports from the same verified rule comparisons.

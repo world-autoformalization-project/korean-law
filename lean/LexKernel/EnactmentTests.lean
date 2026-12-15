@@ -104,6 +104,36 @@ example : List StatutePackage → Case → List String → Except String Program
 -- An unverified measure cannot be used just to legalize a negative read,
 -- even before its date. A reached measure cannot be skipped by its caller.
 private def negative := {plan with standing := [package "standing" [{current with pre := .neg current.pre}]]}
+
+-- A gap in either named path must not make the negative standing premise
+-- true. A certified absence may block the change and permit that reading.
+private def gapTest (rules : List StatutoryRule) : Except String (List Truth3 × Option Truth3) := do
+  let p := {negative with authorities := [package "authority" rules]}
+  let r ← run p [first] first.2
+  return (r.steps.map Step.effective, r.downstream.map fun a => a.decision.closure.ruleTruth 0)
+
+private def outside (r : StatutoryRule) (closed := false) (fromDate := day 2) :=
+  {r with source := {r.source with startDate := fromDate}, closedHistory := closed}
+private def ended (r : StatutoryRule) (closed := false) :=
+  {r with source := {r.source with endDate := some enact.date}, closedHistory := closed}
+
+#guard (gapTest [grant,exercise,start]).toOption == some ([.tTrue],some .tFalse)
+#guard (gapTest [grant,exercise,outside start]).toOption == some ([.tUnknown],none)
+#guard (gapTest [grant,outside exercise,start]).toOption == some ([.tUnknown],none)
+#guard (gapTest [outside grant,exercise,start]).toOption == some ([.tUnknown],none)
+#guard (gapTest [grant,exercise,ended start]).toOption == some ([.tUnknown],none)
+#guard (gapTest [grant,exercise,ended start true]).toOption == some ([.tFalse],some .tTrue)
+#guard (gapTest [grant,outside exercise true,start]).toOption == some ([.tFalse],some .tTrue)
+#guard (gapTest [grant,exercise,outside start true]).toOption == some ([.tFalse],some .tTrue)
+#guard (gapTest [grant,exercise,outside start,{start with id := "other"}]).toOption ==
+  some ([.tUnknown],none)
+-- Commencement today still requires evidence of absence yesterday.
+#guard (gapTest [grant,exercise,outside start false enact.date]).toOption == some ([.tUnknown],none)
+#guard (gapTest [grant,exercise,outside start true enact.date]).toOption == some ([.tTrue],some .tFalse)
+-- Independent objections can still rule out the instrument.
+#guard (gapTest [grant,outside exercise,{start with exc := some always}]).toOption ==
+  some ([.tFalse],some .tTrue)
+
 #guard (run {negative with measures := [{enact with producer := "absent"}]} []
   (sample (day 1).previous)).toOption.isNone
 #guard (run negative [] (sample (day 1))).toOption.isNone

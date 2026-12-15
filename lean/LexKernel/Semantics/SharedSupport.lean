@@ -32,6 +32,23 @@ theorem Truth3.common_negation (x y : Truth3) :
 def Program.sharedSupport (p : Program) (d : Decision) (r : StatutoryRule) (k : Judgment) : Truth3 :=
   (p.supportTruth d.epistemic r k).common (p.supportTruth d.closure r k)
 
+/-- A gap in the named edition remains open in both layers, even when
+    another producer supports the same public conclusion. -/
+theorem Program.sharedSupport_gap (p : Program) (d : Decision) (r : StatutoryRule) (k : Judgment)
+    (declared : r.claims.contains k.canonical = true) (gap : p.missingOrigin r.id k = true) :
+    p.sharedSupport d r k = .tUnknown := by
+  have absent : ∀ row ∈ p.rules, row.id ≠ r.id := by
+    have h := gap
+    simp [missingOrigin,missingEdition] at h
+    exact h.1.2
+  have missing : p.rules.findIdx?
+      (fun row => row.id == r.id && row.claims.contains k.canonical) = none := by
+    simp [List.findIdx?_eq_none_iff]
+    intro row member same
+    exact False.elim (absent row member same)
+  simp only [sharedSupport,supportTruth,declared,missing,gap]
+  rfl
+
 theorem Program.sharedSupport_determined (p : Program) (d : Decision) (r : StatutoryRule)
     (k : Judgment) (h : p.sharedSupport d r k ≠ .tUnknown) :
     p.supportTruth d.epistemic r k = p.sharedSupport d r k ∧
