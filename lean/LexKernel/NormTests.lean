@@ -80,6 +80,44 @@ private def thenOnly := {consumer with establishedAt := some "act"}
   some (.tTrue,.tFalse)
 #guard (assess [{current with pre := base.pre}] (record mar) thenOnly).toOption == some (.tTrue,.tUnknown)
 
+-- A historical norm inquiry can lose an edition that was available at
+-- record time. No proof default should turn this gap into invalidity.
+private def validityThen (target : StatutoryRule) (pre : ConditionExpr)
+    (exc : Option ConditionExpr := none) : Option Truth3 :=
+  ((assess [target] (record mar) {thenOnly with normPremises := [], pre, exc}).toOption).map Prod.snd
+private def inForce := ConditionExpr.normValid current.id
+#guard validityThen current inForce == some .tUnknown
+#guard validityThen current (.neg inForce) == some .tUnknown
+-- Exceptions still read record-date validity even when the premise is historical.
+#guard validityThen current base.pre (some inForce) == some .tFalse
+#guard validityThen {current with closedHistory := true} (.neg inForce) == some .tTrue
+#guard validityThen {current with source := base.source} inForce == some .tTrue
+-- An expired rule is still available at the earlier occurrence.
+#guard validityThen {current with source := prior.source} inForce == some .tTrue
+
+private def inquiry (target : StatutoryRule) (day : Date) (pre : ConditionExpr)
+    (slice : List String := []) : Option Truth3 :=
+  ((assess [target] (record day) {consumer with normPremises := [], pre} slice).toOption).map Prod.snd
+#guard inquiry current jan inForce == some .tUnknown
+#guard inquiry current jan (.neg inForce) == some .tUnknown
+#guard inquiry {current with closedHistory := true} jan (.neg inForce) == some .tTrue
+#guard inquiry current feb inForce == some .tTrue
+#guard inquiry current mar inForce [consumer.id] == some .tFalse
+#guard inquiry prior mar (.normValid prior.id) == some .tUnknown
+#guard inquiry {prior with closedHistory := true} mar (.normValid prior.id) == some .tFalse
+#guard validityThen base inForce == none
+
+private def historicalLayers (others : List StatutoryRule) : Option (List Truth3) := do
+  let read := {thenOnly with normPremises := [], pre := .neg inForce}
+  let c := record mar
+  let p ← (buildProgram [pack (others ++ [read,current])] c).toOption
+  let i ← p.rules.findIdx? (·.id == read.id)
+  let d := p.historyDecision c
+  return [d.epistemic,d.adjudicative,d.closure].map (·.ruleTruth i)
+#guard historicalLayers [] == some [.tUnknown,.tUnknown,.tUnknown]
+-- An earlier witness to the same conclusion cannot supply a named rule.
+#guard historicalLayers [prior] == historicalLayers []
+
 -- Borrowing an article copies neither its norm nor its identity. The
 -- adapter must explicitly assign the generated path.
 private def adapt := {unmarked with

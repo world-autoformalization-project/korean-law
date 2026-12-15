@@ -90,10 +90,16 @@ private theorem lower_refines (who : String) (x y : List Bool) (n : Bool)
     · exact ApproxResult.infoLe_refl truth3_infoLe_refl _
     · simp only [evalCondPolarity, evalAtomPolarity, ir, compile, List.length_map]
       exact ApproxResult.infoLe_refl truth3_infoLe_refl _
-  | judgment | normValid =>
-    simp only [atBounds, lower, evalCondPolarity, evalAtomPolarity, invalidates_eq p c d]
-    simp only [ir, compile, List.length_map]
+  | judgment =>
+    simp only [atBounds, lower, evalCondPolarity, evalAtomPolarity, ir, compile, List.length_map]
     exact ApproxResult.infoLe_refl truth3_infoLe_refl _
+  | normValid id =>
+    simp only [atBounds, lower, validityAtom]
+    split
+    · simp only [evalCondPolarity, evalAtomPolarity, invalidates_eq p c d]
+      simp only [ir, compile, List.length_map]
+      exact ApproxResult.infoLe_refl truth3_infoLe_refl _
+    · exact ApproxResult.infoLe_refl truth3_infoLe_refl _
   | neg _ ih =>
     simp only [atBounds, lower, eval_cNot]
     exact abNot_info_monotone (ih _ h)

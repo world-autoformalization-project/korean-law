@@ -9,6 +9,7 @@
 ## 구분해야 할 명제
 
 1. `normValid`는 기준일에 선택된 규범이 무효화되지 않았는지 나타냅니다.
+   대상이 선언되지 않으면 입력 오류입니다. 평가일이나 과거 행사일에 대상 판본이 적용 기간 밖에 있으면 열린 이력에서는 미정입니다. `closedHistory`가 명시되거나 닫힌 시험용 부분 프로그램에서는 거짓입니다. 이를 고정값으로 내리므로 다른 논증을 추가해도 공백이 유효한 규칙으로 바뀌지 않습니다. 행사 규칙의 단서는 평가일의 판본을 따릅니다. [인덱스와 공백의 구분](../../lean/LexKernel/Semantics/Compile.lean)은 `Program.validityAtom_index`와 `Program.validityAtom_gap`으로 증명합니다.
 2. `conditionsSatisfied`는 증거에 기초한 요건과 단서의 충족입니다. `procedurallyEstablished`는 부담과 선택한 절차까지 적용합니다.
 3. `pleadingClosure`는 다른 규범에 의한 배제와 무효화를 반영한 최종 채택입니다. 배제된 규범도 유효할 수 있습니다.
 4. 지위, 법률행위 효력, 제도적 사실, 금액은 각각 다른 결과입니다. 부적용만으로 반대 지위나 계약 전체의 유효를 추론하지 않습니다. 금액이 미정이면 `effectFullyDetermined`에서 구별됩니다.
