@@ -180,6 +180,69 @@ private def challenge := {base with
 private def conflict := {base with
   id := "contrary", primary := .finding "contract" (.opposability "buyer") true, additional := []}
 #guard (assess day [conflict]).toOption.map (·[5]?) == some (some .tUnknown)
+
+-- A missing edition can support the contrary. An unrelated reader of
+-- that contrary must not change the answer to either act question.
+private def later := {conflict with
+  source := {conflict.source with startDate := day.next}
+  additional := [.validity "contract" .void]}
+private def reader := {base with
+  id := "reader", primary := .institution "other" [], additional := []
+  pre := .both (.judgment later.primary) (.judgment (.validity "contract" .void))}
+
+private def answers (extra : List StatutoryRule) : Option (Truth3 × Truth3) := do
+  let xs ← (assess day extra).toOption
+  return (← xs[0]?, ← xs[5]?)
+
+#guard answers [] == some (.tTrue,.tFalse)
+#guard answers [later] == some (.tUnknown,.tUnknown)
+#guard answers [later,reader] == answers [later]
+#guard answers [{later with closedHistory := true}] == answers []
+#guard answers [{later with
+  primary := .finding "contract" (.opposability "stranger") true
+  additional := [.validity "different" .void]}] == answers []
+
+#guard answers [{later with
+  primary := .validity "contract" (.pendingVoid "approval")
+  additional := []}] == answers []
+
+-- Only the earlier edition answers these questions. Historical selection
+-- must discover the opposing edition even if neither appears today.
+private def pastAnswers : Option (Bool × Truth3 × Truth3) := do
+  let earlier := {base with source := {base.source with endDate := some day.next}}
+  let future := {later with source := {later.source with startDate := day.next.next}}
+  let witness := {grant with
+    primary := .institution "witness" [], establishedAt := some "start"}
+  let c := input day.next
+  let p ← (buildProgram (suite [earlier,witness,future]) c).toOption
+  let thenDay ← (p.effectsAt c .epistemic).snapshot day
+  let h := thenDay.program.effectsAt thenDay.input .epistemic
+  return (p.keys.contains future.primary, (observed.assess h "contract" "notice" "delivery").valid day,
+    h.finding "contract" (.opposability "buyer"))
+#guard pastAnswers == some (false,.tUnknown,.tUnknown)
+
+private def external (value : Option Truth3) : Option Truth3 := do
+  let laws := (suite [base]).map fun p => {p with stipulable := [conflict.primary]}
+  let c := {input day with stipulations := value.toList.map fun v => (conflict.primary,v)}
+  let p ← (buildProgram laws c).toOption
+  return (p.effectsAt c .epistemic).finding "contract" (.opposability "buyer")
+
+#guard external none == some .tUnknown
+#guard external (some .tFalse) == some .tFalse
+#guard external (some .tTrue) == some .tUnknown
+
+-- Report the declared gaps without inventing an active statutory path.
+private def reportedOpposites : Except String Bool := do
+  let j ← evaluate (suite [base,later]) (input day)
+  let gaps ← (← j.getObjVal? "coverageGaps").getArr?
+  let results ← (← j.getObjVal? "judgments").getArr?
+  return gaps.size == 2 && later.claims.all fun k =>
+    gaps.any (fun g => optional g "key" == judgment k &&
+      optional g "excludedSourceVersions" == toJson [later.source.id]) &&
+    results.any (fun r => optional r "key" == judgment k && optional r "paths" == .arr #[] &&
+      optional r "pleadingClosure" == .str "unknown")
+#guard reportedOpposites.toOption == some true
+
 #guard (checkedRules (suite [{base with primary := .finding "contract" (.opposability " ") true}])).toOption.isNone
 
 private def projection (who : String) : Except String (Bool × String) := do

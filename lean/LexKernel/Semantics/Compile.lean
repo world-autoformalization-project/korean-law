@@ -1,6 +1,7 @@
 import LexKernel.Semantics.Norms
 import LexKernel.Semantics.QuantitySchema
 import LexKernel.Semantics.RefEvaluator
+import LexKernel.Semantics.Relations
 
 namespace LexKernel
 open Semantics
@@ -528,6 +529,37 @@ theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRul
       ((rules.filter (·.activeAt c)).filterMap (·.roster)).any (·.id == row.1) = true := by
   cases h : c.rosters <;> simp [stageRosters, h, expanded, List.mem_filter]
 
+def Judgment.assessesAct : Judgment → Bool
+  | .finding .. | .validity _ .valid | .validity _ .void => true
+  | _ => false
+
+/-- Complete the public vocabulary for the implicit two-sided reads made
+    by act assessments. Undeclared alternatives remain unsupported. -/
+def opposingActKeys (keys : List Judgment) (editions : List StatutoryRule) : List Judgment :=
+  let questions := keys.filter Judgment.assessesAct
+  (editions.flatMap StatutoryRule.claims).filter fun k =>
+    k.assessesAct && questions.any (k.conflicts ·)
+
+theorem opposingActKeys_iff (keys : List Judgment) (editions : List StatutoryRule) (k : Judgment) :
+    k ∈ opposingActKeys keys editions ↔
+      (∃ r ∈ editions, k ∈ r.claims) ∧ k.assessesAct = true ∧
+      ∃ q, (q ∈ keys ∧ q.assessesAct = true) ∧ k.conflicts q = true := by
+  simp only [opposingActKeys, List.mem_filter, List.mem_flatMap, Bool.and_eq_true, List.any_eq_true]
+
+/-- Keep the earlier indices when selecting rules at an occurrence. -/
+def selectionKeys (editions rules : List StatutoryRule)
+    (external retained : List Judgment) : List Judgment :=
+  let reads := rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
+    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)
+  let current := reads ++ external.filter Judgment.assessesAct
+  let opponents := opposingActKeys (retained ++ current) editions
+  retained ++ ((current ++ opponents).filter (!retained.contains ·)).eraseDups
+
+theorem selectionKeys_retains (editions rules : List StatutoryRule)
+    (external retained : List Judgment) (i : Nat) (h : i < retained.length) :
+    (selectionKeys editions rules external retained)[i]? = retained[i]? := by
+  simp only [selectionKeys, List.getElem?_append_left h]
+
 /-- Raw temporal selection shared by independent linkers. Like the Program
     constructor, this operates on expanded rules and provides no evidence
     of admissibility. Use buildProgram or a validated enactment replay
@@ -553,12 +585,11 @@ def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List St
   let ids := rules.map (·.id)
   unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
     throw "duplicate or unavailable rule"
-  let keys := (rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
-    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
   let tables := packages.flatMap (·.tables)
-  let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
   let externalPremises := ((packages.flatMap (·.stipulable)).map Judgment.canonical).eraseDups.filter
     fun k => !allRules.any (fun r => r.claims.contains k)
+  let keys := selectionKeys editions rules externalPremises []
+  let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
   return ⟨rules,keys,tables,uncovered,editions,
     !slice.isEmpty,externalPremises,[]⟩
 
