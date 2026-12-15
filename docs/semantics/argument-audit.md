@@ -2,6 +2,8 @@
 
 [ArgumentAudit.auditCase](../../lean/LexKernel/Semantics/ArgumentAudit.lean)는 같은 법령 패키지와 사건을 두 번 평가한다. `baseline`은 `Program.historyDecision`으로 계산한 법령 자체의 결과다. `joined`는 명시한 논증과 허가를 더한 [공동 고정점](statutory-arguments.md)의 결과다. 특정 성문법의 효과를 보고할 때는 기준 결과를 사용한다. 결합 결과에서 어떤 조항이 직접 채택됐더라도 그 전제가 가상 논증에 의존할 수 있다.
 
+결합 전에 논증이 읽는 선언된 공적 전제를 한 번 색인한다. `selection_eq`는 감사에 사용하는 프로그램이 이 단계의 산출물임을 보인다. 기존 공개 판단의 순서와 개별 근거의 이름은 유지한다. 공개 판단이 추가되면 그 뒤의 비공개 지지 경로는 새 위치에서 같은 생산자와 판단으로 찾는다. 두 평가는 같은 색인과 이력 범위에서 출발한다.
+
 ## 조회
 
 `ArgumentAudit.auditCase laws c ctx dispute warrants`는 Lean에서 호출한다. 합의 명제나 별도 논증 증거의 주입, 허가가 없는 법령 공격은 결합 진입점에서 거절한다. 외부에서 계산해 둔 판정이나 다른 사건의 그래프를 감사 입력으로 받을 수 없다.

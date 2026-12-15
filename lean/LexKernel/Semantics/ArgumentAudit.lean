@@ -77,7 +77,7 @@ def auditCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispu
     (warrants : List StatutoryArguments.Warrant := []) : Except String Report := do
   let s ← selectUnstipulated laws c
   let r ← StatutoryArguments.resolve s ctx d warrants
-  let p := s.program
+  let p := r.selection
   let arguments := d.arguments.map (·.id)
   let prog := r.program
   checkTopology p c.atRecord prog arguments
