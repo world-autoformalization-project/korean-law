@@ -215,6 +215,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Validate argument evidence against the original record and the complete statutory observation vocabulary before applying disclosure dates.
 - Bind argument resolution and cyclic links to the exact unstipulated compilation. Reject substitution of a rule or record with the same identifiers.
 - Use a single conclusion projection for declarations and case results. Validate conditional act validity without depending on Lean pretty-printing.
 - Keep act assessments open when the opposing answer has a gap in its declared history or unresolved external support. The Lean position comparison moved from `LexKernel.conflict` to `Position.conflicts`.

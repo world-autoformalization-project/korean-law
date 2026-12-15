@@ -139,19 +139,30 @@ def legalKeys (v : ObservationKeys) := legalQuestions v.slotDeclarations
 def facts (v : ObservationKeys) := v.flags ++ v.quantities ++ v.selectors ++ v.otherFacts
 
 /-- Fact presence tests may share a key with the fact they inspect. -/
-def check (v : ObservationKeys) : Except String Unit := do
+private def checkChannels (v : ObservationKeys) (slotNames : List String) : Except String Unit := do
   let mut used := ["asOf"]
-  for names in [v.events,v.slots,v.rosters,v.flags,v.quantities,v.selectors] do
+  for names in [v.events,slotNames,v.rosters,v.flags,v.quantities,v.selectors] do
     for k in names do
       if isBlankString k || used.contains k then throw ("conflicting observation channels: " ++ k)
     used := names ++ used
   for k in v.otherFacts do
-    if isBlankString k || k == "asOf" || v.events.contains k || v.slots.contains k || v.rosters.contains k then
+    if isBlankString k || k == "asOf" || v.events.contains k || slotNames.contains k || v.rosters.contains k then
       throw ("expected a fact channel: " ++ k)
-  let channels := v.facts ++ v.events ++ v.slots
+  let channels := v.facts ++ v.events ++ slotNames
   for key in v.guards do
     if v.legalKeys.contains key then throw ("legal answer cannot select a branch by its presence: " ++ key)
     unless channels.contains key do throw ("undeclared guard observation: " ++ key)
+
+def check (v : ObservationKeys) : Except String Unit :=
+  v.checkChannels v.slots
+
+private def reservedFacts (constraints : List InputConstraint) (tables : List BiTemporalTable) :=
+  let reserved := constraints.flatMap fun
+    | .tableKey _ k | .retired k _ => [k]
+    | .nonnegative _ ks => ks
+    | .ratio _ a b c _ => [a,b,c]
+    | .redundant .. | .assessmentContext .. => []
+  reserved ++ (tables.flatMap (·.rows)).flatMap fun row => row.matchKeys.map Prod.fst
 
 /-- Inputs constrained by a package can be read even without a corresponding
     expression in an active rule. A table token remains a separate vocabulary. -/
@@ -167,13 +178,7 @@ def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputCon
       unless leaves.any (fun | .fact k _ _ _ _ _ => k == flag | _ => false) do
         throw ("undeclared assessment context flag: " ++ flag)
   if assessments.isEmpty then return
-  let reserved := constraints.flatMap fun
-    | .tableKey _ k | .retired k _ => [k]
-    | .nonnegative _ ks => ks
-    | .ratio _ a b c _ => [a,b,c]
-    | .redundant .. | .assessmentContext .. => []
-  let selectors := (tables.flatMap (·.rows)).flatMap fun row => row.matchKeys.map Prod.fst
-  for k in reserved ++ selectors do
+  for k in reservedFacts constraints tables do
     if assessments.contains k then throw ("legal assessment used as fact: " ++ k)
 
 /-- All readers of a fact, including bare presence tests, share its channel.
@@ -190,22 +195,46 @@ private def checkEventRecord (c : Case) (k : String) : Except String Unit := do
       (c.disclosed k).isSome || (c.evidenceFrom k).isSome then throw ("misplaced event: " ++ k)
   c.checkEventDates k
 
+private def checkSlotRecord (c : Case) (k : String) : Except String Unit := do
+  if (c.fact k).isSome || (c.timeline.event k).isSome || (c.recorded k).isSome ||
+      (c.rosters.lookup k).isSome then throw ("misplaced slot: " ++ k)
+  c.checkEvidenceDates k
+
+private def checkProofRecord (c : Case) (k : String) : Except String Unit := do
+  if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
+  if let some e := c.slot k then e.checkObservation
+
 /-- Check raw answers before the record cutoff, including inactive editions. -/
 private def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := do
   for s in v.slotDeclarations do
     let k := s.id
-    if (c.fact k).isSome || (c.timeline.event k).isSome || (c.recorded k).isSome ||
-        (c.rosters.lookup k).isSome then throw ("misplaced slot: " ++ k)
-    c.checkEvidenceDates k
+    checkSlotRecord c k
     match s with
-    | .proof _ =>
-      if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
-      if let some e := c.slot k then e.checkObservation
+    | .proof _ => checkProofRecord c k
     | .legal .. =>
       if (c.slot k).isSome then throw ("expected legal assessment: " ++ k)
       if let some a := c.assessment k then
         unless hasVisibleText a.basis && hasVisibleText a.reason do
           throw ("missing assessment basis or reason: " ++ k)
+
+/-- A new reader can introduce facts or proof questions without giving
+    them a statutory proof standard. It cannot change the channel of an
+    existing observation, reuse a legal answer or submit a derived result. -/
+def checkEvidence (v : ObservationKeys) (raw : Case) (flags proofs : List String)
+    (constraints : List InputConstraint) (tables : List BiTemporalTable) : Except String Unit := do
+  let reserved := v.legalKeys ++ raw.derivedKeys ++ reservedFacts constraints tables
+  for k in flags ++ proofs do
+    if !hasVisibleText k || reserved.contains k then throw ("invalid evidence key: " ++ k)
+  let combined := {v with flags := (v.flags ++ flags).eraseDups}
+  combined.checkChannels (v.slots ++ proofs).eraseDups
+  for k in flags do
+    checkFactRecord raw k
+    match raw.fact k with
+    | none | some (.flag _) | some (.evidence _) => pure ()
+    | _ => throw ("expected boolean evidence: " ++ k)
+  for k in proofs do
+    checkSlotRecord raw k
+    checkProofRecord raw k
 
 /-- Run on the original record. Selection by disclosure date, branch or
     version must not turn a legal conclusion into a submitted observation. -/

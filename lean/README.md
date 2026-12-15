@@ -179,6 +179,8 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다.
 
+[논증 증거](../docs/semantics/statutory-arguments.md)는 공개일을 적용하기 전에 원기록과 전체 법령 판본의 관찰 경로를 검사한다. 새 증거 이름은 허용하며 사실과 증명 슬롯의 동명 입력은 거부한다.
+
 [규범 변경](../docs/semantics/enactment.md)은 검토된 판본과 제도적 행위의 근거 경로를 연결한다. `Enactment.run`은 앞서 시행된 상위 판본을 다음 입법의 수권 근거로 삼아 시행·교체·폐지 이력을 계산하고, 판본이 확정되면 별개 사건을 다시 컴파일해 판단한다.
 
 입법의 행사·시행 규칙이 그 날짜의 판본 목록에서 빠진 경우에도 같은 규칙의 이력 공백을 확인한다. [검증 사례](LexKernel/EnactmentTests.lean)는 열린 공백이 후속 부정 판단을 성립시키지 않는지 검사한다.

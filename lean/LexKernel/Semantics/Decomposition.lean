@@ -67,7 +67,12 @@ theorem arguments (c : Case) (ctx : Justification.Context) (d : Justification.Di
   · split <;> rename_i x hx <;> split <;> rename_i y hy
     all_goals
       have same := hx.symm.trans ((h.build c).trans hy)
-      cases same <;> rfl
+      cases same <;> first
+        | rfl
+        | apply StatutoryArguments.resolve_congr
+          · rfl
+          · exact h.rules
+          · exact h.inputs
   · rfl
 
 /-- A boundary may move *inside* either stage without moving any rule
