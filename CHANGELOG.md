@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Discover contrary conclusion pairs without named norms or attacks and report their common scope and joint support at each evaluation layer.
 - Compare each fixture’s selected guards and signed premises with registered judgment paths and norm grounds.
 - Document the assessment input migration, companion evidence and questions that remain mixed.
 - Project canonical judgment reads, external premises and rebuttal candidates with source sites and polarity.

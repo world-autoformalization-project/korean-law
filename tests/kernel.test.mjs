@@ -251,6 +251,15 @@ test("a later tenant is excluded without invalidating the parent statute",()=>{
   const q=deposit();
   Object.assign(q.facts,{leaseholdRegistrationCompleted:true,subsequentToLeaseholdRegOrder:true});
   const r=evaluate(q);
+  const candidate=r.normativeConflicts.find(({left,right})=>
+    [left.rule,right.rule].includes("RULE-HL-8-1") && [left.rule,right.rule].includes("RULE-HL-3_3-6"));
+  assert.ok(candidate);
+  assert.equal(candidate.sameScope,"true");
+  for(const layer of ["epistemic","adjudicative","pleadingClosure"]) assert.equal(candidate[layer],"false");
+  const sides=Object.fromEntries([candidate.left,candidate.right].map(side=>[side.rule,side]));
+  assert.deepEqual(sides["RULE-HL-3_3-6"].attacksOther,["exclude"]);
+  assert.equal(sides["RULE-HL-3_3-6"].supportTruth,"true");
+  assert.equal(sides["RULE-HL-8-1"].supportTruth,"false");
   assert.deepEqual(r.rules["RULE-HL-8-1"].defeatedBy,["RULE-HL-3_3-6"]);
   assert.equal(r.rules["RULE-HL-8-1"].normValid,"true");
   assert.equal(judgment(r,"super_priority_eligible").pleadingClosure,"false");
