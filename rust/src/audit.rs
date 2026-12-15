@@ -598,7 +598,9 @@ pub fn validate(ir: &V) -> Result<()> {
             ensure!(rules.contains_key(text(k)?), "broken reference {id} {k}")
         }
         for e in array(&r["overrides"])? {
-            let t = rules.get(text(&e["target"])?).context("override target")?;
+            // Lean checks Edge.permitted before exporting this registry.
+            // Check the reference and the encoded tags at the JSON boundary.
+            rules.get(text(&e["target"])?).context("override target")?;
             ensure!(
                 matches!(text(&e["kind"])?, "invalidate" | "exclude")
                     && matches!(
@@ -611,13 +613,6 @@ pub fn validate(ir: &V) -> Result<()> {
                     ),
                 "invalid override {id}"
             );
-            ensure!(r["id"] != t["id"], "self override");
-            if e["reason"] == "lexSuperior" {
-                ensure!(level(r)? > level(t)?, "not superior {id}");
-            }
-            if e["kind"] == "invalidate" {
-                ensure!(level(r)? >= level(t)?, "invalid rank {id}")
-            }
         }
         if !r["delegation"].is_null()
             || matches!(text(&r["rank"])?, "presidentialDecree" | "ministerialRule")

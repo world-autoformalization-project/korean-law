@@ -166,6 +166,45 @@ private def audit : Except String Bool := do
 
 #guard audit.toOption == some true
 
+-- Validate declarations even where the attacker or target is inactive.
+private def accepts (target : String) (kind : Defeat) (reason : OverrideReason) (rank : NormRank) :=
+  (checkedRules [pack [base,{attack with rank, overrides := [⟨target,kind,reason⟩]}]]).isOk
+#guard (checkedRules [pack [{base with id := "\u3000"}]]).toOption.isNone
+#guard !(accepts "absent" .exclude .lexSpecialis .statute)
+#guard !(accepts attack.id .exclude .lexSpecialis .statute)
+#guard !(accepts base.id .exclude .lexSuperior .statute)
+#guard accepts base.id .exclude .lexSuperior .constitution
+#guard !(accepts base.id .invalidate .lexSuperior .statute)
+#guard !(accepts base.id .invalidate .lexSpecialis .contract)
+#guard !(accepts base.id .exclude .lexSpecialis .contract)
+#guard accepts base.id .exclude .lexSpecialis .statute
+#guard !(accepts base.id .exclude .notwithstandingClause .contract)
+#guard (assess [base,{attack with
+  source := prior.source
+  overrides := [⟨"absent",.exclude,.lexSpecialis⟩]}]).toOption.isNone
+#guard (assess [prior,attack]).toOption == some (.tUnknown,.tUnknown)
+#guard (assess [base,attack] (record mar) consumer [attack.id,consumer.id]).toOption ==
+  some (.tFalse,.tFalse)
+#guard (Ports.exportRegistry [pack [base,{attack with
+  overrides := [⟨base.id,.exclude,.lexSuperior⟩]}]]).toOption.isNone
+
+-- A delegated determination may satisfy one element of an exception
+-- declared by the higher rule. It cannot bypass the other element or
+-- affect the validity of the delegating rule.
+private def criterion := {unmarked with
+  id := "criterion", primary := .institution "class" [], additional := []
+  rank := .presidentialDecree, delegatedFrom := some ⟨base.id,"classes","scope"⟩}
+private def scope (key : String) := {base with
+  authorizes := ["classes"]
+  exc := some (.both (.supportedBy criterion.id criterion.primary) (.fact key "fixture"))}
+private def validity := {consumer with pre := .normValid base.id, normPremises := []}
+#guard (assess [scope "yes",criterion] (record mar) validity).toOption == some (.tFalse,.tTrue)
+#guard (assess [scope "no",criterion] (record mar) validity).toOption == some (.tTrue,.tTrue)
+#guard (assess [scope "yes",{criterion with pre := .fact "unknown" "fixture"}] (record mar)
+  validity).toOption == some (.tUnknown,.tTrue)
+#guard (checkedRules [pack [scope "no",{criterion with
+  overrides := [⟨base.id,.exclude,.lexSpecialis⟩]}]]).toOption.isNone
+
 example (p : StatutePackage) (c : Case) (k : Nat) :
     buildProgram [p] c = buildProgram (Repartition.splitAt p k) c := by
   simpa using (Repartition.split [] [] p k).build c

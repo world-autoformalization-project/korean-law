@@ -63,6 +63,8 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         | none, none => pure r.pre
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, source := r.source, title := r.title ++ " (준용 전개)"
+        -- Borrowing a rule does not confer its rank or its power to delegate.
+        rank := r.rank, delegatedFrom := r.delegatedFrom, authorizes := []
         derivedFrom := some target.id, transition
         transitionExpiry := none
         norms := r.adaptedNorms, adaptedNorms := []
@@ -287,6 +289,7 @@ theorem checkJudgmentLinks_iff (rules : List StatutoryRule) (declared : List Jud
 def checkRuleStructure (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
+  if ids.any isBlankString then throw "blank rule identifier"
   unless ids.eraseDups == ids do throw "duplicate rule"
   for r in rules do
     if [r.id,r.title,r.anchor,r.proponent].any isBlankString then
@@ -387,11 +390,58 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
       | _ => pure ()
   return rules
 
+/-- Both direct attacks require authority at least equal to the target.
+    A superior text may instead condition its own exception on a lower
+    rule's finding. A grant alone never authorizes a direct attack. -/
+def Edge.permitted (e : Edge) (source target : StatutoryRule) : Prop :=
+  e.target = target.id ∧ source.id ≠ target.id ∧
+  source.rank.level ≥ target.rank.level ∧
+  (e.reason = .lexSuperior → source.rank.level > target.rank.level)
+
+instance (e : Edge) (source target : StatutoryRule) : Decidable (e.permitted source target) := by
+  unfold Edge.permitted
+  infer_instance
+
+/-- A plan can mention an unreleased candidate. An existing edition
+    always takes precedence over any candidate with the same name. -/
+def checkOverrides (rules candidates : List StatutoryRule) : Except String Unit :=
+  let catalog := rules ++ candidates
+  let edges := rules.flatMap fun r => r.overrides.map (r,·)
+  match edges.find? (fun (r,e) =>
+      !(catalog.find? (·.id == e.target)).any (fun t => decide (e.permitted r t))) with
+  | some (r,e) => .error s!"{r.id}: invalid override of {e.target}"
+  | none => .ok ()
+
+theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
+    checkOverrides rules candidates = .ok () ↔
+      ∀ r ∈ rules, ∀ e ∈ r.overrides, ∃ t,
+        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
+  let edges := rules.flatMap fun r => r.overrides.map (r,·)
+  let allowed := fun (r : StatutoryRule) (e : Edge) =>
+    ((rules ++ candidates).find? (·.id == e.target)).any (fun t => decide (e.permitted r t))
+  refine Iff.trans (b := edges.find? (fun (r,e) => !allowed r e) = none) ?_ ?_
+  · simp only [checkOverrides, edges, allowed]
+    split <;> rename_i h <;> rw [h] <;> simp
+  · have mem (r : StatutoryRule) (e : Edge) :
+        (r,e) ∈ edges ↔ r ∈ rules ∧ e ∈ r.overrides := by simp [edges]
+    have ok (r : StatutoryRule) (e : Edge) : allowed r e = true ↔ ∃ t,
+        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
+      unfold allowed
+      cases (rules ++ candidates).find? (·.id == e.target) <;> simp
+    simp only [List.find?_eq_none, Bool.not_eq_true', Bool.not_eq_false]
+    constructor
+    · intro h r hr e he
+      exact (ok r e).mp (h (r,e) ((mem r e).mpr ⟨hr,he⟩))
+    · rintro h ⟨r,e⟩ he
+      obtain ⟨hr,he⟩ := (mem r e).mp he
+      exact (ok r e).mpr (h r hr e he)
+
 /-- Ordinary evaluation and export resolve public links exclusively
     from the supplied packages, including explicitly stipulable judgments. -/
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← checkRuleStructure packages
   checkJudgmentLinks rules (packages.flatMap (·.stipulable))
+  checkOverrides rules []
   return rules
 
 /-- With no static assignment, input may name a party in the rule or a procedural role. -/
