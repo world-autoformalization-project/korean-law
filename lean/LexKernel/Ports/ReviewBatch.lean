@@ -58,9 +58,8 @@ def parse (registry : List StatutePackage) (policy : Policy)
   let dispute ← j.getObjVal? "dispute"
   exact dispute disputeFields
   let asOf ← parseDate (← string (← timeline dispute) "asOf")
-  let declared := (registry.filter fun m => m.rules.any (fun r =>
-    policy.paths.any (·.producer == r.id))).flatMap (·.rules)
-  let ids := declared.flatMap fun r => r.id :: (r.mutatis.map (·.derivedRuleId)).toList
+  let ids := (registry.filter fun m => m.rules.any (fun r =>
+    policy.paths.any (·.producer == r.id))).flatMap StatutePackage.declaredRuleIds
   let rules := (← checkedRules registry).filter (fun r => ids.contains r.id)
   let (role,event) ← identity policy rules
   let raw ← (← j.getObjVal? "normReviews").getArr?

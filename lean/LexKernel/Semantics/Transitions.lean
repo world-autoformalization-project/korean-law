@@ -161,7 +161,7 @@ theorem StatutoryRule.explicit_anchor_preserved (r : StatutoryRule) (c : Case)
 
 private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
   let atCase := c.atExercise date
-  let source := if p.editions.isEmpty then p.rules else p.editions
+  let source := p.declarationRules
   let rules := source.filter (·.availableAtOccurrence atCase)
   let rules := bindNorms source rules
   let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
@@ -225,7 +225,7 @@ private def Replay.inherited (h : Replay) (r : StatutoryRule) : List HistoricalI
     | _ => none
 
 private def Program.dutyRules (p : Program) :=
-  (if p.editions.isEmpty then p.rules else p.editions).filterMap fun r => do
+  p.declarationRules.filterMap fun r => do
     let s ← r.obligation
     return (r,s,← s.accrual)
 
@@ -314,7 +314,7 @@ private def Program.pastTransitions (p : Program) (t : EventTimeline) :=
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : Replay := Id.run do
-  let source := if p.editions.isEmpty then p.rules else p.editions
+  let source := p.declarationRules
   -- A program without dated premises, transitions or accruals has no
   -- batches at any layer. Avoid sorting the empty schedule even in proofs.
   unless source.any (fun r => r.premiseDate.isSome || r.transition.isSome ||
@@ -554,7 +554,7 @@ private def Program.projectTransitions (p : Program) (c : Case) (layer : EvalLay
     accrual event can only give a present-tense assessment. -/
 private def Program.projectObligations (p : Program) (c : Case) (result : RefEvalResult) (h : Replay) :
     List ObligationRecord :=
-  let source := if p.editions.isEmpty then p.rules else p.editions
+  let source := p.declarationRules
   if !source.any (·.obligation.isSome) then [] else
   let now := c.timeline.asOf
   let current : DutyDay := ⟨p,c,result⟩

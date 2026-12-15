@@ -28,6 +28,17 @@ theorem supplied_legal (c : Case) (a : Assignment) (legal : List String) (k : St
   have member : k ∈ legal := by simpa using kind
   cases b <;> simp [supply,Case.assumeSlots,Case.legalTruth,member,h,optBoolToTruth3]
 
+private def declaration (owners : List (String × String)) (selected : List String)
+    (s : StatutorySlot) : Except String Json := do
+  let r := s.rule
+  let some owner := owners.lookup r.id | throw ("missing declaration owner: " ++ r.id)
+  return Json.mkObj [
+    ("statuteId",.str owner),("rule",.str r.id),("source",.str r.source.id),
+    ("article",.str r.source.article),("from",toJson r.source.startDate),
+    ("untilExclusive",toJson r.source.endDate),("anchor",.str r.anchor),
+    ("derivedFrom",toJson r.derivedFrom),("selected",toJson (selected.contains r.id)),
+    ("branch",.str (if s.branch == .preconditions then "preconditions" else "exceptions"))]
+
 private def column (c : Case) (q : Ports.SlotAnalysis.Query) (slot : OpenSlot) (mixed : Bool) : Json :=
   match slot with
   | .legal k _ => .mkObj [("id",.str k),("kind",.str "assessment"),
@@ -132,14 +143,22 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
     (c : Case) (d : Decision) (q : Ports.SlotAnalysis.Query) : Except String Json := do
   let choices ← q.choices
   let (r,observe) ← target p q.rule
-  let declarations := p.slotDeclarations
+  let sites := p.slotSites
+  let owners := laws.flatMap fun m => m.declaredRuleIds.map (·,m.statuteId)
+  let selected := p.rules.map (·.id)
   let openKeys := p.openSlots c
   let legal := p.legalSlotIds
   let mixed := q.slots.any legal.contains
   let columns ← q.slots.mapM fun k => do
-    let some s := declarations.find? (·.id == k) | throw ("unknown analysis slot: " ++ k)
+    let locations := sites.filter (·.slotId == k)
+    let some s := locations.head? | throw ("unknown analysis slot: " ++ k)
     unless openKeys.contains k do throw ("slot already resolved: " ++ k)
-    return column c q s mixed
+    let refs ← locations.mapM (declaration owners selected)
+    let value := (column c q s.question mixed).setObjVal! "question" (.str s.question.label)
+    let value := value.setObjVal! "declarations" (toJson refs)
+    match s.question.proofPolicy with
+    | some policy => return value.setObjVal! "burdenBearer" (.str policy.bearer)
+    | none => return value
   let mut rows := #[]
   let mut accepted := []
   for a in choices do

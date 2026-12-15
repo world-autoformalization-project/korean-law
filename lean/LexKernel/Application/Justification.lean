@@ -181,7 +181,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     | .supportedBy id key => some (key.canonical,neg,some id)
     | _ => none
   let inherited := r.derivedFrom.toList.filterMap fun id =>
-    (p.rules.find? (·.id == id)).map (·.source.id)
+    (p.declarationRules.find? (·.id == id)).map (·.source.id)
   let a : Argument := {
     id := r.id, inference := r.id, conclusion := k,
     premises := premises.map Prod.fst, sourceReferences := (r.source.id :: inherited).eraseDups,

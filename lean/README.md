@@ -14,6 +14,10 @@
 
 [slotOccurrences](LexKernel/Semantics/InputSchema.lean)는 요건과 예외에 나타난 슬롯의 순서와 중복을 보존합니다. 입력 검증과 질문 목록은 전체 판본을 확인하고, [판정 환경](LexKernel/Semantics/Compile.lean)은 해당 시점에 채택한 규칙의 증명 슬롯을 한 번 수집합니다. `Program.proofSlots_eq`는 선언 순서와 종류의 보존을, `Program.proof_read`는 증명도와 명시적 증명 실패를 같은 선언으로 평가함을 보입니다.
 
+## 선언과 출처
+
+`Slot`은 증명 기준과 부담자가 있는 사실 질문이다. `OpenSlot`은 사실 질문과 법적 평가를 구분한다. [StatutorySlot](LexKernel/Semantics/ObservationKeys.lean)은 해당 질문이 등장한 규칙과 요건·예외 구분을 함께 보관한다. 별도 레이블이나 부담자 복사본을 받지 않는다. 기존에 이 구조체를 직접 만들던 코드는 `StatutoryRule.slotSites`나 `Program.slotSites`를 사용한다. `SlotKind`는 경험적 단위, 규범적 평가, 재량 및 일반조항이라는 독립적인 검토 관점을 표현한다. `normativeSlot`에는 증명책임자를 기재하지 않는다. 이미 선언된 질문을 자동으로 특정 검토 관점에 배정하지 않는다.
+
 법령 선언은 `Core`와 `NormativeIR`에만 의존합니다. `Semantics`가 선언을 실행식으로 옮깁니다. 요건사실의 네 역할은 `PropositionRole`로 통일하고, 절차상 위험이 어느 편에 있는지는 `PropositionRole.toBurdenRole`로 정합니다. 기존 `BurdenRoleIR`을 직접 참조하는 Lean 코드는 `LexKernel.PropositionRole`을 사용합니다. 권리저지사실의 이름은 공개 형식과 같은 `obstructive`입니다.
 
 ## 식별자와 표시 문구
