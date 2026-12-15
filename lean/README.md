@@ -2,6 +2,8 @@
 
 `lake build`는 라이브러리, 일반 정리, 사례 증명, `lexkernel` 실행 파일을 빌드합니다. `LexKernel/Laws/Registry.lean`의 모듈이 단일 법령 목록입니다. `Main.lean`만 구체 법령과 응용 코드를 연결하고 표준 입출력을 처리합니다.
 
+증거 입력의 `proved`와 `disproved`는 `kind`와 `std`만 받는다. `unproven`에만 미증명 보고의 `burdenBearer`가 필요하다. [증명책임 규칙](../docs/semantics/burden-of-proof.md)이 그 보고를 채택할 조건을 정한다.
+
 | 경계 | 책임 |
 |---|---|
 | [Core](LexKernel/Core.lean), [NormativeIR](LexKernel/NormativeIR/Rule.lean) | 호펠드 관계, 단위가 있는 산식, 절차와 수권 |

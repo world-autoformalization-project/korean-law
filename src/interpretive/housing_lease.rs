@@ -1,5 +1,5 @@
 //! Only these locally compiled methods can nominate a slot. No runtime overlays.
-use super::{Authority, Proposal, SourceTier};
+use super::{Authority, ProofProposal, Proposal, SourceTier};
 use crate::V;
 use anyhow::{ensure, Result};
 use serde_json::json;
@@ -68,19 +68,19 @@ pub(super) fn proposals(f: &V, available: &BTreeSet<&str>) -> Result<Vec<Proposa
             );
         }
         let [plan, work, family, listing, history] = names.map(|k| f[k] == true);
-        let kind = if listing || history {
-            "disproved"
+        let evidence = if listing || history {
+            ProofProposal::Disproved
         } else if plan && (work || family) {
-            "proved"
+            ProofProposal::Proved
         } else {
-            "unproven"
+            ProofProposal::Unproven("landlord")
         };
         out.push(Proposal {
             method:Method::ResidenceScorecard, factor_authority:authority,
             factors:json!(names.map(|k|json!([k,f[k]]))), evaluated:factors,
             reference:"2022다279795 · 요소 참고, 집계는 실험적 가정",
             warning:"모순 정황에 우선순위를 두고 거주 계획과 직장·통학 또는 가족 사정을 함께 요구하는 집계 방식은 실험적 가정입니다.",
-            evidence:json!({"kind":kind,"std":"highProbability","burdenBearer":"landlord"}),
+            evidence,
         });
     }
     let metrics = [("cpiOrTaxChangePct", 3), ("marketRentDivergencePct", 5)];
@@ -118,7 +118,7 @@ pub(super) fn proposals(f: &V, available: &BTreeSet<&str>) -> Result<Vec<Proposa
             factors:json!(metrics.map(|(k,_)| &f[k])), evaluated:factors,
             reference:"주택임대차보호법 제7조 제1항",
             warning:"양수는 증액, 음수는 감액으로 보고 물가·조세 변동 3%와 시세 괴리 5%를 쓰는 실험적 가정입니다.",
-            evidence:json!({"kind":if passes{"proved"}else{"unproven"},"std":"highProbability","burdenBearer":bearer}),
+            evidence:if passes{ProofProposal::Proved}else{ProofProposal::Unproven(bearer)},
         });
     }
     Ok(out)

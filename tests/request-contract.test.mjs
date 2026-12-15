@@ -21,7 +21,15 @@ test("both entry points reject discarded channels before an adapter can annotate
   const rejected = [
     ...["inquirie","roleBindings","id","scope","executionMode","overlays","dispute","openWorld"]
       .map(k=>({...record,[k]:true})),
-    {...record, facts:{x:{...evidence,burdenBearer:false}}},
+    ...["proved","disproved"].flatMap(kind => [false, null, "", "court"].flatMap(burdenBearer => {
+      const reported = {...evidence,kind,burdenBearer};
+      return [
+        {...record,facts:{leaseEnded:reported}},
+        {...record,slotInputs:{"HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE":reported}},
+        {relations:[{...row,facts:{leaseEnded:reported}}]},
+      ];
+    })),
+    {...record, facts:{leaseEnded:{...evidence,kind:"unproven"}}},
     {...record, slotInputs:{"HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE":{...evidence,sourceTier:"judicial"}}},
     {...record, stipulatedJudgments:[{key:{kind:"institutionalFact",predicateId:"a",args:[],basis:"law"},value:"true"}]},
     {...record, stipulatedJudgments:[{key:{kind:"institutionalFact",predicateId:"a",args:[]},value:"true",authority:"court"}]},
