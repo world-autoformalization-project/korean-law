@@ -171,6 +171,12 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
+  let groups := Inquiry.groups laws
+  let result := if groups.isEmpty then result else result.setObjVal! "inquiryGroups"
+    (toJson (groups.map fun g => Json.mkObj [
+      ("questions",toJson g.questions),("requested",toJson (g.selected c)),
+      ("unanswered",toJson (if g.selected c then
+        g.questions.filter (fun k => (c.assessment k).isNone) else []))]))
   let result := if p.editions.any (!·.norms.isEmpty) then
       result.setObjVal! "norms" (normResults p d)
     else result

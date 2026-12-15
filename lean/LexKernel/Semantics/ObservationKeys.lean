@@ -105,8 +105,11 @@ def check (v : ObservationKeys) : Except String Unit := do
 def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputConstraint)
     (tables : List BiTemporalTable) : Except String Unit := do
   let assessments := leaves.filterMap fun | .slot (.legal k _) => some k | _ => none
+  let mut contextual := []
   for constraint in constraints do
     if let .assessmentContext key flag := constraint then
+      if contextual.contains key then throw ("duplicate inquiry declaration: " ++ key)
+      contextual := key :: contextual
       unless assessments.contains key do throw ("undeclared contextual assessment: " ++ key)
       unless leaves.any (fun | .fact k _ _ _ _ _ => k == flag | _ => false) do
         throw ("undeclared assessment context flag: " ++ flag)

@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Transitions
+import LexKernel.Semantics.Inquiries
 
 namespace LexKernel.Ports
 open Lean
@@ -146,7 +147,12 @@ private def checkRecordNames (j timeline : Json) : Except String Unit := do
       if isBlankString key || used.contains key then throw ("ambiguous observation name: " ++ key)
       used := key :: used
 
-def parseCase (j : Json) : Except String Case := do
+private def inquiryRequest (j : Json) : Except String Inquiry.Request := do
+  if j == .str "all" then return .all
+  let .ok xs := j.getArr? | throw "expected inquiry list or all"
+  return .only (← xs.toList.mapM Json.getStr?)
+
+def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)
   let timeline ← j.getObjVal? "timeline"
@@ -182,11 +188,15 @@ def parseCase (j : Json) : Except String Case := do
     | "civilPleading" => pure Procedure.civilPleading
     | "openRecord" => pure .openRecord
     | _ => throw "unknown procedure"
-  let c := Case.atRecord {
+  let raw : Case := {
     timeline := ⟨asOf,events.lookup⟩, fact := facts.lookup, slot := slots.lookup
     assessment := assessments.lookup
     stipulations := stips, procedure, rosters, recorded := recorded.lookup
     evidenceFrom := fromDates.lookup, disclosed := disclosed.lookup }
+  let raw ← match j.getObjVal? "inquiries" with
+    | .error _ => pure raw
+    | .ok v => do raw.withInquiries laws (← inquiryRequest v)
+  let c := raw.atRecord
   for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
     unless (c.timeline.event k).isSome do throw ("required event missing: " ++ k)
   return c

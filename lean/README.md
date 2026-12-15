@@ -70,6 +70,8 @@
 
 ## 입력 계약
 
+[선택 심사](LexKernel/Semantics/Inquiries.lean)는 법령이 함께 심사하도록 선언한 질문들을 묶습니다. `inquiries`로 질문을 선택하면 같은 심사에 속한 질문도 열리고, 답변과 증거의 제출 시점은 그대로 유지됩니다.
+
 같은 배분 범위에서는 기록 기준일과 절차, Grouping의 공통 사실과 사건이 일치해야 합니다. 각 행을 기록 시점에 투영한 후 이 조건을 검사하고 가구별로 묶습니다. 공개 전 슬롯을 가정하려는 요청은 투영 전에 검사합니다.
 
 [논증 결합](../docs/semantics/statutory-arguments.md)은 판단 전체를 읽는 전제 공격과 지정 경로에 대한 공격을 구별합니다. 독립 논증의 층별 조회는 [논증 비교](../docs/semantics/justification.md)를 참고하세요.
@@ -254,3 +256,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [민사소송법 입력](../docs/semantics/civil-procedure.md)에서 상소 적법성, 쟁점 동일성 및 효력 대상자 자격은 법률 판단으로 받습니다. 주문 문언·목적물 소지·소송수행·추후보완 장애의 증명은 별도 슬롯에 기록합니다.
 
 [민법 취소](../docs/semantics/civil-cancellation.md)는 제삼자 해당성과 대리권 범위를 법률상 평가로 받고 관여 사실과 대리의 근거 사실은 따로 확인합니다. [상속 적용례](../docs/semantics/succession.md)에서도 행위일, 법정 행위 해당성 평가, 상속권 상실을 구분합니다.
+
+`inquiryGroups`는 단일 사건 평가에서 제공합니다. 배분에서는 각 행 안에 심사 요청을 전달할 수 있습니다. 공동 심사 모드의 별도 입력 형식에는 이 요청을 지원하지 않습니다.

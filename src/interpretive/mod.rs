@@ -138,6 +138,7 @@ pub fn prepare(case: &V, nested: bool) -> Result<()> {
                     | "facts"
                     | "procedure"
                     | "sensitivity"
+                    | "inquiries"
                     | "slotInputs"
                     | "stipulatedJudgments"
             ),
