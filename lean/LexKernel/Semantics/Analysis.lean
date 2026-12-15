@@ -67,6 +67,26 @@ def Program.openSlots (p : Program) (c : Case) : List String :=
       | .legal k _ => c.legalTruth k
     if v == .tUnknown then some s.id else none).eraseDups
 
+/-- Unanswered questions are retained by openSlots. Permission to vary
+    an answer additionally depends on the recorded hearing request. -/
+def Program.analysisSlots (p : Program) (c : Case) : List String :=
+  (p.openSlots c).filter (Inquiry.permits p.inquiries c.atRecord)
+
+theorem Program.mem_analysisSlots (p : Program) (c : Case) (k : String) :
+    k ∈ p.analysisSlots c ↔ k ∈ p.openSlots c ∧
+      ∀ g ∈ p.inquiries, k ∈ g.questions → g.selected c.atRecord = true := by
+  simp only [analysisSlots,List.mem_filter,Inquiry.permits_iff]
+
+def Program.checkAnalysisSlots (p : Program) (c : Case) (slots : List String) :
+    Except String Unit := do
+  let openKeys := p.openSlots c
+  for k in slots do
+    unless openKeys.contains k do
+      if p.slotDeclarations.any (·.id == k) then throw ("slot already resolved: " ++ k)
+      throw ("unknown analysis slot: " ++ k)
+    unless Inquiry.permits p.inquiries c.atRecord k do
+      throw ("assessment requires explicit context: " ++ k)
+
 private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List String) :=
   let c := c.atRecord
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
@@ -76,14 +96,22 @@ private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List Strin
   let deps := slotDependencies compiled compiled.graph i ++ (prior i).slots
   (compiled,layer,supplied,legal,slots.filter deps.contains)
 
-def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) : Impact :=
+private def search (p : Program) (c : Case) (i : Nat) (slots : List String) : Except String Impact := do
+  if i ≥ p.rules.length then throw "unknown sensitivity target"
   let (compiled,layer,supplied,legal,keys) := prepareSearch p c i slots
-  explore p compiled layer supplied i legal keys
-
-def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact := do
-  let (compiled,layer,supplied,legal,keys) := prepareSearch p c i (p.openSlots c)
   if keys.length > 12 then throw s!"search limit: {keys.length} reachable open slots"
   return explore p compiled layer supplied i legal keys
+
+/-- Explicit sensitivity requests must name distinct admissible slots,
+    even when a particular column is unreachable from the target. -/
+def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String) :
+    Except String Impact := do
+  if slots.eraseDups != slots then throw "duplicate sensitivity slot"
+  p.checkAnalysisSlots c slots
+  search p c i slots
+
+def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact :=
+  search p c i (p.analysisSlots c)
 
 structure Participant where
   id : String

@@ -19,10 +19,28 @@ def groups (laws : List StatutePackage) : List Inquiry :=
   (pairs.map Prod.snd).eraseDups.map fun flag =>
     ⟨flag, ((pairs.filter (·.2 == flag)).map Prod.fst).eraseDups⟩
 
-def selected (g : Inquiry) (c : Case) : Bool :=
-  match c.fact g.flag with
+def enabled (c : Case) (flag : String) : Bool :=
+  match c.fact flag with
   | some (.flag true) => true
   | _ => false
+
+def selected (g : Inquiry) (c : Case) : Bool := enabled c g.flag
+
+/-- No context was declared for an ordinary question. A contingent
+    question stays outside the trial until its inquiry has been selected. -/
+def permits (groups : List Inquiry) (c : Case) (k : String) : Bool :=
+  groups.all fun g => !g.questions.contains k || g.selected c
+
+theorem permits_iff (groups : List Inquiry) (c : Case) (k : String) :
+    permits groups c k = true ↔
+      ∀ g ∈ groups, k ∈ g.questions → g.selected c = true := by
+  simp [permits]
+  constructor
+  · exact fun h g hg hk => (h g hg).resolve_left (fun no => no hk)
+  · intro h g hg
+    by_cases hk : k ∈ g.questions
+    · exact Or.inr (h g hg hk)
+    · exact Or.inl hk
 
 /-- Resolve the requested questions before interpreting any answers.
     Selecting the whole declared scope is an explicit operation. -/

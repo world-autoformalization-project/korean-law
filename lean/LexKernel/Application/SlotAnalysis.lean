@@ -128,10 +128,8 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let (_,observe) ← target p id
   let q : Ports.SlotAnalysis.Query := ⟨id,slots,some [],[],false⟩
   let _ ← q.choices
-  let openKeys := p.openSlots c
   checkVisibility raw slots
-  for k in slots do
-    unless openKeys.contains k do throw ("unknown or resolved slot: " ++ k)
+  p.checkAnalysisSlots c slots
   let legal := p.legalSlotIds
   return fun bits => do
     let a := slots.zip (Array.ofFn bits).toList
@@ -146,13 +144,12 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let sites := p.slotSites
   let owners := laws.flatMap fun m => m.declaredRuleIds.map (·,m.statuteId)
   let selected := p.rules.map (·.id)
-  let openKeys := p.openSlots c
+  p.checkAnalysisSlots c q.slots
   let legal := p.legalSlotIds
   let mixed := q.slots.any legal.contains
   let columns ← q.slots.mapM fun k => do
     let locations := sites.filter (·.slotId == k)
     let some s := locations.head? | throw ("unknown analysis slot: " ++ k)
-    unless openKeys.contains k do throw ("slot already resolved: " ++ k)
     let refs ← locations.mapM (declaration owners selected)
     let value := (column c q s.question mixed).setObjVal! "question" (.str s.question.label)
     let value := value.setObjVal! "declarations" (toJson refs)

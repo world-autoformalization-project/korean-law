@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Inquiries
 import LexKernel.Semantics.Norms
 import LexKernel.Semantics.QuantitySchema
 import LexKernel.Semantics.RefEvaluator
@@ -72,6 +73,8 @@ structure Program where
   externalPremises : List Judgment := []
   /-- Set only in dated compilation. Legal inputs cannot stipulate a private path. -/
   accrued : List ((String × Judgment) × Truth3) := []
+  /-- Questions share the procedural context declared by their package. -/
+  inquiries : List Inquiry := []
 
 /-- Questions remain addressable across editions, even when an earlier rule
     is no longer selected. Only selected proof slots supply a threshold. -/
@@ -466,9 +469,8 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
       match c.fact flag with
       | none | some (.flag _) => pure ()
       | _ => throw ("expected boolean inquiry context: " ++ flag)
-      if (c.assessment key).isSome then
-        let some (.flag true) := c.fact flag
-          | throw ("assessment " ++ key ++ " requires explicit context: " ++ flag)
+      if (c.assessment key).isSome && !Inquiry.enabled c flag then
+        throw ("assessment " ++ key ++ " requires explicit context: " ++ flag)
     | .retired key replacements =>
       if (c.fact key).isSome then
         throw ("retired fact: " ++ key ++ " -> " ++ String.intercalate ", " replacements)
@@ -599,7 +601,7 @@ def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List St
   let keys := selectionKeys editions rules externalPremises []
   let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
   return ⟨rules,keys,tables,uncovered,editions,
-    !slice.isEmpty,externalPremises,[]⟩
+    !slice.isEmpty,externalPremises,[],Inquiry.groups packages⟩
 
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do

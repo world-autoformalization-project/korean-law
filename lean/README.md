@@ -305,3 +305,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [사건 자료 검사](LexKernel/Semantics/ObservationKeys.lean)는 Lean 호출에서도 공개 시점에 따른 선별 전에 실행됩니다. 적용일 `asOf`는 별도 사건으로 덮어쓸 수 없습니다. 사건의 기록일은 발생일보다 이를 수 없고, 증거의 발효일과 공개일에는 그런 순서를 가정하지 않습니다. 관찰값 없는 날짜를 거절하되, 후속 판단이 명시적으로 예약한 입력은 미결 상태로 남겨 둡니다. [회귀 검사](LexKernel/RecordBoundaryTests.lean)는 파서를 거치지 않고 이 경계를 확인합니다.
 
 [계산 결과의 증명](LexKernel/Semantics/CheckedResult.lean)은 결과를 원래 계산에 묶습니다. 단계별 조합·상태 전이·증거 비교가 같은 도구를 사용합니다. 증명을 제거해도 성공값과 오류가 그대로 보존된다는 정리가 있습니다.
+
+[민감도 분석](LexKernel/Semantics/Analysis.lean)에서 `Program.openSlots`는 답이 미정인 질문입니다. `Program.analysisSlots`는 그중 기록일에 가정할 수 있는 질문입니다. `Program.sensitivity`는 지정한 열의 자격을 확인하여 `Except String Impact`를 반환합니다. `Program.analyze`는 가정 가능한 질문을 자동으로 고릅니다.

@@ -45,7 +45,7 @@ private theorem diagnostics (c : Case) :
     references, available editions, or successful expansion is required. -/
 theorem build (c : Case) (slice : List String := []) :
     buildProgram a c slice = buildProgram b c slice := by
-  simp only [buildProgram,Internal.selectUnlinked,h.checked,h.diagnostics,h.tables,h.premises]
+  simp only [buildProgram,Internal.selectUnlinked,h.checked,h.diagnostics,h.tables,h.premises,Inquiry.groups,h.inputs]
 
 theorem evaluate (c : Case) :
     (buildProgram a c).map (·.historyDecision c.atRecord) =
