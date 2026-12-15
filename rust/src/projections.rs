@@ -180,15 +180,12 @@ pub fn run(ir: &V, sync: bool) -> Result<()> {
     graph(&mut files, "_legal_system", &all, report, None)?;
     let mut results = Vec::new();
     for p in array(&read("tla/protocols.json")?)? {
-        for id in array(&p["sourceRuleIds"])? {
-            ensure!(all.iter().any(|r| r["id"] == *id), "unbound protocol {id}");
+        let parsed = protocol::Model::parse(p)?;
+        for &id in parsed.sources() {
+            ensure!(all.iter().any(|r| r["id"] == id), "unbound protocol {id}");
         }
-        let mut result = protocol::bfs(p)?;
-        result["sourceRuleIds"] = p["sourceRuleIds"].clone();
-        result["expectedOutcome"] = p["expectedOutcome"].clone();
-        result["expectedViolatedInvariant"] = p["expectedViolatedInvariant"].clone();
-        results.push(result);
-        model(&mut files, text(&p["moduleName"])?, protocol::project(p)?)?;
+        results.push(parsed.bfs()?);
+        model(&mut files, parsed.name(), parsed.project())?;
     }
     let (status, counts) = ledger.summary(all.len());
     let summary = json!({"schema":ir["schema"],"rules":all.len(),"traceLinks":materials.trace_count(),"humanReview":status,"humanReviewCounts":counts,"protocols":results});

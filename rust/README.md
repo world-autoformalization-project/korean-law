@@ -77,3 +77,5 @@ Lean emits judgmentLinks per occurrence. The graph projects their producer IDs f
 원문 해시 갱신은 대상 파일을 모두 파싱하고 검증한 뒤 쓰기를 시작합니다. 디스크 쓰기 실패 시 여러 파일을 함께 되돌리지는 않습니다. 저장소 JSON과 평가 입출력은 중복 필드를 거부하는 공통 디코더를 사용합니다. 규칙별 검토표와 모듈 보고서는 같은 `RuleComparison`을 사용합니다. 원문 안의 마크다운 제목은 규칙 경계를 결정하지 않습니다. 검토 지문은 `lean/LexKernel`과 `rust/src` 아래의 구현 파일을 하위 모듈까지 수집하며 Rust 의존성 선언과 잠금 파일도 포함합니다.
 
 [판단 인용 감사](src/audit/links.rs)는 Lean이 내보낸 `positionViews`에서 관계의 두 관점을 조회합니다. 원 표현식 순회는 사용 위치·극성·생산자와 등록된 규범 효력 참조의 누락을 검사하는 데만 씁니다. 그래프의 출처는 `judgmentLinks`와 `validityUses`입니다.
+
+[유한 프로토콜](src/protocol.rs)에서 `Model::parse`가 모든 분기와 갱신 대상을 검사합니다. 탐색과 TLA+ 생성은 같은 변수 순서와 타입이 정해진 식을 공유합니다. 연산자 해석은 [식 모듈](src/protocol/expr.rs)에 두고, 입력 구조와 이름 검증은 [파서](src/protocol/parse.rs)가 맡습니다.

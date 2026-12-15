@@ -4,6 +4,8 @@
 
 `npm run sync-projections` 후 `npm run tla:check`를 실행합니다. Lean 4 저장소 도구 체인, Java 21과 `TLA_JAR` 또는 루트의 `tla2tools.jar`가 필요합니다. 격리된 임시 폴더에서 각 모델을 실행합니다. 반례 예상 모델은 TLC의 불변식 위반 종료 코드와 정확한 불변식 이름을 모두 요구합니다. 별도 규범 모형에는 `TypeOK`와 `NoUnresolvedNormConflict`를 요구합니다.
 
+프로토콜의 각 식과 갱신은 도달 가능성과 무관하게 먼저 검사합니다. 알 수 없는 필드, 선언하지 않은 변수와 TLA+ 예약어를 거부합니다. 갱신의 우변은 모두 전이 전의 상태를 읽습니다. `terminalCondition`은 정지 전이를 허용하고 다른 전이도 계속 허용합니다. 정수는 TLC와 호환되는 부호 있는 32비트로 검사합니다. 최솟값은 `(-2147483647 - 1)`로 내보내며, 도달하는 덧셈에서 범위를 벗어나면 검증에 실패합니다.
+
 | 모형 | 예상 |
 |---|---|
 | HousingLeaseProtocol | NoJeonseFraudRace 위반 |
