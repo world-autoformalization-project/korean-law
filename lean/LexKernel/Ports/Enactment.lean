@@ -11,9 +11,7 @@ structure Request where
   records : List (Judgment × Case)
   dispute : Case
 
-private def exact (j : Json) (keys : List String) : Except String Unit := do
-  for (k,_) in ← fields j do
-    unless keys.contains k do throw ("unexpected enactment field: " ++ k)
+private abbrev exact := onlyFields "unexpected enactment field: "
 
 private def record (rules : List StatutoryRule) (j : Json) (dispute := false) :
     Except String Case := do

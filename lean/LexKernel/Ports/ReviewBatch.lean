@@ -16,9 +16,7 @@ structure Row where
   laws : List StatutePackage
   input : Case
 
-private def exact (j : Json) (keys : List String) : Except String Unit := do
-  for (k,_) in ← fields j do
-    unless keys.contains k do throw ("misplaced review field: " ++ k)
+private abbrev exact := onlyFields "misplaced review field: "
 
 private def timeline (j : Json) : Except String Json := do
   let t ← j.getObjVal? "timeline"
@@ -58,8 +56,7 @@ def parse (registry : List StatutePackage) (policy : Policy)
     Except String (List Row × Json × Date) := do
   exact j ["normReviews","dispute"]
   let dispute ← j.getObjVal? "dispute"
-  exact dispute ["timeline","grounding","facts","slotInputs","procedure","units","rosters",
-    "effectQuery","stipulatedJudgments","inquiries"]
+  exact dispute disputeFields
   let asOf ← parseDate (← string (← timeline dispute) "asOf")
   let declared := (registry.filter fun m => m.rules.any (fun r =>
     policy.paths.any (·.producer == r.id))).flatMap (·.rules)

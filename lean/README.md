@@ -26,6 +26,10 @@
 
 ## JSONL
 
+[요청 해석](LexKernel/Ports/Evaluation.lean)에서 단건, 배분, 공동 심사, 규범 심사 기록을 구분하고 [응용 계층](LexKernel/Application/Requests.lean)이 주입받은 법령과 정책을 적용합니다. 단건의 당사자 연결은 `grounding`으로 지정합니다. `id`, `scope`, `roleBindings`는 배분의 각 행에서만 사용합니다. 배분 전체에는 `relations`와 `openWorld`만 허용합니다. 분석 질의나 다른 심사 요청을 행에 중첩할 수 없습니다.
+
+등록되지 않은 최상위 필드와 증거·합의에 덧붙인 권위 표시는 입력 오류입니다. `facts` 안에는 해석 어댑터가 관찰할 부가 자료도 입력할 수 있습니다. [공통 입력 검사](../tests/request-contract.test.mjs)는 같은 요청을 직접 실행과 CLI로 대조합니다.
+
 [요청 해석기](LexKernel/Ports/StrictJson.lean)는 평가와 논증 입력에서 같은 객체 안의 중복 필드를 거부합니다. 이스케이프를 푼 이름으로 비교하며, 배열의 서로 다른 행에 같은 필드를 쓰는 것은 허용합니다. UTF-16 이스케이프는 올바른 대리쌍을 하나의 문자로 읽고 짝이 없는 대리 코드를 거부합니다.
 
 저장소 루트에서 `node scripts/run.mjs eval`을 실행합니다. 각 줄은 JSON 한 개입니다. 실패하면 그 줄에 `error`가 돌아옵니다. 금액과 비율은 정수입니다. 원화, 개월 수, 백분율, bp는 별도 단위입니다. 큰 정수를 읽을 때 클라이언트의 정밀도에 주의하세요.

@@ -183,6 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Share slot declarations across schema checks and case readers and capture selected proof thresholds once per evaluation environment.
 - Keep law declarations independent of executable semantics and use one proposition role and burden mapping across evaluation, validation and justification.
+- Decode case and relation envelopes once in Lean, rejecting misplaced scope and unsupported channels consistently across the CLI and kernel.
 - Split 36 mixed statutory inputs into factual evidence and reasoned assessment, including rent proposals and review fixtures.
 - Exercise rule partitions, constrained observations and causal cycles on registered statutory declarations during Lean verification.
 - Separate legal assessments of impeachment grounds, acting authority, decree delegation and road facility coverage from proof grades.

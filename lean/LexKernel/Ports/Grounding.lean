@@ -4,9 +4,7 @@ import LexKernel.Ports.CaseInput
 namespace LexKernel.Ports
 open Lean Grounding
 
-private def exactFields (j : Json) (keys : List String) : Except String Unit := do
-  for (k,_) in ← fields j do
-    unless keys.contains k do throw ("unexpected grounding field: " ++ k)
+private abbrev exactFields := onlyFields "unexpected grounding field: "
 
 def argument (row : Json) : Except String Argument := do
   exactFields row ["role","kind","id"]

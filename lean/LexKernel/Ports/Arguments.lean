@@ -30,9 +30,7 @@ structure Request where
   attacks : List Objection
   preferences : List Preference
 
-private def checkFields (j : Json) (allowed : List String) : Except String Unit := do
-  for (k,_) in ← fields j do
-    unless allowed.contains k do throw ("unknown argument network field: " ++ k)
+private abbrev checkFields := onlyFields "unknown argument network field: "
 
 private def textField (j : Json) (k : String) : Except String String := do
   let s ← string j k
