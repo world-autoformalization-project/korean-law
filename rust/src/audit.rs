@@ -30,19 +30,18 @@ fn show(v: &V) -> String {
 }
 
 fn validity_label(status: &V) -> Result<&str> {
-    let value = nonblank(status)?;
-    let label = value
-        .strip_prefix("LexKernel.LegalValidity.")
-        .unwrap_or(value);
-    ensure!(
-        matches!(label, "valid" | "void")
-            || label
-                .strip_prefix("pendingVoid")
-                .is_some_and(|args| args.starts_with(char::is_whitespace)
-                    && args.trim().starts_with('"')
-                    && args.ends_with('"')),
-        "invalid act validity"
-    );
+    let label = nonblank(status)?;
+    if !matches!(label, "valid" | "void") {
+        let encoded = label
+            .strip_prefix("pendingVoid ")
+            .context("invalid act validity")?;
+        ensure!(
+            encoded.starts_with('"') && encoded.ends_with('"'),
+            "expected one cure condition"
+        );
+        let cure = serde_json::from_str::<String>(encoded).context("invalid cure condition")?;
+        ensure!(!cure.trim().is_empty(), "empty cure condition");
+    }
     Ok(label)
 }
 
@@ -161,7 +160,12 @@ pub(crate) fn conclusions(rule: &V) -> Result<Vec<String>> {
         if projected.is_null() {
             validity.is_none()
         } else {
-            Some(validity_label(projected)?) == validity
+            validity.is_some_and(|v| {
+                projected
+                    .as_str()
+                    .and_then(|p| p.strip_prefix("LexKernel.LegalValidity."))
+                    == Some(v)
+            })
         },
         "inconsistent validity projection {id}"
     );
@@ -1148,7 +1152,30 @@ mod conclusion_tests {
             conclusions(&rule).unwrap(),
             ["행위 lease · 대항력(buyer) · 부정"]
         );
-        assert!(validity_label(&json!("LexKernel.LegalValidity.pendingVoid \"cure\"")).is_ok());
+        let condition = "보완 \"A\"\n기한";
+        let tag = format!("pendingVoid {}", json!(condition));
+        let conditional = json!({"id":"two","effect":null,
+            "conclusions":[
+                {"op":"validity","args":["first",tag]},
+                {"op":"validity","args":["second","void"]}
+            ],"validity":format!("LexKernel.LegalValidity.{tag}")});
+        assert_eq!(conclusions(&conditional).unwrap().len(), 2);
+        for bad in [
+            r#"pendingVoid """#,
+            r#"pendingVoid "  ""#,
+            r#"pendingVoid "cure" "another""#,
+            r#"pendingVoid  "cure""#,
+            r#"pendingVoid "\q""#,
+            "LexKernel.LegalValidity.valid",
+        ] {
+            let mut wrong = conditional.clone();
+            wrong["conclusions"][0]["args"][1] = json!(bad);
+            wrong["validity"] = json!(format!("LexKernel.LegalValidity.{bad}"));
+            assert!(conclusions(&wrong).is_err(), "{bad}");
+        }
+        let mut wrong = conditional;
+        wrong["validity"] = json!(tag);
+        assert!(conclusions(&wrong).is_err());
         assert!(validity_label(&json!("opposability")).is_err());
         rule["validity"] = json!("LexKernel.LegalValidity.valid");
         assert!(conclusions(&rule).is_err());

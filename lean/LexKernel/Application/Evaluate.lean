@@ -137,10 +137,8 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
       ("fiction",if active then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
       ("anchor",.str (c.anchor r.anchor).iso),
-      ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values),
-      ("effect",toJson ((Judgment.firstPosition accepted).map position)),
-      ("conclusions",toJson (accepted.map judgment)),
-      ("validity",toJson ((Judgment.firstValidity accepted).map reprStr))])
+      ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values)] ++
+      conclusionFields accepted)
     results := (r.id,outcome) :: results
   let judgments := (p.keys.zip (List.range p.keys.length)).map fun (k,j) =>
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>

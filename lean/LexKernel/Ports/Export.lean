@@ -1,10 +1,8 @@
+import LexKernel.Ports.Judgment
 import LexKernel.Semantics.Relations
 
 namespace LexKernel.Ports
 open Lean
-
-def node (op : String) (args : List Json) : Json :=
-  Json.mkObj [("op", .str op), ("args",toJson args)]
 
 def quantity : {u : Dimension} → ValueExpr u → Json
   | u, .const v => node "const" [toJson v,toJson u]
@@ -19,23 +17,6 @@ def quantity : {u : Dimension} → ValueExpr u → Json
   | _, .percentToBps a => node "percentToBps" [quantity a]
   | _, .ifAbsent k a b => node "ifAbsent" [.str k,quantity a,quantity b]
   | _, .lookup t col reg anchor => node "lookup" [.str t,.str col,.str reg,.str anchor]
-
-private def actionScope (s : ActionScope) : Json :=
-  .mkObj [("office",.str s.office),("context",.str s.context),
-    ("parameter",toJson s.parameter),("instance",toJson s.instanceKey)]
-
-def position (p : Position) : Json :=
-  let (k,a,b,t) := positionParts p
-  .mkObj $ [("kind",.str k), ("actor",.str a), ("counterparty",.str b),
-          ("action",.str t.id), ("polarity",.str (if t.refrain then "refrain" else "do")),
-          ("qualifiers",toJson t.qualifiers)] ++
-    (if t.scopes.isEmpty then [] else [("scopes",toJson (t.scopes.map actionScope))])
-
-def judgment : Judgment → Json
-  | .position p => node "position" [position p]
-  | .institution k args => node "institution" [.str k,toJson args]
-  | .finding a q yes => node "finding" [.str a,.str q.parts.1,.str q.parts.2,toJson yes]
-  | .validity a k => node "validity" [.str a,.str ((reprStr k).drop "LexKernel.LegalValidity.".length)]
 
 def dutyEvent (e : DutyEvent) : Json :=
   .mkObj [("rule",.str e.producer),("key",judgment e.result)]
@@ -144,18 +125,18 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule)
   let validity := (r.leaves.filterMap fun | .normValid id => some id | _ => none).eraseDups
   let fields : List (String × Json) := [
     ("pre",condition r.pre), ("exc",toJson (r.exc.map condition)),
-    ("effect",toJson (r.effect.map position)), ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
+    ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
     ("canonical",toJson (r.effect.map fun e => position (canonicalPosition e))),
-    ("validity",toJson (r.validity.map reprStr)), ("temporal",toJson r.temporal),
+    ("temporal",toJson r.temporal),
     ("references",toJson r.references), ("delegation",toJson r.delegatedFrom),
     ("authorizes",toJson r.authorizes), ("mutatis",toJson r.mutatis),
     ("derivedFrom",toJson r.derivedFrom),
     ("overrides",toJson (r.overrides.map fun e => Json.mkObj [
       ("target",.str e.target), ("kind",toJson e.kind), ("reason",label e.reason)])),
-    ("conclusions",toJson (r.conclusions.map judgment)), ("rebuts",toJson (r.rebuts.map judgment)),
+    ("rebuts",toJson (r.rebuts.map judgment)),
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)]
-  .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields allRules r ++
+  .mkObj (ruleIdentity allRules r ++ conclusionFields r.conclusions ++ fields ++ optionalFields allRules r ++
     (if validity.isEmpty then [] else [("validityUses",toJson validity)]) ++
     (if links.isEmpty then [] else [("judgmentLinks",toJson links)]))
 
