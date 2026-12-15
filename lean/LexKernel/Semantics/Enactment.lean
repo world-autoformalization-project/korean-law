@@ -140,9 +140,9 @@ private def assess (packages : List StatutePackage) (raw : Case) :
   | .ok p =>
     if p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate) then
       throw "future edition"
-    let d := p.historyDecision c
-    let _ ← p.transitions c d.closure
-    return ⟨c,p,d,h,rfl⟩
+    let layers := p.effectLayers c
+    let _ ← layers.closure.transitions
+    return ⟨c,p,layers.decision,h,p.effectLayers_decision c⟩
 
 /-- No procedural default may turn an epistemically unresolved path into
     authority to amend the corpus. -/

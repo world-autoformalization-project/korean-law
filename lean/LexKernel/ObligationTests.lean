@@ -52,8 +52,7 @@ private def run (c : Case) (extra : List StatutoryRule := []) (s := spec) :
     Except String (List Truth3) := do
   let rules := [{origin with obligation := some s},grant,transfer,late] ++ extra
   let p ← buildProgram [{lawPath := "example",title := "example",statuteId := "example",rules}] c
-  let result := (p.historyDecision c).closure
-  let some r := (p.obligations c result).head? | throw "missing duty"
+  let some r := (p.effectsAt c .pleadingClosure).obligations.head? | throw "missing duty"
   return [r.created,r.outstanding,r.discharged,r.violated.getD .tUnknown]
 
 #guard (run (record none)).toOption == some [.tTrue,.tUnknown,.tUnknown,.tUnknown]
@@ -112,8 +111,9 @@ private def history (c : Case) (s := accrued) (untilDate := some (day 5))
     (extra : List StatutoryRule := []) : Except String (List Truth3) := do
   let expired := Enactment.untilDate (packageOf [window s]) untilDate
   let p ← buildProgram [expired,packageOf ([grant,transfer,late] ++ extra)] c
-  let d := (p.historyDecision c).closure
-  let some r := (p.obligations c d).head? | throw "missing historical duty"
+  let operative := p.effectsAt c .pleadingClosure
+  let d := operative.result
+  let some r := operative.obligations.head? | throw "missing historical duty"
   return [r.created,r.outstanding,r.discharged,r.released,r.terminated,
     r.violated.getD .tUnknown,p.supportTruth d late missed]
 
@@ -140,7 +140,7 @@ private def outstanding : Option (List Truth3) := some [.tTrue,.tTrue,.tFalse,.t
 private def expiredPayment (c : Case) : Except String Truth3 := do
   let p ← buildProgram [packageOf [window accrued,grant,late],
     Enactment.untilDate (packageOf [transfer]) (some (day 5))] c
-  let some r := (p.obligations c (p.historyDecision c).closure).head? | throw "no duty"
+  let some r := (p.effectsAt c .pleadingClosure).obligations.head? | throw "no duty"
   return r.discharged
 
 #guard (expiredPayment (record none)).toOption == some .tUnknown
@@ -191,7 +191,7 @@ private def periods (n : Nat) (reused := false) : Except String
     month "second" 70 [if reused then "part" else "secondPay"],
     installment "part" 25,installment "last" 75,installment "secondPay" 40,installment "cede" 1]
   let p ← buildProgram [packageOf rules] c
-  return (p.obligations c (p.historyDecision c).closure).map fun r =>
+  return (p.effectsAt c .pleadingClosure).obligations.map fun r =>
     (r.balance,r.currentDuty,r.discharged)
 
 #guard (periods 3).toOption == some [(some 75,some spec.duty,.tFalse),(some 0,none,.tFalse)]

@@ -2,6 +2,35 @@ import LexKernel.Application.Evaluate
 
 namespace LexKernel.HistoryTests
 
+-- A reader can select an existing trace but cannot replace a current
+-- result, swap the closure layer, or inject an unrelated fixed point.
+example (a _b : HistoryEffects) : HistoryEffects := by
+  fail_if_success exact {a with current := _b.current}
+  exact a
+
+example (a : EffectLayers) : EffectLayers := by
+  fail_if_success exact {a with closure := a.epistemic}
+  exact a
+
+example (p : Program) (c : Case) (_foreign : Semantics.RefEvalResult) :
+    Except String (List TransitionRecord) := by
+  fail_if_success exact p.transitions c _foreign
+  exact (p.effectsAt c .pleadingClosure).transitions
+
+example (p : Program) (c : Case) (_foreign : Semantics.RefEvalResult) :
+    List ObligationRecord := by
+  fail_if_success exact p.obligations c _foreign
+  exact (p.effectsAt c .pleadingClosure).obligations
+
+example {p : Program} (a : Application.CheckedEffects p) (_c : Case) : Application.CheckedEffects p := by
+  fail_if_success exact {a with input := _c}
+  exact a
+
+example {p : Program} (a : Application.DependencyTrace p) (_run : Application.CheckedEffects p) :
+    Application.DependencyTrace p := by
+  fail_if_success exact {a with execution := _run}
+  exact a
+
 private def jan : Date := ⟨2026,1,1⟩
 private def feb : Date := ⟨2026,2,1⟩
 private def mar : Date := ⟨2026,3,1⟩
@@ -35,7 +64,7 @@ private def input (date : Date) : Case :=
 
 private def run (rules : List StatutoryRule) (c := input mar) : Except String (Truth3 × Truth3) := do
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "sample", rules}] c
-  let rs ← p.transitions c (p.historyDecision c).closure
+  let rs ← (p.effectsAt c .pleadingClosure).transitions
   let some r := rs.find? (·.rule == "receipt") | throw "missing act"
   return (r.act.power,r.state c rs)
 
@@ -77,9 +106,14 @@ private def historicalConditions : Except String (List Judgment) := do
   let c := {input mar with stipulations := [(k,.tTrue)]}
   let rules := [now,conditional,start]
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "sample", rules}] c
-  let (compiled,history) := p.historyTrace c .pleadingClosure
-  return Semantics.Justification.stipulationDependencies p c (p.historyDecision c)
-    compiled compiled.graph history 1
+  let layers := p.effectLayers c
+  let run := layers.closure
+  let some earlier := run.snapshot feb | throw "missing exercise"
+  unless earlier.program.rules.any (·.id == expired.id) &&
+      !run.current.program.rules.any (·.id == expired.id) && (run.snapshot jan).isNone do
+    throw "mixed editions"
+  return Semantics.Justification.stipulationDependencies p c layers.decision
+    run.compiled run.compiled.graph run.prior 1
 
 #guard historicalConditions.toOption == some [.institution "premise" []]
 
@@ -91,7 +125,7 @@ private def coverage : Except String Truth3 := do
   let tables : List BiTemporalTable := [⟨"schedule",[⟨"T",mar,none,[],[("fee",50)]⟩]⟩]
   let c := input mar
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "sample", rules,tables}] c
-  let some r := (← p.transitions c (p.historyDecision c).closure).head? | throw "missing act"
+  let some r := (← (p.effectsAt c .pleadingClosure).transitions).head? | throw "missing act"
   return r.act.power
 
 #guard coverage.toOption == some .tUnknown
@@ -426,7 +460,7 @@ private def initialObjection := {objection with source := {grant.source with end
 private def historyIds (r : StatutoryRule) (c := input mar) :
     Except String (List String × List String) := do
   let p ← buildProgram [{lawPath := "test",title := "test",statuteId := "sample",rules := [expired,r]}] c
-  let rows ← p.transitions c (p.historyDecision c).closure
+  let rows ← (p.effectsAt c .pleadingClosure).transitions
   return (p.rules.map (·.id),rows.map (·.rule))
 #guard (historyIds saved).toOption == some ([],[start.id])
 #guard (historyIds {saved with source := {saved.source with endDate := some feb.next}}).toOption ==

@@ -2,6 +2,12 @@
 
 [전이 연산](../../lean/LexKernel/Semantics/Transitions.lean)은 특정 법적 상태에 관한 질문을 받아 행위 전후의 진리값을 구한다. 질문에는 법률관계의 기준일 `asOf`, 사건 기록의 기준일 `knownAt`, 판단 대상자, 대상물, 관할이 있다. 범위는 역할 또는 사람의 목록, 대상물, 관할, 시작일을 포함하고 종료일을 제외하는 기간으로 정한다.
 
+## 이력과 근거의 일치
+
+`Program.effectLayers`는 각 절차 층의 현재 판정과 그 판정에 사용한 과거 일자별 계산을 함께 보관한다. 같은 날 적용할 판본을 따로 걸러야 했다면 `snapshot`은 그 계산을 우선한다. 과거 계산이 없는 날에는 현재 기준일에만 현재 판정을 읽을 수 있다. 전이, 채무, 변제 경로, 근거 추적과 합의에 의한 전제 검사가 이 자료를 공유한다. 다른 사건의 판정값을 전이나 채무 조회의 인수로 전달할 수 없다.
+
+`Case.atRecord_idem`은 비공개 자료를 거르는 과정을 반복해도 관찰값이 같음을 보인다. `Program.effectsAt_trace`는 해당 층의 실행 규칙과 과거 근거가 독립 조회 `historyTrace`와 같음을 보인다. 각 법령에서 선택한 기준일의 법적 타당성은 별도로 검토한다.
+
 ## 행위와 상태
 
 | 값 | 의미 |
@@ -79,7 +85,7 @@ JSONL 경로는 사건 하나에 대한 양 당사자 간 상태 성립과 역�
 
 [ObligationSpec](../../lean/LexKernel/NormativeIR/Rule.lean)은 한 규칙에 선언한 특정 의무 지위와 이행·그 밖의 해소에 해당하는 행사 규칙의 결론을 연결한다. 각 근거는 생산 규칙과 판단을 함께 지정한다. 이행 경로를 하나 이상 선언하며, `exerciseAt`이 없는 행사나 해당 규칙이 산출하지 않는 결론은 거절한다. 법령 작성자는 대상물과 관할, 사건 안에서 어떤 행위가 해당 의무를 끝낼 수 있는지 지정한다. 다른 사건의 의무나 행사를 합산하지 않는다.
 
-[Program.obligations](../../lean/LexKernel/Semantics/Transitions.lean)는 `historyDecision`의 종결 층 결과를 사용한다. 단일 사건 응답의 `obligations`에서 다음 값을 읽는다.
+[HistoryEffects.obligations](../../lean/LexKernel/Semantics/Transitions.lean)는 해당 절차 층에서 계산한 판정과 과거의 근거를 함께 사용한다. 단일 사건은 종결 층을 선택한다. 단일 사건 응답의 `obligations`에서 다음 값을 읽는다.
 
 | 값 | 해석 |
 |---|---|

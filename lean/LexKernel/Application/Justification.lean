@@ -1,4 +1,5 @@
 import LexKernel.Ports.Export
+import LexKernel.Application.CheckedDecision
 import LexKernel.Semantics.Justification
 import LexKernel.Semantics.Analysis
 
@@ -9,16 +10,21 @@ open Lean Semantics Semantics.Justification Ports
     A grouped claim and its members' individual effects may read different
     guards. Never reconstruct either graph from a second request. -/
 structure DependencyTrace (p : Program) where
-  compiled : CoreProgram
+  private mk ::
+  execution : CheckedEffects p
   graph : List (List SignedNode)
-  prior : Nat → HistoricalInputs
   stipulated : Nat → List Judgment
 
-@[nospecialize] def dependencyTrace (p : Program) [p.OriginTable] (c : Case) (d : Decision) :
+def DependencyTrace.compiled {p} (trace : DependencyTrace p) := trace.execution.layers.closure.compiled
+def DependencyTrace.prior {p} (trace : DependencyTrace p) := trace.execution.layers.closure.prior
+def DependencyTrace.decision {p} (trace : DependencyTrace p) := trace.execution.layers.decision
+
+@[nospecialize] def dependencyTrace {p : Program} [p.OriginTable] (execution : CheckedEffects p) :
     DependencyTrace p :=
-  let (compiled,prior) := p.historyTrace c c.procedure.closureLayer
-  let graph := compiled.graph
-  ⟨compiled,graph,prior,stipulationDependencies p c d compiled graph prior⟩
+  let run := execution.layers.closure
+  let graph := run.compiled.graph
+  ⟨execution,graph,stipulationDependencies p execution.input execution.layers.decision
+    run.compiled graph run.prior⟩
 
 private def DependencyTrace.slots {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List String :=
   nodes.flatMap fun i => slotDependencies t.compiled t.graph i ++ (t.prior i).slots
@@ -156,8 +162,10 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
 
 /-- Attach the producer to its public proposition, never to every conclusion
     of the rule at once. Support status is read from the finished WFS result. -/
-@[nospecialize] def justificationPath (p : Program) [p.OriginTable] (c : Case) (d : Decision)
+@[nospecialize] def justificationPath (p : Program) [p.OriginTable]
     (trace : DependencyTrace p) (k : Judgment) (r : StatutoryRule) (i : Nat) : Json :=
+  let c := trace.execution.input
+  let d := trace.decision
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
   let date := (r.premiseDate.orElse fun _ => r.transition.map (·.event)).bind c.timeline.event

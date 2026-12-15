@@ -72,6 +72,25 @@ def Case.atRecord (c : Case) : Case :=
     evidenceFrom := fun k => if visible k then c.evidenceFrom k else none
     disclosed := fun k => if visible k then c.disclosed k else none}
 
+/-- Once the record is projected, a second pass cannot restore a hidden
+    observation or a withheld event. All case channels are included. -/
+@[simp] theorem Case.atRecord_idem (c : Case) : c.atRecord.atRecord = c.atRecord := by
+  unfold Case.atRecord
+  dsimp only
+  congr 1
+  · congr 1
+    funext k
+    cases h : (c.recorded k).any c.timeline.asOf.lt <;>
+      cases e : c.timeline.event k <;> simp [h,e]
+  case e_recorded =>
+    funext k
+    cases h : (c.recorded k).any c.timeline.asOf.lt <;>
+      cases e : c.timeline.event k <;> simp [h,e]
+  all_goals
+    funext k
+    cases a : (c.evidenceFrom k).any c.timeline.asOf.lt <;>
+      cases b : (c.disclosed k).any c.timeline.asOf.lt <;> simp [Case.visibleAtRecord,a,b]
+
 def Case.present (c : Case) (key : String) : Bool :=
   (c.fact key).isSome || (c.timeline.event key).isSome || c.hasSlot key
 

@@ -291,8 +291,7 @@ private def stageResult (p : Plan) (raw c : Case) (q : Program) (after : List St
   let some original := source.obligations.find? (·.rule == p.origin) | throw "missing accrued obligation"
   let .duty a b _ := original.spec.duty | throw "missing ordered parties"
   let initial := Parties.mk a b
-  let snapshot := q.dutySnapshot c source.layer
-  let rows ← original.performances.mapM (assess p original initial snapshot)
+  let rows ← original.performances.mapM (assess p original initial source.snapshot)
   let stage := Snapshot.mk p original initial rows
   let bounds := balanceRange stage.record
   if h : bounds.wf then

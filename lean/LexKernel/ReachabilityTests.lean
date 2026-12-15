@@ -50,8 +50,9 @@ private def snapshot (pre : ConditionExpr) : Except String (Truth3 × Truth3) :=
     slot := fun _ => none }
   let c := Projection.attach ⟨"test"⟩ raw (← (query [("x","y")]).evaluate)
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "test", rules := [grant,act]}] c
-  let d := (p.historyDecision c).closure
-  let some record := (← p.transitions c d).head? | throw "missing transition"
+  let operative := p.effectsAt c .pleadingClosure
+  let d := operative.result
+  let some record := (← operative.transitions).head? | throw "missing transition"
   return (p.supportTruth d grant grant.primary,record.act.power)
 
 private def links : Projection := ⟨"test"⟩

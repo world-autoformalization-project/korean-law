@@ -5,7 +5,9 @@ namespace LexKernel.Application
 /-- Inspect the witnesses in the actual decision. Removing a stipulation
     can change both the selected guard and the result of negative recursion.
     A rebutted producer is not a surviving witness. -/
-def checkStipulationSupport (p : Program) (c : Case) (d : Decision) : Except String Unit := do
+private def checkStipulationSupport (layers : EffectLayers) : Except String Unit := do
+  let p := layers.closure.current.program
+  let c := layers.closure.current.input
   let keys := c.stipulations.map fun s => s.1.canonical
   unless keys.eraseDups == keys do throw "duplicate stipulation"
   for key in keys do
@@ -17,20 +19,32 @@ def checkStipulationSupport (p : Program) (c : Case) (d : Decision) : Except Str
     letI := day.program.originTable
     day.program.rules.any fun r => disputed.any fun key =>
       r.claims.contains key && day.program.supportTruth day.result r key == .tTrue
-  let layers : List (Semantics.EvalLayer × Semantics.RefEvalResult) :=
-    [(.epistemic,d.epistemic),(.adjudicative,d.adjudicative)] ++
-    (if c.procedure == .civilPleading then [(.pleadingClosure,d.closure)] else [])
-  for (layer,result) in layers do
-    if conflict ⟨p,c,result⟩ || (p.replayedDays c layer).any conflict then
+  let runs := [layers.epistemic,layers.adjudicative] ++
+    (if c.procedure == .civilPleading then [layers.closure] else [])
+  for run in runs do
+    if conflict run.current || run.days.any (fun (_,day) => conflict day) then
       throw "stipulation contradicts established support"
 
 def checkStipulations (p : Program) (c : Case) : Except String Unit :=
-  checkStipulationSupport p c (p.historyDecision c)
+  checkStipulationSupport (p.effectLayers c)
 
-def checkedDecision (p : Program) (c : Case) : Except String Decision := do
-  let d := p.historyDecision c
-  checkStipulationSupport p c d
-  let _ ← p.transitions c d.closure
-  return d
+/-- Checked execution of a particular program. The witness is erased at
+    runtime, while clients cannot exchange a record or its computed layers. -/
+structure CheckedEffects (p : Program) where
+  private mk ::
+  input : Case
+  layers : EffectLayers
+  replayed : layers = p.effectLayers input
+
+/-- Keep each historical witness attached to the evaluated layer, including
+    the layer used for checking stipulated premises and state observations. -/
+def checkedEffects (p : Program) (c : Case) : Except String (CheckedEffects p) := do
+  let layers := p.effectLayers c
+  checkStipulationSupport layers
+  let _ ← layers.closure.transitions
+  return ⟨c,layers,rfl⟩
+
+def checkedDecision (p : Program) (c : Case) : Except String Decision :=
+  (checkedEffects p c).map (·.layers.decision)
 
 end LexKernel.Application
