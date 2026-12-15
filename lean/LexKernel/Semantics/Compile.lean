@@ -320,7 +320,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
         if isBlankString who then throw ("empty static burden bearer: " ++ key)
         if let some assignment := role then
           let proponent := who == "$proponent" || who == r.proponent
-          unless proponent == (burdenRoleIRToCore assignment == .proponent) do
+          unless proponent == (assignment.toBurdenRole == .proponent) do
             throw ("inconsistent burden assignment: " ++ key)
       | .supportedBy id k =>
         unless rules.any (fun a => a.id == id && a.claims.contains k.canonical) do
@@ -512,10 +512,10 @@ def FactFallback.party (policy : FactFallback) (bearer : Option String)
     | _, _ => none)
 
 def FactFallback.assess (policy : FactFallback) (e : EpistemicStatus String)
-    (standard : Option ProofStandard) (bearer : Option String) (role : Option BurdenRoleIR)
+    (standard : Option ProofStandard) (bearer : Option String) (role : Option PropositionRole)
     (proponent : String) (negative : Bool) : Truth3 :=
   let party := policy.party bearer (some e)
-  e.evalAdjudicative standard party proponent .preconditions negative (role.map burdenRoleIRToCore)
+  e.evalAdjudicative standard party proponent .preconditions negative (role.map PropositionRole.toBurdenRole)
 
 def OpenSlot.atom : OpenSlot → CoreAtom
   | .proof s => .slot s.id s.standard s.bearer none

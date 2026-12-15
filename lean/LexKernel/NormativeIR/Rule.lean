@@ -1,9 +1,9 @@
-import LexKernel.Semantics.JudgmentIR
+import LexKernel.Core
 import Lean.Data.Json
 
 /-! The public law authoring language. No I/O and no executable callbacks in a law. -/
 namespace LexKernel
-open Lean Semantics
+open Lean
 
 abbrev Position := HohfeldPosition String
 
@@ -144,7 +144,7 @@ inductive FactFallback where
 
 inductive ConditionExpr where
   | fact (key label : String) (standard : Option ProofStandard := none)
-      (bearer : Option String := none) (role : Option BurdenRoleIR := none)
+      (bearer : Option String := none) (role : Option PropositionRole := none)
       (fallback : FactFallback := .leaveOpen)
   | slot (s : OpenSlot)
   | judgment (key : Judgment)

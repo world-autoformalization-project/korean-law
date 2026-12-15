@@ -203,13 +203,6 @@ def computeLfp (n : Nat) (F : List Bool → List Bool) : List Bool :=
 
 /-! ## 3. CoreProgram Condition & Judgment-WFS Operator `Γ_prog` -/
 
-/-- Maps `BurdenRoleIR` to `LexKernel.BurdenRole`. -/
-def burdenRoleIRToCore : BurdenRoleIR → BurdenRole
-  | .constitutive => .proponent
-  | .impeditive   => .opponent
-  | .extinctive   => .opponent
-  | .obstructive  => .opponent
-
 /-- Returns `true` iff some active rule `k ∈ state` invalidates `rIdx`. -/
 def ruleInvalidated (prog : CoreProgram) (rIdx : Nat) (state : List Bool) : Bool :=
   (List.range prog.rules.length).any (fun k =>
@@ -238,7 +231,7 @@ def evalAtomPolarity
         else
           let resolvedBool :=
             resolveUnprovenUnderBurden
-              burdenOpt proponent .preconditions negated (roleOpt.map burdenRoleIRToCore)
+              burdenOpt proponent .preconditions negated (roleOpt.map PropositionRole.toBurdenRole)
           { val := some (if resolvedBool then .tTrue else .tFalse), canErr := base.canErr }
       else base
   | .assessment slotId => env.slotVal slotId
@@ -251,7 +244,7 @@ def evalAtomPolarity
       if env.slotExplicitUnproven slotId && base.val == some .tUnknown then
         let resolvedBool :=
           resolveUnprovenUnderBurden
-            (some bearer) proponent .preconditions negated (roleOpt.map burdenRoleIRToCore)
+            (some bearer) proponent .preconditions negated (roleOpt.map PropositionRole.toBurdenRole)
         { val := some (if resolvedBool then .tTrue else .tFalse), canErr := base.canErr }
       else base
   | .judgment jIdx =>

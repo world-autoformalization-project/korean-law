@@ -65,7 +65,11 @@ function checkGroup(pattern,allowed){
   }
 }
 const core=["NormativeIR","Semantics","Core"];
-test("1 Pure domain",()=>checkGroup(/^(Core\.|Semantics\/|NormativeIR\/)/,core));
+test("1 Core, law declarations and executable semantics point inward",()=>{
+  checkGroup(/^Core\./,[]);
+  checkGroup(/^NormativeIR\//,["Core","NormativeIR"]);
+  checkGroup(/^Semantics\//,core);
+});
 test("2 Ports cannot reach implementations",()=>checkGroup(/^Ports\//,[...core,"Ports"]));
 test("3 Application depends on pure modules and ports",()=>checkGroup(/^Application\//,[...core,"Ports","Application"]));
 test("registered-law adapters have explicit roles outside the generic engine",()=>{

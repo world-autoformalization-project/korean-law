@@ -466,18 +466,20 @@ inductive BurdenRole where
   | opponent
   deriving Repr, DecidableEq
 
+/-- The role of a proposition and the party that bears the risk are
+    distinct. Four legal descriptions map to two procedural directions. -/
 inductive PropositionRole where
   | constitutive
   | impeditive
   | extinctive
-  | inhibitive
+  | obstructive
   deriving Repr, DecidableEq
 
 def PropositionRole.toBurdenRole : PropositionRole -> BurdenRole
   | .constitutive => .proponent
   | .impeditive   => .opponent
   | .extinctive   => .opponent
-  | .inhibitive   => .opponent
+  | .obstructive   => .opponent
 
 /-- Unified 6-operator comparator matching `Comparator` (`< | <= | > | >= | == | !=`). -/
 inductive CmpOp where

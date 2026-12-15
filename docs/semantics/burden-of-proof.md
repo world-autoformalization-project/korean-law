@@ -2,7 +2,7 @@
 
 ## 역할과 증명 실패
 
-[역할](../../lean/LexKernel/Semantics/JudgmentIR.lean)은 규칙이 채택되는 쪽에 유리한지를 기준으로 [부담 방향](../../lean/LexKernel/Semantics/RefEvaluator.lean)에 대응합니다. 이 대응은 현재 모형의 선택입니다.
+[PropositionRole.toBurdenRole](../../lean/LexKernel/Core.lean)이 네 가지 요건사실의 역할을 두 가지 절차상 부담 방향에 대응시킵니다. 법령 선언과 평가, 검증, 설명이 같은 대응을 사용합니다. 이 대응은 현재 모형의 선택입니다.
 
 | 역할 | 명칭 | 모형상 위험 부담 |
 |---|---|---|

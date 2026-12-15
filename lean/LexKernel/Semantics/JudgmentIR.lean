@@ -36,20 +36,12 @@ inductive EvalLayer where
   | pleadingClosure
   deriving Repr, DecidableEq
 
-/-- Procedural burden role for L2 (`adjudicative`) Non Liquet resolution. -/
-inductive BurdenRoleIR where
-  | constitutive
-  | impeditive
-  | extinctive
-  | obstructive
-  deriving Repr, DecidableEq
-
 /-- Atomic condition leaf in `CoreProgram`.
     `judgment idx` references `prog.judgments[idx]` (decoupled from concrete producer rule IDs).
     `normValid ruleIdx` references norm validity of `prog.rules[ruleIdx]`. -/
 inductive CoreAtom where
-  | fact      (key : String) (burdenBearer : Option String := none) (role : Option BurdenRoleIR := none)
-  | slot      (slotId : String) (reqStd : ProofStandard) (burdenBearer : String) (role : Option BurdenRoleIR := none)
+  | fact      (key : String) (burdenBearer : Option String := none) (role : Option PropositionRole := none)
+  | slot      (slotId : String) (reqStd : ProofStandard) (burdenBearer : String) (role : Option PropositionRole := none)
   | assessment (slotId : String)
   | fixedJudgment (value : Truth3)
   | judgment  (judgmentIdx : Nat)

@@ -58,7 +58,7 @@ private def proofSite (c : Case) (r : StatutoryRule) : ConditionExpr → Option 
     let v := evidence c k
     let party := match role with
       | some assignment =>
-        if burdenRoleIRToCore assignment == .proponent then some r.proponent
+        if assignment.toBurdenRole == .proponent then some r.proponent
         else some (bearer.getD "$opponent")
       | none => fallback.party bearer v
     some ⟨.fact k,v,req,party⟩
