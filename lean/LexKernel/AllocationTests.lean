@@ -194,6 +194,23 @@ private def guarded : ConditionExpr := .guarded ["detail"] (.fact "detail" "deta
 #guard !rawRows legal true true
 #guard !rawRows guarded true true
 
+private def roleBindings : Except String Unit := do
+  let rule := {one with additional := [
+    .finding "document" (.opposability "third") true,
+    .finding "document" (.enforceability "performance") true,
+    .institution "status" ["object"]]}
+  let laws := [program [rule] [x]]
+  let accepted := fun (bindings : List (String × String)) =>
+    (distribution laws [{row "A" with bindings}] false).toOption.isSome
+  unless accepted [("owner","P"),("team","G"),("third","T"),("pool","S")] do
+    throw "declared roles rejected"
+  for bindings in [[("payor","A"),("payor","B")], [("pool","other")],
+      [("performance","P")], [("object","B")], [("payer","X")]] do
+    if accepted bindings then throw "non-party or conflicting binding"
+  let input := {row "A" with bindings := [("team","G")], unresolved := ["team"]}
+  if (distribution laws [input] false).toOption.isSome then throw "contradictory membership"
+
+#guard roleBindings.toOption.isSome
 #guard partialMembership.toOption.isSome
 #guard commonGrant.toOption.isSome
 #guard supportPaths.toOption.isSome

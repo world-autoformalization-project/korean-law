@@ -10,6 +10,23 @@ structure RelationRow where
   input : Case
   unresolved : List String := []
 
+/-- Check the names against all declared effects and all schemes before
+    partitioning. A shared asset already has one identifier in the row. -/
+def checkRelationRoles (actors : List String) (plans : List Grouping) (scopeRole : String)
+    (rows : List RelationRow) : Except String Unit := do
+  let groups := plans.map (·.groupRole)
+  let identities := plans.map (·.identityRole)
+  let known := (actors ++ groups ++ identities ++ [scopeRole]).eraseDups
+  for row in rows do
+    let keys := row.bindings.map Prod.fst ++ row.unresolved
+    unless keys.eraseDups == keys do throw ("duplicate role in relation: " ++ row.id)
+    for (role,id) in row.bindings do
+      unless known.contains role do throw ("unknown relation role: " ++ role)
+      if role == scopeRole && id != row.scope then throw ("inconsistent scope role: " ++ role)
+    for role in row.unresolved do
+      unless groups.contains role && !identities.contains role && role != scopeRole do
+        throw "unknown entity ID outside grouping role"
+
 /-- The three identifier domains are disjoint even if the strings coincide. -/
 inductive Subject where
   | localRow (id : String)

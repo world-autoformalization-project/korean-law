@@ -87,11 +87,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let claim ← if status == .tFalse then pure (.exact 0) else value cap.amountKey
   let actor := fun role => (row.bindings.lookup role).getD (toJson (row.id,role)).compress
   let shared := fun id => id == r.id || r.delegatedFrom.any (·.parentId == id)
-  let roles := (p.rules.filter (fun rule => shared rule.id)).flatMap fun rule =>
-    rule.conclusions.flatMap fun
-      | .position pos => let (_,a,b,_) := positionParts pos; [a,b]
-      | .finding _ (.opposability who) _ => [who]
-      | _ => []
+  let roles := (p.rules.filter (fun rule => shared rule.id)).flatMap StatutoryRule.boundRoles
   let assigned := fun role => (group.members.filterMap (fun m => m.bindings.lookup role)).eraseDups
   for role in roles.eraseDups do
     if plan.map (·.identityRole) != some role && (assigned role).length > 1 then
@@ -206,13 +202,11 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
   let plans ← schemes rules first.scopeRole caps
   let names := ObservationKeys.ofRules rules
   let multiple := caps.length > 1
-  let roles := plans.filterMap fun s => s.plan.map (·.groupRole)
+  checkRelationRoles (rules.flatMap StatutoryRule.boundRoles) (plans.filterMap (·.plan))
+    first.scopeRole rows
   for row in rows do
     -- Grouping projects each input to the visible record.
     names.checkRecord row.input
-    if row.unresolved.any (fun role => !roles.contains role ||
-        plans.any (fun s => s.plan.any (·.identityRole == role))) then
-      throw "unknown entity ID outside grouping role"
   let mut active : List SupportedRule := []
   let mut records := []
   let mut groups : List Json := []
