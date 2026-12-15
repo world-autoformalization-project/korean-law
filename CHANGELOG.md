@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Preserve the linked statutory catalog and its observation schema across allocations. Bind every selection to its own raw record, slice, visible input and diagnostics.
 
 - Share the successful computation witness for composed decisions, slot evidence and authority checks. Prove that erasing it preserves the exact result or error.
 - Give the case record sole ownership of cutoff and exercise projections. Replaying an earlier exercise twice cannot clear a deferred observation and enable a fallback.

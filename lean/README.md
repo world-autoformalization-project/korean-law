@@ -309,3 +309,11 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [민감도 분석](LexKernel/Semantics/Analysis.lean)에서 `Program.openSlots`는 답이 미정인 질문입니다. `Program.analysisSlots`는 그중 기록일에 가정할 수 있는 질문입니다. `Program.sensitivity`는 지정한 열의 자격을 확인하여 `Except String Impact`를 반환합니다. `Program.analyze`는 가정 가능한 질문을 자동으로 고릅니다.
 
 [사건 기록](LexKernel/Semantics/Case.lean)은 관측값과 법적 평가, 기록일, 발효일을 관리합니다. `withCutoff`은 원자료를 보존한 채 조회 기준일을 바꿉니다. `atRecord`는 당시 알 수 없던 내용을 제외합니다. `atExercise`는 그렇게 선별한 기록으로 과거 행사 당시의 요건을 평가하기 위해 값을 가립니다. 발효 전이라는 표지를 유지하므로 같은 과거 시점에 다시 투영해도 차선의 요건이 선택되지 않습니다. [수량식](LexKernel/Semantics/Quantity.lean)과 [입력 스키마](LexKernel/Semantics/InputSchema.lean)는 이 기록을 따로 소비하며 서로를 가져오지 않습니다.
+
+### 법령 명부와 사건의 수명
+
+법령을 한 번만 쓸 때는 [`selectProgram`](LexKernel/Semantics/Catalog.lean)을 사용합니다. 여러 건을 처리할 때는 같은 패키지 목록으로 `prepareCatalog`를 한 번 호출하고, 매번 `catalog.select raw slice`로 사건과 판본을 선택합니다. `Catalog.one_off`는 두 경로의 성공값과 오류가 모두 같음을 증명합니다.
+
+- `DeclarationSet`에는 전개된 규칙과 그 규칙에서 얻은 관측 스키마가 있습니다. 공개 전제 연결은 별도 단계입니다. 일반 `Catalog`는 등록 법령 안에서 연결을 마쳤다는 증명을 보존합니다. 입법 후보와 연결하는 권한은 [입법 과정](LexKernel/Semantics/Enactment.lean)의 검증된 계획에 한정됩니다.
+- `Selection`은 원자료·허용 범위·법령에 종속됩니다. 선택한 프로그램과 공개된 기록, 입력 진단을 함께 반환합니다. `Selection.built`는 이 프로그램이 기존 수학적 정의인 `buildProgram`의 결과와 같음을 보입니다.
+- [공동 배분](LexKernel/Application/Allocation.lean)은 여러 건에 명부만 공유합니다. 합산 후 변경된 사건, 원래 사건, 귀속이 불분명한 후보마다 다시 선택합니다. 날짜나 규칙 이름이 같아도 결정과 전제를 공유하지 않습니다. [경계 검사](LexKernel/CatalogTests.lean)는 다른 명부와 기록의 혼입을 거부합니다.
