@@ -11,7 +11,7 @@ open Semantics
     constant. Keep the procedural side even when two negations cancel. -/
 inductive Question where
   | fact (key label : String) (std : Option ProofStandard) (bearer : Option String)
-      (role : Option BurdenRoleIR) (fallback : FactFallback)
+      (role : Option PropositionRole) (fallback : FactFallback)
   | slot (s : OpenSlot)
   deriving DecidableEq
 

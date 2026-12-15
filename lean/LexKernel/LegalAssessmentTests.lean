@@ -243,6 +243,18 @@ private def submittedAs (e : EpistemicStatus String) (asSlot future : Bool) : Bo
   !submittedAs (.legalFiction claimedSource) s later &&
   !submittedAs (.presumed "A" claimedSource) s later
 
+-- All four legal roles have one direction at each polarity. A reported
+-- opponent cannot change the risk that the declaration assigns.
+example (role : PropositionRole) (negative : Bool) :
+    FactFallback.assess .leaveOpen failure none none (some role) "A" negative =
+      (if (role == .constitutive) == negative then Truth3.tTrue else .tFalse) := by
+  cases role <;> cases negative <;> rfl
+
+#guard risks reported (test (.fact "f" "observation" none none (some .obstructive))) ==
+  some [.str "f"]
+#guard (checkedRules [law [test (.fact "f" "observation" none
+  (some "$proponent") (some .obstructive))]]).toOption.isNone
+
 end Burden
 
 namespace Choice

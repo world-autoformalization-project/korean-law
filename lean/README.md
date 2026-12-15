@@ -14,6 +14,8 @@
 
 [slotOccurrences](LexKernel/Semantics/InputSchema.lean)는 요건과 예외에 나타난 슬롯의 순서와 중복을 보존합니다. 입력 검증과 질문 목록은 전체 판본을 확인하고, [판정 환경](LexKernel/Semantics/Compile.lean)은 해당 시점에 채택한 규칙의 증명 슬롯을 한 번 수집합니다. `Program.proofSlots_eq`는 선언 순서와 종류의 보존을, `Program.proof_read`는 증명도와 명시적 증명 실패를 같은 선언으로 평가함을 보입니다.
 
+법령 선언은 `Core`와 `NormativeIR`에만 의존합니다. `Semantics`가 선언을 실행식으로 옮깁니다. 요건사실의 네 역할은 `PropositionRole`로 통일하고, 절차상 위험이 어느 편에 있는지는 `PropositionRole.toBurdenRole`로 정합니다. 기존 `BurdenRoleIR`을 직접 참조하는 Lean 코드는 `LexKernel.PropositionRole`을 사용합니다. 권리저지사실의 이름은 공개 형식과 같은 `obstructive`입니다.
+
 ## 개념과 실행 규칙
 
 `primary`와 `additional`은 한 규칙이 지지하는 비어 있지 않은 결론 목록입니다. `.institution`은 제도적 사실, `.position`은 지위, `.validity`는 지정된 행위의 효력입니다. `.normValid`는 조건에서만 조회할 수 있습니다. `.judgment`는 결론의 지지 여부를, `.supportedBy`는 특정 규칙에서 그 결론으로 가는 경로를 조회합니다.
