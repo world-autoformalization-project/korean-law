@@ -62,13 +62,11 @@ private def Plan.target (p : Plan) (m : Measure) : Except String StatutePackage 
 private def Plan.rankOf (p : Plan) (m : Measure) : NormRank :=
   (((p.target m).toOption.bind (·.rules.head?)).map (·.rank)).getD p.rank
 
-/-- A declared power alone does not imply competence to regulate a subject.
-    A delegated measure uses a single subject-specific grant throughout. -/
+/-- The catalog already satisfies Authorizes. Each delegated measure must
+    additionally use its designated single-subject grant throughout. -/
 private def checkDelegation (grant : StatutoryRule) (r : StatutoryRule) : Except String Unit := do
-  if r.rank == .presidentialDecree || r.rank == .ministerialRule || r.delegatedFrom.isSome then
-    let some d := r.delegatedFrom | throw "missing delegation"
-    unless grant.authorizes == [d.subject] && !isBlankString d.subject && !isBlankString d.scope &&
-        d.parentId == grant.id && grant.rank.level > r.rank.level do
+  if let some d := r.delegatedFrom then
+    unless grant.authorizes == [d.subject] && d.parentId == grant.id do
       throw "outside declared delegation"
 
 /-- The reviewed declarations can bind a public premise even before a

@@ -53,9 +53,10 @@ private def scenario (trigger : Option Bool) (extra : Bool) (alternative := fals
 
 private def contested (attacker : NormRank) (fire : Option Bool) :
     Option (Truth3 × Truth3 × List Judgment) := do
-  let target := {base with additional := [signal]}
+  let target := {base with additional := [signal], authorizes := ["sample"]}
   let other := {authority with
     id := "rebut", rank := attacker, additional := [],
+    delegatedFrom := if attacker == .presidentialDecree then some ⟨base.id,"sample","test"⟩ else none
     rebuts := [.position (.duty "B" "A" {id := "pay"})]}
   let c : Case := {
     timeline := ⟨⟨2026,1,1⟩, fun _ => none⟩

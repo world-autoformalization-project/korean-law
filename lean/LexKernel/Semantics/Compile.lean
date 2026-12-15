@@ -296,6 +296,14 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
+    match r.delegatedFrom with
+    | none =>
+      if r.rank == .presidentialDecree || r.rank == .ministerialRule then
+        throw (r.id ++ ": missing delegation declaration")
+    | some d =>
+      let some grant := rules.find? (·.id == d.parentId)
+        | throw (r.id ++ ": undeclared grant " ++ d.parentId)
+      unless Authorizes grant r d do throw (r.id ++ ": inconsistent delegation declaration")
     checkRosterDecl r
     if let some s := r.obligation then
       let .duty .. := s.duty | throw ("expected duty: " ++ r.id)

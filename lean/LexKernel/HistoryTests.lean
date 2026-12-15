@@ -193,7 +193,7 @@ private def independent := change "another" false
 #guard state [scheduled,{stop with supersedes := ["missing"]}] (timeline apr) == none
 #guard state [scheduled,{stop with supersedes := [stop.id]}] (timeline apr) == none
 #guard state [{scheduled with supersedes := [stop.id]},replace] (timeline apr) == none
-#guard state [scheduled,{replace with rank := .presidentialDecree}] (timeline apr) == none
+#guard state [scheduled,{replace with rank := .contract}] (timeline apr) == none
 #guard state [scheduled,{replace with primary := .institution "another" []}] (timeline apr) == none
 
 -- Immediate exercises may need a complete set of prerequisites in addition
