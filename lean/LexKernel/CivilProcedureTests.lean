@@ -79,6 +79,9 @@ private def isolate (target : String) : Except String (List Truth3) := do
   return [RULE_CIVPROC_216_BIND,RULE_CIVPROC_218_4].map fun r => p.supportTruth d r r.primary
 
 #guard (isolate RULE_CIVPROC_218_2.id).toOption == some [.tFalse,.tTrue]
+-- Excluding the provision that invokes the timing rule defeats the
+-- adapted route alone, just like excluding its generated path directly.
+#guard (isolate RULE_CIVPROC_218_4_2.id).toOption == some [.tTrue,.tFalse]
 #guard (isolate "RULE-CIVPROC-218-4-2-APPLIED").toOption == some [.tTrue,.tFalse]
 
 end LexKernel.CivilProcedureTests

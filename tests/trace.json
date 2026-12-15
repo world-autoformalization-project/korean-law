@@ -2354,6 +2354,16 @@
       "phrase": "준용한다",
       "path": "/mutatis/replaceClause",
       "expected": "instrument"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/0/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
+    },
+    {
+      "phrase": "제1항 내지 제3항",
+      "path": "/pre/args/1/args/1/args/2/args/0",
+      "expected": "RULE-CIVPROC-218-4-2-APPLIED"
     }
   ],
   "RULE-CIVPROC-218-4-1-APPLIED": [
@@ -2363,14 +2373,9 @@
       "expected": "RULE-CIVPROC-218-1"
     },
     {
-      "phrase": "가집행의 선고",
-      "path": "/pre/args/0/args/0/args/1/args/0",
-      "expected": "civilProvisionalEnforcement"
-    },
-    {
-      "phrase": "제1항 내지 제3항",
-      "path": "/pre/args/0/args/1/args/1/args/2/args/0",
-      "expected": "RULE-CIVPROC-218-4-2-APPLIED"
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVPROC-218-4-1"
     }
   ],
   "RULE-CIVPROC-218-4-2": [
@@ -2383,6 +2388,11 @@
       "phrase": "준용한다",
       "path": "/mutatis/replaceClause",
       "expected": "instrument"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
     }
   ],
   "RULE-CIVPROC-218-4-2-APPLIED": [
@@ -2392,9 +2402,9 @@
       "expected": "RULE-CIVPROC-218-2"
     },
     {
-      "phrase": "가집행의 선고",
-      "path": "/pre/args/0/args/1/args/0",
-      "expected": "civilProvisionalEnforcement"
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVPROC-218-4-2"
     }
   ],
   "RULE-CIVPROC-218-4-3": [
@@ -2407,6 +2417,11 @@
       "phrase": "준용한다",
       "path": "/mutatis/replaceClause",
       "expected": "instrument"
+    },
+    {
+      "phrase": "가집행의 선고",
+      "path": "/pre/args/1/args/0",
+      "expected": "civilProvisionalEnforcement"
     }
   ],
   "RULE-CIVPROC-218-4-3-APPLIED": [
@@ -2416,9 +2431,9 @@
       "expected": "RULE-CIVPROC-218-3"
     },
     {
-      "phrase": "가집행의 선고",
-      "path": "/pre/args/0/args/1/args/0",
-      "expected": "civilProvisionalEnforcement"
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CIVPROC-218-4-3"
     }
   ],
   "RULE-ADMIN-15-RECORD": [
@@ -2564,11 +2579,6 @@
   ],
   "RULE-AL-8-2-CURE-APPLIED": [
     {
-      "phrase": "특별한 규정이 없는 사항",
-      "path": "/normPremises/0/id",
-      "expected": "NORM-AL-CURE-SCOPE"
-    },
-    {
       "phrase": "준용한다",
       "path": "/norms/0/id",
       "expected": "NORM-AL-CURE-AVAILABLE"
@@ -2587,6 +2597,11 @@
       "phrase": "민사소송법",
       "path": "/pre/args/0/args/0/args/0",
       "expected": "CIVPROC-173-OBSTACLE"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "RULE-AL-8-2-CURE"
     }
   ],
   "RULE-AL-8-2-EXCLUSION": [
@@ -2603,11 +2618,6 @@
   ],
   "RULE-AL-8-2-EXCLUSION-APPLIED": [
     {
-      "phrase": "특별한 규정이 없는 사항",
-      "path": "/normPremises/0/id",
-      "expected": "NORM-AL-CURE-SCOPE"
-    },
-    {
       "phrase": "준용한다",
       "path": "/norms/0/id",
       "expected": "NORM-AL-CURE-NO-ADJUSTMENT"
@@ -2616,6 +2626,11 @@
       "phrase": "준용한다",
       "path": "/derivedFrom",
       "expected": "RULE-CIVPROC-173-2"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/0",
+      "expected": "RULE-AL-8-2-EXCLUSION"
     }
   ],
   "RULE-AL-18-1": [
@@ -2986,6 +3001,11 @@
       "phrase": "제30조제1항",
       "path": "/mutatis/targetRuleId",
       "expected": "RULE-AL-30-1"
+    },
+    {
+      "phrase": "집행정지의 결정",
+      "path": "/pre/args/0",
+      "expected": "RULE-AL-23-2"
     }
   ],
   "RULE-AL-23-6-APPLIED": [
@@ -2993,11 +3013,6 @@
       "phrase": "제30조제1항",
       "path": "/derivedFrom",
       "expected": "RULE-AL-30-1"
-    },
-    {
-      "phrase": "집행정지의 결정",
-      "path": "/pre/args/0/args/0",
-      "expected": "RULE-AL-23-2"
     },
     {
       "phrase": "준용한다",
@@ -3008,6 +3023,11 @@
       "phrase": "준용한다",
       "path": "/pre/args/1/args/1/args/0",
       "expected": "AL-SLOT-30-RELATED"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-23-6"
     }
   ],
   "RULE-AL-29-1-CANCEL-2017": [
@@ -3120,9 +3140,9 @@
       "expected": "RULE-AL-29-1-2017"
     },
     {
-      "phrase": "집행정지의 결정",
+      "phrase": "준용한다",
       "path": "/pre/args/0/args/0",
-      "expected": "RULE-AL-23-2"
+      "expected": "RULE-AL-29-2-STAY-2017"
     }
   ],
   "RULE-AL-29-2-LIFT-2017-APPLIED": [
@@ -3132,9 +3152,9 @@
       "expected": "RULE-AL-29-1-2017"
     },
     {
-      "phrase": "취소결정",
+      "phrase": "준용한다",
       "path": "/pre/args/0/args/0",
-      "expected": "RULE-AL-24-1"
+      "expected": "RULE-AL-29-2-LIFT-2017"
     }
   ],
   "RULE-AL-29-2-STAY": [
@@ -3163,26 +3183,26 @@
   ],
   "RULE-AL-29-2-STAY-APPLIED": [
     {
-      "phrase": "집행정지의 결정",
-      "path": "/pre/args/0/args/0",
-      "expected": "RULE-AL-23-2"
-    },
-    {
       "phrase": "제1항",
       "path": "/derivedFrom",
       "expected": "RULE-AL-29-1"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-29-2-STAY"
     }
   ],
   "RULE-AL-29-2-LIFT-APPLIED": [
     {
-      "phrase": "취소결정",
-      "path": "/pre/args/0/args/0",
-      "expected": "RULE-AL-24-1"
-    },
-    {
       "phrase": "제1항",
       "path": "/derivedFrom",
       "expected": "RULE-AL-29-1"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-AL-29-2-LIFT"
     }
   ],
   "RULE-AL-30-1": [
@@ -3308,11 +3328,6 @@
       "expected": "adminFinalDate"
     },
     {
-      "phrase": "절차의 위법",
-      "path": "/pre/args/1/args/1/args/1/args/1/args/0",
-      "expected": "adminProceduralGround"
-    },
-    {
       "phrase": "신청에 따른 처분",
       "path": "/pre/args/1/args/0/args/0",
       "expected": "adminPriorApplication"
@@ -3321,6 +3336,11 @@
       "phrase": "제2항",
       "path": "/derivedFrom",
       "expected": "RULE-AL-30-2"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/1/args/1/args/0",
+      "expected": "RULE-AL-30-3"
     }
   ],
   "RULE-AL-31-1": [
@@ -3573,6 +3593,11 @@
       "phrase": "준용한다",
       "path": "/derivedFrom",
       "expected": "RULE-CPA-423"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CCA-47-5"
     }
   ],
   "RULE-CCA-47-5-DISMISS": [
@@ -3597,6 +3622,11 @@
       "phrase": "준용한다",
       "path": "/pre/args/1/args/1/args/0",
       "expected": "retrialCourtFoundNoReason"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CCA-47-5-DISMISS"
     }
   ],
   "RULE-CCA-47-5-REPEAT": [
@@ -3626,6 +3656,11 @@
       "phrase": "준용한다",
       "path": "/pre/args/1/args/1/args/1/args/1/args/0",
       "expected": "CPA-SLOT-434-2-SAME"
+    },
+    {
+      "phrase": "준용한다",
+      "path": "/pre/args/0/args/0",
+      "expected": "RULE-CCA-47-5-REPEAT"
     }
   ],
   "RULE-CPA-434-1": [

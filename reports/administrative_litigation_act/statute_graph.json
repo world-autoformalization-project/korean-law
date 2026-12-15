@@ -1016,7 +1016,7 @@
     [
       "RULE-AL-29-2-STAY-2017-APPLIED",
       "supportedBy",
-      "RULE-AL-23-2"
+      "RULE-AL-29-2-STAY-2017"
     ],
     [
       "RULE-AL-29-2-LIFT-2017-APPLIED",
@@ -1031,7 +1031,7 @@
     [
       "RULE-AL-29-2-LIFT-2017-APPLIED",
       "supportedBy",
-      "RULE-AL-24-1"
+      "RULE-AL-29-2-LIFT-2017"
     ],
     [
       "RULE-AL-29-2-STAY-APPLIED",
@@ -1046,7 +1046,7 @@
     [
       "RULE-AL-29-2-STAY-APPLIED",
       "supportedBy",
-      "RULE-AL-23-2"
+      "RULE-AL-29-2-STAY"
     ],
     [
       "RULE-AL-29-2-LIFT-APPLIED",
@@ -1061,7 +1061,7 @@
     [
       "RULE-AL-29-2-LIFT-APPLIED",
       "supportedBy",
-      "RULE-AL-24-1"
+      "RULE-AL-29-2-LIFT"
     ],
     [
       "RULE-AL-23-6-APPLIED",
@@ -1076,7 +1076,7 @@
     [
       "RULE-AL-23-6-APPLIED",
       "supportedBy",
-      "RULE-AL-23-2"
+      "RULE-AL-23-6"
     ],
     [
       "RULE-AL-30-3-APPLIED",
@@ -1086,6 +1086,11 @@
     [
       "RULE-AL-30-3-APPLIED",
       "references",
+      "RULE-AL-30-3"
+    ],
+    [
+      "RULE-AL-30-3-APPLIED",
+      "supportedBy",
       "RULE-AL-30-3"
     ],
     [
@@ -1111,7 +1116,7 @@
     [
       "RULE-AL-8-2-CURE-APPLIED",
       "supportedBy",
-      "RULE-AL-5-CURE"
+      "RULE-AL-8-2-CURE"
     ],
     [
       "RULE-AL-8-2-CURE-APPLIED",
@@ -1123,13 +1128,6 @@
       "supportsNorm",
       {
         "norm": "NORM-AL-CURE-AVAILABLE"
-      }
-    ],
-    [
-      "RULE-AL-8-2-CURE-APPLIED",
-      "requiresNorm",
-      {
-        "norm": "NORM-AL-CURE-SCOPE"
       }
     ],
     [
@@ -1145,6 +1143,11 @@
     [
       "RULE-AL-8-2-EXCLUSION-APPLIED",
       "supportedBy",
+      "RULE-AL-8-2-EXCLUSION"
+    ],
+    [
+      "RULE-AL-8-2-EXCLUSION-APPLIED",
+      "supportedBy",
       "RULE-CIVPROC-173-1-START"
     ],
     [
@@ -1152,13 +1155,6 @@
       "supportsNorm",
       {
         "norm": "NORM-AL-CURE-NO-ADJUSTMENT"
-      }
-    ],
-    [
-      "RULE-AL-8-2-EXCLUSION-APPLIED",
-      "requiresNorm",
-      {
-        "norm": "NORM-AL-CURE-SCOPE"
       }
     ]
   ],
@@ -14987,7 +14983,7 @@
         {
           "key": {
             "args": [
-              "administrative_stay_in_force",
+              "administrative_stay_order",
               [
                 "disposition",
                 "part",
@@ -14999,7 +14995,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-23-2"
+            "RULE-AL-29-2-STAY-2017"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -15015,10 +15011,10 @@
         "args": [
           {
             "args": [
-              "RULE-AL-23-2",
+              "RULE-AL-29-2-STAY-2017",
               {
                 "args": [
-                  "administrative_stay_in_force",
+                  "administrative_stay_order",
                   [
                     "disposition",
                     "part",
@@ -15094,7 +15090,7 @@
         {
           "key": {
             "args": [
-              "administrative_stay_lifting_in_force",
+              "administrative_stay_lifted",
               [
                 "disposition",
                 "part",
@@ -15106,7 +15102,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-24-1"
+            "RULE-AL-29-2-LIFT-2017"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -15122,10 +15118,10 @@
         "args": [
           {
             "args": [
-              "RULE-AL-24-1",
+              "RULE-AL-29-2-LIFT-2017",
               {
                 "args": [
-                  "administrative_stay_lifting_in_force",
+                  "administrative_stay_lifted",
                   [
                     "disposition",
                     "part",
@@ -15201,7 +15197,7 @@
         {
           "key": {
             "args": [
-              "administrative_stay_in_force",
+              "administrative_stay_order",
               [
                 "disposition",
                 "part",
@@ -15213,7 +15209,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-23-2"
+            "RULE-AL-29-2-STAY"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -15229,10 +15225,10 @@
         "args": [
           {
             "args": [
-              "RULE-AL-23-2",
+              "RULE-AL-29-2-STAY",
               {
                 "args": [
-                  "administrative_stay_in_force",
+                  "administrative_stay_order",
                   [
                     "disposition",
                     "part",
@@ -15308,7 +15304,7 @@
         {
           "key": {
             "args": [
-              "administrative_stay_lifting_in_force",
+              "administrative_stay_lifted",
               [
                 "disposition",
                 "part",
@@ -15320,7 +15316,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-24-1"
+            "RULE-AL-29-2-LIFT"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -15336,10 +15332,10 @@
         "args": [
           {
             "args": [
-              "RULE-AL-24-1",
+              "RULE-AL-29-2-LIFT",
               {
                 "args": [
-                  "administrative_stay_lifting_in_force",
+                  "administrative_stay_lifted",
                   [
                     "disposition",
                     "part",
@@ -15422,7 +15418,7 @@
         {
           "key": {
             "args": [
-              "administrative_stay_in_force",
+              "administrative_stay_invokes_agency_binding",
               [
                 "disposition",
                 "part",
@@ -15434,7 +15430,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-23-2"
+            "RULE-AL-23-6"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -15450,10 +15446,10 @@
         "args": [
           {
             "args": [
-              "RULE-AL-23-2",
+              "RULE-AL-23-6",
               {
                 "args": [
-                  "administrative_stay_in_force",
+                  "administrative_stay_invokes_agency_binding",
                   [
                     "disposition",
                     "part",
@@ -15572,22 +15568,24 @@
         {
           "key": {
             "args": [
-              "administrative_court_cancelled_part",
+              "administrative_procedural_cancellation",
               [
                 "disposition",
                 "part",
-                "judicialAct"
+                "judicialAct",
+                "agency",
+                "priorApplication",
+                "applicant"
               ]
             ],
             "op": "institution"
           },
-          "kind": "readsJudgment",
+          "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-AL-29-1-CANCEL-2017",
-            "RULE-AL-29-1-CANCEL"
+            "RULE-AL-30-3"
           ],
-          "site": "/pre/args/1/args/1/args/0",
+          "site": "/pre/args/1/args/1",
           "stipulable": false
         }
       ],
@@ -15629,49 +15627,23 @@
               },
               {
                 "args": [
+                  "RULE-AL-30-3",
                   {
                     "args": [
-                      {
-                        "args": [
-                          "administrative_court_cancelled_part",
-                          [
-                            "disposition",
-                            "part",
-                            "judicialAct"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
+                      "administrative_procedural_cancellation",
+                      [
+                        "disposition",
+                        "part",
+                        "judicialAct",
+                        "agency",
+                        "priorApplication",
+                        "applicant"
+                      ]
                     ],
-                    "op": "judgment"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          "adminPriorApplication",
-                          "이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임",
-                          null,
-                          null,
-                          null
-                        ],
-                        "op": "fact"
-                      },
-                      {
-                        "args": [
-                          "adminProceduralGround",
-                          "이 부분의 취소 이유가 절차의 위법임",
-                          null,
-                          null,
-                          null
-                        ],
-                        "op": "fact"
-                      }
-                    ],
-                    "op": "and"
+                    "op": "institution"
                   }
                 ],
-                "op": "and"
+                "op": "supportedBy"
               }
             ],
             "op": "and"
@@ -15766,7 +15738,7 @@
         {
           "key": {
             "args": [
-              "procedural_cure_obstacle_ended",
+              "administrative_cure_period_condition",
               [
                 "cureApplicant",
                 "missedAct"
@@ -15777,68 +15749,15 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-CIVPROC-173-1-START"
+            "RULE-AL-8-2-CURE"
           ],
-          "site": "/pre/args/1/args/1/args/0",
-          "stipulable": false
-        },
-        {
-          "key": {
-            "args": [
-              "administrative_cure_abroad",
-              [
-                "cureApplicant",
-                "missedAct"
-              ]
-            ],
-            "op": "institution"
-          },
-          "kind": "supportedBy",
-          "negative": true,
-          "producers": [
-            "RULE-AL-5-CURE"
-          ],
-          "site": "/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0",
-          "stipulable": false
-        },
-        {
-          "key": {
-            "args": [
-              "administrative_cure_abroad",
-              [
-                "cureApplicant",
-                "missedAct"
-              ]
-            ],
-            "op": "institution"
-          },
-          "kind": "supportedBy",
-          "negative": false,
-          "producers": [
-            "RULE-AL-5-CURE"
-          ],
-          "site": "/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0",
+          "site": "/pre/args/1/args/1",
           "stipulable": false
         }
       ],
       "level": 5,
       "mandatory": true,
       "mutatis": null,
-      "normPremises": [
-        {
-          "id": "NORM-AL-CURE-SCOPE",
-          "key": {
-            "args": [
-              "administrative_cure_basis",
-              [
-                "cureApplicant",
-                "missedAct"
-              ]
-            ],
-            "op": "institution"
-          }
-        }
-      ],
       "norms": [
         {
           "id": "NORM-AL-CURE-AVAILABLE",
@@ -15900,306 +15819,19 @@
               },
               {
                 "args": [
+                  "RULE-AL-8-2-CURE",
                   {
                     "args": [
-                      "RULE-CIVPROC-173-1-START",
-                      {
-                        "args": [
-                          "procedural_cure_obstacle_ended",
-                          [
-                            "cureApplicant",
-                            "missedAct"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
+                      "administrative_cure_period_condition",
+                      [
+                        "cureApplicant",
+                        "missedAct"
+                      ]
                     ],
-                    "op": "supportedBy"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "dayLE": {
-                                  "days": 15,
-                                  "earlier": {
-                                    "event": {
-                                      "key": "cureObstacleEndedDate"
-                                    }
-                                  },
-                                  "later": "asOf"
-                                }
-                              }
-                            ],
-                            "op": "temporal"
-                          }
-                        ],
-                        "op": "not"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              "RULE-AL-5-CURE",
-                                              {
-                                                "args": [
-                                                  "administrative_cure_abroad",
-                                                  [
-                                                    "cureApplicant",
-                                                    "missedAct"
-                                                  ]
-                                                ],
-                                                "op": "institution"
-                                              }
-                                            ],
-                                            "op": "supportedBy"
-                                          },
-                                          {
-                                            "args": [
-                                              {
-                                                "args": [
-                                                  "curePartyAbroadAtRemoval",
-                                                  "사유가 없어진 당시 이 당사자가 외국에 있었음",
-                                                  null,
-                                                  null,
-                                                  null
-                                                ],
-                                                "op": "fact"
-                                              },
-                                              {
-                                                "args": [
-                                                  "AL-SLOT-8-FOREIGN",
-                                                  "이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가"
-                                                ],
-                                                "op": "legalAssessment"
-                                              }
-                                            ],
-                                            "op": "and"
-                                          }
-                                        ],
-                                        "op": "or"
-                                      }
-                                    ],
-                                    "op": "not"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              {
-                                                "dayLE": {
-                                                  "days": 31,
-                                                  "earlier": {
-                                                    "event": {
-                                                      "key": "cureObstacleEndedDate"
-                                                    }
-                                                  },
-                                                  "later": "asOf"
-                                                }
-                                              }
-                                            ],
-                                            "op": "temporal"
-                                          }
-                                        ],
-                                        "op": "not"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "args": [
-                                              "cureThirtyExtended",
-                                              "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
-                                              null,
-                                              null,
-                                              null
-                                            ],
-                                            "op": "fact"
-                                          },
-                                          {
-                                            "args": [
-                                              {
-                                                "dayLE": {
-                                                  "days": 0,
-                                                  "earlier": "asOf",
-                                                  "later": {
-                                                    "event": {
-                                                      "key": "cureThirtyAdjustedEnd"
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            ],
-                                            "op": "temporal"
-                                          }
-                                        ],
-                                        "op": "and"
-                                      }
-                                    ],
-                                    "op": "or"
-                                  }
-                                ],
-                                "op": "or"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      "cureTwoWeeksExtended",
-                                      "2주 말일의 토요일·공휴일 연장과 조정일이 확인됨",
-                                      null,
-                                      null,
-                                      null
-                                    ],
-                                    "op": "fact"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "dayLE": {
-                                          "days": 0,
-                                          "earlier": "asOf",
-                                          "later": {
-                                            "event": {
-                                              "key": "cureTwoWeeksAdjustedEnd"
-                                            }
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "op": "temporal"
-                                  }
-                                ],
-                                "op": "and"
-                              }
-                            ],
-                            "op": "and"
-                          },
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      "RULE-AL-5-CURE",
-                                      {
-                                        "args": [
-                                          "administrative_cure_abroad",
-                                          [
-                                            "cureApplicant",
-                                            "missedAct"
-                                          ]
-                                        ],
-                                        "op": "institution"
-                                      }
-                                    ],
-                                    "op": "supportedBy"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          "curePartyAbroadAtRemoval",
-                                          "사유가 없어진 당시 이 당사자가 외국에 있었음",
-                                          null,
-                                          null,
-                                          null
-                                        ],
-                                        "op": "fact"
-                                      },
-                                      {
-                                        "args": [
-                                          "AL-SLOT-8-FOREIGN",
-                                          "이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가"
-                                        ],
-                                        "op": "legalAssessment"
-                                      }
-                                    ],
-                                    "op": "and"
-                                  }
-                                ],
-                                "op": "or"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          {
-                                            "dayLE": {
-                                              "days": 31,
-                                              "earlier": {
-                                                "event": {
-                                                  "key": "cureObstacleEndedDate"
-                                                }
-                                              },
-                                              "later": "asOf"
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
-                                      }
-                                    ],
-                                    "op": "not"
-                                  },
-                                  {
-                                    "args": [
-                                      {
-                                        "args": [
-                                          "cureThirtyExtended",
-                                          "30일 말일의 토요일·공휴일 연장과 조정일이 확인됨",
-                                          null,
-                                          null,
-                                          null
-                                        ],
-                                        "op": "fact"
-                                      },
-                                      {
-                                        "args": [
-                                          {
-                                            "dayLE": {
-                                              "days": 0,
-                                              "earlier": "asOf",
-                                              "later": {
-                                                "event": {
-                                                  "key": "cureThirtyAdjustedEnd"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        ],
-                                        "op": "temporal"
-                                      }
-                                    ],
-                                    "op": "and"
-                                  }
-                                ],
-                                "op": "or"
-                              }
-                            ],
-                            "op": "and"
-                          }
-                        ],
-                        "op": "or"
-                      }
-                    ],
-                    "op": "or"
+                    "op": "institution"
                   }
                 ],
-                "op": "and"
+                "op": "supportedBy"
               }
             ],
             "op": "and"
@@ -16278,26 +15910,30 @@
           ],
           "site": "/pre/args/0",
           "stipulable": false
-        }
-      ],
-      "level": 5,
-      "mandatory": true,
-      "mutatis": null,
-      "normPremises": [
+        },
         {
-          "id": "NORM-AL-CURE-SCOPE",
           "key": {
             "args": [
-              "administrative_cure_basis",
+              "administrative_cure_adjustment_referral",
               [
                 "cureApplicant",
                 "missedAct"
               ]
             ],
             "op": "institution"
-          }
+          },
+          "kind": "supportedBy",
+          "negative": false,
+          "producers": [
+            "RULE-AL-8-2-EXCLUSION"
+          ],
+          "site": "/pre/args/1",
+          "stipulable": false
         }
       ],
+      "level": 5,
+      "mandatory": true,
+      "mutatis": null,
       "norms": [
         {
           "id": "NORM-AL-CURE-NO-ADJUSTMENT",
@@ -16336,224 +15972,19 @@
           },
           {
             "args": [
+              "RULE-AL-8-2-EXCLUSION",
               {
                 "args": [
-                  {
-                    "args": [
-                      "adminCureForAnnulment",
-                      "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
-                      null,
-                      null,
-                      null
-                    ],
-                    "op": "fact"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          [
-                            "adminCureForRetrial"
-                          ],
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "adminCureForRetrial",
-                                  "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "not"
-                          },
-                          {
-                            "args": [
-                              "eq",
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              },
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              }
-                            ],
-                            "op": "cmp"
-                          }
-                        ],
-                        "op": "guarded",
-                        "stipulationKeys": []
-                      },
-                      {
-                        "args": [
-                          [
-                            "civilPeremptoryMissed"
-                          ],
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "civilPeremptoryMissed",
-                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "not"
-                          },
-                          {
-                            "args": [
-                              "eq",
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              },
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              }
-                            ],
-                            "op": "cmp"
-                          }
-                        ],
-                        "op": "guarded",
-                        "stipulationKeys": []
-                      }
-                    ],
-                    "op": "and"
-                  }
+                  "administrative_cure_adjustment_referral",
+                  [
+                    "cureApplicant",
+                    "missedAct"
+                  ]
                 ],
-                "op": "and"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      "adminCureForRetrial",
-                      "추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함",
-                      null,
-                      null,
-                      null
-                    ],
-                    "op": "fact"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          [
-                            "civilPeremptoryMissed"
-                          ],
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "civilPeremptoryMissed",
-                                  "이 당사자가 해당 민사소송행위의 불변기간을 놓침",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "not"
-                          },
-                          {
-                            "args": [
-                              "eq",
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              },
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              }
-                            ],
-                            "op": "cmp"
-                          }
-                        ],
-                        "op": "guarded",
-                        "stipulationKeys": []
-                      },
-                      {
-                        "args": [
-                          [
-                            "adminCureForAnnulment"
-                          ],
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  "adminCureForAnnulment",
-                                  "추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함",
-                                  null,
-                                  null,
-                                  null
-                                ],
-                                "op": "fact"
-                              }
-                            ],
-                            "op": "not"
-                          },
-                          {
-                            "args": [
-                              "eq",
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              },
-                              {
-                                "args": [
-                                  0,
-                                  "scalar"
-                                ],
-                                "op": "const"
-                              }
-                            ],
-                            "op": "cmp"
-                          }
-                        ],
-                        "op": "guarded",
-                        "stipulationKeys": []
-                      }
-                    ],
-                    "op": "and"
-                  }
-                ],
-                "op": "and"
+                "op": "institution"
               }
             ],
-            "op": "or"
+            "op": "supportedBy"
           }
         ],
         "op": "and"
