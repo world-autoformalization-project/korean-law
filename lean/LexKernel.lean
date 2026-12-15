@@ -30,6 +30,7 @@ import LexKernel.InputSchemaTests
 import LexKernel.LegalAssessmentTests
 import LexKernel.RulePartitionTests
 import LexKernel.ExpressiveBoundary
+import LexKernel.JudgmentBoundaryTests
 import LexKernel.CompletionBoundary
 import LexKernel.NamedCondition
 import LexKernel.Refinement

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolve explicit norm references through dated rule paths and preserve separate source and rule identities.
 - Add dated legal assessments without burden defaults and preserve unresolved judgments in civil exceptions.
 - Count a single monetary performance once across multiple legal grounds and retain its amount bounds.
+- Characterize which epistemic judgments one fixed program can jointly express over named partial facts and synthesize independent rules for them.
 - Prove the partial-table representation boundary and report minimum-cost conflicts for correlated slot readings.
 - Evaluate explicit or exhaustive slot assignments while keeping the original case and rejected rows observable.
 - Assess multiple independent review records for one dispute with an explicit disclosure cutoff.
