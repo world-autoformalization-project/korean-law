@@ -145,11 +145,40 @@ theorem Program.originTable_unique (p : Program) (t : p.OriginTable) :
   cases t with
   | mk paths h => subst paths; rfl
 
-/-- An alternative producer of the public conclusion cannot supply the
-    named witness. Only a producer excluded by temporal selection is a gap. -/
-def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
+/-- A gap concerns a declared edition absent from this selection. -/
+def Program.missingEdition (p : Program) (id : String) (matchesRule : StatutoryRule → Bool) : Bool :=
   !p.closedSlice && !p.rules.any (·.id == id) &&
-    p.editions.any (fun r => !r.closedHistory && r.id == id && r.claims.contains k.canonical)
+    p.editions.any (fun r => !r.closedHistory && r.id == id && matchesRule r)
+
+/-- An alternative producer of the public conclusion cannot supply the named witness. -/
+def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
+  p.missingEdition id (fun r => r.claims.contains k.canonical)
+
+/-- A missing edition must not turn into an out-of-bounds index that
+    would make negation succeed or become valid after appending a rule. -/
+def Program.validityAtom (p : Program) (id : String) : CoreAtom :=
+  match p.rules.findIdx? (·.id == id) with
+  | some i => .normValid i
+  | none => .fixedJudgment (if p.missingEdition id (fun _ => true) then .tUnknown else .tFalse)
+
+theorem Program.validityAtom_index (p : Program) (id : String) (i : Nat)
+    (row : p.validityAtom id = .normValid i) : ∃ h : i < p.rules.length, p.rules[i].id = id := by
+  unfold validityAtom at row
+  split at row
+  · rename_i j found
+    cases row
+    obtain ⟨h,ok,_⟩ := List.findIdx?_eq_some_iff_getElem.mp found
+    exact ⟨h, by simpa using ok⟩
+  · contradiction
+
+theorem Program.validityAtom_gap (p : Program) (id : String)
+    (absent : p.rules.any (·.id == id) = false) :
+    p.validityAtom id = .fixedJudgment
+      (if !p.closedSlice && p.editions.any (fun r => !r.closedHistory && r.id == id)
+       then .tUnknown else .tFalse) := by
+  have missing : p.rules.findIdx? (·.id == id) = none := by
+    simpa [List.findIdx?_eq_none_iff] using absent
+  simp [validityAtom,missing,missingEdition,absent]
 
 /-- A query can name an unavailable version or even a nonexistent producer.
     Validate the canonical claim against the active row before looking in
@@ -492,8 +521,6 @@ def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List St
   let _ ← inputDiagnostics packages c
   for r in rules do
     for leaf in r.leaves do
-      if let .normValid id := leaf then
-        unless rules.any (·.id == id) do throw ("unavailable norm: " ++ id)
       if let .fact key _ _ bearer role policy := leaf then
         if (c.fact key).isSome && (evidence c key).isNone then throw ("expected boolean evidence: " ++ key)
         if let some (.unproven who _) := evidence c key then
@@ -604,7 +631,7 @@ theorem Semantics.reserve_known (e : CaseEnv) (n derived : Bool) (b : Bool) :
   | .supportedBy id k =>
     if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
     else .atom (.judgment (p.keys.length + table.paths.indexOf (id,k.canonical)))
-  | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
+  | .normValid id => .atom (p.validityAtom id)
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
   | .temporal t => .cConst (.ok (optBoolToTruth3 (t.holds c.timeline)))
   | .absent k => .cConst (.ok (c.absent k))

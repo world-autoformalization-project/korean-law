@@ -118,18 +118,26 @@ private def expired := do
 #guard (run {disputed with burdens := disputed.burdens ++ disputed.burdens}).toOption.isNone
 #guard (run {attack with arguments := [{objection with premises := [.institution "missing" []]}]}).toOption.isNone
 
--- A stale or malformed selection must not gain a valid norm by appending
--- a new argument at the old indexOf sentinel.
+-- Appending an argument cannot fill a gap in the registered history.
+-- An undeclared reference or stale selection still fails validation.
 private def standalone : Dispute := {arguments := [objection],attacks := []}
-private def invalidReference := {original with pre := ConditionExpr.normValid "expired"}
-private def old := {alternative with
+private def inquiry := {original with pre := ConditionExpr.normValid "expired"}
+private def old := {original with
+  pre := .fact "claim" "claim"
   id := "expired"
   source := {alternative.source with endDate := some ⟨2026,4,2⟩}}
-private def invalidPackage : StatutePackage :=
-  { Laws.Statutes.HousingLease.statute with rules := [invalidReference,old] }
-#guard (resolveCase [invalidPackage] record ctx standalone).toOption.isNone
+private def selected (others : List StatutoryRule) : StatutePackage :=
+  {lawPath := "test", statuteId := "test", title := "test", rules := inquiry :: others}
+private def extended (closed : Bool) (d : Dispute) := do
+  let pkg := selected [{old with closedHistory := closed}]
+  let result ← resolveCase [pkg] record ctx d
+  result.status .pleadingClosure inquiry.id
+#guard (extended false {arguments := [],attacks := []}).toOption == some .tUnknown
+#guard (extended false standalone).toOption == some .tUnknown
+#guard (extended true standalone).toOption == some .tFalse
+#guard (resolveCase [selected []] record ctx standalone).toOption.isNone
 private def malformed : Program :=
-  {rules := [invalidReference], keys := invalidReference.claims, tables := []}
+  {rules := [inquiry], keys := inquiry.claims, tables := []}
 #guard (resolve malformed record ctx standalone).toOption.isNone
 #guard (resolve {malformed with rules := [original], keys := []} record ctx standalone).toOption.isNone
 private def stale := do

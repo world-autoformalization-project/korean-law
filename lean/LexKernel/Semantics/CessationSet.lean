@@ -200,7 +200,7 @@ theorem missing_path_open (fs : List Finding) (m : StatutePackage) (r : Statutor
       .atom (.fixedJudgment .tUnknown) := by
   have gap := (limits_open_gap fs m r day before f mem hit after).2
   have witness : p.missingOrigin r.id r.primary = true := by
-    simp only [Program.missingOrigin,complete,missing,Bool.not_false,Bool.true_and]
+    simp only [Program.missingOrigin,Program.missingEdition,complete,missing,Bool.not_false,Bool.true_and]
     refine List.any_eq_true.mpr ⟨_,registered,?_⟩
     simp only [gap,Bool.not_false,Bool.true_and]
     rcases limits_origin fs m r with same | ⟨_,_,_,changed⟩

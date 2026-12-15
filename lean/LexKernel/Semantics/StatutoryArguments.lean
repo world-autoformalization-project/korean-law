@@ -57,7 +57,9 @@ private def checkSelection (p : Program) (c : Case) : Except String Unit := do
       throw "unbound statutory conclusion"
     for leaf in r.leaves do
       match leaf with
-      | .normValid id => unless ids.contains id do throw ("unavailable norm: " ++ id)
+      | .normValid id =>
+        unless ids.contains id || p.editions.any (·.id == id) || p.closedSlice do
+          throw ("unknown norm: " ++ id)
       | .judgment k | .supportedBy _ k =>
         unless p.keys.contains k.canonical do throw "unbound statutory premise"
       | _ => pure ()

@@ -206,6 +206,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Preserve uncertainty in historical norm validity queries when a declared edition falls outside its recorded coverage.
 - Preserve the edition selected by an explicit statutory anchor when an exercise or status is assessed on a later date.
 - Keep legal fictions and presumptions out of submitted evidence in statutory and argument evaluation, including withheld observations.
 - Reject ambiguous JSON before locking source files and render review sheets and module reports from the same verified rule comparisons.

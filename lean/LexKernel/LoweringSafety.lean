@@ -38,7 +38,7 @@ noncomputable def Program.sourceFormula (p : Program) (c : Case) (l : EvalLayer)
           fallback.assess e standard bearer role who negative))
   | .slot s => .atom s.atom
   | .judgment k => .atom (.judgment (p.keys.indexOf k.canonical))
-  | .normValid id => .atom (.normValid ((p.rules.map (·.id)).indexOf id))
+  | .normValid id => .atom (p.validityAtom id)
   | .supportedBy id k =>
     if let some v := p.resolvedOrigin id k then .atom (.fixedJudgment v)
     else .atom (.judgment (p.keys.length + p.origins.indexOf (id,k.canonical)))
