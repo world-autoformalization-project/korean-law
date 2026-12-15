@@ -436,8 +436,7 @@ def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
   let allRules ← checkedRules packages
   let names := ObservationKeys.ofRules allRules
-  names.checkGuards c
-  names.checkSlots c
+  names.checkRecord c
   let c := c.atRecord
   let editions := allRules.filter fun r => slice.isEmpty || slice.contains r.id
   let rules := bindNorms editions (editions.filter (·.activeAt c))

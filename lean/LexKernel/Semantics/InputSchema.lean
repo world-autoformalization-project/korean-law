@@ -44,6 +44,22 @@ def hasVisibleText (s : String) : Bool :=
       !(0x200B ≤ n && n ≤ 0x200F) && !(0x202A ≤ n && n ≤ 0x202E) &&
       !(0x2060 ≤ n && n ≤ 0x206F) && ![0xAD,0x115F,0x1160,0x2800,0x3164,0xFFA0].contains n
 
+/-- The evidence algebra also describes the results of legal inferences.
+    A reported observation cannot itself enact a presumption or a fiction. -/
+def EpistemicStatus.checkObservation : EpistemicStatus String → Except String Unit
+  | .proved _ | .disproved _ => pure ()
+  | .unproven who _ =>
+    if hasVisibleText who then pure () else throw "missing burden bearer"
+  | .presumed .. | .legalFiction .. => throw "presumption or fiction is not an observation"
+
+theorem EpistemicStatus.observation_iff (e : EpistemicStatus String) :
+    e.checkObservation = .ok () ↔
+    (match e with
+      | .proved _ | .disproved _ => True
+      | .unproven who _ => hasVisibleText who = true
+      | .presumed .. | .legalFiction .. => False) := by
+  cases e <;> simp [checkObservation, pure, Except.pure, throw, Except.error]
+
 /-- Preserve order and multiplicity. Validation must still see conflicting
     declarations. Callers choose the editions before projecting the leaves. -/
 def slotOccurrences (leaves : List ConditionExpr) : List OpenSlot :=

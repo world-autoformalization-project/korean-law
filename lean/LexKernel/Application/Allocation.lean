@@ -171,8 +171,7 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
   let roles := plans.filterMap fun s => s.plan.map (·.groupRole)
   for row in rows do
     -- Grouping projects each input to the visible record.
-    names.checkGuards row.input
-    names.checkSlots row.input
+    names.checkRecord row.input
     if row.unresolved.any (fun role => !roles.contains role ||
         plans.any (fun s => s.plan.any (·.identityRole == role))) then
       throw "unknown entity ID outside grouping role"

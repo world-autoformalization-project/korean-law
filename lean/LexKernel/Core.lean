@@ -134,14 +134,6 @@ def EpistemicStatus.isRebuttable {Actor : Type} : EpistemicStatus Actor -> Bool
   | .disproved _    => true
   | .unproven _ _   => true
 
-/-- Non Liquet(진위불명) 해결: 법문상 입증책임 규칙에 따른 결정론적 귀결 -/
-def EpistemicStatus.resolvesTo {Actor : Type} : EpistemicStatus Actor -> Bool
-  | .proved _       => true
-  | .disproved _    => false
-  | .legalFiction _ => true
-  | .presumed _ _   => true    -- 반증이 없는 한 참으로 취급
-  | .unproven _ _   => false   -- 입증책임자 불이익(요건 미충족) 귀결
-
 /-- C4 (축 3): 불확정개념의 '빈 슬롯' 유형 선언 (구체 판단 기준은 Plane 2에서 주입) -/
 inductive SlotKind where
   | empiricalSlot     (unit : String)          -- 예: "상당한 기간"
@@ -556,7 +548,7 @@ def resolveUnprovenUnderBurden
     let effectiveNegated : Bool := (branch == .exceptions) != negatedInBranch
     if wantsRuleActive then effectiveNegated else !effectiveNegated
 
-/-- Optional ProofStandard-aware pure K3 mapping (matches TS `resolveEpistemic3Val(status, reqStd?)`). -/
+/-- Epistemic support before allocating any procedural risk. -/
 def EpistemicStatus.resolvesTo3Opt {Actor : Type}
     (s : EpistemicStatus Actor) (req : Option ProofStandard) : Truth3 :=
   match s with
@@ -571,6 +563,10 @@ def EpistemicStatus.resolvesTo3Opt {Actor : Type}
   | .legalFiction _ => .tTrue
   | .presumed _ _   => .tTrue
   | .unproven _ _   => .tUnknown
+
+theorem EpistemicStatus.unproven_is_unknown {Actor : Type} (a : Actor)
+    (s : ProofStandard) (required : Option ProofStandard) :
+    (EpistemicStatus.unproven a s).resolvesTo3Opt required = .tUnknown := rfl
 
 /-- Only an assigned risk can settle an evidentiary unknown. The caller
     resolves any explicit permission to read a reported bearer first. -/

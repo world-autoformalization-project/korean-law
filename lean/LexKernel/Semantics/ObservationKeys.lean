@@ -123,7 +123,7 @@ def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputCon
 
 /-- A guard checks presence, so a malformed observation must not count as
     a detail. Even a withheld value cannot reserve a different channel. -/
-def checkGuards (v : ObservationKeys) (c : Case) : Except String Unit := do
+private def checkGuards (v : ObservationKeys) (c : Case) : Except String Unit := do
   for key in v.guards do
     let event := v.events.contains key
     let slot := v.slots.contains key
@@ -134,18 +134,28 @@ def checkGuards (v : ObservationKeys) (c : Case) : Except String Unit := do
       throw ("misplaced guard observation: " ++ key)
 
 /-- Check raw answers before the record cutoff, including inactive editions. -/
-def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := do
+private def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := do
   for s in v.slotDeclarations do
     let k := s.id
     if (c.fact k).isSome || (c.timeline.event k).isSome || (c.recorded k).isSome ||
         (c.rosters.lookup k).isSome then throw ("misplaced slot: " ++ k)
     match s with
-    | .proof _ => if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
+    | .proof _ =>
+      if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
+      if let some e := c.slot k then e.checkObservation
     | .legal .. =>
       if (c.slot k).isSome then throw ("expected legal assessment: " ++ k)
       if let some a := c.assessment k then
         unless hasVisibleText a.basis && hasVisibleText a.reason do
           throw ("missing assessment basis or reason: " ++ k)
+
+/-- Run on the original record. Selection by disclosure date, branch or
+    version must not turn a legal conclusion into a submitted observation. -/
+def checkRecord (v : ObservationKeys) (c : Case) : Except String Unit := do
+  v.checkGuards c
+  v.checkSlots c
+  for k in v.facts.eraseDups do
+    if let some (.evidence e) := c.fact k then e.checkObservation
 
 end ObservationKeys
 

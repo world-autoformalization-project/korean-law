@@ -60,9 +60,7 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   if (raw.timeline.event "asOf").isSome || dates.any (·.any fun d => Date.parse d.iso != some d) then
     throw "invalid observation date or cutoff"
   match raw.slot source with
-  | some (.proved _) | some (.disproved _) => pure ()
-  | some (.unproven who _) => if isBlankString who then throw "empty burden bearer"
-  | some _ => throw "presumption or fiction is not an observation"
+  | some e => e.checkObservation
   | none =>
     if (raw.evidenceFrom source).isSome || (raw.disclosed source).isSome then
       throw "dates without slot evidence"
@@ -79,7 +77,7 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   checkSharedObservations all
   checkRosters (all.filter (·.activeAt raw.atRecord)) raw.rosters
   let names := ObservationKeys.ofRules all
-  names.checkSlots raw
+  names.checkRecord raw
   if (names.events ++ names.facts ++ names.rosters ++ names.slots).contains source then
     throw "source must be independent of statutory inputs"
 

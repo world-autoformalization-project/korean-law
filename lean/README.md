@@ -260,3 +260,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [민법 취소](../docs/semantics/civil-cancellation.md)는 제삼자 해당성과 대리권 범위를 법률상 평가로 받고 관여 사실과 대리의 근거 사실은 따로 확인합니다. [상속 적용례](../docs/semantics/succession.md)에서도 행위일, 법정 행위 해당성 평가, 상속권 상실을 구분합니다.
 
 `inquiryGroups`는 단일 사건 평가에서 제공합니다. 배분에서는 각 행 안에 심사 요청을 전달할 수 있습니다. 공동 심사 모드의 별도 입력 형식에는 이 요청을 지원하지 않습니다.
+
+`EpistemicStatus.checkObservation`은 사건 자료와 법률상 도출을 구별합니다. `ObservationKeys.checkRecord`는 공개일에 따른 필터링 전에 선언된 관찰 자료를 확인합니다. 논증에서도 같은 검사를 수행합니다. 증명 실패를 일괄 거짓으로 읽던 `resolvesTo`는 제거했습니다. 인식적 판정은 `resolvesTo3Opt`, 증명책임을 반영하는 판정은 `evalAdjudicative`를 사용합니다.

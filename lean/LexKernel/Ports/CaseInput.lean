@@ -45,8 +45,9 @@ def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
   | "disproved" => return .disproved std
   | "unproven" =>
     let bearer ← string j "burdenBearer"
-    if isBlankString bearer then throw "missing burden bearer"
-    return .unproven bearer std
+    let e := EpistemicStatus.unproven bearer std
+    e.checkObservation
+    return e
   | _ => throw "unknown evidence kind"
 
 private def parseAssessment (j : Json) : Except String LegalAssessment := do

@@ -46,6 +46,7 @@ def assess (schedule : List Burden) (ctx : Context) (key : EvidenceRef)
   let [b] := schedule.filter (fun b => b.context == ctx && b.proposition == key)
     | throw "missing or ambiguous burden"
   if isBlankString b.party then throw "empty burden bearer"
+  if let some value := e then value.checkObservation
   return b.assess e
 
 theorem failed_proof_preserves_uncertainty (b : Burden) (e : EpistemicStatus String)
@@ -139,6 +140,7 @@ def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicati
   let indexed := d.arguments.zip (List.range ids.length)
   let inputs := d.evidence.map Prod.fst
   unless inputs.eraseDups == inputs do throw "ambiguous evidence"
+  for (_,e) in d.evidence do e.checkObservation
   let rows ← d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => assess d.burdens ctx k (d.evidence.lookup k)
     let asserted := findings.foldl (fun v f => k3And2 v (f.read layer)) Truth3.tTrue
