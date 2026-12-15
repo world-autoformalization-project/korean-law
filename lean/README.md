@@ -34,6 +34,7 @@
 - `unproven.burdenBearer`는 규칙이 명시적으로 `.fromRecord`를 허용한 사실에만 위험을 배정합니다. 부담을 배정하지 않은 사실은 미정으로 남습니다. [증명책임](../docs/semantics/burden-of-proof.md)을 참조하세요.
 - `slotInputs`의 미입력과 `"undecided"`는 증명 부족과 구분합니다. `stipulatedJudgments`는 법령이 허용한 명제에 한합니다. 테스트용 `--fixture`에서만 `ruleIds`로 부분 프로그램을 지정합니다.
 - `procedure` 기본값 `civilPleading`은 미정 예외에 민사 절차의 기본 처리를 적용합니다. `openRecord`는 재판 층의 미정을 유지합니다. `epistemic`, `adjudicative`, `pleadingClosure`는 각각 논리값 문자열입니다. 절차 종결 후에도 미정일 수 있습니다.
+- `normativeConflicts`는 [상반 결론의 발견](../docs/semantics/normative-semantics.md#상반-결론의-발견) 결과입니다. 각 쌍의 `pleadingClosure`가 `"true"`이면 두 경로 모두 같은 범위에서 종결 후에도 지지됩니다. `attacksOther`는 상대에 대한 직접 공격 선언입니다.
 - `coverageGaps`는 선택된 규칙 중 해당 판단을 지지할 생산자가 없고, 시기별 표에 연결된 생산자가 적용 기간 밖인 경우를 표시합니다. 적용 자료가 없는 것만으로 거짓을 확정하지 않습니다. 다른 명백한 요건 실패는 그대로 반영합니다.
 - `normValid`는 무효화 공격의 결과입니다. `conditionsSatisfied`와 `procedurallyEstablished`는 배제 전 요건입니다. `pleadingClosure`는 배제 후 채택 여부입니다. `effectFullyDetermined`는 해당 경로의 결론과 금액이 확정됐는지 표시합니다.
 - `rules[id].conclusions`에는 그 규칙에서 반박을 통과한 결론만 들어갑니다. `effect`와 `validity`는 그중 첫 지위와 첫 행위 효력이며 없으면 `null`입니다. 내보내기에서는 선언된 전체 목록과 그 첫 항목들을 표시합니다. `judgments[].paths[].supportTruth`는 해당 경로의 지지 상태이고 `ruleTruth`는 규칙 채택 여부입니다.

@@ -5,6 +5,7 @@ import LexKernel.Semantics.Analysis
 import LexKernel.Semantics.Transitions
 import LexKernel.Application.Effects
 import LexKernel.Semantics.NormSupport
+import LexKernel.Semantics.ConflictDiscovery
 
 namespace LexKernel.Application
 open Lean Semantics Ports
@@ -66,6 +67,23 @@ private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
     let conflicts := norms.filterMap fun m => if n.key.conflicts m.key then some m.id.name else none
     Json.mkObj ([("id",.str n.id.name),("key",judgment n.key),("grounds",toJson paths),
       ("conflicts",toJson conflicts)] ++ levels (fun result => p.normSupport result n)))
+
+/-- Priority and rebuttals explain possible resolutions. Neither is a
+    prerequisite for discovery or inferred from contrary conclusions. -/
+private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Decision) : Json :=
+  let side := fun (a b : ConflictDiscovery.Path) =>
+    let attacks := (a.rule.overrides.filter (·.target == b.rule.id)).map (toJson ·.kind)
+    let rebut := a.rule.rank.level >= b.rule.rank.level &&
+      a.rule.rebuts.any (·.canonical == b.key.canonical)
+    Json.mkObj [("rule",.str a.rule.id),("key",judgment a.key),
+      ("supportTruth",truth (p.supportTruth d.closure a.rule a.key)),
+      ("attacksOther",toJson (if rebut then Json.str "rebut" :: attacks else attacks))]
+  toJson ((ConflictDiscovery.candidates (ConflictDiscovery.paths p.rules)).map fun (a,b) =>
+    let both := fun layer => truth (ConflictDiscovery.coSupported p c.timeline layer a b)
+    Json.mkObj [("left",side a b),("right",side b a),
+      ("sameScope",truth (ConflictDiscovery.sameScope c.timeline a b)),
+      ("epistemic",both d.epistemic),("adjudicative",both d.adjudicative),
+      ("pleadingClosure",both d.closure)])
 
 @[nospecialize] private def render (laws : List StatutePackage) (p : Program) [p.OriginTable] (c : Case)
     (sensitivity : Option String) (query : Option EffectQuery)
@@ -146,7 +164,8 @@ private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
   let missingPaths := (p.supportGaps c).map fun (id,k) =>
     Json.mkObj [("producer",.str id),("key",judgment k)]
-  let result := Json.mkObj [("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
+  let result := Json.mkObj [("normativeConflicts",normativeConflicts p c d),
+    ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
     ("transitions",toJson (transitions.map (transitionJson c layers transitions))),
     ("obligations",toJson (layers.closure.obligations.map (obligationJson layers))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]

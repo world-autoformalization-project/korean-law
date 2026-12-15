@@ -20,6 +20,7 @@ import LexKernel.CivilReviewTests
 import LexKernel.ScopedEffectTests
 import LexKernel.JustificationTests
 import LexKernel.RelationTests
+import LexKernel.ConflictDiscoveryTests
 import LexKernel.CrossDomainTests
 import LexKernel.SensitivityTests
 import LexKernel.CompletionTests
