@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Norms
+import LexKernel.Semantics.QuantitySchema
 import LexKernel.Semantics.RefEvaluator
 
 namespace LexKernel
@@ -99,10 +100,15 @@ structure Program where
 
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
-def checkSharedObservations (rules : List StatutoryRule) : Except String Unit := do
+private def checkedObservations (rules : List StatutoryRule) : Except String ObservationKeys := do
   checkRosterSchema rules
-  (ObservationKeys.ofRules rules).check
+  let observations := ObservationKeys.ofRules rules
+  observations.check
   checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
+  return observations
+
+def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
+  discard (checkedObservations rules)
 
 def StatutoryRule.claims (r : StatutoryRule) :=
   r.conclusions.map Judgment.canonical
@@ -245,8 +251,12 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
         if [a,b,act.id,scope.office,scope.context].any isBlankString ||
             scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
           throw "invalid action scope"
-  checkSharedObservations rules
-  ObservationKeys.checkReservedUses leaves (packages.flatMap (·.inputs)) (packages.flatMap (·.tables))
+  let observations ← checkedObservations rules
+  let tables := packages.flatMap (·.tables)
+  let inputs := packages.flatMap (·.inputs)
+  let caps := packages.flatMap (·.aggregateCaps)
+  ObservationKeys.checkReservedUses leaves inputs tables
+  QuantitySchema.check rules observations.tableReads tables inputs caps
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
@@ -300,9 +310,7 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
           (s.persons ++ [s.objectId,s.jurisdiction] ++ events).any isBlankString then
         throw ("invalid scoped effect: " ++ r.id)
     if let some plan := r.grouping then
-      let caps := packages.flatMap (·.aggregateCaps)
-      unless caps.any (fun cap => (r.outputs.lookup cap.amountKey).isSome &&
-            (r.outputs.lookup cap.capKey).isSome) &&
+      unless caps.any (fun cap => (r.outputs.lookup cap.amountKey).isSome) &&
           ![plan.sumKey,plan.identityRole,plan.groupRole].any isBlankString &&
           plan.groupRole != plan.identityRole && !plan.uniformFacts.contains plan.sumKey do
         throw (r.id ++ ": invalid grouping declaration")

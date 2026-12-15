@@ -20,18 +20,25 @@ def ConditionExpr.guardKeys : ConditionExpr → List String
   | .clause _ a | .neg a => a.guardKeys
   | _ => []
 
-/-- The absence test only observes the fact channel. A table lookup
-    reads both a textual selector and a legal date. -/
+structure TableRead where
+  table : String
+  column : String
+  selector : String
+  anchor : String
+  deriving DecidableEq
+
+/-- Keep the complete lookup and project its observation names from the
+    same traversal used to check the table and column bindings. -/
 private inductive Auxiliary
   | presence (key : String)
-  | table (selector anchor : String)
+  | table (read : TableRead)
 
 private def ValueExpr.auxiliary : {u : Dimension} → ValueExpr u → List Auxiliary
   | _, .add a b | _, .least a b | _, .greatest a b | _, .applyRate a b =>
     a.auxiliary ++ b.auxiliary
   | _, .scale a _ | _, .divFloor a .. | _, .percentToBps a => a.auxiliary
   | _, .ifAbsent k a b => .presence k :: (a.auxiliary ++ b.auxiliary)
-  | _, .lookup _ _ k event => [.table k event]
+  | _, .lookup id col k event => [.table ⟨id,col,k,event⟩]
   | _, _ => []
 
 private def StatutoryRule.dates (r : StatutoryRule) : List String :=
@@ -47,7 +54,7 @@ structure ObservationKeys where
   flags : List String
   slotDeclarations : List OpenSlot
   quantities : List String
-  selectors : List String
+  tableReads : List TableRead
   rosters : List String
   events : List String
   otherFacts : List String
@@ -62,15 +69,16 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
       | .cmp _ a b => a.auxiliary ++ b.auxiliary
       | .absent k => [.presence k]
       | _ => []
+  let reads := (aux.filterMap fun | .table r => some r | _ => none).eraseDups
   let flags := leaves.filterMap fun | .fact k .. => some k | _ => none
   let states := (rules.filterMap (·.transition)).flatMap (fun t => t.observed :: t.lawful.toList)
   let dates := rules.flatMap StatutoryRule.dates ++
     (leaves.flatMap fun | .temporal t => t.eventKeys | _ => []) ++
-    (aux.filterMap fun | .table _ k => some k | _ => none)
+    reads.map (·.anchor)
   { flags := (flags ++ states).eraseDups
     slotDeclarations := (slotOccurrences leaves).eraseDups
     quantities := ((rules.flatMap StatutoryRule.inputs).map Prod.fst).eraseDups
-    selectors := (aux.filterMap fun | .table k _ => some k | _ => none).eraseDups
+    tableReads := reads
     rosters := ((rules.filterMap (·.roster)).map (·.id)).eraseDups
     events := (dates.filter (· != "asOf")).eraseDups
     otherFacts := ((aux.filterMap fun | .presence k => some k | _ => none) ++
@@ -78,6 +86,8 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
     guards := (rules.flatMap (fun r => r.pre.guardKeys ++ (r.exc.map (·.guardKeys)).getD [])).eraseDups }
 
 def slots (v : ObservationKeys) := v.slotDeclarations.map OpenSlot.id
+
+def selectors (v : ObservationKeys) := (v.tableReads.map (·.selector)).eraseDups
 
 def legalKeys (v : ObservationKeys) := legalQuestions v.slotDeclarations
 

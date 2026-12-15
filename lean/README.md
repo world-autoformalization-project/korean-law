@@ -269,3 +269,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 `inquiryGroups`는 단일 사건 평가에서 제공합니다. 배분에서는 각 행 안에 심사 요청을 전달할 수 있습니다. 공동 심사 모드의 별도 입력 형식에는 이 요청을 지원하지 않습니다.
 
 `EpistemicStatus.checkObservation`은 사건 자료와 법률상 도출을 구별합니다. `ObservationKeys.checkRecord`는 공개일에 따른 필터링 전에 선언된 관찰 자료를 확인합니다. 논증에서도 같은 검사를 수행합니다. 증명 실패를 일괄 거짓으로 읽던 `resolvesTo`는 제거했습니다. 인식적 판정은 `resolvesTo3Opt`, 증명책임을 반영하는 판정은 `evalAdjudicative`를 사용합니다.
+
+[금액 선언](LexKernel/Semantics/QuantitySchema.lean)은 판본과 사건을 고르기 전에 검사합니다. 한 규칙의 출력명, 전체 프로그램의 표 ID와 배분 금액명, 한 행의 열 이름과 선택 키는 각각 고유해야 합니다. 배분 대상 금액을 내는 규칙은 같은 규칙에서 한도액도 제공해야 합니다. 표 조회는 현재 단일 선택 키를 사용하므로 모든 행이 해당 키와 조회 열을 제공해야 합니다. 같은 선택값에 대한 효력 구간은 종료일을 제외하며 서로 겹칠 수 없습니다. [경계 사례](LexKernel/QuantitySchemaTests.lean)는 평가와 감사 내보내기가 같은 오류를 거절하는지 확인합니다.

@@ -188,15 +188,9 @@ private def schemes (rules : List StatutoryRule) (scope : String) (caps : List A
     Except String (List Scheme) := do
   let mut result : List Scheme := []
   for cap in caps do
-    if [cap.scopeRole,cap.amountKey,cap.capKey].any isBlankString then throw "invalid aggregate scheme"
     if cap.scopeRole != scope then throw "incompatible aggregate scopes"
-    if result.any (·.cap.amountKey == cap.amountKey) then throw "duplicate aggregate amount"
     let producers := rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
     let [plan] := (producers.map (·.grouping)).eraseDups | throw "missing or inconsistent grouping scheme"
-    for r in producers do
-      let keys := r.outputs.map Prod.fst
-      unless keys.count cap.amountKey == 1 && keys.count cap.capKey == 1 do
-        throw ("missing or ambiguous aggregate outputs: " ++ r.id)
     let sharedIds := producers.flatMap fun r => r.id :: r.delegatedFrom.toList.map (·.parentId)
     if result.any (fun s => s.plan != plan && s.sharedIds.any sharedIds.contains) then
       throw "incompatible grouping for shared entitlement"
