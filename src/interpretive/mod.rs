@@ -119,23 +119,12 @@ fn restrict_to_record(case: &mut V, baseline: &V) -> Result<()> {
 impl Evidence {
     fn apply(&mut self, case: &mut V, baseline: &V, mode: Mode) -> Result<V> {
         restrict_to_record(case, baseline)?;
-        let mut available = BTreeSet::new();
-        for r in baseline["rules"]
-            .as_object()
-            .context("missing strict rules")?
-            .values()
-        {
-            for dep in array(&r["slotDependencies"])? {
-                available.insert(text(dep)?);
-            }
-        }
-        // A method proposes evidence only. Even if its ID is later reused by
-        // the law for a legal question, no mode may answer that question.
-        if let Some(ids) = baseline.get("legalSlotIds") {
-            for id in array(ids)? {
-                available.remove(text(id)?);
-            }
-        }
+        // Lean selects actual proof reads, including historical dependencies.
+        // A missing allowlist cannot authorize a proposal in any mode.
+        let available = array(&baseline["proofSlotIds"])?
+            .iter()
+            .map(text)
+            .collect::<Result<BTreeSet<_>>>()?;
         let proposals = housing_lease::proposals(&case["facts"], &available)?;
         if case.get("slotInputs").is_none() {
             case["slotInputs"] = json!({});
@@ -341,40 +330,70 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     out.as_object_mut()
         .context("kernel response")?
         .remove("jointSlots");
+    out.as_object_mut()
+        .context("kernel response")?
+        .remove("proofSlotIds");
     out["interpretation"] = provenance;
     Ok(out)
 }
 
-// Relation identity belongs to the distribution. Only the observations
-// of the validated row may be replayed as a single case.
-fn individual(row: &V, query: &mut Kernel) -> Result<V> {
-    let mut input = row.clone();
-    let fields = input.as_object_mut().context("expected relation")?;
-    for k in ["id", "scope", "roleBindings"] {
-        fields.remove(k);
+// Membership, selected paths and dependencies belong to the original Lean
+// evaluation. Resolve each slot against its own member before combining it.
+fn annotate_bound(effect: &mut V, by_id: &BTreeMap<String, Evidence>) -> Result<()> {
+    let support = &effect["support"];
+    let rows = array(&support["records"])?;
+    let kind = text(&support["kind"])?;
+    ensure!(
+        !rows.is_empty()
+            && rows[0]["relation"] == effect["relation"]
+            && (kind == "group" || (kind == "individual" && rows.len() == 1)),
+        "invalid bound support"
+    );
+    let mut combined = Evidence::default();
+    let mut slots = BTreeSet::new();
+    let mut stipulations = vec![];
+    for row in rows {
+        let source = by_id
+            .get(text(&row["relation"])?)
+            .context("unknown member")?;
+        for dep in array(&row["slotDependencies"])? {
+            let key = text(dep)?;
+            slots.insert(key.to_owned());
+            if let Some(applied) = source.applied.get(key) {
+                combined.applied.insert(*applied);
+            }
+            if source.caller.contains(key) {
+                combined.caller.insert(key.to_owned());
+            }
+        }
+        for premise in array(&row["stipulationDependencies"])? {
+            if !stipulations.contains(premise) {
+                stipulations.push(premise.clone());
+            }
+        }
     }
-    query(&input)
+    let members: Vec<_> = rows.iter().map(|r| &r["relation"]).collect();
+    effect["supportContext"] = json!({"kind":kind,"relations":members});
+    effect["slotDependencies"] = json!(slots);
+    effect["stipulationDependencies"] = json!(stipulations);
+    combined.annotate(effect)
 }
 
 fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     let mut relations = vec![];
     let mut by_id = BTreeMap::new();
     let mut changed = false;
-    for row in case["relations"].as_array_mut().context("relations")? {
-        let single = individual(row, query)?;
+    let rows = case["relations"].as_array_mut().context("relations")?;
+    let records = array(&strict["relationSupport"])?;
+    ensure!(records.len() == rows.len(), "missing relation records");
+    for (row, record) in rows.iter_mut().zip(records) {
+        let id = text(&row["id"])?.to_owned();
+        ensure!(record["id"] == id, "misplaced relation support");
         let mut evidence = Evidence::default();
-        let provenance = evidence.apply(row, &single, mode)?;
-        let single = if evidence.applied.is_empty() {
-            single
-        } else {
-            changed = true;
-            individual(row, query)?
-        };
-        if single.get("error").is_some() {
-            return Ok(single);
-        }
+        let provenance = evidence.apply(row, record, mode)?;
+        changed |= !evidence.applied.is_empty();
         relations.push(json!({"id":row["id"],"interpretation":provenance}));
-        by_id.insert(text(&row["id"])?.to_owned(), (evidence, single));
+        by_id.insert(id, evidence);
     }
     let mut out = if changed {
         query(&case)?
@@ -386,7 +405,9 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
     }
     for (field, baseline) in [
         ("allocations", "strictAllocations"),
+        ("groups", "strictGroups"),
         ("boundEffects", "strictBoundEffects"),
+        ("boundFindings", "strictBoundFindings"),
         ("boundValidities", "strictBoundValidities"),
         ("conflicts", "strictConflicts"),
         ("mutexViolations", "strictMutexViolations"),
@@ -395,63 +416,19 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
             out[baseline] = strict[field].clone();
         }
     }
-    let groups = out["groups"].clone();
-    let mark = |effect: &mut V| -> Result<()> {
-        let id = text(&effect["relation"])?;
-        let rule_id = text(&effect["rule"])?;
-        if let Some(rows) = array(&groups)?
-            .iter()
-            .filter(|g| g["id"] == id)
-            .find_map(|g| g["sharedSupport"][rule_id].as_array())
-        {
-            let mut combined = Evidence::default();
-            let mut slots = BTreeSet::new();
-            let mut stipulations = vec![];
-            for row in rows {
-                let (source, _) = by_id
-                    .get(text(&row["relation"])?)
-                    .context("unknown member")?;
-                for dep in array(&row["slotDependencies"])? {
-                    let key = text(dep)?;
-                    slots.insert(key.to_owned());
-                    if let Some(applied) = source.applied.get(key) {
-                        combined.applied.insert(*applied);
-                    }
-                    if source.caller.contains(key) {
-                        combined.caller.insert(key.to_owned());
-                    }
-                }
-                for premise in array(&row["stipulationDependencies"])? {
-                    if !stipulations.contains(premise) {
-                        stipulations.push(premise.clone());
-                    }
-                }
-            }
-            let members: Vec<_> = rows.iter().map(|r| &r["relation"]).collect();
-            effect["supportContext"] = json!({"kind":"group","relations":members});
-            effect["slotDependencies"] = json!(slots);
-            effect["stipulationDependencies"] = json!(stipulations);
-            return combined.annotate(effect);
-        }
-        let (evidence, single) = by_id
-            .get(text(&effect["relation"])?)
-            .context("unknown relation")?;
-        let rule = &single["rules"][text(&effect["rule"])?];
-        effect["supportContext"] = json!({"kind":"individual","relations":[id]});
-        effect["slotDependencies"] = rule["slotDependencies"].clone();
-        effect["stipulationDependencies"] = rule["stipulationDependencies"].clone();
-        evidence.annotate(effect)
-    };
-    for key in ["boundEffects", "boundValidities"] {
+    for key in ["boundEffects", "boundFindings", "boundValidities"] {
         for effect in out[key].as_array_mut().context("bound conclusions")? {
-            mark(effect)?;
+            annotate_bound(effect, &by_id)?;
         }
     }
     for pair in out["conflicts"].as_array_mut().context("conflicts")? {
         for effect in pair.as_array_mut().context("conflict pair")? {
-            mark(effect)?;
+            annotate_bound(effect, &by_id)?;
         }
     }
+    out.as_object_mut()
+        .context("kernel response")?
+        .remove("relationSupport");
     out["interpretation"] = json!({"mode":mode.name(),"relations":relations});
     Ok(out)
 }
@@ -467,7 +444,7 @@ mod tests {
             json!({"kind":"assessment","value":false,"basis":"scope","reason":"distinct acts"});
         let mut case = json!({"slotInputs":{id:answer},
             "facts":{"workplaceOrSchoolProximity":true,"landlordConcreteResidencePlan":true}});
-        let mut baseline = json!({"legalSlotIds":[id],"rules":{"r":{"slotDependencies":[id]}}});
+        let mut baseline = json!({"proofSlotIds":[],"legalSlotIds":[id]});
         let mut caller = Evidence::default();
         let report = caller.apply(&mut case, &baseline, Mode::Exploratory)?;
         assert_eq!(report["suppliedSlots"][0]["assessment"], answer);
@@ -494,7 +471,7 @@ mod tests {
                 "landlordConcreteResidencePlan":"2026-01-01"}}
         });
         let slot = housing_lease::Method::ResidenceScorecard.slot();
-        let baseline = json!({"rules":{"r":{"slotDependencies":[slot]}},
+        let baseline = json!({"proofSlotIds":[slot],
             "admittedObservations":["workplaceOrSchoolProximity","landlordConcreteResidencePlan"]});
         Evidence::default().apply(&mut case, &baseline, Mode::Exploratory)?;
         assert_eq!(case["timeline"]["evidenceFrom"][slot], "2026-03-01");
@@ -502,29 +479,59 @@ mod tests {
     }
 
     #[test]
-    fn support_is_resolved_by_relation_and_rule_across_amounts() -> Result<()> {
+    fn bound_support_uses_lean_membership_without_replaying_individual_rows() -> Result<()> {
         let case = json!({"relations":[
             {"id":"A","facts":{}},
             {"id":"B","facts":{},"slotInputs":{"s":{"kind":"proved","std":"highProbability"}}}
         ]});
-        let strict = json!({
-            "groups":[
-                {"id":"A","amount":"x","sharedSupport":{"first":[]}},
-                {"id":"A","amount":"y","sharedSupport":{"second":[
-                    {"relation":"B","slotDependencies":["s"],"stipulationDependencies":[]}
-                ]}}
-            ],
-            "boundEffects":[{"relation":"A","rule":"second"}],
-            "boundValidities":[], "conflicts":[]
-        });
-        let mut query = |_: &V| {
-            Ok(json!({"rules":{
-                "second":{"slotDependencies":[],"stipulationDependencies":[]}
-            }}))
+        let record = |id: &str, slots: Vec<&str>| json!({"relation":id,"slotDependencies":slots,"stipulationDependencies":[]});
+        let effect = |rule: &str, a: Vec<&str>, b: Vec<&str>| {
+            json!({"relation":"A","rule":rule,"support":{"kind":"group",
+                "records":[record("A",a),record("B",b)]}})
         };
+        let first = effect("first", vec!["s"], vec![]);
+        let second = effect("second", vec![], vec!["s"]);
+        let strict = json!({
+            "relationSupport":[{"id":"A","proofSlotIds":[]},{"id":"B","proofSlotIds":["s"]}],
+            "boundEffects":[second], "boundFindings":[first],
+            "boundValidities":[], "conflicts":[[first,second]]
+        });
+        let mut query = |_: &V| panic!("strict distribution cannot query another case");
         let out = distribution(case, strict, Mode::Strict, &mut query)?;
         assert_eq!(out["boundEffects"][0]["callerSlotDependent"], true);
         assert_eq!(out["boundEffects"][0]["slotDependencies"], json!(["s"]));
+        assert_eq!(out["boundFindings"][0]["callerSlotDependent"], false);
+        assert_eq!(out["conflicts"][0][0], out["boundFindings"][0]);
+        assert_eq!(out["conflicts"][0][1], out["boundEffects"][0]);
+        Ok(())
+    }
+
+    #[test]
+    fn exploration_resubmits_only_the_complete_distribution_and_preserves_removed_findings(
+    ) -> Result<()> {
+        let slot = housing_lease::Method::ResidenceScorecard.slot();
+        let case = json!({"relations":[
+            {"id":"A","facts":{"landlordConcreteResidencePlan":true}},
+            {"id":"B","facts":{"landlordConcreteResidencePlan":true}}
+        ]});
+        let strict = json!({
+            "relationSupport":[{"id":"A","proofSlotIds":[slot]},{"id":"B","proofSlotIds":[]}],
+            "boundEffects":[], "boundFindings":[{"relation":"A","rule":"first"}],
+            "boundValidities":[], "conflicts":[]
+        });
+        let mut calls = 0;
+        let mut query = |request: &V| {
+            calls += 1;
+            assert_eq!(
+                request["relations"][0]["slotInputs"][slot]["kind"],
+                "unproven"
+            );
+            assert_eq!(request["relations"][1]["slotInputs"], json!({}));
+            Ok(json!({"boundEffects":[],"boundFindings":[],"boundValidities":[],"conflicts":[]}))
+        };
+        let out = distribution(case, strict, Mode::Exploratory, &mut query)?;
+        assert_eq!(calls, 1);
+        assert_eq!(out["strictBoundFindings"][0]["rule"], "first");
         Ok(())
     }
 }
