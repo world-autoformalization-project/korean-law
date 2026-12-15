@@ -14,18 +14,18 @@
 
 ## 제안과 근거
 
-- 먼저 기본 사건을 평가하고 그 시점에 적용되는 규칙의 `slotDependencies`에 있는 슬롯만 다룹니다. 실거주 요소에는 참·거짓을, 경제지표에는 부호 있는 64비트 정수 퍼센트를 받습니다. 모르는 값은 생략합니다.
+- 먼저 기본 사건을 평가하고 Lean이 `proofSlotIds`로 지정한 증거 슬롯만 다룹니다. 실거주 요소에는 참·거짓을, 경제지표에는 부호 있는 64비트 정수 퍼센트를 받습니다. 모르는 값은 생략합니다.
 - `interpretation.proposals`의 `evaluatedFactors`는 제공한 값, 참고 출처와 개별 근거를 보여 줍니다. 요소의 참고 문헌과 집계 방법의 출처를 구분합니다. 집계는 두 방법 모두 `pluginInternal`이며, 최종 권위는 요소와 집계 중 낮은 값인 `experimentalHeuristic`입니다.
 - `status`는 `applied`, `withheldByMode`, `callerSpecified` 중 하나입니다. 직접 입력한 슬롯은 `suppliedSlots`에, 명시적 미결을 제외한 입력은 `callerAssertions`에 기록됩니다. 입력의 진정성은 확인하지 않습니다.
 - 새로운 방법을 추가할 때는 슬롯 ID와 근거를 Rust 코드에 고정하고 모드별 허용 여부, 사용자 입력 우선순위와 간접 영향을 [통합 테스트](../../tests/interpretation.test.mjs)에서 확인합니다.
 
-[법률 판단](../../docs/semantics/epistemic-semantics.md#법률-판단을-보류하는-경우)은 모든 모드에서 제안 대상에서 제외합니다. Lean이 내보낸 `legalSlotIds`가 이 경계를 정합니다. 보이는 응답은 `suppliedSlots[].assessment`에 입력자 주장으로 기록하고, 그 응답을 읽는 경로의 출처 상한은 `null`로 둡니다.
+[법률 판단](../../docs/semantics/epistemic-semantics.md#법률-판단을-보류하는-경우)은 모든 모드에서 제안 대상에서 제외합니다. Lean은 법률 질문을 `proofSlotIds`에 넣지 않습니다. 보이는 응답은 `suppliedSlots[].assessment`에 입력자 주장으로 기록하고, 그 응답을 읽는 경로의 출처 상한은 `null`로 둡니다.
 
 ## 결과 읽기
 
 `heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. 판단의 `conservativeAuthorityCeiling`은 전체 의존 경로를, `effectiveAuthorityCeiling`은 [실제로 성립한 지지 경로](../../docs/semantics/justification.md)를 기준으로 합니다. `justifiedBy`에는 살아남은 근거 규칙이 들어갑니다. 이 표시는 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
 
-탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundValidities`, `strictConflicts`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
+탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundFindings`, `strictBoundValidities`, `strictConflicts`, `strictGroups`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
 
 공동 배분의 `groups[].sharedSupport`는 구성원별 공동 판단의 의존성을 담습니다. 해석 어댑터는 슬롯 제안과 사용자 주장을 각 구성원의 근거에 먼저 대응시킨 뒤 공동 효과의 권위 상한을 계산합니다.
 
@@ -39,7 +39,7 @@
 
 effectiveAuthorityCeiling은 해당 경로가 의존하는 출처의 상한이다. authorityScope는 sourceOnly다. 개별 경로의 interpretationReview는 직접 선언된 해석 전제의 상태를 나열하고 자연어와의 법적 동등성 검토를 별도로 남긴다. 다른 규칙에 의존하는 경우 해당 규칙의 지지 경로도 함께 검토해야 한다. 사실의 진위나 법적 결론 전체에 대한 인증을 나타내지 않는다.
 
-배분의 boundEffects와 boundValidities에서 supportContext는 개별 사건 또는 공동 집단 및 실제로 사용한 관계 ID를 기록한다. 동일한 대표 ID를 쓰더라도 해당 생산 규칙이 공유 근거에 포함된 경우에만 그 집단에서 의존성을 조회한다.
+배분에서 `relationSupport`는 각 관계의 공개 자료와 제안 가능한 증거 슬롯을 전달합니다. 어댑터는 개별 행을 다시 실행하지 않고 제안이 적용된 경우에만 배분 전체를 다시 요청합니다. 지위·행위 판단·행위 효력과 충돌 쌍의 `supportContext`는 개별 사건 또는 공동 집단 및 실제로 사용한 관계 ID를 기록합니다. `support.records`에는 각 결론에 대한 반박 경로와 공동 금액의 수권 근거까지 포함합니다.
 
 날짜가 지정된 자료는 Lean이 기록 기준일에 허용한 관찰만 제안에 사용한다. 제안의 효력은 사용한 관찰의 가장 늦은 적용 시작일보다 앞서지 않는다. [기록 기준일과 적용일](../../docs/semantics/transitions.md)을 참조한다.
 

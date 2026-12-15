@@ -49,6 +49,7 @@
 - `judgments[].paths`에서 같은 결론의 지지 규칙과 반박을 확인합니다. `sensitivity`는 선택한 규칙에 영향을 주는 슬롯을 전수 검사합니다. 선택한 규칙에서 도달 가능한 열린 슬롯이 12개를 넘으면 오류를 반환합니다. 모든 열린 슬롯을 제공한 상태에서 조건 분기를 선택하므로, 슬롯을 추가할 때 바뀌는 분기와 간접적인 공격 경로도 반영합니다.
 - `relations`에 각 사건과 `id`, `scope`를 함께 넣으면 동일 주택별 공동 상한을 배분합니다. `openWorld` 기본값은 `true`입니다. `roleBindings`의 역할별 개체 ID로 판정 후 지위를 구체화합니다. 바인딩하지 않은 역할은 관계마다 구분합니다. `boundEffects`와 `boundValidities`에 지위와 행위 효력을 각각 모읍니다. 명단이 완전할 때만 `false`를 사용합니다. 공동 상한 불일치와 중복 ID는 오류입니다.
 - [배분](LexKernel/Application/Allocation.lean)은 관계별 원본 입력에서 슬롯과 조건 분기에 쓰는 키의 자료 종류를 확인한 뒤 기준일에 보이는 자료만 묶습니다. 공개일이 기준일보다 늦은 자료도 잘못된 키로 제출하면 오류입니다.
+- 단건의 `proofSlotIds`와 배분의 `relationSupport[].proofSlotIds`는 선택한 분기와 과거 이력에서 읽는 증거 슬롯입니다. 배분에서는 각 관계의 개별 규칙과 공동 금액·수권 규칙을 각각 실제로 평가한 자료에서 추적합니다. `boundEffects`, `boundFindings`, `boundValidities`와 충돌 쌍의 `support.records`에는 해당 결론을 지지한 관계별 슬롯과 합의 의존성이 있습니다. [해석 어댑터](../src/interpretive/README.md)는 이 정보를 사용해 출처를 표시합니다.
 
 `lexkernel export`는 감사용 `lexkernel/1` 전체 트리를 출력합니다. 커널에 파일 I/O, 해석 플러그인, 법령명에 의존하는 분기를 넣지 마세요.
 

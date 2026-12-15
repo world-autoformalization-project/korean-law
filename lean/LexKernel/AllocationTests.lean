@@ -121,6 +121,57 @@ private def commonGrant : Except String Unit := do
       (← amounts rejected) == [("x","A",60,60),("y","A",0,0)] do
     throw "an individual grant cannot authorize a grouped award"
 
+-- A rebuttal of one finding cannot lower the source ceiling of a sibling
+-- position. The amount path also reads objections to its parent grant.
+private def supportPaths : Except String Unit := do
+  let issue := Judgment.finding "act" (.opposability "payor") true
+  let individual := {ordinary with additional := [issue]}
+  let parent := {ordinary with id := "parent", pre := one.pre, primary := .institution "grant" []}
+  let amount := {one with delegatedFrom := some ⟨parent.id,"sample","sample"⟩}
+  let rebut := fun (id : String) (key : Judgment) (slot : OpenSlot) =>
+    {ordinary with id, pre := .slot slot, primary := .institution id [], rebuts := [key]}
+  let laws := [program [individual,parent,amount,
+    rebut "a" issue (.legal "findingQuestion" "finding"),
+    rebut "b" parent.primary (.proof ⟨"grantQuestion","grant","owner",.highProbability⟩)] [x]]
+  let member := fun id =>
+    let r := row id
+    {r with input := {r.input with
+      assessment := fun k => if k == "findingQuestion" then some ⟨false,"scope","reason"⟩ else none
+      slot := fun k => if k == "grantQuestion" then some (.disproved .highProbability) else none}}
+  let result ← distribution laws [member "B",member "A"] false
+  let records ← (← result.getObjVal? "relationSupport").getArr?
+  unless records.size == 2 do throw "missing individual records"
+  for record in records do
+    unless optional record "proofSlotIds" == toJson ["grantQuestion"] do
+      throw "legal question admitted as proof"
+  let dependency := fun (id : String) (keys : List String) => Json.mkObj [
+    ("relation",.str id),("slotDependencies",toJson keys),("stipulationDependencies",.arr #[])]
+  for (field,count) in [("boundEffects",3),("boundFindings",2),("boundValidities",1)] do
+    unless (← size result field) == count do throw ("missing " ++ field)
+    for effect in ← (← result.getObjVal? field).getArr? do
+      let support ← effect.getObjVal? "support"
+      let grouped := (← string effect "rule") == amount.id
+      let id ← string effect "relation"
+      let members := if grouped then ["A","B"] else [id]
+      let keys := if grouped then ["grantQuestion"] else if field == "boundFindings" then ["findingQuestion"] else []
+      unless (← string support "kind") == (if grouped then "group" else "individual") &&
+          optional support "records" == toJson (members.map (dependency · keys)) do
+        throw ("wrong dependencies on " ++ field)
+
+-- A supplied group interval selects the detailed amount branch. It does
+-- not fill the missing individual input in an unrelated ordinary rule.
+private def selectedSlots : Except String Unit := do
+  let proof := fun k => ConditionExpr.slot (.proof ⟨k,k,"owner",.highProbability⟩)
+  let own := {ordinary with pre := .guarded ["value"] (proof "ownFull") (proof "ownMissing")}
+  let group := {one with pre := .guarded ["value"] (proof "groupFull") (proof "groupMissing")}
+  let absent := {row "A" with input := {(row "A").input with fact := fun _ => none}}
+  let result ← distribution [program [own,group] [x]] [row "B",absent] false
+  let records ← (← result.getObjVal? "relationSupport").getArr?
+  let keys := fun id => (records.find? (fun r => optional r "id" == .str id)).map (optional · "proofSlotIds")
+  unless keys "A" == some (toJson ["ownMissing","groupFull"]) &&
+      keys "B" == some (toJson ["ownFull","groupFull"]) do
+    throw "wrong detail branch"
+
 -- A misplaced proof in a later row is invalid even before disclosure.
 private def rawRows (pre : ConditionExpr) (hidden submitted : Bool) : Bool :=
   let r := row "B"
@@ -141,6 +192,8 @@ private def guarded : ConditionExpr := .guarded ["detail"] (.fact "detail" "deta
 
 #guard partialMembership.toOption.isSome
 #guard commonGrant.toOption.isSome
+#guard supportPaths.toOption.isSome
+#guard selectedSlots.toOption.isSome
 #guard check.toOption.isSome
 #guard (run [one,two] [x,{y with scopeRole := "other"}]).toOption.isNone
 #guard (run [one,two] [x,x]).toOption.isNone

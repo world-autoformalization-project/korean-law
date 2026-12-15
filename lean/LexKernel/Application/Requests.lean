@@ -4,6 +4,7 @@ import LexKernel.Application.Allocation
 import LexKernel.Application.RosterAnalysis
 import LexKernel.Ports.Joint
 import LexKernel.Ports.Evaluation
+import LexKernel.Ports.RelationVisibility
 import LexKernel.Semantics.Specialize
 
 /-! Pure dispatch over a supplied registry and its policies. Only the
@@ -69,7 +70,8 @@ private def single (cfg : Configuration) (j : Json) (input : SingleInput) : Exce
 def request (cfg : Configuration) (fixture : Bool) (j : Json) : Except String Json := do
   match ← parseEvaluation cfg.registry fixture j with
   | .single input => cfg.single j input
-  | .relations rows openWorld => distribution cfg.registry rows openWorld
+  | .relations rows openWorld =>
+    withRelationVisibility j rows (← distribution cfg.registry rows openWorld)
   | .joint => cfg.joint j
   | .reviews => cfg.batch j
 

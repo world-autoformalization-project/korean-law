@@ -1,8 +1,49 @@
 import LexKernel.Ports.Export
 import LexKernel.Semantics.Justification
+import LexKernel.Semantics.Analysis
 
 namespace LexKernel.Application
 open Lean Semantics Semantics.Justification Ports
+
+/-- Dependencies always belong to one selected program, record and decision.
+    A grouped claim and its members' individual effects may read different
+    guards. Never reconstruct either graph from a second request. -/
+structure DependencyTrace (p : Program) where
+  compiled : CoreProgram
+  graph : List (List SignedNode)
+  prior : Nat → HistoricalInputs
+  stipulated : Nat → List Judgment
+
+@[nospecialize] def dependencyTrace (p : Program) [p.OriginTable] (c : Case) (d : Decision) :
+    DependencyTrace p :=
+  let (compiled,prior) := p.historyTrace c c.procedure.closureLayer
+  let graph := compiled.graph
+  ⟨compiled,graph,prior,stipulationDependencies p c d compiled graph prior⟩
+
+private def DependencyTrace.slots {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List String :=
+  nodes.flatMap fun i => slotDependencies t.compiled t.graph i ++ (t.prior i).slots
+
+def DependencyTrace.fields {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List (String × Json) :=
+  let slots := t.slots nodes
+  [("slotDependencies",toJson slots.eraseDups),
+   ("stipulationDependencies",toJson ((nodes.flatMap t.stipulated).eraseDups.map judgment))]
+
+/-- Use the selected rules and their dependency closures. When all rules
+    participate, every direct read already belongs to the union. -/
+def DependencyTrace.proofSlotIds {p : Program} (t : DependencyTrace p)
+    (roots : Option (String → Bool)) : List String :=
+  let slots := match roots with
+    | some includeId =>
+      t.slots ((p.rules.zip (List.range p.rules.length)).filterMap fun pair : StatutoryRule × Nat =>
+        if includeId pair.1.id then some pair.2 else none)
+    | none =>
+      let direct := t.compiled.rules.flatMap fun r => r.pre.slots ++ (r.exc.map CoreCond.slots).getD []
+      let past := (List.range p.rules.length).flatMap fun i => (t.prior i).slots
+      direct ++ past
+  let reads := slots.eraseDups
+  (p.slotDeclarations.filterMap fun
+    | .proof s => if reads.contains s.id then some s.id else none
+    | .legal .. => none).eraseDups
 
 def truth : Truth3 → Json
   | .tTrue => .str "true"
@@ -115,10 +156,8 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
 
 /-- Attach the producer to its public proposition, never to every conclusion
     of the rule at once. Support status is read from the finished WFS result. -/
-@[nospecialize] def justificationPath (p : Program) [p.OriginTable] (c : Case) (d : Decision) (compiled : CoreProgram)
-    (graph : List (List SignedNode)) (stipulated : Nat → List Judgment)
-    (k : Judgment) (r : StatutoryRule) (i : Nat)
-    (prior : Nat → HistoricalInputs := fun _ => {}) : Json :=
+@[nospecialize] def justificationPath (p : Program) [p.OriginTable] (c : Case) (d : Decision)
+    (trace : DependencyTrace p) (k : Judgment) (r : StatutoryRule) (i : Nat) : Json :=
   let path := supportNode p i r k
   let ctx : Justification.Context := ⟨r.id, if c.procedure == .civilPleading then "civilPleading" else "openRecord"⟩
   let date := (r.premiseDate.orElse fun _ => r.transition.map (·.event)).bind c.timeline.event
@@ -164,8 +203,6 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("premises",toJson (premises.map fun (key,neg,producer) =>
       Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
-      | .normValid id => some id | _ => none)),
-    ("stipulationDependencies",toJson ((stipulated path).map judgment)),
-    ("slotDependencies",toJson ((slotDependencies compiled graph path ++ (prior path).slots).eraseDups))])
+      | .normValid id => some id | _ => none))] ++ trace.fields [path])
 
 end LexKernel.Application

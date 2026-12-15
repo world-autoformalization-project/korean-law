@@ -95,11 +95,9 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let transitions ← layers.closure.transitions
   let env := p.environment c
   let procedural := layers.closure.layer
-  let (authoritative,prior) := p.historyTrace c procedural
-  let compiled := authoritative
+  let trace := dependencyTrace p c d
+  let compiled := trace.compiled
   let epistemic := layers.epistemic.compiled
-  let graph := compiled.graph
-  let stipulated := Justification.stipulationDependencies p c d compiled graph prior
   let mut results := []
   for (r,i) in indexed do
     let active := d.closure.ruleTruth i == Truth3.tTrue
@@ -112,7 +110,7 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     let normValid := if ruleInvalidated compiled i d.closure.lower then Truth3.tFalse
       else if ruleInvalidated compiled i d.closure.upper then Truth3.tUnknown else Truth3.tTrue
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
-    let some pr := authoritative.rules[i]? | throw "invalid procedural index"
+    let some pr := compiled.rules[i]? | throw "invalid procedural index"
     let ratios := do
       let spec ← r.roster
       guard (!spec.weights.isEmpty && accepted.contains r.primary)
@@ -128,15 +126,13 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     let effectStatus := if active && incomplete then Truth3.tUnknown
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
     let view := query.bind fun q => r.scopedEffect.map fun s => scopedEffectJson p c layers r s q
-    let outcome := Json.mkObj (layerValues d i ++
+    let outcome := Json.mkObj (layerValues d i ++ trace.fields [i] ++
       (if r.normPremises.isEmpty then [] else [("normPremises",toJson (r.normPremises.map normRef))]) ++
       (view.toList.map fun v => ("scopedEffect",v)) ++
       (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
-      ("slotDependencies",toJson (((slotDependencies compiled graph i ++ (prior i).slots).eraseDups))),
-      ("stipulationDependencies",toJson ((stipulated i).map judgment)),
       ("normValid",truth normValid),
       ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
-      ("procedurallyEstablished",truth (bodyStatus authoritative env procedural pr d.closure)),
+      ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
       ("effectFullyDetermined",truth effectStatus), ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
       ("fiction",if active then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
@@ -150,12 +146,10 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
       let (r,i) := pair
       if r.claims.contains k then
-        some (justificationPath p c d compiled graph stipulated k r i prior)
+        some (justificationPath p c d trace k r i)
       else none
     let node := p.rules.length + j
-    Json.mkObj (layerValues d node ++ [("key",judgment k),
-      ("slotDependencies",toJson (((slotDependencies compiled graph node ++ (prior node).slots).eraseDups))),
-      ("stipulationDependencies",toJson ((stipulated node).map judgment)),
+    Json.mkObj (layerValues d node ++ trace.fields [node] ++ [("key",judgment k),
       ("stipulated",toJson ((c.stipulation k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
     | some id => analysis p c id d
@@ -165,7 +159,8 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let missingPaths := (p.supportGaps c).map fun (id,k) =>
     Json.mkObj [("producer",.str id),("key",judgment k)]
   let result := Json.mkObj [("normativeConflicts",normativeConflicts p c d),
-    ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify graph d.closure)),
+    ("proofSlotIds",toJson (trace.proofSlotIds none)),
+    ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify trace.graph d.closure)),
     ("transitions",toJson (transitions.map (transitionJson c layers transitions))),
     ("obligations",toJson (layers.closure.obligations.map (obligationJson layers))),
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]

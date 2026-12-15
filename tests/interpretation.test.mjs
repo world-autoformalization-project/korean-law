@@ -128,3 +128,36 @@ test("relation-bound effects retain isolated provenance and removed strict effec
   assert.deepEqual(affected.map(e=>[e.relation,e.heuristicDependent]),[["B",true],["C",false]]);
   assert.deepEqual(out.interpretation.relations[2].interpretation.applied,[]);
 });
+
+test("group sorting and disclosure never exchange two members' proposals or caller assertions", () => {
+  const id = "$serde_json::private::Number";
+  const member = name => ({
+    ...scenario({ houseValueWon: 500000, depositWon: 100000, region: "seoul",
+      hasOpposingPowerBeforeAuctionReg: true, subsequentToLeaseholdRegOrder: false }),
+    id: name, scope: "home", roleBindings: { tenant: name, household: "one" },
+    timeline: { asOf: "2026-06-01", events: { earliestMortgageDate: "2024-03-01" } },
+  });
+  const caller = member("B");
+  caller.slotInputs = { [residence]: { ...evidence, kind: "disproved" } };
+  const hidden = member(id);
+  hidden.slotInputs = caller.slotInputs;
+  hidden.facts.listedPropertyForSaleOrNewLease = true;
+  hidden.timeline.disclosed = { [residence]: "2026-06-02", listedPropertyForSaleOrNewLease: "2026-06-02" };
+  const [masked, omitted] = batch(["--explore"], [hidden, member(id)].map(row => ({
+    openWorld: false, relations: [caller, row],
+  })));
+  assert.equal(masked.error, undefined);
+  assert.deepEqual(masked, omitted);
+  const [first, second] = masked.interpretation.relations;
+  assert.deepEqual([first.id, second.id], ["B", id]);
+  assert.deepEqual(first.interpretation.callerAssertions, [residence]);
+  assert.deepEqual(second.interpretation.callerAssertions, []);
+  assert.deepEqual(second.interpretation.applied, [residence]);
+  assert.equal(masked.groups[0].id, id);
+  const effects = masked.boundEffects.filter(e => e.rule === renewal);
+  assert.deepEqual(effects.map(e => e.relation), ["B"]);
+  assert.equal(effects[0].callerSlotDependent, true);
+  assert.equal(effects[0].heuristicDependent, false);
+  assert.equal(effects[0].effectiveAuthorityCeiling, null);
+  assert.ok(masked.strictBoundEffects.some(e => e.relation === id && e.rule === renewal));
+});

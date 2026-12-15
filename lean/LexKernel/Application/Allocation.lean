@@ -4,14 +4,48 @@ import LexKernel.Semantics.Grouping
 namespace LexKernel.Application
 open Lean Semantics Ports
 
+private structure EvaluatedInput where
+  program : Program
+  decision : Decision
+  trace : DependencyTrace program
+
+/-- Keep the support with the bound rule until after conflict discovery.
+    A rule can have several conclusions subject to different rebuttals. -/
+private structure SupportedRule where
+  bound : BoundRule
+  shared : Bool
+  support : Option Judgment → List Json
+
 private structure Assessment where
   status : Truth3
   claim : ApproxInt
   limit : ApproxInt
-  ordinary : List BoundRule
-  shared : List BoundRule
+  ordinary : List SupportedRule
+  shared : List SupportedRule
   amountId : String
-  dependencies : String → Json
+  record : String × List String
+
+private structure Contribution where
+  participant : Participant
+  active : List SupportedRule
+  group : Json
+  records : List (String × List String)
+
+/-- Attach the actual path before grounding removes the original role
+    names. Multiple source conclusions can bind to the same effect. -/
+private def supportedRule (p : Program) [p.OriginTable] (d : Decision) (trace : DependencyTrace p)
+    (row : RelationRow) (actor : String → String) (rule : StatutoryRule) (i : Nat)
+    (shared : Bool) (required : List Nat) : SupportedRule :=
+  let accepted := p.established d.closure rule
+  let bound := BoundRule.mk row.id row.scope rule.id (bindEffects actor accepted)
+  let support := fun (effect : Option Judgment) =>
+    let paths := accepted.filterMap fun k =>
+      if effect.all (fun key => (bindEffects actor [k]).contains key) then
+        some (Justification.supportNode p i rule k)
+      else none
+    let nodes := (i :: paths ++ required).eraseDups
+    [Json.mkObj (("relation",.str row.id) :: trace.fields nodes)]
+  ⟨bound,shared,support⟩
 
 /-- Run the same statutory program as a single case, substituting the group
     total before threshold comparison. Never substitute a partial sum. -/
@@ -80,31 +114,38 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
     if amounts.any (fun key => (producer.outputs.lookup key).isSome) then
       producer.id :: producer.delegatedFrom.toList.map (·.parentId)
     else []
-  let individual ← if includeOrdinary && (group.uncertain || group.members.length > 1) then do
+  let trace := dependencyTrace p c d
+  let substituted := group.uncertain || group.members.length > 1
+  let context ← if includeOrdinary && substituted then do
       let original ← buildProgram laws row.input
-      pure (original, ← checkedDecision original row.input)
-    else pure (p,d)
+      let decision ← checkedDecision original row.input
+      pure (EvaluatedInput.mk original decision (dependencyTrace original row.input decision))
+    else pure (EvaluatedInput.mk p d trace)
+  let ⟨individual,decision,originalTrace⟩ := context
+  -- A group total can select a detailed branch even when the member
+  -- supplied no value. Only the amount and its grant read that branch.
+  let slots := if !includeOrdinary then trace.proofSlotIds (some shared)
+    else if !substituted && amounts.length == 1 then trace.proofSlotIds none
+    else originalTrace.proofSlotIds (some (fun id => !reserved.contains id)) ++
+      trace.proofSlotIds (some shared)
+  let ordinary := if !includeOrdinary then [] else
+    (individual.rules.zip (List.range individual.rules.length)).filterMap fun (rule,i) =>
+      if !reserved.contains rule.id && decision.closure.ruleTruth i == .tTrue then
+        some (supportedRule individual decision originalTrace row actor rule i false [])
+      else none
+  -- The amount uses both primary conclusions, even when a different
+  -- conclusion from the amount rule is the one being displayed.
+  let required := (p.rules.zip (List.range ids.length)).filterMap fun (rule,i) =>
+    if shared rule.id then some (Justification.supportNode p i rule rule.primary) else none
   let active := (p.rules.zip (List.range p.rules.length)).filterMap fun (rule,i) =>
-    let (program,decision) := if shared rule.id then (p,d) else individual
-    if (shared rule.id || (includeOrdinary && !reserved.contains rule.id)) &&
-        decision.closure.ruleTruth i == .tTrue then
-      let bind := if shared rule.id then groupActor else actor
-      some (BoundRule.mk row.id row.scope rule.id (bindEffects bind (program.established decision.closure rule)))
+    if shared rule.id && d.closure.ruleTruth i == .tTrue then
+      some (supportedRule p d trace row groupActor rule i true (if rule.id == r.id then required else []))
     else none
-  let dependencies := fun id =>
-    let (compiled,prior) := p.historyTrace c (if c.procedure == .civilPleading then .pleadingClosure else .adjudicative)
-    let graph := compiled.graph
-    let stip := Justification.stipulationDependencies p c d compiled graph prior
-    let origins := if id == r.id then id :: r.delegatedFrom.toList.map (·.parentId) else [id]
-    let nodes := origins.map ids.indexOf
-    Json.mkObj [("relation",.str row.id),
-      ("slotDependencies",toJson ((nodes.flatMap (fun i => slotDependencies compiled graph i ++ (prior i).slots)).eraseDups)),
-      ("stipulationDependencies",toJson ((nodes.flatMap stip).eraseDups.map judgment))]
-  return ⟨status,claim,limit,active.filter (fun a => !(shared a.rule)),active.filter (shared ·.rule),r.id,dependencies⟩
+  return ⟨status,claim,limit,ordinary,active,r.id,(row.id,slots)⟩
 
 private def participant (laws : List StatutePackage) (cap : AggregateCap)
     (includeOrdinary : Bool) (plan : Option Grouping) (groups : List ClaimGroup) (group : ClaimGroup) :
-    Except String (Participant × List BoundRule × Json) := do
+    Except String Contribution := do
   let some first := group.members.head? | throw "empty group"
   let rows ← group.members.mapM (assess laws cap includeOrdinary plan group)
   let some base := rows.head? | throw "empty assessment"
@@ -123,16 +164,18 @@ private def participant (laws : List StatutePackage) (cap : AggregateCap)
   -- Mixed qualifications are not a license to pick a favorable representative.
   let claim := (candidates.foldl (fun acc a => joinApproxInt acc (some a.claim)) none).getD .top
   -- A delegated quantity requires its parent. The converse does not hold.
-  let agreed := base.shared.filter fun a =>
-    !group.uncertain && (a.rule != base.amountId || certain) &&
-      rows.all (fun other => other.shared.any (fun b => b.rule == a.rule && b.effects == a.effects))
+  let agreed := base.shared.filterMap fun a => do
+    guard (!group.uncertain && (a.bound.rule != base.amountId || certain))
+    let members ← rows.mapM fun other => other.shared.find? fun b =>
+      b.bound.rule == a.bound.rule && b.bound.effects == a.bound.effects
+    return {a with support := fun key => members.flatMap (·.support key)}
   let active := rows.flatMap (·.ordinary) ++ agreed
-  let support := agreed.map fun a => (a.rule,toJson (rows.map fun row => row.dependencies a.rule))
+  let support := agreed.map fun a => (a.bound.rule,toJson (a.support none))
   let info := Json.mkObj [("sharedSupport",.mkObj support),
     ("id",.str first.id), ("scope",.str first.scope), ("members",toJson (group.members.map (·.id))),
     ("groupingCertain",.bool (!group.uncertain)), ("observedTotal",toJson group.total),
     ("eligible",.str (if certain then "true" else if excluded then "false" else "unknown"))]
-  return (⟨first.id,first.scope,certain,claim,base.limit⟩,active,info)
+  return ⟨⟨first.id,first.scope,certain,claim,base.limit⟩,active,info,rows.map (·.record)⟩
 
 private structure Scheme where
   cap : AggregateCap
@@ -175,7 +218,8 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     if row.unresolved.any (fun role => !roles.contains role ||
         plans.any (fun s => s.plan.any (·.identityRole == role))) then
       throw "unknown entity ID outside grouping role"
-  let mut active : List BoundRule := []
+  let mut active : List SupportedRule := []
+  let mut records := []
   let mut groups : List Json := []
   let mut results : List Json := []
   for s in plans do
@@ -183,32 +227,44 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
       unresolved := row.unresolved.filter fun k => s.plan.any (·.groupRole == k) }
     let units ← claimGroups s.plan schemeRows openWorld
     let parts ← units.mapM (participant laws s.cap (s.cap.amountKey == first.amountKey) s.plan units)
-    let shares ← allocate (parts.map Prod.fst) openWorld
+    let shares ← allocate (parts.map (·.participant)) openWorld
     let tag := fun (j : Json) => if multiple then j.setObjVal! "amount" (.str s.cap.amountKey) else j
-    groups := groups ++ parts.map (fun p => tag p.2.2)
+    groups := groups ++ parts.map (fun p => tag p.group)
+    records := records ++ parts.flatMap (·.records)
     results := results ++ shares.map fun a =>
       tag (Json.mkObj [("id",.str a.id),("lo",toJson a.lo),("hi",toJson a.hi)])
     -- A common grant can support multiple amounts without creating new rights.
-    let fresh := (parts.flatMap (·.2.1)).filter fun a =>
-      !active.any (fun b => a.relation == b.relation && a.rule == b.rule)
+    let fresh := (parts.flatMap (·.active)).filter fun a =>
+      !active.any (fun b => a.bound.relation == b.bound.relation && a.bound.rule == b.bound.rule)
     active := active ++ fresh
-  let effects := active.flatMap BoundRule.expand
-  let describe := fun (a : BoundEffect) =>
+  let bound := active.map (·.bound)
+  let effects := bound.flatMap BoundRule.expand
+  let describe := fun (a : BoundEffect) => do
+    let some source := active.find? (fun b =>
+      b.bound.relation == a.origin.relation && b.bound.rule == a.origin.rule)
+      | throw "missing bound support"
     let detail := match a.conclusion with
       | .position p => ("effect",position p)
       | k@(.finding ..) => ("finding",judgment k)
       | k => ("validity",judgment k)
-    Json.mkObj [("relation",.str a.origin.relation), ("rule",.str a.origin.rule), detail]
+    let context := Json.mkObj [("kind",.str (if source.shared then "group" else "individual")),
+      ("records",toJson (source.support (some a.conclusion)))]
+    return Json.mkObj [("relation",.str a.origin.relation), ("rule",.str a.origin.rule),
+      ("support",context),detail]
   let positions := effects.filter fun a => match a.conclusion with | .position .. => true | _ => false
   let validities := effects.filter fun a => match a.conclusion with | .validity .. => true | _ => false
   let findings := effects.filter fun a => match a.conclusion with | .finding .. => true | _ => false
-  let conflicts := (conflictingPairs effects).map fun (a,b) => [describe a,describe b]
-  let excess := (laws.flatMap (·.mutexes)).flatMap (·.excess active)
+  let conflicts ← (conflictingPairs effects).mapM fun (a,b) => do pure [← describe a,← describe b]
+  let excess := (laws.flatMap (·.mutexes)).flatMap (·.excess bound)
   let amounts := if multiple then ("amounts",toJson (caps.map (·.amountKey)))
     else ("amount",.str first.amountKey)
+  let contexts := rows.map fun row =>
+    let slots := (records.filter (·.1 == row.id)).flatMap Prod.snd
+    Json.mkObj [("id",.str row.id),("proofSlotIds",toJson slots.eraseDups)]
   return .mkObj [("scopeRole",.str first.scopeRole),("openWorld",toJson openWorld),
-    ("groups",toJson groups), ("boundEffects",toJson (positions.map describe)),
-    ("boundFindings",toJson (findings.map describe)), ("boundValidities",toJson (validities.map describe)),
+    ("groups",toJson groups), ("relationSupport",toJson contexts),
+    ("boundEffects",toJson (← positions.mapM describe)),
+    ("boundFindings",toJson (← findings.mapM describe)), ("boundValidities",toJson (← validities.mapM describe)),
     ("conflicts",toJson conflicts),
     ("mutexViolations",toJson excess), amounts, ("allocations",toJson results)]
 
