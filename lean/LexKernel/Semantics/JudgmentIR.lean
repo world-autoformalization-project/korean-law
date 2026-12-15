@@ -1,4 +1,4 @@
-import LexKernel.Core
+import LexKernel.NormativeIR.Judgment
 import LexKernel.Semantics.Approx
 
 /-!
@@ -8,8 +8,8 @@ Pure, finite, law-agnostic intermediate representation for Lean 4 universal refe
 evaluation (`RefEvaluator.lean`) and kernel invariants (`KernelTheorems.lean`).
 
 Design principles:
-- **6 orthogonal `JudgmentKeyIR` constructors** (`normValid`, `institutionalFact`,
-  `juralPosition`, `actValidity`, `actFinding`, `measure`) plus private support witnesses for producer-specific queries.
+- Declared judgments retain their typed canonical identity. Norm validity, measures
+  and producer-specific witnesses have separate keys.
 - **Normative defeat**: `exclude` (rule applicability), `rebut` (conclusion
   `JudgmentKeyIR` against equal/lower rank producers), `invalidate` (`normValid`).
 - **Parametric 3-layer evaluation** (`epistemic ⊑_p adjudicative ⊑_p pleadingClosure`).
@@ -22,10 +22,7 @@ namespace LexKernel.Semantics
 inductive JudgmentKeyIR where
   | normValid         (normId : String)
   | supportPath       (producer : String) (judgmentIdx : Nat)
-  | institutionalFact (predicateId : String) (args : List String)
-  | juralPosition     (kind : String) (actor counterparty actionKey : String)
-  | actValidity       (targetAct : String)
-  | actFinding        (act : String) (question : ActQuestion) (affirmed : Bool)
+  | declared          (key : { j : Judgment // j.canonical = j })
   | measure           (measureId : String) (args : List String)
   deriving Repr, DecidableEq
 
@@ -150,3 +147,19 @@ def CaseEnv.inGamma (env w : CaseEnv) : Prop :=
   env.infoLe w ∧ w.isConcrete
 
 end LexKernel.Semantics
+
+namespace LexKernel
+
+/-- No external spelling or formatting participates in the logical identity. -/
+def Judgment.ir (j : Judgment) : Semantics.JudgmentKeyIR :=
+  .declared ⟨j.canonical, j.canonical_idem⟩
+
+theorem Judgment.ir_eq_iff (a b : Judgment) :
+    a.ir = b.ir ↔ a.canonical = b.canonical := by
+  simp [ir]
+
+theorem Judgment.ir_eq_iff_mem_views (a b : Judgment) :
+    a.ir = b.ir ↔ a ∈ b.views :=
+  (ir_eq_iff a b).trans (mem_views_iff a b).symm
+
+end LexKernel

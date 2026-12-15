@@ -3,7 +3,7 @@ import LexKernel.JudgmentBoundary
 namespace LexKernel.JudgmentBoundary.Tests
 open Semantics ExpressiveBoundary Truth3
 
-private def one : List JudgmentKeyIR := [.institutionalFact "status" []]
+private def one : List JudgmentKeyIR := [(Judgment.institution "status" []).ir]
 
 -- One fact suffices to specify this test, which violates monotonicity.
 private def missing : Target one.length :=
@@ -54,8 +54,8 @@ private def original : CoreProgram :=
   ⟨[⟨"primary", 0, "", .atom (.fact "notice"), none, [0], [], [], []⟩,
     ⟨"blocker", 0, "", .atom (.fact "bar"), none, [1], [0], [], []⟩,
     ⟨"loop", 0, "", (CoreCond.atom (.judgment 2)).cNot, none, [2], [], [], []⟩],
-    [.institutionalFact "effective" [], .institutionalFact "barred" [],
-      .institutionalFact "pending" []]⟩
+    [(Judgment.institution "effective" []).ir, (Judgment.institution "barred" []).ir,
+      (Judgment.institution "pending" []).ir]⟩
 
 private def results (bar : Truth3) :=
   let s : Record := fun k => if k == "notice" then tTrue else if k == "bar" then bar else tUnknown

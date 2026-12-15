@@ -8,7 +8,8 @@ open Semantics
 theorem compiled_identity (a b : Atom) :
     a.ground.canonical.ir = b.ground.canonical.ir ↔ a = b := by
   rw [← ground_eq]
-  simp [Atom.ground,Judgment.canonical,Judgment.ir]
+  rw [Judgment.ir_eq_iff, Judgment.canonical_idem, Judgment.canonical_idem]
+  simp [Atom.ground,Judgment.canonical]
 
 private theorem lookup_index (keys : List Judgment) (key : Judgment) (h : key ∈ keys) :
     keys[keys.indexOf key]? = some key := by

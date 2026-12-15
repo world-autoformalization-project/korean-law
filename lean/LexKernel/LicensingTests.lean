@@ -83,7 +83,7 @@ def coreProg_cross_domain_licensing_6 : CoreProgram := {
       rebuts      := []
     }
   ]
-  judgments := [.institutionalFact "licensed_operator" ["applicant", "facility"]]
+  judgments := [(Judgment.institution "licensed_operator" ["applicant", "facility"]).ir]
 }
 
 /-- XDOM_LIC_MULTIPATH_PRESERVED_AND_L1_L2_L3_SEPARATION: 시험 경로가 exclude되더라도 공인 인증 대체 경로가 licensed_operator를 보존하며, 행정청 안전결함 unproven 시 L1 unknown / L2 true / L3 true 분리 -/

@@ -68,7 +68,14 @@ theorem contrary_only_on_the_same_issue (a b : String) (q r : ActQuestion) :
 theorem distinct_lowered_keys (a b : String) (q r : ActQuestion) (u v : Bool) :
     (Judgment.finding a q u).ir = (Judgment.finding b r v).ir ↔
       a = b ∧ q = r ∧ u = v := by
-  simp [Judgment.ir]
+  rw [Judgment.ir_eq_iff]
+  simp [Judgment.canonical]
+
+theorem validity_condition_identity (a b x y : String) :
+    (Judgment.validity a (.pendingVoid x)).ir = (Judgment.validity b (.pendingVoid y)).ir ↔
+      a = b ∧ x = y := by
+  rw [Judgment.ir_eq_iff]
+  simp [Judgment.canonical]
 
 example : bindEffects (fun _ => "C") [denied,.finding "contract" (.enforceability "buyer") true] =
     [.finding "contract" (.opposability "C") false,.finding "contract" (.enforceability "buyer") true] := rfl

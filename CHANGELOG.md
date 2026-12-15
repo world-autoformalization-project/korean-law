@@ -182,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Bind transitions, obligations, historical support and justification to one replay per effective layer. Remove projections accepting an external fixed point.
+- Preserve typed legal judgments in the evaluator and prove key equality agrees exactly with their declared perspectives. Lean clients use Judgment.ir for declared keys.
 - Derive correlative position identities and graph dependencies in Lean and reject missing, ambiguous or altered uses in the Rust audit.
 - Require meaningful names on every judgment, including unscoped positions, rule proponents, proof slots and legal assessments. Check both correlative perspectives through the same identity.
 - Check all edition dates, use one half-open interval for rules and tables, and select joint inventory observers by the same visible anchor as the governing rule.
