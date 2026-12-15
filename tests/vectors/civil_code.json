@@ -116,18 +116,6 @@
         "completedCivilAgeAtAct": 30
       },
       "slotInputs": {
-        "CIVIL-SLOT-MATERIAL-MISTAKE": {
-          "kind": "disproved",
-          "std": "highProbability"
-        },
-        "CIVIL-SLOT-FRAUD": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
-        "CIVIL-SLOT-COULD-KNOW": {
-          "kind": "proved",
-          "std": "highProbability"
-        },
         "CIVIL-SLOT-THIRD-PARTY-FACTS": {
           "kind": "proved",
           "std": "highProbability"
@@ -141,6 +129,30 @@
         "CIVIL-SLOT-INDUCEMENT-GOOD-FAITH": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-FRAUD-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-FRAUD-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-CIVIL-110-1",
+          "reason": "검증 사례에서 기망행위와 유발 인과, 사기 해당성에 관한 법적 평가를 긍정하는 것으로 설정함"
+        },
+        "CIVIL-SLOT-COULD-KNOW-FACTS": {
+          "kind": "proved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-COULD-KNOW-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-CIVIL-110-2",
+          "reason": "검증 사례에서 인식 가능 자료와 기대되는 주의에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -288,11 +300,11 @@
         "dispositionPermissionAtAct": false
       },
       "slotInputs": {
-        "CIVIL-SLOT-CAPACITY-TRICK": {
+        "CIVIL-SLOT-CAPACITY-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CONSENT-TRICK": {
+        "CIVIL-SLOT-CONSENT-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -324,11 +336,11 @@
         "dispositionPermissionAtAct": false
       },
       "slotInputs": {
-        "CIVIL-SLOT-CAPACITY-TRICK": {
+        "CIVIL-SLOT-CAPACITY-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CONSENT-TRICK": {
+        "CIVIL-SLOT-CONSENT-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -360,11 +372,11 @@
         "dispositionPermissionAtAct": false
       },
       "slotInputs": {
-        "CIVIL-SLOT-CAPACITY-TRICK": {
+        "CIVIL-SLOT-CAPACITY-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CONSENT-TRICK": {
+        "CIVIL-SLOT-CONSENT-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -616,14 +628,6 @@
         "dispositionPermissionAtAct": false
       },
       "slotInputs": {
-        "CIVIL-SLOT-MATERIAL-MISTAKE": {
-          "kind": "disproved",
-          "std": "highProbability"
-        },
-        "CIVIL-SLOT-FRAUD": {
-          "kind": "disproved",
-          "std": "highProbability"
-        },
         "CIVIL-SLOT-THIRD-PARTY-FACTS": {
           "kind": "proved",
           "std": "highProbability"
@@ -638,19 +642,27 @@
           "kind": "proved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-DURESS": {
-          "kind": "disproved",
-          "std": "highProbability"
-        },
         "CIVIL-SLOT-MISTAKE-GOOD-FAITH": {
           "kind": "proved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CAPACITY-TRICK": {
+        "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CONSENT-TRICK": {
+        "CIVIL-SLOT-FRAUD-FACTS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-DURESS-FACTS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CAPACITY-TRICK-FACTS": {
+          "kind": "disproved",
+          "std": "highProbability"
+        },
+        "CIVIL-SLOT-CONSENT-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         }
@@ -742,17 +754,23 @@
         "dispositionPermissionAtAct": true
       },
       "slotInputs": {
-        "CIVIL-SLOT-CAPACITY-TRICK": {
+        "CIVIL-SLOT-CAPACITY-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-CONSENT-TRICK": {
+        "CIVIL-SLOT-CONSENT-TRICK-FACTS": {
           "kind": "disproved",
           "std": "highProbability"
         },
-        "CIVIL-SLOT-DISPOSITION-SCOPE": {
+        "CIVIL-SLOT-DISPOSITION-SCOPE-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-CIVIL-6",
+          "reason": "검증 사례에서 허락 내용과 해당 처분의 범위에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },

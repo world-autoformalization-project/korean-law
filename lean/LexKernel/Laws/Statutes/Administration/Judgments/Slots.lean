@@ -8,8 +8,11 @@ def abroad := Slot.legal "AL-SLOT-5-RETRIAL"
 def related := Slot.legal "AL-SLOT-30-RELATED"
   "이 사건에 관하여 기속되는 다른 관계행정청임"
 
-def overlap : Slot :=
-  ⟨"AL-SLOT-30-OVERLAP","후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨","applicant",.highProbability⟩
+def overlapFacts : Slot :=
+  ⟨"AL-SLOT-30-OVERLAP-FACTS","취소된 부분과 후속 처분의 해당 부분에서 공통으로 문제 된 행위·기간 등의 사실이 있음","applicant",.highProbability⟩
+
+def overlap := Slot.legal "AL-SLOT-30-OVERLAP-ASSESSMENT"
+  "이 부분의 처분 사유와 기간은 앞서 취소된 부분의 기초 사실과 중복되는가"
 
 def inconsistent := Slot.legal "AL-SLOT-30-CONFLICT"
   "이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨"
@@ -20,13 +23,22 @@ def competence := Slot.legal "AL-SLOT-30-COMPETENCE"
 def compliance := Slot.legal "AL-SLOT-30-COMPLIANCE"
   "이 재처분이 판결 취지에 부합함"
 
-def injured : Slot :=
-  ⟨"AL-SLOT-31-INJURY","취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨","thirdParty",.highProbability⟩
+def injuredFacts : Slot :=
+  ⟨"AL-SLOT-31-INJURY-FACTS","취소판결의 해당 부분으로 제삼자의 지위나 이익에 주장된 변화가 발생함","thirdParty",.highProbability⟩
 
-def excused : Slot :=
-  ⟨"AL-SLOT-31-EXCUSE","참가하지 못한 사유가 이 제3자에게 책임 없는 사유임","thirdParty",.highProbability⟩
+def injured := Slot.legal "AL-SLOT-31-INJURY-ASSESSMENT"
+  "그 변화가 이 제삼자의 권리 또는 이익의 침해에 해당하는가"
 
-def material : Slot :=
-  ⟨"AL-SLOT-31-MATERIAL","제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음","thirdParty",.highProbability⟩
+def excusedFacts : Slot :=
+  ⟨"AL-SLOT-31-EXCUSE-FACTS","이 제삼자가 참가하지 못한 원인으로 주장된 사정이 있었음","thirdParty",.highProbability⟩
+
+def excused := Slot.legal "AL-SLOT-31-EXCUSE-ASSESSMENT"
+  "그 사정은 이 제삼자에게 책임 없는 사유인가"
+
+def materialFacts : Slot :=
+  ⟨"AL-SLOT-31-MATERIAL-FACTS","이 제삼자가 제시하려는 구체적인 공격 또는 방어방법의 내용에 관한 사실이 있음","thirdParty",.highProbability⟩
+
+def material := Slot.legal "AL-SLOT-31-MATERIAL-ASSESSMENT"
+  "그 방법이 판결 결과에 영향을 미칠 수 있는가"
 
 end LexKernel.Laws.Statutes.Administration.Judgments

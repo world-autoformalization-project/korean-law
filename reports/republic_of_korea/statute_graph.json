@@ -1883,7 +1883,7 @@
                                         "actingPresidencyStart",
                                         "actingPresidencyEnd",
                                         "presidencyVacant",
-                                        "KR-SLOT-71-INABILITY",
+                                        "KR-SLOT-71-INABILITY-FACTS",
                                         "substituteIsPrimeMinister",
                                         "primeMinisterAvailable",
                                         "substituteIsCouncilMember",
@@ -1965,12 +1965,24 @@
                                                               },
                                                               {
                                                                 "args": [
-                                                                  "KR-SLOT-71-INABILITY",
-                                                                  "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                                                                  "substitute",
-                                                                  "highProbability"
+                                                                  {
+                                                                    "args": [
+                                                                      "KR-SLOT-71-INABILITY-FACTS",
+                                                                      "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                                                                      "substitute",
+                                                                      "highProbability"
+                                                                    ],
+                                                                    "op": "slot"
+                                                                  },
+                                                                  {
+                                                                    "args": [
+                                                                      "KR-SLOT-71-INABILITY-ASSESSMENT",
+                                                                      "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                                                                    ],
+                                                                    "op": "legalAssessment"
+                                                                  }
                                                                 ],
-                                                                "op": "slot"
+                                                                "op": "and"
                                                               }
                                                             ],
                                                             "op": "or"
@@ -2581,7 +2593,7 @@
                                             "actingPresidencyStart",
                                             "actingPresidencyEnd",
                                             "presidencyVacant",
-                                            "KR-SLOT-71-INABILITY",
+                                            "KR-SLOT-71-INABILITY-FACTS",
                                             "substituteIsPrimeMinister",
                                             "primeMinisterAvailable",
                                             "substituteIsCouncilMember",
@@ -2657,7 +2669,7 @@
                                                 "actingPresidencyStart",
                                                 "actingPresidencyEnd",
                                                 "presidencyVacant",
-                                                "KR-SLOT-71-INABILITY",
+                                                "KR-SLOT-71-INABILITY-FACTS",
                                                 "substituteIsPrimeMinister",
                                                 "primeMinisterAvailable",
                                                 "substituteIsCouncilMember",
@@ -4539,7 +4551,7 @@
                                                 "actingPresidencyStart",
                                                 "actingPresidencyEnd",
                                                 "presidencyVacant",
-                                                "KR-SLOT-71-INABILITY",
+                                                "KR-SLOT-71-INABILITY-FACTS",
                                                 "substituteIsPrimeMinister",
                                                 "primeMinisterAvailable",
                                                 "substituteIsCouncilMember",
@@ -4621,12 +4633,24 @@
                                                                       },
                                                                       {
                                                                         "args": [
-                                                                          "KR-SLOT-71-INABILITY",
-                                                                          "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                                                                          "substitute",
-                                                                          "highProbability"
+                                                                          {
+                                                                            "args": [
+                                                                              "KR-SLOT-71-INABILITY-FACTS",
+                                                                              "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                                                                              "substitute",
+                                                                              "highProbability"
+                                                                            ],
+                                                                            "op": "slot"
+                                                                          },
+                                                                          {
+                                                                            "args": [
+                                                                              "KR-SLOT-71-INABILITY-ASSESSMENT",
+                                                                              "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                                                                            ],
+                                                                            "op": "legalAssessment"
+                                                                          }
                                                                         ],
-                                                                        "op": "slot"
+                                                                        "op": "and"
                                                                       }
                                                                     ],
                                                                     "op": "or"
@@ -5237,7 +5261,7 @@
                                                     "actingPresidencyStart",
                                                     "actingPresidencyEnd",
                                                     "presidencyVacant",
-                                                    "KR-SLOT-71-INABILITY",
+                                                    "KR-SLOT-71-INABILITY-FACTS",
                                                     "substituteIsPrimeMinister",
                                                     "primeMinisterAvailable",
                                                     "substituteIsCouncilMember",
@@ -5313,7 +5337,7 @@
                                                         "actingPresidencyStart",
                                                         "actingPresidencyEnd",
                                                         "presidencyVacant",
-                                                        "KR-SLOT-71-INABILITY",
+                                                        "KR-SLOT-71-INABILITY-FACTS",
                                                         "substituteIsPrimeMinister",
                                                         "primeMinisterAvailable",
                                                         "substituteIsCouncilMember",
@@ -8749,7 +8773,7 @@
                                     "actingPresidencyStart",
                                     "actingPresidencyEnd",
                                     "presidencyVacant",
-                                    "KR-SLOT-71-INABILITY",
+                                    "KR-SLOT-71-INABILITY-FACTS",
                                     "substituteIsPrimeMinister",
                                     "primeMinisterAvailable",
                                     "substituteIsCouncilMember",
@@ -8831,12 +8855,24 @@
                                                           },
                                                           {
                                                             "args": [
-                                                              "KR-SLOT-71-INABILITY",
-                                                              "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                                                              "substitute",
-                                                              "highProbability"
+                                                              {
+                                                                "args": [
+                                                                  "KR-SLOT-71-INABILITY-FACTS",
+                                                                  "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                                                                  "substitute",
+                                                                  "highProbability"
+                                                                ],
+                                                                "op": "slot"
+                                                              },
+                                                              {
+                                                                "args": [
+                                                                  "KR-SLOT-71-INABILITY-ASSESSMENT",
+                                                                  "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                                                                ],
+                                                                "op": "legalAssessment"
+                                                              }
                                                             ],
-                                                            "op": "slot"
+                                                            "op": "and"
                                                           }
                                                         ],
                                                         "op": "or"
@@ -9447,7 +9483,7 @@
                                         "actingPresidencyStart",
                                         "actingPresidencyEnd",
                                         "presidencyVacant",
-                                        "KR-SLOT-71-INABILITY",
+                                        "KR-SLOT-71-INABILITY-FACTS",
                                         "substituteIsPrimeMinister",
                                         "primeMinisterAvailable",
                                         "substituteIsCouncilMember",
@@ -9523,7 +9559,7 @@
                                             "actingPresidencyStart",
                                             "actingPresidencyEnd",
                                             "presidencyVacant",
-                                            "KR-SLOT-71-INABILITY",
+                                            "KR-SLOT-71-INABILITY-FACTS",
                                             "substituteIsPrimeMinister",
                                             "primeMinisterAvailable",
                                             "substituteIsCouncilMember",
@@ -12937,12 +12973,24 @@
               },
               {
                 "args": [
-                  "KR-SLOT-71-INABILITY",
-                  "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                  "substitute",
-                  "highProbability"
+                  {
+                    "args": [
+                      "KR-SLOT-71-INABILITY-FACTS",
+                      "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                      "substitute",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "KR-SLOT-71-INABILITY-ASSESSMENT",
+                      "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               }
             ],
             "op": "or"
@@ -14409,7 +14457,7 @@
                                 "actingPresidencyStart",
                                 "actingPresidencyEnd",
                                 "presidencyVacant",
-                                "KR-SLOT-71-INABILITY",
+                                "KR-SLOT-71-INABILITY-FACTS",
                                 "substituteIsPrimeMinister",
                                 "primeMinisterAvailable",
                                 "substituteIsCouncilMember",
@@ -14491,12 +14539,24 @@
                                                       },
                                                       {
                                                         "args": [
-                                                          "KR-SLOT-71-INABILITY",
-                                                          "사고로 인하여 대통령이 직무를 수행할 수 없음",
-                                                          "substitute",
-                                                          "highProbability"
+                                                          {
+                                                            "args": [
+                                                              "KR-SLOT-71-INABILITY-FACTS",
+                                                              "대통령의 직무 수행을 방해한 것으로 주장된 사정이 발생함",
+                                                              "substitute",
+                                                              "highProbability"
+                                                            ],
+                                                            "op": "slot"
+                                                          },
+                                                          {
+                                                            "args": [
+                                                              "KR-SLOT-71-INABILITY-ASSESSMENT",
+                                                              "그 사정으로 제71조의 사고로 인한 직무 수행 불능이 인정되는가"
+                                                            ],
+                                                            "op": "legalAssessment"
+                                                          }
                                                         ],
-                                                        "op": "slot"
+                                                        "op": "and"
                                                       }
                                                     ],
                                                     "op": "or"
@@ -15107,7 +15167,7 @@
                                     "actingPresidencyStart",
                                     "actingPresidencyEnd",
                                     "presidencyVacant",
-                                    "KR-SLOT-71-INABILITY",
+                                    "KR-SLOT-71-INABILITY-FACTS",
                                     "substituteIsPrimeMinister",
                                     "primeMinisterAvailable",
                                     "substituteIsCouncilMember",
@@ -15183,7 +15243,7 @@
                                         "actingPresidencyStart",
                                         "actingPresidencyEnd",
                                         "presidencyVacant",
-                                        "KR-SLOT-71-INABILITY",
+                                        "KR-SLOT-71-INABILITY-FACTS",
                                         "substituteIsPrimeMinister",
                                         "primeMinisterAvailable",
                                         "substituteIsCouncilMember",

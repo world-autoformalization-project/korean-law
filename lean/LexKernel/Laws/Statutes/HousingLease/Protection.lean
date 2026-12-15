@@ -17,7 +17,7 @@ def RULE_HL_7_1 : 규범 where
   category := .competence
   mandatory := true
   proponent := "landlord"
-  pre := (.slot increaseJustified
+  pre := ((.both (.slot increaseJustifiedFacts) (.slot increaseJustified))
     그리고 .guarded ["lastRentAgreementOrIncreaseDate"]
       (.temporal (.elapsed "lastRentAgreementOrIncreaseDate" 12))
       (.cmp (u := .months) .ge (.input "monthsSinceLastIncrease") (.const 12))) 그리고
@@ -42,7 +42,7 @@ def RULE_HL_7_1_REDUCE : 규범 where
   category := .competence
   mandatory := true
   proponent := "tenant"
-  pre := Transition.amendmentApplies 그리고 (.slot reductionJustified
+  pre := Transition.amendmentApplies 그리고 ((.both (.slot reductionJustifiedFacts) (.slot reductionJustified))
     그리고 사실 "requestingRentReduction" "장래 차임·보증금 감액 청구 의사표시")
   primary := .position (.power "tenant" "landlord"
     { id := "reduce_rent_or_deposit" })
@@ -82,7 +82,7 @@ def RULE_HL_10 : 규범 where
   category := .constitutive
   mandatory := true
   proponent := "tenant"
-  pre := Scope.applicable 그리고 (.slot contraryClause 그리고 .slot unfavorableClause)
+  pre := Scope.applicable 그리고 (.slot contraryClause 그리고 (.both (.slot unfavorableClauseFacts) (.slot unfavorableClause)))
   interpretiveCommitments := [
     { phrase := "임차인에게 불리한 것", choice := "적용 조항 위반은 근거와 이유가 있는 법률 판단으로, 임차인에게 불리한 결과는 별도의 사실 평가로 심사"
       rationale := "한 판단으로 다른 판단을 대신하지 않음", status := .openForPlane2 }]

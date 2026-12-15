@@ -107,7 +107,7 @@ test("an originally successful statutory producer can discharge a stipulation", 
 
 test("caller and experimental slots retain both markers and no certified authority", () => {
   const out = evaluate({...renewal,renewedByDemand:false,listedPropertyForSaleOrNewLease:true},{
-    slotInputs:{"HL-SLOT-6_3-1-9-SERIOUS-REASON":{kind:"disproved",std:"highProbability"}},
+    slotInputs:{"HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS":{kind:"disproved",std:"highProbability"}},
   });
   const id = "RULE-HL-6_3-1";
   const judgment = out.judgments.find(j=>j.paths.some(p=>p.rule===id));

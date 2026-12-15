@@ -13,15 +13,17 @@ function run(records, mode) {
 
 const rule = "RULE-HL-6_3-1";
 const a = "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE";
-const b = "HL-SLOT-6_3-1-9-SERIOUS-REASON";
+const b = "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS";
 const denied = {kind:"disproved",std:"highProbability"};
 const cleared = Object.fromEntries(["2-DISHONEST-LEASE","3-ADEQUATE-COMPENSATION",
   "4-SUBLEASE-WITHOUT-CONSENT","5-CULPABLE-DAMAGE","6-PURPOSE-DEFEATED-BY-LOSS",
-  "7-RECOVERY-FOR-REBUILDING"].map(id=>["HL-SLOT-6_3-1-"+id,denied]));
+  "7-RECOVERY-FOR-REBUILDING"].map(id=>["HL-SLOT-6_3-1-"+id+"-FACTS",denied]));
 const record = {
   timeline:{asOf:"2026-04-01",events:{leaseExpiryDate:"2026-08-31",renewalDemandDate:"2026-04-01"}},
   facts:{renewedByDemand:false,tenantDemandedRenewal:true,renewalUsedCount:0,maxRentPeriodsInArrearsByDemand:0},
-  slotInputs:cleared
+  slotInputs:{...cleared,
+    "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-6_3-1-POWER",reason:"이 사례에서 다음 평가를 채택함. 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유"},
+  }
 };
 const request = (options={})=>({...record,slotAnalysis:{rule,slots:[a,b],...options}});
 
@@ -52,7 +54,7 @@ test("listed assumptions can contradict the current procedural result without re
 });
 
 test("each candidate independently agrees with a rerun, including explicit failure and weak evidence",()=>{
-  const slotInputs = {...cleared,[a]:{kind:"proved",std:"primaFacie"},
+  const slotInputs = {...record.slotInputs,[a]:{kind:"proved",std:"primaFacie"},
     [b]:{kind:"unproven",std:"highProbability",burdenBearer:"landlord"}};
   const timeline = {...record.timeline,evidenceFrom:{[a]:"2026-03-01"}};
   const [out] = run([{...request(),slotInputs,timeline}]);
@@ -75,11 +77,11 @@ test("each candidate independently agrees with a rerun, including explicit failu
 
 test("empty domain, empty assignment, partial completion and hidden evidence stay distinct",()=>{
   const one = request({slots:[a]});
-  const hidden = key=>({...one,slotInputs:{...cleared,[a]:denied},
+  const hidden = key=>({...one,slotInputs:{...record.slotInputs,[a]:denied},
     timeline:{...record.timeline,[key]:{[a]:"2026-04-02"}}});
   const [empty,identity,partial,late,withheld,fixed] = run([request({assignments:[]}),request({slots:[]}),
-    {...one,slotInputs:{...cleared,[a]:"undecided"}},hidden("evidenceFrom"),hidden("disclosed"),
-    {...one,slotInputs:{...cleared,[a]:denied}}]);
+    {...one,slotInputs:{...record.slotInputs,[a]:"undecided"}},hidden("evidenceFrom"),hidden("disclosed"),
+    {...one,slotInputs:{...record.slotInputs,[a]:denied}}]);
   assert.deepEqual(empty.slotAnalysis.summary.epistemic.rule,{common:null,values:[]});
   assert.equal(identity.slotAnalysis.accepted,1);
   assert.deepEqual(identity.slotAnalysis.current,identity.slotAnalysis.rows[0].decision);
@@ -97,9 +99,13 @@ test("ill-formed or oversized assumptions fail before any subset can be reported
 });
 
 const rent = {
+  slotInputs:{
+    "HL-SLOT-7-1-INCREASE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-7-1",reason:"이 사례에서 다음 평가를 채택함. 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함"},
+    "HL-SLOT-7-1-REDUCTION-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-7-1-REDUCE",reason:"이 사례에서 다음 평가를 채택함. 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함"},
+  },
   timeline:{asOf:"2026-06-01"},
   facts:{monthsSinceLastIncrease:13,currentRentWon:1000000,requestedRentWon:1030000,localOrdinanceCapBps:300},
-  slotAnalysis:{rule:"RULE-HL-7-1",slots:["HL-SLOT-7-1-INCREASE","HL-SLOT-7-1-REDUCTION"],
+  slotAnalysis:{rule:"RULE-HL-7-1",slots:["HL-SLOT-7-1-INCREASE-FACTS","HL-SLOT-7-1-REDUCTION-FACTS"],
     assignments:[[true,false],[false,true]],expressionCheck:true}
 };
 
@@ -135,7 +141,7 @@ test("the rent rule remains executable when agreement on correlated assessments 
 });
 
 test("the maximum independent table stays within the declared search budget",()=>{
-  const slots = [...rent.slotAnalysis.slots,a,b,"HL-SLOT-10-UNFAVORABLE"];
+  const slots = [...rent.slotAnalysis.slots,a,b,"HL-SLOT-10-UNFAVORABLE-FACTS"];
   const [out,invalid] = run([{...rent,slotAnalysis:{...rent.slotAnalysis,slots,assignments:undefined}},
     request({expressionCheck:"true"})]);
   assert.equal(out.slotAnalysis.rows.length,32);
@@ -144,7 +150,7 @@ test("the maximum independent table stays within the declared search budget",()=
 });
 
 test("fewest specified coordinates across all witness pairs, even after permuting rows or columns",()=>{
-  const slots = [...rent.slotAnalysis.slots,"HL-SLOT-10-UNFAVORABLE"];
+  const slots = [...rent.slotAnalysis.slots,"HL-SLOT-10-UNFAVORABLE-FACTS"];
   const permutations = [[0,1,2],[1,0,2],[0,2,1],[1,2,0],[2,0,1],[2,1,0]];
   // FTT,TFT,TTF admits a cost-three pair TUU/UTT, but UFU/FUU costs two.
   // With TTT replacing TTF, the optimum is unique.

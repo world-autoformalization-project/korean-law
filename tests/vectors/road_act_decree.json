@@ -16,9 +16,15 @@
         "roadPermitIssued": true
       },
       "slotInputs": {
-        "ROAD-SLOT-61-CONDITIONS": {
+        "ROAD-SLOT-61-CONDITIONS-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "ROAD-SLOT-61-CONDITIONS-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-ROAD-61-1",
+          "reason": "검증 사례에서 잔여 요건 묶음의 항목과 각각의 충족 여부에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },
@@ -51,9 +57,15 @@
         "roadFacilityOtherNamedKind": false
       },
       "slotInputs": {
-        "ROAD-SLOT-61-CONDITIONS": {
+        "ROAD-SLOT-61-CONDITIONS-FACTS": {
           "kind": "proved",
           "std": "highProbability"
+        },
+        "ROAD-SLOT-61-CONDITIONS-ASSESSMENT": {
+          "kind": "assessment",
+          "value": true,
+          "basis": "RULE-ROAD-61-1",
+          "reason": "검증 사례에서 잔여 요건 묶음의 항목과 각각의 충족 여부에 관한 법적 평가를 긍정하는 것으로 설정함"
         }
       }
     },

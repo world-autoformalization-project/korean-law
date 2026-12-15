@@ -1730,19 +1730,10 @@
                         "args": [
                           {
                             "args": [
-                              "AL-SLOT-18-2-URGENT",
-                              "집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음",
-                              "plaintiff",
-                              "primaFacie"
-                            ],
-                            "op": "slot"
-                          },
-                          {
-                            "args": [
                               {
                                 "args": [
-                                  "AL-SLOT-18-2-UNABLE",
-                                  "법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음",
+                                  "AL-SLOT-18-2-URGENT-FACTS",
+                                  "집행 또는 절차 속행으로 예상되는 손해의 발생 경위·규모·시기에 관한 기초 사실이 있음",
                                   "plaintiff",
                                   "primaFacie"
                                 ],
@@ -1750,12 +1741,57 @@
                               },
                               {
                                 "args": [
-                                  "AL-SLOT-18-2-OTHER",
-                                  "재결을 거치지 않을 그 밖의 정당한 사유가 있음",
-                                  "plaintiff",
-                                  "primaFacie"
+                                  "AL-SLOT-18-2-URGENT-ASSESSMENT",
+                                  "중대한 손해를 예방할 긴급한 필요가 인정되는가"
                                 ],
-                                "op": "slot"
+                                "op": "legalAssessment"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-2-UNABLE-FACTS",
+                                      "심판기관의 의결 또는 재결을 방해하는 것으로 주장된 사정이 있음",
+                                      "plaintiff",
+                                      "primaFacie"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-2-UNABLE-ASSESSMENT",
+                                      "그 사정이 법령상 의결 또는 재결을 하지 못할 사유인가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-2-OTHER-FACTS",
+                                      "재결을 거치지 않은 이유로 주장된 사정이 있었음",
+                                      "plaintiff",
+                                      "primaFacie"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-2-OTHER-ASSESSMENT",
+                                      "그 사정이 재결을 거치지 않을 그 밖의 정당한 사유인가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
+                                ],
+                                "op": "and"
                               }
                             ],
                             "op": "or"
@@ -2214,12 +2250,24 @@
                       },
                       {
                         "args": [
-                          "AL-SLOT-18-3-SIMILAR",
-                          "해당 재결이 동종사건에 관한 행정심판의 기각재결임",
-                          "plaintiff",
-                          "primaFacie"
+                          {
+                            "args": [
+                              "AL-SLOT-18-3-SIMILAR-FACTS",
+                              "다른 사건에 관하여 행정심판 기각재결이 있었음",
+                              "plaintiff",
+                              "primaFacie"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              "AL-SLOT-18-3-SIMILAR-ASSESSMENT",
+                              "그 기각재결이 동종사건에 관한 것인가"
+                            ],
+                            "op": "legalAssessment"
+                          }
                         ],
-                        "op": "slot"
+                        "op": "and"
                       }
                     ],
                     "op": "and"
@@ -2248,21 +2296,45 @@
                             "args": [
                               {
                                 "args": [
-                                  "AL-SLOT-18-3-LINKED",
-                                  "내용상 관련된 처분 중 하나가 이 재결을 거침",
-                                  "plaintiff",
-                                  "primaFacie"
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-3-LINKED-FACTS",
+                                      "해당 재결의 대상 처분과 이 처분의 내용상 연결 근거로 든 구체적 사실이 있음",
+                                      "plaintiff",
+                                      "primaFacie"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-3-LINKED-ASSESSMENT",
+                                      "이들 처분이 내용상 서로 관련된 처분인가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
                                 ],
-                                "op": "slot"
+                                "op": "and"
                               },
                               {
                                 "args": [
-                                  "AL-SLOT-18-3-STAGED",
-                                  "같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침",
-                                  "plaintiff",
-                                  "primaFacie"
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-3-STAGED-FACTS",
+                                      "해당 재결의 대상 처분과 이 처분의 순서·추진 경위에 관한 주장 사실이 있음",
+                                      "plaintiff",
+                                      "primaFacie"
+                                    ],
+                                    "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "AL-SLOT-18-3-STAGED-ASSESSMENT",
+                                      "이들 처분이 같은 목적을 위하여 단계적으로 진행되는 처분인가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
                                 ],
-                                "op": "slot"
+                                "op": "and"
                               }
                             ],
                             "op": "or"
@@ -6595,12 +6667,24 @@
                           },
                           {
                             "args": [
-                              "AL-SLOT-20-2-CAUSE",
-                              "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
-                              "plaintiff",
-                              "highProbability"
+                              {
+                                "args": [
+                                  "AL-SLOT-20-2-CAUSE-FACTS",
+                                  "제소에 이르기까지 1년을 넘긴 원인으로 주장된 사정이 있었음",
+                                  "plaintiff",
+                                  "highProbability"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  "AL-SLOT-20-2-CAUSE-ASSESSMENT",
+                                  "그 사정이 제20조제2항의 정당한 사유인가"
+                                ],
+                                "op": "legalAssessment"
+                              }
                             ],
-                            "op": "slot"
+                            "op": "and"
                           }
                         ],
                         "op": "or"
@@ -6942,12 +7026,24 @@
                                       },
                                       {
                                         "args": [
-                                          "AL-SLOT-20-2-CAUSE",
-                                          "제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음",
-                                          "plaintiff",
-                                          "highProbability"
+                                          {
+                                            "args": [
+                                              "AL-SLOT-20-2-CAUSE-FACTS",
+                                              "제소에 이르기까지 1년을 넘긴 원인으로 주장된 사정이 있었음",
+                                              "plaintiff",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          },
+                                          {
+                                            "args": [
+                                              "AL-SLOT-20-2-CAUSE-ASSESSMENT",
+                                              "그 사정이 제20조제2항의 정당한 사유인가"
+                                            ],
+                                            "op": "legalAssessment"
+                                          }
                                         ],
-                                        "op": "slot"
+                                        "op": "and"
                                       }
                                     ],
                                     "op": "or"
@@ -9527,12 +9623,24 @@
                 "args": [
                   {
                     "args": [
-                      "AL-SLOT-30-OVERLAP",
-                      "후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨",
-                      "applicant",
-                      "highProbability"
+                      {
+                        "args": [
+                          "AL-SLOT-30-OVERLAP-FACTS",
+                          "취소된 부분과 후속 처분의 해당 부분에서 공통으로 문제 된 행위·기간 등의 사실이 있음",
+                          "applicant",
+                          "highProbability"
+                        ],
+                        "op": "slot"
+                      },
+                      {
+                        "args": [
+                          "AL-SLOT-30-OVERLAP-ASSESSMENT",
+                          "이 부분의 처분 사유와 기간은 앞서 취소된 부분의 기초 사실과 중복되는가"
+                        ],
+                        "op": "legalAssessment"
+                      }
                     ],
-                    "op": "slot"
+                    "op": "and"
                   },
                   {
                     "args": [
@@ -10991,12 +11099,24 @@
             "args": [
               {
                 "args": [
-                  "AL-SLOT-31-INJURY",
-                  "취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨",
-                  "thirdParty",
-                  "highProbability"
+                  {
+                    "args": [
+                      "AL-SLOT-31-INJURY-FACTS",
+                      "취소판결의 해당 부분으로 제삼자의 지위나 이익에 주장된 변화가 발생함",
+                      "thirdParty",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "AL-SLOT-31-INJURY-ASSESSMENT",
+                      "그 변화가 이 제삼자의 권리 또는 이익의 침해에 해당하는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               },
               {
                 "args": [
@@ -11014,12 +11134,24 @@
                     "args": [
                       {
                         "args": [
-                          "AL-SLOT-31-EXCUSE",
-                          "참가하지 못한 사유가 이 제3자에게 책임 없는 사유임",
-                          "thirdParty",
-                          "highProbability"
+                          {
+                            "args": [
+                              "AL-SLOT-31-EXCUSE-FACTS",
+                              "이 제삼자가 참가하지 못한 원인으로 주장된 사정이 있었음",
+                              "thirdParty",
+                              "highProbability"
+                            ],
+                            "op": "slot"
+                          },
+                          {
+                            "args": [
+                              "AL-SLOT-31-EXCUSE-ASSESSMENT",
+                              "그 사정은 이 제삼자에게 책임 없는 사유인가"
+                            ],
+                            "op": "legalAssessment"
+                          }
                         ],
-                        "op": "slot"
+                        "op": "and"
                       },
                       {
                         "args": [
@@ -11035,12 +11167,24 @@
                           },
                           {
                             "args": [
-                              "AL-SLOT-31-MATERIAL",
-                              "제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음",
-                              "thirdParty",
-                              "highProbability"
+                              {
+                                "args": [
+                                  "AL-SLOT-31-MATERIAL-FACTS",
+                                  "이 제삼자가 제시하려는 구체적인 공격 또는 방어방법의 내용에 관한 사실이 있음",
+                                  "thirdParty",
+                                  "highProbability"
+                                ],
+                                "op": "slot"
+                              },
+                              {
+                                "args": [
+                                  "AL-SLOT-31-MATERIAL-ASSESSMENT",
+                                  "그 방법이 판결 결과에 영향을 미칠 수 있는가"
+                                ],
+                                "op": "legalAssessment"
+                              }
                             ],
-                            "op": "slot"
+                            "op": "and"
                           }
                         ],
                         "op": "and"

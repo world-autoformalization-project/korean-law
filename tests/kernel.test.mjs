@@ -5,12 +5,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 
 const cleared = {
-  "HL-SLOT-6_3-1-2-DISHONEST-LEASE":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS":{kind:"disproved",std:"highProbability"},
-  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS":{kind:"disproved",std:"highProbability"},
+  "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS":{kind:"disproved",std:"highProbability"},
 };
 
 const ext = process.platform==="win32"?".exe":"";
@@ -93,9 +93,10 @@ test("shared scope, excluded claimant, open roster and invalid groups",()=>{
   relations[0].facts.houseValueWon=3000;
   assert.match(evaluate({relations}).error,/inconsistent/);
 });
-const rentSlot="HL-SLOT-7-1-INCREASE";
+const rentSlot="HL-SLOT-7-1-INCREASE-FACTS";
 const proved={kind:"proved",std:"highProbability"};
-const rent=(currentRentWon,requestedRentWon,localOrdinanceCapBps)=>({...request({currentRentWon,requestedRentWon,monthsSinceLastIncrease:12,requestedIncreaseRatioPct:1,localOrdinanceCapBps}),slotInputs:{[rentSlot]:proved}});
+const rent=(currentRentWon,requestedRentWon,localOrdinanceCapBps)=>({...request({currentRentWon,requestedRentWon,monthsSinceLastIncrease:12,requestedIncreaseRatioPct:1,localOrdinanceCapBps}),slotInputs:{"HL-SLOT-7-1-INCREASE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-7-1",reason:"이 사례에서 다음 평가를 채택함. 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함"},
+    [rentSlot]:proved}});
 for (const [base,delta,rate] of [[100000019,5000000,null],[19,0,null],[20,1,null],[1000,30,300],[1000,50,900]]) {
   test("rent cap "+base+" / "+rate,()=>{
     const id="RULE-HL-7-1";
@@ -146,13 +147,15 @@ test("termination power, delayed effect and mutatis clause replacement",()=>{
   }
 });
 const renewal=request({renewedByDemand:false,monthsBeforeExpiry:3,renewalUsedCount:0,maxRentPeriodsInArrearsByDemand:0,tenantDemandedRenewal:true});
-renewal.slotInputs=cleared;
+renewal.slotInputs={...cleared,
+  "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-6_3-1-POWER",reason:"이 사례에서 다음 평가를 채택함. 임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유"},
+};
 const renewalId="RULE-HL-6_3-1";
 test("civil default, open record, forced exception and sensitivity",()=>{
   const r=evaluate({...renewal,sensitivity:renewalId});
   assert.equal(r.rules[renewalId].pleadingClosure,"true");
   assert.deepEqual(r.sensitivity.critical.sort(),[
-    "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON"
+    "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS"
   ]);
   assert.equal(evaluate({...renewal,procedure:"openRecord"}).rules[renewalId].pleadingClosure,"unknown");
   const overdue={...renewal,facts:{...renewal.facts,maxRentPeriodsInArrearsByDemand:2},sensitivity:renewalId};
@@ -206,7 +209,8 @@ test("lease formation, continuation and partial voidness coexist",()=>{
   const out=evaluate({...request(facts),slotInputs:{
     "HL-SLOT-10-CONTRARY":{kind:"assessment",value:true,basis:"주택임대차보호법 제4조 제1항",
       reason:"임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"},
-    "HL-SLOT-10-UNFAVORABLE":proved
+    "HL-SLOT-10-UNFAVORABLE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-10",reason:"이 사례에서 다음 평가를 채택함. 해당 약정이 임차인에게 불리함"},
+    "HL-SLOT-10-UNFAVORABLE-FACTS":proved
   }});
   assert.equal(judgment(out,"lease_formed").pleadingClosure,"true");
   assert.ok(out.rules["RULE-HL-4-2"].fiction);
@@ -266,7 +270,8 @@ test("a later tenant is excluded without invalidating the parent statute",()=>{
 });
 test("reduction operates independently of the waiting period",()=>{
   const q=rent(1000,800,null);
-  q.slotInputs={"HL-SLOT-7-1-REDUCTION":proved};
+  q.slotInputs={"HL-SLOT-7-1-REDUCTION-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-7-1-REDUCE",reason:"이 사례에서 다음 평가를 채택함. 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함"},
+    "HL-SLOT-7-1-REDUCTION-FACTS":proved};
   Object.assign(q.facts,{monthsSinceLastIncrease:2,requestingRentReduction:true});
   const out=evaluate(q);
   assert.equal(out.rules["RULE-HL-7-1-REDUCE"].pleadingClosure,"true");
@@ -291,7 +296,8 @@ test("authority to invoke an analogous provision precedes actual termination",()
 });
 test("evidence metadata cannot launder heuristic provenance",()=>{
   for(const e of [{...proved,reasoningAuthority:"judicialHolding"},{...proved,aggregationMethod:"countScorecard"},{...proved,evidenceRef:"plane2:heuristic-economic-threshold"},{kind:"unproven",std:"highProbability",burdenBearer:" "}]) {
-    const c={...rent(100,101,null),slotInputs:{[rentSlot]:e}};
+    const c={...rent(100,101,null),slotInputs:{"HL-SLOT-7-1-INCREASE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-7-1",reason:"이 사례에서 다음 평가를 채택함. 부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함"},
+    [rentSlot]:e}};
     assert.ok(evaluate(c).error);
     assert.ok(batch(ctl,["eval"],[c])[0].error);
   }

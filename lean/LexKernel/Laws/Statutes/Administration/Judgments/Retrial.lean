@@ -19,9 +19,9 @@ def RULE_AL_31_1 : 규범 where
   regime := .literalOnly
   category := .constitutive
   proponent := "thirdParty"
-  pre := directEffect 그리고 .slot injured 그리고
-    사실 "adminCouldNotParticipate" "이 소송에 참가할 수 없었음" 그리고 .slot excused 그리고
-    사실 "adminMissedSubmission" "참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함" 그리고 .slot material
+  pre := directEffect 그리고 (.both (.slot injuredFacts) (.slot injured)) 그리고
+    사실 "adminCouldNotParticipate" "이 소송에 참가할 수 없었음" 그리고 (.both (.slot excusedFacts) (.slot excused)) 그리고
+    사실 "adminMissedSubmission" "참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함" 그리고 (.both (.slot materialFacts) (.slot material))
   primary := standing.template
   references := directSources
   interpretiveCommitments := [

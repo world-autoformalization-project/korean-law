@@ -6,8 +6,8 @@ const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? "
 const no = {kind:"disproved",std:"highProbability"};
 function evaluate(events, facts, asOf="2026-06-01"){
   const request={timeline:{asOf,events},facts,slotInputs:{
-    "HL-SLOT-6-3-MATERIAL-BREACH":no,
-    "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY":no
+    "HL-SLOT-6-3-MATERIAL-BREACH-FACTS":no,
+    "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY-FACTS":no
   }};
   const out=JSON.parse(execFileSync(exe,[],{input:JSON.stringify(request)+"\n",maxBuffer:8e6}));
   assert.equal(out.error,undefined);

@@ -29,9 +29,12 @@ private def raw : Case where
     if ["cancellerIsDeclarant","civilCounterpartyDetermined","cancellationDirectedToCounterparty","cancellationPowerPreserved","normDeclaredUnconstitutional"].contains k
     then some (.flag true) else if ["cancellerIsAgent","cancellerIsSuccessor"].contains k then some (.flag false)
     else if k == "completedCivilAgeAtAct" then some (.number 30) else none
+  assessment := fun
+    | "CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT" => some ⟨true,"민법 제109조","목적물의 동일성에 관한 착오라고 가정함"⟩
+    | _ => none
   slot := fun
-    | "CIVIL-SLOT-MATERIAL-MISTAKE" => some (.proved .highProbability)
-    | "CIVIL-SLOT-GROSS-NEGLIGENCE" => some (.disproved .highProbability)
+    | "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS" => some (.proved .highProbability)
+    | "CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS" => some (.disproved .highProbability)
     | _ => none
 
 private def split (drop : Bool) : Except String Bool := do

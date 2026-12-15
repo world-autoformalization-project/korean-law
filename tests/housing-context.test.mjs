@@ -5,8 +5,8 @@ import { test } from "node:test";
 const cli = "rust/target/debug/lexctl" + (process.platform === "win32" ? ".exe" : "");
 const proved = {kind:"proved",std:"highProbability"};
 const disproved = {...proved,kind:"disproved"};
-const increase = "HL-SLOT-7-1-INCREASE";
-const reduction = "HL-SLOT-7-1-REDUCTION";
+const increase = "HL-SLOT-7-1-INCREASE-FACTS";
+const reduction = "HL-SLOT-7-1-REDUCTION-FACTS";
 const price = {monthsSinceLastIncrease:13,requestedIncreaseRatioPct:2,
   localOrdinanceCapBps:null,requestingRentReduction:true};
 
@@ -54,7 +54,8 @@ test("expiry arrears and the earlier maximum are separate observations in rent u
 test("directional assessments do not supply each other or share a bearer", () => {
   for (const [key,id,bearer,other] of [[increase,"7-1","landlord","7-1-REDUCE"],
     [reduction,"7-1-REDUCE","tenant","7-1"]]) {
-    assert.deepEqual(evaluate(price,{[key]:proved}).status(id,other),["true","unknown"]);
+    assert.deepEqual(evaluate(price,{[key]:proved}).status(id,other),["unknown","unknown"]);
+    assert.deepEqual(evaluate(price,{[key]:proved,[key.replace(/-FACTS$/,"-ASSESSMENT")]:{kind:"assessment",value:true,basis:"주택임대차보호법 제7조",reason:"해당 방향의 조정 필요를 인정함"}}).status(id,other),["true","unknown"]);
     const failed = evaluate(price,{[key]:{...proved,kind:"unproven",burdenBearer:"outsider"}});
     assert.equal(failed.rule(id).epistemic,"unknown");
     assert.deepEqual(failed.status(id,other),["false","unknown"]);
@@ -70,7 +71,7 @@ test("exploration abstains on mixed signs and only nominates the matching direct
     const out = evaluate(signals,{},"exploratory");
     assert.deepEqual(out.review.applied,expected);
     assert.deepEqual(out.status("7-1","7-1-REDUCE"),
-      [increase,reduction].map(k=>expected.includes(k)?"true":"unknown"));
+      ["unknown","unknown"]);
     assert.deepEqual(evaluate(signals).status("7-1","7-1-REDUCE"),["unknown","unknown"]);
   }
 });
@@ -83,7 +84,15 @@ test("each refusal ground is evaluated for the landlord in its own context", () 
     .filter(e=>e.reference.kind==="slot").map(e=>e.reference.key);
   assert.equal(new Set(refs).size,8);
   for (const key of refs) {
-    const out = evaluate(facts,{[key]:proved});
+    const inputs = {[key]:proved};
+    if (key.endsWith("-FACTS")) {
+      assert.equal(evaluate(facts,inputs).rule(id).pleadingClosure,"unknown",key);
+      inputs[key.replace(/-FACTS$/,"-ASSESSMENT")] = {
+        kind:"assessment",value:true,basis:"주택임대차보호법 제6조의3 제1항",
+        reason:"이 사례에서는 해당 사실이 그 호의 거절 기준에 해당한다고 가정한다."
+      };
+    }
+    const out = evaluate(facts,inputs);
     assert.equal(out.rule(id).pleadingClosure,"false",key);
     const ref = out.path(id).evidenceReferences.find(e=>e.reference.key===key);
     assert.equal(ref.negative,true);
@@ -93,14 +102,14 @@ test("each refusal ground is evaluated for the landlord in its own context", () 
 
 test("Art. 10 separates a legal conflict from the actual disadvantage", () => {
   const contrary = "HL-SLOT-10-CONTRARY";
-  const unfavorable = "HL-SLOT-10-UNFAVORABLE";
+  const unfavorable = "HL-SLOT-10-UNFAVORABLE-FACTS";
   const conflict = {"kind":"assessment","value":true,"basis":"주택임대차보호법 제4조 제1항","reason":"임차인의 주장과 무관하게 임대인이 2년 미만의 기간을 강제하는 약정"};
   const compatible = {...conflict,value:false, reason:"임차인이 단기 유효를 주장할 수 있도록 하는 약정"};
   assert.deepEqual(evaluate({},{[contrary]:conflict}).status("10"),["unknown"]);
   assert.deepEqual(evaluate({},{[unfavorable]:proved}).status("10"),["unknown"]);
   assert.deepEqual(evaluate({},{[contrary]:compatible,[unfavorable]:proved}).status("10"),["false"]);
   assert.deepEqual(evaluate({},{[contrary]:conflict,[unfavorable]:disproved}).status("10"),["false"]);
-  assert.deepEqual(evaluate({},{[contrary]:conflict,[unfavorable]:proved}).status("10"),["true"]);
+  assert.deepEqual(evaluate({},{[contrary]:conflict,[unfavorable]:proved,"HL-SLOT-10-UNFAVORABLE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-HL-10",reason:"이 사례에서 다음 평가를 채택함. 해당 약정이 임차인에게 불리함"},}).status("10"),["true"]);
   for (const slotInputs of [{[contrary]:proved},{[contrary]:{...conflict,basis:""}},{[unfavorable]:conflict}]) {
     const input=JSON.stringify({timeline:{asOf:"2026-06-01"},facts:{},slotInputs})+"\n";
     const out=JSON.parse(execFileSync(cli,["eval"],{input,encoding:"utf8"}));

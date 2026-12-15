@@ -9,7 +9,7 @@ private def prime := 사실 "substituteIsPrimeMinister" "대행 후보자가 국
 private def available := 사실 "primeMinisterAvailable" "국무총리가 대행할 수 있음"
 private def actingStart := "actingPresidencyStart"
 private def actingEnd := "actingPresidencyEnd"
-private def vacancy := 사실 "presidencyVacant" "대통령 궐위" 또는 .slot presidentialInability
+private def vacancy := 사실 "presidencyVacant" "대통령 궐위" 또는 (.both (.slot presidentialInabilityFacts) (.slot presidentialInability))
 private def yes : ConditionExpr := .cmp (u := .scalar) .eq (.const 0) (.const 0)
 private def termOrdered : ConditionExpr := .guarded [actingEnd]
   (.temporal (.dayLE (.event actingStart) (.event actingEnd) 1)) yes
@@ -73,7 +73,7 @@ private def restricted (event : String) : ConditionExpr :=
       .temporal (.onOrBefore decision event) 그리고 granted)
     (.neg yes)
 
-private def actingKeys := [actingStart,actingEnd,"presidencyVacant",presidentialInability.id,
+private def actingKeys := [actingStart,actingEnd,"presidencyVacant",presidentialInabilityFacts.id,
   "substituteIsPrimeMinister","primeMinisterAvailable","substituteIsCouncilMember",
   "substituteNextInOrder","actingPresidencyContinues"]
 

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 
 test("a registered assessment cannot be resubmitted as a factual observation", () => {
   const exe = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
-  const key = "CIVIL-SLOT-MATERIAL-MISTAKE";
+  const key = "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS";
   const rows = [{}, {[key]: "undecided"}, {[key]: {kind:"proved",std:"highProbability"}}];
   for (const slotInputs of rows) {
     const input = JSON.stringify({timeline:{asOf:"2026-06-01"},facts:{[key]:true},slotInputs}) + "\n";
@@ -32,7 +32,7 @@ for (const [path, args] of [["lean/.lake/build/bin/lexkernel", []], ["rust/targe
       run({}, { events: { tenantNotifiedBefore2Months:"2025-10-01" } }),
       run({}, { events: { depositWon:"2026-01-01" }, recorded: { depositWon:"2027-01-01" } }),
       run({}, { events: { region:"2025-10-01" } }),
-      run({}, { events: { "CIVIL-SLOT-MATERIAL-MISTAKE":"2025-10-01" } }),
+      run({}, { events: { "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS":"2025-10-01" } }),
       run({}, {}, { slotInputs: {leaseExpiryDate:"undecided"} })
     ]) {
       assert.match(input.error, /supplied as|unknown slot/);

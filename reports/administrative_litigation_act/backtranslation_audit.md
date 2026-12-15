@@ -23,7 +23,7 @@
 원문 AL-ART-18-2 · SHA-256 6e66e8bd895083588160ad9c06b72a2e038b99ac81e1bd62a4281dafc1ec46dd
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 ((이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate ≤ 평가일)) 그리고 ((주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]) 그리고 ((administrativeAppealDate + 61일 ≤ 평가일 그리고 청구일과 재결 부재에 관한 소명 자료가 있음 (reviewDelayShown · 증명도 primaFacie · 부담 plaintiff)) 또는 (미결 판단 집행 또는 절차 속행에 따른 중대한 손해를 예방할 긴급한 필요가 있음 (AL-SLOT-18-2-URGENT · primaFacie · 부담 plaintiff) 또는 (미결 판단 법령상 심판기관이 의결 또는 재결을 하지 못할 사유가 있음 (AL-SLOT-18-2-UNABLE · primaFacie · 부담 plaintiff) 또는 미결 판단 재결을 거치지 않을 그 밖의 정당한 사유가 있음 (AL-SLOT-18-2-OTHER · primaFacie · 부담 plaintiff)))))))
+- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 ((이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled) 그리고 (dispositionDate이(가) administrativeAppealDate 당일 또는 그 이전 그리고 administrativeAppealDate ≤ 평가일)) 그리고 ((주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]) 그리고 ((administrativeAppealDate + 61일 ≤ 평가일 그리고 청구일과 재결 부재에 관한 소명 자료가 있음 (reviewDelayShown · 증명도 primaFacie · 부담 plaintiff)) 또는 ((미결 판단 집행 또는 절차 속행으로 예상되는 손해의 발생 경위·규모·시기에 관한 기초 사실이 있음 (AL-SLOT-18-2-URGENT-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 중대한 손해를 예방할 긴급한 필요가 인정되는가 (AL-SLOT-18-2-URGENT-ASSESSMENT · 근거와 이유 필요)) 또는 ((미결 판단 심판기관의 의결 또는 재결을 방해하는 것으로 주장된 사정이 있음 (AL-SLOT-18-2-UNABLE-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 그 사정이 법령상 의결 또는 재결을 하지 못할 사유인가 (AL-SLOT-18-2-UNABLE-ASSESSMENT · 근거와 이유 필요)) 또는 (미결 판단 재결을 거치지 않은 이유로 주장된 사정이 있었음 (AL-SLOT-18-2-OTHER-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 그 사정이 재결을 거치지 않을 그 밖의 정당한 사유인가 (AL-SLOT-18-2-OTHER-ASSESSMENT · 근거와 이유 필요))))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_without_review_decision(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
@@ -35,9 +35,12 @@
 - 대조 항목 ‘재결이 없는 때’ → `/pre/args/1/args/1/args/0/args/1/args/0/0` = `reviewServiceDate` · 검토 대기
 - 대조 항목 ‘60일이 지나도’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0/dayLE/days` = `61` · 검토 대기
 - 대조 항목 ‘재결이 없는 때’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/2` = `primaFacie` · 검토 대기
-- 대조 항목 ‘긴급한 필요’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-18-2-URGENT` · 검토 대기
-- 대조 항목 ‘의결 또는 재결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-18-2-UNABLE` · 검토 대기
-- 대조 항목 ‘그 밖의 정당한 사유’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-18-2-OTHER` · 검토 대기
+- 대조 항목 ‘긴급한 필요’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0` = `AL-SLOT-18-2-URGENT-FACTS` · 검토 대기
+- 대조 항목 ‘긴급한 필요’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-18-2-URGENT-ASSESSMENT` · 검토 대기
+- 대조 항목 ‘의결 또는 재결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0/args/0` = `AL-SLOT-18-2-UNABLE-FACTS` · 검토 대기
+- 대조 항목 ‘의결 또는 재결’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-18-2-UNABLE-ASSESSMENT` · 검토 대기
+- 대조 항목 ‘그 밖의 정당한 사유’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-18-2-OTHER-FACTS` · 검토 대기
+- 대조 항목 ‘그 밖의 정당한 사유’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-18-2-OTHER-ASSESSMENT` · 검토 대기
 
 ## RULE-AL-18-3 · 제18조 제3항 — 심판청구 자체를 생략할 수 있는 경우
 
@@ -46,7 +49,7 @@
 원문 AL-ART-18-3 · SHA-256 6f7befe1c196725a5e1b332cc57ee39c67cb881cef970665c8eb986bd64b05fc
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 ((주 분기 선택 조건 [관찰(administrativeAppealDate) 중 하나라도 기록에 있음]에 해당하면 [부정(administrativeAppealDate ≤ 평가일)], 그 밖에는 [부정(이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled))] 그리고 (주 분기 선택 조건 [관찰(reviewDecisionDate, reviewNotDecided) 중 하나라도 기록에 있음]에 해당하면 [주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)]], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate, reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]], 그 밖에는 [1(scalar) = 1(scalar)])) 그리고 ((adminSimilarDecisionDate ≤ 평가일 그리고 미결 판단 해당 재결이 동종사건에 관한 행정심판의 기각재결임 (AL-SLOT-18-3-SIMILAR · primaFacie · 부담 plaintiff)) 또는 ((adminLinkedDecisionDate ≤ 평가일 그리고 (미결 판단 내용상 관련된 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-LINKED · primaFacie · 부담 plaintiff) 또는 미결 판단 같은 목적을 위한 단계적 처분 중 하나가 이 재결을 거침 (AL-SLOT-18-3-STAGED · primaFacie · 부담 plaintiff))) 또는 (((adminHearingClosedDate + 1일 ≤ dispositionDate 또는 (adminHearingClosedDate이(가) dispositionDate 당일 또는 그 이전 그리고 (dispositionDate이(가) adminHearingClosedDate 당일 또는 그 이전 그리고 같은 날 사실심의 변론종결 후에 처분을 변경함 (adminChangedLaterSameDay · 증명도 primaFacie · 부담 plaintiff)))) 그리고 행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함 (adminChangedSuit · 증명도 primaFacie · 부담 plaintiff)) 또는 처분청이 행정심판을 거칠 필요가 없다고 잘못 알림 (adminIncorrectBypassNotice · 증명도 primaFacie · 부담 plaintiff))))))
+- 요건 (RULE-AL-18-4의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_exception_showing_required(plaintiff, disposition, annulmentAction)) 그리고 ((주 분기 선택 조건 [관찰(administrativeAppealDate) 중 하나라도 기록에 있음]에 해당하면 [부정(administrativeAppealDate ≤ 평가일)], 그 밖에는 [부정(이 처분에 관한 행정심판청구가 있었음 (administrativeAppealFiled))] 그리고 (주 분기 선택 조건 [관찰(reviewDecisionDate, reviewNotDecided) 중 하나라도 기록에 있음]에 해당하면 [주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)]], 그 밖에는 [1(scalar) = 1(scalar)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate, reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]], 그 밖에는 [1(scalar) = 1(scalar)])) 그리고 ((adminSimilarDecisionDate ≤ 평가일 그리고 (미결 판단 다른 사건에 관하여 행정심판 기각재결이 있었음 (AL-SLOT-18-3-SIMILAR-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 그 기각재결이 동종사건에 관한 것인가 (AL-SLOT-18-3-SIMILAR-ASSESSMENT · 근거와 이유 필요))) 또는 ((adminLinkedDecisionDate ≤ 평가일 그리고 ((미결 판단 해당 재결의 대상 처분과 이 처분의 내용상 연결 근거로 든 구체적 사실이 있음 (AL-SLOT-18-3-LINKED-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 이들 처분이 내용상 서로 관련된 처분인가 (AL-SLOT-18-3-LINKED-ASSESSMENT · 근거와 이유 필요)) 또는 (미결 판단 해당 재결의 대상 처분과 이 처분의 순서·추진 경위에 관한 주장 사실이 있음 (AL-SLOT-18-3-STAGED-FACTS · primaFacie · 부담 plaintiff) 그리고 법률 판단 이들 처분이 같은 목적을 위하여 단계적으로 진행되는 처분인가 (AL-SLOT-18-3-STAGED-ASSESSMENT · 근거와 이유 필요)))) 또는 (((adminHearingClosedDate + 1일 ≤ dispositionDate 또는 (adminHearingClosedDate이(가) dispositionDate 당일 또는 그 이전 그리고 (dispositionDate이(가) adminHearingClosedDate 당일 또는 그 이전 그리고 같은 날 사실심의 변론종결 후에 처분을 변경함 (adminChangedLaterSameDay · 증명도 primaFacie · 부담 plaintiff)))) 그리고 행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함 (adminChangedSuit · 증명도 primaFacie · 부담 plaintiff)) 또는 처분청이 행정심판을 거칠 필요가 없다고 잘못 알림 (adminIncorrectBypassNotice · 증명도 primaFacie · 부담 plaintiff))))))
 - 예외 없음
 - 도출 제도적 사실 annulment_without_review_request(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 기준일의 전치 예외와 실제 제소 당시의 예외를 구분함
@@ -54,9 +57,12 @@
 - 해석 선택 [modelingAssumption] 변론종결후 → 처분일은 변경된 처분의 날짜이며 같은 날은 별도 선후 자료를 요구함 (시간 순서만으로 변경된 처분에 대한 소송인지 추론하지 않음)
 - 해석 선택 [modelingAssumption] 거칠 필요가 없다고 → 처분청의 전치 불필요 오고지를 별도로 확인함 (심판청구가 가능하다는 오고지와 구별함)
 - 대조 항목 ‘제기함이 없이’ → `/pre/args/1/args/0/args/0/args/0/0` = `administrativeAppealDate` · 검토 대기
-- 대조 항목 ‘동종사건’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-18-3-SIMILAR` · 검토 대기
-- 대조 항목 ‘내용상 관련되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0` = `AL-SLOT-18-3-LINKED` · 검토 대기
-- 대조 항목 ‘단계적으로 진행되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0` = `AL-SLOT-18-3-STAGED` · 검토 대기
+- 대조 항목 ‘동종사건’ → `/pre/args/1/args/1/args/0/args/1/args/0/args/0` = `AL-SLOT-18-3-SIMILAR-FACTS` · 검토 대기
+- 대조 항목 ‘동종사건’ → `/pre/args/1/args/1/args/0/args/1/args/1/args/0` = `AL-SLOT-18-3-SIMILAR-ASSESSMENT` · 검토 대기
+- 대조 항목 ‘내용상 관련되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/0/args/0` = `AL-SLOT-18-3-LINKED-FACTS` · 검토 대기
+- 대조 항목 ‘내용상 관련되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0/args/1/args/0` = `AL-SLOT-18-3-LINKED-ASSESSMENT` · 검토 대기
+- 대조 항목 ‘단계적으로 진행되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/0/args/0` = `AL-SLOT-18-3-STAGED-FACTS` · 검토 대기
+- 대조 항목 ‘단계적으로 진행되는 처분’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/1/args/1/args/0` = `AL-SLOT-18-3-STAGED-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘변론종결후’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/1/args/0` = `adminChangedSuit` · 검토 대기
 - 대조 항목 ‘거칠 필요가 없다고’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `adminIncorrectBypassNotice` · 검토 대기
 - 대조 항목 ‘잘못 알린 때’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/2` = `primaFacie` · 검토 대기
@@ -254,7 +260,7 @@
 원문 AL-ART-20-2 · SHA-256 5ce1111b8c87151f4e10a01d0920d3486c8047b6fee5b33894220550839ab568
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate ≤ 평가일 그리고 ((부정(dispositionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 미결 판단 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음 (AL-SLOT-20-2-CAUSE · highProbability · 부담 plaintiff)))) 또는 ((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]))) 그리고 (administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전 그리고 (reviewDecisionDate ≤ 평가일 그리고 ((부정(reviewDecisionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 미결 판단 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음 (AL-SLOT-20-2-CAUSE · highProbability · 부담 plaintiff)))))) 또는 (RULE-AL-20-2-PENDING의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction)) 그리고 법률 판단 재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침 (AL-SLOT-20-2-EARLY · 근거와 이유 필요)))))
+- 요건 ((RULE-ADMIN-15-RECORD의 지지 경로로 성립한 판단 (제도적 사실 administrative_disposition_recorded(agency, recipient, disposition)) 그리고 이 처분을 대상으로 하는 취소소송 (annulmentSuit)) 그리고 ((부정(RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction))) 그리고 (dispositionDate ≤ 평가일 그리고 ((부정(dispositionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 (미결 판단 제소에 이르기까지 1년을 넘긴 원인으로 주장된 사정이 있었음 (AL-SLOT-20-2-CAUSE-FACTS · highProbability · 부담 plaintiff) 그리고 법률 판단 그 사정이 제20조제2항의 정당한 사유인가 (AL-SLOT-20-2-CAUSE-ASSESSMENT · 근거와 이유 필요))))) 또는 ((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (부정((RULE-AL-20-1-APPEAL의 지지 경로로 성립한 판단 (제도적 사실 annulment_after_review(plaintiff, disposition, annulmentAction)) 그리고 (주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 그리고 주 분기 선택 조건 [관찰(reviewServiceDate) 중 하나라도 기록에 있음]에 해당하면 [(부정(reviewServiceDate ≤ 평가일) 그리고 주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [reviewDecisionDate이(가) reviewServiceDate 당일 또는 그 이전], 그 밖에는 [1(scalar) = 1(scalar)])], 그 밖에는 [주 분기 선택 조건 [관찰(reviewNotServed) 중 하나라도 기록에 있음]에 해당하면 [기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed)], 그 밖에는 [(주 분기 선택 조건 [관찰(reviewDecisionDate) 중 하나라도 기록에 있음]에 해당하면 [부정(reviewDecisionDate ≤ 평가일)], 그 밖에는 [기준일까지 이 심판에 재결이 없음 (reviewNotDecided)] 또는 기준일까지 이 심판의 재결서 정본이 송달되지 않음 (reviewNotServed))]]))) 그리고 (administrativeAppealDate이(가) reviewDecisionDate 당일 또는 그 이전 그리고 (reviewDecisionDate ≤ 평가일 그리고 ((부정(reviewDecisionDate부터 12개월 경과 (초일 불산입)) 또는 (1년 말일의 토요일·공휴일 연장 및 조정 말일 확인 (longPeriodExtended) 그리고 평가일 ≤ annulmentLongAdjustedEnd)) 또는 (미결 판단 제소에 이르기까지 1년을 넘긴 원인으로 주장된 사정이 있었음 (AL-SLOT-20-2-CAUSE-FACTS · highProbability · 부담 plaintiff) 그리고 법률 판단 그 사정이 제20조제2항의 정당한 사유인가 (AL-SLOT-20-2-CAUSE-ASSESSMENT · 근거와 이유 필요))))))) 또는 (RULE-AL-20-2-PENDING의 지지 경로로 성립한 판단 (제도적 사실 annulment_review_decision_pending(plaintiff, disposition, annulmentAction)) 그리고 법률 판단 재결 전의 이 제소에도 제2항의 재결일 기산에 따른 기간 보호가 미침 (AL-SLOT-20-2-EARLY · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 제도적 사실 annulment_annual_limit_satisfied(plaintiff, disposition, annulmentAction)
 - 공통 원문 사유 행정심판에 따른 기산점, 각 기간 요건 및 제소일의 결합 결과를 구별함
@@ -264,7 +270,8 @@
 - 대조 항목 ‘1년’ → `/pre/args/1/args/0/args/1/args/1/args/0/args/0/args/0/args/0/elapsed/months` = `12` · 검토 대기
 - 대조 항목 ‘裁決이 있은 날’ → `/pre/args/1/args/1/args/0/args/1/args/1/args/1/args/0/args/0/dayLE/earlier/event/key` = `reviewDecisionDate` · 검토 대기
 - 대조 항목 ‘裁決이 있은 날’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-20-2-EARLY` · 검토 대기
-- 대조 항목 ‘정당한 사유’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/0` = `AL-SLOT-20-2-CAUSE` · 검토 대기
+- 대조 항목 ‘정당한 사유’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-20-2-CAUSE-FACTS` · 검토 대기
+- 대조 항목 ‘정당한 사유’ → `/pre/args/1/args/0/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-20-2-CAUSE-ASSESSMENT` · 검토 대기
 
 ## RULE-AL-20-3 · 제20조 제3항 — 취소소송의 90일 기간은 불변기간임
 
@@ -527,12 +534,13 @@
 원문 AL-ART-30-1 · SHA-256 e04d8ca4135d7c0bb0ee895fcf3dfc7c6118d1ccc5c446063ac2fc4d13d60b8d
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (RULE-AL-30-1-AT-ACT의 지지 경로로 성립한 판단 (제도적 사실 administrative_agency_bound_at_later_act(disposition, part, judicialAct, boundAgency, laterDisposition)) 그리고 (미결 판단 후속 처분의 이 사유와 기간이 취소된 부분의 기초 사실과 중복됨 (AL-SLOT-30-OVERLAP · highProbability · 부담 applicant) 그리고 법률 판단 이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨 (AL-SLOT-30-CONFLICT · 근거와 이유 필요))))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (RULE-AL-30-1-AT-ACT의 지지 경로로 성립한 판단 (제도적 사실 administrative_agency_bound_at_later_act(disposition, part, judicialAct, boundAgency, laterDisposition)) 그리고 ((미결 판단 취소된 부분과 후속 처분의 해당 부분에서 공통으로 문제 된 행위·기간 등의 사실이 있음 (AL-SLOT-30-OVERLAP-FACTS · highProbability · 부담 applicant) 그리고 법률 판단 이 부분의 처분 사유와 기간은 앞서 취소된 부분의 기초 사실과 중복되는가 (AL-SLOT-30-OVERLAP-ASSESSMENT · 근거와 이유 필요)) 그리고 법률 판단 이 부분의 후속 처분이 주문과 그 전제가 된 위법사유에 관한 판단에 저촉됨 (AL-SLOT-30-CONFLICT · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 administrative_repeat_conflict(disposition, part, judicialAct, boundAgency, laterDisposition)
 - 공통 원문 사유 대상 행정청과 후속 처분의 일부 사유에 대한 저촉 판단을 분리함
 - 해석 선택 [openForPlane2] 그 사건에 관하여 → 후속 처분의 사유와 기간을 분리하고 사실관계 중복과 판결 취지 저촉을 함께 심사함 (같은 대상에 대한 새 처분이라는 이유만으로 모든 사유를 배제하거나 새 소송의 허부를 단정하지 않음)
-- 대조 항목 ‘그 사건에 관하여’ → `/pre/args/1/args/1/args/0/args/0` = `AL-SLOT-30-OVERLAP` · 검토 대기
+- 대조 항목 ‘그 사건에 관하여’ → `/pre/args/1/args/1/args/0/args/0/args/0` = `AL-SLOT-30-OVERLAP-FACTS` · 검토 대기
+- 대조 항목 ‘그 사건에 관하여’ → `/pre/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-30-OVERLAP-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘기속한다’ → `/pre/args/1/args/1/args/1/args/0` = `AL-SLOT-30-CONFLICT` · 검토 대기
 
 ## RULE-AL-30-2 · 제30조 제2항 — 신청에 대한 거부처분 취소의 재처분 근거
@@ -655,16 +663,19 @@
 원문 AL-ART-31-1 · SHA-256 7b3c0fabaccb426e8410a0bddecc9e383a03e9f31ff852be30b7ee9d6dddf71a
 
 - 적용 기준 asOf · 2017-07-26부터 미정까지(종료일 제외)
-- 요건 (제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) 그리고 (미결 판단 취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨 (AL-SLOT-31-INJURY · highProbability · 부담 thirdParty) 그리고 (이 소송에 참가할 수 없었음 (adminCouldNotParticipate) 그리고 (미결 판단 참가하지 못한 사유가 이 제3자에게 책임 없는 사유임 (AL-SLOT-31-EXCUSE · highProbability · 부담 thirdParty) 그리고 (참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함 (adminMissedSubmission) 그리고 미결 판단 제출하지 못한 공격 또는 방어방법이 판결 결과에 영향을 미칠 수 있음 (AL-SLOT-31-MATERIAL · highProbability · 부담 thirdParty))))))
+- 요건 (제도적 사실 administrative_cancellation_reaches_third_party(disposition, part, judicialAct, thirdParty) 그리고 ((미결 판단 취소판결의 해당 부분으로 제삼자의 지위나 이익에 주장된 변화가 발생함 (AL-SLOT-31-INJURY-FACTS · highProbability · 부담 thirdParty) 그리고 법률 판단 그 변화가 이 제삼자의 권리 또는 이익의 침해에 해당하는가 (AL-SLOT-31-INJURY-ASSESSMENT · 근거와 이유 필요)) 그리고 (이 소송에 참가할 수 없었음 (adminCouldNotParticipate) 그리고 ((미결 판단 이 제삼자가 참가하지 못한 원인으로 주장된 사정이 있었음 (AL-SLOT-31-EXCUSE-FACTS · highProbability · 부담 thirdParty) 그리고 법률 판단 그 사정은 이 제삼자에게 책임 없는 사유인가 (AL-SLOT-31-EXCUSE-ASSESSMENT · 근거와 이유 필요)) 그리고 (참가하지 못해 해당 공격 또는 방어방법을 제출하지 못함 (adminMissedSubmission) 그리고 (미결 판단 이 제삼자가 제시하려는 구체적인 공격 또는 방어방법의 내용에 관한 사실이 있음 (AL-SLOT-31-MATERIAL-FACTS · highProbability · 부담 thirdParty) 그리고 법률 판단 그 방법이 판결 결과에 영향을 미칠 수 있는가 (AL-SLOT-31-MATERIAL-ASSESSMENT · 근거와 이유 필요)))))))
 - 예외 없음
 - 도출 제도적 사실 administrative_third_party_retrial_ground(disposition, part, judicialAct, thirdParty)
 - 공통 원문 사유 취소판결로 침해받은 제3자의 재심사유와 기간 내 청구 가능성을 구별함
 - 해석 선택 [openForPlane2] 판결의 결과에 영향을 미칠 → 권리·이익 침해, 참가 불능의 귀책, 누락된 방법의 영향 가능성을 각각 확인함 (제3자라는 사정이나 집행정지결정의 효력만으로 재심사유를 인정하지 않음)
 - 대조 항목 ‘처분등을 취소하는 판결’ → `/pre/args/0/args/0/args/0` = `administrative_cancellation_reaches_third_party` · 검토 대기
-- 대조 항목 ‘권리 또는 이익의 침해’ → `/pre/args/1/args/0/args/0` = `AL-SLOT-31-INJURY` · 검토 대기
-- 대조 항목 ‘책임없는 사유’ → `/pre/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-31-EXCUSE` · 검토 대기
+- 대조 항목 ‘권리 또는 이익의 침해’ → `/pre/args/1/args/0/args/0/args/0` = `AL-SLOT-31-INJURY-FACTS` · 검토 대기
+- 대조 항목 ‘권리 또는 이익의 침해’ → `/pre/args/1/args/0/args/1/args/0` = `AL-SLOT-31-INJURY-ASSESSMENT` · 검토 대기
+- 대조 항목 ‘책임없는 사유’ → `/pre/args/1/args/1/args/1/args/0/args/0/args/0` = `AL-SLOT-31-EXCUSE-FACTS` · 검토 대기
+- 대조 항목 ‘책임없는 사유’ → `/pre/args/1/args/1/args/1/args/0/args/1/args/0` = `AL-SLOT-31-EXCUSE-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘참가하지 못함’ → `/pre/args/1/args/1/args/0/args/0` = `adminCouldNotParticipate` · 검토 대기
-- 대조 항목 ‘영향을 미칠’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-31-MATERIAL` · 검토 대기
+- 대조 항목 ‘영향을 미칠’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0` = `AL-SLOT-31-MATERIAL-FACTS` · 검토 대기
+- 대조 항목 ‘영향을 미칠’ → `/pre/args/1/args/1/args/1/args/1/args/1/args/1/args/0` = `AL-SLOT-31-MATERIAL-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘제출하지 못한’ → `/pre/args/1/args/1/args/1/args/1/args/0/args/0` = `adminMissedSubmission` · 검토 대기
 
 ## RULE-AL-31-2 · 제31조 제2항 — 제3자 재심의 인지 후 30일 또는 국외 60일과 확정 후 1년

@@ -78,7 +78,7 @@ def RULE_AL_18_2 : 규범 where
   pre := showing 그리고 appealRequested 그리고 reviewPending 그리고
     ((pastDue "administrativeAppealDate" 60 그리고
       shown "reviewDelayShown" "청구일과 재결 부재에 관한 소명 자료가 있음") 또는
-     .slot urgentLoss 또는 .slot unableToDecide 또는 .slot otherReviewCause)
+     (.both (.slot urgentLossFacts) (.slot urgentLoss)) 또는 (.both (.slot unableToDecideFacts) (.slot unableToDecide)) 또는 (.both (.slot otherReviewCauseFacts) (.slot otherReviewCause)))
   primary := withoutDecision.template
   references := [RULE_AL_18_4.id]
   interpretiveCommitments := [
@@ -110,8 +110,8 @@ def RULE_AL_18_3 : 규범 where
   coupledArticleJustification := split
   enumeration := some .exhaustive
   pre := showing 그리고 noAppeal 그리고
-    ((since "adminSimilarDecisionDate" 그리고 .slot similarDismissal) 또는
-     (since "adminLinkedDecisionDate" 그리고 (.slot linkedDecision 또는 .slot stagedDecision)) 또는
+    ((since "adminSimilarDecisionDate" 그리고 (.both (.slot similarDismissalFacts) (.slot similarDismissal))) 또는
+     (since "adminLinkedDecisionDate" 그리고 ((.both (.slot linkedDecisionFacts) (.slot linkedDecision)) 또는 (.both (.slot stagedDecisionFacts) (.slot stagedDecision)))) 또는
      (changedAfterHearing 그리고
        shown "adminChangedSuit" "행정청이 종전 소송 대상 처분을 변경하여 그 변경 처분에 관해 제소함") 또는
      shown "adminIncorrectBypassNotice" "처분청이 행정심판을 거칠 필요가 없다고 잘못 알림")

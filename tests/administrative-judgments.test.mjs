@@ -184,7 +184,7 @@ test("the exact accrued duty grounds performance across the article 43 amendment
 
 test("injury, inability without fault, omitted method and materiality are independent", () => {
   for (const key of ["INJURY","EXCUSE","MATERIAL"]) {
-    const x = evaluate("31_THIRD", { slots: { ["AL-SLOT-31-" + key]: no } });
+    const x = evaluate("31_THIRD", { slots: { ["AL-SLOT-31-" + key + "-FACTS"]: no } });
     assert.equal(x.state("AL-31-1-POWER"), "false");
     assert.equal(x.state("AL-31-2"), "true");
   }
@@ -344,7 +344,8 @@ test("the cure checks the particular peremptory clock on the actual filing date"
   const original = (date,cause,extension=false) => evaluate("8_CURE",{
     facts:{annulmentFiled:true,longPeriodExtended:false,shortPeriodExtended:extension},
     events:{dispositionDate:"2025-09-12",annulmentFilingDate:date,annulmentShortAdjustedEnd:"2026-12-01"},
-    slots:{"AL-SLOT-20-2-CAUSE":cause}
+    slots:{"AL-SLOT-20-2-CAUSE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-AL-20-2",reason:"이 사례에서 다음 평가를 채택함. 제20조제2항의 1년 경과에도 취소소송을 제기할 정당한 사유가 있음"},
+    "AL-SLOT-20-2-CAUSE-FACTS":cause}
   });
   for (const cause of [no,undefined,yes]) {
     const timely = original("2026-11-30",cause);
@@ -361,7 +362,8 @@ test("the cure checks the particular peremptory clock on the actual filing date"
   const third = (date,injury) => evaluate("31_THIRD",{
     asOf:"2026-10-26",facts:{adminCureForRetrial:true,adminCureActMissed:true},
     events:{adminFinalKnownDate:"2026-09-07",adminRetrialDate:date,cureObstacleEndedDate:"2026-10-12"},
-    slots:{"AL-SLOT-31-INJURY":injury,"AL-SLOT-8-CURE":referral,"CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause}
+    slots:{"AL-SLOT-31-INJURY-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-AL-31-1",reason:"이 사례에서 다음 평가를 채택함. 취소판결의 해당 부분으로 제3자의 권리 또는 이익이 침해됨"},
+    "AL-SLOT-31-INJURY-FACTS":injury,"AL-SLOT-8-CURE":referral,"CIVPROC-173-OBSTACLE":yes,"CIVPROC-173-UNAVOIDABLE":cause}
   });
   for (const injury of [no,undefined,yes]) {
     const timely = third("2026-10-07",injury);

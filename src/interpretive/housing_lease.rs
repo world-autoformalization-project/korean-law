@@ -16,8 +16,8 @@ impl Method {
     pub(super) fn slot(self) -> &'static str {
         match self {
             Self::ResidenceScorecard => "HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE",
-            Self::RentIncrease => "HL-SLOT-7-1-INCREASE",
-            Self::RentReduction => "HL-SLOT-7-1-REDUCTION",
+            Self::RentIncrease => "HL-SLOT-7-1-INCREASE-FACTS",
+            Self::RentReduction => "HL-SLOT-7-1-REDUCTION-FACTS",
         }
     }
 

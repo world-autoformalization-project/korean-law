@@ -61,7 +61,7 @@ def RULE_CIVIL_6 : 규범 where
   category := .competence
   proponent := "counterparty"
   pre := minor 그리고 .fact "dispositionPermissionAtAct" "행위 당시 법정대리인이 해당 재산의 처분을 허락한 사실" (some .highProbability) (some "counterparty") 그리고
-    .slot dispositionScope
+    (.both (.slot dispositionScopeFacts) (.slot dispositionScope))
   primary := Concepts.independentDisposition.template
   interpretiveCommitments := [
     { phrase := "범위를 정하여", choice := "행위 당시 처분 허락의 존재와 해당 행위가 그 허락의 범위에 드는지를 분리함"
@@ -91,7 +91,7 @@ def RULE_CIVIL_17_1 : 규범 where
   anchor := "civilActDate"
   regime := .civilFlexible
   proponent := "counterparty"
-  pre := minor 그리고 .slot capacityTrick
+  pre := minor 그리고 (.both (.slot capacityTrickFacts) (.slot capacityTrick))
   primary := Concepts.capacityTrickBarsRescission.template
   overrides := [⟨"RULE-CIVIL-5-2",.exclude,.lexSpecialis⟩]
   interpretiveCommitments := [
@@ -105,7 +105,7 @@ def RULE_CIVIL_17_2 : 규범 where
   anchor := "civilActDate"
   regime := .civilFlexible
   proponent := "counterparty"
-  pre := minor 그리고 .slot consentTrick
+  pre := minor 그리고 (.both (.slot consentTrickFacts) (.slot consentTrick))
   primary := Concepts.consentTrickBarsRescission.template
   overrides := [⟨"RULE-CIVIL-5-2",.exclude,.lexSpecialis⟩]
   interpretiveCommitments := [

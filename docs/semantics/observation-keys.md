@@ -5,7 +5,7 @@
 | 관찰 | JSON 위치 | 예 |
 |---|---|---|
 | 사실·수량·표 선택 값 | `facts` | `tenantNotifiedBefore2Months`, `depositWon`, `region` |
-| 외부에서 평가할 요건 | `slotInputs` | `CIVIL-SLOT-MATERIAL-MISTAKE` |
+| 외부에서 평가할 요건 | `slotInputs` | `CIVIL-SLOT-MATERIAL-MISTAKE-FACTS`와 `CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT` |
 | 사건 발생일 | `timeline.events` | `leaseExpiryDate` |
 | 모집단 | `rosters` | `assemblyMembers` |
 

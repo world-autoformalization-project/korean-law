@@ -72,7 +72,7 @@ for (const [exe, args] of endpoints) {
 
   test(exe + " retrospective application checks the question and support separately", () => {
     const request = example("civil_code", "CIVIL_THIRD_PARTY_FRAUD");
-    request.slotInputs["CIVIL-SLOT-COULD-KNOW"] = weak;
+    request.slotInputs["CIVIL-SLOT-COULD-KNOW-FACTS"] = weak;
     const query = person => run({ ...request, effectQuery: {
       legalDate: "2026-04-01", person, objectId: "civilAct", jurisdiction: "KR"
     }}).rules["RULE-CIVIL-141"].scopedEffect;

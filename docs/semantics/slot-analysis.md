@@ -7,7 +7,7 @@
 저장소 루트에서 `node scripts/run.mjs eval`의 표준 입력으로 다음 한 줄을 보낸다. 해석 제안이 섞이지 않도록 기본 strict 모드만 허용한다.
 
 ```json
-{"timeline":{"asOf":"2026-04-01","events":{"leaseExpiryDate":"2026-08-31","renewalDemandDate":"2026-04-01"}},"facts":{"renewedByDemand":false,"tenantDemandedRenewal":true,"renewalUsedCount":0,"maxRentPeriodsInArrearsByDemand":0},"slotAnalysis":{"rule":"RULE-HL-6_3-1","slots":["HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON"],"assignments":[[true,false],[false,true]]}}
+{"timeline":{"asOf":"2026-04-01","events":{"leaseExpiryDate":"2026-08-31","renewalDemandDate":"2026-04-01"}},"facts":{"renewedByDemand":false,"tenantDemandedRenewal":true,"renewalUsedCount":0,"maxRentPeriodsInArrearsByDemand":0},"slotAnalysis":{"rule":"RULE-HL-6_3-1","slots":["HL-SLOT-6_3-1-8-ACTUAL-RESIDENCE","HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS"],"assignments":[[true,false],[false,true]]},"slotInputs":{"HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT":{"kind":"assessment","value":true,"basis":"주택임대차보호법 제6조의3","reason":"가정한 사실이 인정된다면 임대차 계속이 어렵다고 본다."}}}
 ```
 
 이 [등록 규칙](../../lean/LexKernel/Laws/Statutes/HousingLease/Renewal.lean)의 현재 인식 층은 미정이며 민사 종결에서는 규칙이 채택된다. 두 행은 각각 하나의 거절 사유가 증명되었다고 가정하므로 두 행 모두 규칙이 채택되지 않는다. 둘 중 하나만 성립한다는 제한은 예시의 가정이다. 다른 거절 사유까지 부정 증거로 채우고 두 열을 독립적으로 보충하면 둘 다 거짓인 행에서 채택된다. [CLI 검사](../../tests/slot-analysis.test.mjs)는 각 행을 직접 입력한 결과와 대조한다.

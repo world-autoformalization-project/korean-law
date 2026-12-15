@@ -22,7 +22,9 @@ private def record : Case where
     else if ["validMarriageAsMinorByAct","representativeConsentAtAct","onlyAcquiresRights",
         "onlyReleasedFromDuty","dispositionPermissionAtAct"].contains k then some (.flag false)
     else none
-  slot k := if [capacityTrick.id,consentTrick.id].contains k then
+  assessment k := if [capacityTrick.id,consentTrick.id,dispositionScope.id,inducedByFraud.id].contains k then
+    some ⟨true,"민법 제6조·제17조·제110조","각 사례에서 해당 사실의 법적 평가를 긍정함"⟩ else none
+  slot k := if [capacityTrickFacts.id,consentTrickFacts.id].contains k then
     some (.disproved .highProbability) else none
 
 private def change (key : String) (v : Fact) :=
@@ -54,13 +56,13 @@ private def preferred := {loop with preferences := [⟨ctx,consent.id,reason.id,
   some [.tTrue,.tFalse,.tFalse]
 private def permissionAtAct := change "dispositionPermissionAtAct" (.flag true)
 private def permissionCase := {permissionAtAct with
-  slot := fun k => if k == dispositionScope.id then some (.proved .highProbability) else record.slot k}
+  slot := fun k => if k == dispositionScopeFacts.id then some (.proved .highProbability) else record.slot k}
 #guard (inspect permissionCase).toOption ==
   some [.tFalse,.tFalse,.tFalse]
 #guard (inspect (change "validMarriageAsMinorByAct" (.flag true))).toOption ==
   some [.tFalse,.tFalse,.tFalse]
-#guard (inspect (trick capacityTrick)).toOption == some [.tTrue,.tFalse,.tFalse]
-#guard (inspect (trick consentTrick)).toOption == some [.tTrue,.tFalse,.tFalse]
+#guard (inspect (trick capacityTrickFacts)).toOption == some [.tTrue,.tFalse,.tFalse]
+#guard (inspect (trick consentTrickFacts)).toOption == some [.tTrue,.tFalse,.tFalse]
 
 -- §6 needs both the permission and a separate scope assessment. In the open
 -- record a missing assessment remains unknown for the consent exception.
@@ -69,12 +71,12 @@ private def permissionCheck (c : Case) := do
   return [← r.status .epistemic RULE_CIVIL_6.id, ← r.status .adjudicative RULE_CIVIL_6.id,
     ← r.status .epistemic consent.id, ← r.status .pleadingClosure consent.id]
 #guard (permissionCheck permissionCase).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse]
-#guard (permissionCheck (trick dispositionScope)).toOption == some [.tFalse,.tFalse,.tTrue,.tTrue]
+#guard (permissionCheck (trick dispositionScopeFacts)).toOption == some [.tFalse,.tFalse,.tTrue,.tTrue]
 #guard (permissionCheck permissionAtAct).toOption == some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
 #guard (permissionCheck {permissionAtAct with procedure := .openRecord}).toOption ==
   some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
 #guard (permissionCheck {permissionAtAct with slot :=
-  (trick dispositionScope (some (.proved .primaFacie))).slot}).toOption ==
+  (trick dispositionScopeFacts (some (.proved .primaFacie))).slot}).toOption ==
   some [.tUnknown,.tFalse,.tUnknown,.tTrue]
 
 -- The same public §4 judgment has distinct edition-specific witnesses.
@@ -94,7 +96,7 @@ private def majority (date : Date) (source : StatutoryRule) := do
 
 -- An independent argument can use a lower threshold. It cannot lower the
 -- statutory slot threshold, replace a missing observation or set its bearer.
-private def slotKey := EvidenceRef.slot capacityTrick.id
+private def slotKey := EvidenceRef.slot capacityTrickFacts.id
 private def weaker : Dispute := {
   arguments := [{reason with evidenceReferences := [slotKey]}], attacks := []
   burdens := [⟨ctx,slotKey,"thirdParty",some .primaFacie⟩] }
@@ -102,9 +104,9 @@ private def slotResult (c : Case) := do
   let r ← resolveCase laws c ctx weaker
   return [← r.status .epistemic reason.id, ← r.status .epistemic RULE_CIVIL_17_1.id,
     ← r.status .adjudicative RULE_CIVIL_17_1.id, ← r.status .adjudicative ground.id]
-#guard (slotResult (trick capacityTrick (some (.proved .primaFacie)))).toOption ==
+#guard (slotResult (trick capacityTrickFacts (some (.proved .primaFacie)))).toOption ==
   some [.tTrue,.tUnknown,.tFalse,.tTrue]
-#guard (slotResult (trick capacityTrick none)).toOption ==
+#guard (slotResult (trick capacityTrickFacts none)).toOption ==
   some [.tUnknown,.tUnknown,.tUnknown,.tUnknown]
 #guard (resolveCase laws record ctx {weaker with evidence := [(slotKey,.proved .highProbability)]}).toOption.isNone
 
@@ -126,9 +128,9 @@ private def bypass (s : Slot) := do
     ← r.support .pleadingClosure ground.id ground.primary,
     ← r.status .pleadingClosure reason.id,
     native.closure.judgmentTruth (p.historyLayer c .pleadingClosure) (p.keys.indexOf ground.primary)]
-#guard (bypass capacityTrick).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse]
-#guard (bypass consentTrick).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse]
-#guard (resolveCase laws (trick capacityTrick) ctx extended [license]).toOption.isNone
+#guard (bypass capacityTrickFacts).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse]
+#guard (bypass consentTrickFacts).toOption == some [.tTrue,.tTrue,.tFalse,.tFalse,.tFalse]
+#guard (resolveCase laws (trick capacityTrickFacts) ctx extended [license]).toOption.isNone
 #guard (resolveCase laws record ctx extended [license,{supply with permission := .read}]).toOption.isNone
 
 -- A third party with protection under §110(3) has no §109(2) path on
@@ -144,9 +146,9 @@ private def fraud : Case := {
     else if ["cancellerIsAgent","cancellerIsSuccessor"].contains k then some (.flag false)
     else record.fact k
   slot := fun k =>
-    if [capacityTrick.id,inducedByFraud.id,thirdPartyFacts.id,inducementGoodFaith.id,
+    if [capacityTrickFacts.id,inducedByFraudFacts.id,thirdPartyFacts.id,inducementGoodFaith.id,
         mistakeGoodFaith.id].contains k then some (.proved .highProbability)
-    else if k == materialMistake.id then some (.disproved .highProbability)
+    else if k == materialMistakeFacts.id then some (.disproved .highProbability)
     else record.slot k
   assessment := fun k => if k == protectedThirdParty.id then
     some ⟨true,"민법 제110조 제3항","원행위에 기초한 후속 거래의 상대방을 보호 범위에 포함했다."⟩
@@ -170,7 +172,7 @@ private def typedAlternative := do
   let key := Concepts.groundKey .minor CIVIL_ART_5_2
   let c := {fraud with
     timeline := ⟨⟨2026,5,1⟩,fraud.timeline.event⟩
-    slot := fun k => if [inducedByFraud.id,inducedByDuress.id].contains k then
+    slot := fun k => if [inducedByFraudFacts.id,inducedByDuressFacts.id].contains k then
       some (.disproved .highProbability) else fraud.slot k}
   let r ← resolveCase both c ctx {arguments := [{alternate with conclusion := key}],attacks := []}
     [{supply with permission := .supply key .literal .advantageous}]
@@ -208,12 +210,12 @@ private def auditAttack (c : Case) (d := loop) := do
   return (row.baseline.epistemic,row.joined.epistemic,row.potentialArguments)
 #guard auditAttack record == some (.tTrue,.tUnknown,[reason.id])
 #guard auditAttack record preferred == some (.tTrue,.tTrue,[])
-#guard auditAttack (trick consentTrick) == some (.tTrue,.tTrue,[reason.id])
+#guard auditAttack (trick consentTrickFacts) == some (.tTrue,.tTrue,[reason.id])
 
 -- A direct alternative remains outside §5(2)'s excluded path. Its public
 -- conclusion is true only in the joint evaluation.
 private def auditDirect : Option Bool := do
-  let report ← (ArgumentAudit.auditCase laws (trick capacityTrick) ctx
+  let report ← (ArgumentAudit.auditCase laws (trick capacityTrickFacts) ctx
     {arguments := [alternate],attacks := []} [supply]).toOption
   let path ← report.support ground.id ground.primary
   let key ← report.lookup ground.primary
@@ -224,7 +226,7 @@ private def auditDirect : Option Bool := do
 
 -- Evidence and procedure remain distinguishable in *both* evaluations.
 private def layerAudit : Option Bool := do
-  let c := trick capacityTrick (some (.proved .primaFacie))
+  let c := trick capacityTrickFacts (some (.proved .primaFacie))
   let report ← (ArgumentAudit.auditCase laws c ctx weaker).toOption
   let path ← report.support ground.id ground.primary
   return path.baseline == ⟨.tUnknown,.tTrue,.tTrue⟩ && path.joined == path.baseline &&

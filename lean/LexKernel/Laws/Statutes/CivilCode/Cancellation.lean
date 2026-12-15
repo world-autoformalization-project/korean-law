@@ -17,7 +17,7 @@ def RULE_CIVIL_109_1 : 규범 where
   category := .constitutive
   proponent := "canceller"
   anchor := "civilActDate"
-  pre := .slot materialMistake 그리고 .neg (.slot grossNegligence)
+  pre := (.both (.slot materialMistakeFacts) (.slot materialMistake)) 그리고 .neg ((.both (.slot grossNegligenceFacts) (.slot grossNegligence)))
   primary := Concepts.mistakeGround.template
   additional := [Concepts.groundKey .mistake CIVIL_ART_109_1]
   interpretiveCommitments := [
@@ -33,7 +33,7 @@ def RULE_CIVIL_110_2 : 규범 where
   proponent := "canceller"
   anchor := "civilActDate"
   pre := .neg thirdPartyInduced 또는
-    (asserted "counterpartyKnewInducement" "상대방이 해당 사기나 강박을 알았음" 또는 .slot couldKnow)
+    (asserted "counterpartyKnewInducement" "상대방이 해당 사기나 강박을 알았음" 또는 (.both (.slot couldKnowFacts) (.slot couldKnow)))
   primary := Concepts.thirdPartyRestrictionCleared.template
   interpretiveCommitments := [
     { phrase := "경우에 한하여", choice := "제삼자가 원인을 제공하지 않았거나 상대방의 인식 또는 인식 가능성이 있으면 통과"
@@ -47,7 +47,7 @@ def RULE_CIVIL_110_1 : 규범 where
   category := .constitutive
   proponent := "canceller"
   anchor := "civilActDate"
-  pre := (.slot inducedByFraud 또는 .slot inducedByDuress) 그리고
+  pre := ((.both (.slot inducedByFraudFacts) (.slot inducedByFraud)) 또는 (.both (.slot inducedByDuressFacts) (.slot inducedByDuress))) 그리고
     .supportedBy RULE_CIVIL_110_2.id RULE_CIVIL_110_2.primary
   references := [RULE_CIVIL_110_2.id]
   primary := Concepts.fraudOrDuressGround.template
@@ -212,7 +212,7 @@ def RULE_CIVIL_141_RESTITUTION : 규범 where
       (some .highProbability) (some "counterparty") (some .constitutive) 또는 exercised minority) 그리고
     .fact "declarantReceivedBenefit" "해당 행위로 표의자가 상대방으로부터 이익을 받음"
       (some .highProbability) (some "counterparty") (some .constitutive) 그리고
-    .slot retainedBenefit
+    (.both (.slot retainedBenefitFacts) (.slot retainedBenefit))
   primary := .position (.duty "declarant" "counterparty" {id := "restore_only_retained_benefit"})
   interpretiveCommitments := [
     { phrase := "제한능력자", choice := "독립된 관찰 또는 미성년을 이유로 성립한 취소로 원행위자의 제한능력을 확인"

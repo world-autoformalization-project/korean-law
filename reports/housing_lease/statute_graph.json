@@ -637,7 +637,8 @@
         "retired": {
           "key": "fraudulentLease",
           "replacements": [
-            "HL-SLOT-6_3-1-2-DISHONEST-LEASE"
+            "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS",
+            "HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT"
           ]
         }
       },
@@ -645,7 +646,8 @@
         "retired": {
           "key": "agreedCompensation",
           "replacements": [
-            "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION"
+            "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS",
+            "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT"
           ]
         }
       },
@@ -653,7 +655,8 @@
         "retired": {
           "key": "unauthorizedSublease",
           "replacements": [
-            "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT"
+            "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS",
+            "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT"
           ]
         }
       },
@@ -661,7 +664,8 @@
         "retired": {
           "key": "grossNegligenceDamage",
           "replacements": [
-            "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE"
+            "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS",
+            "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT"
           ]
         }
       },
@@ -669,7 +673,8 @@
         "retired": {
           "key": "housingDestroyed",
           "replacements": [
-            "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS"
+            "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS",
+            "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT"
           ]
         }
       },
@@ -677,7 +682,8 @@
         "retired": {
           "key": "demolitionOrReconstruction",
           "replacements": [
-            "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING"
+            "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS",
+            "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT"
           ]
         }
       },
@@ -693,7 +699,8 @@
         "retired": {
           "key": "clauseUnfavorableToTenant",
           "replacements": [
-            "HL-SLOT-10-UNFAVORABLE"
+            "HL-SLOT-10-UNFAVORABLE-FACTS",
+            "HL-SLOT-10-UNFAVORABLE-ASSESSMENT"
           ]
         }
       },
@@ -4416,12 +4423,24 @@
           },
           {
             "args": [
-              "HL-SLOT-6-3-MATERIAL-BREACH",
-              "임차인으로서의 의무를 현저히 위반한 경우",
-              "landlord",
-              "highProbability"
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-FACTS",
+                  "임차인의 의무 위반으로 주장된 행위 또는 부작위가 있었음",
+                  "landlord",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-ASSESSMENT",
+                  "그 경위가 임차인으로서의 의무를 현저히 위반한 경우인가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "or"
@@ -4736,12 +4755,24 @@
           },
           {
             "args": [
-              "HL-SLOT-6-3-MATERIAL-BREACH",
-              "임차인으로서의 의무를 현저히 위반한 경우",
-              "landlord",
-              "highProbability"
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-FACTS",
+                  "임차인의 의무 위반으로 주장된 행위 또는 부작위가 있었음",
+                  "landlord",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-ASSESSMENT",
+                  "그 경위가 임차인으로서의 의무를 현저히 위반한 경우인가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "or"
@@ -5112,12 +5143,24 @@
           },
           {
             "args": [
-              "HL-SLOT-6-3-MATERIAL-BREACH",
-              "임차인으로서의 의무를 현저히 위반한 경우",
-              "landlord",
-              "highProbability"
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-FACTS",
+                  "임차인의 의무 위반으로 주장된 행위 또는 부작위가 있었음",
+                  "landlord",
+                  "highProbability"
+                ],
+                "op": "slot"
+              },
+              {
+                "args": [
+                  "HL-SLOT-6-3-MATERIAL-BREACH-ASSESSMENT",
+                  "그 경위가 임차인으로서의 의무를 현저히 위반한 경우인가"
+                ],
+                "op": "legalAssessment"
+              }
             ],
-            "op": "slot"
+            "op": "and"
           }
         ],
         "op": "or"
@@ -5592,7 +5635,7 @@
                 "leaseExpiryDate",
                 "landlordNotifiedIn6To1Months",
                 "tenantNotifiedBefore1Month",
-                "HL-SLOT-6-3-MATERIAL-BREACH",
+                "HL-SLOT-6-3-MATERIAL-BREACH-FACTS",
                 "landlordNoticeDate",
                 "landlordNotifiedIn6To2Months",
                 "tenantNotifiedBefore2Months",
@@ -6121,7 +6164,7 @@
                 "leaseExpiryDate",
                 "landlordNotifiedIn6To1Months",
                 "tenantNotifiedBefore1Month",
-                "HL-SLOT-6-3-MATERIAL-BREACH",
+                "HL-SLOT-6-3-MATERIAL-BREACH-FACTS",
                 "landlordNoticeDate",
                 "landlordNotifiedIn6To2Months",
                 "tenantNotifiedBefore2Months",
@@ -6309,19 +6352,10 @@
             "args": [
               {
                 "args": [
-                  "HL-SLOT-6_3-1-2-DISHONEST-LEASE",
-                  "거짓이나 그 밖의 부정한 방법으로 임차함",
-                  "landlord",
-                  "highProbability"
-                ],
-                "op": "slot"
-              },
-              {
-                "args": [
                   {
                     "args": [
-                      "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION",
-                      "서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함",
+                      "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS",
+                      "임차인이 해당 진술이나 행동을 통해 실제로 이 주택을 임차함",
                       "landlord",
                       "highProbability"
                     ],
@@ -6329,10 +6363,22 @@
                   },
                   {
                     "args": [
+                      "HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT",
+                      "그 방법이 거짓이나 그 밖의 부정한 방법에 해당하는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
                       {
                         "args": [
-                          "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT",
-                          "임대인의 동의 없이 주택의 전부 또는 일부를 전대함",
+                          "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS",
+                          "서로 합의하여 임대인이 임차인에게 실제 보상을 제공함",
                           "landlord",
                           "highProbability"
                         ],
@@ -6340,10 +6386,22 @@
                       },
                       {
                         "args": [
+                          "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT",
+                          "그 보상이 상당한가"
+                        ],
+                        "op": "legalAssessment"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
                           {
                             "args": [
-                              "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE",
-                              "임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함",
+                              "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS",
+                              "임차인이 제삼자에게 주택의 전부 또는 일부를 사용하게 한 경위와 동의에 관한 주장 사실이 있음",
                               "landlord",
                               "highProbability"
                             ],
@@ -6351,10 +6409,22 @@
                           },
                           {
                             "args": [
+                              "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT",
+                              "그 사용관계가 임대인의 동의 없는 전대에 해당하는가"
+                            ],
+                            "op": "legalAssessment"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
                               {
                                 "args": [
-                                  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS",
-                                  "주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함",
+                                  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS",
+                                  "임차인의 행동이나 부작위로 주택의 전부 또는 일부가 파손됨",
                                   "landlord",
                                   "highProbability"
                                 ],
@@ -6362,14 +6432,59 @@
                               },
                               {
                                 "args": [
+                                  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT",
+                                  "그 파손이 임차인의 고의 또는 중대한 과실로 인한 것인가"
+                                ],
+                                "op": "legalAssessment"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
                                   {
                                     "args": [
-                                      "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING",
-                                      "제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함",
+                                      "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS",
+                                      "주택의 전부 또는 일부가 멸실됨",
                                       "landlord",
                                       "highProbability"
                                     ],
                                     "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT",
+                                      "그 멸실로 임대차의 목적을 달성할 수 없는가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS",
+                                          "철거·재건축의 대상 범위와 사유를 뒷받침한다고 주장한 구체적 사정이 있음",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      },
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT",
+                                          "제7호 각 목 중 하나에 해당하여 전부 또는 대부분의 철거·재건축을 위한 점유 회복이 필요한가"
+                                        ],
+                                        "op": "legalAssessment"
+                                      }
+                                    ],
+                                    "op": "and"
                                   },
                                   {
                                     "args": [
@@ -6384,12 +6499,24 @@
                                       },
                                       {
                                         "args": [
-                                          "HL-SLOT-6_3-1-9-SERIOUS-REASON",
-                                          "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유",
-                                          "landlord",
-                                          "highProbability"
+                                          {
+                                            "args": [
+                                              "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS",
+                                              "임차인의 행동이나 임대차 계속에 관해 주장된 사정이 있었음",
+                                              "landlord",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          },
+                                          {
+                                            "args": [
+                                              "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT",
+                                              "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유에 해당하는가"
+                                            ],
+                                            "op": "legalAssessment"
+                                          }
                                         ],
-                                        "op": "slot"
+                                        "op": "and"
                                       }
                                     ],
                                     "op": "or"
@@ -7218,19 +7345,10 @@
             "args": [
               {
                 "args": [
-                  "HL-SLOT-6_3-1-2-DISHONEST-LEASE",
-                  "거짓이나 그 밖의 부정한 방법으로 임차함",
-                  "landlord",
-                  "highProbability"
-                ],
-                "op": "slot"
-              },
-              {
-                "args": [
                   {
                     "args": [
-                      "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION",
-                      "서로 합의하여 임대인이 임차인에게 상당한 보상을 실제 제공함",
+                      "HL-SLOT-6_3-1-2-DISHONEST-LEASE-FACTS",
+                      "임차인이 해당 진술이나 행동을 통해 실제로 이 주택을 임차함",
                       "landlord",
                       "highProbability"
                     ],
@@ -7238,10 +7356,22 @@
                   },
                   {
                     "args": [
+                      "HL-SLOT-6_3-1-2-DISHONEST-LEASE-ASSESSMENT",
+                      "그 방법이 거짓이나 그 밖의 부정한 방법에 해당하는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
+                ],
+                "op": "and"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
                       {
                         "args": [
-                          "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT",
-                          "임대인의 동의 없이 주택의 전부 또는 일부를 전대함",
+                          "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-FACTS",
+                          "서로 합의하여 임대인이 임차인에게 실제 보상을 제공함",
                           "landlord",
                           "highProbability"
                         ],
@@ -7249,10 +7379,22 @@
                       },
                       {
                         "args": [
+                          "HL-SLOT-6_3-1-3-ADEQUATE-COMPENSATION-ASSESSMENT",
+                          "그 보상이 상당한가"
+                        ],
+                        "op": "legalAssessment"
+                      }
+                    ],
+                    "op": "and"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
                           {
                             "args": [
-                              "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE",
-                              "임차인이 고의 또는 중대한 과실로 주택의 전부 또는 일부를 파손함",
+                              "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-FACTS",
+                              "임차인이 제삼자에게 주택의 전부 또는 일부를 사용하게 한 경위와 동의에 관한 주장 사실이 있음",
                               "landlord",
                               "highProbability"
                             ],
@@ -7260,10 +7402,22 @@
                           },
                           {
                             "args": [
+                              "HL-SLOT-6_3-1-4-SUBLEASE-WITHOUT-CONSENT-ASSESSMENT",
+                              "그 사용관계가 임대인의 동의 없는 전대에 해당하는가"
+                            ],
+                            "op": "legalAssessment"
+                          }
+                        ],
+                        "op": "and"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
                               {
                                 "args": [
-                                  "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS",
-                                  "주택의 전부 또는 일부가 멸실되어 임대차의 목적을 달성하지 못함",
+                                  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-FACTS",
+                                  "임차인의 행동이나 부작위로 주택의 전부 또는 일부가 파손됨",
                                   "landlord",
                                   "highProbability"
                                 ],
@@ -7271,14 +7425,59 @@
                               },
                               {
                                 "args": [
+                                  "HL-SLOT-6_3-1-5-CULPABLE-DAMAGE-ASSESSMENT",
+                                  "그 파손이 임차인의 고의 또는 중대한 과실로 인한 것인가"
+                                ],
+                                "op": "legalAssessment"
+                              }
+                            ],
+                            "op": "and"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
                                   {
                                     "args": [
-                                      "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING",
-                                      "제7호 각 목 중 하나에 따라 주택의 전부 또는 대부분의 철거·재건축을 위해 점유 회복이 필요함",
+                                      "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-FACTS",
+                                      "주택의 전부 또는 일부가 멸실됨",
                                       "landlord",
                                       "highProbability"
                                     ],
                                     "op": "slot"
+                                  },
+                                  {
+                                    "args": [
+                                      "HL-SLOT-6_3-1-6-PURPOSE-DEFEATED-BY-LOSS-ASSESSMENT",
+                                      "그 멸실로 임대차의 목적을 달성할 수 없는가"
+                                    ],
+                                    "op": "legalAssessment"
+                                  }
+                                ],
+                                "op": "and"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-FACTS",
+                                          "철거·재건축의 대상 범위와 사유를 뒷받침한다고 주장한 구체적 사정이 있음",
+                                          "landlord",
+                                          "highProbability"
+                                        ],
+                                        "op": "slot"
+                                      },
+                                      {
+                                        "args": [
+                                          "HL-SLOT-6_3-1-7-RECOVERY-FOR-REBUILDING-ASSESSMENT",
+                                          "제7호 각 목 중 하나에 해당하여 전부 또는 대부분의 철거·재건축을 위한 점유 회복이 필요한가"
+                                        ],
+                                        "op": "legalAssessment"
+                                      }
+                                    ],
+                                    "op": "and"
                                   },
                                   {
                                     "args": [
@@ -7293,12 +7492,24 @@
                                       },
                                       {
                                         "args": [
-                                          "HL-SLOT-6_3-1-9-SERIOUS-REASON",
-                                          "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유",
-                                          "landlord",
-                                          "highProbability"
+                                          {
+                                            "args": [
+                                              "HL-SLOT-6_3-1-9-SERIOUS-REASON-FACTS",
+                                              "임차인의 행동이나 임대차 계속에 관해 주장된 사정이 있었음",
+                                              "landlord",
+                                              "highProbability"
+                                            ],
+                                            "op": "slot"
+                                          },
+                                          {
+                                            "args": [
+                                              "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT",
+                                              "임차인 의무의 현저한 위반 또는 임대차를 계속하기 어려운 중대한 사유에 해당하는가"
+                                            ],
+                                            "op": "legalAssessment"
+                                          }
                                         ],
-                                        "op": "slot"
+                                        "op": "and"
                                       }
                                     ],
                                     "op": "or"
@@ -11348,12 +11559,24 @@
       "enumeration": null,
       "exc": {
         "args": [
-          "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY",
-          "실거주 거절 후 제3자 임대에 대한 정당한 사유",
-          "landlord",
-          "highProbability"
+          {
+            "args": [
+              "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY-FACTS",
+              "실거주 거절 후 제삼자 임대의 원인으로 주장된 사정이 있었음",
+              "landlord",
+              "highProbability"
+            ],
+            "op": "slot"
+          },
+          {
+            "args": [
+              "HL-SLOT-6_3-5-JUST-CAUSE-THIRD-PARTY-ASSESSMENT",
+              "그 사정이 제삼자 임대의 정당한 사유에 해당하는가"
+            ],
+            "op": "legalAssessment"
+          }
         ],
-        "op": "slot"
+        "op": "and"
       },
       "fiction": null,
       "from": "2020-07-31",
@@ -13351,12 +13574,24 @@
             "args": [
               {
                 "args": [
-                  "HL-SLOT-7-1-INCREASE",
-                  "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 낮아 증액이 필요함",
-                  "landlord",
-                  "highProbability"
+                  {
+                    "args": [
+                      "HL-SLOT-7-1-INCREASE-FACTS",
+                      "증액 근거로 든 부담이나 경제사정의 변동과 약정액에 관한 사실이 있음",
+                      "landlord",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "HL-SLOT-7-1-INCREASE-ASSESSMENT",
+                      "그 변동으로 약정 차임 또는 보증금이 증액을 청구할 만큼 적절하지 아니하게 되었는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               },
               {
                 "args": [
@@ -14069,12 +14304,24 @@
             "args": [
               {
                 "args": [
-                  "HL-SLOT-7-1-REDUCTION",
-                  "부담의 증감이나 경제사정의 변동으로 약정 차임·보증금이 지나치게 높아 감액이 필요함",
-                  "tenant",
-                  "highProbability"
+                  {
+                    "args": [
+                      "HL-SLOT-7-1-REDUCTION-FACTS",
+                      "감액 근거로 든 부담이나 경제사정의 변동과 약정액에 관한 사실이 있음",
+                      "tenant",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "HL-SLOT-7-1-REDUCTION-ASSESSMENT",
+                      "그 변동으로 약정 차임 또는 보증금이 감액을 청구할 만큼 적절하지 아니하게 되었는가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               },
               {
                 "args": [
@@ -14541,12 +14788,24 @@
               },
               {
                 "args": [
-                  "HL-SLOT-10-UNFAVORABLE",
-                  "해당 약정이 임차인에게 불리함",
-                  "tenant",
-                  "highProbability"
+                  {
+                    "args": [
+                      "HL-SLOT-10-UNFAVORABLE-FACTS",
+                      "해당 약정의 내용과 그에 따른 임차인의 부담이나 이익에 관한 주장 사실이 있음",
+                      "tenant",
+                      "highProbability"
+                    ],
+                    "op": "slot"
+                  },
+                  {
+                    "args": [
+                      "HL-SLOT-10-UNFAVORABLE-ASSESSMENT",
+                      "그 약정은 임차인에게 불리한가"
+                    ],
+                    "op": "legalAssessment"
+                  }
                 ],
-                "op": "slot"
+                "op": "and"
               }
             ],
             "op": "and"

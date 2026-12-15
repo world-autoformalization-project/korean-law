@@ -9,14 +9,16 @@
 원문 CIVIL-ART-109-1 · SHA-256 86aaf6daf952372eaf3191e699b6c52b324a65872e607f08775e2ebe237cf5dd
 
 - 적용 기준 civilActDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (미결 판단 법률행위 내용의 중요부분에 관한 착오 (CIVIL-SLOT-MATERIAL-MISTAKE · highProbability · 부담 canceller) 그리고 부정(미결 판단 표의자의 중대한 과실로 인한 착오 (CIVIL-SLOT-GROSS-NEGLIGENCE · highProbability · 부담 counterparty)))
+- 요건 ((미결 판단 표의자가 법률행위 내용에 관해 실제와 다르게 인식한 사항이 있음 (CIVIL-SLOT-MATERIAL-MISTAKE-FACTS · highProbability · 부담 canceller) 그리고 법률 판단 그 착오가 법률행위 내용의 중요부분에 관한 것인가 (CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT · 근거와 이유 필요)) 그리고 부정((미결 판단 이 착오를 낳은 표의자의 확인 경위와 행동에 관한 주장 사실이 있음 (CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS · highProbability · 부담 counterparty) 그리고 법률 판단 그 착오가 표의자의 중대한 과실로 인한 것인가 (CIVIL-SLOT-GROSS-NEGLIGENCE-ASSESSMENT · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 voidable_for_mistake(civilAct)
 - 도출 제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, MISTAKE, source, scope, CIVIL-ART-109-1)
 - 해석 선택 [modelingAssumption] 중대한 과실 → 상대방 부담의 부정 요건으로 둠 (명시적인 증명 실패와 미입력을 구별하고 미입력만으로 단서가 해소되지 않게 함)
-- 대조 항목 ‘중요부분’ → `/pre/args/0/args/0` = `CIVIL-SLOT-MATERIAL-MISTAKE` · 검토 대기
+- 대조 항목 ‘중요부분’ → `/pre/args/0/args/0/args/0` = `CIVIL-SLOT-MATERIAL-MISTAKE-FACTS` · 검토 대기
+- 대조 항목 ‘중요부분’ → `/pre/args/0/args/1/args/0` = `CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘취소하지 못한다’ → `/pre/args/1/op` = `not` · 검토 대기
-- 대조 항목 ‘중대한 과실’ → `/pre/args/1/args/0/args/0` = `CIVIL-SLOT-GROSS-NEGLIGENCE` · 검토 대기
+- 대조 항목 ‘중대한 과실’ → `/pre/args/1/args/0/args/0/args/0` = `CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS` · 검토 대기
+- 대조 항목 ‘중대한 과실’ → `/pre/args/1/args/0/args/1/args/0` = `CIVIL-SLOT-GROSS-NEGLIGENCE-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘취소할 수 있다’ → `/conclusions/1/args/1/6` = `MISTAKE` · 검토 대기
 
 ## RULE-CIVIL-109-2 · 제1편 제5장 제2절 제109조 제2항 (착오로 인한 의사표시) — 착오 취소에 대한 선의의 제삼자 보호
@@ -41,7 +43,7 @@
 원문 CIVIL-ART-110-1 · SHA-256 4c5fefcfc6e79e85d3149b1ec4e28beecc3e5c6f3ffe75b4f4a00c43ef471d30
 
 - 적용 기준 civilActDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 ((미결 판단 사기에 의한 의사표시 (CIVIL-SLOT-FRAUD · highProbability · 부담 canceller) 또는 미결 판단 강박에 의한 의사표시 (CIVIL-SLOT-DURESS · highProbability · 부담 canceller)) 그리고 RULE-CIVIL-110-2의 지지 경로로 성립한 판단 (제도적 사실 third_party_inducement_restriction_cleared(counterparty, civilAct)))
+- 요건 (((미결 판단 주장된 말이나 행동으로 표의자가 잘못 믿고 의사표시를 함 (CIVIL-SLOT-FRAUD-FACTS · highProbability · 부담 canceller) 그리고 법률 판단 그 경위가 사기에 의한 의사표시에 해당하는가 (CIVIL-SLOT-FRAUD-ASSESSMENT · 근거와 이유 필요)) 또는 (미결 판단 주장된 말이나 행동으로 두려움을 느껴 의사표시를 함 (CIVIL-SLOT-DURESS-FACTS · highProbability · 부담 canceller) 그리고 법률 판단 그 경위가 강박에 의한 의사표시에 해당하는가 (CIVIL-SLOT-DURESS-ASSESSMENT · 근거와 이유 필요))) 그리고 RULE-CIVIL-110-2의 지지 경로로 성립한 판단 (제도적 사실 third_party_inducement_restriction_cleared(counterparty, civilAct)))
 - 예외 없음
 - 도출 제도적 사실 voidable_for_fraud_or_duress(civilAct)
 - 도출 제도적 사실 typed/v1(rescission_ground, civilAct, action, civilAct, cause, scope, INDUCEMENT, source, scope, CIVIL-ART-110-1)
@@ -57,13 +59,14 @@
 원문 CIVIL-ART-110-2 · SHA-256 d3476ea238ba097c4d56cf1d94752cd46b2df41d3cacf92a94135d44f072051c
 
 - 적용 기준 civilActDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (부정(제삼자가 해당 사기나 강박을 행함 (thirdPartyInduced · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 또는 (상대방이 해당 사기나 강박을 알았음 (counterpartyKnewInducement · 증명도 highProbability · 부담 canceller · 역할 constitutive) 또는 미결 판단 상대방이 사기나 강박 사실을 알 수 있었음 (CIVIL-SLOT-COULD-KNOW · highProbability · 부담 canceller)))
+- 요건 (부정(제삼자가 해당 사기나 강박을 행함 (thirdPartyInduced · 증명도 highProbability · 부담 canceller · 역할 constitutive)) 또는 (상대방이 해당 사기나 강박을 알았음 (counterpartyKnewInducement · 증명도 highProbability · 부담 canceller · 역할 constitutive) 또는 (미결 판단 상대방의 인식 가능성을 뒷받침한다고 주장된 당시 사정이 있었음 (CIVIL-SLOT-COULD-KNOW-FACTS · highProbability · 부담 canceller) 그리고 법률 판단 그 사정에서 상대방이 사기나 강박 사실을 알 수 있었다고 평가되는가 (CIVIL-SLOT-COULD-KNOW-ASSESSMENT · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 third_party_inducement_restriction_cleared(counterparty, civilAct)
 - 해석 선택 [modelingAssumption] 경우에 한하여 → 제삼자가 원인을 제공하지 않았거나 상대방의 인식 또는 인식 가능성이 있으면 통과 (상대방이 알고 있었다면 행위자가 미상이어도 이 제한은 해소됨)
 - 대조 항목 ‘제삼자’ → `/pre/args/0/args/0/args/0` = `thirdPartyInduced` · 검토 대기
 - 대조 항목 ‘알았거나’ → `/pre/args/1/op` = `or` · 검토 대기
-- 대조 항목 ‘알 수 있었을 경우’ → `/pre/args/1/args/1/args/0` = `CIVIL-SLOT-COULD-KNOW` · 검토 대기
+- 대조 항목 ‘알 수 있었을 경우’ → `/pre/args/1/args/1/args/0/args/0` = `CIVIL-SLOT-COULD-KNOW-FACTS` · 검토 대기
+- 대조 항목 ‘알 수 있었을 경우’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-COULD-KNOW-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘경우에 한하여’ → `/pre/args/0/op` = `not` · 검토 대기
 
 ## RULE-CIVIL-110-3 · 제1편 제5장 제2절 제110조 제3항 (사기, 강박에 의한 의사표시) — 사기·강박 취소에 대한 선의의 제삼자 보호
@@ -157,7 +160,7 @@
 원문 CIVIL-ART-141 · SHA-256 c7305576f0df7fad5a4045745f3c8b64045f1095d2b7de7c60bfeb78c1bc4fe1
 
 - 적용 기준 cancellationReceiptDate · 2026-03-17부터 미정까지(종료일 제외)
-- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 ((원행위 당시 표의자가 제한능력자였음 (declarantHadLimitedCapacity · 증명도 highProbability · 부담 counterparty · 역할 constitutive) 또는 RULE-CIVIL-142-MINOR의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate))) 그리고 (해당 행위로 표의자가 상대방으로부터 이익을 받음 (declarantReceivedBenefit · 증명도 highProbability · 부담 counterparty · 역할 constitutive) 그리고 미결 판단 해당 법률행위로 받은 이익의 전부 또는 일부가 현존함 (CIVIL-SLOT-RETAINED-BENEFIT · highProbability · 부담 counterparty))))
+- 요건 (RULE-CIVIL-142의 지지 경로로 성립한 판단 (제도적 사실 civil_act_cancelled(declarant, counterparty, civilAct)) 그리고 ((원행위 당시 표의자가 제한능력자였음 (declarantHadLimitedCapacity · 증명도 highProbability · 부담 counterparty · 역할 constitutive) 또는 RULE-CIVIL-142-MINOR의 지지 경로로 성립한 판단 (제도적 사실 typed/v1(civil_act_cancelled_by_ground, civilAct, action, civilAct, cause, scope, MINOR, source, scope, CIVIL-ART-5-2, canceller, party, canceller, counterparty, party, counterparty, receipt, time, cancellationReceiptDate))) 그리고 (해당 행위로 표의자가 상대방으로부터 이익을 받음 (declarantReceivedBenefit · 증명도 highProbability · 부담 counterparty · 역할 constitutive) 그리고 (미결 판단 그 행위로 받은 급부의 수령과 그 후의 보유·사용 등에 관해 주장한 사실이 있음 (CIVIL-SLOT-RETAINED-BENEFIT-FACTS · highProbability · 부담 counterparty) 그리고 법률 판단 이 경위에서 해당 행위로 받은 이익이 전부 또는 일부 현존한다고 볼 수 있는가 (CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 지위 의무 · declarant → counterparty · 작위 restore_only_retained_benefit
 - 공통 원문 사유 같은 조문에서 소급무효와 제한능력자의 조건부 상환책임을 각각 심사
@@ -165,7 +168,8 @@
 - 해석 선택 [modelingAssumption] 이익이 현존하는 한도 → 상환을 구하는 상대방이 요건을 증명하면 현존이익 한도 내의 상환의무만 도출 (제한능력자인 원행위자와 취소권 행사자를 구별하고 현존이익의 가액은 산정하지 않음)
 - 대조 항목 ‘제한능력자’ → `/pre/args/1/args/0/args/0/args/0` = `declarantHadLimitedCapacity` · 검토 대기
 - 대조 항목 ‘제한능력자’ → `/pre/args/1/args/0/args/1/args/0` = `RULE-CIVIL-142-MINOR` · 검토 대기
-- 대조 항목 ‘이익이 현존하는 한도’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-RETAINED-BENEFIT` · 검토 대기
+- 대조 항목 ‘이익이 현존하는 한도’ → `/pre/args/1/args/1/args/1/args/0/args/0` = `CIVIL-SLOT-RETAINED-BENEFIT-FACTS` · 검토 대기
+- 대조 항목 ‘이익이 현존하는 한도’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘상환(償還)할 책임’ → `/effect/action` = `restore_only_retained_benefit` · 검토 대기
 
 ## RULE-CIVIL-142 · 제1편 제5장 제4절 제142조 (취소의 상대방) — 확정된 상대방에 대한 취소권 행사
@@ -501,12 +505,13 @@
 원문 CIVIL-ART-6 · SHA-256 07278fa0ee263decb8672a804e8cf08e2ba9cef75c0ea44fe6b3c692d0fc72fc
 
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
-- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 (행위 당시 법정대리인이 해당 재산의 처분을 허락한 사실 (dispositionPermissionAtAct · 증명도 highProbability · 부담 counterparty) 그리고 미결 판단 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함 (CIVIL-SLOT-DISPOSITION-SCOPE · highProbability · 부담 counterparty)))
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 (행위 당시 법정대리인이 해당 재산의 처분을 허락한 사실 (dispositionPermissionAtAct · 증명도 highProbability · 부담 counterparty) 그리고 (미결 판단 법정대리인이 허락한 내용과 미성년자가 한 처분에 관해 주장한 사실이 있음 (CIVIL-SLOT-DISPOSITION-SCOPE-FACTS · highProbability · 부담 counterparty) 그리고 법률 판단 그 처분이 허락 범위에 속하는가 (CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT · 근거와 이유 필요))))
 - 예외 없음
 - 도출 제도적 사실 independent_disposition(declarant, civilAct)
 - 해석 선택 [modelingAssumption] 범위를 정하여 → 행위 당시 처분 허락의 존재와 해당 행위가 그 허락의 범위에 드는지를 분리함 (재산의 동일성과 허락의 존속은 외부 확인하고 범위 판단은 상대방 부담의 고도 개연성 슬롯에 둠)
 - 대조 항목 ‘처분을 허락한 재산’ → `/pre/args/1/args/0/args/0` = `dispositionPermissionAtAct` · 검토 대기
-- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/1/args/0` = `CIVIL-SLOT-DISPOSITION-SCOPE` · 검토 대기
+- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/1/args/0/args/0` = `CIVIL-SLOT-DISPOSITION-SCOPE-FACTS` · 검토 대기
+- 대조 항목 ‘범위를 정하여’ → `/pre/args/1/args/1/args/1/args/0` = `CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘임의로 처분’ → `/conclusions/0/args/0` = `independent_disposition` · 검토 대기
 
 ## RULE-CIVIL-5-1 · 제1편 제2장 제1절 제5조 제1항 (미성년자의 능력) — 미성년자 법률행위의 동의 요건
@@ -549,12 +554,13 @@
 원문 CIVIL-ART-17-1 · SHA-256 88344ea0385fc4db5d60b30a430949992dead6a91063837d37bd4003ba700f8a
 
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
-- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 행위능력이 있다고 믿게 함 (CIVIL-SLOT-CAPACITY-TRICK · highProbability · 부담 counterparty))
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 (미결 판단 제한능력자의 말이나 행동으로 상대방이 행위능력이 있다고 믿었음 (CIVIL-SLOT-CAPACITY-TRICK-FACTS · highProbability · 부담 counterparty) 그리고 법률 판단 그 믿음을 일으킨 수단이 제17조제1항의 속임수인가 (CIVIL-SLOT-CAPACITY-TRICK-ASSESSMENT · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 capacity_trick_precludes_rescission(declarant, civilAct)
 - 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
 - 해석 선택 [modelingAssumption] 그 행위를 취소할 수 없다 → 미성년을 이유로 한 취소만 제한 (착오 또는 사기에 의한 별도 취소 경로에 전파하지 않음)
-- 대조 항목 ‘능력자로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CAPACITY-TRICK` · 검토 대기
+- 대조 항목 ‘능력자로 믿게’ → `/pre/args/1/args/0/args/0` = `CIVIL-SLOT-CAPACITY-TRICK-FACTS` · 검토 대기
+- 대조 항목 ‘능력자로 믿게’ → `/pre/args/1/args/1/args/0` = `CIVIL-SLOT-CAPACITY-TRICK-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘취소할 수 없다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기
 
 ## RULE-CIVIL-17-2 · 제1편 제2장 제1절 제17조 제2항 (제한능력자의 속임수) — 미성년자의 법정대리인 동의에 관한 속임수
@@ -564,12 +570,13 @@
 원문 CIVIL-ART-17-2 · SHA-256 c9058bfa742c471fa608907a67f0ef44ad978fa1d8afae64374d4cb03a90d8c7
 
 - 적용 기준 civilActDate · 2013-07-01부터 미정까지(종료일 제외)
-- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 미결 판단 속임수로 법정대리인의 동의가 있다고 믿게 함 (CIVIL-SLOT-CONSENT-TRICK · highProbability · 부담 counterparty))
+- 요건 ((civilActDate 기준 0~0개월 전 구간에 civilActDate 발생(평가일까지) 그리고 (completedCivilAgeAtAct(scalar) ≥ 0(scalar) 그리고 (부정(제도적 사실 civil_age_majority(declarant, civilAct)) 그리고 부정(제도적 사실 civil_deemed_majority(declarant, civilAct))))) 그리고 (미결 판단 미성년자나 피한정후견인의 말이나 행동으로 상대방이 법정대리인의 동의가 있다고 믿었음 (CIVIL-SLOT-CONSENT-TRICK-FACTS · highProbability · 부담 counterparty) 그리고 법률 판단 그 믿음을 일으킨 수단이 제17조제2항의 속임수인가 (CIVIL-SLOT-CONSENT-TRICK-ASSESSMENT · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 consent_trick_precludes_rescission(declarant, civilAct)
 - 적용 배제 RULE-CIVIL-5-2 · lexSpecialis
 - 해석 선택 [modelingAssumption] 제1항과 같다 → 동의가 있다고 믿게 한 경우도 같은 취소 근거만 배제 (미성년자 부분만 이식하고 피한정후견인은 제외)
-- 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/0` = `CIVIL-SLOT-CONSENT-TRICK` · 검토 대기
+- 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/0/args/0` = `CIVIL-SLOT-CONSENT-TRICK-FACTS` · 검토 대기
+- 대조 항목 ‘동의가 있는 것으로 믿게’ → `/pre/args/1/args/1/args/0` = `CIVIL-SLOT-CONSENT-TRICK-ASSESSMENT` · 검토 대기
 - 대조 항목 ‘제1항과 같다’ → `/overrides/0/target` = `RULE-CIVIL-5-2` · 검토 대기
 
 ## RULE-CIVIL-ADD-10429-1 · 부칙 <법률 제10429호, 2011. 3. 7.> 제1조 (시행일) — 법률 제10429호 시행

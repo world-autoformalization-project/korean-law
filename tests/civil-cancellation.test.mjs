@@ -30,13 +30,14 @@ function evaluate({facts,slots,events,asOf} = {}) {
 
 test("third-party fraud needs knowledge or knowability and cannot borrow a third party's good faith", () => {
   for (const [knew,could,expected] of [[true,no,"true"],[false,no,"false"],[false,undefined,"unknown"]]) {
-    const r = evaluate({facts:{counterpartyKnewInducement:knew},slots:{"CIVIL-SLOT-COULD-KNOW":could}});
+    const r = evaluate({facts:{counterpartyKnewInducement:knew},slots:{"CIVIL-SLOT-COULD-KNOW-FACTS":could}});
     for (const id of ["110-2","110-1","140","142","141","110-3"]) {
       assert.equal(r(id).pleadingClosure,expected,id);
     }
   }
   const direct = evaluate({facts:{thirdPartyInduced:false},slots:{
-    "CIVIL-SLOT-FRAUD":no,"CIVIL-SLOT-DURESS":yes,"CIVIL-SLOT-COULD-KNOW":no}});
+    "CIVIL-SLOT-FRAUD-FACTS":no,"CIVIL-SLOT-DURESS-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-110-1",reason:"이 사례에서 다음 평가를 채택함. 강박에 의한 의사표시"},
+    "CIVIL-SLOT-DURESS-FACTS":yes,"CIVIL-SLOT-COULD-KNOW-FACTS":no}});
   assert.equal(direct("110-2").pleadingClosure,"true");
   assert.equal(direct("141").validity,"LexKernel.LegalValidity.void");
   assert.equal(direct("110-3").effect.kind,"immunity");
@@ -45,8 +46,10 @@ test("third-party fraud needs knowledge or knowability and cannot borrow a third
 test("mistake requires materiality and distinguishes a missing defence from failure of proof", () => {
   for (const [gross,expected] of [[yes,"false"],[no,"true"],[undefined,"unknown"],
     [{kind:"unproven",std:"highProbability",burdenBearer:"canceller"},"true"]]) {
-    const r = evaluate({slots:{"CIVIL-SLOT-FRAUD":no,"CIVIL-SLOT-DURESS":no,
-      "CIVIL-SLOT-MATERIAL-MISTAKE":yes,"CIVIL-SLOT-GROSS-NEGLIGENCE":gross,
+    const r = evaluate({slots:{"CIVIL-SLOT-FRAUD-FACTS":no,"CIVIL-SLOT-DURESS-FACTS":no,
+      "CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-109-1",reason:"이 사례에서 다음 평가를 채택함. 법률행위 내용의 중요부분에 관한 착오"},
+    "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS":yes,"CIVIL-SLOT-GROSS-NEGLIGENCE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-109-1",reason:"이 사례에서 다음 평가를 채택함. 표의자의 중대한 과실로 인한 착오"},
+    "CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS":gross,
       "CIVIL-SLOT-MISTAKE-GOOD-FAITH":yes}});
     assert.equal(r("109-1").pleadingClosure,expected);
     assert.equal(r("141").pleadingClosure,expected);
@@ -67,8 +70,9 @@ test("lack of third-party protection cannot undo cancellation or imply opposabil
     assert.equal(r("110-3").effect,null);
     assert.equal(r("141").validity,"LexKernel.LegalValidity.void");
   }
-  const both = evaluate({slots:{"CIVIL-SLOT-MATERIAL-MISTAKE":yes,
-    "CIVIL-SLOT-GROSS-NEGLIGENCE":no,"CIVIL-SLOT-MISTAKE-GOOD-FAITH":no}});
+  const both = evaluate({slots:{"CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-109-1",reason:"이 사례에서 다음 평가를 채택함. 법률행위 내용의 중요부분에 관한 착오"},
+    "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS":yes,
+    "CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS":no,"CIVIL-SLOT-MISTAKE-GOOD-FAITH":no}});
   assert.equal(both("109-2").pleadingClosure,"false");
   assert.equal(both("110-3").effect.actor,"thirdParty");
 });
@@ -126,14 +130,14 @@ test("known inducement clears Art. 110(2) even if the perpetrator's identity is 
   for (const thirdPartyInduced of [true,false,undefined,
     {kind:"unproven",std:"highProbability",burdenBearer:"canceller"}]) {
     const r = evaluate({facts:{thirdPartyInduced,counterpartyKnewInducement:true},
-      slots:{"CIVIL-SLOT-COULD-KNOW":undefined}});
+      slots:{"CIVIL-SLOT-COULD-KNOW-FACTS":undefined}});
     for (const id of ["110-2","110-1","141"]) {
       assert.equal(r(id).epistemic,"true",id);
       assert.equal(r(id).pleadingClosure,"true",id);
     }
   }
   const noKnowledge = evaluate({facts:{thirdPartyInduced:undefined},
-    slots:{"CIVIL-SLOT-COULD-KNOW":no}});
+    slots:{"CIVIL-SLOT-COULD-KNOW-FACTS":no}});
   assert.equal(noKnowledge("141").pleadingClosure,"unknown");
 });
 
@@ -142,7 +146,8 @@ test("Art. 141 preserves the original actor's limited restitution independently 
     [true,true,undefined,"unknown"],[true,false,yes,"false"],[false,true,yes,"false"]]) {
     const r = evaluate({facts:{declarantHadLimitedCapacity:limited,declarantReceivedBenefit:received,
       cancellerIsDeclarant:false,cancellerIsAgent:true,cancellationDisclosedPrincipal:true},
-      slots:{...authoritySlots(true),"CIVIL-SLOT-RETAINED-BENEFIT":retained}});
+      slots:{...authoritySlots(true),"CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-141-RESTITUTION",reason:"이 사례에서 다음 평가를 채택함. 해당 법률행위로 받은 이익의 전부 또는 일부가 현존함"},
+    "CIVIL-SLOT-RETAINED-BENEFIT-FACTS":retained}});
     assert.equal(r("141").validity,"LexKernel.LegalValidity.void");
     const duty = r("141-RESTITUTION");
     assert.equal(duty.pleadingClosure,expected);
@@ -153,7 +158,8 @@ test("Art. 141 preserves the original actor's limited restitution independently 
     } else assert.equal(duty.effect,null);
   }
   const noCancellation = evaluate({facts:{declarantHadLimitedCapacity:true,declarantReceivedBenefit:true,
-    cancellationDirectedToCounterparty:false},slots:{"CIVIL-SLOT-RETAINED-BENEFIT":yes}});
+    cancellationDirectedToCounterparty:false},slots:{"CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-141-RESTITUTION",reason:"이 사례에서 다음 평가를 채택함. 해당 법률행위로 받은 이익의 전부 또는 일부가 현존함"},
+    "CIVIL-SLOT-RETAINED-BENEFIT-FACTS":yes}});
   assert.equal(noCancellation("141-RESTITUTION").pleadingClosure,"false");
 });
 
@@ -190,12 +196,16 @@ test("a minor's ground reaches the common power, receipt, and inter partes retro
 });
 
 test("Arts. 6 and 17 remove only the capacity route and cannot manufacture third party protection", () => {
-  for (const override of [{facts:{dispositionPermissionAtAct:true},slots:{"CIVIL-SLOT-DISPOSITION-SCOPE":yes}},
-    {slots:{"CIVIL-SLOT-CAPACITY-TRICK":yes}},{slots:{"CIVIL-SLOT-CONSENT-TRICK":yes}}]) {
+  for (const override of [{facts:{dispositionPermissionAtAct:true},slots:{"CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-6",reason:"이 사례에서 다음 평가를 채택함. 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함"},
+    "CIVIL-SLOT-DISPOSITION-SCOPE-FACTS":yes}},
+    {slots:{"CIVIL-SLOT-CAPACITY-TRICK-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-17-1",reason:"이 사례에서 다음 평가를 채택함. 속임수로 행위능력이 있다고 믿게 함"},
+    "CIVIL-SLOT-CAPACITY-TRICK-FACTS":yes}},{slots:{"CIVIL-SLOT-CONSENT-TRICK-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-17-2",reason:"이 사례에서 다음 평가를 채택함. 속임수로 법정대리인의 동의가 있다고 믿게 함"},
+    "CIVIL-SLOT-CONSENT-TRICK-FACTS":yes}}]) {
     const blocked = cancellation(override);
     for (const id of ["5-2","140","142-MINOR","142","141"]) assert.equal(blocked.status(id),"false",id);
     const other = cancellation({...override,slots:{...override.slots,
-      "CIVIL-SLOT-MATERIAL-MISTAKE":yes,"CIVIL-SLOT-GROSS-NEGLIGENCE":no}});
+      "CIVIL-SLOT-MATERIAL-MISTAKE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-109-1",reason:"이 사례에서 다음 평가를 채택함. 법률행위 내용의 중요부분에 관한 착오"},
+    "CIVIL-SLOT-MATERIAL-MISTAKE-FACTS":yes,"CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS":no}});
     assert.equal(other.status("142-MINOR"),"false");
     for (const id of ["142-MISTAKE","109-2","141"]) assert.equal(other.status(id),"true",id);
     assert.equal(other.status("110-3"),"false");
@@ -204,11 +214,11 @@ test("Arts. 6 and 17 remove only the capacity route and cannot manufacture third
 
 test("a later ground cannot borrow a minor's completed exercise for a different immunity", () => {
   for (const [cause,slot,article,immunity] of [
-    ["MISTAKE","CIVIL-SLOT-MATERIAL-MISTAKE","109-1","109-2"],
-    ["INDUCEMENT","CIVIL-SLOT-FRAUD","110-1","110-3"]
+    ["MISTAKE","CIVIL-SLOT-MATERIAL-MISTAKE-FACTS","109-1","109-2"],
+    ["INDUCEMENT","CIVIL-SLOT-FRAUD-FACTS","110-1","110-3"]
   ]) {
     const {status} = cancellation({facts:{thirdPartyInduced:false},
-      slots:{[slot]:yes,"CIVIL-SLOT-GROSS-NEGLIGENCE":no},timeline:{evidenceFrom:{[slot]:"2026-06-16"}}});
+      slots:{[slot]:yes,[slot.replace(/-FACTS$/,"-ASSESSMENT")]:{kind:"assessment",value:true,basis:"민법 제109조 또는 제110조",reason:"위 원인에서 취소 사유가 성립한다고 가정함"},"CIVIL-SLOT-GROSS-NEGLIGENCE-FACTS":no},timeline:{evidenceFrom:{[slot]:"2026-06-16"}}});
     assert.equal(status(article),"true");
     for (const id of ["142-MINOR","142","141"]) assert.equal(status(id),"true",id);
     assert.equal(status("142-"+cause),"unknown");
@@ -236,7 +246,8 @@ test("a proved minor path supplies limited capacity but not benefit or retention
   const id = "141-RESTITUTION";
   for (const limited of [undefined,false]) {
     const {path,rule,status} = cancellation({facts:{declarantHadLimitedCapacity:limited,
-      declarantReceivedBenefit:true},slots:{"CIVIL-SLOT-RETAINED-BENEFIT":yes}});
+      declarantReceivedBenefit:true},slots:{"CIVIL-SLOT-RETAINED-BENEFIT-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-141-RESTITUTION",reason:"이 사례에서 다음 평가를 채택함. 해당 법률행위로 받은 이익의 전부 또는 일부가 현존함"},
+    "CIVIL-SLOT-RETAINED-BENEFIT-FACTS":yes}});
     assert.equal(status(id),"true");
     assert.equal(rule(id).effect.actor,"declarant");
     const observation = path(id).evidenceReferences.map(x => x.reference)
@@ -246,18 +257,19 @@ test("a proved minor path supplies limited capacity but not benefit or retention
   }
   assert.equal(cancellation().status(id),"unknown");
   assert.equal(cancellation({facts:{declarantReceivedBenefit:false}}).status(id),"false");
-  assert.equal(cancellation({slots:{"CIVIL-SLOT-RETAINED-BENEFIT":no}}).status(id),"false");
+  assert.equal(cancellation({slots:{"CIVIL-SLOT-RETAINED-BENEFIT-FACTS":no}}).status(id),"false");
 });
 
 test("Art. 6 separates permission, scope of that permission and individual consent", () => {
-  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE";
+  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE-FACTS";
   for (const [permission, fit, art6, art5] of [
     [true, yes, "true", "false"], [true, no, "false", "true"],
     [false, yes, "false", "true"], [undefined, yes, "unknown", "unknown"],
     [true, undefined, "unknown", "unknown"]
   ]) {
     const r = cancellation({facts:{dispositionPermissionAtAct:permission},
-      slots:{[scope]:fit},procedure:"openRecord"});
+      slots:{"CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-6",reason:"이 사례에서 다음 평가를 채택함. 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함"},
+    [scope]:fit},procedure:"openRecord"});
     for (const layer of ["epistemic","adjudicative","pleadingClosure"]) {
       assert.equal(r.rule("6")[layer],art6);
       for (const id of ["5-1","5-2","142-MINOR","141"]) assert.equal(r.rule(id)[layer],art5,id);
@@ -265,7 +277,8 @@ test("Art. 6 separates permission, scope of that permission and individual conse
   }
   // Individual consent can defeat §5(2) without establishing §6 or displacing §5(1).
   const individual = cancellation({facts:{representativeConsentAtAct:true},
-    slots:{[scope]:yes}});
+    slots:{"CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-6",reason:"이 사례에서 다음 평가를 채택함. 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함"},
+    [scope]:yes}});
   assert.equal(individual.status("6"),"false");
   assert.equal(individual.status("5-1"),"true");
   assert.equal(individual.status("5-2"),"false");
@@ -278,11 +291,12 @@ test("Art. 6 separates permission, scope of that permission and individual conse
 });
 
 test("Art. 6 checks the two observations at the modeled proof threshold", () => {
-  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE";
+  const scope = "CIVIL-SLOT-DISPOSITION-SCOPE-FACTS";
   const weak = {kind:"proved",std:"primaFacie"};
   const unproven = {kind:"unproven",std:"highProbability",burdenBearer:"declarant"};
   for (const [permission, fit] of [[true,weak],[weak,yes],[true,unproven]]) {
-    const r=cancellation({facts:{dispositionPermissionAtAct:permission},slots:{[scope]:fit}});
+    const r=cancellation({facts:{dispositionPermissionAtAct:permission},slots:{"CIVIL-SLOT-DISPOSITION-SCOPE-ASSESSMENT":{kind:"assessment",value:true,basis:"RULE-CIVIL-6",reason:"이 사례에서 다음 평가를 채택함. 미성년자의 해당 처분이 법정대리인이 정한 허락 범위에 속함"},
+    [scope]:fit}});
     assert.equal(r.rule("6").epistemic,"unknown");
     assert.equal(r.rule("6").adjudicative,"false");
     assert.equal(r.rule("5-1").adjudicative,"true");
