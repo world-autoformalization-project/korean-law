@@ -1,4 +1,4 @@
-use crate::{array, audit, protocol, read, text, V};
+use crate::{array, audit, protocol, read, review, text, V};
 use anyhow::{ensure, Context, Result};
 use serde_json::json;
 use std::{
@@ -150,15 +150,17 @@ fn norms(name: &str, rules: &[V]) -> Result<(String, String)> {
 }
 
 pub fn run(ir: &V, sync: bool) -> Result<()> {
-    let links = read("tests/trace.json")?;
+    let materials = review::Materials::load(ir)?;
+    let links = &materials.links;
+    let ledger = materials.recorded()?;
+    let labels = ledger.labels();
     let mut files = Files::new();
     let mut all = Vec::new();
     let mut report = String::new();
     for m in array(&ir["modules"])? {
         let path = text(&m["path"])?;
         let slug = path.split_once('/').context("path")?.1;
-        let sources = read(&format!("src/laws/{path}/source_texts.json"))?;
-        let audit = audit::report(m, &sources, &links)?;
+        let audit = audit::report_with_reviews(m, &materials.sources[path], links, &labels)?;
         if !report.is_empty() {
             report.push('\n');
         }
@@ -176,10 +178,6 @@ pub fn run(ir: &V, sync: bool) -> Result<()> {
             + "Norms";
         model(&mut files, &name, norms(&name, rules)?)?;
     }
-    ensure!(
-        links.as_object().context("trace")?.len() == all.len(),
-        "stale trace"
-    );
     graph(&mut files, "_legal_system", &all, report, None)?;
     let mut results = Vec::new();
     for p in array(&read("tla/protocols.json")?)? {
@@ -193,7 +191,24 @@ pub fn run(ir: &V, sync: bool) -> Result<()> {
         results.push(result);
         model(&mut files, text(&p["moduleName"])?, protocol::project(p)?)?;
     }
-    let summary = json!({"schema":ir["schema"],"rules":all.len(),"traceLinks":links.as_object().unwrap().values().filter_map(V::as_array).map(Vec::len).sum::<usize>(),"humanReview":"pending","protocols":results});
+    let (status, counts) = ledger.summary(all.len());
+    let summary = json!({"schema":ir["schema"],"rules":all.len(),"traceLinks":links.as_object().unwrap().values().filter_map(V::as_array).map(Vec::len).sum::<usize>(),"humanReview":status,"humanReviewCounts":counts,"protocols":results});
+    let mut queue=String::from("# 법률 검토가 필요한 규칙\n\n저장소 루트에서 아래 명령으로 원문·실행식·대조 항목·사례를 내보냅니다. [검토와 서명 절차](../rust/README.md#독립-검토용-비교표)를 참고하세요.\n\n| 법령 | 조문 및 규칙 | 상태 | 비교표 내보내기 |\n|---|---|---|---|\n");
+    for item in ledger.queue(&materials.sheets) {
+        let slug = text(&item["module"])?
+            .split_once('/')
+            .context("law path")?
+            .1;
+        queue += &format!(
+            "| [{}]({slug}/backtranslation_audit.md) | {} {} | {} | `{}` |\n",
+            text(&item["statute"])?.replace('|', "\\|"),
+            text(&item["article"])?,
+            text(&item["title"])?.replace('|', "\\|"),
+            text(&item["status"])?,
+            text(&item["export"])?
+        );
+    }
+    files.insert("reports/review_queue.md".into(), queue);
     files.insert(
         "reports/harness_report.json".into(),
         serde_json::to_string_pretty(&summary)? + "\n",

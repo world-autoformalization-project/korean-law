@@ -33,3 +33,5 @@ npm run port-law -- --tier statutes --id labor_standards --statute-id KR-LAW-LAB
 ## 7. 검증과 검토
 
 `npm run sync-projections`로 대조표, 관계 그래프, TLC 입력을 갱신합니다. `npm run harness:strict`를 실행한 뒤, 변경 전후 사례와 `reports/<slug>/backtranslation_audit.md`를 원문과 직접 대조합니다. 누락된 단서, 잘못된 지위, 적용 시점, 위임 범위의 과도한 해석을 별도로 검토합니다.
+
+[검토 대기 목록](../reports/review_queue.md)에서 각 규칙의 비교표를 내보냅니다. [검토자가 근거를 기록하고 서명하는 절차](../rust/README.md#독립-검토용-비교표)에 따라 검토 결과를 제출합니다. 기존에 승인된 규칙도 검토 자료가 변경되면 다시 검토합니다.

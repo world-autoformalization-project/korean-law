@@ -22,11 +22,41 @@ The CLI forwards optional quantity units to Lean. The statute scaffolder accepts
 
 ## 독립 검토용 비교표
 
-`node scripts/run.mjs review RULE-CIVIL-5-2`는 한 규칙의 원문·해석 선택·역번역·조문 연결과 규칙을 직접 지목한 사례를 JSON으로 출력한다. 별도 파일에 보관하고 `annotation`의 세 필드만 작성한다. `reviewer`에 검토자, `rationale`에 판단 이유, `decision`에 `consistent`, `needsChanges`, `uncertain` 중 하나를 넣는다. 검토 전에는 `pending`이다.
+[대기 목록](../reports/review_queue.md)에서 규칙을 선택한다. `node scripts/run.mjs review --queue`는 마지막 의견을 포함한 미결 목록을 JSON으로 출력한다. 다음 명령은 저장소 루트에 새 파일을 만든다. 같은 이름의 파일은 덮어쓰지 않는다.
 
-작성한 JSON을 `node scripts/run.mjs review RULE-CIVIL-5-2 --check`의 표준 입력으로 전달한다. 전체 Lean 내보내기, 조문 연결, 등록 검사 벡터가 바뀌면 다른 조문 변경도 포함해 재검토가 필요하다. 검사 시 비교표도 다시 만들어 대조한다. 실행 바이너리나 외부 사실의 동일성까지 보증하지 않는다. 한 규칙을 직접 지목한 사례가 없을 수 있다.
+```sh
+node scripts/run.mjs review RULE-CIVIL-5-2 --export RULE-CIVIL-5-2.json
+```
 
-성공은 현재 자료와 검토 형식이 일치한다는 의미다. 검토자 신원과 자격, 법률적 동등성은 확인하지 않는다. 검토 의견은 원문이나 규칙, 보고서의 `humanReview` 상태를 변경하지 않는다.
+한 비교표의 범위는 해당 규칙 한 개와 연결된 대조 항목 전부다. 검토자는 판본·시행일·원문과 요건·예외·효과를 대조하고 해석 선택, 역번역, 조문 연결, 직접 지목한 사례를 확인한다. 직접 지목한 사례가 없는 규칙도 있다. `review/2`의 `annotation`만 채우고 UTF-8(BOM 없음), LF로 저장한다.
+
+| 필드 | 작성 내용 |
+|---|---|
+| `reviewer` | 등록된 검토자 ID |
+| `reviewedOn` | 검토일 YYYY-MM-DD |
+| `evidence` | 대조한 공식 판본과 근거 문구·위치 또는 검토 문서의 확인 가능한 참조 |
+| `rationale` | 일치 근거, 수정할 내용, 판단을 보류하거나 검토를 철회한 이유 |
+| `decision` | `consistent` 승인, `needsChanges` 수정 요청, `uncertain` 판단 보류, `withdrawn` 철회 |
+
+작성한 JSON을 `node scripts/run.mjs review RULE-CIVIL-5-2 --check`의 표준 입력으로 전달하면 현재 비교표와 대조한다. 초안에서는 검토일과 근거를 함께 비워 둘 수 있다. 이 명령은 입력을 저장하거나 서명을 검증하지 않는다. `humanReview`는 이미 저장된 해당 규칙의 상태다.
+
+### 서명과 검증
+
+관리자는 검토자의 신원·자격과 공개키 지문을 독립적으로 확인한 뒤 [신뢰 목록](../reviews/allowed_signers)에 `검토자ID ssh-ed25519 공개키본문` 한 줄을 별도 PR로 등록한다. ID에는 영문자·숫자와 `._@-`만 허용한다. 공개키의 주석은 생략한다. 최초 목록은 비어 있다. 개인키는 저장소 밖에 보관한다. 서명과 테스트에는 `ssh-keygen -Y`를 지원하는 OpenSSH가 필요하다.
+
+검토를 마친 당사자가 직접 자신의 키로 서명한다. 예시의 키 경로는 본인의 키 경로로 바꾼다.
+
+```sh
+ssh-keygen -Y sign -f ~/.ssh/reviewer -n lexkernel-review RULE-CIVIL-5-2.json
+```
+
+완성한 JSON과 같은 이름에 `.sig`가 붙은 서명 파일을 함께 `reviews/`에 넣는다. `npm run sync-projections`와 `npm run harness`로 검증하고 함께 PR에 제출한다. 규칙 ID마다 한 쌍만 유지하며 재검토·철회는 새로 작성하고 서명한 한 쌍으로 교체한다. 이전 기록은 Git 이력에 남는다. 키를 폐기할 때는 해당 키로 작성된 기록도 함께 제거하고 검토를 다시 요청한다.
+
+검사기는 누락된 서명, 미등록 검토자, 잘못된 서명, 중복 필드와 대상이 없는 파일을 거부한다. 기록이 없으면 `pending`이다. 전체 Lean 내보내기·구현 소스, 원문, 대조표 생성 코드, 연결, 등록 검사 벡터의 지문이 달라지면 다른 규칙의 변경도 포함해 `stale`로 분류한다. 현재 비교표와 일치하고 서명이 유효한 `consistent`만 `approved`로 집계한다. [전체 상태](../reports/harness_report.json)가 승인되려면 모든 규칙이 승인되어야 한다.
+
+서명은 허용된 키가 해당 파일을 서명했음을 확인한다. 신뢰 목록 변경, 이전 서명본 재제출이나 기록 삭제는 PR에서 이력과 대조해야 한다. 도구가 사람의 자격, 실제 검토일, 근거의 타당성이나 법률적 동등성을 판정하지 않는다.
+
+## Other adapter details
 
 Transition comparisons include an optional exclusive end event and the IDs of any displaced effects declared by the law.
 
@@ -41,3 +71,5 @@ The audit renders fixed dates, record-relative dates and day offsets. Lean calcu
 The Korean audit renders branch selection from the observation names and canonical stipulation keys exported by Lean. A listed key is a potential trigger. The interface still checks whether callers may supply that judgment.
 
 Lean emits judgmentLinks per occurrence. The graph projects their producer IDs for every edition, including imported rules. External premises have no internal producer. References identify citations. Read the selected judgment paths in an evaluation to see which branches survived.
+
+검토표를 읽을 때 줄바꿈을 LF로 확인합니다. 대조표 생성·판정 및 서명 검증 코드의 변경도 재검토 사유입니다.

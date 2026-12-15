@@ -70,7 +70,7 @@ fn main() -> Result<()> {
         .collect::<Vec<_>>()
         .as_slice()
     {
-        ["sync"] | ["check"] | ["review", _] | ["review", _, "--check"] => {
+        ["sync"] | ["check"] | ["review", _] | ["review", _, "--check"] | ["review", _, "--export", _] => {
             let out = kernel().arg("export").output()?;
             ensure!(
                 out.status.success(),
@@ -87,7 +87,7 @@ fn main() -> Result<()> {
                 } else {
                     None
                 };
-                return review::run(&ir, &args[1], annotation);
+                return review::run(&ir, &args[1], annotation, args.get(3).map(String::as_str));
             }
             projections::run(&ir, args[0] == "sync")
         }
@@ -105,7 +105,7 @@ fn main() -> Result<()> {
         ["eval", "--interpretive"] | ["eval", "--mode", "interpretive"] => evaluate(Mode::Interpretive),
         ["eval", "--explore"] | ["eval", "--mode", "exploratory"] => evaluate(Mode::Exploratory),
         _ => bail!(
-            "usage: lexctl review ID [--check] | check | sync | compare | enact | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
+            "usage: lexctl review ID [--check | --export FILE] | review --queue | check | sync | compare | enact | eval [--mode strict|interpretive|exploratory | --interpretive | --explore]"
         ),
     }
 }
