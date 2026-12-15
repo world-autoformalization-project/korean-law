@@ -11,36 +11,55 @@ pub fn digest(body: &str) -> String {
     )
 }
 
-fn lock(path: &Path) -> Result<()> {
+struct LockUpdate {
+    contents: String,
+    messages: Vec<String>,
+}
+
+fn pending_lock(path: &Path) -> Result<Option<LockUpdate>> {
     let mut rows = read(path.to_str().context("source path")?)?;
-    let mut changed = false;
+    let mut messages = Vec::new();
     for row in rows.as_array_mut().context("source array")? {
         let body = text(&row["verbatimText"])?;
         ensure!(!body.trim().is_empty(), "empty source");
         let sha = digest(body);
         if row["verbatimHash"] != sha {
-            println!("{} {} {}", path.display(), row["id"], sha);
+            messages.push(format!("{} {} {}", path.display(), row["id"], sha));
             row["verbatimHash"] = V::String(sha);
-            changed = true;
         }
     }
-    if changed {
-        fs::write(path, serde_json::to_string_pretty(&rows)? + "\n")?;
+    if messages.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(LockUpdate {
+            contents: serde_json::to_string_pretty(&rows)? + "\n",
+            messages,
+        }))
     }
-    Ok(())
 }
 
 pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--lock-all"] {
+        // Validate all records before updating any lock. A malformed file must
+        // not leave earlier records locked against a partially read source set.
+        let mut pending = Vec::new();
         for tier in ["statutes", "decrees", "constitution", "ministerial_rules"] {
             let root = Path::new("src/laws").join(tier);
             if root.exists() {
                 for dir in fs::read_dir(root)? {
                     let file = dir?.path().join("source_texts.json");
                     if file.is_file() {
-                        lock(&file)?;
+                        if let Some(contents) = pending_lock(&file)? {
+                            pending.push((file, contents));
+                        }
                     }
                 }
+            }
+        }
+        for (file, update) in pending {
+            fs::write(file, update.contents)?;
+            for message in update.messages {
+                println!("{message}");
             }
         }
         return Ok(());

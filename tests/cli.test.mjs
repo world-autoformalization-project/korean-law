@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync, writeFileSync,readFileSync,rmSync} from "node:fs";
+import {mkdirSync,mkdtempSync, writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -27,6 +27,29 @@ test("scaffold is isolated and cannot overwrite sources or auto-approve Lean cha
     const locked=JSON.parse(readFileSync(source));
     assert.equal(locked[0].verbatimHash,createHash("sha256").update("가\n나").digest("hex"));
     assert.equal(readFileSync(lean,"utf8"),code);
+  } finally {rmSync(cwd,{recursive:true,force:true});}
+});
+
+test("source locking refuses duplicate keys before rewriting any record",()=>{
+  const cwd=mkdtempSync(join(tmpdir(),"lex-duplicate-"));
+  try {
+    const source=(tier,contents)=>{
+      const dir = join(cwd,"src/laws",tier,"record");
+      mkdirSync(dir,{recursive:true});
+      const path = join(dir,"source_texts.json");
+      writeFileSync(path,contents);
+      return path;
+    };
+    const valid = '[{"id":"S","verbatimText":"first"}]';
+    const bad = String.raw`[{"id":"D","verbatimText":"before","verbatim\u0054ext":"after"}]`;
+    const first = source("statutes",valid);
+    const second = source("decrees",bad);
+    const result=spawnSync(exe,["port-law","--lock-all"],{cwd,encoding:"utf8"});
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate JSON field/);
+    assert.equal(result.stdout,"");
+    assert.equal(readFileSync(first,"utf8"),valid);
+    assert.equal(readFileSync(second,"utf8"),bad);
   } finally {rmSync(cwd,{recursive:true,force:true});}
 });
 

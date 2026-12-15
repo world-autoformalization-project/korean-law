@@ -1,13 +1,9 @@
 //! Rebuild the material a reviewer saw, independently of the recorded decision.
 mod records;
-use crate::{array, audit, port, strict_json, text, V};
+use crate::{array, audit, port, read, text, V};
 use anyhow::{ensure, Context, Result};
 use serde_json::json;
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
-
-fn read(path: &str) -> Result<V> {
-    strict_json::parse(&fs::read_to_string(path)?).with_context(|| path.to_owned())
-}
 
 fn vectors() -> Result<BTreeMap<String, V>> {
     let mut rows = BTreeMap::new();
@@ -22,14 +18,14 @@ fn vectors() -> Result<BTreeMap<String, V>> {
 }
 
 // The same exported rule can acquire different semantics in a changed evaluator.
-fn lean_sources(dir: &Path, files: &mut BTreeMap<String, String>) -> Result<()> {
+fn source_files(dir: &Path, extension: &str, files: &mut BTreeMap<String, String>) -> Result<()> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
         if entry.file_type()?.is_dir() {
-            lean_sources(&path, files)?;
-        } else if path.extension().is_some_and(|ext| ext == "lean") {
-            let name = path.to_str().context("Lean path")?.replace('\\', "/");
+            source_files(&path, extension, files)?;
+        } else if path.extension().is_some_and(|ext| ext == extension) {
+            let name = path.to_str().context("source path")?.replace('\\', "/");
             files.insert(name, port::digest(&fs::read_to_string(path)?));
         }
     }
@@ -38,14 +34,14 @@ fn lean_sources(dir: &Path, files: &mut BTreeMap<String, String>) -> Result<()> 
 
 fn kernel_digest() -> Result<String> {
     let mut files = BTreeMap::new();
-    lean_sources(Path::new("lean/LexKernel"), &mut files)?;
+    source_files(Path::new("lean/LexKernel"), "lean", &mut files)?;
+    source_files(Path::new("rust/src"), "rs", &mut files)?;
     for path in [
         "lean/Main.lean",
         "lean/lean-toolchain",
         "lean/lakefile.toml",
-        "rust/src/audit.rs",
-        "rust/src/review.rs",
-        "rust/src/review/records.rs",
+        "rust/Cargo.toml",
+        "rust/Cargo.lock",
     ] {
         files.insert(path.to_owned(), port::digest(&fs::read_to_string(path)?));
     }
@@ -64,14 +60,14 @@ fn fingerprint(
     ))?))
 }
 
-pub struct Materials {
-    pub links: V,
-    pub sources: BTreeMap<String, V>,
+pub struct Materials<'a> {
+    trace_count: usize,
+    reports: BTreeMap<&'a str, audit::Comparison<'a>>,
     pub sheets: BTreeMap<String, V>,
 }
 
-impl Materials {
-    pub fn load(ir: &V) -> Result<Self> {
+impl<'a> Materials<'a> {
+    pub fn load(ir: &'a V) -> Result<Self> {
         let links = read("tests/trace.json")?;
         let tests = vectors()?;
         let mut sources = BTreeMap::new();
@@ -92,12 +88,13 @@ impl Materials {
             }
         }
         let mut sheets = BTreeMap::new();
+        let mut reports = BTreeMap::new();
         for module in array(&ir["modules"])? {
             let path = text(&module["path"])?;
             let records = &sources[path];
             let report = audit::report(module, records, &links)?;
-            for rule in array(&module["rules"])? {
-                let id = text(&rule["id"])?;
+            for section in report.sections() {
+                let id = section.id;
                 ensure!(
                     id.starts_with(|c: char| c.is_ascii_alphanumeric())
                         && id
@@ -105,17 +102,10 @@ impl Materials {
                             .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b)),
                     "invalid review file identifier {id}"
                 );
-                let source = array(records)?
-                    .iter()
-                    .find(|s| s["id"] == rule["source"])
-                    .context("missing source")?;
-                let heading = format!("\n## {id} · ");
-                let section = report.split_once(&heading).context("missing comparison")?.1;
-                let comparison = section.split("\n## ").next().context("comparison")?;
                 let sheet = json!({
                     "schema":"review/2","contextSha256":context,
-                    "focus":{"rule":rule,"source":source,"trace":links[id],
-                       "comparison":format!("## {id} · {comparison}"),"module":path},
+                    "focus":{"rule":section.rule,"source":section.source,"trace":links[id],
+                       "comparison":section.render(None),"module":path},
                     "directExamples":examples.remove(id).unwrap_or_default(),
                     "annotation":{"reviewer":"","reviewedOn":"","decision":"pending","rationale":"","evidence":""}
                 });
@@ -124,16 +114,38 @@ impl Materials {
                     "ambiguous rule {id}"
                 );
             }
+            ensure!(
+                reports.insert(path, report).is_none(),
+                "ambiguous module {path}"
+            );
         }
         ensure!(
             links.as_object().context("trace")?.len() == sheets.len(),
             "stale trace"
         );
+        let trace_count = links
+            .as_object()
+            .context("trace")?
+            .values()
+            .map(|v| array(v).map(Vec::len))
+            .sum::<Result<usize>>()?;
         Ok(Self {
-            links,
-            sources,
+            trace_count,
+            reports,
             sheets,
         })
+    }
+
+    pub fn trace_count(&self) -> usize {
+        self.trace_count
+    }
+
+    pub fn report(&self, path: &str, labels: &BTreeMap<String, &str>) -> Result<String> {
+        Ok(self
+            .reports
+            .get(path)
+            .context("missing comparison")?
+            .render(labels))
     }
 
     pub fn recorded(&self) -> Result<records::Ledger> {

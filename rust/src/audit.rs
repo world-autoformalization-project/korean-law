@@ -823,29 +823,59 @@ pub(crate) fn date(v: &V) -> Result<&str> {
     Ok(s)
 }
 
-pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
-    report_with_reviews(m, sources, links, &BTreeMap::new())
+/// Verified comparison material is retained by rule identity. Presentation
+/// headings and the reviewer's decision never delimit the source of a review.
+pub struct RuleComparison<'a> {
+    pub id: &'a str,
+    pub rule: &'a V,
+    pub source: V,
+    body: String,
+    trace: Vec<String>,
 }
 
-pub fn report_with_reviews(
-    m: &V,
-    sources: &V,
-    links: &V,
-    labels: &BTreeMap<String, &str>,
-) -> Result<String> {
+impl RuleComparison<'_> {
+    pub fn render(&self, label: Option<&str>) -> String {
+        let mut rendered = self.body.clone();
+        for line in &self.trace {
+            rendered += &format!("{line} · {}\n", label.unwrap_or("검토 대기"));
+        }
+        rendered
+    }
+}
+
+pub struct Comparison<'a> {
+    title: &'a str,
+    rules: Vec<RuleComparison<'a>>,
+    tables: String,
+}
+
+impl Comparison<'_> {
+    pub fn sections(&self) -> &[RuleComparison<'_>] {
+        &self.rules
+    }
+
+    pub fn render(&self, labels: &BTreeMap<String, &str>) -> String {
+        let summary = if self.rules.iter().any(|r| labels.contains_key(r.id)) {
+            "법률적 의미에 대한 검토 상태는 규칙별 대조 항목에 표시합니다."
+        } else {
+            "법률적 의미 일치는 검토 대기 중입니다."
+        };
+        let mut out = format!(
+            "# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. {summary}\n",
+            self.title
+        );
+        for rule in &self.rules {
+            out.push('\n');
+            out += &rule.render(labels.get(rule.id).copied());
+        }
+        out + &self.tables
+    }
+}
+
+pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
     let mut seen = BTreeSet::new();
-    let summary = if array(&m["rules"])?
-        .iter()
-        .any(|r| r["id"].as_str().is_some_and(|id| labels.contains_key(id)))
-    {
-        "법률적 의미에 대한 검토 상태는 규칙별 대조 항목에 표시합니다."
-    } else {
-        "법률적 의미 일치는 검토 대기 중입니다."
-    };
-    let mut out = format!(
-        "# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. {summary}\n",
-        text(&m["title"])?
-    );
+    let mut rules = Vec::new();
+    let title = text(&m["title"])?;
     let mut records = BTreeMap::new();
     for src in array(sources)? {
         let id = nonblank(&src["id"])?;
@@ -903,8 +933,8 @@ pub fn report_with_reviews(
         let id = text(&r["id"])?;
         seen.insert(text(&src["id"])?);
         let body = text(&src["verbatimText"])?;
-        out += &format!(
-            "\n## {id} · {} — {}\n\n> {body}\n\n원문 {} · SHA-256 {}\n\n",
+        let mut out = format!(
+            "## {id} · {} — {}\n\n> {body}\n\n원문 {} · SHA-256 {}\n\n",
             show(&r["article"]),
             show(&r["title"]),
             show(&src["id"]),
@@ -1107,6 +1137,7 @@ pub fn report_with_reviews(
             );
         }
         ensure!(!array(&links[id])?.is_empty(), "empty trace {id}");
+        let mut trace = Vec::new();
         for link in array(&links[id]).with_context(|| format!("{id} missing trace"))? {
             let phrase = text(&link["phrase"])?;
             let path = text(&link["path"])?;
@@ -1159,14 +1190,21 @@ pub fn report_with_reviews(
                     && target == &link["expected"],
                 "review required at {id}{path} for {phrase}"
             );
-            out += &format!(
-                "- 대조 항목 ‘{phrase}’ → `{path}` = `{}` · {}\n",
-                show(target),
-                labels.get(id).unwrap_or(&"검토 대기")
-            );
+            trace.push(format!(
+                "- 대조 항목 ‘{phrase}’ → `{path}` = `{}`",
+                show(target)
+            ));
         }
+        rules.push(RuleComparison {
+            id,
+            rule: r,
+            source: (*src).clone(),
+            body: out,
+            trace,
+        });
     }
     ensure!(seen.len() == records.len(), "unmapped source");
+    let mut out = String::new();
     for t in array(&m["tables"])? {
         out += &format!("\n## 지역별 기준표 {}\n", show(&t["id"]));
         let rows = array(&t["rows"])?;
@@ -1197,7 +1235,11 @@ pub fn report_with_reviews(
         }
         out.push('\n');
     }
-    Ok(out)
+    Ok(Comparison {
+        title,
+        rules,
+        tables: out,
+    })
 }
 
 #[cfg(test)]

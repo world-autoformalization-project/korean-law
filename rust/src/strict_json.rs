@@ -1,4 +1,4 @@
-//! Request adapter. On valid JSON every unquoted colon introduces one map
+//! Shared JSON decoder for requests, Lean responses and repository records. On valid JSON every unquoted colon introduces one map
 //! entry. Decoding cannot add entries, so a loss anywhere (even inside an
 //! array or behind an escaped key) is visible in the total.
 use anyhow::{ensure, Result};
