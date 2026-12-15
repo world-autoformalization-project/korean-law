@@ -792,7 +792,7 @@ fn case_number(token: &str) -> bool {
         )
 }
 
-fn date(v: &V) -> Result<&str> {
+pub(crate) fn date(v: &V) -> Result<&str> {
     let s = text(v)?;
     ensure!(
         s.len() == 10
@@ -824,8 +824,28 @@ fn date(v: &V) -> Result<&str> {
 }
 
 pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
+    report_with_reviews(m, sources, links, &BTreeMap::new())
+}
+
+pub fn report_with_reviews(
+    m: &V,
+    sources: &V,
+    links: &V,
+    labels: &BTreeMap<String, &str>,
+) -> Result<String> {
     let mut seen = BTreeSet::new();
-    let mut out=format!("# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.\n",text(&m["title"])?);
+    let summary = if array(&m["rules"])?
+        .iter()
+        .any(|r| r["id"].as_str().is_some_and(|id| labels.contains_key(id)))
+    {
+        "법률적 의미에 대한 검토 상태는 규칙별 대조 항목에 표시합니다."
+    } else {
+        "법률적 의미 일치는 검토 대기 중입니다."
+    };
+    let mut out = format!(
+        "# {} 원문 대조\n\n기계 검사는 원문 해시와 표현식 연결을 확인합니다. {summary}\n",
+        text(&m["title"])?
+    );
     let mut records = BTreeMap::new();
     for src in array(sources)? {
         let id = nonblank(&src["id"])?;
@@ -1140,8 +1160,9 @@ pub fn report(m: &V, sources: &V, links: &V) -> Result<String> {
                 "review required at {id}{path} for {phrase}"
             );
             out += &format!(
-                "- 대조 항목 ‘{phrase}’ → `{path}` = `{}` · 검토 대기\n",
-                show(target)
+                "- 대조 항목 ‘{phrase}’ → `{path}` = `{}` · {}\n",
+                show(target),
+                labels.get(id).unwrap_or(&"검토 대기")
             );
         }
     }

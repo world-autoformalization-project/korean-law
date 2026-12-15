@@ -1,5 +1,13 @@
 {
   "humanReview": "pending",
+  "humanReviewCounts": {
+    "approved": 0,
+    "needsChanges": 0,
+    "pending": 226,
+    "stale": 0,
+    "uncertain": 0,
+    "withdrawn": 0
+  },
   "protocols": [
     {
       "counterexample": [
