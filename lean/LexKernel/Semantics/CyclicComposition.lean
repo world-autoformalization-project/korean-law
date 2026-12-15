@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Completion
 import LexKernel.Semantics.UnstipulatedProgram
 import LexKernel.Semantics.CompiledSafety
@@ -113,11 +114,6 @@ end Frame
 structure Joint (packages : List StatutePackage) (raw : Case)
     extends UnstipulatedProgram packages raw where
   ordinary : program.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) = true
-
-private def checked {α : Type} (x : Except String α) : Except String {y // x = .ok y} :=
-  match x with
-  | .error e => .error e
-  | .ok y => .ok ⟨y,rfl⟩
 
 private def invalidChannel (reserved : String → Bool) (allowed : List String)
     (r : StatutoryRule) : Bool :=
@@ -331,7 +327,7 @@ private def search (verify : f.Values → f.Values → Bool)
     (fuel : Nat) → (x : f.Values) → f.Grounded c x → unknowns x < fuel → Except String (f.Solution c)
   | 0, _, _, h => False.elim (Nat.not_lt_zero _ h)
   | fuel+1, x, hx, bound => do
-    let y ← checked (f.trial c x)
+    let y ← certifyResult (f.trial c x)
     if h : verify x y.val then
       have safe := sound x y.val y.property h
       if eq : ∀ i, x i = y.val i then

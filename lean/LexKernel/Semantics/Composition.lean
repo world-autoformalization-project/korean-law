@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Analysis
 import LexKernel.Semantics.Transitions
 
@@ -155,11 +156,6 @@ private def transfer (raw c : Case) (targetRosters : List (String × Roster))
   if h : delivered c records d awards states then return ⟨d,h⟩
   else throw "incomplete stage transfer"
 
-private def certify {α : Type} (x : Except String α) : Except String { v // x = .ok v } :=
-  match x with
-  | .error e => .error e
-  | .ok v => .ok ⟨v,rfl⟩
-
 structure Result where
   sourceCase : Case
   plan : Plan
@@ -277,13 +273,13 @@ private def runStages (producer consumer : Case → Except String Program)
   let p ← producer c
   let source := p.effectLayers c
   let d := source.decision
-  let records ← certify source.closure.transitions
-  let awards ← certify (distribute p c d plan)
-  let states ← certify (plan.states.mapM (observe p c records.val))
+  let records ← certifyResult source.closure.transitions
+  let awards ← certifyResult (distribute p c d plan)
+  let states ← certifyResult (plan.states.mapM (observe p c records.val))
   let input ← transfer raw c (visible.stageRosters after)
     records.val awards.val states.val
   let q ← consumer input.val
-  let schema ← certify (checkSharedObservations (p.editions ++ q.editions))
+  let schema ← certifyResult (checkSharedObservations (p.editions ++ q.editions))
   checkRosters (p.rules ++ q.rules) visible.rosters
   validate p.editions q.editions [] []
   validate q.editions p.editions (awards.val.flatMap fun a =>

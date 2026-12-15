@@ -181,6 +181,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+
+- Share the successful computation witness for composed decisions, slot evidence and authority checks. Prove that erasing it preserves the exact result or error.
 - Bind transitions, obligations, historical support and justification to one replay per effective layer. Remove projections accepting an external fixed point.
 - Preserve typed legal judgments in the evaluator and prove key equality agrees exactly with their declared perspectives. Lean clients use Judgment.ir for declared keys.
 - Derive correlative position identities and graph dependencies in Lean and reject missing, ambiguous or altered uses in the Rust audit.

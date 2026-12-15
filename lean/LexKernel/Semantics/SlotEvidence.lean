@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Transitions
 
 /-! One observation, separate proceedings. Only the evidence and its dates
@@ -79,12 +80,10 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
 private def assess (source : String) (raw : Case) (s : Stage) :
     Except String (Assessment source raw) := do
   let c := s.input source raw
-  match h : buildProgram s.laws c with
-  | .error e => throw e
-  | .ok p =>
-    let layers := p.effectLayers c
-    let _ ← layers.closure.transitions
-    return ⟨s,p,layers.decision,h,p.effectLayers_decision c⟩
+  let ⟨p,h⟩ ← certifyResult (buildProgram s.laws c)
+  let layers := p.effectLayers c
+  let _ ← layers.closure.transitions
+  return ⟨s,p,layers.decision,h,p.effectLayers_decision c⟩
 
 /-- The author names each permitted use explicitly. No conclusions, earlier
     burden resolutions or modified cases pass between proceedings. -/
