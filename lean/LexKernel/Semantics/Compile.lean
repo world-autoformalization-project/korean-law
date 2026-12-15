@@ -113,6 +113,14 @@ def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
 def StatutoryRule.claims (r : StatutoryRule) :=
   r.conclusions.map Judgment.canonical
 
+/-- Public references may be supplied by a producer or an external premise.
+    A private named support path is never a stipulable judgment. -/
+def ConditionExpr.stipulationKeys (a : ConditionExpr) : List Judgment :=
+  a.leaves.filterMap fun | .judgment k => some k.canonical | _ => none
+
+def StatutoryRule.publicPremises (r : StatutoryRule) :=
+  r.pre.stipulationKeys ++ (r.exc.map ConditionExpr.stipulationKeys).getD []
+
 /-- Private witnesses are ordinary judgment rows. Public stipulations cannot write them. -/
 def Program.origins (p : Program) : List (String × Judgment) :=
   let queried := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun
@@ -230,8 +238,29 @@ private def requiresPower : ConditionExpr → Bool
   | .either a b | .guarded _ a b => requiresPower a && requiresPower b
   | _ => false
 
-/-- Validate the same expanded declarations for both execution and export. -/
-def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
+/-- Check all public reads against the declared vocabulary, before
+    selecting a date or a test slice. This adds no support to a program. -/
+def checkJudgmentLinks (rules : List StatutoryRule) (declared : List Judgment) : Except String Unit :=
+  let keys := rules.flatMap StatutoryRule.claims ++ declared.map Judgment.canonical
+  match rules.find? (fun r => !r.publicPremises.all keys.contains) with
+  | some r => .error ("missing judgment producer: " ++ r.id)
+  | none => .ok ()
+
+theorem checkJudgmentLinks_iff (rules : List StatutoryRule) (declared : List Judgment) :
+    checkJudgmentLinks rules declared = .ok () ↔
+      ∀ r ∈ rules, ∀ k ∈ r.publicPremises,
+        (∃ p ∈ rules, k ∈ p.claims) ∨ ∃ e ∈ declared, e.canonical = k := by
+  let keys := rules.flatMap StatutoryRule.claims ++ declared.map Judgment.canonical
+  refine Iff.trans (b := rules.find? (fun r => !r.publicPremises.all keys.contains) = none) ?_ ?_
+  · simp only [checkJudgmentLinks, keys]
+    split <;> rename_i h <;> rw [h] <;> simp
+  · have mem (k : Judgment) : keys.contains k = true ↔ k ∈ keys := by simp
+    simp only [List.find?_eq_none, Bool.not_eq_true', Bool.not_eq_false, List.all_eq_true, mem]
+    simp only [keys, List.mem_append, List.mem_flatMap, List.mem_map]
+
+/-- Structural checks shared by ordinary compilation and enactment replay.
+    Public links still need the vocabulary of the respective declaration set. -/
+def checkRuleStructure (packages : List StatutePackage) : Except String (List StatutoryRule) := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   unless ids.eraseDups == ids do throw "duplicate rule"
@@ -337,6 +366,13 @@ def checkedRules (packages : List StatutePackage) : Except String (List Statutor
       | _ => pure ()
   return rules
 
+/-- Ordinary evaluation and export resolve public links exclusively
+    from the supplied packages, including explicitly stipulable judgments. -/
+def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
+  let rules ← checkRuleStructure packages
+  checkJudgmentLinks rules (packages.flatMap (·.stipulable))
+  return rules
+
 /-- With no static assignment, input may name a party in the rule or a procedural role. -/
 def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
   ["$proponent","$opponent",r.proponent].contains who ||
@@ -440,9 +476,12 @@ theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRul
       ((rules.filter (·.activeAt c)).filterMap (·.roster)).any (·.id == row.1) = true := by
   cases h : c.rosters <;> simp [stageRosters, h, expanded, List.mem_filter]
 
-def buildProgram (packages : List StatutePackage) (c : Case)
-    (slice : List String := []) : Except String Program := do
-  let allRules ← checkedRules packages
+/-- Raw temporal selection shared by independent linkers. Like the Program
+    constructor, this operates on expanded rules and provides no evidence
+    of admissibility. Use buildProgram or a validated enactment replay
+    for a checked assessment. -/
+def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List StatutoryRule)
+    (c : Case) (slice : List String) : Except String Program := do
   let names := ObservationKeys.ofRules allRules
   names.checkRecord c
   let c := c.atRecord
@@ -473,16 +512,14 @@ def buildProgram (packages : List StatutePackage) (c : Case)
   return ⟨rules,keys,tables,uncovered,editions,
     !slice.isEmpty,externalPremises,[]⟩
 
+def buildProgram (packages : List StatutePackage) (c : Case)
+    (slice : List String := []) : Except String Program := do
+  Internal.selectUnlinked packages (← checkedRules packages) c slice
+
 /-- At a past exercise, a current record may identify the relevant details
     without establishing their values on that earlier date. -/
 def Case.deferred (c : Case) (k : String) : Bool :=
   (c.evidenceFrom k).any (c.timeline.asOf.lt ·)
-
-/-- A stipulated public judgment can select a detailed branch. A private
-    named support path is never a stipulable judgment. The audit exports this
-    exact set, independently of whether a particular API admits a stipulation. -/
-def ConditionExpr.stipulationKeys (a : ConditionExpr) : List Judgment :=
-  a.leaves.filterMap fun | .judgment k => some k.canonical | _ => none
 
 /-- The guard, evaluator and trace must all see the same public judgment,
     including a stipulation written from its counterparty's perspective. -/

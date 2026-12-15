@@ -79,6 +79,28 @@ private def linked (c : Case) (q : StatutePackage) := do
 #guard linked (exampleCase (some .tTrue)) (pkg [grant]) == none
 
 private def yes := ConditionExpr.cmp (u := .scalar) .eq (.const 1) (.const 1)
+
+-- Without a producer or an external declaration the former evaluator
+-- established the power solely because its negated premise had no rows.
+private def detached (rules : List StatutoryRule) := {pkg rules with stipulable := []}
+private def missing (x : Except String α) : Bool :=
+  match x with
+  | .error msg => msg == "missing judgment producer: " ++ grant.id
+  | .ok _ => false
+
+#guard missing (buildProgram [detached [grant]] (exampleCase none))
+#guard missing (Application.evaluate [detached [grant]] (exampleCase none))
+#guard missing (buildProgram [detached [grant]] (exampleCase (some .tFalse)) [grant.id])
+#guard missing (checkedRules [detached [{grant with pre := yes, exc := some (.judgment issue)}]])
+#guard missing (buildProgram [detached [{grant with
+    source := {grant.source with endDate := some feb},
+    pre := .guarded [] (.judgment issue) yes}]] (exampleCase none))
+#guard missing (checkedRules [detached [{grant with rebuts := [issue]}]])
+#guard missing (checkedRules [detached [grant,{expired with
+    primary := .institution "assessment" ["act","party"]}]])
+#guard (checkedRules [detached [grant],detached [{expired with
+    primary := act.primary,additional := [issue]}]]).isOk
+
 private def checked (body : ConditionExpr) (v : Truth3) (rebut := false) :
     Except String Truth3 := do
   let c := exampleCase (some v)
@@ -107,6 +129,9 @@ private def contradiction (x : Except String α) :=
 
 private def claim := Judgment.position (.claim "A" "B" {id := "pay"})
 private def duty := Judgment.position (.duty "B" "A" {id := "pay"})
+#guard (checkedRules [detached [{grant with pre := .judgment claim},
+    {expired with primary := duty}]]).isOk
+#guard (checkedRules [{pkg [{grant with pre := .judgment claim}] with stipulable := [duty]}]).isOk
 private def correlated (keys : List Judgment) : Except String Truth3 := do
   let c := {exampleCase none with stipulations := keys.map (·,Truth3.tTrue)}
   let r := {grant with pre := .guarded [] (.judgment claim) (.neg yes)}

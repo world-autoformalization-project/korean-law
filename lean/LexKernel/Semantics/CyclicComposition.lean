@@ -125,23 +125,11 @@ private def invalidChannel (reserved : String → Bool) (allowed : List String)
   r.indirectRead reserved || r.inputs.any (fun (k,_) => reserved k) ||
     r.leaves.any (·.invalidPort reserved allowed)
 
-/-- Do not turn an omitted package into evidence for a negated premise.
-    Date selection and coverage of declared editions stay with buildProgram. -/
-private def checkLinks (p : Program) (staged := false) : Except String Unit := do
-  let claims := p.editions.flatMap StatutoryRule.claims
-  let reserved := fun (k : String) => k.startsWith "@stage/" || k.startsWith "@cycle/"
-  for r in p.editions do
-    if !staged && invalidChannel reserved [] r then throw "unlinked channel"
-    for leaf in r.leaves do
-      match leaf with
-      | .judgment k =>
-        unless claims.contains k.canonical || p.externalPremises.contains k.canonical do throw ("missing judgment producer: " ++ r.id)
-      | _ => pure ()
-
 def link (packages : List StatutePackage) (raw : Case) : Except String (Joint packages raw) := do
   if h : raw.stipulations.isEmpty then
     let p ← checked (buildProgram packages raw)
-    checkLinks p.val
+    let reserved := fun (k : String) => k.startsWith "@stage/" || k.startsWith "@cycle/"
+    if p.val.editions.any (invalidChannel reserved []) then throw "unlinked channel"
     if hh : p.val.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) then
       return ⟨p.val,p.property,hh,h⟩
     else throw "historical acts require the history evaluator"
@@ -225,8 +213,6 @@ def trial (v : f.Values) : Except String f.Values := do
       (c.disclosed k).isSome || (c.rosters.lookup k).isSome) then
     throw "feedback input collision"
   let r ← Composition.run f.producers f.consumers (f.bind c v) f.plan
-  checkLinks r.producer true
-  checkLinks r.consumer true
   if r.producer.editions.any (invalidChannel reserved keys) || r.consumer.editions.any (invalidChannel reserved []) then
     throw "indirect or reclassified feedback"
   let readings ← f.sources.mapM fun source => do

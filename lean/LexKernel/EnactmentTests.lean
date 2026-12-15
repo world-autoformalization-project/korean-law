@@ -87,6 +87,31 @@ private def observe (d : Date) (application := day 1) (inputs := records) (p := 
 #guard (observe (day 3) (day 2)).toOption ==
   some ([.tTrue,.tTrue,.tTrue],.tFalse,.tFalse,.tFalse,.tFalse)
 
+-- A reviewed candidate identifies a premise even before commencement.
+-- It adds no rule, no open historical gap and no private support path.
+private def beforeRelease : Except String (List String × Truth3 × Bool) := do
+  let c := sample (day 1).previous
+  let result ← run plan [] c
+  let some laws := result.packages | throw "unresolved"
+  let some a := result.downstream | throw "missing replay"
+  let denied := (buildProgram laws c).toOption.isNone && (checkedRules laws).toOption.isNone
+  return (a.program.editions.map (·.id), a.decision.closure.ruleTruth 0, denied && a.program.uncovered.isEmpty)
+
+#guard beforeRelease.toOption == some (["today","request","filed","power","issue","inForce"],.tFalse,true)
+example : List StatutePackage → Except String (List StatutoryRule) := @checkedRules
+example : List StatutePackage → Case → List String → Except String Program := @buildProgram
+
+-- An unverified measure cannot be used just to legalize a negative read,
+-- even before its date. A reached measure cannot be skipped by its caller.
+private def negative := {plan with standing := [package "standing" [{current with pre := .neg current.pre}]]}
+#guard (run {negative with measures := [{enact with producer := "absent"}]} []
+  (sample (day 1).previous)).toOption.isNone
+#guard (run negative [] (sample (day 1))).toOption.isNone
+private def named := {current with pre := .supportedBy "edition1" permission}
+#guard (run {plan with standing := [package "standing" [named]]} []
+  (sample (day 1).previous)).toOption.any fun result => result.downstream.isNone
+#guard (observe (day 1).previous (inputs := []) (p := {plan with measures := []})).toOption.isNone
+
 -- A failed replacement leaves the first edition untouched. A successful
 -- attempt to repeal the absent second edition cannot repeal the first.
 private def refused : Case := {second.2 with fact := fun _ => some (.flag false)}

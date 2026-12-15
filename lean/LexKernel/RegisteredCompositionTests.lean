@@ -62,7 +62,8 @@ private def scenarios : Except String (List Truth3) := do
 private def cancellation (cycle : Option Bool) : Except String Truth3 := do
   let id := "RULE-CIVIL-142-MISTAKE"
   let rules ← select [id,"RULE-CIVIL-140","RULE-CIVIL-109-1","RULE-CIVIL-111-1",
-    "RULE-CIVIL-114-1","RULE-CIVIL-110-1","RULE-CIVIL-5-2","RULE-CIVIL-110-2"]
+    "RULE-CIVIL-114-1","RULE-CIVIL-110-1","RULE-CIVIL-5-2","RULE-CIVIL-110-2",
+    "RULE-CIVIL-5-1","RULE-CIVIL-4-1960","RULE-CIVIL-4-2013","RULE-CIVIL-826_2","RULE-CIVIL-6"]
   let needs := cycle.toList.map (CausalComposition.Need.mk id id)
   let result ← CausalComposition.run (pack rules) raw needs id (fun _ => tFalse) {joint := true}
   return result.answer
