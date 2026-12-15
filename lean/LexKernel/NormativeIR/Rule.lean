@@ -407,6 +407,8 @@ structure AggregateCap where
   scopeRole : String
   amountKey : String
   capKey : String
+  /-- Also bind and require this rule's primary support in the same group. -/
+  entitlementId : Option String := none
   deriving ToJson
 
 inductive InputConstraint where

@@ -81,6 +81,7 @@
       {
         "amountKey": "protectedAmountWon",
         "capKey": "halfHouseValueCapWon",
+        "entitlementId": "RULE-HL-8-1",
         "scopeRole": "house"
       }
     ],

@@ -187,6 +187,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require meaningful names on every judgment, including unscoped positions, rule proponents, proof slots and legal assessments. Check both correlative perspectives through the same identity.
 - Check all edition dates, use one half-open interval for rules and tables, and select joint inventory observers by the same visible anchor as the governing rule.
 - Derive each statutory question and its source from the rule occurrence, retaining multiple editions, exceptions and adaptations in slot analysis without assigning proof risk to legal assessments.
+- Declare the entitlement required for a grouped allocation separately from delegation and preserve possible awards across gaps in that entitlement's history.
 - Index compiled defeat and judgment targets for execution. Prove that the reported attackers and validity coincide with the fixed-point program.
 - Partition the complete Node test inventory across CI jobs and run the final harness against the same checked engines.
 - Share slot declarations across schema checks and case readers and capture selected proof thresholds once per evaluation environment.

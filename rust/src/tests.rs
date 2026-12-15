@@ -27,6 +27,31 @@ fn chief_justice_title_does_not_admit_citations() {
 }
 
 #[test]
+fn aggregate_entitlements_reference_exported_rules() {
+    let original = registry();
+    let i = original["modules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|m| !m["aggregateCaps"].as_array().unwrap().is_empty())
+        .unwrap();
+    let mut independent = original.clone();
+    independent["modules"][i]["aggregateCaps"][0]["entitlementId"] = V::Null;
+    audit::validate(&independent).unwrap();
+    for value in [json!("missing"), json!(" "), json!(false)] {
+        let mut ir = original.clone();
+        ir["modules"][i]["aggregateCaps"][0]["entitlementId"] = value;
+        assert!(audit::validate(&ir).is_err());
+    }
+    let mut ir = original;
+    ir["modules"][i]["aggregateCaps"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("entitlementId");
+    assert!(audit::validate(&ir).is_err());
+}
+
+#[test]
 fn wrong_tier_or_authorization_is_rejected() {
     let mut ir = registry();
     audit::validate(&ir).unwrap();

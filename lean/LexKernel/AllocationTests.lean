@@ -5,8 +5,11 @@ namespace LexKernel.AllocationTests
 open Application Lean Ports
 
 private def unitPlan : Grouping := ⟨"owner","team","value",[],[]⟩
-private def x : AggregateCap := ⟨"pool","x","xLimit"⟩
-private def y : AggregateCap := ⟨"pool","y","yLimit"⟩
+private def x : AggregateCap := ⟨"pool","x","xLimit",none⟩
+private def y : AggregateCap := ⟨"pool","y","yLimit",none⟩
+#guard ((toJson x).getObjVal? "entitlementId").toOption == some .null
+#guard ((toJson {x with entitlementId := some "basis"}).getObjVal? "entitlementId").toOption ==
+  some (.str "basis")
 private def value : Money := .input "value"
 
 private def ordinary : StatutoryRule where
@@ -113,30 +116,43 @@ private def commonGrant : Except String Unit := do
   let grant := some (Delegation.mk "parent" "sample" "sample")
   let first := {one with delegatedFrom := grant}
   let second := {two with delegatedFrom := grant}
-  let j ← run [parent,first,second]
+  let bound := [x,y].map (fun cap => {cap with entitlementId := some parent.id})
+  let j ← run [parent,first,second] bound
   unless (← size j "boundEffects") == 3 do throw "shared parent bound twice"
-  unless (run [parent,first,{second with grouping := none}]).toOption.isNone do
+  unless (run [parent,first,{second with grouping := none}] bound).toOption.isNone do
     throw "incompatible grouping for shared parent accepted"
   let denied := {parent with pre := .cmp .lt value (.const 50)}
-  let rejected ← run [one,denied,second]
+  let rejected ← run [one,denied,second] [x,{y with entitlementId := some parent.id}]
   unless (← size rejected "boundEffects") == 1 &&
       (← amounts rejected) == [("x","A",60,60),("y","A",0,0)] do
     throw "an individual grant cannot authorize a grouped award"
+  -- Delegation and a required entitlement are independent in both directions.
+  unless (← amounts (← run [denied,first,second])) == [("x","A",60,60),("y","A",120,120)] do
+    throw "delegation alone imposed a new eligibility condition"
+  unless (← amounts (← run [denied,one,two] bound)) == [("x","A",0,0),("y","A",0,0)] do
+    throw "an explicit entitlement was ignored without delegation"
+  let past := {parent with source := {parent.source with endDate := some ⟨2025,1,1⟩}}
+  unless (← amounts (← run [past,first,second] bound)) == [("x","A",0,60),("y","A",0,120)] do
+    throw "an open entitlement history lost the possible award"
+  unless (← amounts (← run [{past with closedHistory := true},first,second] bound)) ==
+      [("x","A",0,0),("y","A",0,0)] do throw "closed absence left an award possible"
+  for id in [" ","absent",one.id,two.id] do
+    unless (checkedRules [program [one,two] [{x with entitlementId := some id},y]]).toOption.isNone do
+      throw "unbound or redundant entitlement reference"
 
 -- A rebuttal of one finding cannot lower the source ceiling of a sibling
 -- position. The amount path also reads objections to its parent grant.
 private def supportPaths : Except String Unit := do
   let issue := Judgment.finding "act" (.opposability "payor") true
   let individual := {ordinary with additional := [issue]}
-  let parent := {ordinary with
-    id := "parent", rank := .constitution, authorizes := ["sample"],
-    pre := one.pre, primary := .institution "grant" []}
-  let amount := {one with delegatedFrom := some ⟨parent.id,"sample","sample"⟩}
+  let parent := {ordinary with id := "parent", pre := one.pre, primary := .institution "grant" []}
+  let amount := one
   let rebut := fun (id : String) (key : Judgment) (slot : OpenSlot) =>
-    {ordinary with id, rank := .constitution, pre := .slot slot, primary := .institution id [], rebuts := [key]}
+    {ordinary with id, pre := .slot slot, primary := .institution id [], rebuts := [key]}
   let laws := [program [individual,parent,amount,
     rebut "a" issue (.legal "findingQuestion" "finding"),
-    rebut "b" parent.primary (.proof ⟨"grantQuestion","grant","owner",.highProbability⟩)] [x]]
+    rebut "b" parent.primary (.proof ⟨"grantQuestion","grant","owner",.highProbability⟩)]
+    [{x with entitlementId := some parent.id}]]
   let member := fun id =>
     let r := row id
     {r with input := {r.input with
@@ -161,6 +177,49 @@ private def supportPaths : Except String Unit := do
       unless (← string support "kind") == (if grouped then "group" else "individual") &&
           optional support "records" == toJson (members.map (dependency · keys)) do
         throw ("wrong dependencies on " ++ field)
+
+-- The same producer can carry two separately authorized amounts. Each
+-- amount has its own support. A shared conclusion keeps both paths.
+private def distinctEntitlements (reverse allowSecond : Bool) : Except String Unit := do
+  let basis := fun (id : String) => {ordinary with
+    id, primary := .institution id [], pre := .slot (.legal id id)}
+  let first := basis "xGrant"
+  let second := basis "yGrant"
+  let producer := {one with outputs := one.outputs ++ two.outputs}
+  let caps := [{x with entitlementId := some first.id},{y with entitlementId := some second.id}]
+  let pkg := program [first,second,producer] (if reverse then caps.reverse else caps)
+  let member := fun id =>
+    let r := row id
+    {r with input := {r.input with assessment := fun k =>
+      if k == first.id || k == second.id then some ⟨k == first.id || allowSecond,"test","test"⟩
+      else none}}
+  let j ← distribution [pkg] [member "B",member "A"] false
+  let paid ← amounts j
+  let expected := if allowSecond then 120 else 0
+  unless paid.contains ("x","A",60,60) && paid.contains ("y","A",expected,expected) &&
+      (← size j "boundEffects") == 1 do throw "entitlements crossed"
+  let checkRecords := fun (records : Json) (keys : List String) => do
+    let rows ← records.getArr?
+    unless rows.size == 2 do throw "wrong member count"
+    for id in ["A","B"] do
+      let some entry := rows.find? (fun e => optional e "relation" == .str id) | throw "lost member"
+      let deps ← (← entry.getObjVal? "slotDependencies").getArr?
+      unless deps.size == keys.length && keys.all (fun k => deps.contains (.str k)) do
+        throw "missing or unrelated dependency"
+  for group in ← (← j.getObjVal? "groups").getArr? do
+    let paths ← group.getObjVal? "sharedSupport"
+    let path := optional paths producer.id
+    if optional group "amount" == .str "x" then checkRecords path [first.id]
+    else if allowSecond then checkRecords path [second.id]
+    else unless path == .null do throw "denied amount supported"
+  for field in ["boundEffects","boundValidities"] do
+    let some effect := (← (← j.getObjVal? field).getArr?)[0]? | throw "missing shared effect"
+    let records ← (← effect.getObjVal? "support").getObjVal? "records"
+    checkRecords records (if allowSecond then [first.id,second.id] else [first.id])
+
+#guard (distinctEntitlements false true).toOption.isSome
+#guard (distinctEntitlements true true).toOption.isSome
+#guard (distinctEntitlements true false).toOption.isSome
 
 -- A supplied group interval selects the detailed amount branch. It does
 -- not fill the missing individual input in an unrelated ordinary rule.

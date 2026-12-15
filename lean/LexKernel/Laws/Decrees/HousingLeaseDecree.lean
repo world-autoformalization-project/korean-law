@@ -119,6 +119,6 @@ def statute : StatutePackage where
     RULE_HL_DEC_10_11_2021]
   tables := [brackets]
   inputs := [.tableKey brackets.id "region", .nonnegative "HL-DEC-IC-AMOUNTS" ["depositWon","houseValueWon"]]
-  aggregateCaps := [⟨"house", "protectedAmountWon", "halfHouseValueCapWon"⟩]
+  aggregateCaps := [⟨"house", "protectedAmountWon", "halfHouseValueCapWon", some "RULE-HL-8-1"⟩]
 
 end LexKernel.Laws.Decrees.HousingLeaseDecree

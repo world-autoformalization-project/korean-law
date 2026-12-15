@@ -13,7 +13,27 @@ private structure EvaluatedInput where
 private structure SupportedRule where
   bound : BoundRule
   shared : Bool
-  support : Option Judgment → List Json
+  support : Option Judgment → List (String × HistoricalInputs)
+
+/-- Keep each member's own dependencies when one conclusion supports
+    several awards. The per-amount record is projected before merging. -/
+private def SupportedRule.records (a : SupportedRule) (key : Option Judgment) : List Json :=
+  (a.support key).map fun (id,inputs) =>
+    Json.mkObj (("relation",.str id) :: dependencyFields inputs)
+
+private def mergeRecords (records : List (String × HistoricalInputs)) : List (String × HistoricalInputs) :=
+  (records.map Prod.fst).eraseDups.map fun id =>
+    let inputs := (records.filter (·.1 == id)).map Prod.snd
+    (id,⟨inputs.flatMap (·.slots),inputs.flatMap (·.stipulations)⟩)
+
+/-- Shared rules have one grouping context, checked in schemes. Their
+    separately established amounts may require different entitlements. -/
+private def addSupport (active : List SupportedRule) (a : SupportedRule) : List SupportedRule :=
+  let same := fun (b : SupportedRule) =>
+    a.bound.relation == b.bound.relation && a.bound.rule == b.bound.rule
+  if !active.any same then active ++ [a] else
+  active.map fun b => if !same b then b else
+    {b with support := fun key => mergeRecords (b.support key ++ a.support key)}
 
 private structure Assessment where
   status : Truth3
@@ -43,7 +63,7 @@ private def supportedRule (p : Program) [p.OriginTable] (trace : DependencyTrace
         some (Justification.supportNode p i rule k)
       else none
     let nodes := (i :: paths ++ required).eraseDups
-    [Json.mkObj (("relation",.str row.id) :: trace.fields nodes)]
+    [(row.id,trace.inputs nodes)]
   ⟨bound,shared,support⟩
 
 /-- Run the same statutory program as a single case, substituting the group
@@ -68,15 +88,15 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let matchesCap := p.rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
   if matchesCap.isEmpty then throw ("no applicable aggregate rule for date of " ++ row.id)
   let [r] := matchesCap | throw "ambiguous aggregate rule"
-  let ids := p.rules.map (·.id)
   let own := p.supportTruth d.closure r r.primary
-  -- A delegated amount cannot establish the underlying right by itself.
-  let status := match r.delegatedFrom with
-    | none => own
-    | some grant =>
-      match p.rules[ids.indexOf grant.parentId]? with
-      | some parent => k3And2 own (p.supportTruth d.closure parent parent.primary)
-      | none => Truth3.tFalse
+  -- A delegation establishes provenance. Only a declared entitlement
+  -- adds a support condition to this allocation. Look up its declaration
+  -- even if no edition is active, so an open gap stays unknown.
+  let status ← match cap.entitlementId with
+    | none => pure own
+    | some id => do
+      let some basis := p.editions.find? (·.id == id) | throw ("missing aggregate entitlement: " ++ id)
+      pure (k3And2 own (p.supportTruth d.closure basis basis.primary))
   let value := fun k => do
     let some expr := r.outputs.lookup k | throw "missing aggregate output"
     let result := expr.eval c p.tables
@@ -86,7 +106,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let limit ← value cap.capKey
   let claim ← if status == .tFalse then pure (.exact 0) else value cap.amountKey
   let actor := fun role => (row.bindings.lookup role).getD (toJson (row.id,role)).compress
-  let shared := fun id => id == r.id || r.delegatedFrom.any (·.parentId == id)
+  let shared := fun id => id == r.id || cap.entitlementId == some id
   let roles := (p.rules.filter (fun rule => shared rule.id)).flatMap StatutoryRule.boundRoles
   let assigned := fun role => (group.members.filterMap (fun m => m.bindings.lookup role)).eraseDups
   for role in roles.eraseDups do
@@ -105,11 +125,10 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   -- Preserve the original case for every other legal relationship.
   -- Another scheme may reject or regroup this rule. Never project its
   -- ungrouped version as an ordinary entitlement in this pass.
-  let amounts := (laws.flatMap (·.aggregateCaps)).map (·.amountKey)
-  let reserved := p.rules.flatMap fun producer =>
-    if amounts.any (fun key => (producer.outputs.lookup key).isSome) then
-      producer.id :: producer.delegatedFrom.toList.map (·.parentId)
-    else []
+  let caps := laws.flatMap (·.aggregateCaps)
+  let reserved := caps.flatMap fun scheme =>
+    let producers := p.rules.filter fun producer => (producer.outputs.lookup scheme.amountKey).isSome
+    producers.map (·.id) ++ scheme.entitlementId.toList
   let trace := dependencyTrace execution
   let substituted := group.uncertain || group.members.length > 1
   let context ← if includeOrdinary && substituted then do
@@ -120,9 +139,9 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let ⟨individual,originalTrace⟩ := context
   let decision := originalTrace.decision
   -- A group total can select a detailed branch even when the member
-  -- supplied no value. Only the amount and its grant read that branch.
+  -- supplied no value. Only the amount and its entitlement read that branch.
   let slots := if !includeOrdinary then trace.proofSlotIds (some shared)
-    else if !substituted && amounts.length == 1 then trace.proofSlotIds none
+    else if !substituted && caps.length == 1 then trace.proofSlotIds none
     else originalTrace.proofSlotIds (some (fun id => !reserved.contains id)) ++
       trace.proofSlotIds (some shared)
   let ordinary := if !includeOrdinary then [] else
@@ -132,7 +151,7 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
       else none
   -- The amount uses both primary conclusions, even when a different
   -- conclusion from the amount rule is the one being displayed.
-  let required := (p.rules.zip (List.range ids.length)).filterMap fun (rule,i) =>
+  let required := (p.rules.zip (List.range p.rules.length)).filterMap fun (rule,i) =>
     if shared rule.id then some (Justification.supportNode p i rule rule.primary) else none
   let active := (p.rules.zip (List.range p.rules.length)).filterMap fun (rule,i) =>
     if shared rule.id && d.closure.ruleTruth i == .tTrue then
@@ -160,14 +179,14 @@ private def participant (laws : List StatutePackage) (cap : AggregateCap)
   let excluded := candidates.all (·.status == .tFalse)
   -- Mixed qualifications are not a license to pick a favorable representative.
   let claim := (candidates.foldl (fun acc a => joinApproxInt acc (some a.claim)) none).getD .top
-  -- A delegated quantity requires its parent. The converse does not hold.
+  -- An underlying entitlement can survive uncertainty about the amount.
   let agreed := base.shared.filterMap fun a => do
     guard (!group.uncertain && (a.bound.rule != base.amountId || certain))
     let members ← rows.mapM fun other => other.shared.find? fun b =>
       b.bound.rule == a.bound.rule && b.bound.effects == a.bound.effects
     return {a with support := fun key => members.flatMap (·.support key)}
   let active := rows.flatMap (·.ordinary) ++ agreed
-  let support := agreed.map fun a => (a.bound.rule,toJson (a.support none))
+  let support := agreed.map fun a => (a.bound.rule,toJson (a.records none))
   let info := Json.mkObj [("sharedSupport",.mkObj support),
     ("id",.str first.id), ("scope",.str first.scope), ("members",toJson (group.members.map (·.id))),
     ("groupingCertain",.bool (!group.uncertain)), ("observedTotal",toJson group.total),
@@ -180,7 +199,7 @@ private structure Scheme where
   sharedIds : List String
 
 /-- Each relation supplies a single scope. Two independently named amounts
-    may share a producer or grant only if it has one binding context. -/
+    may share a producer or entitlement only in one binding context. -/
 private def schemes (rules : List StatutoryRule) (scope : String) (caps : List AggregateCap) :
     Except String (List Scheme) := do
   let mut result : List Scheme := []
@@ -188,7 +207,7 @@ private def schemes (rules : List StatutoryRule) (scope : String) (caps : List A
     if cap.scopeRole != scope then throw "incompatible aggregate scopes"
     let producers := rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
     let [plan] := (producers.map (·.grouping)).eraseDups | throw "missing or inconsistent grouping scheme"
-    let sharedIds := producers.flatMap fun r => r.id :: r.delegatedFrom.toList.map (·.parentId)
+    let sharedIds := producers.map (·.id) ++ cap.entitlementId.toList
     if result.any (fun s => s.plan != plan && s.sharedIds.any sharedIds.contains) then
       throw "incompatible grouping for shared entitlement"
     result := result ++ [⟨cap,plan,sharedIds⟩]
@@ -222,10 +241,8 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     records := records ++ parts.flatMap (·.records)
     results := results ++ shares.map fun a =>
       tag (Json.mkObj [("id",.str a.id),("lo",toJson a.lo),("hi",toJson a.hi)])
-    -- A common grant can support multiple amounts without creating new rights.
-    let fresh := (parts.flatMap (·.active)).filter fun a =>
-      !active.any (fun b => a.bound.relation == b.bound.relation && a.bound.rule == b.bound.rule)
-    active := active ++ fresh
+    let current := parts.flatMap (·.active)
+    active := if active.isEmpty then current else current.foldl addSupport active
   let bound := active.map (·.bound)
   let effects := bound.flatMap BoundRule.expand
   let describe := fun (a : BoundEffect) => do
@@ -237,7 +254,7 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
       | k@(.finding ..) => ("finding",judgment k)
       | k => ("validity",judgment k)
     let context := Json.mkObj [("kind",.str (if source.shared then "group" else "individual")),
-      ("records",toJson (source.support (some a.conclusion)))]
+      ("records",toJson (source.records (some a.conclusion)))]
     return Json.mkObj [("relation",.str a.origin.relation), ("rule",.str a.origin.rule),
       ("support",context),detail]
   let positions := effects.filter fun a => match a.conclusion with | .position .. => true | _ => false
