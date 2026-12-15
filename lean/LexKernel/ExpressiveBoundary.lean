@@ -173,68 +173,58 @@ theorem representable_iff (f : (Fin n → Truth3) → Truth3) :
 /-! A fixed program can observe only finitely many fact names, even through
     cycles, attacks, exceptions and repeated fixed-point iteration. -/
 
-private def limit : CoreCond → Nat
-  | .atom (.fact k _ _) => k.length
-  | .nand x y => max (limit x) (limit y)
-  | _ => 0
+private def keys : CoreCond → List String
+  | .atom (.fact k _ _) => [k]
+  | .nand x y => keys x ++ keys y
+  | _ => []
 
-private def ruleLimit (r : CoreRule) : Nat :=
-  max (limit r.pre) (match r.exc with | none => 0 | some c => limit c)
+private def ruleKeys (r : CoreRule) : List String :=
+  keys r.pre ++ (match r.exc with | none => [] | some c => keys c)
 
-private def bound : List CoreRule → Nat
-  | [] => 0
-  | r :: rs => max (ruleLimit r) (bound rs)
+/-- An upper bound on the fact names a fixed program reads, including exceptions. -/
+def factKeys (rs : List CoreRule) := rs.flatMap ruleKeys
 
-private theorem bounded {rs : List CoreRule} {r : CoreRule} (h : r ∈ rs) :
-    ruleLimit r ≤ bound rs := by
-  induction rs with
-  | nil => contradiction
-  | cons a rs ih =>
-    rw [bound]
-    rcases List.mem_cons.mp h with h | h
-    · subst a; exact Nat.le_max_left _ _
-    · exact Nat.le_trans (ih h) (Nat.le_max_right _ _)
-
-def record (s : String → Bool) : CaseEnv where
-  factVal k := .ok (if s k then .tTrue else .tFalse)
+def facts (s : String → Truth3) : CaseEnv where
+  factVal k := .ok (s k)
 
 section
-variable (p : CoreProgram) (s t : String → Bool)
-  (agree : ∀ k : String, k.length ≤ bound p.rules → s k = t k)
+variable (p : CoreProgram) (s t : String → Truth3)
+  (agree : ∀ k ∈ factKeys p.rules, s k = t k)
   (l : EvalLayer)
 
 include agree in
 private theorem cond_eq (who : String) (x y : List Bool) (c : CoreCond)
-    (hc : limit c ≤ bound p.rules) (b : Bool) :
-    evalCondPolarity p (record s) l who b x y c =
-    evalCondPolarity p (record t) l who b x y c := by
+    (hc : keys c ⊆ factKeys p.rules) (b : Bool) :
+    evalCondPolarity p (facts s) l who b x y c =
+    evalCondPolarity p (facts t) l who b x y c := by
   induction c generalizing b with
   | cConst _ => rfl
   | atom a =>
     cases a with
     | fact k _ _ =>
-      simp only [evalCondPolarity, evalAtomPolarity, record, agree k hc]
+      simp only [evalCondPolarity, evalAtomPolarity, facts, agree k (hc (by simp [keys]))]
     | slot _ _ _ _ | assessment _ | fixedJudgment _ | judgment _ | normValid _ => rfl
   | nand a d ha hd =>
-    rw [limit] at hc
+    rw [keys,List.append_subset] at hc
     rw [evalCondPolarity, evalCondPolarity,
-      ha (Nat.le_trans (Nat.le_max_left _ _) hc), hd (Nat.le_trans (Nat.le_max_right _ _) hc)]
+      ha hc.1, hd hc.2]
 
 include agree in
 private theorem body_eq (r : CoreRule) (hr : r ∈ p.rules) (upper : Bool) (x y : List Bool) :
-    ruleBodyActive p (record s) l upper r x y = ruleBodyActive p (record t) l upper r x y := by
-  have h := bounded hr
-  unfold ruleLimit at h
+    ruleBodyActive p (facts s) l upper r x y = ruleBodyActive p (facts t) l upper r x y := by
+  have h : ruleKeys r ⊆ factKeys p.rules :=
+    fun _ hk => List.mem_flatMap.mpr ⟨_, hr, hk⟩
+  rw [ruleKeys,List.append_subset] at h
   unfold ruleBodyActive
-  rw [cond_eq p s t agree l _ _ _ r.pre (Nat.le_trans (Nat.le_max_left _ _) h)]
+  rw [cond_eq p s t agree l _ _ _ r.pre h.1]
   cases he : r.exc with
   | none => rfl
   | some c =>
     rw [he] at h
-    have hc : limit c ≤ bound p.rules := Nat.le_trans (Nat.le_max_right _ _) h
+    have hc : keys c ⊆ factKeys p.rules := h.2
     have same (u : CoreCond) (n : Bool) :
-        u.reserve (record s) n = u.reserve (record t) n ∧
-        limit (u.reserve (record t) n) = limit u := by
+        u.reserve (facts s) n = u.reserve (facts t) n ∧
+        keys (u.reserve (facts t) n) = keys u := by
       induction u generalizing n with
       | cConst => exact ⟨rfl,rfl⟩
       | atom a =>
@@ -242,15 +232,15 @@ private theorem body_eq (r : CoreRule) (hr : r ∈ p.rules) (upper : Bool) (x y 
         rename_i v
         cases v <;> exact ⟨rfl,rfl⟩
       | nand a b ha hb =>
-        simp only [CoreCond.reserve,limit,(ha (!n)).1,(hb (!n)).1,(ha (!n)).2,(hb (!n)).2,
+        simp only [CoreCond.reserve,keys,(ha (!n)).1,(hb (!n)).1,(ha (!n)).2,(hb (!n)).2,
           and_self]
-    have h' : limit (c.reserve (record t) true) ≤ bound p.rules := by rw [(same c true).2]; exact hc
+    have h' : keys (c.reserve (facts t) true) ⊆ factKeys p.rules := by rw [(same c true).2]; exact hc
     simp only [cond_eq p s t agree l _ _ _ c hc,(same c true).1,
       cond_eq p s t agree l _ _ _ _ h']
 
 include agree in
 private theorem step_eq (upper : Bool) (x y : List Bool) :
-    stepProgram p (record s) l upper x y = stepProgram p (record t) l upper x y := by
+    stepProgram p (facts s) l upper x y = stepProgram p (facts t) l upper x y := by
   unfold stepProgram
   apply congrArg (mkBoolList _)
   funext idx
@@ -266,16 +256,40 @@ private theorem step_eq (upper : Bool) (x y : List Bool) :
   · rfl
 
 include agree in
-theorem finite_observation :
-    refEvalProgram p (record s) l = refEvalProgram p (record t) l := by
+theorem facts_ext :
+    refEvalProgram p (facts s) l = refEvalProgram p (facts t) l := by
   have loop (fuel : Nat) (x y : List Bool) :
-      refWfsLoop p (record s) l fuel x y = refWfsLoop p (record t) l fuel x y := by
+      refWfsLoop p (facts s) l fuel x y = refWfsLoop p (facts t) l fuel x y := by
     induction fuel generalizing x y with
     | zero => rfl
     | succ n ih => simp only [refWfsLoop, step_eq p s t agree l, ih]
   simp only [refEvalProgram, loop]
 
 end
+
+private def longest : List String → Nat
+  | [] => 0
+  | k :: ks => max k.length (longest ks)
+
+private def bound (rs : List CoreRule) := longest (factKeys rs)
+
+def record (s : String → Bool) : CaseEnv :=
+  facts fun k => if s k then .tTrue else .tFalse
+
+theorem finite_observation (p : CoreProgram) (s t : String → Bool)
+    (agree : ∀ k : String, k.length ≤ bound p.rules → s k = t k) (l : EvalLayer) :
+    refEvalProgram p (record s) l = refEvalProgram p (record t) l := by
+  apply facts_ext
+  intro k hk
+  have le (ks : List String) (mem : k ∈ ks) : k.length ≤ longest ks := by
+    induction ks with
+    | nil => contradiction
+    | cons a ks ih =>
+      rw [longest]
+      rcases List.mem_cons.mp mem with rfl | tail
+      · exact Nat.le_max_left _ _
+      · exact Nat.le_trans (ih tail) (Nat.le_max_right _ _)
+  rw [agree k (le _ hk)]
 
 /-- Even an arbitrary decoder of the entire fixed point cannot implement the
     unbounded universal quantifier over independently named Boolean facts. -/
