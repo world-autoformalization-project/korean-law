@@ -148,15 +148,21 @@ def Case.atExercise (c : Case) (date : Date) : Case :=
     assessment := fun k => if visible k then c.assessment k else none
     slot := fun k => if visible k then c.slot k else none}
 
+/-- The declared anchor selects the edition. Even a scheduled anchor
+    cannot make that edition available before its commencement. -/
+def StatutoryRule.availableAtOccurrence (r : StatutoryRule) (atCase : Case) : Bool :=
+  r.source.startDate.le atCase.timeline.asOf && r.activeAt atCase
+
+theorem StatutoryRule.explicit_anchor_preserved (r : StatutoryRule) (c : Case)
+    (anchor occurrence : Date) (chosen : c.timeline.event r.anchor = some anchor)
+    (begun : r.source.startDate.le occurrence = true) :
+    r.availableAtOccurrence (c.atExercise occurrence) = r.activeAt c := by
+  simp [availableAtOccurrence, activeAt, Case.atExercise, Case.anchor, chosen, begun]
+
 private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
   let atCase := c.atExercise date
   let source := if p.editions.isEmpty then p.rules else p.editions
-  let rules := source.filter fun r =>
-    let d := atCase.anchor r.anchor
-    -- A scheduled event may select a text for a prospective query. Its
-    -- commencement must still precede or coincide with this exercise.
-    r.source.startDate.le date && r.source.startDate.le d &&
-      (r.source.endDate.map (d.lt ·)).getD true
+  let rules := source.filter (·.availableAtOccurrence atCase)
   let rules := bindNorms source rules
   let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
     r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
@@ -242,7 +248,7 @@ private def immediate (r : StatutoryRule) (c : Case) (prior : Option AtExercise)
   let key ← r.premiseDate
   let some date := c.timeline.event key | return .tUnknown
   if c.timeline.asOf.lt date then return .tFalse
-  unless r.source.startDate.le date && (r.source.endDate.map (date.lt ·)).getD true do
+  unless r.availableAtOccurrence (c.atExercise date) do
     return if r.closedHistory then .tFalse else .tUnknown
   if date.lt c.timeline.asOf then return (prior.map (·.power)).getD .tUnknown
   prior.map (·.power)
