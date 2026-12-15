@@ -356,6 +356,10 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
   for check in packages.flatMap (·.inputs) do
     match check with
     | .assessmentContext key flag =>
+      -- This switch selects a hearing. It never has a proof grade or burden.
+      match c.fact flag with
+      | none | some (.flag _) => pure ()
+      | _ => throw ("expected boolean inquiry context: " ++ flag)
       if (c.assessment key).isSome then
         let some (.flag true) := c.fact flag
           | throw ("assessment " ++ key ++ " requires explicit context: " ++ flag)

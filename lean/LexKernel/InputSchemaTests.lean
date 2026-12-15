@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Inquiries
 
 namespace LexKernel.InputSchemaTests
 
@@ -83,6 +84,20 @@ private def submitted (flag : Fact) (value : Bool) :=
 #guard !submitted (.flag false) false
 #guard !submitted .absent true
 #guard !submitted (.evidence (.proved .highProbability)) true
+
+#guard (ObservationKeys.checkReservedUses [scope,issue] [context,context] []).toOption.isNone
+
+private def hearings := [{migration with inputs := [context,.assessmentContext "exception" "review",
+    .assessmentContext "foreign" "appeal"]}]
+private def ask (q : Inquiry.Request) :=
+  ((record "observation" (.flag false)).withInquiries hearings q).toOption.map fun c =>
+    ((Inquiry.groups hearings).map (·.selected c), c.hasSlot "scope", c.fact "observation")
+#guard ask (.only ["scope"]) == some ([true,false],false,some (.flag false))
+#guard ask (.only ["scope","exception"]) == ask (.only ["exception"])
+#guard ask .all == some ([true,true],false,some (.flag false))
+#guard ask (.only ["scope","scope"]) == none
+#guard ask (.only ["review"]) == none
+#guard ((record "review" (.flag false)).withInquiries hearings .all).toOption.isNone
 
 private def unproved : EpistemicStatus String := .unproven "$opponent" .highProbability
 private def weak : EpistemicStatus String := .disproved .primaFacie

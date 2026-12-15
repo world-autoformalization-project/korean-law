@@ -16,7 +16,7 @@ def checkedCase (fixture : Bool) (j : Json) : Except String Case := do
   guardPathInputs j
   checkEvidenceKeys Laws.registry j
   checkRequestedUnits Laws.registry j
-  let c ← parseCase j
+  let c ← parseCase j Laws.registry
   if !fixture then
     if (j.getObjVal? "ruleIds").isOk then throw "rule selection is limited to fixtures"
     let allowed := Laws.registry.flatMap (·.stipulable)
@@ -60,6 +60,7 @@ def request (fixture : Bool) (j : Json) : Except String Json := do
     return (result.setObjVal! "instances" rows).setObjVal! "jointSlots" slots
   let view ← parseEffectQuery j
   if let .ok relations := j.getObjVal? "relations" then
+    if (j.getObjVal? "inquiries").isOk then throw "inquiries must be scoped to a relation row"
     if (j.getObjVal? "grounding").isOk then throw "grounding requires a single case"
     if (j.getObjVal? "pathQuery").isOk then throw "pathQuery requires a single case"
     if view.isSome then throw "effectQuery requires a single case"

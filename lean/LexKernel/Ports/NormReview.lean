@@ -8,7 +8,7 @@ def reviewTarget (request : Json) (policy : Cessation.Policy) (bindings : Option
     Except String Cessation.Edition := do
   for (k,_) in ← fields request do
     unless ["normReview","grounding","timeline","rosters","effectQuery","units","facts",
-        "procedure","slotInputs","stipulatedJudgments"].contains k do
+        "procedure","slotInputs","stipulatedJudgments","inquiries"].contains k do
       throw ("unsupported normReview field: " ++ k)
   let j ← request.getObjVal? "normReview"
   for (k,_) in ← fields j do

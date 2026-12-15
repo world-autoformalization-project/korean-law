@@ -59,7 +59,7 @@ def parse (registry : List StatutePackage) (policy : Policy)
   exact j ["normReviews","dispute"]
   let dispute ← j.getObjVal? "dispute"
   exact dispute ["timeline","grounding","facts","slotInputs","procedure","units","rosters",
-    "effectQuery","stipulatedJudgments"]
+    "effectQuery","stipulatedJudgments","inquiries"]
   let asOf ← parseDate (← string (← timeline dispute) "asOf")
   let declared := (registry.filter fun m => m.rules.any (fun r =>
     policy.paths.any (·.producer == r.id))).flatMap (·.rules)
