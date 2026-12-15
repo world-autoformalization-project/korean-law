@@ -28,8 +28,8 @@ private def attack : Dispute :=
 private def warrant : Warrant :=
   ⟨objection.id,alternative.id,shared,.challenge original.id .literal .advantageous⟩
 private def run (d : Dispute) (ws : List Warrant := [warrant]) (c := record) (context := ctx) := do
-  let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id]
-  resolve p c context d ws
+  let s ← selectUnstipulated Laws.registry c [original.id,alternative.id,downstream.id]
+  resolve s context d ws
 
 private def inspectPaths (d : Dispute) (context := ctx) := do
   let r ← run d [warrant] record context
@@ -79,8 +79,8 @@ private def supplyResult := do
       some ⟨true,"주택임대차보호법 제4조","임차인의 유효 주장 없이 최단기간을 단축하는 약정"⟩ else none
     slot := fun k => if k == unfavorableClauseFacts.id then
       some (.proved .highProbability) else none}
-  let p ← buildProgram Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
-  let r ← resolve p c ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared .literal .advantageous⟩]
+  let s ← selectUnstipulated Laws.registry c [original.id,alternative.id,downstream.id,RULE_HL_10.id]
+  let r ← resolve s ctx supply [⟨objection.id,RULE_HL_10.id,RULE_HL_10.primary,.supply shared .literal .advantageous⟩]
   return [← r.status .epistemic downstream.id, ← r.support .epistemic original.id shared,
     ← r.support .epistemic alternative.id shared, ← r.support .epistemic objection.id shared]
 #guard supplyResult.toOption == some [.tTrue,.tFalse,.tFalse,.tTrue]
@@ -91,16 +91,16 @@ private def eligible := Judgment.institution "super_priority_eligible" ["tenant"
 private def rebuttal := do
   let c := {record with fact := fun k =>
     if k == "subsequentToLeaseholdRegOrder" then some (.flag true) else record.fact k}
-  let p ← buildProgram Laws.registry c [RULE_HL_3_3_6.id,RULE_HL_8_1.id]
+  let s ← selectUnstipulated Laws.registry c [RULE_HL_3_3_6.id,RULE_HL_8_1.id]
   let d : Dispute := {arguments := [{objection with conclusion := eligible}],attacks := []}
-  let r ← resolve p c ctx d [⟨objection.id,RULE_HL_3_3_6.id,RULE_HL_3_3_6.primary,.supply eligible .literal .advantageous⟩]
+  let r ← resolve s ctx d [⟨objection.id,RULE_HL_3_3_6.id,RULE_HL_3_3_6.primary,.supply eligible .literal .advantageous⟩]
   return [← r.status .epistemic objection.id, ← r.support .epistemic objection.id eligible,
     ← r.lookup .epistemic eligible, ← r.status .epistemic RULE_HL_8_1.id]
 #guard rebuttal.toOption == some [.tTrue,.tFalse,.tFalse,.tFalse]
 private def escalation := do
   let decree := RULE_HL_DEC_11_2023
-  let p ← buildProgram Laws.registry record [original.id,decree.id]
-  resolve p record ctx attack [⟨objection.id,decree.id,decree.primary,.challenge original.id .literal .advantageous⟩]
+  let s ← selectUnstipulated Laws.registry record [original.id,decree.id]
+  resolve s ctx attack [⟨objection.id,decree.id,decree.primary,.challenge original.id .literal .advantageous⟩]
 #guard escalation.toOption.isNone
 #guard (run attack []).toOption.isNone
 #guard (run supply []).toOption.isNone
@@ -136,14 +136,26 @@ private def extended (closed : Bool) (d : Dispute) := do
 #guard (extended false standalone).toOption == some .tUnknown
 #guard (extended true standalone).toOption == some .tFalse
 #guard (resolveCase [selected []] record ctx standalone).toOption.isNone
-private def malformed : Program :=
-  {rules := [inquiry], keys := inquiry.claims, tables := []}
-#guard (resolve malformed record ctx standalone).toOption.isNone
-#guard (resolve {malformed with rules := [original], keys := []} record ctx standalone).toOption.isNone
-private def stale := do
-  let p ← buildProgram Laws.registry record [original.id]
-  resolve p {record with timeline := ⟨⟨1999,1,1⟩,fun _ => none⟩} ctx standalone
-#guard stale.toOption.isNone
+-- The former API accepted another rule with the same ID and a new guard.
+-- Both the guard and the input now belong to the successful compilation.
+example {laws c slice} (s : UnstipulatedProgram laws c slice) (_other : Case) :
+    UnstipulatedProgram laws c slice := by
+  fail_if_success exact {s with program := {s.program with keys := []}}
+  fail_if_success exact {s with program := {s.program with
+    rules := s.program.rules.map (fun r => {r with pre := .fact "truth" "new input"})}}
+  fail_if_success exact (show UnstipulatedProgram laws _other slice from s)
+  exact s
+
+example {laws c slice} (s : UnstipulatedProgram laws c slice) :
+    Except String StatutoryArguments.Resolution := by
+  fail_if_success exact resolve s.program c ctx standalone
+  fail_if_success exact resolve s.program c ctx {arguments := [], attacks := []}
+  exact resolve s ctx standalone
+
+#guard (selectUnstipulated Laws.registry
+  {record with timeline := ⟨⟨1999,1,1⟩,fun _ => none⟩} [original.id]).toOption.isNone
+#guard (selectUnstipulated Laws.registry {record with stipulations := [(shared,.tTrue)]}
+  [original.id]).toOption.isNone
 
 -- An omitted exception is not a failed positive allegation. Check the
 -- actual selector and the correlative key in the same model.
@@ -152,10 +164,10 @@ private def procedure (mode : Procedure) := do
   let c := {record with procedure := mode, fact := fun k =>
     if k == "isPriorRegisteredTenant" then some (.flag false)
     else if k == "subsequentToLeaseholdRegOrder" then none else record.fact k}
-  let p ← buildProgram Laws.registry c [acq.id]
+  let s ← selectUnstipulated Laws.registry c [acq.id]
   let .position pos := acq.primary | throw "expected position"
   let a := {objection with premises := [.position pos.correlative]}
-  let r ← resolve p c ctx {arguments := [a],attacks := []}
+  let r ← resolve s ctx {arguments := [a],attacks := []}
   return [← r.status .adjudicative a.id, ← r.status .pleadingClosure a.id]
 #guard (procedure .civilPleading).toOption == some [.tUnknown,.tTrue]
 #guard (procedure .openRecord).toOption == some [.tUnknown,.tUnknown]

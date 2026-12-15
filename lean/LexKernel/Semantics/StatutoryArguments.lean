@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Justification
+import LexKernel.Semantics.UnstipulatedProgram
 
 /-! Authoring API for a selected program. No case input can declare a warrant. -/
 namespace LexKernel.Semantics.StatutoryArguments
@@ -41,30 +42,8 @@ private def observation (p : Program) (c : Case) (ref : EvidenceRef) :
     return evidence c k
   | .slot k => return c.slot k
 
-/-- The public case builder checks all of these references. Defend the
-    lower-level API too. An out-of-range lookup in a hand-assembled graph
-    could otherwise name a newly appended row after extension. -/
-private def checkSelection (p : Program) (c : Case) : Except String Unit := do
-  let ids := p.rules.map (·.id)
-  let active := fun (r : StatutoryRule) => r.activeAt c
-  unless ids.eraseDups == ids && p.rules.all active &&
-      (p.editions.isEmpty || (p.editions.filter active).map (·.id) == ids) do
-    throw "stale or ambiguous statutory selection"
-  for r in p.rules do
-    unless (r.claims ++ r.rebuts.map Judgment.canonical).all p.keys.contains do
-      throw "unbound statutory conclusion"
-    for leaf in r.leaves do
-      match leaf with
-      | .normValid id =>
-        unless ids.contains id || p.editions.any (·.id == id) || p.closedSlice do
-          throw ("unknown norm: " ++ id)
-      | .judgment k | .supportedBy _ k =>
-        unless p.keys.contains k.canonical do throw "unbound statutory premise"
-      | _ => pure ()
-
 private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
     (ws : List Warrant) : Except String (List Plan) := do
-  if !d.arguments.isEmpty then checkSelection p c
   unless d.evidence.isEmpty do throw "integrated arguments read the case record"
   let laws := p.rules.map (·.id)
   let reserved := laws ++ p.editions.map (·.id) ++ p.origins.map Prod.fst
@@ -164,6 +143,7 @@ private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) 
   ⟨(base.rules ++ rows).map augment, keys⟩
 
 structure Resolution where
+  private mk ::
   /-- Compiled graph for procedural closure. Indices are shared by all layers. -/
   program : CoreProgram
   decision : Decision
@@ -179,18 +159,15 @@ private def evaluate (p : Program) (c : Case) (plans : List Plan) : Resolution :
   let last := if c.procedure == .civilPleading then run .pleadingClosure else adj
   ⟨last.1, ⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
 
-/-- Use the program selected by buildProgram for this case. Statutory and
-    argument dependencies, including cycles, share one current WFS per layer. -/
-def resolve (p : Program) (c : Case) (ctx : Context) (d : Dispute)
-    (warrants : List Warrant := []) : Except String Resolution := do
-  return evaluate p c (← prepare p c.atRecord ctx d warrants)
+/-- Resolve a checked selection. The record is inferred from the selection,
+    so it cannot be exchanged for another record at the same date. -/
+def resolve {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute) (warrants : List Warrant := []) : Except String Resolution := do
+  return evaluate s.program c (← prepare s.program c.atRecord ctx d warrants)
 
-/-- Select and validate all declarations against the same case as the joint
-    decision. Unchecked external judgment assertions are excluded here. -/
 def resolveCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispute)
     (warrants : List Warrant := []) : Except String Resolution := do
-  unless c.stipulations.isEmpty do throw "external judgment in argument network"
-  resolve (← buildProgram laws c) c ctx d warrants
+  resolve (← selectUnstipulated laws c) ctx d warrants
 
 private def Resolution.result (r : Resolution) : EvalLayer → RefEvalResult
   | .epistemic => r.decision.epistemic
@@ -223,10 +200,10 @@ private theorem extend_empty (base : CoreProgram) (l : EvalLayer) :
     extend base [] l = base := by
   simp [extend, List.eraseDups, List.eraseDups.loop]
 
-theorem conservative (p : Program) (c : Case) (ctx : Context) :
-    (resolve p c ctx {arguments := [], attacks := []}).toOption.map Resolution.decision =
-      some (p.historyDecision c) := by
-  change some (evaluate p c []).decision = _
+theorem conservative {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) :
+    (resolve s ctx {arguments := [], attacks := []}).toOption.map Resolution.decision =
+      some (s.program.historyDecision c) := by
+  change some (evaluate s.program c []).decision = _
   simp only [evaluate, extend_empty, Program.historyDecision]
   split <;> rfl
 
@@ -248,15 +225,15 @@ private theorem extend_wf (base : CoreProgram) (plans : List Plan) (l : EvalLaye
 
 /-- The extra conditions preserve the premise required by the universal WFS
     theorem even if the signed graph has cycles. -/
-theorem resolution_wf (p : Program) (c : Case) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve p c ctx d ws = .ok r)
-    (base : ∀ l, (p.historyLayer c.atRecord l).wf) : r.program.wf := by
+theorem resolution_wf {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r)
+    (base : ∀ l, (s.program.historyLayer c.atRecord l).wf) : r.program.wf := by
   unfold resolve at h
-  cases h' : prepare p c.atRecord ctx d ws with
+  cases h' : prepare s.program c.atRecord ctx d ws with
   | error e => rw [h'] at h; contradiction
   | ok plans =>
     rw [h'] at h
-    change Except.ok (evaluate p c plans) = Except.ok r at h
+    change Except.ok (evaluate s.program c plans) = Except.ok r at h
     cases h
     simp only [evaluate]
     split <;> exact extend_wf _ _ _ (base _)

@@ -75,8 +75,9 @@ private def observe (baseline joined : Decision) (graph : List (List SignedNode)
     cannot be supplied by the caller in place of the independent baseline. -/
 def auditCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispute)
     (warrants : List StatutoryArguments.Warrant := []) : Except String Report := do
-  let r ← StatutoryArguments.resolveCase laws c ctx d warrants
-  let p ← buildProgram laws c
+  let s ← selectUnstipulated laws c
+  let r ← StatutoryArguments.resolve s ctx d warrants
+  let p := s.program
   let arguments := d.arguments.map (·.id)
   let prog := r.program
   checkTopology p c.atRecord prog arguments

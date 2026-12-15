@@ -212,6 +212,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Bind argument resolution and cyclic links to the exact unstipulated compilation. Reject substitution of a rule or record with the same identifiers.
 - Preserve uncertainty in historical norm validity queries when a declared edition falls outside its recorded coverage.
 - Reject burden reports on proved or disproved evidence and emit them only for unproven proposals.
 - Preserve the edition selected by an explicit statutory anchor when an exercise or status is assessed on a later date.
