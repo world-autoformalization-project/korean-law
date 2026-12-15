@@ -144,30 +144,26 @@ theorem renewal_limit_and_arrears (u m : Int)
         contradiction
       · omega
 
-private theorem proof_slot {s : Slot}
-    (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves) :
-    (p.proofSlot s.id).isSome := by
-  apply List.find?_isSome.mpr
-  exact ⟨s, List.mem_filterMap.mpr ⟨.slot s,member,rfl⟩, by simp⟩
-
 private theorem explicit_unproven {s : Slot} {who : String} {std : ProofStandard}
     (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves)
     (input : c.slot s.id = some (.unproven who std)) :
     (p.environment c).slotVal s.id = .ok .tUnknown ∧
     (p.environment c).slotExplicitUnproven s.id = true := by
-  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (proof_slot member)
-  simp only [Program.environment,found,input]
-  exact ⟨rfl,rfl⟩
+  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (p.has_proofSlot member)
+  have h := p.proof_read c found
+  rw [input] at h
+  exact h
 
 private theorem explicit_disproof {s : Slot}
     (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves)
     (input : c.slot s.id = some (.disproved .beyondReasonableDoubt)) :
     (p.environment c).slotVal s.id = .ok .tFalse ∧
     (p.environment c).slotExplicitUnproven s.id = false := by
-  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (proof_slot member)
-  simp only [Program.environment,found,input]
+  obtain ⟨a,found⟩ := Option.isSome_iff_exists.mp (p.has_proofSlot member)
+  have h := p.proof_read c found
+  rw [input] at h
   cases a with
-  | mk _ _ _ std => cases std <;> exact ⟨rfl,rfl⟩
+  | mk _ _ _ std => cases std <;> exact h
 
 /-- Explicit failure of proof on the final two statutory slots leaves the evidence
     unresolved. The tenant prevails on the body in both procedural layers.

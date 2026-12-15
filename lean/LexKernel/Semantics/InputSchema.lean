@@ -44,6 +44,14 @@ def hasVisibleText (s : String) : Bool :=
       !(0x200B ≤ n && n ≤ 0x200F) && !(0x202A ≤ n && n ≤ 0x202E) &&
       !(0x2060 ≤ n && n ≤ 0x206F) && ![0xAD,0x115F,0x1160,0x2800,0x3164,0xFFA0].contains n
 
+/-- Preserve order and multiplicity. Validation must still see conflicting
+    declarations. Callers choose the editions before projecting the leaves. -/
+def slotOccurrences (leaves : List ConditionExpr) : List OpenSlot :=
+  leaves.filterMap fun | .slot s => some s | _ => none
+
+def legalQuestions (slots : List OpenSlot) : List String :=
+  slots.filterMap fun | .legal k _ => some k | _ => none
+
 def checkSlotSchema (slots : List OpenSlot) : Except String Unit := do
   for s in slots do
     let valid := match s with
@@ -57,7 +65,7 @@ def checkSlotSchema (slots : List OpenSlot) : Except String Unit := do
     standards on a factual premise are local to the consuming rule. -/
 def checkObservationSchema (leaves : List ConditionExpr)
     (inputs : List (String × Dimension)) : Except String Unit := do
-  let slots := leaves.filterMap fun | .slot s => some s | _ => none
+  let slots := slotOccurrences leaves
   checkSlotSchema slots
   checkDimensions inputs
   let facts := leaves.filterMap fun | .fact k label .. => some (k,label) | _ => none

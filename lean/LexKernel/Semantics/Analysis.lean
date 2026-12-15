@@ -14,13 +14,13 @@ def Impact.critical : Impact → List String
   | .leaf _ => []
   | .branch k a b => (k :: a.critical ++ b.critical).eraseDups
 
+/-- Questions remain addressable across editions, even when an earlier rule
+    is no longer selected. Only selected proof slots supply a threshold. -/
 def Program.slotDeclarations (p : Program) : List OpenSlot :=
-  ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves).filterMap fun
-    | .slot s => some s
-    | _ => none
+  slotOccurrences ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves)
 
 def Program.legalSlotIds (p : Program) : List String :=
-  (p.slotDeclarations.filterMap fun | .legal k _ => some k | _ => none).eraseDups
+  (legalQuestions p.slotDeclarations).eraseDups
 
 /-- Hypothetical answers are local to the analysis. Preserve both dates
     and update only the declared channel. -/
