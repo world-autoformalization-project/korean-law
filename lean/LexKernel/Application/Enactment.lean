@@ -7,7 +7,7 @@ import LexKernel.Application.Justification
 namespace LexKernel.Application.EnactmentReport
 open Lean LexKernel.Enactment Ports Semantics
 
-private def support {laws} (a : Assessment laws) (id : String)
+private def support {laws plan} (a : Assessment laws plan) (id : String)
     (key : Option Judgment := none) : Json :=
   match a.program.rules.find? (·.id == id) with
   | none => .mkObj [("rule",.str id),("available",.bool false)]

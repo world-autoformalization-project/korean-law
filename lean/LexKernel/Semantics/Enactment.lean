@@ -71,6 +71,11 @@ private def checkDelegation (grant : StatutoryRule) (r : StatutoryRule) : Except
         d.parentId == grant.id && grant.rank.level > r.rank.level do
       throw "outside declared delegation"
 
+/-- The reviewed declarations can bind a public premise even before a
+    measure succeeds. Only released editions enter a running program. -/
+private def Plan.candidates (p : Plan) : List StatutoryRule :=
+  (p.measures.filterMap (·.change.text)).flatMap (·.rules)
+
 private def Plan.validate (p : Plan) : Except String Unit := do
   let ids := p.measures.map Measure.id
   unless ids.eraseDups == ids do throw "duplicate instrument"
@@ -119,41 +124,51 @@ private def Plan.validate (p : Plan) : Except String Unit := do
     if days.contains (target.statuteId,m.date) then throw "simultaneous changes to one statute"
     days := (target.statuteId,m.date) :: days
 
-/-- Both stages retain their own normalized record and checked compilation. -/
-structure Assessment (packages : List StatutePackage) where
+/-- A reviewed candidate is a declaration, never an extra edition,
+    stipulation or named path. Keep this operation local to the replay. -/
+private def Plan.compile (plan : Plan) (_valid : plan.validate = .ok ())
+    (packages : List StatutePackage) (raw : Case) : Except String Program := do
+  let rules ← checkRuleStructure packages
+  checkJudgmentLinks rules (packages.flatMap (·.stipulable) ++ plan.candidates.flatMap (·.claims))
+  Internal.selectUnlinked packages rules raw []
+
+/-- An ordinary assessment uses the public builder. A replay must instead
+    certify its exact plan and the original record before normalization. -/
+structure Assessment (packages : List StatutePackage) (plan : Option Plan := none) where
   input : Case
   program : Program
   decision : Decision
-  built : buildProgram packages input = .ok program
+  built : match plan with
+    | none => buildProgram packages input = .ok program
+    | some p => ∃ valid : p.validate = .ok (), ∃ raw,
+        raw.atRecord = input ∧ p.compile valid packages raw = .ok program
   decided : decision = program.historyDecision input
 
-private def assess (packages : List StatutePackage) (raw : Case) :
-    Except String (Assessment packages) := do
-  let rules ← checkedRules packages
-  (ObservationKeys.ofRules rules).checkRecord raw
+private def assess (plan : Plan) (valid : plan.validate = .ok ())
+    (packages : List StatutePackage) (raw : Case) : Except String (Assessment packages (some plan)) := do
   let c := raw.atRecord
   unless Date.parse c.timeline.asOf.iso == some c.timeline.asOf do throw "invalid cutoff"
   unless c.stipulations.isEmpty && (c.timeline.event "asOf").isNone do
     throw "stipulated judgment or shadowed cutoff"
-  match h : buildProgram packages c with
+  match h : plan.compile valid packages raw with
   | .error msg => throw msg
   | .ok p =>
     if p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate) then
       throw "future edition"
     let layers := p.effectLayers c
     let _ ← layers.closure.transitions
-    return ⟨c,p,layers.decision,h,p.effectLayers_decision c⟩
+    return ⟨c,p,layers.decision,⟨valid,raw,rfl,h⟩,p.effectLayers_decision c⟩
 
 /-- No procedural default may turn an epistemically unresolved path into
     authority to amend the corpus. -/
-def Assessment.support {packages} (a : Assessment packages) (r : StatutoryRule) : Truth3 :=
+def Assessment.support {packages plan} (a : Assessment packages plan) (r : StatutoryRule) : Truth3 :=
   a.program.sharedSupport a.decision r r.primary
 
 structure Step (plan : Plan) where
   measure : Measure
   basis : List (Measure × StatutePackage)
-  record : Assessment (plan.authorities ++ basis.map Prod.snd)
-  previous : Assessment (plan.authorities ++ basis.map Prod.snd)
+  record : Assessment (plan.authorities ++ basis.map Prod.snd) (some plan)
+  previous : Assessment (plan.authorities ++ basis.map Prod.snd) (some plan)
   prior : Truth3
   listed : measure ∈ plan.measures
 
@@ -331,7 +346,7 @@ theorem Replay.no_bootstrap {steps} (h : Replay plan steps) (m : Measure) :
 structure Result (p : Plan) where
   steps : List (Step p)
   replay : Replay p steps
-  downstream : Option (Assessment (p.standing ++ editions steps ++ p.authorities))
+  downstream : Option (Assessment (p.standing ++ editions steps ++ p.authorities) (some p))
 
 def Result.packages (r : Result plan) : Option (List StatutePackage) :=
   r.downstream.map fun _ => plan.standing ++ editions r.steps ++ plan.authorities
@@ -346,11 +361,8 @@ def unavailable (steps : List (Step plan)) : List String :=
     | _ => none
   dependencies.eraseDups.filter fun id => !catalog.any (fun r => r.id == id || r.mutatis.any (·.derivedRuleId == id))
 
-/-- The key is the typed, fully grounded commencement judgment. No case
-    may supply a package, a support value, or a choice of authority. -/
-def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
-    Except String (Result plan) := do
-  plan.validate
+private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
+    (records : List (Judgment × Case)) (dispute : Case) : Except String (Result plan) := do
   let keys ← plan.measures.mapM Measure.key
   let supplied := records.map Prod.fst
   unless supplied.eraseDups == supplied && supplied.all keys.contains do
@@ -365,8 +377,8 @@ def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
     unless c.timeline.asOf == m.date do throw "wrong commencement cutoff"
     let history := trace
     let basis := basisFor history.val m
-    let a ← assess (plan.authorities ++ basis.map Prod.snd) {c with procedure := .openRecord}
-    let previous ← assess (plan.authorities ++ basis.map Prod.snd) {c with
+    let a ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with procedure := .openRecord}
+    let previous ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with
       timeline := {c.timeline with asOf := m.date.previous}, procedure := .openRecord}
     if let some d := a.input.timeline.event m.event then
       unless Date.parse d.iso == some d && (a.input.recorded m.event).all d.le do
@@ -381,7 +393,15 @@ def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
     trace := next
   if trace.val.any (·.effective == .tUnknown) then return ⟨trace.val,trace.property,none⟩
   unless (unavailable trace.val).isEmpty do return ⟨trace.val,trace.property,none⟩
-  let result ← assess (plan.standing ++ editions trace.val ++ plan.authorities) dispute
+  let result ← assess plan valid (plan.standing ++ editions trace.val ++ plan.authorities) dispute
   return ⟨trace.val,trace.property,some result⟩
+
+/-- The key is the typed, fully grounded commencement judgment. No case
+    may supply a package, a support value, or a choice of authority. -/
+def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
+    Except String (Result plan) :=
+  match h : plan.validate with
+  | .error e => .error e
+  | .ok () => replayPlan plan h records dispute
 
 end LexKernel.Enactment

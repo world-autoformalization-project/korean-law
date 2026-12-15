@@ -256,11 +256,7 @@ def instantiate (registry : List StatutePackage) (profiles : List Profile)
     if !m.aggregateCaps.isEmpty || !m.mutexes.isEmpty || !m.stipulable.isEmpty ||
         !m.inputs.all (fun | .retired .. => true | _ => false) then throw "unsupported joint package"
     packages := {m with rules,inputs := []} :: packages
-  let claims := (packages.flatMap (·.rules)).flatMap StatutoryRule.claims
-  for r in packages.flatMap (·.rules) do
-    for leaf in r.leaves do
-      if let .judgment k := leaf then
-        unless claims.contains k.canonical do throw ("missing joint producer: " ++ r.id)
+  checkJudgmentLinks (packages.flatMap (·.rules)) []
   return (packages.reverse,all)
 
 end LexKernel.Grounding.Joint

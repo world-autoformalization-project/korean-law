@@ -35,7 +35,7 @@ variable {a b : List StatutePackage} (h : Repartition a b)
 include h
 
 private theorem checked : checkedRules a = checkedRules b := by
-  simp only [checkedRules,h.rules,h.caps,h.premises,h.inputs,h.tables]
+  simp only [checkedRules,checkRuleStructure,h.rules,h.caps,h.premises,h.inputs,h.tables]
 
 private theorem diagnostics (c : Case) :
     inputDiagnostics a c = inputDiagnostics b c := by
@@ -45,7 +45,7 @@ private theorem diagnostics (c : Case) :
     references, available editions, or successful expansion is required. -/
 theorem build (c : Case) (slice : List String := []) :
     buildProgram a c slice = buildProgram b c slice := by
-  simp only [buildProgram,h.checked,h.diagnostics,h.tables,h.premises]
+  simp only [buildProgram,Internal.selectUnlinked,h.checked,h.diagnostics,h.tables,h.premises]
 
 theorem evaluate (c : Case) :
     (buildProgram a c).map (·.historyDecision c.atRecord) =
