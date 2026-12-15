@@ -223,6 +223,26 @@ private def reported := {record with fact := fun _ => some (.evidence failure)}
 #guard risks reported (test (.fact "f" "observation" none none none .fromRecord)) == some [.str "f"]
 #guard risks reported (test (.fact "f" "observation")) == some []
 
+-- Domain clients can construct a derived status directly. It is not
+-- admissible raw evidence, even if disclosure falls after the cutoff.
+private def claimedSource : SourceSpan := ⟨"asserted","1",⟨2050,1,1⟩,none,"unverified"⟩
+private def submittedAs (e : EpistemicStatus String) (asSlot future : Bool) : Bool :=
+  let k := if asSlot then factual.id else "f"
+  let c := {record with
+    fact := fun x => if !asSlot && x == k then some (.evidence e) else none
+    slot := fun x => if asSlot && x == k then some e else none
+    disclosed := fun x => if future && x == k then some ⟨2026,1,4⟩ else none}
+  let r := original "evidence" (if asSlot then .slot factual else .fact k "report")
+  (buildProgram [law [r]] c).toOption.isSome
+
+#guard [true,false].all fun s => [true,false].all fun later =>
+  submittedAs (.proved .highProbability) s later &&
+  submittedAs (.disproved .highProbability) s later &&
+  submittedAs (.unproven "A" .highProbability) s later &&
+  !submittedAs (.unproven " " .highProbability) s later &&
+  !submittedAs (.legalFiction claimedSource) s later &&
+  !submittedAs (.presumed "A" claimedSource) s later
+
 end Burden
 
 namespace Choice

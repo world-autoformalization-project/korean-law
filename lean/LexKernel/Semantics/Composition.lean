@@ -271,7 +271,7 @@ private def runStages (producer consumer : Case → Except String Program)
   -- Visibility is established before edition selection or expression evaluation.
   -- Keep raw metadata only for rejecting attempts to shadow stage bindings.
   let raw := c
-  (ObservationKeys.ofRules (before ++ after)).checkSlots raw
+  (ObservationKeys.ofRules (before ++ after)).checkRecord raw
   let visible := raw.atRecord
   let c := {visible with rosters := visible.stageRosters before}
   let p ← producer c
