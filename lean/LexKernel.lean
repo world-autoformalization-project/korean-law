@@ -1,6 +1,7 @@
 import LexKernel.DefeatReportTests
 import LexKernel.Core
 import LexKernel.CatalogTests
+import LexKernel.AssessmentTests
 import LexKernel.Semantics.Approx
 import LexKernel.Semantics.JudgmentIR
 import LexKernel.Semantics.RefEvaluator

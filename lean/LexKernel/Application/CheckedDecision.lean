@@ -44,6 +44,14 @@ def checkedEffects (p : Program) (c : Case) : Except String (CheckedEffects p) :
   let _ ← layers.closure.transitions
   return ⟨c,layers,rfl⟩
 
+theorem checkedEffects_input {p : Program} {c : Case} {a : CheckedEffects p}
+    (h : checkedEffects p c = .ok a) : a.input = c := by
+  cases hc : checkStipulationSupport (p.effectLayers c) <;>
+    cases ht : (p.effectLayers c).closure.transitions <;>
+    simp [checkedEffects,hc,ht,bind,Except.bind,pure,Except.pure] at h
+  subst a
+  rfl
+
 def checkedDecision (p : Program) (c : Case) : Except String Decision :=
   (checkedEffects p c).map (·.layers.decision)
 

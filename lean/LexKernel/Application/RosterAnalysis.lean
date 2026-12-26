@@ -1,5 +1,6 @@
 import LexKernel.Semantics.Completion
-import LexKernel.Application.Evaluate
+import LexKernel.Application.Assessment
+import LexKernel.Application.Justification
 
 /-! Exact over the unknown memberships of one closed roster. Evidence,
     procedure, other rosters and all remaining uncertainty stay as supplied. -/
@@ -30,7 +31,9 @@ def samples (laws : List StatutePackage) (c : Case) (slice : List String)
   if r.openWorld then throw "rosterAnalysis requires a closed roster"
   let ids := (r.rows.filter fun m => r.membership m == .tUnknown).map (·.id)
   if ids.length > 8 then throw "rosterAnalysis limit: 8 uncertain members"
-  let p ← buildProgram laws c slice
+  let selected ← selectProgram laws c slice
+  let p := selected.program
+  let c := selected.input
   let rules := p.rules.map (·.id)
   unless rules.contains rule do throw ("unknown or inactive rosterAnalysis target: " ++ rule)
   let index := rules.indexOf rule

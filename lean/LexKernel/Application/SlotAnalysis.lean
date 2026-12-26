@@ -1,4 +1,4 @@
-import LexKernel.Application.CheckedDecision
+import LexKernel.Application.Assessment
 import LexKernel.Application.Justification
 import LexKernel.Ports.SlotAnalysis
 import LexKernel.Semantics.Analysis
@@ -122,9 +122,9 @@ def checkVisibility (raw : Case) (slots : List String) : Except String Unit := d
     be discarded. Keep per-assignment errors in the caller's trial log. -/
 def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots : List String) :
     Except String ((Fin slots.length → Bool) → Except String Observation) := do
-  let p ← buildProgram laws raw
-  let c := raw.atRecord
-  let _ ← checkedDecision p c
+  let base ← assess laws raw
+  let p := base.program
+  let c := base.input
   let (_,observe) ← target p id
   let q : Ports.SlotAnalysis.Query := ⟨id,slots,some [],[],false⟩
   let _ ← q.choices
@@ -137,8 +137,12 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
 
 /-- Reuse only the selection of editions, keyed by dates. Every candidate
     recompiles guards, freezes historical premises and runs the fixed point. -/
-@[nospecialize] def analyze (laws : List StatutePackage) (p : Program) [p.OriginTable]
-    (c : Case) (d : Decision) (q : Ports.SlotAnalysis.Query) : Except String Json := do
+@[nospecialize] def analyze {laws raw slice} (base : Assessment laws raw slice)
+    [base.program.OriginTable] (q : Ports.SlotAnalysis.Query) : Except String Json := do
+  checkVisibility raw q.slots
+  let p := base.program
+  let c := base.input
+  let d := base.decision
   let choices ← q.choices
   let (r,observe) ← target p q.rule
   let sites := p.slotSites

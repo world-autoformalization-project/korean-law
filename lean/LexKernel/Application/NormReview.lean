@@ -1,15 +1,13 @@
-import LexKernel.Application.Evaluate
+import LexKernel.Application.Assessment
 import LexKernel.Semantics.CessationSet
 
 namespace LexKernel.Application
-open Lean Ports
+open Lean
 
 private def resolveReview (laws : List StatutePackage) (c : Case)
     (paths : List Cessation.Path) (e : Cessation.Edition) : Except String Cessation.Outcome := do
-  let c := c.atRecord
-  let p ← buildProgram laws c
-  let d ← checkedDecision p c
-  let some o ← Cessation.resolve paths p d c | throw "no supported loss of force"
+  let result ← assess laws c
+  let some o ← Cessation.resolve paths result.program result.decision result.input | throw "no supported loss of force"
   let text := {e with norm := none}
   for m in laws do
     if m.rules.any (fun r => text.matches m r && paths.any (·.producer == r.id)) then

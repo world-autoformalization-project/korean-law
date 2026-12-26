@@ -255,7 +255,7 @@ private def wireAudit : Except String Bool := do
   let staticRule := Ports.exportRule [a,defeated] (month "first" 100 ["a","b"])
   let paths ← (← (← staticRule.getObjVal? "obligation").getObjVal? "performances").getArr?
   if (← paths.toList.mapM (·.getObjVal? "event")) != [.str "wire",.str "wire"] then return false
-  let entry := Application.obligationJson layers r
+  let some entry := (Application.obligationRows layers).head? | throw "missing obligation"
   let groups := Lean.toJson [Lean.Json.mkObj [
     ("event",.str "wire"),("occurred",Lean.toJson (day 3)),("effective",.str "true"),
     ("lowerWon",.num 50),("upperWon",.num 50)]]

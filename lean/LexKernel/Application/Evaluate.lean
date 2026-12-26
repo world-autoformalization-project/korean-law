@@ -20,13 +20,16 @@ def resultAmount (v : Amount) : Json :=
       ("value",if known then toJson i.lo else .null), ("lo",toJson i.lo), ("hi",toJson i.hi),
       ("canErr",toJson v.canErr)]
 
-def layerValues (d : Decision) (i : Nat) : List (String × Json) :=
+private def layerValues (d : Decision) (i : Nat) : List (String × Json) :=
   [("epistemic",truth (d.epistemic.ruleTruth i)),
    ("adjudicative",truth (d.adjudicative.ruleTruth i)),
    ("pleadingClosure",truth (d.closure.ruleTruth i))]
 
-def analysis (p : Program) (c : Case) (id : String)
-    (d : Decision := p.historyDecision c) : Except String Json := do
+def analysis {laws raw slice} (base : Assessment laws raw slice)
+    (id : String) : Except String Json := do
+  let p := base.program
+  let c := base.input
+  let d := base.decision
   let ids := p.rules.map (·.id)
   unless ids.contains id do throw "unknown sensitivity target"
   let result ← p.analyze c (ids.indexOf id)
@@ -46,7 +49,7 @@ def analysis (p : Program) (c : Case) (id : String)
     ("scope",.str "independentOpenSlots"), ("slots",toJson keys),
     ("observation",.str "rule.pleadingClosure"), ("caseChecksRepeated",.bool false)])
 
-def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
+private def bodyStatus (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (r : CoreRule) (result : RefEvalResult) : Truth3 :=
   if ruleBodyActive prog env layer false r result.lower result.upper then .tTrue
   else if ruleBodyActive prog env layer true r result.upper result.lower then .tUnknown
@@ -86,14 +89,17 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("epistemic",both d.epistemic),("adjudicative",both d.adjudicative),
       ("pleadingClosure",both d.closure)])
 
-@[nospecialize] private def render (laws : List StatutePackage) (p : Program) [p.OriginTable] (c : Case)
+@[nospecialize] private def render {laws raw slice} (base : Assessment laws raw slice)
+    [base.program.OriginTable]
     (sensitivity : Option String) (query : Option EffectQuery)
     (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
+  let p := base.program
+  let c := base.input
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
-  let execution ← checkedEffects p c
+  let execution := base.execution
   let layers := execution.layers
-  let d := layers.decision
-  let transitions ← layers.closure.transitions
+  let d := base.decision
+  let transitions ← base.transitionRows
   let env := p.environment c
   let procedural := layers.closure.layer
   let trace := dependencyTrace execution
@@ -122,7 +128,7 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
     let effectStatus := if active && incomplete then Truth3.tUnknown
       else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
-    let view := query.bind fun q => r.scopedEffect.map fun s => scopedEffectJson p c layers r s q
+    let view := query.bind (base.scopedEffectAt i)
     let outcome := Json.mkObj (layerValues d i ++ trace.fields [i] ++
       (if r.normPremises.isEmpty then [] else [("normPremises",toJson (r.normPremises.map normRef))]) ++
       (view.toList.map fun v => ("scopedEffect",v)) ++
@@ -147,7 +153,7 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     Json.mkObj (layerValues d node ++ trace.fields [node] ++ [("key",judgment k),
       ("stipulated",toJson ((c.stipulation k).map truth)), ("paths",toJson paths)])
   let extra ← match sensitivity with
-    | some id => analysis p c id d
+    | some id => analysis base id
     | none => pure Json.null
   let gaps := p.uncovered.map fun (key,sources) =>
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
@@ -156,9 +162,9 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let result := Json.mkObj [("normativeConflicts",normativeConflicts p c d),
     ("proofSlotIds",toJson (trace.proofSlotIds none)),
     ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify trace.graph d.closure)),
-    ("transitions",toJson (transitions.map (transitionJson c layers transitions))),
-    ("obligations",toJson (layers.closure.obligations.map (obligationJson layers))),
-    ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+    ("transitions",toJson transitions),
+    ("obligations",toJson (obligationRows layers)),
+    ("inputContradictions",toJson base.diagnostics), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
   let groups := p.inquiries
@@ -171,14 +177,12 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       result.setObjVal! "norms" (normResults p d)
     else result
   let some q := slots | return result
-  return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze laws p c d q)
+  return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze base q)
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
     (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
   if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
-  if let some q := slots then SlotAnalysis.checkVisibility c q.slots
-  let p ← buildProgram laws c slice
-  render laws p c.atRecord sensitivity query slots
+  render (← assess laws c slice) sensitivity query slots
 
 end LexKernel.Application
