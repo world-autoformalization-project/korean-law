@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Transitions
 import LexKernel.Semantics.ArgumentMethod
 import LexKernel.Semantics.ProgramFrame
 import LexKernel.Semantics.CheckedResult

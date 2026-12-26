@@ -1,5 +1,5 @@
+import LexKernel.Ports.CaseInput
 import LexKernel.Ports.PathQuery
-import LexKernel.Semantics.Grouping
 
 /-! Route the input once, before scope information can be discarded.
     Each envelope admits only the channels consumed by that evaluation.

@@ -7,12 +7,6 @@ import LexKernel.Semantics.Specialize
 namespace LexKernel.Grounding.Joint
 open Lean
 
-/-- Producer and observation keys have disjoint namespaces. User identifiers
-    occupy JSON fields, never a delimiter-separated path. -/
-def address (scope key : String) : String := (toJson [scope,key]).compress
-
-def Instance.observation (row : Instance) (key : String) := address row.scope key
-
 /-- Closed-domain terms of one principal must be provably disjoint in
     the admitted record. A hidden end cannot settle their relative order. -/
 def checkTerms (families : List Family) (rows : List Instance) (c : Case) : Except String Unit := do

@@ -4,6 +4,11 @@ import LexKernel.NormativeIR.Rule
 namespace LexKernel.Ports
 open Lean
 
+def truth : Truth3 → Json
+  | .tTrue => .str "true"
+  | .tFalse => .str "false"
+  | .tUnknown => .str "unknown"
+
 def node (op : String) (args : List Json) : Json :=
   Json.mkObj [("op", .str op), ("args",toJson args)]
 

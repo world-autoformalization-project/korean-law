@@ -1,3 +1,4 @@
+import LexKernel.Semantics.SupportTrace
 import LexKernel.Semantics.StatutoryArguments
 
 /-! Compare the same recorded case with and without authored arguments.

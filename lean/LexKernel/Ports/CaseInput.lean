@@ -1,5 +1,5 @@
 import LexKernel.Ports.InputFields
-import LexKernel.Semantics.Transitions
+import LexKernel.Semantics.EffectQuery
 import LexKernel.Semantics.Inquiries
 
 namespace LexKernel.Ports
@@ -11,11 +11,6 @@ def recordFields : List String :=
   ["facts","timeline","procedure","units","slotInputs","stipulatedJudgments","rosters","inquiries"]
 
 def disputeFields : List String := recordFields ++ ["effectQuery","grounding"]
-
-def parseDate (s : String) : Except String Date :=
-  match Date.parse s with
-  | some d => .ok d
-  | none => .error ("invalid date " ++ s)
 
 def parseEffectQuery (j : Json) : Except String (Option EffectQuery) := do
   let .ok q := j.getObjVal? "effectQuery" | return none

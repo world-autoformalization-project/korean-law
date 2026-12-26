@@ -1,5 +1,4 @@
 import LexKernel.Ports.CaseInput
-import LexKernel.Semantics.Grouping
 
 namespace LexKernel.Ports
 open Lean

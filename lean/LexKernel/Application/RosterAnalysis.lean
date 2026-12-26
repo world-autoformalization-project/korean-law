@@ -1,10 +1,11 @@
 import LexKernel.Semantics.Completion
 import LexKernel.Application.Assessment
-import LexKernel.Application.Justification
+import LexKernel.Ports.Judgment
 
 /-! Exact over the unknown memberships of one closed roster. Evidence,
     procedure, other rosters and all remaining uncertainty stay as supplied. -/
 namespace LexKernel.Application.RosterAnalysis
+open Ports (truth)
 open Lean Semantics
 
 export Completion (Assignment assignments assignments_length mem_assignments assignments_unique)

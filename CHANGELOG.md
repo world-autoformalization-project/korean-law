@@ -185,6 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Separate declaration linking, selected program data, record selection and lowering. Export and catalog preparation can now run without importing the fixed-point evaluator.
 - CI에서 같은 실행 파일을 사용하는 시나리오와 하네스를 병렬로 실행합니다. 기존 필수 검사는 두 결과와 빌드의 성공을 모두 확인합니다.
 - Share the positive-premise check across adaptation, grants, enactment and contrasts. Prove that each active body has a matching witness at the same evaluation bound.
+- Separate path, joint and review decoding from execution. Input codecs and standalone argument results no longer depend on the statutory effect engine.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Check the grounds of declared overrides and use the same rank comparison for authorization, rebuttals and their public explanations.
 - Share nonnegative interval bounds across rosters, aggregation and pro-rata allocation. Lean allocation results now extend `Relation.Bounds` and allocation depends only on quantitative semantics.

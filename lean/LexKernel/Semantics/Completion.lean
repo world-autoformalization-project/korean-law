@@ -1,4 +1,4 @@
-import LexKernel.Semantics.SharedSupport
+import LexKernel.Semantics.CommonTruth
 
 namespace LexKernel.Completion
 

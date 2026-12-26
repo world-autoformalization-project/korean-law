@@ -57,6 +57,12 @@ structure Instance extends Row where
   keys : List (Judgment × Judgment)
   matter : List (String × String)
 
+/-- Producer and observation keys have disjoint namespaces. User identifiers
+    occupy JSON fields, never a delimiter-separated path. -/
+def address (scope key : String) : String := (Lean.toJson [scope,key]).compress
+
+def Instance.observation (row : Instance) (key : String) := address row.scope key
+
 def Row.bind (r : Row) (families : List Family) (profiles : List Profile) :
     Except String Instance := do
   let [p] := profiles.filter (·.name == r.profile) | throw "unknown or ambiguous profile"

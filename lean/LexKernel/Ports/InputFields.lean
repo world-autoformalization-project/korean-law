@@ -1,4 +1,5 @@
 import Lean.Data.Json
+import LexKernel.Semantics.Calendar
 
 namespace LexKernel.Ports
 open Lean
@@ -13,6 +14,11 @@ def optional (j : Json) (key : String) (fallback : Json := Json.null) :=
 
 def string (j : Json) (key : String) : Except String String := do
   (← j.getObjVal? key).getStr?
+
+def parseDate (s : String) : Except String Date :=
+  match Date.parse s with
+  | some d => .ok d
+  | none => .error ("invalid date " ++ s)
 
 /-- Only named fields are admissible. Required fields and their values are
     checked by the decoder for the enclosing object, never by a second wire

@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Declarations
 import LexKernel.Ports.CaseInput
 
 namespace LexKernel.IdentityTests

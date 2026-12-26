@@ -1,3 +1,4 @@
+import LexKernel.Semantics.SupportTrace
 import LexKernel.Ports.Export
 import LexKernel.Application.CheckedDecision
 import LexKernel.Semantics.Justification
@@ -55,11 +56,6 @@ def DependencyTrace.proofSlotIds {p : Program} (t : DependencyTrace p)
   (p.slotDeclarations.filterMap fun
     | .proof s => if reads.contains s.id then some s.id else none
     | .legal .. => none).eraseDups
-
-def truth : Truth3 → Json
-  | .tTrue => .str "true"
-  | .tFalse => .str "false"
-  | .tUnknown => .str "unknown"
 
 /-- Keep the input-selected branch and both operands of each Boolean connective.
     These are dependency references, not a minimal proof of an OR. -/

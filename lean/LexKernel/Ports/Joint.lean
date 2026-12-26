@@ -1,11 +1,11 @@
+import LexKernel.Ports.CaseInput
 import LexKernel.Ports.Grounding
-import LexKernel.Semantics.Joint
+import LexKernel.NormativeIR.Joint
 
-/-! Assemble one input using the very same qualified keys as the rule
-    instances. Validate the shape *after* joins, before visibility filtering,
-    so a misplaced record cannot silently change a guard. -/
+/-! Read unqualified rows, then decode the fields against the bound producer and observation names. -/
 namespace LexKernel.Ports.Joint
 open Lean Grounding Grounding.Joint
+
 
 private abbrev exact := onlyFields "unexpected joint field: "
 
@@ -58,22 +58,31 @@ private def observations (families : List Family) (laws : List StatutePackage) (
     ("facts",← flatten rows "facts" facts),("slotInputs",← flatten rows "slotInputs" slots),
     ("rosters",← flatten rows "rosters" rosters),("units",← flatten rows "units" numeric)]
 
-def parse (registry : List StatutePackage) (profiles : List Profile) (families : List Family)
-    (join : Join) (j : Json) : Except String (List StatutePackage × Case × List Instance × Json × Json) := do
+structure Request where
+  common : Json
+  entries : List (Row × Json)
+
+def parse (j : Json) : Except String Request := do
   exact j ["joint","openWorld","timeline","procedure"]
   if ← (optional j "openWorld" (.bool true)).getBool? then throw "joint requires a closed domain"
   let input := (← (← j.getObjVal? "joint").getArr?).toList
-  let (laws,rows) ← instantiate registry profiles families join (← input.mapM parseRow)
-  let combined ← observations families laws (rows.zip input) j
+  let entries ← input.mapM fun entry => do return (← parseRow entry,entry)
+  return ⟨j,entries⟩
+
+def decode (request : Request) (families : List Family) (laws : List StatutePackage)
+    (rows : List Instance) : Except String (Case × Json × Json) := do
+  let input := request.entries.map Prod.snd
+  unless (request.entries.map (·.1.scope)) == rows.map (·.scope) do
+    throw "joint record does not match bound scopes"
+  let combined ← observations families laws (rows.zip input) request.common
   checkEvidenceKeys laws combined
   checkRequestedUnits laws combined
   let c ← parseCase combined
-  checkTerms families rows c
   let slots ← fields (optional combined "slotInputs")
   let admitted := slots.filter fun (k,v) => c.hasSlot k || v == .str "undecided"
   let instances := (rows.zip input).map fun (row,v) => Json.mkObj [
     ("grounding",optional v "grounding"),
     ("producers",.mkObj (row.rules.map fun k => (k,.str (address row.scope k))))]
-  return (laws,c,rows,toJson instances,.mkObj admitted)
+  return (c,toJson instances,.mkObj admitted)
 
 end LexKernel.Ports.Joint

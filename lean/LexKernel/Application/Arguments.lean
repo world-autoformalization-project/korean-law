@@ -1,10 +1,13 @@
-import LexKernel.Application.Justification
+import LexKernel.Semantics.Justification
+import LexKernel.Semantics.Dependencies
+import LexKernel.Ports.Judgment
 import LexKernel.Ports.Arguments
 
 /-! A contextual argument network is self-contained. Its interpretation and
     source metadata are caller-supplied and have no authority in registry evaluation. -/
 namespace LexKernel.Application
 open Lean Semantics Semantics.Justification Ports.Arguments
+open Ports (truth)
 
 private def contextJson (ctx : Context) : Json :=
   .mkObj [("issue",.str ctx.issue), ("stage",.str ctx.stage)]

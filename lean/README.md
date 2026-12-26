@@ -363,3 +363,12 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [배분](LexKernel/Semantics/Allocation.lean)은 집단별 청구와 정한 한도를 받아 배분 구간을 반환합니다. 적용할 권원과 배분 대상이 누구인지는 앞단에서 정합니다. `Allocation`의 Lean 생성자에는 `⟨bounds,id⟩`를 전달합니다. 슬롯 민감도 분석과 인원 집계가 서로의 실행기를 불러오지 않습니다.
 
 생산자가 없는 지위도 합의할 수 있거나 반박 대상이면 `positionViews`에 두 관점을 한 번씩 기록합니다. [합성 사례](../tests/position_views.lean)에서 상대방의 의무에 관한 합의는 청구권을 묻는 공개 판단에 사용할 수 있습니다. 특정 규칙의 지지를 요구하는 `supportedBy`는 그 규칙이 해당 지위를 결론으로 선언해야 합니다. 반박 대상으로 적는 것만으로는 공개 판단의 전제나 합의 대상이 되지 않습니다.
+
+### 입력과 사건 처리의 경계
+
+[입력 포트](LexKernel/Ports/)는 필드와 선언 형식, 행별 기록을 해석합니다. 날짜와 식별자가 맞아도 경로가 실제로 이어지는지, 합쳐진 사건이 어떤 규칙을 사용하는지, 심사 기록 사이에 양립할 수 없는 효력이 있는지는 포트가 결정하지 않습니다.
+
+- [경로 질의](LexKernel/Application/PathQuery.lean)는 당사자를 확인한 뒤에만 관계를 계산하고 관측값을 사건에 연결합니다.
+- [공동 사건](LexKernel/Application/Requests.lean)은 입력 행으로부터 등록된 규칙을 구체화하고 각 행의 관측 범위를 검사한 뒤 재직 및 효과를 계산합니다.
+- [일괄 심사](LexKernel/Application/ReviewBatch.lean)는 각 기록의 주체, 대상 판본, 결정일과 공개일을 대조한 뒤 그 기록에서 성립한 변경만 분쟁에 반영합니다.
+- [독립 논증](LexKernel/Application/Arguments.lean)은 쟁점 및 단계와 우선관계를 읽고 공통 평가기를 사용합니다. 성문법의 지지 경로와 이력 추적은 [별도 모듈](LexKernel/Semantics/SupportTrace.lean)에 있습니다.
