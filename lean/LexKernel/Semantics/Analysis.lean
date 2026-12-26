@@ -13,24 +13,6 @@ def Impact.critical : Impact → List String
   | .leaf _ => []
   | .branch k a b => (k :: a.critical ++ b.critical).eraseDups
 
-def Program.slotDeclarations (p : Program) : List OpenSlot :=
-  slotOccurrences (p.declarationRules.flatMap StatutoryRule.leaves)
-
-def Program.slotSites (p : Program) : List StatutorySlot :=
-  p.declarationRules.flatMap StatutoryRule.slotSites
-
-theorem Program.slotSites_questions (p : Program) :
-    p.slotSites.map StatutorySlot.question = p.slotDeclarations := by
-  unfold slotSites slotDeclarations
-  induction p.declarationRules with
-  | nil => rfl
-  | cons r rest ih =>
-    simp only [List.flatMap_cons,List.map_append,StatutoryRule.slotSites_questions,ih]
-    simp [slotOccurrences,List.filterMap_append]
-
-def Program.legalSlotIds (p : Program) : List String :=
-  (legalQuestions p.slotDeclarations).eraseDups
-
 /-- Hypothetical answers are local to the analysis. Preserve both dates
     and update only the declared channel. -/
 def Case.assumeSlots (c : Case) (legal : List String) (answer : String → Option Bool) : Case :=

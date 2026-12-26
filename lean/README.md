@@ -412,3 +412,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 ### 주결론과 효과의 소유
 
 [RuleOutcome](LexKernel/NormativeIR/Rule.lean)은 주결론·추가결론과 그 경로의 금액, 추정·간주, 의무·전이, 법적 시간, 적용 범위, 반박·배제 정보를 함께 보관합니다. 기존 선언은 같은 필드명을 사용합니다. 조건부로 결론을 교체할 때는 `StatutoryRule.replaceOutcome`에 새 효과 묶음과 예외를 명시합니다. 새 묶음에 적지 않은 이전 효과가 남지 않는다는 점은 `replaceOutcome_exact`가 보입니다. 위임·준용·개별 규범의 권원은 별도로 선언하고 검증합니다. 이 연산은 권한 있는 변경인지 판단하지 않습니다.
+
+### 사건 판본과 과거 행사 판본
+
+[Editions](LexKernel/Semantics/Editions.lean)에서 두 시계가 같은 전개 규칙과 규범 연결, 공백 처리, 공개 질문 배열을 사용합니다. 사건에서는 선언한 기준일을 사용합니다. 과거 행사의 판단은 그 시점까지 시행이 시작된 판본으로 제한하고, 이미 참조한 질문의 인덱스를 유지합니다. 두 판본의 규칙 ID와 순서가 각각 그 날짜 필터와 정확히 일치한다는 점을 `programAtRecord_ids`와 `Program.atOccurrence_ids`가 보입니다.
+
+기록의 적격성과 출처는 [Selection](LexKernel/Semantics/Selection.lean)이 검사합니다. 재생기는 검사를 마친 프로그램으로 과거 판본을 구성합니다. 검증 코드를 작성할 때 `buildProgram`은 `Semantics.Selection`에서, 선언 검사는 `Semantics.Declarations`에서 직접 가져옵니다. 프로그램의 슬롯 목록과 법적 질문은 민감도 탐색을 불러오지 않고도 조회할 수 있습니다.

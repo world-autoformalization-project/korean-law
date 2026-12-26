@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Selection
 import LexKernel.Application.PathQuery
 import LexKernel.Semantics.Transitions
 

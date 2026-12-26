@@ -2,7 +2,6 @@ import LexKernel.Semantics.SupportTrace
 import LexKernel.Ports.Export
 import LexKernel.Application.CheckedDecision
 import LexKernel.Semantics.Justification
-import LexKernel.Semantics.Analysis
 
 namespace LexKernel.Application
 open Lean Semantics Semantics.Justification Ports
