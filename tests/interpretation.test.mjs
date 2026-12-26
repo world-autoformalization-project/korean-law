@@ -22,6 +22,33 @@ function batch(args, cases) {
     .trim().split(/\r?\n/).map(s => JSON.parse(s));
 }
 
+test("percentage spelling does not change accepted integer evidence", () => {
+  const run = (args,values) => {
+    const input=values.map(n=>'{"timeline":{"asOf":"2026-06-01"},"facts":{"cpiOrTaxChangePct":'+n+'}}')
+      .join("\n")+"\n";
+    return execFileSync(cli,["eval",...args],{input,encoding:"utf8",maxBuffer:32e6})
+      .trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  };
+  for (const args of [[],["--explore"]]) {
+    const rows=run(args,["-3","-3e0","-3.0e1","-30","5","0.05E+2",
+      "-3.0","-300e-2","1e184467440737095516160",'"-3"',"9223372036854775808e0","1e1000"]);
+    for(const [a,b] of [[0,1],[2,3],[4,5]]) {
+      assert.equal(rows[a].error,undefined);
+      assert.deepEqual(rows[a],rows[b]);
+      assert.equal(rows[b].interpretation.proposals[0].status,args.length?"applied":"withheldByMode");
+    }
+    for (const row of rows.slice(6,8)) assert.match(row.error,/Integer expected/);
+    assert.match(rows[8].error,/exp too large/);
+    for (const row of rows.slice(9)) {
+      if (args.length) assert.match(row.error,/signed 64-bit integer/);
+      else {
+        assert.equal(row.error,undefined);
+        assert.equal(row.interpretation.invalidFactors[0].expected,"signed 64-bit integer");
+      }
+    }
+  }
+});
+
 test("strict and interpretive both withhold internal aggregations", () => {
   for (const [args,mode] of [[[], "strict"], [["--mode","strict"], "strict"],
                              [["--interpretive"], "interpretive"], [["--mode","interpretive"],"interpretive"]]) {
@@ -142,6 +169,23 @@ test("exploration validates only actionable factors and never replaces a caller'
   assert.deepEqual(undecided.interpretation.callerAssertions,[]);
   assert.match(active.error,/expected boolean factor/);
   assert.equal(hidden.interpretation.invalidFactors,undefined);
+});
+
+test("only the disclosed relation can supply an exponent-form market change", () => {
+  const row = id => ({id,scope:"home",
+    facts:{houseValueWon:500000,depositWon:100000,region:"seoul",marketRentDivergencePct:-5},
+    timeline:{asOf:"2026-06-01",events:{earliestMortgageDate:"2024-03-01"}}});
+  const visible = row("A"), hidden = row("B");
+  hidden.timeline.disclosed = {marketRentDivergencePct:"2026-06-02"};
+  const plain = JSON.stringify({relations:[visible,hidden]});
+  const input = plain+"\n"+plain.replaceAll(":-5",":-0.5e1")+"\n";
+  const [a,b] = execFileSync(cli,["eval","--explore"],{input,encoding:"utf8",maxBuffer:16e6})
+    .trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  assert.equal(a.error,undefined);
+  assert.deepEqual(a,b);
+  const [left,right] = b.interpretation.relations.map(r=>r.interpretation);
+  assert.deepEqual(left.applied,[reduction]);
+  assert.deepEqual(right.applied,[]);
 });
 
 test("a malformed proposal stays with its own relation", () => {

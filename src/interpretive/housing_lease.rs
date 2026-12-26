@@ -117,6 +117,27 @@ fn residence(f: &V, out: &mut Suggestions) {
         });
 }
 
+/// Lean has already admitted the numeric record as an integer. Read the
+/// original decimal spelling exactly, including an exponent that absorbed
+/// the fractional digits. Narrow only the optional percentage, never other
+/// statutory inputs. Neither exponent-sized buffers nor floats are needed.
+fn percentage(value: &V) -> Option<i64> {
+    let n = value.as_number()?;
+    let Some((coefficient, exponent)) = n.as_str().split_once(['e', 'E']) else {
+        return n.as_i64();
+    };
+    let shift = usize::try_from(exponent.parse::<i128>().ok()?).ok()?;
+    let places = coefficient
+        .split_once('.')
+        .map_or(0, |(_, digits)| digits.len());
+    let remaining = shift.checked_sub(places)?;
+    let mantissa: i64 = coefficient.replace('.', "").parse().ok()?;
+    if mantissa == 0 {
+        return Some(0);
+    }
+    mantissa.checked_mul(10_i64.checked_pow(remaining.try_into().ok()?)?)
+}
+
 fn rent(f: &V, available: &BTreeSet<&str>, out: &mut Suggestions) {
     let metrics = [("cpiOrTaxChangePct", 3), ("marketRentDivergencePct", 5)];
     let mut invalid = vec![];
@@ -126,7 +147,7 @@ fn rent(f: &V, available: &BTreeSet<&str>, out: &mut Suggestions) {
     let mut negative = false;
     for (key, threshold) in metrics {
         let Some(value) = f.get(key) else { continue };
-        let Some(n) = value.as_i64() else {
+        let Some(n) = percentage(value) else {
             invalid.push(key);
             continue;
         };
@@ -170,4 +191,46 @@ fn rent(f: &V, available: &BTreeSet<&str>, out: &mut Suggestions) {
             warning:"양수는 증액, 음수는 감액으로 보고 물가·조세 변동 3%와 시세 괴리 5%를 쓰는 실험적 가정입니다.",
             evidence:if passes{ProofProposal::Proved}else{ProofProposal::Unproven(bearer)},
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn percentages_keep_the_exact_admitted_integer() {
+        let read = |s: &str| percentage(&crate::strict_json::parse(s).unwrap());
+        for (raw, expected) in [
+            ("-3e0", -3),
+            ("-3E-0", -3),
+            ("-3.0e1", -30),
+            ("0.05E+2", 5),
+            ("-0e1000", 0),
+            ("0.0001e4", 1),
+            ("900719925474099.3e1", 9007199254740993),
+            ("-9.223372036854775808e18", i64::MIN),
+            ("922337203685477580.7E1", i64::MAX),
+            ("1E18", 1_000_000_000_000_000_000),
+        ] {
+            assert_eq!(read(raw), Some(expected), "{raw}");
+        }
+        for raw in [
+            "1.0",
+            "1e-2",
+            "-300e-2",
+            "0.01e1",
+            "true",
+            "null",
+            r#""3""#,
+            "9223372036854775808",
+            "-9223372036854775809e0",
+            "9.223372036854775808e18",
+            "1e19",
+            "1e999999999",
+            "1e184467440737095516160",
+            "1e-999999999",
+        ] {
+            assert_eq!(read(raw), None, "{raw}");
+        }
+    }
 }

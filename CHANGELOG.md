@@ -249,6 +249,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apply the statutory judgment identity checks to standalone and joint argument networks, including attack targets and pending invalidity conditions.
 
 - Restrict a contrario challenges to a necessary issue with a stated contrary and a named supporting path. Reject affirmative supply by exclusion.
+- Read accepted integer percentages in exponent notation exactly when proposing rent evidence. Keep signed 64-bit limits local to the proposal.
 - Keep every JSON object key distinct from internal numeric markers in Rust. Match Lean and Rust on duplicate names, arbitrary integers and the 127-container nesting limit.
 - Export both views of a legal position even when it appears only as a permitted premise or rebuttal target. Keep named support tied to its producer.
 - Bind argument resolution and cyclic links to the exact unstipulated compilation. Reject substitution of a rule or record with the same identifiers.
