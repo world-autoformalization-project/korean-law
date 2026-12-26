@@ -1,6 +1,6 @@
 import LexKernel.Semantics.RulePartition
 import LexKernel.Semantics.ProgramFrame
-import LexKernel.Application.CheckedDecision
+import LexKernel.Application.Assessment
 
 /-! Audit a split of active statutory paths on one record. The proof covers
     adoption and support bits, not the separate effects of executing actions. -/
@@ -92,16 +92,37 @@ theorem exception_on_every_path (r : StatutoryRule) (parts : List StatutoryRule)
   eq_of_beq (List.all_eq_true.mp (Bool.and_eq_true _ _ |>.mp h).1 s hs)
 
 abbrev Split := List (String × List String)
-private def members (cuts : Split) (id : String) := (cuts.lookup id).getD [id]
+def members (cuts : Split) (id : String) := (cuts.lookup id).getD [id]
 
 private def locate {α : Type} [DecidableEq α] (xs : List α) (x : α) : Except String Nat :=
   match xs.findIdx? (· == x) with
   | some i => .ok i
   | none => .error "unmatched partition coordinate"
 
+/-- A split cannot amend its source, the scope of an authorization or the
+    interpretive policy. These choices can be invisible on one record. -/
+def sameAuthority (r s : StatutoryRule) : Bool :=
+  r.source == s.source && r.rank == s.rank && r.category == s.category &&
+  r.mandatory == s.mandatory && r.regime == s.regime &&
+  r.interpretiveCommitments == s.interpretiveCommitments &&
+  r.protectedParty == s.protectedParty && r.enumeration == s.enumeration &&
+  r.fiction == s.fiction && r.coupledArticleJustification == s.coupledArticleJustification &&
+  r.delegatedFrom == s.delegatedFrom && r.authorizes == s.authorizes &&
+  r.derivedFrom == s.derivedFrom && r.mutatis == s.mutatis &&
+  same r.references s.references && same r.normPremises s.normPremises &&
+  same r.adaptedNorms s.adaptedNorms &&
+  r.adaptedGrantEvent == s.adaptedGrantEvent && r.closedHistory == s.closedHistory
+
+theorem sameAuthority.preserves {r s : StatutoryRule} (h : sameAuthority r s = true) :
+    r.source = s.source ∧ r.regime = s.regime ∧
+      r.interpretiveCommitments = s.interpretiveCommitments := by
+  simp only [sameAuthority,Bool.and_eq_true,beq_iff_eq,and_assoc] at h
+  obtain ⟨source,_,_,_,policy,commitments,_⟩ := h
+  exact ⟨source,policy,commitments⟩
+
 /-- Resolve the full canonical key, including parameters not displayed
     in the printed IR. A specific producer cannot borrow public support. -/
-def align (old new : Program) (cuts : Split) : Except String Projection := do
+private def alignPaths (old new : Program) (cuts : Split) : Except String Projection := do
   let ids := old.rules.map (·.id)
   let splitIds := cuts.map Prod.fst
   unless splitIds.eraseDups == splitIds && splitIds.all (ids.contains ·) do
@@ -119,8 +140,8 @@ def align (old new : Program) (cuts : Split) : Except String Projection := do
     for s in parts do
       unless same attacks (s.overrides.map fun e => (e.target,e.kind,e.reason)) do
         throw ("changed defeat or its grounds: " ++ r.id)
-      unless s.rank == r.rank && s.category == r.category && s.anchor == r.anchor &&
-          s.premiseDate == r.premiseDate && s.primary.canonical == r.primary.canonical &&
+      unless s.anchor == r.anchor && s.exerciseAt == r.exerciseAt &&
+          s.establishedAt == r.establishedAt && s.primary.canonical == r.primary.canonical &&
           same s.claims r.claims && same s.norms r.norms && same s.rebuts r.rebuts do
         throw ("changed judgment or scope: " ++ r.id)
   unless same old.keys new.keys do throw "changed public vocabulary"
@@ -132,6 +153,14 @@ def align (old new : Program) (cuts : Split) : Except String Projection := do
     (members cuts id).mapM fun part => do
       return names.length + new.keys.length + (← locate new.origins (part,k))
   return ⟨split ++ publicKeys ++ privateKeys⟩
+
+/-- A case-specific simulation cannot itself rule out a change in
+    interpretation. Check the authority of every selected path first. -/
+def align (old new : Program) (cuts : Split) : Except String Projection :=
+  if old.rules.all (fun r => new.rules.all fun s =>
+      !(members cuts r.id).contains s.id || sameAuthority r s)
+  then alignPaths old new cuts
+  else .error "changed source or interpretation"
 
 abbrev system := Program.frame
 
@@ -163,10 +192,56 @@ theorem Certificate.preserved {p q : Program} {c : Case} {cuts : Split}
     sameDecision h.projection (p.historyDecision c) (q.historyDecision c) :=
   decision_preserved p q c _ h.steps
 
-structure Report (c : Case) (cuts : Split) where
-  old : Program
-  revised : Program
-  certificate : Certificate old revised c cuts
+theorem Certificate.authority {p q c cuts} (h : Certificate p q c cuts)
+    {r s : StatutoryRule} (hr : r ∈ p.rules) (hs : s ∈ q.rules)
+    (part : s.id ∈ members cuts r.id) :
+    sameAuthority r s = true := by
+  have paths := h.paths
+  unfold align at paths
+  split at paths
+  · rename_i checked
+    have yes := List.all_eq_true.mp (List.all_eq_true.mp checked r hr) s hs
+    simpa [part] using yes
+  · contradiction
+
+/-- The same source record can appear in different statutes. Generated
+    paths belong to the invoking statute, as in the public export. -/
+def owners (laws : List StatutePackage) :=
+  laws.flatMap fun m => m.declaredRuleIds.map (·,m.statuteId)
+
+def sameOwners (before after : List StatutePackage) (p : Program) (cuts : Split) : Bool :=
+  let old := owners before
+  let revised := owners after
+  p.rules.all fun r =>
+    (old.lookup r.id).isSome &&
+      (members cuts r.id).all fun id => revised.lookup id == old.lookup r.id
+
+structure Report (before after : List StatutePackage) (c : Case) (cuts : Split) where
+  old : Application.Assessment before c
+  revised : Application.Assessment after c
+  ownership : sameOwners before after old.program cuts = true
+  certificate : Certificate old.program revised.program c cuts
+
+theorem Report.owner {before after c cuts} (a : Report before after c cuts)
+    {r : StatutoryRule} (hr : r ∈ a.old.program.rules) {id : String}
+    (part : id ∈ members cuts r.id) :
+    (owners after).lookup id = (owners before).lookup r.id := by
+  have ownersMatch := a.ownership
+  unfold sameOwners at ownersMatch
+  have matched := List.all_eq_true.mp ownersMatch r hr
+  exact eq_of_beq (List.all_eq_true.mp (Bool.and_eq_true_iff.mp matched).2 id part)
+
+private theorem accepted {laws c} (a : Application.Assessment laws c) :
+    a.decision = a.program.historyDecision c := by
+  rw [Application.Assessment.decision,a.replay,a.visible,Program.effectLayers_decision]
+  simp only [Program.historyDecision,Case.atRecord_idem]
+
+/-- Preservation concerns the actual accepted decisions, including open
+    records that reuse the adjudicative result for procedural closure. -/
+theorem Report.preserved {before after c cuts} (r : Report before after c cuts) :
+    sameDecision r.certificate.projection r.old.decision r.revised.decision := by
+  rw [accepted,accepted]
+  exact r.certificate.preserved
 
 private def certify (p q : Program) (c : Case) (v : Projection) (l : EvalLayer)
     (maxBits : Nat) : Except String (PLift (Simulation (system p c l) (system q c l)
@@ -180,18 +255,22 @@ private def certify (p q : Program) (c : Case) (v : Projection) (l : EvalLayer)
 /-- Exhaustive local proof search for small partitions, after checking
     the declarations, record, stipulations, transition inputs and all layers. -/
 def audit (before after : List StatutePackage) (c : Case) (cuts : Split)
-    (maxBits : Nat) : Except String (Report c cuts) := do
-  let p ← buildProgram before c
-  let q ← buildProgram after c
-  let _ ← Application.checkedDecision p c
-  let _ ← Application.checkedDecision q c
-  match h : align p q cuts with
-  | .error msg => throw msg
-  | .ok v =>
-    let e ← certify p q c v .epistemic maxBits
-    let a ← certify p q c v .adjudicative maxBits
-    let z ← certify p q c v .pleadingClosure maxBits
-    return ⟨p,q,v,h,fun | .epistemic => e.down | .adjudicative => a.down
-                         | .pleadingClosure => z.down⟩
+    (maxBits : Nat) : Except String (Report before after c cuts) := do
+  let old ← Application.assess before c
+  let revised ← Application.assess after c
+  let p := old.program
+  let q := revised.program
+  if own : sameOwners before after p cuts then
+    match h : align p q cuts with
+    | .error msg => throw msg
+    | .ok v =>
+      let e ← certify p q c v .epistemic maxBits
+      let a ← certify p q c v .adjudicative maxBits
+      let z ← certify p q c v .pleadingClosure maxBits
+      return ⟨old,revised,own,v,h,fun
+        | .epistemic => e.down
+        | .adjudicative => a.down
+        | .pleadingClosure => z.down⟩
+  else throw "changed owning statute"
 
 end LexKernel.RulePartition

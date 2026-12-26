@@ -347,3 +347,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [DatedEffects](LexKernel/Semantics/DatedEffects.lean)는 전이 합성에 쓰이는 날짜마다 원본 기록을 다시 선택하고 이력 계산과 전이 검사를 수행합니다. [행사의 선행 요건](../docs/semantics/causal-composition.md)과 [지역 효과](../docs/semantics/local-effects.md)는 이 계산을 공유합니다.
 
 [우선관계의 성립 조건](../docs/semantics/normative-semantics.md#우선-근거의-선언과-검증)은 선언할 때 검사합니다. `NormRank.atLeast`와 `NormRank.above`는 각각 동급 이상과 엄격한 상위를 뜻합니다. `NormRank.coversLevel`은 평가기가 수치로 표현한 같은 비교입니다. 반박은 생산자별 등급과 표준화한 판단을 함께 확인합니다.
+
+[규칙 분할](../docs/semantics/rule-partition.md)의 `Report.preserved`는 같은 사건에 대해 검증한 두 `Assessment`의 실제 결정에서 규칙과 판단의 대응을 증명합니다.
