@@ -1,5 +1,7 @@
 # Rust adapters
 
+The audit checks the compatibility fields against the first eligible item in the full conclusion list. A pending validity tag binds one nonempty JSON string.
+
 `lexctl` runs at the checkout root. `main.rs` composes Lean subprocesses, file access and the isolated interpretation adapter. The pinned dependency graph is in `Cargo.lock`.
 
 - [strict_json.rs](src/strict_json.rs) rejects duplicate field names in evaluation requests and review sheets before interpreting the decoded input. Repeating a field name in separate objects is allowed.

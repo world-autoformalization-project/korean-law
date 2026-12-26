@@ -6,6 +6,15 @@ import LexKernel.NormativeIR.Grounding
 namespace LexKernel.ActFindingTests
 open Application Lean Ports
 
+private def cureCondition := "보완 \"A\"\n기한"
+private def pending : Judgment := .validity "first" (.pendingVoid cureCondition)
+private def multiple : List Judgment := [.institution "context" [], pending, .validity "second" .valid]
+private def shown : Json := .mkObj (conclusionFields multiple)
+#guard validityTag .valid == "valid" && validityTag .void == "void"
+#guard validityTag (.pendingVoid cureCondition) == "pendingVoid " ++ (Json.str cureCondition).compress
+#guard optional shown "validity" == .str ("LexKernel.LegalValidity." ++ validityTag (.pendingVoid cureCondition))
+#guard optional shown "effect" == .null && optional shown "conclusions" == toJson (multiple.map judgment)
+
 /-- The exercise model retains its original K₃ result at every record
     cutoff, including unknown dates and later disclosures. -/
 theorem exercise_preserved (e : InstitutionalAct) (atDate : Date) (h : e.basis = .exercise) :
