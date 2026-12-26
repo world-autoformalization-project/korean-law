@@ -4478,12 +4478,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-1",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
@@ -4704,12 +4706,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-2",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
@@ -5418,12 +5422,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-3",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",

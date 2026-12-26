@@ -1678,12 +1678,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "retrialRequestDate",
           "enumeration": null,
           "id": "RULE-CCA-47-5",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "retrialRequestDate",
           "commitments": [
             {
               "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
@@ -1833,12 +1835,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CCA-47-5-DISMISS",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함",
@@ -2058,12 +2062,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CCA-47-5-REPEAT",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "retrialDismissalDate",
           "commitments": [
             {
               "choice": "이유 없다는 실제 기각결정의 존재·효력을 확인함",
@@ -2085,7 +2091,7 @@
         },
         "replacedClause": "forum"
       },
-      "anchor": "retrialDismissalDate",
+      "anchor": "asOf",
       "article": "제47조 제5항",
       "authorizes": [],
       "canonical": null,

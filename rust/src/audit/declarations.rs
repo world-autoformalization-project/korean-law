@@ -215,7 +215,7 @@ fn label(rule: &V, field: &str) -> Result<&'static str> {
 /// The kernel determines which interpretations the combined path permits.
 pub(super) fn check_adaptation(invoking: &V, model: &V, child: &V) -> Result<()> {
     let origin = |r: &V| {
-        json!({"id":r["id"],"source":r["source"],
+        json!({"id":r["id"],"source":r["source"],"anchor":r["anchor"],
             "regime":r["regime"],"enumeration":r["enumeration"]})
     };
     let mut original = origin(model);
@@ -226,7 +226,9 @@ pub(super) fn check_adaptation(invoking: &V, model: &V, child: &V) -> Result<()>
         "replacedClause":invoking["mutatis"]["replaceClause"]
     });
     ensure!(
-        child["adaptationContext"] == expected && child["commitments"] == invoking["commitments"],
+        child["adaptationContext"] == expected
+            && child["commitments"] == invoking["commitments"]
+            && child["anchor"] == invoking["anchor"],
         "inconsistent adaptation context"
     );
     Ok(())
@@ -253,9 +255,10 @@ pub(super) fn interpretations(r: &V) -> Result<String> {
     let origin = |role: &str, title: &str| -> Result<String> {
         let source = &context[role];
         Ok(format!(
-            "- {title} {} · 원문 {} · {} · {}\n",
+            "- {title} {} · 원문 {} · 판본 기준 {} · {} · {}\n",
             nonblank(&source["id"])?,
             nonblank(&source["source"])?,
+            nonblank(&source["anchor"])?,
             label(source, "regime")?,
             if source["enumeration"].is_null() {
                 "열거 방식 미분류"

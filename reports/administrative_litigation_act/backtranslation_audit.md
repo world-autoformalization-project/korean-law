@@ -1066,9 +1066,9 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
-- 준용을 정한 규칙 RULE-AL-29-2-STAY-2017 · 원문 AL-ART-29-2-2017 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-29-2-STAY-2017 · 원문 AL-ART-29-2-2017 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY-2017` · 검토 대기
@@ -1087,9 +1087,9 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
-- 준용을 정한 규칙 RULE-AL-29-2-LIFT-2017 · 원문 AL-ART-29-2-2017 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-29-2-LIFT-2017 · 원문 AL-ART-29-2-2017 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT-2017` · 검토 대기
@@ -1108,9 +1108,9 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
-- 준용을 정한 규칙 RULE-AL-29-2-STAY · 원문 AL-ART-29-2 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-29-2-STAY · 원문 AL-ART-29-2 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY` · 검토 대기
@@ -1129,9 +1129,9 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
-- 준용을 정한 규칙 RULE-AL-29-2-LIFT · 원문 AL-ART-29-2 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-29-2-LIFT · 원문 AL-ART-29-2 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
-- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT` · 검토 대기
@@ -1150,9 +1150,9 @@
 - 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_invokes_agency_binding(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-6 · 외부 전제 불허
 - 원규칙 RULE-AL-30-1
-- 준용을 정한 규칙 RULE-AL-23-6 · 원문 AL-ART-23-6 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-23-6 · 원문 AL-ART-23-6 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 제30조제1항 → 취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함 (제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음)
-- 준용한 원규칙 RULE-AL-30-1 · 원문 AL-ART-30-1 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-30-1 · 원문 AL-ART-30-1 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
 - 대조 항목 ‘제30조제1항’ → `/derivedFrom` = `RULE-AL-30-1` · 검토 대기
@@ -1176,9 +1176,9 @@
 - 판단 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-1-CANCEL-2017, RULE-AL-29-1-CANCEL · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant) · 도출 후보 RULE-AL-30-3 · 외부 전제 불허
 - 원규칙 RULE-AL-30-2
-- 준용을 정한 규칙 RULE-AL-30-3 · 원문 AL-ART-30-3 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-30-3 · 원문 AL-ART-30-3 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 신청에 따른 처분 → 신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈 (직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음)
-- 준용한 원규칙 RULE-AL-30-2 · 원문 AL-ART-30-2 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-AL-30-2 · 원문 AL-ART-30-2 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 cause은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
 - 대조 항목 ‘취소되는 경우’ → `/establishedAt` = `adminFinalDate` · 검토 대기
@@ -1202,9 +1202,9 @@
 - 지지 경로 참조 /pre/args/1/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-CURE · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-1
-- 준용을 정한 규칙 RULE-AL-8-2-CURE · 원문 AL-ART-8-2 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-8-2-CURE · 원문 AL-ART-8-2 · 판본 기준 cureObstacleEndedDate · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [openForPlane2] 민사소송법 → 국외 추완과 별개로 민사소송법 제173조 제1항 단서의 준용 여부를 법률 판단으로 받음 (사유 소멸 당시 당사자가 외국에 있었다는 사실과 그 사실에 30일을 적용할 근거를 구분함)
-- 준용한 원규칙 RULE-CIVPROC-173-1 · 원문 CIVPROC-ART-173-1 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-CIVPROC-173-1 · 원문 CIVPROC-ART-173-1 · 판본 기준 cureObstacleEndedDate · 문언 한정 · 열거 방식 미분류
 - 원형 요건 period은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
 - 원형 해석 참고 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
@@ -1231,9 +1231,9 @@
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1 (긍정) · 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-EXCLUSION · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-2
-- 준용을 정한 규칙 RULE-AL-8-2-EXCLUSION · 원문 AL-ART-8-2 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-AL-8-2-EXCLUSION · 원문 AL-ART-8-2 · 판본 기준 cureObstacleEndedDate · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함 (원래 소송행위의 기간에 적용할 규정은 별도임)
-- 준용한 원규칙 RULE-CIVPROC-173-2 · 원문 CIVPROC-ART-173-2 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-CIVPROC-173-2 · 원문 CIVPROC-ART-173-2 · 판본 기준 cureObstacleEndedDate · 문언 한정 · 열거 방식 미분류
 - 원형 요건 missed은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-NO-ADJUSTMENT` · 검토 대기

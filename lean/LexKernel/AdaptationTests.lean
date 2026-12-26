@@ -53,10 +53,11 @@ private def later (sourceClosed : Bool) := {adapt none with
     source := {base.source with startDate := ⟨2021,1,1⟩}
     closedHistory := sourceClosed}
 
-theorem adapted_history (original sourceClosed : Bool) :
-    (((expandMutatis [{base with closedHistory := original},later sourceClosed]).toOption.bind
-      (·.getLast?)).map fun r => (r.id,r.source.startDate,r.closedHistory)) =
-      some ("borrowed",⟨2021,1,1⟩,sourceClosed) := by rfl
+theorem adapted_history (original sourceClosed : Bool) (modelDate invokingDate : String) :
+    (((expandMutatis [{base with closedHistory := original,anchor := modelDate},
+      {later sourceClosed with anchor := invokingDate}]).toOption.bind
+      (·.getLast?)).map fun r => (r.id,r.source.startDate,r.closedHistory,r.anchor)) =
+      some ("borrowed",⟨2021,1,1⟩,sourceClosed,invokingDate) := by rfl
 
 -- Changing only the borrowed text's history cannot decide the negation
 -- of a missing adapted path, even with an active public producer.
@@ -85,6 +86,37 @@ private def shortened := Cessation.shorten {adapt none with closedHistory := tru
 -- The adapting provision decides whether the borrowed route is available.
 -- Its independent public alternatives do not replace the named witness.
 private def entry := {adapt none with primary := .institution "apply" []}
+
+-- Even when the same event selected the model's edition, it can have
+-- an independent role in the retained requirements and counterproof.
+private def datedModel := {base with
+  anchor := "occurrence"
+  pre := .both base.pre (.temporal (.dayLE (.event "occurrence") .asOf))
+  exc := some (.temporal (.onOrBefore "disproof" "occurrence"))}
+private def datedCase (filing : Date) (event counter : Option Date) :
+    Except String (Option Truth3) := do
+  let invoke := {later false with anchor := "application",primary := entry.primary}
+  let c : Case := {
+    timeline := ⟨⟨2022,1,1⟩,fun
+      | "application" => some filing
+      | "occurrence" => event
+      | "disproof" => counter
+      | _ => none⟩
+    fact := fun k => if k == "specialFiling" then some (.flag true) else none
+    slot := fun _ => none}
+  let rules := [datedModel,invoke]
+  let p ← buildProgram [{lawPath := "test", statuteId := "test", title := "test", rules}] c
+  let result := Semantics.refEvalProgram (p.compile c .epistemic) (p.environment c) .epistemic
+  return (p.rules.find? (·.id == "borrowed")).map fun r => p.supportTruth result r r.primary
+
+private def early : Date := ⟨2020,1,1⟩
+#guard (datedCase early (some cutoff) (some early)).toOption == some none
+#guard (datedCase cutoff (some ⟨2019,1,1⟩) (some early)).toOption == some (some .tTrue)
+#guard (datedCase cutoff (some early) (some cutoff)).toOption == some (some .tTrue)
+#guard (datedCase cutoff (some early) (some early)).toOption == some (some .tFalse)
+#guard (datedCase cutoff none (some early)).toOption == some (some .tUnknown)
+#guard (datedCase cutoff (some early) none).toOption == some (some .tUnknown)
+
 private def yes := ConditionExpr.fact "yes" "yes"
 private def openFact := ConditionExpr.fact "open" "open"
 private def rival := {base with id := "rival", pre := yes, primary := entry.primary}

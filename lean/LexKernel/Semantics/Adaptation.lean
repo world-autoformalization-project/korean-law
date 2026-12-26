@@ -84,7 +84,10 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         -- the same public judgment cannot activate this provision.
         | none, none => pure (.supportedBy r.id r.primary)
       expanded := expanded ++ [{ target with
-        id := spec.derivedRuleId, source := r.source, closedHistory := r.closedHistory
+        id := spec.derivedRuleId
+        -- The invocation selects its own edition. Date tests, exercise
+        -- events and other facts of the retained model keep their roles.
+        source := r.source, anchor := r.anchor, closedHistory := r.closedHistory
         title := r.title ++ " (준용 전개)"
         -- Borrowing a rule does not confer its rank or its power to delegate.
         rank := r.rank, delegatedFrom := r.delegatedFrom, authorizes := []

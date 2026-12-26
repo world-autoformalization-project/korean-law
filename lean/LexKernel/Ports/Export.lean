@@ -81,7 +81,8 @@ def adaptationContext (rules : List StatutoryRule) (r : StatutoryRule) : Option 
   let spec ← invoking.mutatis
   let model ← rules.find? (·.id == modelId)
   let origin := fun (a : StatutoryRule) =>
-    [("id",Json.str a.id), ("source",Json.str a.source.id)] ++ interpretationFields a
+    [("id",Json.str a.id), ("source",Json.str a.source.id), ("anchor",Json.str a.anchor)] ++
+      interpretationFields a
   return ("adaptationContext",.mkObj [
     ("replacedClause",.str spec.replaceClause),
     ("invoking",.mkObj (origin invoking)),

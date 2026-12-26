@@ -223,7 +223,7 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [`replaceClause`의 대상](../docs/semantics/normative-semantics.md)은 원문 요건의 모든 성공 분기에 필요한 한 개의 긍정 절로 표시한다. 전이가 없는 준용에서는 준용 규칙의 `primary`에 그 규정의 적용 판단을 둔다. 전개 경로의 `premises`에서 이 규칙을 찾아 준용 자체의 판단 근거와 `normPremises`를 추적한다.
 
-전개 경로의 `interpretiveAssumptions`와 내보내기의 `commitments`는 준용을 정한 조문의 해석 선택이다. 원형의 해석 선택은 양쪽에서 `adaptationContext.model.commitments`로 찾는다. `invoking`과 `model`은 각 규칙·원문 식별자와 선언한 해석 범위·열거 방식을, `replacedClause`는 교체한 절을 표시한다.
+전개 경로의 `interpretiveAssumptions`와 내보내기의 `commitments`는 준용을 정한 조문의 해석 선택이다. 원형의 해석 선택은 양쪽에서 `adaptationContext.model.commitments`로 찾는다. `invoking`과 `model`은 각 규칙·원문 식별자, 판본 기준일, 해석 범위와 열거 방식을, `replacedClause`는 교체한 절을 표시한다. 전개 경로의 판본은 `invoking.anchor`로 선택한다. 원형에서 물려받은 시간 요건이나 단서에 쓰인 사건 날짜는 그대로 판정한다.
 
 판결에 따른 효력 종료는 `Cessation.Policy`로 등록된 근거에서만 읽는다. `Cessation.close`는 평가 사본의 시간 범위를 줄이며 출처와 판단 내용은 보존한다.
 

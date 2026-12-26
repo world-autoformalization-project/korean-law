@@ -44,10 +44,20 @@ test("an earlier receipt cannot borrow a power acquired later", () => {
   assert.equal(out.rules["RULE-HL-6_2-NOTICE"].pleadingClosure, "true");
   const t = transition(out, implied);
   assert.deepEqual([t.power, t.exercise, t.valid, t.effective], ["false", "true", "false", "false"]);
-  const beforeEnactment = evaluate(request("2026-09-01", { renewedByDemand: true },
-    { terminationNoticeReceiptDate: "2019-02-01" }));
-  assert.equal(beforeEnactment.error, undefined);
-  assert.ok(!beforeEnactment.rules[demand]);
+});
+test("the current referral cannot establish authority at a pre-enactment receipt", () => {
+  for (const impliedRenewal of [false,true]) {
+    const out = evaluate(request("2026-09-01", {
+      renewedByDemand: true, renewedByImpliedRenewal: impliedRenewal
+    }, { terminationNoticeReceiptDate: "2019-02-01" }));
+    const t = transition(out, demand);
+    assert.equal(out.rules[demand].anchorDefaulted, false);
+    assert.equal(out.rules[demand].pleadingClosure, "unknown");
+    assert.deepEqual([t.power, t.exercise, t.valid, t.effective],
+      ["unknown", "unknown", "unknown", "unknown"]);
+    // The same state can have an independent ground in the older provision.
+    assert.equal(t.state, impliedRenewal ? "true" : "unknown");
+  }
 });
 test("power alone and an independently established end of lease stay distinct", () => {
   const out = evaluate(request("2026-05-01", { tenantSentTerminationNotice: false, leaseEnded: true }));
