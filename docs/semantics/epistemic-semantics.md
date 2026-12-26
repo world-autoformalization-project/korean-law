@@ -12,7 +12,7 @@
 
 ## 근사 결과와 가능한 값
 
-[근사 결과](../../lean/LexKernel/Semantics/Approx.lean) `r`의 구체화 `γ(r)`는 `val`이 나타내는 정상값에 `canErr`가 참일 때만 오류를 더한 집합입니다. `ApproxResult.inGamma_of_val_none`은 정상값이 없는 두 경우를 구별합니다.
+[근사 결과](../../lean/LexKernel/Semantics/AbstractTruth.lean) `r`의 구체화 `γ(r)`는 `val`이 나타내는 정상값에 `canErr`가 참일 때만 오류를 더한 집합입니다. `ApproxResult.inGamma_of_val_none`은 정상값이 없는 두 경우를 구별합니다.
 
 | 불리언 근사 결과 | 가능한 결과 |
 |---|---|

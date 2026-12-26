@@ -1,5 +1,5 @@
 import LexKernel.Semantics.Case
-import LexKernel.Semantics.Approx
+import LexKernel.Semantics.IntervalArithmetic
 
 namespace LexKernel
 open Semantics

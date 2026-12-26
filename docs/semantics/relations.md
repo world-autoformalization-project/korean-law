@@ -7,7 +7,7 @@
 | `filter`, `groupBy`, `orderBy` | 소속과 조건의 논리곱, 관찰한 키별 분할, 지정한 순서로 정렬 |
 | `existsWhere`, `forAll` | 열린 명단에서 확정 증인이나 반례가 없으면 미정. 닫힌 빈 명단에서는 각각 거짓과 참 |
 | `aggregate`, `quorum` | 음수가 아닌 가중치를 합산하고 하한과 상한을 정족수와 비교. 가능한 구성원은 상한에만 기여 |
-| `share` | 다른 청구인들의 합계 구간을 사용해 [비례배분 경계](../../lean/LexKernel/Semantics/Approx.lean)를 계산 |
+| `share` | 다른 청구인들의 합계 구간을 사용해 [비례배분 경계](../../lean/LexKernel/Semantics/ProRata.lean)를 계산 |
 
 `aggregate_sound`는 각 행의 실제 기여액이 소속을 반영한 구간에 속할 때 합계의 경계를 증명한다. 열린 명단의 추가 기여액에는 유한한 상한을 두지 않는다. `uncertain_no_guarantee`와 `open_no_guarantee`는 각각 미확정 자격과 열린 명단에서 배분 하한이 0임을 보인다. [가상 상속과 의결](../../lean/LexKernel/RelationTests.lean)은 같은 연산으로 상속인 추가에 따른 지분 변화, 의석 공석과 출석 가중치를 검사한다. 이 예시의 수치는 법령에 등록하지 않았다.
 

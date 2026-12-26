@@ -14,7 +14,7 @@
 | domain 8–10 | 충돌·원자성, 생성물 일치, 기초 해석 기록 | [Rust 변이 검사](../rust/src/tests.rs), [보고서 생성](../rust/src/audit.rs), 엄격 검사. 미사용 슬롯 선언의 전수 검출은 별도 공백이다. |
 | domain 11–16, 18, 21 | K3, 증명책임, 배제·무효, 순환, 미정 산식 | [커널 정리](../lean/LexKernel/Semantics/KernelTheorems.lean), [순환 사례](../lean/LexKernel/Semantics/Dependencies.lean), [인허가 사례](../lean/LexKernel/LicensingTests.lean). 기존 다섯 의존 모드와 비교식별 증거 API는 폐지했다. |
 | domain 17, 19–20, 22–23 | 단계별 수정, 우선순위, 상호 수정 반례 | [변경 경로 검사](../lean/LexKernel/RevisionTests.lean)는 분기와 동순위 거부, 수권자 대체 실패, 지위에 대한 위계별 반박을 확인한다. 필드별 자동 병합과 매개변수 패치의 조합 검사는 이관하지 않았다. |
-| domain 24–25 | 구간 정밀도, 배분 상하한 | [근사 정리](../lean/LexKernel/Semantics/Approx.lean), [배분 반례](../tests/adversarial-semantics.test.mjs). 일반 정리의 가정과 등록 사례의 입력 범위를 구별한다. |
+| domain 24–25 | 구간 정밀도, 배분 상하한 | [구간 정리](../lean/LexKernel/Semantics/IntervalArithmetic.lean), [배분 정리](../lean/LexKernel/Semantics/ProRataSafety.lean), [배분 반례](../tests/adversarial-semantics.test.mjs). 일반 정리의 가정과 등록 사례의 입력 범위를 구별한다. |
 | harness 1–2 | 검사 단계, 골격 생성, 해시 고정 | 엄격 검사, [CLI](../tests/cli.test.mjs), Rust 재해시 실패 검사. |
 | housing_lease 1–5 | 갱신 민감도, 시행령 버전, 차임·배상액, 준용, 등기 | 법령 회귀와 시점 경계 검사. 책임과 산정, 통지 권능과 해지 결과를 나누어 확인한다. |
 | interpretive 1–6 | 요인 평가, 권위 상한, 모드, 간접 영향 | 법령 회귀의 엄격·탐색 비교와 권위 위장 거부. [세 모드와 영향 경로](../tests/interpretation.test.mjs)를 검사한다. 동적 플러그인과 외부 권위 등급 행렬은 지원하지 않는다. |

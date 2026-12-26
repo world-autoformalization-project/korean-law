@@ -1,5 +1,5 @@
 import LexKernel.Semantics.FiniteRelation
-import LexKernel.Semantics.Approx
+import LexKernel.Semantics.ProRata
 
 /-! Shared pro-rata allocation over a bounded or open population.
     Both composition and grouped applications use this implementation.
