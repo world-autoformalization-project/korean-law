@@ -1,6 +1,7 @@
 import LexKernel.DefeatReportTests
 import LexKernel.RequiredPremiseTests
 import LexKernel.Semantics.PositiveSupport
+import LexKernel.ReferenceInputs
 import LexKernel.Core
 import LexKernel.CatalogTests
 import LexKernel.AssessmentTests

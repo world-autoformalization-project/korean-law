@@ -2641,21 +2641,6 @@ theorem must_allocLo_sum_le_capLo_with_may
   rw [hMapEq] at h1
   exact Nat.le_trans h1 (must_allocLo_sum_le_capLo (entries.map Prod.fst) capLo)
 
-/-! ## 6. Unified `ApproxResult` Combinators & Projector Bridges (Retires Legacy `EvalInt`/`CondEval`) -/
-
-/-- List conjunction/disjunction and guardedFallback over `ApproxResult ApproxBool`. -/
-def abAndList : List (ApproxResult ApproxBool) → ApproxResult ApproxBool
-  | []      => ApproxResult.ok .tTrue
-  | x :: xs => abAnd x (abAndList xs)
-
-def abOrList : List (ApproxResult ApproxBool) → ApproxResult ApproxBool
-  | []      => ApproxResult.ok .tFalse
-  | x :: xs => abOr x (abOrList xs)
-
-def abGuardedFallback (usePrimary : Bool) (primary fallback : ApproxResult ApproxBool) :
-    ApproxResult ApproxBool :=
-  if usePrimary then primary else fallback
-
 /-- Conservative projection from `ApproxResult ApproxBool` to `Truth3`:
     any possible error (`canErr = true`) stays `.tUnknown` rather than falsely claiming `.tTrue`/`.tFalse`. -/
 def approxBoolToTruth3 (r : ApproxResult ApproxBool) : Truth3 :=
@@ -2671,51 +2656,6 @@ theorem approxBoolToTruth3_definite_iff (a : ApproxResult ApproxBool) (b : Bool)
       ∀ z, a.inGamma ApproxBool.mem z ↔ z = some b := by
   rcases a with ⟨_|(_|_|_), _|_⟩ <;> cases b <;>
     simp [approxBoolToTruth3, Option.forall, Bool.forall_bool, ApproxResult.inGamma, ApproxBool.mem]
-
-def evalMismatchCmpApprox : CmpOp → ApproxResult ApproxBool
-  | .eq => ApproxResult.ok .tFalse
-  | .ne => ApproxResult.ok .tTrue
-  | _   => ApproxResult.definitelyErr
-
-private def anyLookupKeyMissing : List (String × LookupKeyVal) → Bool
-  | [] => false
-  | (_, .missing) :: _ => true
-  | _ :: rest => anyLookupKeyMissing rest
-
-private def extractLookupStringKeys : List (String × LookupKeyVal) → Option (List (String × String))
-  | [] => some []
-  | (k, .strVal v) :: rest =>
-    match extractLookupStringKeys rest with
-    | some tail => some ((k, v) :: tail)
-    | none => none
-  | _ :: _ => none
-
-/-- Unified AFT Bi-Temporal Table Lookup returning `ApproxResult ApproxInt`. -/
-def lookupTableApproxInt
-    (rows : List BiTemporalRow) (asOf : Date)
-    (keys : List (String × LookupKeyVal)) (col : String) (fallback : Option Int) :
-    ApproxResult ApproxInt :=
-  if anyLookupKeyMissing keys then
-    ApproxResult.ok ApproxInt.top
-  else
-    match extractLookupStringKeys keys with
-    | none =>
-      match fallback with
-      | some v => ApproxResult.ok (ApproxInt.exact v)
-      | none   => ApproxResult.definitelyErr
-    | some resolvedKeys =>
-      let matched := rows.find? fun r =>
-        asOf.inPeriod r.effectiveFrom r.effectiveTo &&
-        rowMatchesKeys r resolvedKeys
-      match matched with
-      | none =>
-        match fallback with
-        | some v => ApproxResult.ok (ApproxInt.exact v)
-        | none   => ApproxResult.definitelyErr
-      | some r =>
-        match r.values.find? (fun p => p.1 == col) with
-        | some (_, v) => ApproxResult.ok (ApproxInt.exact v)
-        | none        => ApproxResult.definitelyErr
 
 /-! ### Exact-Value & Unbounded-Bound Lemmas for Downstream Statute Invariants -/
 
@@ -2970,58 +2910,3 @@ theorem aiAdd_if_min_top_eq (curr f : Int) :
     ApproxInt.top, intMax, Int.le_refl]
 
 end LexKernel.Semantics
-
-namespace LexKernel
-
-open LexKernel.Semantics
-
-/-- Bridges `NullableInt` into unified `ApproxResult ApproxInt` (retiring legacy `EvalInt`). -/
-def NullableInt.toApproxInt : NullableInt → ApproxResult ApproxInt
-  | .num v       => ApproxResult.ok (ApproxInt.exact v)
-  | .missing     => ApproxResult.ok ApproxInt.top
-  | .nullVal     => ApproxResult.definitelyErr
-  | .epistemic s =>
-    match s.resolvesTo3Opt none with
-    | .tUnknown => ApproxResult.ok ApproxInt.top
-    | _         => ApproxResult.definitelyErr
-
-def StringFactInput.evalCmpStrEpistemicApprox
-    (inp : StringFactInput) (req : Option ProofStandard) (op : CmpOp) (rhs : String) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .omitted  => ApproxResult.ok .tUnknown
-  | .strVal v => ApproxResult.ok (evalStrCmp op v rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
-
-def NullableInt.evalNullCmpEpistemicApprox
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .missing => ApproxResult.ok .tUnknown
-  | .nullVal =>
-    match op with
-    | .eq => ApproxResult.ok .tTrue
-    | .ne => ApproxResult.ok .tFalse
-    | _   => ApproxResult.definitelyErr
-  | .num _   => evalMismatchCmpApprox op
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
-
-def NullableInt.evalIntCmpEpistemicApprox
-    (inp : NullableInt) (req : Option ProofStandard) (op : CmpOp) (rhs : Int) :
-    ApproxResult ApproxBool :=
-  match inp with
-  | .missing => ApproxResult.ok .tUnknown
-  | .nullVal => evalMismatchCmpApprox op
-  | .num x   => ApproxResult.ok (evalIntCmp op x rhs)
-  | .epistemic s =>
-    match s.resolvesTo3Opt req with
-    | .tUnknown => ApproxResult.ok .tUnknown
-    | _         => evalMismatchCmpApprox op
-
-end LexKernel

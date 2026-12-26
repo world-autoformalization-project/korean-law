@@ -379,3 +379,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 - [독립 논증](LexKernel/Application/Arguments.lean)은 쟁점 및 단계와 우선관계를 읽고 공통 평가기를 사용합니다. 성문법의 지지 경로와 이력 추적은 [별도 모듈](LexKernel/Semantics/SupportTrace.lean)에 있습니다.
 
 [공동 사건](../docs/semantics/relations.md)의 전개는 제출한 행과 규칙 주소의 대응을 보존합니다. 다른 행의 전제는 명단에 실제로 들어 있는 행에서만 가져오며, 각 결론의 이름은 생산한 행에서 정합니다.
+
+### 표의 관측과 입력 모형
+
+실행 경로에서는 [Case.tableCell](LexKernel/Semantics/Quantity.lean)이 날짜와 선택값에 해당하는 셀을 읽습니다. 선택값 또는 필요한 시점이 없으면 값은 열려 있습니다. 좌표가 정해졌는데 행이나 열이 없으면 오류입니다. [구체적인 값 보완](LexKernel/Semantics/CompiledSafety.lean)은 열린 관측만 채웁니다. 같은 표 원자료를 읽고 구간 계산이 그 값을 포함하는지 증명합니다.
+
+구버전의 누락값·문자열·진위·슬롯 입력 모형으로 정리를 작성하는 경우 [ReferenceInputs](LexKernel/ReferenceInputs.lean)를 직접 가져옵니다. 이 모듈은 라이브러리 빌드에서 검증하며 실행 파일은 가져오지 않습니다. `lookupTableApproxInt_known`은 확정된 선택값과 기본값 없는 조회에서 참조 모형과 실행 경로가 행·열 누락까지 일치함을 보입니다.

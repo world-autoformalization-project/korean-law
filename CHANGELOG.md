@@ -194,6 +194,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Separate path, joint and review decoding from execution. Input codecs and standalone argument results no longer depend on the statutory effect engine.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Check the grounds of declared overrides and use the same rank comparison for authorization, rebuttals and their public explanations.
+- Move historical input encodings and their comparison proofs to ReferenceInputs. Use one table reader for concrete and abstract evaluation, keeping incomplete coordinates separate from missing cells.
 - Share nonnegative interval bounds across rosters, aggregation and pro-rata allocation. Lean allocation results now extend `Relation.Bounds` and allocation depends only on quantitative semantics.
 - Reuse the dependency graph of each compiled replay when tracing historical inputs for multiple rules and judgments.
 - Split institutional and administrative scenarios by legal question. Keep one fixture reader per family and run every existing assertion.
