@@ -68,21 +68,13 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: npm test -- --scenario-suite "$SUITE"
 
-  lexkernel-harness:
-    name: TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
-    needs: [build-engines, scenario-tests]
-    if: always()
+  audit-reports:
+    name: Seven-gate audit reports (Node 24)
+    needs: build-engines
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - name: Require successful native tests and every scenario suite
-        env:
-          BUILD_RESULT: ${{ needs.build-engines.result }}
-          TEST_RESULT: ${{ needs.scenario-tests.result }}
-        run: |
-          test "$BUILD_RESULT" = success
-          test "$TEST_RESULT" = success
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -94,6 +86,24 @@ jobs:
         with:
           name: lexkernel-audit-reports
           path: reports/
+          if-no-files-found: error
+
+  lexkernel-harness:
+    name: TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
+    needs: [build-engines, scenario-tests, audit-reports]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require native tests, every scenario suite and the seven-gate harness
+        env:
+          BUILD_RESULT: ${{ needs.build-engines.result }}
+          TEST_RESULT: ${{ needs.scenario-tests.result }}
+          AUDIT_RESULT: ${{ needs.audit-reports.result }}
+        run: |
+          test "$BUILD_RESULT" = success &&
+            test "$TEST_RESULT" = success &&
+            test "$AUDIT_RESULT" = success
 
   lean4-verify:
     name: Lean 4 Kernel Proof Verification (lake build)
