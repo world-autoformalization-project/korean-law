@@ -391,3 +391,7 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 구버전의 누락값·문자열·진위·슬롯 입력 모형으로 정리를 작성하는 경우 [ReferenceInputs](LexKernel/ReferenceInputs.lean)를 직접 가져옵니다. 이 모듈은 라이브러리 빌드에서 검증하며 실행 파일은 가져오지 않습니다. `lookupTableApproxInt_known`은 확정된 선택값과 기본값 없는 조회에서 참조 모형과 실행 경로가 행·열 누락까지 일치함을 보입니다.
 
 [단계 간 전달](LexKernel/Semantics/Composition.lean)은 원자료에 파생 주소가 직접 지정되면 거부합니다. 순환 계산의 가정값은 해당 시험의 반환 경로에서만 사용합니다.
+
+### 경로 관측의 인수와 재검사
+
+[PathInput](LexKernel/Semantics/PathInput.lean)은 관계와 관측일을 보관하고, [Reachability](LexKernel/Semantics/Reachability.lean)는 관계를 계산합니다. [PathRecord](LexKernel/Semantics/PathRecord.lean)의 `Projection.attach`는 질의를 받아 사건과 답을 함께 반환합니다. [RecordAdmission](LexKernel/Semantics/RecordAdmission.lean)에서 사건을 인수할 때 법령과 논증의 추가 독자가 읽는 경로를 같은 방식으로 검증합니다. [관측일과 검증 범위](../docs/semantics/reachability.md)를 참조하세요.

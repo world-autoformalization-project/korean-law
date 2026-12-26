@@ -12,6 +12,12 @@ structure Query (k : Kind) where
   target : Entity k
   relation : Relation (Entity k × Entity k)
 
+/-- A graph snapshot retains its own date during historical replay. -/
+structure Snapshot where
+  observed : Date
+  projection : Projection
+  query : Query .party
+
 structure Result where
   forward : Truth3
   reverse : Truth3

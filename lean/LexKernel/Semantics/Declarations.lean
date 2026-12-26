@@ -200,7 +200,7 @@ def linkDeclarations (packages : List StatutePackage) (candidates : List Statuto
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)
   let caps := packages.flatMap (·.aggregateCaps)
-  ObservationKeys.checkReservedUses leaves inputs tables
+  ObservationKeys.checkReservedUses leaves inputs tables observations.val.facts
   QuantitySchema.check rules observations.val.tableReads tables inputs caps
   let mut paymentEvents : List String := []
   for r in rules do

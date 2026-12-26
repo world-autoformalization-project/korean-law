@@ -1,5 +1,4 @@
 import LexKernel.Semantics.PathInput
-import LexKernel.Semantics.Grounding
 
 /-! Positive transitive closure over a finite, possibly incomplete relation. -/
 namespace LexKernel.Reachability
@@ -134,26 +133,6 @@ theorem false_iff (r : Relation (α × α)) (x y : α) :
 open Grounding
 variable {k : Kind}
 
-/-- Resolve identities before projecting a result, which no longer carries
-    the query endpoints. A scope labels a question and cannot supply evidence. -/
-def PathBinding.endpoints (b : PathBinding) (args : List Argument) (c : Case) :
-    Except String (Entity .party × Entity .party) := do
-  let read := fun role kind => do
-    let [a] := args.filter (·.role == role) | throw "missing or ambiguous path role"
-    unless a.kind == kind && !isBlankString a.id do throw "invalid path binding"
-    pure a.id
-  let x ← read b.sourceRole .party
-  let y ← read b.targetRole .party
-  if x == y then throw "identical bound path endpoints"
-  if let some (role,key) := b.numericScope then
-    let label ← read role .scope
-    match c.atRecord.fact key with
-    | some (.number n) =>
-      unless label == toString n do throw "path scope disagrees with numeric observation"
-    | some .absent | none => pure ()
-    | _ => throw "invalid path quantity"
-  return (⟨x⟩,⟨y⟩)
-
 private def acyclic : Nat → List (String × String) → Bool
   | 0, es => es.isEmpty
   | n+1, es =>
@@ -199,26 +178,6 @@ def Query.evaluate (q : Query k) : Except String Result := do
     forwardDistance := exactDistance r.openWorld (a.lookup y) (a'.lookup y)
     reverseDistance := exactDistance r.openWorld (b.lookup x) (b'.lookup x)
     commonLegs := if !r.openWorld && common == common' then common else none }
-
-def Projection.attach (p : Projection) (c : Case) (r : Result) : Case :=
-  let flag : Truth3 → Option Fact
-    | .tTrue => some (.flag true)
-    | .tFalse => some (.flag false)
-    | .tUnknown => none
-  let number := fun (v : Option Nat) => v.map fun n => Fact.number n
-  let values := [(p.flagKey .forward,flag r.forward), (p.flagKey .reverse,flag r.reverse),
-    (p.flagKey .common,flag r.common), (p.lengthKey .forwardDistance,number r.forwardDistance),
-    (p.lengthKey .reverseDistance,number r.reverseDistance),
-    (p.lengthKey .firstLeg,number (r.commonLegs.map Prod.fst)),
-    (p.lengthKey .secondLeg,number (r.commonLegs.map Prod.snd))]
-  -- The graph is a snapshot. Today's links cannot authorize an earlier act.
-  {c with
-    fact := fun key => (values.lookup key).getD (c.fact key)
-    evidenceFrom := fun key =>
-      -- A missing witness has no onset. Never inherit an unrelated input's date.
-      match values.lookup key with
-      | some value => value.map fun _ => c.timeline.asOf
-      | none => c.evidenceFrom key}
 
 /-- A positive walk of exactly n edges. Repeating vertices is allowed. -/
 inductive Walk (es : List (α × α)) (roots : List α) : α → Nat → Prop

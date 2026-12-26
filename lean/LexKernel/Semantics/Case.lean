@@ -1,3 +1,4 @@
+import LexKernel.Semantics.PathInput
 import LexKernel.Semantics.Calendar
 import LexKernel.Semantics.Roster
 
@@ -48,6 +49,9 @@ structure Case where
       delivery. The channel survives historical replay even when its value
       was unavailable at the earlier date. No input parser sets this field. -/
   derivedKeys : List String := []
+  /-- Raw graph for a projection in this record. Its observed values and
+      dates are checked against this query before accepting the record. -/
+  pathQuery : Option Reachability.Snapshot := none
 
 /-- One scoped record. Grouping and allocation may consume it after
     validation but do not define the shape of the input. -/
@@ -76,6 +80,7 @@ def Case.atRecord (c : Case) : Case :=
   let event := fun k => if (c.recorded k).any later then none else c.timeline.event k
   {c with
     timeline := ⟨c.timeline.asOf,event⟩
+    pathQuery := c.pathQuery.filter (fun s => !later s.observed)
     recorded := fun k => if (event k).isSome then c.recorded k else none
     fact := fun k => if visible k then c.fact k else none
     slot := fun k => if visible k then c.slot k else none
@@ -93,6 +98,10 @@ def Case.atRecord (c : Case) : Case :=
     funext k
     cases h : (c.recorded k).any c.timeline.asOf.lt <;>
       cases e : c.timeline.event k <;> simp [h,e]
+  case e_pathQuery =>
+    cases c.pathQuery with
+    | none => rfl
+    | some s => cases h : c.timeline.asOf.lt s.observed <;> simp [Option.filter,h]
   case e_recorded =>
     funext k
     cases h : (c.recorded k).any c.timeline.asOf.lt <;>
@@ -165,6 +174,7 @@ def Case.atExercise (c : Case) (date : Date) : Case :=
   let visible := fun k => !(c.evidenceFrom k).any (date.lt ·)
   {c with
     timeline := ⟨date,event⟩
+    pathQuery := c.pathQuery.filter (fun s => !date.lt s.observed)
     fact := fun k => if visible k then c.fact k else none
     assessment := fun k => if visible k then c.assessment k else none
     slot := fun k => if visible k then c.slot k else none}
@@ -173,7 +183,12 @@ def Case.atExercise (c : Case) (date : Date) : Case :=
     (c.atExercise d).atExercise d = c.atExercise d := by
   unfold Case.atExercise
   dsimp only
-  congr 1 <;> funext k <;> cases h : (c.evidenceFrom k).any (d.lt ·) <;> simp [h]
+  congr 1
+  case e_pathQuery =>
+    cases c.pathQuery with
+    | none => rfl
+    | some s => cases h : d.lt s.observed <;> simp [Option.filter,h]
+  all_goals funext k <;> cases h : (c.evidenceFrom k).any (d.lt ·) <;> simp [h]
 
 theorem Case.onset_deferred (c : Case) (d : Date) (k : String)
     (later : (c.evidenceFrom k).any (d.lt ·) = true) :
