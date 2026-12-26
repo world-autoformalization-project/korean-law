@@ -1,8 +1,17 @@
 import LexKernel.Application.Justification
 import LexKernel.Application.Assessment
+import LexKernel.Semantics.RuleEffects
 
 namespace LexKernel.Application
 open Lean Semantics Ports
+
+/-- Reuse the same program-indexed table as the judgment paths. -/
+def CheckedEffects.ruleEffects {p : Program} [table : p.OriginTable] (a : CheckedEffects p) :
+    List RuleEffect :=
+  have same : a.layers.closure.current.program = p := by
+    rw [a.replayed,p.closure_effects]
+    rfl
+  @HistoryEffects.ruleEffects a.layers.closure (same.symm ▸ table)
 
 /-- Keep the original operative fields. Render the other two readings
     against their own history, with the same rule and subject identity. -/

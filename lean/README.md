@@ -111,7 +111,9 @@
 
 [판단별 정당화](../docs/semantics/justification.md)에서 근거 규칙, 원문, 전제, 증거, 공격 대상과 입증 부담을 확인할 수 있습니다. 명시적 논증망은 동일한 고정점 평가기를 사용합니다.
 
-[효과 귀속 검사](LexKernel/EffectAttributionTests.lean)는 채택된 규칙의 주결론과 추가 결론에 서로 다른 반박을 적용합니다. [규칙별 결과](../docs/semantics/normative-semantics.md)의 금액·의제·지분과 배분·조합은 `Program.primarySupport`를 함께 사용합니다.
+[규칙 효과](LexKernel/Semantics/RuleEffects.lean)는 `HistoryEffects.ruleEffects`로 해당 평가층의 규칙과 기록을 함께 읽습니다. `Program.ruleSupport`가 주결론과 추가 결론별로 구한 지지를 채택 목록과 효과 확정성에 함께 사용합니다. 주결론이 참인 생산자에게만 금액·의제·지분을 귀속합니다. `HistoryEffects.ruleEffects_order`는 선택한 규칙 순서가 보존됨을 보입니다.
+
+응용 계층은 검증된 실행에서 얻은 `RuleEffect`를 공개 JSON으로 변환합니다. 출력의 `status`를 다시 읽어 확정성을 결정하는 경로는 없습니다. 정확한 0원은 확정 금액이며 금전채무의 원금과 이행 금액에는 양수만 인정합니다. [효과 귀속 검사](LexKernel/EffectAttributionTests.lean)는 부분 반박, 계산 오류 가능성, 빈 명부와 누락된 명부를 대조하고 [기존 출력 형식](../docs/semantics/normative-semantics.md)을 검증합니다.
 
 [상관관계](LexKernel/NormativeIR/Judgment.lean)는 수권·의무 선언과 생산자 검증에도 적용합니다. `ConditionExpr.powerPath_correlative`와 `StatutoryRule.declaresPosition_correlative`는 [지지 경로](LexKernel/Semantics/Compile.lean)가 관계를 표현한 쪽에 따라 달라지지 않음을 보입니다.
 

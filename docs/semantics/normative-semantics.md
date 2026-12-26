@@ -14,7 +14,7 @@
 3. `pleadingClosure`는 다른 규범에 의한 배제와 무효화를 반영한 최종 채택입니다. 배제된 규범도 유효할 수 있습니다.
 4. `primarySupport`는 종결층에서 이 규칙이 자기 주결론을 지지하는지 나타냅니다. 지위, 법률행위 효력, 제도적 사실은 각 판단의 `paths[].supportByLayer`에서 근거별로 확인합니다. `conclusions`에는 이 규칙이 지지하는 결론만 남습니다. 부적용만으로 반대 지위나 계약 전체의 유효를 추론하지 않습니다.
 5. 규칙별 `computedValues`, `fiction`, `shares`는 [해당 생산자의 주결론](../../lean/LexKernel/Semantics/Compile.lean)이 참일 때만 표시합니다. 같은 결론을 내는 다른 규칙이나 추가 결론의 지지로 대신할 수 없습니다. 배분과 조합도 같은 경로로 참여를 판정합니다. 조합에서 산식으로 읽는 명목 원금과 실제 배정액은 구별됩니다. [의무의 원금과 이행액](transitions.md)은 의무와 이행 선언에 각각 지정한 판단의 이력을 따릅니다.
-6. `effectFullyDetermined`는 선언한 결론 전체가 지지되고 해당 금액과 지분도 확정되었을 때 참입니다. 결론 하나라도 지지가 거절되면 거짓입니다. 거절이 없고 지지나 금액·지분이 미정이면 미정입니다. [부분 반박 사례](../../lean/LexKernel/EffectAttributionTests.lean)에서는 주결론이 거절돼도 지지된 추가 결론은 남고, 추가 결론만 거절되면 주결론에 귀속된 금액은 남습니다.
+6. `effectFullyDetermined`는 선언한 결론 전체가 지지되고 해당 금액과 지분도 확정되었을 때 참입니다. 결론 하나라도 지지가 거절되면 거짓입니다. 거절이 없고 지지나 금액·지분이 미정이면 미정입니다. [부분 반박 사례](../../lean/LexKernel/EffectAttributionTests.lean)에서는 주결론이 거절돼도 지지된 추가 결론은 남고, 추가 결론만 거절되면 주결론에 귀속된 금액은 남습니다. 금액은 오류 가능성이 없고 양쪽 경계가 같은 유한 정수일 때만 확정됩니다. 가중 지분에는 닫힌 명부가 필요하며 각 지분의 하한과 상한이 같은 유리수여야 합니다. 정확한 0원도 확정 금액이지만 금전채무 기록은 종전대로 양수만 인정합니다. [`AmountReading.known_iff`](../../lean/LexKernel/Semantics/Quantity.lean)와 [`RuleEffect.fullyDetermined_iff`](../../lean/LexKernel/Semantics/RuleEffects.lean)가 이 판정과 규칙의 결론별 지지를 연결합니다.
 
 `exc`는 같은 규칙의 단서, `exclude`는 규칙 사이의 적용 배제, `invalidate`는 규범 효력에 대한 공격입니다. `rebuts`는 개별 판단의 지지 경로에 작용합니다. [고정점](well-founded-semantics.md)과 [증명책임](burden-of-proof.md)을 참고하세요.
 
