@@ -96,8 +96,19 @@ function checkRustBoundary(path,code) {
     assert.doesNotMatch(code,/\binterpretive\b(?=\s*(?:::|as\b|[,};]))|src[\\/]interpretive/,path);
   }
   checkLawAgnostic(path,code);
-  if(/^rust\/src\/(?:audit|protocol)(?:\.rs|\/)/.test(path)) {
-    assert.doesNotMatch(code,/\bstd\s*::\s*(?:\{[^}]*?)?\b(?:fs|process|io|net)\b|\b(?:crate|super)\s*::\s*(?:\{[^}]*?)?\b(?:read|kernel|projections)\b/,path);
+  const pure=/^rust\/src\/(?:audit|protocol|digest)(?:\.rs|\/)/.test(path);
+  if(pure || path.startsWith("rust/src/projections/")) {
+    // Include nested import groups up to the end of the use declaration.
+    const paths=code.replace(/\s*::\s*/g,"::");
+    assert.doesNotMatch(paths,/\bstd::(?:\{[^;]*?)?\b(?:fs|process|io|net)\b/,path);
+    assert.doesNotMatch(paths,/\b(?:crate|super)::(?:super::)*(?:\{[^;]*?)?\b(?:read|kernel|port|review|projections)\b/,path);
+    if(pure) {
+      assert.doesNotMatch(paths,/\b(?:crate|super)::(?:super::)*(?:\{[^;]*?)?\b(?:audit|protocol)\b/,path);
+    }
+  }
+  if(/^rust\/src\/(?:projections|review)(?:\.rs|\/)/.test(path)) {
+    // Only the checked registry decodes a rule's occurrences.
+    assert.doesNotMatch(code,/(?:\[|\.get\s*\()\s*"(?:positionViews|judgmentLinks|validityUses)"/,path);
   }
 }
 const interpretiveLeak=/대법원(?!규칙|장)|전원합의체|헌재|판례|다수설|소수설|통설|학설|\d{2,4}(?:다|두|도|마|카|가합|헌마|헌바|헌라)\d+|import .*Interpretive/i;
@@ -240,4 +251,24 @@ test("Rust checks cover grouped imports and production code after a test module"
     assert.throws(()=>checkRustBoundary("rust/src/audit.rs",code),assert.AssertionError);
   }
   assert.throws(()=>checkRustBoundary("rust/src/main.rs",'#[cfg(test)]\nmod tests;\nconst ID: &str = "RULE-EXAMPLE";'),assert.AssertionError);
+});
+
+test("audit, protocol, digest and projection code cannot call the IO adapters",()=>{
+  for(const path of ["rust/src/audit/source.rs","rust/src/protocol/parse.rs","rust/src/digest.rs","rust/src/projections/statutes.rs"]) {
+    for(const code of [
+      "use std::{collections::{BTreeSet, HashMap}, fs as disk};",
+      "use crate::{digest::digest, port};",
+      "use super::super::{text, review::Materials};",
+      "crate::projections::run(data, true);",
+      "super::kernel().output();"
+    ]) assert.throws(()=>checkRustBoundary(path, code),assert.AssertionError);
+    checkRustBoundary(path,"use crate::{digest::digest, text};");
+  }
+  assert.throws(()=>checkRustBoundary("rust/src/audit/links.rs","use crate::protocol::Model;"),assert.AssertionError);
+  assert.throws(()=>checkRustBoundary("rust/src/protocol.rs","use super::audit::Registry;"),assert.AssertionError);
+  for(const code of ['r["validityUses"]','r.get("judgmentLinks")','ir["positionViews"]']) {
+    assert.throws(()=>checkRustBoundary("rust/src/projections/statutes.rs",code),assert.AssertionError);
+    assert.throws(()=>checkRustBoundary("rust/src/review.rs",code),assert.AssertionError);
+  }
+  checkRustBoundary("rust/src/projections/statutes.rs","use crate::audit::Rule;");
 });

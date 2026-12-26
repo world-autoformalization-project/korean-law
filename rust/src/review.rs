@@ -1,6 +1,6 @@
 //! Rebuild the material a reviewer saw, independently of the recorded decision.
 mod records;
-use crate::{array, audit, port, read, text, V};
+use crate::{array, audit, digest::digest, read, text, V};
 use anyhow::{ensure, Context, Result};
 use serde_json::json;
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
@@ -26,7 +26,7 @@ fn source_files(dir: &Path, extension: &str, files: &mut BTreeMap<String, String
             source_files(&path, extension, files)?;
         } else if path.extension().is_some_and(|ext| ext == extension) {
             let name = path.to_str().context("source path")?.replace('\\', "/");
-            files.insert(name, port::digest(&fs::read_to_string(path)?));
+            files.insert(name, digest(&fs::read_to_string(path)?));
         }
     }
     Ok(())
@@ -43,9 +43,9 @@ fn kernel_digest() -> Result<String> {
         "rust/Cargo.toml",
         "rust/Cargo.lock",
     ] {
-        files.insert(path.to_owned(), port::digest(&fs::read_to_string(path)?));
+        files.insert(path.to_owned(), digest(&fs::read_to_string(path)?));
     }
-    Ok(port::digest(&serde_json::to_string(&files)?))
+    Ok(digest(&serde_json::to_string(&files)?))
 }
 
 fn fingerprint(
@@ -55,30 +55,30 @@ fn fingerprint(
     tests: &BTreeMap<String, V>,
     kernel: &str,
 ) -> Result<String> {
-    Ok(port::digest(&serde_json::to_string(&(
+    Ok(digest(&serde_json::to_string(&(
         ir, sources, links, tests, kernel,
     ))?))
 }
 
-pub struct Materials<'a> {
+pub(crate) struct Materials<'a> {
     trace_count: usize,
     reports: BTreeMap<&'a str, audit::Comparison<'a>>,
-    pub sheets: BTreeMap<String, V>,
+    sheets: BTreeMap<String, V>,
 }
 
 impl<'a> Materials<'a> {
-    pub fn load(ir: &'a V) -> Result<Self> {
+    pub(crate) fn load(registry: &audit::Registry<'a>) -> Result<Self> {
         let links = read("tests/trace.json")?;
         let tests = vectors()?;
         let mut sources = BTreeMap::new();
-        for module in array(&ir["modules"])? {
-            let path = text(&module["path"])?;
+        for module in registry.modules() {
+            let path = module.path();
             sources.insert(
                 path.to_owned(),
                 read(&format!("src/laws/{path}/source_texts.json"))?,
             );
         }
-        let context = fingerprint(ir, &sources, &links, &tests, &kernel_digest()?)?;
+        let context = fingerprint(registry.raw(), &sources, &links, &tests, &kernel_digest()?)?;
         let mut examples: BTreeMap<&str, Vec<&V>> = BTreeMap::new();
         for suite in tests.values() {
             for row in array(suite)? {
@@ -89,10 +89,10 @@ impl<'a> Materials<'a> {
         }
         let mut sheets = BTreeMap::new();
         let mut reports = BTreeMap::new();
-        for module in array(&ir["modules"])? {
-            let path = text(&module["path"])?;
+        for module in registry.modules() {
+            let path = module.path();
             let records = &sources[path];
-            let report = audit::report(module, records, &links)?;
+            let report = module.report(records, &links)?;
             for (section, comparison) in report.reviews() {
                 let id = section.id;
                 ensure!(
@@ -136,11 +136,11 @@ impl<'a> Materials<'a> {
         })
     }
 
-    pub fn trace_count(&self) -> usize {
+    pub(crate) fn trace_count(&self) -> usize {
         self.trace_count
     }
 
-    pub fn report(&self, path: &str, labels: &BTreeMap<String, &str>) -> Result<String> {
+    pub(crate) fn report(&self, path: &str, labels: &BTreeMap<String, &str>) -> Result<String> {
         Ok(self
             .reports
             .get(path)
@@ -148,7 +148,11 @@ impl<'a> Materials<'a> {
             .render(labels))
     }
 
-    pub fn recorded(&self) -> Result<records::Ledger> {
+    pub(crate) fn queue(&self, ledger: &records::Ledger) -> Vec<V> {
+        ledger.queue(&self.sheets)
+    }
+
+    pub(crate) fn recorded(&self) -> Result<records::Ledger> {
         records::load(Path::new("."), &self.sheets)
     }
 }
@@ -205,8 +209,13 @@ fn check(sheet: &V, annotated: &V, signed: bool) -> Result<bool> {
     Ok(true)
 }
 
-pub fn run(ir: &V, id: &str, submitted: Option<V>, export: Option<&str>) -> Result<()> {
-    let materials = Materials::load(ir)?;
+pub(crate) fn run(
+    registry: &audit::Registry,
+    id: &str,
+    submitted: Option<V>,
+    export: Option<&str>,
+) -> Result<()> {
+    let materials = Materials::load(registry)?;
     if id == "--queue" {
         ensure!(
             submitted.is_none() && export.is_none(),
@@ -215,7 +224,7 @@ pub fn run(ir: &V, id: &str, submitted: Option<V>, export: Option<&str>) -> Resu
         let ledger = materials.recorded()?;
         println!(
             "{}",
-            serde_json::to_string_pretty(&ledger.queue(&materials.sheets))?
+            serde_json::to_string_pretty(&materials.queue(&ledger))?
         );
         return Ok(());
     }

@@ -1,5 +1,6 @@
 //! Composition root. Run from the checkout root.
 mod audit;
+mod digest;
 #[path = "../../src/interpretive/mod.rs"]
 mod interpretive;
 mod port;
@@ -76,7 +77,7 @@ fn main() -> Result<()> {
                 String::from_utf8_lossy(&out.stderr)
             );
             let ir = strict_json::parse(std::str::from_utf8(&out.stdout)?)?;
-            audit::validate(&ir)?;
+            let registry = audit::validate(&ir)?;
             if args[0] == "review" {
                 let annotation = if args.len() == 3 {
                     let mut raw = String::new();
@@ -85,9 +86,14 @@ fn main() -> Result<()> {
                 } else {
                     None
                 };
-                return review::run(&ir, &args[1], annotation, args.get(3).map(String::as_str));
+                return review::run(
+                    &registry,
+                    &args[1],
+                    annotation,
+                    args.get(3).map(String::as_str),
+                );
             }
-            projections::run(&ir, args[0] == "sync")
+            projections::run(&registry, args[0] == "sync")
         }
         ["compare"] | ["enact"] => {
             let flag = if args[0] == "enact" {

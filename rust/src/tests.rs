@@ -125,7 +125,7 @@ fn review_boundaries_come_from_rule_identity_even_when_prose_contains_headings()
         "{}\n## Other · heading\nMore text",
         source["verbatimText"].as_str().unwrap()
     );
-    let hash = port::digest(&body);
+    let hash = digest::digest(&body);
     source["verbatimText"] = json!(body);
     source["verbatimHash"] = json!(hash);
     for rule in m["rules"].as_array_mut().unwrap() {
@@ -133,8 +133,18 @@ fn review_boundaries_come_from_rule_identity_even_when_prose_contains_headings()
             rule["sha256"] = json!(hash);
         }
     }
-    let checked = audit::report(m, &sources, &links).unwrap();
+    let registry = audit::validate(&ir).unwrap();
+    assert!(std::ptr::eq(registry.raw(), &ir));
+    let module = &registry.modules()[0];
+    assert!(std::ptr::eq(module.raw(), &ir["modules"][0]));
+    let checked = module.report(&sources, &links).unwrap();
     let (first, sheet) = checked.reviews().next().unwrap();
+    let rule = &module.rules()[0];
+    assert!(std::ptr::eq(first.rule, rule.raw()));
+    assert!(std::ptr::eq(rule.raw(), &ir["modules"][0]["rules"][0]));
+    for label in rule.labels() {
+        assert!(sheet.contains(&format!("- 도출 {label}\n")));
+    }
     let original = first.render(None);
     assert!(sheet.contains(&original));
     assert!(sheet.contains("법령 "));
@@ -303,7 +313,7 @@ fn relocking_a_source_does_not_approve_it() {
         }
         let mut altered = records.clone();
         altered[0]["verbatimText"] = json!("modified");
-        altered[0]["verbatimHash"] = json!(port::digest("modified"));
+        altered[0]["verbatimHash"] = json!(digest::digest("modified"));
         assert!(audit::report(m, &altered, &links).is_err());
         let mut trivial = links.clone();
         let id = text(&m["rules"][0]["id"]).unwrap();
@@ -344,8 +354,11 @@ fn protocol_checks_even_unreachable_updates_and_short_circuits() {
 
 #[test]
 fn source_normalization_preserves_internal_whitespace() {
-    assert_eq!(port::digest("\r\nabc\r\nxyz "), port::digest("abc\nxyz"));
-    assert_ne!(port::digest("a b"), port::digest("ab"));
+    assert_eq!(
+        digest::digest("\r\nabc\r\nxyz "),
+        digest::digest("abc\nxyz")
+    );
+    assert_ne!(digest::digest("a b"), digest::digest("ab"));
 }
 
 #[test]
@@ -421,6 +434,8 @@ fn graph_use_sites_are_audited_independently_of_rendering() {
         links.as_array_mut().unwrap().push(link);
     });
     bad(|links| links[0]["negative"] = json!(!links[0]["negative"].as_bool().unwrap()));
+    bad(|links| links[0]["kind"] = json!("unknown"));
+    bad(|links| links[0]["negative"] = json!("false"));
     bad(|links| links[0]["key"] = json!({"op":"institution","args":["different",[]]}));
     bad(|links| links[0]["site"] = json!("/missing"));
     bad(|links| links[0]["producers"] = json!(["different"]));

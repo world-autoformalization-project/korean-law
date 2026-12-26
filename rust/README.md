@@ -12,6 +12,16 @@ The audit checks the compatibility fields against the first eligible item in the
 
 Build with `npm run build` first. Rust mutation tests use the compiled Lean export. Run `cargo test --locked --manifest-path rust/Cargo.toml` or `npm test`.
 
+## Audit flow
+
+1. [main.rs](src/main.rs) parses the Lean export once. [audit::validate](src/audit/registry.rs) checks the module and rule identities, builds indices and returns a `Registry` borrowing that exact export. Its constructors are private. Both review and projection commands require this checked value.
+2. [judgments](src/audit/judgments.rs) checks each conclusion and its compatibility fields. [occurrences](src/audit/occurrences.rs) decodes `judgmentLinks` and `validityUses` once per rule. [links](src/audit/links.rs) verifies every site against the expression tree, position classes, allowed premises and declared producers. Graphs use the checked declarations. Repeated sites share a graph neighbor but remain separate in a comparison.
+3. [expression](src/audit/expression.rs) checks expression references throughout the module, including nested outputs. [references](src/audit/references.rs) checks declarations and cross-rule targets. [obligations](src/audit/obligations.rs) checks payment paths and displays their terms. Lean determines which grounds apply and computes the amounts.
+4. [review::Materials](src/review.rs) reads the source records, trace file and examples. [source](src/audit/source.rs) verifies hashes, edition bindings, trace targets and table dates. [comparison](src/audit/comparison.rs) uses these records and the checked rule views to build both the standalone review and the module report. The review fingerprint covers Rust sources, so implementation changes require fresh review sheets even when the displayed terms are unchanged.
+5. [projections/statutes.rs](src/projections/statutes.rs) builds graphs and conflict models in memory. [projections.rs](src/projections.rs) checks the inventory and compares or writes the files. Source intake, the audit and review fingerprints share [digest.rs](src/digest.rs) for text normalization and SHA-256.
+
+The audit, digest, protocol and statute projection modules do no filesystem or process I/O. [Architecture tests](../tests/architecture.test.mjs) guard their import boundaries and reject independent reads of judgment links by review and projection code.
+
 Transition audits display the producer, participants, object, jurisdiction, act, event, delay and observed state. Lean verifies the authorization and executes the change of state.
 
 역번역에는 판본 적용 기간 밖의 경로 부재 선언(`closedHistory`), 기존 상태의 종료(`terminatesState`), 판본 종료 후 전이 효과의 처리(`transitionExpiry`)를 표시합니다. 세 필드를 원문 대조 경로로 지정할 수 있습니다. 의무와 전이 모두 존속·종료·미정 중 선언된 처리 방식을 표시합니다.

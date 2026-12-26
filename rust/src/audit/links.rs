@@ -1,8 +1,8 @@
 //! Check the public identities emitted by Lean, then let every adapter read
 //! the same declared occurrences. Pairing a claim with a duty, including
 //! the correct action polarity, belongs to Judgment.views in the kernel.
-use super::{judgment, nonblank, Index};
-use crate::{array, text, V};
+use super::{judgments::judgment, occurrences::Kind, registry::Module};
+use crate::{array, V};
 use anyhow::{ensure, Context, Result};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -39,11 +39,11 @@ impl<'a> Views<'a> {
             .is_some_and(|k| claims.iter().any(|c| self.key(c) == Some(k)))
     }
 
-    pub(super) fn check(&self, rules: &Index, modules: &[V]) -> Result<()> {
+    pub(super) fn check(&self, modules: &[Module]) -> Result<()> {
         let mut producers: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
         let mut allowed = BTreeSet::new();
         for m in modules {
-            for k in array(&m["stipulable"])? {
+            for k in array(&m.raw["stipulable"])? {
                 allowed.insert(
                     self.key(k)
                         .context("unknown stipulable position")?
@@ -51,7 +51,10 @@ impl<'a> Views<'a> {
                 );
             }
         }
-        for (id, r) in rules {
+        let rules = || modules.iter().flat_map(|module| &module.rules);
+        for rule in rules() {
+            let id = rule.id;
+            let r = rule.raw;
             for c in array(&r["conclusions"])? {
                 let key = self.key(c).context("position outside declared classes")?;
                 producers.entry(key.to_string()).or_default().insert(id);
@@ -63,52 +66,48 @@ impl<'a> Views<'a> {
                 .all(|k| producers.contains_key(&k.to_string())),
             "orphan position class"
         );
-        for (id, r) in rules {
+        for rule in rules() {
+            let id = rule.id;
+            let r = rule.raw;
             let mut sites = Sites::default();
             sites.visit(&r["pre"], "/pre".into(), false);
             sites.visit(&r["exc"], "/exc".into(), true);
             for (i, key) in array(&r["rebuts"])?.iter().enumerate() {
                 sites
                     .reads
-                    .insert(format!("/rebuts/{i}"), ("rebuts", key, true));
+                    .insert(format!("/rebuts/{i}"), (Kind::Rebuttal, key, true));
             }
-            let declared: Vec<_> = list(r, "validityUses")?
-                .iter()
-                .map(text)
-                .collect::<Result<_>>()?;
+            let declared = rule.uses.validity.as_deref().unwrap_or_default();
             ensure!(
                 declared.len() == sites.validity.len()
-                    && declared.into_iter().collect::<BTreeSet<_>>() == sites.validity,
+                    && declared.iter().copied().collect::<BTreeSet<_>>() == sites.validity,
                 "mismatched validity uses at {id}"
             );
-            for link in list(r, "judgmentLinks")? {
-                let path = nonblank(&link["site"])?;
+            for link in &rule.uses.links {
+                let path = link.site;
                 let (kind, raw, negative) = sites
                     .reads
                     .remove(path)
                     .with_context(|| format!("unbound or duplicate judgment site {id}{path}"))?;
                 let key = self.key(raw).context("unbound position use")?;
                 let token = key.to_string();
-                let private = kind == "supportedBy";
+                let private = kind == Kind::Support;
                 ensure!(
-                    link["kind"] == kind
-                        && &link["key"] == key
-                        && link["negative"] == negative
-                        && link["stipulable"] == (!private && allowed.contains(&token)),
+                    link.kind == kind
+                        && link.key == key
+                        && link.negative == negative
+                        && link.stipulable == (!private && allowed.contains(&token)),
                     "judgment occurrence drift at {id}{path}"
                 );
-                let candidates = array(&link["producers"])?;
+                let candidates = &link.producers;
                 if private {
+                    let target = &r.pointer(path).context("site")?["args"][0];
                     ensure!(
-                        candidates.len() == 1
-                            && candidates[0] == r.pointer(path).context("site")?["args"][0],
+                        candidates.as_slice() == [target.as_str().context("named producer")?],
                         "wrong named producer at {id}{path}"
                     );
                 } else {
-                    let given = candidates
-                        .iter()
-                        .map(text)
-                        .collect::<Result<BTreeSet<_>>>()?;
+                    let given = candidates.iter().copied().collect::<BTreeSet<_>>();
                     let expected = producers.get(&token);
                     ensure!(
                         given.len() == candidates.len()
@@ -126,18 +125,11 @@ impl<'a> Views<'a> {
     }
 }
 
-fn list<'a>(r: &'a V, name: &str) -> Result<&'a [V]> {
-    match r.get(name) {
-        Some(v) => Ok(array(v)?),
-        None => Ok(&[]),
-    }
-}
-
 /// Independent cross-check of sites in the exported AST. This walker
 /// validates the data. It never supplies edges to the graph.
 #[derive(Default)]
 struct Sites<'a> {
-    reads: BTreeMap<String, (&'static str, &'a V, bool)>,
+    reads: BTreeMap<String, (Kind, &'a V, bool)>,
     validity: BTreeSet<&'a str>,
 }
 
@@ -146,11 +138,11 @@ impl<'a> Sites<'a> {
         match node["op"].as_str() {
             Some("supportedBy") => {
                 self.reads
-                    .insert(path, ("supportedBy", &node["args"][1], negative));
+                    .insert(path, (Kind::Support, &node["args"][1], negative));
             }
             Some("judgment") => {
                 self.reads
-                    .insert(path, ("readsJudgment", &node["args"][0], negative));
+                    .insert(path, (Kind::Read, &node["args"][0], negative));
             }
             Some("normValid") => {
                 if let Some(id) = node["args"][0].as_str() {
@@ -174,20 +166,4 @@ impl<'a> Sites<'a> {
             }
         }
     }
-}
-
-pub(crate) fn condition_dependencies(rule: &V) -> Result<BTreeSet<(&str, &str)>> {
-    let mut edges = BTreeSet::new();
-    for target in list(rule, "validityUses")? {
-        edges.insert(("normValid", text(target)?));
-    }
-    for link in list(rule, "judgmentLinks")? {
-        if link["kind"] == "supportedBy" {
-            let [target] = array(&link["producers"])?.as_slice() else {
-                anyhow::bail!("missing named producer")
-            };
-            edges.insert(("supportedBy", text(target)?));
-        }
-    }
-    Ok(edges)
 }

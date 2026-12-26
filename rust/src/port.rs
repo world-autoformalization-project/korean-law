@@ -1,15 +1,7 @@
 //! Source intake is explicit. Updating a record does not approve changes to Lean anchors.
-use crate::{read, text, V};
+use crate::{digest::digest, read, text, V};
 use anyhow::{bail, ensure, Context, Result};
-use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
-
-pub fn digest(body: &str) -> String {
-    format!(
-        "{:x}",
-        Sha256::digest(body.replace("\r\n", "\n").trim().as_bytes())
-    )
-}
 
 struct LockUpdate {
     contents: String,
@@ -38,7 +30,7 @@ fn pending_lock(path: &Path) -> Result<Option<LockUpdate>> {
     }
 }
 
-pub fn run(args: &[&str]) -> Result<()> {
+pub(crate) fn run(args: &[&str]) -> Result<()> {
     if args == ["--lock-all"] {
         // Validate all records before updating any lock. A malformed file must
         // not leave earlier records locked against a partially read source set.

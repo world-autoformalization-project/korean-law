@@ -1,7 +1,38 @@
 //! Display source dates, temporal conditions and the declared effects of state changes.
-use super::{date, nonblank, show};
+use super::{nonblank, show};
 use crate::{array, text, V};
 use anyhow::{bail, ensure, Context, Result};
+
+pub(crate) fn date(v: &V) -> Result<&str> {
+    let s = text(v)?;
+    ensure!(
+        s.len() == 10
+            && s.is_ascii()
+            && s.bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 {
+                c == b'-'
+            } else {
+                c.is_ascii_digit()
+            }),
+        "bad ISO date {s}"
+    );
+    let year: u32 = s[..4].parse()?;
+    let month: u32 = s[5..7].parse()?;
+    let day: u32 = s[8..].parse()?;
+    let max = match month {
+        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
+            29
+        }
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    ensure!(
+        year > 0 && (1..=max).contains(&day),
+        "bad calendar date {s}"
+    );
+    Ok(s)
+}
 
 pub(super) fn interval(row: &V) -> Result<String> {
     let start = date(&row["from"])?;
@@ -144,4 +175,21 @@ pub(super) fn state_changes(r: &V) -> Result<String> {
         );
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn event_dates_keep_their_reference() {
+        let point = json!({"dayLE":{"earlier":{"fixed":{"date":"2024-04-25"}},"later":{"event":{"key":"opening"}},"days":0}});
+        assert_eq!(temporal(&point).unwrap(), "2024-04-25 ≤ opening");
+        let elapsed =
+            json!({"dayLE":{"earlier":{"event":{"key":"received"}},"later":"asOf","days":15}});
+        assert_eq!(temporal(&elapsed).unwrap(), "received + 15일 ≤ 평가일");
+        let t = json!({"nextDay":{"keys":["expiry"],"byEvent":"receipt"}});
+        assert!(temporal(&t).unwrap().contains("receipt"));
+    }
 }

@@ -1,5 +1,10 @@
 //! Static declarations in the Lean export. No case is evaluated here.
-use super::{judgment, level, nonblank, time};
+use super::{
+    judgments::{judgment, position},
+    level, nonblank,
+    occurrences::Occurrences,
+    time,
+};
 use crate::{array, text, V};
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::json;
@@ -58,11 +63,7 @@ pub(super) fn traceable(key: &str) -> Result<bool> {
 }
 
 fn names(v: &V) -> Result<String> {
-    Ok(array(v)?
-        .iter()
-        .map(nonblank)
-        .collect::<Result<Vec<_>>>()?
-        .join(", "))
+    Ok(super::names(v)?.join(", "))
 }
 
 pub(super) fn table_row(row: &V) -> Result<String> {
@@ -328,54 +329,20 @@ pub(super) fn rule(r: &V) -> Result<String> {
     Ok(out)
 }
 
-pub(super) fn comparisons(r: &V) -> Result<String> {
+pub(super) fn comparisons(r: &V, uses: &Occurrences) -> Result<String> {
     let mut out = String::new();
     for (key, title) in [
         ("canonical", "대조용 표준 지위"),
         ("opposite", "대조용 대립 지위"),
     ] {
         if !r[key].is_null() && r[key] != r["effect"] {
-            let position = json!({"op":"position", "args":[r[key]]});
-            out += &format!("- {title} · {}\n", judgment(&position)?);
+            out += &format!("- {title} · {}\n", position(&r[key])?);
         }
     }
     if !array(&r["conflicts"])?.is_empty() {
         out += &format!("- 충돌 후보 {}\n", names(&r["conflicts"])?);
     }
-    if let Some(targets) = r.get("validityUses") {
-        out += &format!("- 규범 효력 참조 {}\n", names(targets)?);
-    }
-    if let Some(links) = r.get("judgmentLinks") {
-        for link in array(links)? {
-            let kind = match text(&link["kind"])? {
-                "readsJudgment" => "판단 참조",
-                "supportedBy" => "지지 경로 참조",
-                "rebuts" => "반박 대상",
-                _ => bail!("unknown judgment link"),
-            };
-            let sign = if link["negative"].as_bool().context("link polarity")? {
-                "부정"
-            } else {
-                "긍정"
-            };
-            let external = if link["stipulable"].as_bool().context("link premise")? {
-                "허용"
-            } else {
-                "불허"
-            };
-            let producers = names(&link["producers"])?;
-            out += &format!(
-                "- {kind} {} ({sign}) · {} · 도출 후보 {} · 외부 전제 {external}\n",
-                nonblank(&link["site"])?,
-                judgment(&link["key"])?,
-                if producers.is_empty() {
-                    "없음"
-                } else {
-                    &producers
-                }
-            );
-        }
-    }
+    out += &uses.describe();
     Ok(out)
 }
 
@@ -495,7 +462,7 @@ mod tests {
             {"site":"/exc","kind":"readsJudgment","negative":true,"producers":["producer"],
              "stipulable":true, "key":key}
         ]});
-        let rendered = comparisons(&links).unwrap();
+        let rendered = comparisons(&links, &Occurrences::parse(&links).unwrap()).unwrap();
         for term in [
             "competing",
             "판단 참조 /exc (부정)",
