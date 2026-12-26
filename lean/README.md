@@ -329,3 +329,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [사건 판단](LexKernel/Application/Assessment.lean)은 선택한 법령, 원자료, 허용 범위와 그 기록으로 검증한 실행을 함께 보존합니다. 결정과 설명, 이행 내역, 민감도 분석은 같은 판단을 받습니다. 가정이 달라지면 새 기록으로 다시 판단합니다. `Assessment.unique`는 같은 선택 조건에서 승인된 판단이 유일함을 보입니다. 이 명제는 해석의 유일성이나 모든 쟁점의 결정 가능성을 뜻하지 않습니다.
 
 [반대해석](../docs/semantics/statutory-arguments.md#반대해석의-적용-범위)에 의한 논증의 영향은 대상별 해석 정책과 열거 성격을 확인합니다. 명시적 대조는 필수 요건과 반대 판단의 성문법 경로에 연결합니다. 하나의 적용을 다툴 수 있고, 새 효과를 공급하려면 별도 권원이 필요합니다.
+
+[ProgramFrame](LexKernel/Semantics/ProgramFrame.lean)의 `Program.frame`은 같은 기록에서 층별 이력과 환경을 얻습니다. [논증 결합](../docs/semantics/statutory-arguments.md)의 `Resolution`은 판정에 사용한 프로그램과 사건을 고정합니다.

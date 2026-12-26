@@ -3,14 +3,7 @@ import LexKernel.Semantics.Completion
 import LexKernel.Semantics.UnstipulatedProgram
 import LexKernel.Semantics.CompiledSafety
 import LexKernel.Semantics.Composition
-import LexKernel.Semantics.Frame
-
-namespace LexKernel.Semantics.Frame
-
-def compiled (p : Program) (c : Case) (l : EvalLayer) : Frame :=
-  ⟨p.compile c l,p.environment c,l,p.compile_wf c l,p.environment_wf c⟩
-
-end LexKernel.Semantics.Frame
+import LexKernel.Semantics.ProgramFrame
 
 /-!
 Recursive judgment links share one well-founded model. Monetary and historical
@@ -41,15 +34,11 @@ def link (packages : List StatutePackage) (raw : Case) : Except String (Joint pa
 namespace Joint
 variable {packages : List StatutePackage} {raw : Case} (j : Joint packages raw)
 
-def decision := j.program.decideSnapshot raw.atRecord
+def decision := j.program.historyDecision raw
 
-def operative : Frame :=
-  Frame.compiled j.program raw.atRecord (if raw.atRecord.procedure == .civilPleading
-    then .pleadingClosure else .adjudicative)
+def operative := j.program.operativeFrame raw
 
-theorem closure_eq : j.decision.closure = j.operative.eval := by
-  simp only [decision,Program.decideSnapshot,operative]
-  split <;> rfl
+theorem closure_eq : j.decision.closure = j.operative.eval := j.program.closure_eq raw
 
 theorem closure_sound {r : RefEvalResult} (h : j.operative.Stable r) :
     stateLe j.operative.size j.decision.closure.lower r.lower ∧

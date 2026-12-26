@@ -4,7 +4,7 @@
 
 ## 모듈을 가로지르는 판단
 
-`CyclicComposition.link packages c`는 같은 사건의 규범들을 한 번에 `buildProgram`으로 검사하고 `Joint.decision`은 기록일에 보이는 자료로 `decideCase`를 실행한다. 각 패키지는 다른 패키지의 판단과 특정 근거를 참조하거나 공격할 수 있다. 외부 판단 합의와 행사 당시의 별도 계산이 필요한 전이는 이 진입점에서 거절한다. 결합 전 패키지의 원문·수권·배제 권한 등은 별도 감사를 거쳐야 한다. `buildProgram`과 고정점 정리는 이런 법적 권한을 보증하지 않는다. 입력으로는 통상적인 조건식과 사건 사실을 사용한다. [배분·상태 전달](composition.md)의 포트를 연결하려면 아래의 별도 진입점을 쓴다.
+`CyclicComposition.link packages c`는 같은 사건의 규범들을 한 번에 `buildProgram`으로 검사하고 `Joint.decision`은 기록일에 보이는 자료로 `historyDecision`을 실행한다. 각 패키지는 다른 패키지의 판단과 특정 근거를 참조하거나 공격할 수 있다. 외부 판단 합의와 행사 당시의 별도 계산이 필요한 전이는 이 진입점에서 거절한다. 결합 전 패키지의 원문·수권·배제 권한 등은 별도 감사를 거쳐야 한다. `buildProgram`과 고정점 정리는 이런 법적 권한을 보증하지 않는다. 입력으로는 통상적인 조건식과 사건 사실을 사용한다. [배분·상태 전달](composition.md)의 포트를 연결하려면 아래의 별도 진입점을 쓴다.
 
 [공개 전제 검사](epistemic-semantics.md#외부에서-정하는-판단)는 일반 평가와 순환 결합에 공통으로 적용한다. 생산자나 외부 판단 선언이 없으면 결합 오류다. 외부 판단으로만 선언하면 합의를 받지 않는 결합에서 미정이다. 생산자가 선언됐으나 기준일에 효력이 없으면 기본적으로 미정이다. 다른 생산자가 같은 판단을 지지해도 누락된 경로를 요구하는 `supportedBy`는 미정으로 남는다. 해당 생산자가 `closedHistory`를 명시하면 이 경로는 거짓이다.
 
@@ -29,11 +29,11 @@
 
 ## 성문법과 논증의 공동 고정점
 
-[JointResolution](../../lean/LexKernel/Semantics/JointResolution.lean)은 [성문법과 논증의 결합](../../lean/LexKernel/Semantics/StatutoryArguments.lean)에도 같은 정리를 적용한다. `Frame`의 입력은 컴파일한 규칙·판단 그래프, 사건 환경, 평가 층과 두 정합성 증명이다. 일반 성문법은 `Frame.compiled`를 쓴다. 논증이 있으면 규칙, 논증, 공통 판단과 개별 지지 경로를 모두 담은 그래프를 쓴다.
+[JointResolution](../../lean/LexKernel/Semantics/JointResolution.lean)은 [성문법과 논증의 결합](../../lean/LexKernel/Semantics/StatutoryArguments.lean)에도 같은 정리를 적용한다. `Frame`의 입력은 컴파일한 규칙·판단 그래프, 사건 환경, 평가 층과 두 정합성 증명이다. 순환 연결과 규칙 분할은 [Program.frame](../../lean/LexKernel/Semantics/ProgramFrame.lean)으로 같은 기록의 이력과 환경을 얻는다. 논증이 있으면 규칙, 논증, 공통 판단과 개별 지지 경로를 모두 담은 그래프를 쓴다.
 
-- `link`로 누락된 생산자와 예약 키를 검사한 뒤 `Joint.resolveArguments`를 호출하면 같은 프로그램과 원래 사건으로 논증을 평가한다. `Joint.arguments_sound`는 이 경로에서 종결 결과의 안정성과 포함 관계를 보인다.
+- `link`로 누락된 생산자와 예약 키를 검사한 뒤 `Joint.resolveArguments`를 호출하면 같은 프로그램과 원래 사건으로 논증을 평가한다. `Joint.arguments_selection`은 논증에 필요한 공적 질문만 보충한 프로그램과의 일치를 보인다. `Joint.empty_arguments`는 빈 논증망을 결합해도 세 층의 결과가 모두 동일함을 보인다.
 - `Program.historyLayer_wf`는 행사 당시의 판단을 고정한 뒤에도 조건식의 근사 결과가 비어 있지 않음을 보인다. 이 전제는 행사 시점의 원문이나 권능에 대한 법적 검토와 구별한다.
-- `StatutoryArguments.resolveCase_sound`는 입력 사건으로 프로그램을 구성하고 논증을 결합해 얻은 **실제 종결 결과**가 안정 쌍이며 그 경계 안에 모든 안정 쌍이 포함됨을 보인다. `Resolution.Sound.definite`는 이 결과에서 확정된 행의 값이 다른 안정 쌍에서도 같음을 보인다. 절차나 증거, 논증망을 변경한 실행끼리의 비교에는 적용하지 않는다.
+- `Resolution.sound`는 입력 사건으로 프로그램을 구성하고 논증을 결합해 얻은 **실제 종결 결과**가 안정 쌍이며 그 경계 안에 모든 안정 쌍이 포함됨을 보인다. `Resolution.definite`는 이 결과에서 확정된 행의 값이 다른 안정 쌍에서도 같음을 보인다. 절차나 증거, 논증망을 변경한 실행끼리의 비교에는 적용하지 않는다.
 - 반례에서는 논증이 자신의 전제를 성립시키는 유일한 독립 근거를 공격하면 해당 순환이 미정으로 남는다. 독립 근거가 없는 양의 순환에 논증을 더하고 지지를 허용해도 그 자체로 순환의 진입점이 생기지 않는다.
 
 ## 공동 WFS와 결과 전달은 언제 일치하는가

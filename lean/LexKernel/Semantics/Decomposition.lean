@@ -60,8 +60,8 @@ theorem joint {c : Case} (x : Joint a c) (y : Joint b c) :
 
 theorem arguments (c : Case) (ctx : Justification.Context) (d : Justification.Dispute)
     (ws : List StatutoryArguments.Warrant) :
-    StatutoryArguments.resolveCase a c ctx d ws =
-    StatutoryArguments.resolveCase b c ctx d ws := by
+    (StatutoryArguments.resolveCase a c ctx d ws).map StatutoryArguments.Resolution.toOutcome =
+      (StatutoryArguments.resolveCase b c ctx d ws).map StatutoryArguments.Resolution.toOutcome := by
   unfold StatutoryArguments.resolveCase selectUnstipulated
   split
   · split <;> rename_i x hx <;> split <;> rename_i y hy
@@ -114,18 +114,7 @@ def read (rows : Fin n → Fin p.size) (r : RefEvalResult) : Fin n → Truth3 :=
 
 theorem read_encloses (rows : Fin n → Fin p.size) {r : RefEvalResult} (hr : p.Stable r) :
     Feedback.Below (p.read rows p.eval) (p.read rows r) := by
-  intro i
-  let j := rows i
-  obtain ⟨lo,up⟩ := p.encloses hr
-  have l := lo j j.isLt
-  have u := up j j.isLt
-  have ok := hr.consistent j j.isLt
-  change (p.eval.ruleTruth j).infoLe (r.ruleTruth j) = true
-  cases hl : getBool p.eval.lower j <;>
-    cases hu : getBool p.eval.upper j <;>
-    cases rl : getBool r.lower j <;>
-    cases ru : getBool r.upper j <;>
-    simp [hl,hu,rl,ru,RefEvalResult.ruleTruth,Truth3.infoLe] at l u ok ⊢
+  exact fun i => p.refines hr (rows i)
 
 end LexKernel.Semantics.Frame
 

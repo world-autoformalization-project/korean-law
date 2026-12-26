@@ -1,5 +1,5 @@
 import LexKernel.Semantics.RulePartition
-import LexKernel.Semantics.JointResolution
+import LexKernel.Semantics.ProgramFrame
 import LexKernel.Application.CheckedDecision
 
 /-! Audit a split of active statutory paths on one record. The proof covers
@@ -133,9 +133,7 @@ def align (old new : Program) (cuts : Split) : Except String Projection := do
       return names.length + new.keys.length + (← locate new.origins (part,k))
   return ⟨split ++ publicKeys ++ privateKeys⟩
 
-def system (p : Program) (c : Case) (l : EvalLayer) : Frame :=
-  ⟨p.historyLayer c.atRecord l,p.environment c.atRecord,l,
-    p.historyLayer_wf _ _,p.environment_wf _⟩
+abbrev system := Program.frame
 
 def sameDecision (v : Projection) (d e : Decision) : Prop :=
   v.matchesResult d.epistemic e.epistemic ∧ v.matchesResult d.adjudicative e.adjudicative ∧
@@ -149,10 +147,8 @@ theorem decision_preserved (p q : Program) (c : Case) (v : Projection)
       v.matchesResult (system p c l).eval (system q c l).eval :=
     ⟨(proofs l).transport.1.1,(proofs l).transport.2.1⟩
   refine ⟨good .epistemic,good .adjudicative,?_⟩
-  simp only [Program.historyDecision]
-  split
-  · exact good .pleadingClosure
-  · exact good .adjudicative
+  rw [p.closure_eq,q.closure_eq]
+  exact good c.procedure.closureLayer
 
 /-- 'checked' concerns the supplied record. For a symbolic family the
     hypothesis is needed for every member, not only its first witness. -/

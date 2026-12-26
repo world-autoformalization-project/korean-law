@@ -4,6 +4,8 @@
 
 일반적으로 `resolveCase laws c ctx d warrants`를 쓴다. 같은 사건으로 규칙을 선택하고 검증하며 합의 명제의 직접 입력을 거부한다. 하위 API인 `resolve`는 `selectUnstipulated`가 반환하는 `UnstipulatedProgram`을 받는다. 법령 목록, 원래 사건, 선택 범위가 같은 컴파일의 성공 증명과 합의 입력이 없다는 증명이 필요하다. 순환 연결과 논증 감사도 이 계약을 공유한다.
 
+`Resolution laws c slice ctx d ws`의 인자는 법령 목록, 사건, 규칙 선택 범위, 쟁점·단계, 논증망과 허가 목록이다. 결과에 선택 증명과 계산 성공의 등식이 들어 있다. `r.operative`은 추가 인자 없이 계산에 쓴 종결 그래프와 환경을 제공한다. 법령 묶음의 경계를 옮기면 입력 타입이 바뀌므로 `Repartition.arguments`는 두 실행의 오류 또는 `toOutcome` 전체를 비교한다.
+
 ## 연결 방법
 
 | 선언 | 작용 |
@@ -38,7 +40,7 @@
 ## 검증 범위
 
 - `conservative`는 빈 논증망의 실행이 성공하고 세 층의 하한·상한 전체가 `Program.historyDecision`과 일치함을 보인다.
-- `resolution_wf`는 기존 이력 층이 고정점 정리의 식 적합성 조건을 만족하면 결합 후 종결 층에도 같은 조건이 유지됨을 보인다.
+- `Resolution.environment_eq`와 `Resolution.closure_eq`는 사용한 사건 환경, 종결 층과 판정의 일치를 보인다. `Resolution.sound`와 `Resolution.definite`는 종결 결과의 안정성과 모든 안정 쌍에서 확정된 값의 보존을 증명한다.
 - [주택임대차보호법 사례](../../lean/LexKernel/StatutoryArgumentsTests.lean)는 실제 규칙에 가정한 논증을 결합한다. 한 생산자의 지지가 자기 자신을 공격하는 순환에서는 해당 경로가 미정이고, 다른 생산자가 대항력을 확정하면 양수인의 지위 판단은 유지된다. 순위 미달, 근거 누락, 증거 이중 입력, 중복 부담도 검사한다.
 
 어느 경로가 어느 법령에 대한 이의를 실제로 정당화하는지는 작성자가 검토할 사항이다. 위 예시의 가상 공격은 등록 법령의 내용에 포함되지 않는다. 이 API는 선택된 프로그램의 판단을 다룬다. 배분·상태 전이의 후속 투영과 외부 사건 입력 검증은 각 응용 경로에 남는다.

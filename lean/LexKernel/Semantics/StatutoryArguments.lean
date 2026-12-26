@@ -1,4 +1,6 @@
 import LexKernel.Semantics.ArgumentMethod
+import LexKernel.Semantics.ProgramFrame
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.UnstipulatedProgram
 
 /-! Authoring API for a selected program. No case input can declare a warrant. -/
@@ -200,85 +202,6 @@ private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) 
       invalidates := [], rebuts := [] : CoreRule }
   ⟨(base.rules ++ rows).map augment, keys⟩
 
-structure Resolution where
-  private mk ::
-  /-- Exact statutory program underlying both sides of an audit. -/
-  selection : Program
-  /-- Compiled graph for procedural closure. Indices are shared by all layers. -/
-  program : CoreProgram
-  decision : Decision
-  findings : List (String × List (EvidenceRef × Finding))
-
-private def evaluate (p : Program) (c : Case) (plans : List Plan) : Resolution :=
-  let c := c.atRecord
-  let env := p.environment c
-  let run := fun layer =>
-    let prog := extend (p.historyLayer c layer) plans layer
-    (prog,refEvalProgram prog env layer)
-  let adj := run .adjudicative
-  let last := if c.procedure == .civilPleading then run .pleadingClosure else adj
-  ⟨p,last.1, ⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
-
-/-- Resolve a checked selection. The record is inferred from the selection,
-    so it cannot be exchanged for another record at the same date. -/
-def resolve {laws c slice} (s : UnstipulatedProgram laws c slice)
-    (ctx : Context) (d : Dispute) (warrants : List Warrant := []) : Except String Resolution := do
-  return evaluate (withPremises s.program d) c (← prepare s ctx d warrants)
-
-/-- Argument evidence consults the ordered declarations, independently
-    of how a source package was split into files. -/
-theorem resolve_congr {a b c slice} (x : UnstipulatedProgram a c slice)
-    (y : UnstipulatedProgram b c slice) (ctx : Context) (d : Dispute) (ws : List Warrant)
-    (programs : x.program = y.program)
-    (rules : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
-    (inputs : a.flatMap StatutePackage.inputs = b.flatMap StatutePackage.inputs) :
-    resolve x ctx d ws = resolve y ctx d ws := by
-  have evidence : checkEvidence x d = checkEvidence y d := by
-    simp only [checkEvidence,programs,rules,inputs]
-  simp only [resolve,prepare,evidence,programs]
-
-def resolveCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispute)
-    (warrants : List Warrant := []) : Except String Resolution := do
-  resolve (← selectUnstipulated laws c) ctx d warrants
-
-private def Resolution.result (r : Resolution) : EvalLayer → RefEvalResult
-  | .epistemic => r.decision.epistemic
-  | .adjudicative => r.decision.adjudicative
-  | .pleadingClosure => r.decision.closure
-
-def Resolution.lookup (r : Resolution) (l : EvalLayer) (k : Judgment) : Except String Truth3 := do
-  let keys := r.program.judgments
-  unless keys.contains k.ir do throw "unknown judgment"
-  return (r.result l).judgmentTruth r.program (keys.indexOf k.ir)
-
-def Resolution.status (r : Resolution) (l : EvalLayer) (id : String) : Except String Truth3 := do
-  let ids := r.program.rules.map (·.id)
-  unless ids.contains id do throw "unknown producer"
-  return (r.result l).ruleTruth (ids.indexOf id)
-
-/-- Use the combined rule count when reading a private witness. No other
-    producer or stipulated judgment can discharge this query. -/
-def Resolution.support (r : Resolution) (l : EvalLayer) (id : String) (k : Judgment) :
-    Except String Truth3 := do
-  let some row := r.program.rules.find? (·.id == id) | throw "unknown producer"
-  let keys := r.program.judgments
-  let j := keys.indexOf k.ir
-  unless keys.contains k.ir && row.conclusions.contains j do throw "unknown path"
-  let path := JudgmentKeyIR.supportPath id j
-  if keys.contains path then return (r.result l).judgmentTruth r.program (keys.indexOf path)
-  r.status l id
-
-private theorem extend_empty (base : CoreProgram) (l : EvalLayer) :
-    extend base [] l = base := by
-  simp [extend, List.eraseDups, List.eraseDups.loop]
-
-theorem conservative {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) :
-    (resolve s ctx {arguments := [], attacks := []}).toOption.map Resolution.decision =
-      some (s.program.historyDecision c) := by
-  change some (evaluate s.program c []).decision = _
-  simp only [evaluate, extend_empty, Program.historyDecision]
-  split <;> rfl
-
 private theorem premises_wf (keys premises : List JudgmentKeyIR) (body : CoreCond) (h : body.wf) :
     (premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k)))) body).wf := by
@@ -295,32 +218,137 @@ private theorem extend_wf (base : CoreProgram) (plans : List Plan) (l : EvalLaye
   · exact h r hb
   · exact ⟨premises_wf _ _ _ (.inl rfl), True.intro⟩
 
-private theorem resolved_as {laws c slice} (s : UnstipulatedProgram laws c slice)
-    (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
-    ∃ plans, r = evaluate (withPremises s.program d) c plans := by
-  unfold resolve at h
-  cases h' : prepare s ctx d ws with
-  | error e => rw [h'] at h; contradiction
+/-- Argument rows may extend the graph. The layer and environment are fixed
+    by the same source frame used by a plain statutory evaluation. -/
+private def augment (f : Frame) (plans : List Plan) : Frame :=
+  ⟨extend f.core plans f.layer,f.env,f.layer,extend_wf _ _ _ f.programWf,f.envWf⟩
+
+structure Outcome where
+  selection : Program
+  operative : Frame
+  decision : Decision
+  findings : List (String × List (EvidenceRef × Finding))
+
+private def evaluate (p : Program) (c : Case) (plans : List Plan) : Outcome :=
+  let run := fun layer =>
+    let f := augment (p.frame c layer) plans
+    (f,f.eval)
+  let adj := run .adjudicative
+  let last := if c.procedure == .civilPleading then run .pleadingClosure else adj
+  ⟨p,last.1,⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
+
+private def compute {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute) (ws : List Warrant) : Except String Outcome :=
+  (prepare s ctx d ws).map (evaluate (withPremises s.program d) c)
+
+/-- Only a checked selection and the entire successful argument calculation
+    can witness this resolution. Package changes compare their outcomes. -/
+structure Resolution (laws : List StatutePackage) (c : Case) (slice : List String)
+    (ctx : Context) (d : Dispute) (ws : List Warrant) extends Outcome where
+  private mk ::
+  selected : UnstipulatedProgram laws c slice
+  computed : compute selected ctx d ws = .ok toOutcome
+
+def resolve {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute) (warrants : List Warrant := []) :
+    Except String (Resolution laws c slice ctx d warrants) :=
+  (certifyResult (compute s ctx d warrants)).map fun r => ⟨r.val,s,r.property⟩
+
+private theorem forget {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute) (ws : List Warrant) :
+    (resolve s ctx d ws).map Resolution.toOutcome = compute s ctx d ws := by
+  unfold resolve
+  apply certifyResult_forget
+  intro a; rfl
+
+/-- Argument evidence consults the ordered declarations, independently
+    of how a source package was split into files. -/
+theorem resolve_congr {a b c slice} (x : UnstipulatedProgram a c slice)
+    (y : UnstipulatedProgram b c slice) (ctx : Context) (d : Dispute) (ws : List Warrant)
+    (programs : x.program = y.program)
+    (rules : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
+    (inputs : a.flatMap StatutePackage.inputs = b.flatMap StatutePackage.inputs) :
+    (resolve x ctx d ws).map Resolution.toOutcome =
+      (resolve y ctx d ws).map Resolution.toOutcome := by
+  have evidence : checkEvidence x d = checkEvidence y d := by
+    simp only [checkEvidence,programs,rules,inputs]
+  simp only [forget,compute,prepare,evidence,programs]
+
+def resolveCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispute)
+    (warrants : List Warrant := []) : Except String (Resolution laws c [] ctx d warrants) := do
+  resolve (← selectUnstipulated laws c) ctx d warrants
+
+variable {laws : List StatutePackage} {c : Case} {slice : List String} {ctx : Context}
+  {d : Dispute} {ws : List Warrant}
+
+def Resolution.program (r : Resolution laws c slice ctx d ws) := r.operative.core
+
+private def Resolution.result (r : Resolution laws c slice ctx d ws) : EvalLayer → RefEvalResult
+  | .epistemic => r.decision.epistemic
+  | .adjudicative => r.decision.adjudicative
+  | .pleadingClosure => r.decision.closure
+
+def Resolution.lookup (r : Resolution laws c slice ctx d ws) (l : EvalLayer) (k : Judgment) : Except String Truth3 := do
+  let keys := r.program.judgments
+  unless keys.contains k.ir do throw "unknown judgment"
+  return (r.result l).judgmentTruth r.program (keys.indexOf k.ir)
+
+def Resolution.status (r : Resolution laws c slice ctx d ws) (l : EvalLayer) (id : String) : Except String Truth3 := do
+  let ids := r.program.rules.map (·.id)
+  unless ids.contains id do throw "unknown producer"
+  return (r.result l).ruleTruth (ids.indexOf id)
+
+/-- Use the combined rule count when reading a private witness. No other
+    producer or stipulated judgment can discharge this query. -/
+def Resolution.support (r : Resolution laws c slice ctx d ws) (l : EvalLayer) (id : String) (k : Judgment) :
+    Except String Truth3 := do
+  let some row := r.program.rules.find? (·.id == id) | throw "unknown producer"
+  let keys := r.program.judgments
+  let j := keys.indexOf k.ir
+  unless keys.contains k.ir && row.conclusions.contains j do throw "unknown path"
+  let path := JudgmentKeyIR.supportPath id j
+  if keys.contains path then return (r.result l).judgmentTruth r.program (keys.indexOf path)
+  r.status l id
+
+private theorem extend_empty (base : CoreProgram) (l : EvalLayer) :
+    extend base [] l = base := by
+  simp [extend, List.eraseDups, List.eraseDups.loop]
+
+theorem conservative {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) :
+    (resolve s ctx {arguments := [], attacks := []}).toOption.map (·.decision) =
+      some (s.program.historyDecision c) := by
+  change some (evaluate s.program c []).decision = _
+  simp only [evaluate,augment,Frame.eval,Program.frame,extend_empty,Program.historyDecision,Case.atRecord]
+  split <;> rfl
+
+private theorem Resolution.evaluated (r : Resolution laws c slice ctx d ws) :
+    ∃ plans, r.toOutcome = evaluate (withPremises r.selected.program d) c plans := by
+  have h := r.computed
+  unfold compute at h
+  cases he : prepare r.selected ctx d ws with
+  | error _ => rw [he] at h; contradiction
   | ok plans =>
-    rw [h'] at h
-    change Except.ok (evaluate (withPremises s.program d) c plans) = Except.ok r at h
+    rw [he] at h
     exact ⟨plans,(Except.ok.inj h).symm⟩
 
-/-- The program kept for an independent baseline was enriched exactly once. -/
-theorem selection_eq {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
-    r.selection = withPremises s.program d := by
-  obtain ⟨_,rfl⟩ := resolved_as s ctx d ws r h
-  rfl
+theorem Resolution.selection_eq (r : Resolution laws c slice ctx d ws) :
+    r.selection = withPremises r.selected.program d := by
+  obtain ⟨plans,h⟩ := r.evaluated
+  exact congrArg Outcome.selection h
 
-/-- The extra conditions preserve the premise required by the universal WFS
-    theorem even if the signed graph has cycles. -/
-theorem resolution_wf {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r)
-    (base : ∀ l, ((withPremises s.program d).historyLayer c.atRecord l).wf) : r.program.wf := by
-  obtain ⟨_,rfl⟩ := resolved_as s ctx d ws r h
+theorem Resolution.closure_eq (r : Resolution laws c slice ctx d ws) :
+    r.decision.closure = r.operative.eval := by
+  obtain ⟨plans,h⟩ := r.evaluated
+  rw [h]
   simp only [evaluate]
-  split <;> exact extend_wf _ _ _ (base _)
+  split <;> rfl
+
+theorem Resolution.environment_eq (r : Resolution laws c slice ctx d ws) :
+    r.operative.env = r.selection.environment c.atRecord ∧
+      r.operative.layer = c.procedure.closureLayer := by
+  obtain ⟨plans,h⟩ := r.evaluated
+  rw [h]
+  simp only [evaluate,Procedure.closureLayer]
+  split <;> exact ⟨rfl,rfl⟩
 
 end LexKernel.Semantics.StatutoryArguments

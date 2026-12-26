@@ -1,4 +1,4 @@
-import LexKernel.Semantics.StatutoryArguments
+import LexKernel.Semantics.JointResolution
 import LexKernel.Laws.Registry
 
 /-! Hypothetical challenges to actual compiled rules. None is registered law. -/
@@ -147,10 +147,21 @@ example {laws c slice} (s : UnstipulatedProgram laws c slice) (_other : Case) :
   exact s
 
 example {laws c slice} (s : UnstipulatedProgram laws c slice) :
-    Except String StatutoryArguments.Resolution := by
+    Except String (StatutoryArguments.Resolution laws c slice ctx standalone []) := by
   fail_if_success exact resolve s.program c ctx standalone
   fail_if_success exact resolve s.program c ctx {arguments := [], attacks := []}
   exact resolve s ctx standalone
+
+-- Even a verified graph cannot be replayed as another record's answer.
+example {laws c slice d ws} (r : StatutoryArguments.Resolution laws c slice ctx d ws)
+    (_other : Case) (_foreign : Program) (_another : Dispute) :
+    r.operative.Stable r.decision.closure := by
+  fail_if_success have _ : StatutoryArguments.Resolution laws _other slice ctx d ws := r
+  fail_if_success have _ : StatutoryArguments.Resolution laws c slice ctx _another ws := r
+  fail_if_success have _ : Frame := r.operative _foreign _other r.operative.programWf
+  fail_if_success have _ : StatutoryArguments.Resolution laws c slice ctx d ws :=
+    {r with toOutcome := {r.toOutcome with selection := _foreign}}
+  exact r.sound.1
 
 #guard (selectUnstipulated Laws.registry
   {record with timeline := ⟨⟨1999,1,1⟩,fun _ => none⟩} [original.id]).toOption.isNone
