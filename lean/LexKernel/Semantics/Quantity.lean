@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Case
+import LexKernel.Semantics.Approx
 
 namespace LexKernel
 open Semantics

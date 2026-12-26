@@ -1,5 +1,5 @@
 import LexKernel.Semantics.CheckedResult
-import LexKernel.Semantics.Analysis
+import LexKernel.Semantics.Allocation
 import LexKernel.Semantics.Transitions
 
 /-!
@@ -105,7 +105,7 @@ private def distribute (p : Program) (c : Case) (d : Decision) (plan : Plan) :
   let results ← allocate (entries.map participant) plan.openWorld
   results.mapM fun a => do
     let some entry := entries.find? (·.port.member == a.id) | throw "unknown allocation recipient"
-    let bounds : ApproxInt := ⟨some (Int.ofNat a.lo),a.hi.map Int.ofNat⟩
+    let bounds := a.interval
     if h : bounds.wf then return ⟨entry,a,⟨bounds,h⟩,rfl,rfl⟩
     else throw "inconsistent allocation bounds"
 

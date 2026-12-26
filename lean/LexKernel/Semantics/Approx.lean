@@ -1,4 +1,4 @@
-import LexKernel.Core
+import LexKernel.Semantics.Interval
 
 /-!
 # LexKernel.Semantics.Approx — Common AFT Partial-Information Semantics (v0.7 Stage 1 / S1)
@@ -370,65 +370,8 @@ theorem abOr_info_monotone {a1 a2 b1 b2 : ApproxResult ApproxBool}
 
 /-! ## 3. Domain 2: `ApproxInt` (Extended Integer Interval Lattice `[lo, hi]`) -/
 
-/-- Extended integer interval (`lo = none` represents `-∞`, `hi = none` represents `+∞`). -/
-structure ApproxInt where
-  lo : Option Int
-  hi : Option Int
-  deriving Repr, DecidableEq
-
-def ApproxInt.exact (v : Int) : ApproxInt := { lo := some v, hi := some v }
-
-/-- Non-emptiness / well-formedness invariant for `ApproxInt` (`lo ≤ hi`). -/
-def ApproxInt.wf (i : ApproxInt) : Prop :=
-  match i.lo, i.hi with
-  | some l, some h => l ≤ h
-  | _, _ => True
-
 def ApproxResult.wfInt (r : ApproxResult ApproxInt) : Prop :=
   ∀ v, r.val = some v → v.wf
-def ApproxInt.top : ApproxInt := { lo := none, hi := none }
-
-def leLo (lo : Option Int) (x : Int) : Prop :=
-  match lo with
-  | none   => True
-  | some a => a ≤ x
-
-def leHi (x : Int) (hi : Option Int) : Prop :=
-  match hi with
-  | none   => True
-  | some b => x ≤ b
-
-def ApproxInt.mem (x : Int) (i : ApproxInt) : Prop :=
-  leLo i.lo x ∧ leHi x i.hi
-
-def optLoLe : Option Int → Option Int → Prop
-  | none, _        => True
-  | some _, none   => False
-  | some a, some b => a ≤ b
-
-def optHiLe : Option Int → Option Int → Prop
-  | _, none        => True
-  | none, some _   => False
-  | some a, some b => a ≤ b
-
-/-- Precision order `a ⊑_p b` (`b ⊆ a`, i.e., `a.lo ≤ b.lo` and `b.hi ≤ a.hi`). -/
-def ApproxInt.le (a b : ApproxInt) : Prop :=
-  optLoLe a.lo b.lo ∧ optHiLe b.hi a.hi
-
-theorem ApproxInt.le_refl (a : ApproxInt) : ApproxInt.le a a := by
-  rcases a with ⟨lo, hi⟩
-  constructor
-  · cases lo <;> simp [optLoLe]
-  · cases hi <;> simp [optHiLe]
-
-theorem ApproxInt.le_compat (va vb : ApproxInt) (d : Int)
-    (hle : ApproxInt.le va vb) (hmem : ApproxInt.mem d vb) :
-    ApproxInt.mem d va := by
-  rcases va with ⟨la, ha⟩; rcases vb with ⟨lb, hb⟩
-  rcases hle with ⟨hlo, hhi⟩; rcases hmem with ⟨hmlo, hmhi⟩
-  constructor
-  · cases la <;> cases lb <;> simp_all [optLoLe, leLo] <;> omega
-  · cases ha <;> cases hb <;> simp_all [optHiLe, leHi] <;> omega
 
 private def optAddLo : Option Int → Option Int → Option Int
   | some a, some b => some (a + b)

@@ -1,4 +1,4 @@
-import LexKernel.Semantics.FiniteRelation
+import LexKernel.Semantics.Allocation
 
 /-! Synthetic examples of independent domains. These numbers do not encode
     positive law. Both examples use the same typed relational operators. -/
