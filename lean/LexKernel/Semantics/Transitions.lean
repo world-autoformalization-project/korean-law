@@ -164,8 +164,7 @@ private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Progra
   let source := p.declarationRules
   let rules := source.filter (·.availableAtOccurrence atCase)
   let rules := bindNorms source rules
-  let keys := (p.keys ++ rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
-    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)).eraseDups
+  let keys := selectionKeys source rules p.externalPremises p.keys
   let uncovered := coverageAt source rules keys p.closedSlice
   ({p with rules,keys,uncovered},atCase)
 

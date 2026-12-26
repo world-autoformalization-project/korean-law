@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.NormativeIR.Rule
 
 namespace LexKernel
 
@@ -16,7 +16,7 @@ theorem bind_correlative (f : String → String) (p : Position) :
     bindPosition f p.correlative = (bindPosition f p).correlative := by
   cases p <;> rfl
 
-def conflict (a b : Position) : Bool :=
+def Position.conflicts (a b : Position) : Bool :=
   let x := canonicalPosition a
   let y := canonicalPosition b
   canonicalPosition x.opposite == y ||
@@ -28,7 +28,7 @@ def conflict (a b : Position) : Bool :=
     require the same issue and target. Arbitrary institutional predicates
     have no built-in contrary, even if their names suggest one. -/
 def Judgment.conflicts : Judgment → Judgment → Bool
-  | .position p, .position q => conflict p q
+  | .position p, .position q => p.conflicts q
   | .finding a q v, .finding b r w => a == b && q == r && v != w
   | .validity a .valid, .validity b .void
   | .validity a .void, .validity b .valid => a == b
@@ -72,10 +72,10 @@ def Mutex.excess (m : Mutex) (rules : List BoundRule) : List String :=
     ((relevant.filter (·.scope == s)).map (·.relation)).eraseDups.length > m.limit
 
 theorem duty_conflicts_with_prohibition :
-    conflict (.claim "a" "b" {id := "pay"}) (.duty "b" "a" {id := "pay", refrain := true}) = true := by decide
+    Position.conflicts (.claim "a" "b" {id := "pay"}) (.duty "b" "a" {id := "pay", refrain := true}) = true := by decide
 
 theorem different_counterparty_is_distinct :
-    conflict (.claim "a" "b" {id := "pay"}) (.noRight "a" "c" {id := "pay"}) = false := by decide
+    Position.conflicts (.claim "a" "b" {id := "pay"}) (.noRight "a" "c" {id := "pay"}) = false := by decide
 
 theorem opposite_validity_same_act (a b : String) :
     (Judgment.validity a .valid).conflicts (.validity b .void) = true ↔ a = b := by

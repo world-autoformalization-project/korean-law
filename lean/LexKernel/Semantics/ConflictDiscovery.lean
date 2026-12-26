@@ -10,11 +10,11 @@ def ContraryDuties (p q : Position) : Prop :=
   ∃ h c t, canonicalPosition p = .claim h c t ∧ canonicalPosition q = .claim h c t.flip
 
 theorem position_iff (p q : Position) :
-    conflict p q = true ↔
+    p.conflicts q = true ↔
       (p.opposite = q ∨ p.opposite = q.correlative) ∨ ContraryDuties p q := by
   have same : canonicalPosition (canonicalPosition p).opposite = canonicalPosition p.opposite := by
     cases p <;> simp [canonicalPosition, HohfeldPosition.opposite, HohfeldPosition.correlative]
-  unfold conflict ContraryDuties
+  unfold Position.conflicts ContraryDuties
   simp only [same, Bool.or_eq_true, beq_iff_eq, canonicalPosition_eq_iff]
   apply or_congr Iff.rfl
   cases canonicalPosition p <;> cases canonicalPosition q <;> simp
@@ -50,7 +50,7 @@ private theorem symmetric (a b : Judgment) :
 private theorem irreflexive (a : Judgment) : a.conflicts a = false := by
   cases a <;> simp [Judgment.conflicts]
   · rename_i p
-    cases p <;> simp [conflict, canonicalPosition, HohfeldPosition.opposite,
+    cases p <;> simp [Position.conflicts, canonicalPosition, HohfeldPosition.opposite,
       HohfeldPosition.correlative, ActionTerm.flip] <;>
       intro h <;> have bad := congrArg ActionTerm.refrain h <;> simp at bad
 
