@@ -1,6 +1,6 @@
-import LexKernel.Ports.CaseInput
+import LexKernel.Ports.InputFields
 import LexKernel.Ports.StrictJson
-import LexKernel.Semantics.Justification
+import LexKernel.Semantics.ArgumentContext
 
 /-! Isolated input for contextual argument networks. Descriptive text never
     becomes evidence, a statutory condition, a priority or an executable URL. -/

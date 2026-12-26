@@ -1,39 +1,10 @@
 import LexKernel.Semantics.Selection
+import LexKernel.Semantics.EffectQuery
 import LexKernel.Semantics.Dependencies
 import LexKernel.Semantics.Obligations
 
 namespace LexKernel
 open Semantics
-
-/-- `asOf` dates the legal relation. `knownAt` dates the record used to assess
-    it. A later act can affect an earlier relation only in the later record. -/
-structure StateQuery where
-  asOf : Date
-  knownAt : Date
-  person : String
-  objectId : String
-  jurisdiction : String
-
-structure EffectScope where
-  persons : List String
-  objectId : String
-  jurisdiction : String
-  begins : Option Date
-  ends : Option Date := none
-
-def EffectScope.matches (s : EffectScope) (q : StateQuery) : Bool :=
-  s.persons.contains q.person && s.objectId == q.objectId &&
-    s.jurisdiction == q.jurisdiction && (s.ends.map (q.asOf.lt ·)).getD true
-
-/-- A query selects the legal date, never the record cutoff. -/
-structure EffectQuery where
-  legalDate : Date
-  person : String
-  objectId : String
-  jurisdiction : String
-
-def EffectQuery.atRecord (q : EffectQuery) (t : EventTimeline) : StateQuery :=
-  ⟨q.legalDate,t.asOf,q.person,q.objectId,q.jurisdiction⟩
 
 /-- Only the given support path is projected. No prior state, alternate
     grounds, observations, or past evaluations are rewritten. -/

@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Joint
+import LexKernel.Application.PathQuery
 import LexKernel.Application.Evaluate
 import LexKernel.Application.ReviewBatch
 import LexKernel.Application.Occupancy
@@ -26,7 +28,7 @@ structure Configuration where
 namespace Configuration
 
 private def groundedCase (cfg : Configuration) (registry : List StatutePackage)
-    (j : Json) (c : Case) : Except String Ports.ReviewBatch.Prepared := do
+    (j : Json) (c : Case) : Except String ReviewBatch.Prepared := do
   let (pairs,binding) ← groundingInput cfg.profiles j
   let (laws,c) ← Grounding.specialize pairs registry c binding cfg.partyConstraints
   return (laws,c,binding)
@@ -34,7 +36,10 @@ private def groundedCase (cfg : Configuration) (registry : List StatutePackage)
 private def batch (cfg : Configuration) (j : Json) : Except String Json := do
   let prepare := fun record => do
     cfg.groundedCase cfg.registry record (← checkedCase cfg.registry false record)
-  let (rows,dispute,asOf) ← Ports.ReviewBatch.parse cfg.registry cfg.reviewPolicy prepare j
+  let request ← Ports.ReviewBatch.parse j
+  let rows ← ReviewBatch.prepare cfg.registry cfg.reviewPolicy prepare request
+  let dispute := request.dispute
+  let asOf := request.asOf
   let raw ← checkedCase cfg.registry false dispute
   let (revised,records) ← ReviewBatch.execute cfg.registry cfg.reviewPolicy asOf rows
   let (laws,c,_) ← cfg.groundedCase revised dispute raw
@@ -43,8 +48,11 @@ private def batch (cfg : Configuration) (j : Json) : Except String Json := do
     ("dispute",← withRecordVisibility dispute c result)]
 
 private def joint (cfg : Configuration) (j : Json) : Except String Json := do
-  let (laws,c,bindings,rows,slots) ← Ports.Joint.parse cfg.registry cfg.profiles
-    cfg.jointFamilies cfg.jointContexts j
+  let request ← Ports.Joint.parse j
+  let (laws,bindings) ← Grounding.Joint.instantiate cfg.registry cfg.profiles
+    cfg.jointFamilies cfg.jointContexts (request.entries.map Prod.fst)
+  let (c,rows,slots) ← Ports.Joint.decode request cfg.jointFamilies laws bindings
+  Grounding.Joint.checkTerms cfg.jointFamilies bindings c
   let (active,cohorts) ← Grounding.Joint.Occupancy.derive cfg.courtInventory laws bindings c
   let assessment ← evaluate laws active
   let result := assessment.setObjVal! "courtOccupancy" (toJson (cohorts.map (occupancy cfg.courtInventory)))

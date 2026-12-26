@@ -3,13 +3,6 @@ import LexKernel.Semantics.Case
 
 namespace LexKernel
 
-structure RelationRow where
-  id : String
-  scope : String
-  bindings : List (String × String)
-  input : Case
-  unresolved : List String := []
-
 /-- Check the names against all declared effects and all schemes before
     partitioning. A shared asset already has one identifier in the row. -/
 def checkRelationRoles (actors : List String) (plans : List Grouping) (scopeRole : String)

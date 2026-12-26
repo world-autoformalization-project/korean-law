@@ -1,5 +1,5 @@
 import LexKernel.NormativeIR.Profile
-import LexKernel.Ports.CaseInput
+import LexKernel.Ports.InputFields
 
 namespace LexKernel.Ports
 open Lean Grounding

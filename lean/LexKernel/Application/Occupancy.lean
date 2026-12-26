@@ -1,7 +1,8 @@
-import LexKernel.Application.Justification
+import LexKernel.Ports.Judgment
 import LexKernel.Semantics.Occupancy
 
 namespace LexKernel.Application
+open Ports (truth)
 open Lean Grounding.Joint Grounding.Joint.Occupancy
 
 private def pathJson (x : Path) : Json :=

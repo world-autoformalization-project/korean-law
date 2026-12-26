@@ -3,7 +3,7 @@ import LexKernel.Semantics.Completion
 /-! Search only the already evaluated table. No program evaluation at a
     forbidden combination is required for the obstruction. -/
 namespace LexKernel.Completion
-open Semantics Truth3
+open Truth3
 
 abbrev Input (n : Nat) := Fin n → Truth3
 variable {n : Nat}

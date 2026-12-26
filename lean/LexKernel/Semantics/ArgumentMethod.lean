@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Premises
+import LexKernel.Semantics.JudgmentLinks
 import LexKernel.Semantics.Justification
 
 /-! Admissibility of a method is distinct from evaluation of the support

@@ -49,6 +49,15 @@ structure Case where
       was unavailable at the earlier date. No input parser sets this field. -/
   derivedKeys : List String := []
 
+/-- One scoped record. Grouping and allocation may consume it after
+    validation but do not define the shape of the input. -/
+structure RelationRow where
+  id : String
+  scope : String
+  bindings : List (String × String)
+  input : Case
+  unresolved : List String := []
+
 def Case.hasSlot (c : Case) (k : String) : Bool :=
   (c.slot k).isSome || (c.assessment k).isSome
 

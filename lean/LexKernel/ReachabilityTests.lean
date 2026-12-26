@@ -1,4 +1,5 @@
-import LexKernel.Ports.PathQuery
+import LexKernel.Application.PathQuery
+import LexKernel.Semantics.Transitions
 
 namespace LexKernel.Reachability.Tests
 open Grounding Ports
@@ -65,7 +66,7 @@ private def links : Projection := ⟨"test"⟩
   some (.tUnknown,.tUnknown)
 private def emptyQuery := Lean.Json.mkObj [("name",.str "test"),("from",.str "a"),
   ("to",.str "b"),("edges",.arr #[])]
-#guard (withPathQuery (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])
+#guard (Application.withPathQuery (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])
     {timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩, fact := fun _ => none, slot := fun _ => none}).toOption.isNone
 
 end LexKernel.Reachability.Tests

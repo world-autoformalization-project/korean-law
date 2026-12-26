@@ -1,6 +1,7 @@
-import LexKernel.Ports.CaseInput
-import LexKernel.Semantics.Reachability
+import LexKernel.Ports.InputFields
+import LexKernel.Semantics.PathInput
 
+/-! Read the directed relation without querying it. -/
 namespace LexKernel.Ports
 open Lean Grounding Reachability
 
@@ -26,19 +27,8 @@ private def truthValue : Truth3 → Json
   | .tFalse => .bool false
   | .tUnknown => .null
 
-/-- One party-to-party relation per request. No caller-supplied derived facts. -/
-def withPathQuery (j : Json) (c : Case) (policies : List PathBinding := [])
-    (binding : Option (String × List Argument) := none) : Except String (Case × Option Json) := do
-  let bound ← match j.getObjVal? "grounding", binding with
-    | .ok g, some (scope,args) => do
-      let profile ← string g "profile"
-      match policies.filter (·.profile == profile) with
-      | [] => pure none
-      | [b] => pure (some (scope,b.projection.name,← b.endpoints args c))
-      | _ => throw "ambiguous path binding"
-    | .error _, none => pure none
-    | _, _ => throw "unverified grounding"
-  let .ok q := j.getObjVal? "pathQuery" | return (c,none)
+def parsePath (j : Json) : Except String (Option (Projection × Query .party)) := do
+  let .ok q := j.getObjVal? "pathQuery" | return none
   if (j.getObjVal? "roleBindings").isOk then throw "pathQuery cannot use roleBindings"
   if (j.getObjVal? "scope").isOk then throw "pathQuery cannot use relation scope"
   checkFields q ["name","from","to","edges","openWorld"]
@@ -52,12 +42,11 @@ def withPathQuery (j : Json) (c : Case) (policies : List PathBinding := [])
       rows := rows.map Prod.fst
       membership := fun e => (rows.lookup e).getD .tUnknown
       openWorld := ← (optional q "openWorld" (.bool true)).getBool? } }
-  if binding.isSome then
-    let some (_,expected,x,y) := bound | throw "grounding profile has no path binding"
-    unless name == expected && query.source == x && query.target == y do
-      throw "pathQuery and grounding disagree"
-  let answer ← query.evaluate
-  let projection : Projection := ⟨name⟩
+  return some (⟨name⟩,query)
+
+def pathAnswer (projection : Projection) (query : Query .party) (answer : Reachability.Result)
+    (scope : Option String) : Json :=
+  let name := projection.name
   let result := Json.mkObj [
     ("name",.str name),("from",.str query.source.id),("to",.str query.target.id),
     ("openWorld",.bool query.relation.openWorld),
@@ -66,9 +55,8 @@ def withPathQuery (j : Json) (c : Case) (policies : List PathBinding := [])
     ("forwardDistance",toJson answer.forwardDistance),
     ("reverseDistance",toJson answer.reverseDistance),
     ("commonLegs",toJson answer.commonLegs)]
-  let result := match bound with
-    | some (scope,_) => result.setObjVal! "caseScope" (.str scope)
-    | none => result
-  return (projection.attach c answer, some result)
+  match scope with
+  | some s => result.setObjVal! "caseScope" (.str s)
+  | none => result
 
 end LexKernel.Ports

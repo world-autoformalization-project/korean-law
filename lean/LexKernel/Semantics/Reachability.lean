@@ -1,4 +1,4 @@
-import LexKernel.NormativeIR.PathQuery
+import LexKernel.Semantics.PathInput
 import LexKernel.Semantics.Grounding
 
 /-! Positive transitive closure over a finite, possibly incomplete relation. -/
@@ -134,12 +134,6 @@ theorem false_iff (r : Relation (α × α)) (x y : α) :
 open Grounding
 variable {k : Kind}
 
-/-- A typed comparison of two roots in a directed acyclic relation. -/
-structure Query (k : Kind) where
-  source : Entity k
-  target : Entity k
-  relation : Relation (Entity k × Entity k)
-
 /-- Resolve identities before projecting a result, which no longer carries
     the query endpoints. A scope labels a question and cannot supply evidence. -/
 def PathBinding.endpoints (b : PathBinding) (args : List Argument) (c : Case) :
@@ -159,15 +153,6 @@ def PathBinding.endpoints (b : PathBinding) (args : List Argument) (c : Case) :
     | some .absent | none => pure ()
     | _ => throw "invalid path quantity"
   return (⟨x⟩,⟨y⟩)
-
-structure Result where
-  forward : Truth3
-  reverse : Truth3
-  common : Truth3
-  forwardDistance : Option Nat
-  reverseDistance : Option Nat
-  commonLegs : Option (Nat × Nat)
-  deriving Repr, DecidableEq
 
 private def acyclic : Nat → List (String × String) → Bool
   | 0, es => es.isEmpty
