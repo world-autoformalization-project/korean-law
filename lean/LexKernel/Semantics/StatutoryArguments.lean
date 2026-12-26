@@ -173,6 +173,70 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
       | _ => false
     return ⟨a, pathsFor a.id, findings, defeats, supplies⟩
 
+/-- Extracting from the executable body gives exactly the result of
+    lowering the named condition for this party, record and layer. -/
+theorem Program.readConjunct_lower (p : Program) (c : Case) (l : EvalLayer) (who label : String)
+    (pre : ConditionExpr) (path : List Bool) (body : ConditionExpr)
+    (found : pre.conjunct label = some (path,body)) :
+    CoreCond.readConjunct path (p.lower c l who false pre) = p.lower c l who false body := by
+  induction pre generalizing path <;> simp only [ConditionExpr.conjunct] at found <;> try contradiction
+  case clause k a ih =>
+    split at found
+    · cases found
+      rfl
+    · exact ih _ found
+  case both a b ha hb =>
+    split at found
+    · rename_i tail x left
+      cases found
+      exact ha _ left
+    · cases right : b.conjunct label with
+      | none => rw [right] at found; contradiction
+      | some pair =>
+        rcases pair with ⟨tail,x⟩
+        rw [right] at found
+        cases found
+        exact hb _ right
+
+private def selectedClause (p : Program) (key : Judgment) : Option (StatutoryRule × String) :=
+  p.rules.findSome? fun r => (r.requiredClause key).map (r,·)
+
+/-- Always read the local edition's executable premise. In particular,
+    neither the original producer's defeat nor its exception is copied. -/
+def required (base : CoreProgram) (r : StatutoryRule) (label : String) : CoreCond :=
+  match r.pre.conjunct label, base.rules.find? (·.id == r.id) with
+  | some (path,_), some row => CoreCond.readConjunct path row.pre
+  | _, _ => .cConst (.ok .tUnknown)
+
+def subjectToClause (base : CoreProgram) (body : CoreCond) :
+    Option (StatutoryRule × String) → CoreCond
+  | none => body
+  | some (r,label) => body.cAnd (required base r label)
+
+private theorem subjectToClause_wf (base : CoreProgram) (safe : base.wf)
+    (body : CoreCond) (req : Option (StatutoryRule × String)) (h : body.wf) :
+    (subjectToClause base body req).wf := by
+  cases req with
+  | none => exact h
+  | some pair =>
+    refine ⟨⟨h,?_⟩,.inl rfl⟩
+    unfold required
+    split
+    · rename_i row _ found
+      exact CoreCond.readConjunct_wf _ _ (safe row (List.mem_of_find?_eq_some found)).1
+    · exact .inl rfl
+
+/-- No indirect premise, evidence choice or independent warrant can
+    raise either fixed-point bound above the mandatory condition. -/
+theorem subjectToClause_bounds (base p : CoreProgram) (body : CoreCond)
+    (r : StatutoryRule) (label : String) (e : CaseEnv) (l : EvalLayer) (x y : List Bool) :
+    let read := evalCondPolarity p e l r.proponent false x y
+    let joined := read (subjectToClause base body (some (r,label)))
+    let clause := read (required base r label)
+    isDefTrue joined = (isDefTrue (read body) && isDefTrue clause) ∧
+    canBeTrue joined = (canBeTrue (read body) && canBeTrue clause) := by
+  simp only [subjectToClause,eval_cAnd,isDefTrue_abAnd,canBeTrue_abAnd,and_self]
+
 /-- Rebuttals follow a judgment onto every new private witness. A witness
     itself has exactly one producer. Native judgment indices never move. -/
 private def extend (p : Program) (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) : CoreProgram :=
@@ -207,11 +271,14 @@ private def extend (p : Program) (base : CoreProgram) (plans : List Plan) (layer
     let asserted := if x.paths.any gap then k3And2 asserted .tUnknown else asserted
     let asserted := if x.supplies && !p.rules.any (·.claims.contains a.conclusion.canonical)
       then .tFalse else asserted
+    let req := if x.supplies then selectedClause p a.conclusion else none
+    let who := (req.map (·.1.proponent)).getD a.id
+
     let premises := a.premises.map Judgment.ir ++
       (x.paths.filter (!gap ·)).map (fun (id,k) => pathKey id k)
-    let pre := premises.foldl (fun acc k =>
+    let body := premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k)))) (CoreCond.cConst (.ok asserted))
-    { id := a.id, rankLevel := 0, proponent := a.id, pre, exc := none
+    { id := a.id, rankLevel := 0, proponent := who, pre := subjectToClause base body req, exc := none
       conclusions := [keys.indexOf a.conclusion.ir], excludes := CoreProgram.targetIndices ids x.defeats
       invalidates := [], rebuts := [] : CoreRule }
   ⟨(base.rules ++ rows).map augment, keys⟩
@@ -230,7 +297,7 @@ private theorem extend_wf (p : Program) (base : CoreProgram) (plans : List Plan)
   obtain ⟨r,hr,rfl⟩ := hr
   rcases hr with hb | ⟨x,_,rfl⟩
   · exact h r hb
-  · exact ⟨premises_wf _ _ _ (.inl rfl), True.intro⟩
+  · exact ⟨subjectToClause_wf base h _ _ (premises_wf _ _ _ (.inl rfl)), True.intro⟩
 
 /-- Argument rows may extend the graph. The layer and environment are fixed
     by the same source frame used by a plain statutory evaluation. -/

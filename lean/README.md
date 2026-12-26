@@ -145,6 +145,8 @@
 
 [논증 결합](../docs/semantics/statutory-arguments.md)은 판단 전체를 읽는 전제 공격과 지정 경로에 대한 공격을 구별합니다. 독립 논증의 층별 조회는 [논증 비교](../docs/semantics/justification.md)를 참고하세요.
 
+같은 결론의 보충 논증에도 적용할 [필수 요건](../docs/semantics/statutory-arguments.md#같은-결론의-필수-요건)을 본문 표지로 지정합니다. [검사 사례](LexKernel/RequiredClauseTests.lean)는 선언별 부담자, 선택된 판본과 동결한 조건, 보충의 독립성을 확인합니다.
+
 Lean 작성자는 결합 결과에서 `r.conflicts .epistemic`처럼 평가 단계를 지정해 [상반된 경로](LexKernel/Semantics/JoinedConflicts.lean)를 확인합니다. [결합 충돌 검사](LexKernel/JoinedConflictTests.lean)는 법규와 논증의 출처, 이의에 의한 배제, 개별 결론 반박, 행사일과 순환을 따로 확인합니다. 논증을 추가하지 않은 사건의 `normativeConflicts` 출력은 그대로 유지됩니다.
 
 [증명책임](../docs/semantics/burden-of-proof.md)의 양극성 반복은 경로별 `oppositeBurdenPolarities`에 표시됩니다. 부담자 없는 증거의 미정은 Core와 컴파일러가 동일하게 처리합니다. [고정점 평가](../docs/semantics/well-founded-semantics.md)는 `refEvalProgram`을 사용합니다.

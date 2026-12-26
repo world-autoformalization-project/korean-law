@@ -23,6 +23,7 @@ inductive ValueExpr : Dimension → Type where
   | percentToBps (percent : ValueExpr .scalar) : ValueExpr .bps
   | ifAbsent {u} (key : String) (absent present : ValueExpr u) : ValueExpr u
   | lookup (table column regionKey anchor : String) : ValueExpr .won
+  deriving DecidableEq
 
 abbrev Money := ValueExpr .won
 
@@ -38,7 +39,7 @@ inductive DatePoint where
   | fixed (date : Date)
   | event (key : String)
   | asOf
-  deriving Repr, ToJson
+  deriving Repr, ToJson, DecidableEq
 
 inductive TemporalEffect where
   | dayLE (earlier later : DatePoint) (days : Nat := 0)
@@ -47,7 +48,7 @@ inductive TemporalEffect where
   | elapsed (event : String) (months : Nat)
   | window (expiry event : String) (startMonths endMonths : Nat)
   | duration (months : Nat)
-  deriving Repr, ToJson
+  deriving Repr, ToJson, DecidableEq
 
 structure Slot where
   id : String
@@ -106,6 +107,7 @@ inductive ConditionExpr where
   | either (a b : ConditionExpr)
   | guarded (canonicalKeys : List String) (primary fallback : ConditionExpr)
   | clause (id : String) (body : ConditionExpr)
+  deriving DecidableEq
 
 inductive NormCategory where
   | conduct | constitutive | competence | evidentiary
@@ -340,6 +342,9 @@ inductive Attribution where
 structure RuleOutcome where
   primary : Judgment
   additional : List Judgment := []
+  /-- A supplemental path for this conclusion must also satisfy the
+      named mandatory clause of this rule's positive precondition. -/
+  requiredClauses : List (Judgment × String) := []
   attribution : Attribution := .ordinary
   outputs : List (String × Money) := []
   obligation : Option ObligationSpec := none

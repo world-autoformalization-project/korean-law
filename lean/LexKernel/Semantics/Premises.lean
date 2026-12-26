@@ -74,4 +74,38 @@ theorem ConditionExpr.requiresPositive_sound
   | _ =>
     exact ⟨_,List.mem_cons_self _ _,required,yes⟩
 
+/-- Path through positive conjunctions to a marker and its body.
+    False selects the left conjunct, true the right. A mandatory unique
+    occurrence can never be under a choice or a negation. -/
+def ConditionExpr.conjunct (name : String) : ConditionExpr → Option (List Bool × ConditionExpr)
+  | .clause k a => if k == name then some ([],a) else a.conjunct name
+  | .both a b =>
+    match a.conjunct name with
+    | some (path,x) => some (false :: path,x)
+    | none => (b.conjunct name).map fun (path,x) => (true :: path,x)
+  | _ => none
+
+def StatutoryRule.requiredClause (r : StatutoryRule) (key : Judgment) : Option String :=
+  (r.requiredClauses.find? (fun e => e.1.canonical == key.canonical)).map Prod.snd
+
+def StatutoryRule.requiredCondition (r : StatutoryRule) (key : Judgment) : Option ConditionExpr := do
+  let label ← r.requiredClause key
+  return (← r.pre.conjunct label).2
+
+theorem ConditionExpr.conjunct_required (e : ConditionExpr) (label : String)
+    (found : (e.conjunct label).isSome) :
+    e.requiresPositive (fun | .clause k _ => k == label | _ => false) := by
+  induction e <;> simp only [conjunct] at found <;> try contradiction
+  case clause k a ih =>
+    apply (Bool.or_eq_true _ _).mpr
+    split at found
+    · exact .inl (by assumption)
+    · exact .inr (ih found)
+  case both a b ha hb =>
+    apply (Bool.or_eq_true _ _).mpr
+    split at found
+    · rename_i path x left
+      exact .inl (ha (by rw [left]; rfl))
+    · exact .inr (hb (by simpa using found))
+
 end LexKernel

@@ -171,6 +171,15 @@ fn rule_body(rule: &Rule, src: &Source) -> Result<String> {
 
 fn effects(r: &V) -> Result<String> {
     let mut out = String::new();
+    if let Some(items) = r.get("requiredClauses") {
+        for requirement in array(items)? {
+            out += &format!(
+                "- 결론별 필수 요건 {} · 본문 표지 [{}]\n",
+                judgment(&requirement["key"])?,
+                nonblank(&requirement["clause"])?
+            );
+        }
+    }
     for (field, label) in [
         ("norms", "지지 규범"),
         ("normPremises", "추가 요건으로 지지를 요구하는 규범"),

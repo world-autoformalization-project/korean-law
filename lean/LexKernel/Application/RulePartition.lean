@@ -106,6 +106,8 @@ def sameAuthority (r s : StatutoryRule) : Bool :=
   r.mandatory == s.mandatory && r.regime == s.regime &&
   r.interpretiveCommitments == s.interpretiveCommitments &&
   r.protectedParty == s.protectedParty && r.enumeration == s.enumeration &&
+  same r.requiredClauses s.requiredClauses &&
+  r.requiredClauses.all (fun (k,_) => r.requiredCondition k == s.requiredCondition k) &&
   r.attribution == s.attribution && r.coupledArticleJustification == s.coupledArticleJustification &&
   r.delegatedFrom == s.delegatedFrom && r.authorizes == s.authorizes &&
   r.derivedFrom == s.derivedFrom && r.mutatis == s.mutatis &&

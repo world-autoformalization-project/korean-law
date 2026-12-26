@@ -56,6 +56,16 @@ theorem ConsequenceChange.install_replace (base : StatutoryRule)
     (ConsequenceChange.replace fresh exception).install base =
       .ok (base.replaceOutcome fresh exception) := rfl
 
+theorem ConsequenceChange.amend_clauses {base path : StatutoryRule} {amounts : List (String × Money)}
+    (h : (ConsequenceChange.amend amounts).install base = .ok path) :
+    path.requiredClauses = base.requiredClauses := by
+  simp [install] at h
+  split at h
+  · injection h with eq
+    subst path
+    rfl
+  · contradiction
+
 theorem ConsequenceChange.amend_same {base path : StatutoryRule} {amounts : List (String × Money)}
     (h : (ConsequenceChange.amend amounts).install base = .ok path) :
     path.primary = base.primary ∧ path.additional = base.additional ∧

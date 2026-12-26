@@ -95,6 +95,9 @@ def adaptationContext (rules : List StatutoryRule) (r : StatutoryRule) : Option 
 private def optionalFields (allRules : List StatutoryRule) (r : StatutoryRule) : List (String × Json) :=
   let fields : List (Option (String × Json)) := [
     adaptationContext allRules r,
+    if r.requiredClauses.isEmpty then none else some ("requiredClauses",
+      toJson (r.requiredClauses.map fun (k,label) =>
+        Json.mkObj [("key",judgment k),("clause",.str label)])),
     if r.norms.isEmpty then none else some ("norms",toJson (r.norms.map normRef)),
     if r.normPremises.isEmpty then none else some ("normPremises",toJson (r.normPremises.map normRef)),
     if r.adaptedNorms.isEmpty then none else some ("adaptedNorms",toJson (r.adaptedNorms.map normRef)),
