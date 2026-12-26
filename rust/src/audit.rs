@@ -1,6 +1,9 @@
 //! Render the exported executable tree. A human still reviews legal equivalence.
+mod links;
 use crate::{array, text, V};
 use anyhow::{bail, ensure, Context, Result};
+pub(crate) use links::condition_dependencies;
+use links::Views;
 use std::collections::{BTreeMap, BTreeSet};
 
 fn position_label(kind: &str) -> Result<&str> {
@@ -368,48 +371,7 @@ fn multiple_provisions(article: &str) -> bool {
     article.contains('·') || counts.iter().any(|n| *n > 1)
 }
 
-// Audit the complete serialized edge. A correlative reverses the roles
-// but preserves the action, qualifiers, and scopes, including their order.
-fn claims_judgment(claims: &[V], key: &V) -> bool {
-    if claims.contains(key) {
-        return true;
-    }
-    if key["op"] != "position" {
-        return false;
-    }
-    let mut reversed = key.clone();
-    let p = &mut reversed["args"][0];
-    let kind = match p["kind"].as_str() {
-        Some("claim") => "duty",
-        Some("duty") => "claim",
-        Some("power") => "liability",
-        Some("liability") => "power",
-        Some("immunity") => "disability",
-        Some("disability") => "immunity",
-        Some(k @ ("privilege" | "noRight")) => {
-            let opposite = if k == "privilege" {
-                "noRight"
-            } else {
-                "privilege"
-            };
-            p["polarity"] = match p["polarity"].as_str() {
-                Some("do") => "refrain",
-                Some("refrain") => "do",
-                _ => return false,
-            }
-            .into();
-            opposite
-        }
-        _ => return false,
-    };
-    p["kind"] = kind.into();
-    let actor = p["actor"].take();
-    p["actor"] = p["counterparty"].take();
-    p["counterparty"] = actor;
-    claims.contains(&reversed)
-}
-
-fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
+fn check_nodes(node: &V, rules: &Index, tables: &Index, views: &Views) -> Result<()> {
     match node {
         V::Object(obj) => {
             let args = &node["args"];
@@ -429,7 +391,7 @@ fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
                 judgment(&args[1])?;
                 let claims = array(&producer["conclusions"])?;
                 ensure!(
-                    array(args)?.len() == 2 && claims_judgment(claims, &args[1]),
+                    array(args)?.len() == 2 && views.claims(claims, &args[1]),
                     "unsupported judgment for {}",
                     args[0]
                 );
@@ -451,36 +413,17 @@ fn check_nodes(node: &V, rules: &Index, tables: &Index) -> Result<()> {
                 }
             }
             for v in obj.values() {
-                check_nodes(v, rules, tables)?;
+                check_nodes(v, rules, tables, views)?;
             }
         }
         V::Array(xs) => {
             for v in xs {
-                check_nodes(v, rules, tables)?;
+                check_nodes(v, rules, tables, views)?;
             }
         }
         _ => {}
     }
     Ok(())
-}
-
-pub(crate) fn condition_dependencies(rule: &V) -> BTreeSet<(&str, &str)> {
-    fn visit<'a>(node: &'a V, found: &mut BTreeSet<(&'a str, &'a str)>) {
-        if let Some(op @ ("normValid" | "supportedBy")) = node["op"].as_str() {
-            if let Some(target) = node["args"][0].as_str() {
-                found.insert((op, target));
-            }
-        }
-        if let Some(args) = node["args"].as_array() {
-            for child in args {
-                visit(child, found);
-            }
-        }
-    }
-    let mut found = BTreeSet::new();
-    visit(&rule["pre"], &mut found);
-    visit(&rule["exc"], &mut found);
-    found
 }
 
 // Check the grouping identity, leaving the arithmetic and path support to Lean.
@@ -521,7 +464,7 @@ fn check_payments(rules: &Index) -> Result<()> {
 
 // The exported key is already canonical. Lean checks correlative positions
 // and the scope of every assignment before the dated selection.
-fn check_norms(rules: &Index) -> Result<()> {
+fn check_norms(rules: &Index, views: &Views) -> Result<()> {
     let mut grounds = BTreeMap::new();
     for rule in rules.values() {
         if let Some(items) = rule.get("norms") {
@@ -532,10 +475,7 @@ fn check_norms(rules: &Index) -> Result<()> {
                 judgment(key)?;
                 ensure!(seen.insert(id), "duplicate norm {id}");
                 let claims = array(&rule["conclusions"])?;
-                ensure!(
-                    claims_judgment(claims, key),
-                    "undeclared norm conclusion {id}"
-                );
+                ensure!(views.claims(claims, key), "undeclared norm conclusion {id}");
                 let signature = (key, &rule["rank"], &rule["anchor"], &rule["category"]);
                 ensure!(
                     *grounds.entry(id).or_insert(signature) == signature,
@@ -644,9 +584,11 @@ pub fn validate(ir: &V) -> Result<()> {
             "case citation {path}"
         );
     }
-    check_nodes(&ir["modules"], &rules, &tables)?;
+    let views = Views::parse(&ir["positionViews"])?;
+    check_nodes(&ir["modules"], &rules, &tables, &views)?;
+    views.check(&rules, array(&ir["modules"])?)?;
     check_payments(&rules)?;
-    check_norms(&rules)?;
+    check_norms(&rules, &views)?;
     for m in array(&ir["modules"])? {
         for check in array(&m["inputs"])? {
             if let Some(k) = check.get("tableKey") {
@@ -688,7 +630,7 @@ pub fn validate(ir: &V) -> Result<()> {
                 base["id"] != r["id"]
                     && base["source"] == r["source"]
                     && refs.contains(&base["id"])
-                    && condition_dependencies(r)
+                    && condition_dependencies(r)?
                         .iter()
                         .any(|(op, k)| *op == "supportedBy" && refs.iter().any(|v| v == *k)),
                 "orphan revision {id}"
@@ -1366,11 +1308,13 @@ mod conclusion_tests {
             json!(["priority", "question", "party"]),
         ] {
             let altered = json!({"op":"legalAssessment","args":args});
-            assert!(check_nodes(&altered, &Index::new(), &Index::new()).is_err());
+            assert!(
+                check_nodes(&altered, &Index::new(), &Index::new(), &Views::default()).is_err()
+            );
         }
         let mut altered = question;
         altered["burdenBearer"] = json!("party");
-        assert!(check_nodes(&altered, &Index::new(), &Index::new()).is_err());
+        assert!(check_nodes(&altered, &Index::new(), &Index::new(), &Views::default()).is_err());
     }
 
     #[test]
@@ -1381,12 +1325,22 @@ mod conclusion_tests {
         other["args"][0]["kind"] = json!("duty");
         other["args"][0]["actor"] = json!("b");
         other["args"][0]["counterparty"] = json!("a");
+        let mut privilege = key.clone();
+        privilege["args"][0]["kind"] = json!("privilege");
+        let mut no_right = other.clone();
+        no_right["args"][0]["kind"] = json!("noRight");
+        no_right["args"][0]["polarity"] = json!("refrain");
+        let pairs = json!([[key, other], [privilege, no_right]]);
+        let views = Views::parse(&pairs).unwrap();
         let valid = |key: &V, c: &V| {
             let r = json!({"conclusions":[c],"norms":[{"id":"n","key":key}]});
             let rules = Index::from([("producer", &r)]);
             let edge = json!({"op":"supportedBy","args":["producer",key]});
-            let norm = check_norms(&rules).is_ok();
-            assert_eq!(norm, check_nodes(&edge, &rules, &Index::new()).is_ok());
+            let norm = check_norms(&rules, &views).is_ok();
+            assert_eq!(
+                norm,
+                check_nodes(&edge, &rules, &Index::new(), &views).is_ok()
+            );
             norm
         };
         assert!(valid(&key, &other));
@@ -1403,8 +1357,6 @@ mod conclusion_tests {
             wrong["args"][0][field] = json!("different");
             assert!(!valid(&key, &wrong));
         }
-        let mut privilege = key;
-        privilege["args"][0]["kind"] = json!("privilege");
         other["args"][0]["kind"] = json!("noRight");
         assert!(!valid(&privilege, &other));
         other["args"][0]["polarity"] = json!("refrain");
@@ -1417,7 +1369,7 @@ mod conclusion_tests {
         let n = json!({"id":"issuance","key":key});
         let a = json!({"norms":[n],"conclusions":[key],"rank":"statute"});
         let mut b = json!({"normPremises":[n]});
-        let check = |b: &V| check_norms(&Index::from([("a", &a), ("b", b)]));
+        let check = |b: &V| check_norms(&Index::from([("a", &a), ("b", b)]), &Views::default());
         assert!(check(&b).is_ok());
         b["normPremises"][0]["key"]["args"][1][0] = json!("other");
         assert!(check(&b).is_err());
@@ -1436,11 +1388,13 @@ mod conclusion_tests {
         let rules = Index::from([("source", &producer)]);
         let mut rule = json!({"pre":{"op":"and","args":[{"op":"normValid","args":["source"]},
             {"op":"supportedBy","args":["source",claim]}]}});
-        check_nodes(&rule, &rules, &Index::new()).unwrap();
-        assert_eq!(condition_dependencies(&rule).len(), 2);
+        check_nodes(&rule, &rules, &Index::new(), &Views::default()).unwrap();
+        rule["validityUses"] = json!(["source"]);
+        rule["judgmentLinks"] = json!([{"kind":"supportedBy","producers":["source"]}]);
+        assert_eq!(condition_dependencies(&rule).unwrap().len(), 2);
         assert!(render(&rule["pre"]).unwrap().contains("issued"));
         rule["pre"]["args"][1]["args"][1]["args"][0] = json!("revoked");
-        assert!(check_nodes(&rule, &rules, &Index::new()).is_err());
+        assert!(check_nodes(&rule, &rules, &Index::new(), &Views::default()).is_err());
         let point = json!({"dayLE":{"earlier":{"fixed":{"date":"2024-04-25"}},"later":{"event":{"key":"opening"}},"days":0}});
         assert_eq!(temporal(&point).unwrap(), "2024-04-25 ≤ opening");
         let elapsed =

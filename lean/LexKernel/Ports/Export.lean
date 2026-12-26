@@ -137,6 +137,7 @@ private def judgmentLinks (rules : List StatutoryRule) (allowed : List Judgment)
 def exportRule (allRules : List StatutoryRule) (r : StatutoryRule)
     (allowed : List Judgment := []) : Json :=
   let links := judgmentLinks allRules allowed r
+  let validity := (r.leaves.filterMap fun | .normValid id => some id | _ => none).eraseDups
   let fields : List (String × Json) := [
     ("pre",condition r.pre), ("exc",toJson (r.exc.map condition)),
     ("effect",toJson (r.effect.map position)), ("opposite",toJson (r.effect.map fun e => position (canonicalPosition e.opposite))),
@@ -151,6 +152,7 @@ def exportRule (allRules : List StatutoryRule) (r : StatutoryRule)
     ("outputs",.mkObj (r.outputs.map fun (k,v) => (k,quantity v))),
     ("commitments",toJson r.interpretiveCommitments)]
   .mkObj (ruleIdentity allRules r ++ fields ++ optionalFields allRules r ++
+    (if validity.isEmpty then [] else [("validityUses",toJson validity)]) ++
     (if links.isEmpty then [] else [("judgmentLinks",toJson links)]))
 
 def exportTable (t : BiTemporalTable) : Json :=
@@ -167,6 +169,13 @@ def exportRegistry (laws : List StatutePackage) : Except String Json := do
     Json.mkObj [("path",.str p.lawPath), ("title",.str p.title), ("statuteId",.str p.statuteId),
       ("rules",toJson ((expanded.filter fun r => ids.contains r.id).map fun r => exportRule expanded r allowed)), ("mutexes",toJson p.mutexes),
       ("tables",toJson (p.tables.map exportTable)), ("inputs",toJson p.inputs), ("stipulable",toJson (p.stipulable.map judgment)), ("aggregateCaps",toJson p.aggregateCaps)]
-  return .mkObj [("schema",.str "lexkernel/1"),("modules",toJson modules)]
+  -- Adapters check membership and links against these exact descriptions.
+  -- They have no pairing rules of their own.
+  let positions := (expanded.flatMap StatutoryRule.claims).filter fun
+    | .position _ => true
+    | _ => false
+  let views := positions.eraseDups.map fun k => toJson (k.views.map judgment)
+  return .mkObj [("schema",.str "lexkernel/1"),("modules",toJson modules),
+    ("positionViews",toJson views)]
 
 end LexKernel.Ports

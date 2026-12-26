@@ -28,7 +28,7 @@ fn graph(
         for t in array(&r["references"])? {
             edges.push(json!([r["id"], "references", t]));
         }
-        for (kind, target) in audit::condition_dependencies(r) {
+        for (kind, target) in audit::condition_dependencies(r)? {
             edges.push(json!([r["id"], kind, target]));
         }
         // Lean supplies canonical keys and all edition candidates. Keep the

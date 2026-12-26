@@ -257,3 +257,41 @@ fn rejected_evidence_is_never_annotated() {
     assert_eq!(calls, 1);
     assert_eq!(out, rejected);
 }
+
+#[test]
+fn graph_use_sites_are_audited_independently_of_rendering() {
+    let ir = registry();
+    audit::validate(&ir).unwrap();
+    let mut classes = ir.clone();
+    classes["positionViews"][0][1] = classes["positionViews"][0][0].clone();
+    assert!(audit::validate(&classes).is_err());
+    let (mi, ri) = array(&ir["modules"])
+        .unwrap()
+        .iter()
+        .enumerate()
+        .find_map(|(mi, m)| {
+            array(&m["rules"])
+                .unwrap()
+                .iter()
+                .position(|r| r.get("judgmentLinks").is_some())
+                .map(|ri| (mi, ri))
+        })
+        .unwrap();
+    let bad = |edit: fn(&mut V)| {
+        let mut altered = ir.clone();
+        edit(&mut altered["modules"][mi]["rules"][ri]["judgmentLinks"]);
+        assert!(audit::validate(&altered).is_err());
+    };
+    bad(|links| {
+        links.as_array_mut().unwrap().remove(0);
+    });
+    bad(|links| {
+        let link = links[0].clone();
+        links.as_array_mut().unwrap().push(link);
+    });
+    bad(|links| links[0]["negative"] = json!(!links[0]["negative"].as_bool().unwrap()));
+    bad(|links| links[0]["key"] = json!({"op":"institution","args":["different",[]]}));
+    bad(|links| links[0]["site"] = json!("/missing"));
+    bad(|links| links[0]["producers"] = json!(["different"]));
+    bad(|links| links[0]["stipulable"] = json!(!links[0]["stipulable"].as_bool().unwrap()));
+}
