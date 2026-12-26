@@ -1,7 +1,81 @@
 import LexKernel.Semantics.FiniteRelation
 import LexKernel.Semantics.Case
+import LexKernel.Semantics.Norms
+import LexKernel.Semantics.Relations
+import LexKernel.Semantics.Reachability
 
 namespace LexKernel
+
+private def challenges (rebuttals : List StatutoryRule) (r : StatutoryRule)
+    (k : Judgment) : List String :=
+  rebuttals.filterMap fun a =>
+    if a.rank.atLeast r.rank && a.rebuts.any (·.canonical == k.canonical) then some a.id else none
+
+/-- Potential flows of legal support, including exceptions and attacks.
+    Bind all editions before tracing, so a dated exercise or a norm family
+    cannot hide a dependency. Shared observations and delegation alone
+    do not transmit a judgment. -/
+private def supportFlows (rules rebuttals : List StatutoryRule) (assigned : List String) :
+    List (String × String) × List String :=
+  let claims := rules.flatMap fun r =>
+    let ordinary := !assigned.contains r.id
+    r.conclusions.map fun k =>
+      (k.canonical,r.id,challenges rebuttals r k,ordinary && !(bindEffects id [k]).isEmpty)
+  let overrides := rules.flatMap fun r => r.overrides.map fun e => (r.id,e)
+  let sources := fun (k : Judgment) (producer : Option String) =>
+    claims.filterMap fun (key,id,attacks,ordinary) =>
+      if key == k.canonical && producer.all (· == id) then some (id :: attacks,ordinary) else none
+  let reads := (bindNorms rules rules).map fun r =>
+    let inputs := r.leaves.flatMap fun
+      | .judgment k => sources k none
+      | .supportedBy id k => sources k (some id)
+      | .normValid id => overrides.filterMap fun (a,e) =>
+        if e.target == id && e.kind == .invalidate then some ([a],false) else none
+      | _ => []
+    (r.id,(inputs.flatMap Prod.fst).eraseDups,inputs.any Prod.snd)
+  let edges := reads.flatMap fun (id,ids,_) => ids.map (·,id)
+  -- An ordinary projected effect is already assessed per contract.
+  -- Only consumers of that particular conclusion inherit this context.
+  -- The same rule's institutional findings and attacks are independent.
+  let individual := reads.filterMap fun (id,_,usesEffect) => if usesEffect then some id else none
+  (edges ++ overrides.map (fun (id,e) => (id,e.target)),individual)
+
+/-- A designated amount or entitlement owns its grouping plan. A read
+    of an ordinary projected effect starts in the individual context. -/
+def Grouping.compatible (flows : List (String × String))
+    (owners observed : List (String × Option Grouping)) : Bool :=
+  owners.all fun owner =>
+    let affected := owner.1 :: (Reachability.closure flows owner.1).flatten
+    observed.all fun out => !affected.contains out.1 || owner.2 == out.2
+
+theorem Grouping.same_plan {flows owners observed}
+    (ok : Grouping.compatible flows owners observed = true)
+    {a b x y} (src : (a,x) ∈ owners) (dst : (b,y) ∈ observed)
+    (path : a = b ∨ Reachability.Path flows [a] b) : x = y := by
+  have check := List.all_eq_true.mp (List.all_eq_true.mp ok _ src) _ dst
+  have reached : b ∈ a :: (Reachability.closure flows a).flatten := by
+    rw [List.mem_cons,Reachability.closure_iff,eq_comm]
+    exact path
+  simpa [reached] using check
+
+/-- The row's status participates in mutex counts. Rebuttals affect only
+    the reported conclusions and the primary paths required for awards. -/
+def Grouping.checkSupport (rules : List StatutoryRule) (mutexes : List Mutex)
+    (owners : List (String × Option Grouping)) : Except String Unit := do
+  if !owners.any (·.2.isSome) then return
+  let rebuttals := rules.filter (fun r => !r.rebuts.isEmpty)
+  let observed := rules.flatMap fun r =>
+    let owner := owners.lookup r.id
+    let effects := bindEffects id r.conclusions
+    let outputs := if owner.isSome then r.primary :: effects else effects
+    if outputs.isEmpty && !mutexes.any (·.ruleIds.contains r.id) then [] else
+    let attacks := outputs.flatMap (challenges rebuttals r)
+    let ordinary := if owner.isSome then [] else [(r.id,none)]
+    ordinary ++ attacks.map (·,owner.getD none)
+  let (flows,individual) := supportFlows rules rebuttals (owners.map Prod.fst)
+  let inputs := owners ++ individual.map (·,none)
+  unless Grouping.compatible flows inputs (owners ++ observed) do
+    throw "incompatible grouping for dependent support"
 
 /-- Check the names against all declared effects and all schemes before
     partitioning. A shared asset already has one identifier in the row. -/

@@ -28,7 +28,7 @@ private def mergeRecords (records : List (String × HistoricalInputs)) : List (S
     let inputs := (records.filter (·.1 == id)).map Prod.snd
     (id,HistoricalInputs.merge inputs)
 
-/-- Shared rules have one grouping context, checked in schemes. Their
+/-- Shared rules have one grouping context, checked by Grouping.checkSupport. Their
     separately established amounts may require different entitlements. -/
 private def addSupport (active : List SupportedRule) (a : SupportedRule) : List SupportedRule :=
   let same := fun (b : SupportedRule) =>
@@ -213,8 +213,6 @@ private def schemes (rules : List StatutoryRule) (scope : String) (caps : List A
     let producers := rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
     let [plan] := (producers.map (·.grouping)).eraseDups | throw "missing or inconsistent grouping scheme"
     let sharedIds := producers.map (·.id) ++ cap.entitlementId.toList
-    if result.any (fun s => s.plan != plan && s.sharedIds.any sharedIds.contains) then
-      throw "incompatible grouping for shared entitlement"
     result := result ++ [⟨cap,plan,sharedIds⟩]
   return result
 
@@ -224,6 +222,8 @@ def distributionWith {laws} (catalog : Catalog laws) (rows : List RelationRow)
   let some first := caps.head? | throw "missing aggregate scheme"
   let rules := catalog.rules
   let plans ← schemes rules first.scopeRole caps
+  Grouping.checkSupport rules (laws.flatMap (·.mutexes))
+    (plans.flatMap fun s => s.sharedIds.map (·,s.plan))
   let names := catalog.observations
   let multiple := caps.length > 1
   checkRelationRoles (rules.flatMap StatutoryRule.boundRoles) (plans.filterMap (·.plan))

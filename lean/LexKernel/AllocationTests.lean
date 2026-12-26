@@ -305,6 +305,74 @@ private def roleBindings : Except String Unit := do
 #guard commonGrant.toOption.isSome
 #guard supportPaths.toOption.isSome
 #guard selectedSlots.toOption.isSome
+
+-- Each row has 40, but their combined 80 is above the limit of 50.
+-- A wrapper around the same right cannot authorize a second payment
+-- using the individual inputs, including through an institutional step.
+private def basis := {ordinary with id := "basis", norms := [⟨⟨"test"⟩,ordinary.primary⟩]}
+private def shared := {x with entitlementId := some basis.id}
+private def individual := {two with grouping := none}
+private def via := {ordinary with
+  id := "relay",primary := .institution "relay" []
+  pre := .supportedBy basis.id basis.primary}
+private def aliasRule := {ordinary with id := "alias", pre := .judgment via.primary}
+private def second := {y with entitlementId := some aliasRule.id}
+
+private def reject (r : Except String Json) := match r with
+  | .error msg => msg == "incompatible grouping for dependent support"
+  | .ok _ => false
+
+private def dependentPlans : Except String Unit := do
+  for order in [[shared,second],[second,shared]] do
+    unless reject (run [basis,via,aliasRule,one,individual] order) do throw "forwarded entitlement"
+  unless reject (run [basis,one,via,aliasRule] [shared]) do throw "ungrouped effect"
+  -- The same group may use the whole chain. Common observations alone
+  -- allow distinct plans and the dormant relay has no exported effect.
+  let uniform ← run [basis,via,aliasRule,one,two] [shared,second]
+  unless (← amounts uniform) == [("x","A",0,0),("y","A",0,0)] do throw "same context"
+  let separate ← run [basis,via,one,individual] [shared,y]
+  unless (← amounts separate) == [("x","A",0,0),("y","A",60,60),("y","B",60,60)] do
+    throw "independent observation"
+
+#guard dependentPlans.toOption.isSome
+#guard reject (run [basis,one,{individual with normPremises := basis.norms}] [shared,y])
+#guard reject (run [basis,one,{individual with exc := some (.judgment basis.primary)}] [shared,y])
+#guard reject (run [basis,one,{via with id := "two"}] [shared]) -- mutex count
+private def attacked := {one with rebuts := [individual.primary]}
+#guard reject (run [attacked,individual])
+#guard (run [attacked,{individual with rank := .constitution}]).toOption.isSome
+private def contrary := {individual with
+  pre := .judgment (.position (.duty "payor" "owner" {id := "individual"}))}
+#guard reject (run [basis,one,contrary] [shared,y])
+-- A named ground is independent even when the conclusions coincide.
+private def independent := {basis with id := "separate"}
+private def precise := {individual with pre := .supportedBy independent.id basis.primary}
+#guard (run [basis,independent,one,precise] [shared,y]).toOption.isSome
+-- Exclusion defeats a rule's conclusion, but does not invalidate it.
+private def background := {ordinary with primary := .institution "basis" []}
+private def requiresValidity := {individual with pre := .normValid background.id}
+private def invalidation := {one with overrides := [⟨background.id,.invalidate,.lexSpecialis⟩]}
+private def exclusion := {one with overrides := [⟨background.id,.exclude,.lexSpecialis⟩]}
+#guard reject (run [background,invalidation,requiresValidity])
+#guard (run [background,exclusion,requiresValidity]).toOption.isSome
+#guard reject (run [background,exclusion,{individual with pre := .judgment background.primary}])
+
+-- Naming two intermediates cannot hide that the right they read is
+-- reported per contract. At 40+40 it is true only on the group total.
+private def right := {ordinary with pre := one.pre}
+private def relay (name : String) (src : StatutoryRule) := {ordinary with
+  id := name,primary := .institution name [],pre := .supportedBy src.id src.primary}
+private def doubleAlias (src : StatutoryRule) :=
+  run [src,relay "left" src,relay "right" src,one,individual]
+    [{x with entitlementId := some "left"},{y with entitlementId := some "right"}]
+#guard reject (doubleAlias right)
+#guard reject (run [right,{one with pre := .judgment right.primary}] [x])
+#guard reject (run [basis,{one with normPremises := basis.norms}] [x])
+-- An intermediate criterion may be recalculated. Even a sibling
+-- position on the same rule does not turn it into a projected effect.
+#guard (doubleAlias {background with pre := one.pre}).toOption.isSome
+#guard (doubleAlias {background with pre := one.pre,additional := [right.primary]}).toOption.isSome
+
 #guard check.toOption.isSome
 #guard (run [one,two] [x,{y with scopeRole := "other"}]).toOption.isNone
 #guard (run [one,two] [x,x]).toOption.isNone
