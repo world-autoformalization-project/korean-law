@@ -14,15 +14,20 @@ structure RecordSchema where
   inquiries : List Inquiry
   stipulable : List Judgment
 
-def checkedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except String Case := do
+private def submittedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except String Case := do
   guardPathInputs j
   checkEvidenceKeys schema.observations j (!fixture)
   checkRequestedUnits schema.observations j
-  let c ← parseCase j schema.inquiries
+  let c ← submittedRecord j schema.inquiries
   if !fixture then c.checkOriginal schema.stipulable
   return c
 
+def checkedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except String Case :=
+  Case.atRecord <$> submittedCase schema fixture j
+
 structure SingleInput where
+  /-- Raw only until selection. In particular the trial checker must not
+      infer permission to overwrite a value from its projected absence. -/
   record : Case
   slice : List String
   sensitivity : Option String
@@ -84,7 +89,7 @@ def parseEvaluation (schema : RecordSchema) (fixture : Bool) (j : Json) :
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
-  return .single ⟨← checkedCase schema fixture j, slice, target,
+  return .single ⟨← submittedCase schema fixture j, slice, target,
     ← parseEffectQuery j, ← rosterQuery j⟩
 
 end LexKernel.Ports

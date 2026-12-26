@@ -17,15 +17,17 @@ def Query.choices (q : Query) : Except String (List Assignment) := do
   if q.slots.length > 5 then throw "slotAnalysis limit: 5 slots"
   if isBlankString q.rule || q.slots.any isBlankString then throw "blank slotAnalysis identifier"
   if q.slots.eraseDups.length != q.slots.length then throw "duplicate slotAnalysis slot"
+  unless q.undecided.eraseDups == q.undecided && q.undecided.all q.slots.contains do
+    throw "invalid undecided columns"
   let some rows := q.explicit | return assignments q.slots
   if rows.length > 32 then throw "slotAnalysis limit: 32 assignments"
   unless rows.all (fun a => a.map Prod.fst == q.slots) do throw "invalid slotAnalysis columns"
   if rows.eraseDups.length != rows.length then throw "duplicate slotAnalysis assignment"
   return rows
 
-/-- Parse after record-time visibility filtering. Do not turn a hidden,
-    dated assertion into an undated hypothesis. -/
-def parse (j : Json) (c : Case) : Except String (Option Query) := do
+/-- Parse the requested columns. Permission to replace an observation is
+    decided on the original record, also for queries made directly in Lean. -/
+def parse (j : Json) : Except String (Option Query) := do
   let .ok q := j.getObjVal? "slotAnalysis" | return none
   onlyFields "unknown slotAnalysis field: " q ["rule","slots","assignments","expressionCheck"]
   let rule ← string q "rule"
@@ -33,11 +35,7 @@ def parse (j : Json) (c : Case) : Except String (Option Query) := do
   if columns.size > 5 then throw "slotAnalysis limit: 5 slots"
   let slots ← columns.toList.mapM Json.getStr?
   let input := optional j "slotInputs" (.mkObj [])
-  let mut undecided := []
-  for k in slots do
-    if let .ok v := input.getObjVal? k then
-      if v == .str "undecided" then undecided := k :: undecided
-      else if !c.hasSlot k then throw ("slot not visible at record cutoff: " ++ k)
+  let undecided := slots.filter fun k => optional input k == .str "undecided"
   let explicit ← match q.getObjVal? "assignments" with
     | .error _ => pure none
     | .ok a => do

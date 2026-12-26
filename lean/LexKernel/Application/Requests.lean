@@ -44,7 +44,7 @@ private def joint (cfg : Configuration) (j : Json) : Except String Json := do
 
 private def answer {laws} (catalog : Catalog laws) (input : SingleInput) (c : Case) (j : Json) :
     Except String Json := do
-  let slots ← Ports.SlotAnalysis.parse j c
+  let slots ← Ports.SlotAnalysis.parse j
   let selected ← catalog.select c input.slice
   let result ← evaluateSelected selected input.sensitivity input.view slots
   let some (roster,rule) := input.roster | return result
@@ -67,7 +67,7 @@ private def single (cfg : Configuration) (catalog : Catalog cfg.registry) (fixtu
       else
         let focus ← requestedEdition j
         discard (reviewBinding laws focus cfg.reviewPolicy binding)
-        let (revised,reviewRecord) ← normReview laws c cfg.reviewPolicy.paths focus.target focus.fromDate
+        let (revised,reviewRecord) ← normReview laws c.atRecord cfg.reviewPolicy.paths focus.target focus.fromDate
         let result ← answer (← prepareCatalog revised) input c j
         pure (result.setObjVal! "normReview" reviewRecord, c)
   let result ← withRecordVisibility j record result
