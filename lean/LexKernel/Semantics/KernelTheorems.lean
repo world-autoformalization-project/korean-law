@@ -157,31 +157,14 @@ private theorem canBeFalse_abNot (a : ApproxResult ApproxBool) :
   | none => rfl
   | some v => cases v <;> rfl
 
-private theorem isDefTrue_abAnd (a b : ApproxResult ApproxBool) :
-    isDefTrue (abAnd a b) = (isDefTrue a && isDefTrue b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => cases ea <;> cases eb <;> rfl
-    | some vb' => cases ea <;> cases vb' <;> cases eb <;> rfl
-  | some va' =>
-    cases vb with
-    | none => cases va' <;> cases ea <;> cases eb <;> rfl
-    | some vb' => cases va' <;> cases ea <;> cases vb' <;> cases eb <;> rfl
+theorem isDefTrue_abAnd (x y : ApproxResult ApproxBool) :
+    isDefTrue (abAnd x y) = (isDefTrue x && isDefTrue y) := by
+  rcases x with ⟨_|⟨_|_|_⟩,a⟩ <;> rcases y with ⟨_|⟨_|_|_⟩,b⟩ <;>
+    cases a <;> cases b <;> rfl
 
-private theorem canBeTrue_abAnd (a b : ApproxResult ApproxBool) :
+theorem canBeTrue_abAnd (a b : ApproxResult ApproxBool) :
     canBeTrue (abAnd a b) = (canBeTrue a && canBeTrue b) := by
-  rcases a with ⟨va, ea⟩; rcases b with ⟨vb, eb⟩
-  cases va with
-  | none =>
-    cases vb with
-    | none => rfl
-    | some vb' => cases vb' <;> rfl
-  | some va' =>
-    cases vb with
-    | none => cases va' <;> rfl
-    | some vb' => cases va' <;> cases vb' <;> rfl
+  rcases a with ⟨_|⟨_|_|_⟩,_⟩ <;> rcases b with ⟨_|⟨_|_|_⟩,_⟩ <;> rfl
 
 private theorem isDefFalse_abAnd {a b : ApproxResult ApproxBool}
     (ha : a.nonEmpty) (hb : b.nonEmpty) :

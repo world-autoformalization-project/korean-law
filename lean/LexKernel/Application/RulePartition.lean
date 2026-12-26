@@ -133,7 +133,7 @@ def align (old new : Program) (cuts : Split) : Except String Projection := do
       return names.length + new.keys.length + (← locate new.origins (part,k))
   return ⟨split ++ publicKeys ++ privateKeys⟩
 
-def system (p : Program) (c : Case) (l : EvalLayer) : Evaluation :=
+def system (p : Program) (c : Case) (l : EvalLayer) : Frame :=
   ⟨p.historyLayer c.atRecord l,p.environment c.atRecord,l,
     p.historyLayer_wf _ _,p.environment_wf _⟩
 
@@ -146,7 +146,7 @@ theorem decision_preserved (p q : Program) (c : Case) (v : Projection)
       (v.relates (system p c l) (system q c l))) :
     sameDecision v (p.historyDecision c) (q.historyDecision c) := by
   have good (l : EvalLayer) :
-      v.matchesResult (system p c l).result (system q c l).result :=
+      v.matchesResult (system p c l).eval (system q c l).eval :=
     ⟨(proofs l).transport.1.1,(proofs l).transport.2.1⟩
   refine ⟨good .epistemic,good .adjudicative,?_⟩
   simp only [Program.historyDecision]

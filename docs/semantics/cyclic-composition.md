@@ -8,11 +8,12 @@
 
 [공개 전제 검사](epistemic-semantics.md#외부에서-정하는-판단)는 일반 평가와 순환 결합에 공통으로 적용한다. 생산자나 외부 판단 선언이 없으면 결합 오류다. 외부 판단으로만 선언하면 합의를 받지 않는 결합에서 미정이다. 생산자가 선언됐으나 기준일에 효력이 없으면 기본적으로 미정이다. 다른 생산자가 같은 판단을 지지해도 누락된 경로를 요구하는 `supportedBy`는 미정으로 남는다. 해당 생산자가 `closedHistory`를 명시하면 이 경로는 거짓이다.
 
-[판단 고정점](well-founded-semantics.md)의 각 층에서 양의 의존을 빈 집합부터 계산하는 연산을 C라고 하자. 일관된 경계 쌍 (L,U)가 L = Cₗ(U), U = Cᵤ(L)을 만족하면 `Frame.Stable`이다.
+[판단 고정점](well-founded-semantics.md)의 각 층에서 양의 의존을 빈 집합부터 계산하는 연산을 C라고 하자. 일관된 경계 쌍 (L,U)가 L = Cₗ(U), U = Cᵤ(L)을 만족하면 `Frame.Stable`이다. [`Semantics.Frame`](../../lean/LexKernel/Semantics/Frame.lean)은 프로그램·환경·평가 층과 두 정형성 증명을 묶는다. 기존의 `CyclicComposition.Frame`과 `RulePartition.Evaluation`은 이 타입으로 통합했다. 후자의 `program`, `programWF`, `envWF`, `result`는 각각 `core`, `programWf`, `envWf`, `eval`로 옮겼다.
 
 - `Frame.stable`과 `Frame.encloses`는 계산 결과가 안정 쌍이고, 모든 안정 쌍의 하한에 포함되고 상한을 포함함을 보인다. `Joint.closure_sound`는 실제 절차 종결 결과에 이 포함을 적용한다. 양쪽 경계가 같은 해도 포함하지만 그 존재는 보장하지 않는다.
 - `Frame.unfounded`는 어떤 행 집합을 뺀 상태에서 상한을 한 번 계산해도 그 집합으로 진입하지 못하면 해당 행들이 거짓임을 보인다. 양의 순환에서 서로를 유일한 근거로 삼은 두 규칙은 모두 거짓이다. 독립적인 근거를 추가하면 둘 다 참이 될 수 있다. 부정 순환에서는 미정이 남을 수 있다.
 - `Frame.Projection.preserves`는 큰 프로그램의 상태를 작은 프로그램으로 보내는 함수가 길이, 양 끝 상태와 모든 정상 길이 입력에서 한 단계의 상·하한 계산을 보존하면 최종 두 경계도 보존함을 증명한다. 두 프로그램의 수렴 횟수가 달라도 된다. 새 규칙이 기존 결론을 반박하거나 추가로 지지하면 전제가 깨질 수 있다. 근거별 내부 행까지 포함하는 대응과 전제는 적용자가 입증해야 한다.
+- `Frame.Projection.simulation`은 이 사영을 두 상태 사이의 관계로 표현한다. 경계 보존은 [규칙 분할](rule-partition.md)과 같은 `Semantics.Simulation.transport`의 귀결이다.
 
 ## 어디까지 모듈을 나눌 수 있는가
 
