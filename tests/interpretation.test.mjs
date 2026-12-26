@@ -101,6 +101,64 @@ test("explicit caller evidence and undecided both block proposals",()=>{
   assert.equal(open.rules[renewal].callerSlotDependent,false);
 });
 
+test("an invalid optional method cannot veto the statutory record or suppress independent explanations", () => {
+  const cases = [
+    ...[null, "yes", evidence].map(value => scenario({landlordConcreteResidencePlan:value,
+      cpiOrTaxChangePct:-3})),
+    scenario({marketRentDivergencePct:2**64, cpiOrTaxChangePct:-3}),
+  ];
+  for (const mode of [[], ["--interpretive"]]) {
+    const [baseline, ...actual] = batch(mode, [scenario(), ...cases]);
+    for (const [i, out] of actual.entries()) {
+      assert.equal(out.error, undefined);
+      assert.deepEqual(out.rules, baseline.rules);
+      assert.deepEqual(out.judgments, baseline.judgments);
+      const {invalidFactors, proposals, applied} = out.interpretation;
+      assert.deepEqual(applied, []);
+      assert.deepEqual(proposals.map(p => [p.id, p.status]),
+        [[i === 3 ? residence : reduction, "withheldByMode"]]);
+      assert.deepEqual(invalidFactors, [{
+        name:i === 3 ? "marketRentDivergencePct" : "landlordConcreteResidencePlan",
+        expected:i === 3 ? "signed 64-bit integer" : "boolean",
+        candidateSlots:[i === 3 ? reduction : residence], callerSpecified:false,
+      }]);
+    }
+  }
+});
+
+test("exploration validates only actionable factors and never replaces a caller's slot", () => {
+  const invalid = scenario({landlordConcreteResidencePlan:"yes", cpiOrTaxChangePct:-3});
+  const [manual, undecided, active, hidden] = batch(["--explore"], [
+    ...[evidence,"undecided"].map(value=>({...invalid,slotInputs:{[residence]:value}})),
+    invalid,
+    {...invalid, timeline:{...invalid.timeline,disclosed:{landlordConcreteResidencePlan:"2026-07-01"}}},
+  ]);
+  for (const out of [manual, undecided]) {
+    assert.deepEqual(out.interpretation.applied,[reduction]);
+    assert.equal(out.interpretation.invalidFactors[0].callerSpecified,true);
+    assert.equal(out.rules[renewal].changedByExploration,false);
+  }
+  assert.deepEqual(manual.interpretation.callerAssertions,[residence]);
+  assert.deepEqual(undecided.interpretation.callerAssertions,[]);
+  assert.match(active.error,/expected boolean factor/);
+  assert.equal(hidden.interpretation.invalidFactors,undefined);
+});
+
+test("a malformed proposal stays with its own relation", () => {
+  const row = id => ({id,scope:"home",...scenario({houseValueWon:500000,
+    depositWon:100000,region:"seoul"}),
+    timeline:{asOf:"2026-06-01",events:{earliestMortgageDate:"2024-03-01"}}});
+  const a = row("A"), b = row("B");
+  a.facts.landlordConcreteResidencePlan = null;
+  const [out] = batch([], [{relations:[a,b]}]);
+  assert.equal(out.error,undefined);
+  const [left,right] = out.interpretation.relations.map(r=>r.interpretation);
+  assert.equal(left.invalidFactors[0].name,"landlordConcreteResidencePlan");
+  assert.deepEqual(left.proposals,[]);
+  assert.equal(right.invalidFactors,undefined);
+  assert.equal(right.proposals[0].id,residence);
+});
+
 test("reject authority injection, slot spoofing and ill-typed factors per JSONL request",()=>{
   const invalid = ["sourceTier","factorAuthority","effectiveAuthority","evaluatedFactors","aggregationAuthority","slotId"]
     .map(field=>({...scenario(),slotInputs:{[residence]:{...evidence,[field]:"statutoryText"}}}));

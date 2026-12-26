@@ -230,6 +230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Match argument attacks against warranted premises, support path-specific challenges and align evidence layers across argument evaluators.
 - Preserve unassigned proof failures, flag procedural defaults at opposite polarities and retire the unchecked generic fixed-point loop.
 - Separate reasoned assessments of unjust infringement, reasonable defense and repeated retrial grounds from evidence grades.
+- Keep the statutory result when optional interpretation factors are invalid. Report affected methods separately and preserve explicit caller answers during exploration.
 - Replay past transitions of an expired edition and distinguish continued effects, termination and unknown survival.
 - Keep derived states and amounts unresolved across composition when pleading defaults apply to factual exceptions.
 - Separate housing lease opposability from findings about the validity of the underlying transaction.
