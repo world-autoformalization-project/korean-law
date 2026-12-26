@@ -107,26 +107,28 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let attacks := compiled.defeatIndex d.closure
   let mut results := []
   for (r,i) in indexed do
-    let active := d.closure.ruleTruth i == Truth3.tTrue
-    let accepted := if active then p.established d.closure r else []
-    let values := if active then r.outputs.map (fun (k,v) => (k,resultAmount (v.eval c p.tables))) else []
+    let primary := p.primarySupport d.closure r
+    let attributed := primary == .tTrue
+    let accepted := p.established d.closure r
+    let values := if attributed then r.outputs.map (fun (k,v) => (k,resultAmount (v.eval c p.tables))) else []
     let some ⟨defeated,unresolved,normValid⟩ := attacks.lookup i | throw "invalid defeat target"
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
     let some pr := compiled.rules[i]? | throw "invalid procedural index"
     let ratios := do
       let spec ← r.roster
-      guard (!spec.weights.isEmpty && accepted.contains r.primary)
+      guard (!spec.weights.isEmpty && attributed)
       let roster ← c.rosters.lookup spec.id
       return spec.shares roster
     let uncertainShare := ratios.any (fun xs => xs.any (fun x =>
       x.lower.numerator * x.upper.denominator != x.upper.numerator * x.lower.denominator))
     let unboundedRoster := r.roster.any fun spec =>
-      !spec.weights.isEmpty && accepted.contains r.primary &&
+      !spec.weights.isEmpty && attributed &&
         ((c.rosters.lookup spec.id).map (·.openWorld)).getD true
-    let incomplete := unboundedRoster || uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known") ||
-      r.conclusions.any (fun k => p.supportTruth d.closure r k == .tUnknown)
-    let effectStatus := if active && incomplete then Truth3.tUnknown
-      else if active && accepted.isEmpty then .tFalse else d.closure.ruleTruth i
+    let incomplete := unboundedRoster || uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known")
+    -- A surviving additional conclusion stays visible even if the complete
+    -- set of declared effects cannot be attributed to this producer.
+    let effectStatus := k3And (primary :: (if incomplete then .tUnknown else .tTrue) ::
+      r.additional.map (p.supportTruth d.closure r))
     let view := query.bind (base.scopedEffectAt i)
     let outcome := Json.mkObj (layerValues d i ++ trace.fields [i] ++
       (if r.normPremises.isEmpty then [] else [("normPremises",toJson (r.normPremises.map normRef))]) ++
@@ -135,9 +137,10 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("normValid",truth normValid),
       ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
       ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
-      ("effectFullyDetermined",truth effectStatus), ("possibleDefeaters",toJson unresolved),
+      ("primarySupport",truth primary), ("effectFullyDetermined",truth effectStatus),
+      ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
-      ("fiction",if active then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
+      ("fiction",if attributed then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
       ("anchor",.str (c.anchor r.anchor).iso),
       ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values)] ++
       conclusionFields accepted)

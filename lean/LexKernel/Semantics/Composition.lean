@@ -89,7 +89,7 @@ private def origin (p : Program) (c : Case) (d : Decision) (port : ClaimPort) :
   if [port.producer,port.member,port.scope,port.claimOutput,port.capOutput].any isBlankString then
     throw "empty allocation binding"
   let some r := p.rules.find? (·.id == port.producer) | throw "missing claim producer"
-  return ⟨port,r.source,r.primary,p.supportTruth d.closure r r.primary,
+  return ⟨port,r.source,r.primary,p.primarySupport d.closure r,
     ← output p r c port.claimOutput, ← output p r c port.capOutput⟩
 
 private def participant (entry : ClaimOrigin) : Participant :=

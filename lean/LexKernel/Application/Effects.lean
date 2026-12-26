@@ -46,13 +46,15 @@ private def transitionJson (c : Case) (layers : EffectLayers) (records : List Tr
 private def obligationFields (r : ObligationRecord) :=
   let contribution := fun (e : DutyContribution) => Json.mkObj [
     ("path",dutyEvent e.path),("event",toJson e.event),("occurred",toJson e.change.effectiveFrom),
-    ("effective",truth e.change.effective),("won",toJson e.won)]
+    ("effective",truth e.change.effective),
+    ("won",if e.change.effective == .tTrue then toJson e.won else .null)]
   let transfer := fun x : DutyTransfer × DutyContribution => Json.mkObj [
     ("debtor",.str x.1.debtor),("creditor",.str x.1.creditor),("act",contribution x.2)]
   let payment := fun (e : PaymentEvent) => Json.mkObj [
     ("event",toJson e.event),("occurred",toJson e.occurred),("effective",truth e.effective),
     ("lowerWon",toJson e.lower),("upperWon",toJson e.greatest)]
   [("created",truth r.created),("currentDuty",toJson (r.currentDuty.map position)),
+    ("principalWon",if r.created == .tTrue then toJson r.principal else .null),
     ("terminated",truth r.terminated),("transfers",toJson (r.transfers.map transfer)),
     ("balanceWon",toJson r.balance),("outstanding",truth r.outstanding),
     ("discharged",truth r.discharged),("released",truth r.released),("violated",toJson (r.violated.map truth)),
@@ -68,7 +70,6 @@ private def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json
     ("objectId",.str r.spec.objectId),("jurisdiction",.str r.spec.jurisdiction),
     ("accrual",toJson r.spec.accrual),("triggerDate",toJson r.trigger),
     ("violationCheckpoint",toJson r.checkpoint),("expiredAt",toJson r.expiredAt),
-    ("principalWon",toJson r.principal),
     ("violation",toJson (r.spec.violation.map fun (id,k) =>
       Json.mkObj [("rule",.str id),("key",judgment k)]))] ++ layered layers (obligationFields r) view)
 
@@ -93,7 +94,7 @@ def Assessment.scopedEffectAt (a : Assessment laws raw slice) [a.program.OriginT
   let spec ← r.scopedEffect
   let t := a.input.timeline
   let fields := fun (e : HistoryEffects) =>
-    let support := p.supportTruth e.result r r.primary
+    let support := p.primarySupport e.result r
     [("support",truth support),("applies",truth (spec.applies t support query))]
   let date := fun k => toJson ((t.event k).map Date.iso)
   return .mkObj ([("spec",toJson spec), ("conclusion",judgment r.primary),

@@ -92,7 +92,7 @@ private def assessClaim {laws : List StatutePackage} (catalog : Catalog laws) (c
   let matchesCap := p.rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
   if matchesCap.isEmpty then throw ("no applicable aggregate rule for date of " ++ row.id)
   let [r] := matchesCap | throw "ambiguous aggregate rule"
-  let own := p.supportTruth d.closure r r.primary
+  let own := p.primarySupport d.closure r
   -- A delegation establishes provenance. Only a declared entitlement
   -- adds a support condition to this allocation. Look up its declaration
   -- even if no edition is active, so an open gap stays unknown.
@@ -100,7 +100,7 @@ private def assessClaim {laws : List StatutePackage} (catalog : Catalog laws) (c
     | none => pure own
     | some id => do
       let some basis := p.editions.find? (·.id == id) | throw ("missing aggregate entitlement: " ++ id)
-      pure (k3And2 own (p.supportTruth d.closure basis basis.primary))
+      pure (k3And2 own (p.primarySupport d.closure basis))
   let value := fun k => do
     let some expr := r.outputs.lookup k | throw "missing aggregate output"
     let result := expr.eval c p.tables
