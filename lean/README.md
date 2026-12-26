@@ -361,3 +361,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [구간](LexKernel/Semantics/Interval.lean)은 원자료가 나타내는 값의 범위를 기술합니다. [유한 관계](LexKernel/Semantics/FiniteRelation.lean)는 관측된 구성원과 누락 가능성을 함께 보존합니다. `Bounds.interval_mem`은 음이 아닌 정수가 구간에 속한다는 조건이 두 표현에서 동치임을, `aggregate_wf`는 일관된 행의 합계가 역전되지 않음을 보입니다. 인원수 계산은 이 증명을 사용합니다.
 
 [배분](LexKernel/Semantics/Allocation.lean)은 집단별 청구와 정한 한도를 받아 배분 구간을 반환합니다. 적용할 권원과 배분 대상이 누구인지는 앞단에서 정합니다. `Allocation`의 Lean 생성자에는 `⟨bounds,id⟩`를 전달합니다. 슬롯 민감도 분석과 인원 집계가 서로의 실행기를 불러오지 않습니다.
+
+생산자가 없는 지위도 합의할 수 있거나 반박 대상이면 `positionViews`에 두 관점을 한 번씩 기록합니다. [합성 사례](../tests/position_views.lean)에서 상대방의 의무에 관한 합의는 청구권을 묻는 공개 판단에 사용할 수 있습니다. 특정 규칙의 지지를 요구하는 `supportedBy`는 그 규칙이 해당 지위를 결론으로 선언해야 합니다. 반박 대상으로 적는 것만으로는 공개 판단의 전제나 합의 대상이 되지 않습니다.

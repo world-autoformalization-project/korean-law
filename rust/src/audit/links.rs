@@ -4,7 +4,7 @@
 use super::{judgments::judgment, occurrences::Kind, registry::Module};
 use crate::{array, V};
 use anyhow::{ensure, Context, Result};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Views<'a>(HashMap<&'a V, &'a V>);
@@ -40,15 +40,12 @@ impl<'a> Views<'a> {
     }
 
     pub(super) fn check(&self, modules: &[Module]) -> Result<()> {
-        let mut producers: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
-        let mut allowed = BTreeSet::new();
+        let mut producers: HashMap<&V, BTreeSet<&str>> = HashMap::new();
+        let mut allowed = HashSet::new();
+        let mut rebutted = HashSet::new();
         for m in modules {
             for k in array(&m.raw["stipulable"])? {
-                allowed.insert(
-                    self.key(k)
-                        .context("unknown stipulable position")?
-                        .to_string(),
-                );
+                allowed.insert(self.key(k).context("unknown stipulable position")?);
             }
         }
         let rules = || modules.iter().flat_map(|module| &module.rules);
@@ -57,13 +54,16 @@ impl<'a> Views<'a> {
             let r = rule.raw;
             for c in array(&r["conclusions"])? {
                 let key = self.key(c).context("position outside declared classes")?;
-                producers.entry(key.to_string()).or_default().insert(id);
+                producers.entry(key).or_default().insert(id);
+            }
+            for k in array(&r["rebuts"])? {
+                rebutted.insert(self.key(k).context("unknown rebuttal position")?);
             }
         }
         ensure!(
             self.0
                 .values()
-                .all(|k| producers.contains_key(&k.to_string())),
+                .all(|k| producers.contains_key(k) || allowed.contains(k) || rebutted.contains(k)),
             "orphan position class"
         );
         for rule in rules() {
@@ -90,13 +90,13 @@ impl<'a> Views<'a> {
                     .remove(path)
                     .with_context(|| format!("unbound or duplicate judgment site {id}{path}"))?;
                 let key = self.key(raw).context("unbound position use")?;
-                let token = key.to_string();
                 let private = kind == Kind::Support;
+                let stipulable = !private && allowed.contains(key);
                 ensure!(
                     link.kind == kind
                         && link.key == key
                         && link.negative == negative
-                        && link.stipulable == (!private && allowed.contains(&token)),
+                        && link.stipulable == stipulable,
                     "judgment occurrence drift at {id}{path}"
                 );
                 let candidates = &link.producers;
@@ -108,7 +108,11 @@ impl<'a> Views<'a> {
                     );
                 } else {
                     let given = candidates.iter().copied().collect::<BTreeSet<_>>();
-                    let expected = producers.get(&token);
+                    let expected = producers.get(key);
+                    ensure!(
+                        kind == Kind::Rebuttal || stipulable || expected.is_some(),
+                        "unbound judgment read at {id}{path}"
+                    );
                     ensure!(
                         given.len() == candidates.len()
                             && expected.map_or_else(|| given.is_empty(), |s| s == &given),

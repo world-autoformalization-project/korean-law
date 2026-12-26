@@ -441,3 +441,100 @@ fn graph_use_sites_are_audited_independently_of_rendering() {
     bad(|links| links[0]["producers"] = json!(["different"]));
     bad(|links| links[0]["stipulable"] = json!(!links[0]["stipulable"].as_bool().unwrap()));
 }
+
+// Drive the real Lean exporter with a law-free synthetic package. The adapter
+// never computes a correlative, including for a position with no producer.
+#[test]
+fn external_positions_share_views_but_never_supply_named_support() {
+    let output = Command::new("lake")
+        .current_dir("../lean")
+        .args(["env", "lean", "--run", "../tests/position_views.lean"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let ir = strict_json::parse(std::str::from_utf8(&output.stdout).unwrap()).unwrap();
+    let registry = audit::validate(&ir).unwrap();
+    let module = &registry.modules()[0];
+    let reader = &module.rules()[1];
+    let links = array(&reader.raw()["judgmentLinks"]).unwrap();
+    assert_eq!(links.len(), 5);
+    let classes = array(&ir["positionViews"]).unwrap();
+    assert_eq!(classes.len(), 3);
+    for pair in classes {
+        assert_eq!(pair[0]["args"][0]["kind"], "claim");
+        assert_eq!(pair[1]["args"][0]["kind"], "duty");
+    }
+    let external = &links[0]["key"];
+    let shared = &links[1]["key"];
+    let challenged = &links[4]["key"];
+    assert_eq!(external["args"][0]["action"], "external");
+    assert_eq!(links[3]["key"], *external);
+    assert_eq!(links[2]["key"], *shared);
+    assert_eq!(challenged["args"][0]["action"], "challenged");
+    assert_eq!(
+        links
+            .iter()
+            .map(|l| l["stipulable"].as_bool().unwrap())
+            .collect::<Vec<_>>(),
+        [true, true, false, true, false]
+    );
+    assert_eq!(
+        reader.dependencies(),
+        vec![
+            ("supportedBy", json!("producer")),
+            (
+                "externalPremise",
+                json!({"key":external,"use":"readsJudgment"})
+            ),
+            ("readsJudgment", json!("producer")),
+            ("externalPremise", json!({"key":external,"use":"rebuts"})),
+            (
+                "unresolvedJudgment",
+                json!({"key":challenged,"use":"rebuts"})
+            ),
+        ]
+    );
+
+    let sources = json!([{"id":"SOURCE","statuteTitle":"fixture","statuteId":"FIX",
+        "rank":"statute","articlePath":"1","effectiveFrom":"2026-01-01","effectiveTo":null,
+        "verbatimText":"fixture","verbatimHash":digest::digest("fixture")}]);
+    let trace = json!([{"phrase":"fixture","path":"/proponent","expected":"A"}]);
+    let traces = json!({"consumer":trace,"producer":trace});
+    let report = module.report(&sources, &traces).unwrap();
+    let (_, sheet) = report.reviews().nth(1).unwrap();
+    assert!(sheet.contains("external · 도출 후보 없음 · 외부 전제 허용"));
+    assert!(sheet.contains("shared · 도출 후보 producer · 외부 전제 허용"));
+    assert!(sheet.contains("shared · 도출 후보 producer · 외부 전제 불허"));
+
+    let bad = |edit: &dyn Fn(&mut V)| {
+        let mut copy = ir.clone();
+        edit(&mut copy);
+        assert!(audit::validate(&copy).is_err());
+    };
+    for index in 0..classes.len() {
+        bad(&|copy| {
+            copy["positionViews"].as_array_mut().unwrap().remove(index);
+        });
+    }
+    bad(&|copy| {
+        let consumer = &mut copy["modules"][0]["rules"][1];
+        consumer["pre"]["args"][1]["args"][1]["args"][1] = external.clone();
+        consumer["judgmentLinks"][2]["key"] = external.clone();
+    });
+    bad(&|copy| {
+        let consumer = &mut copy["modules"][0]["rules"][1];
+        consumer["pre"]["args"][0]["args"][0] = challenged.clone();
+        consumer["judgmentLinks"][0]["key"] = challenged.clone();
+        consumer["judgmentLinks"][0]["stipulable"] = json!(false);
+    });
+    bad(&|copy| {
+        let consumer = &mut copy["modules"][0]["rules"][1];
+        consumer["rebuts"].as_array_mut().unwrap().pop();
+        consumer["judgmentLinks"].as_array_mut().unwrap().pop();
+    });
+}
