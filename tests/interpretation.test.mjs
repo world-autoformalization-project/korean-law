@@ -53,9 +53,10 @@ test("authority follows the weakest factor and aggregation, with transitive depe
   assert.equal(proposal.aggregationAuthority,"experimentalHeuristic");
   assert.equal(proposal.aggregationMethod,"countScorecard");
   assert.equal(proposal.evaluatedFactors.at(-1).sourceTier,"pluginInternal");
-  assert.equal(contradictory.interpretation.proposals[1].evidence.kind,"proved");
+  assert.deepEqual(contradictory.interpretation.proposals[1].evidence,evidence);
   for (const [out,kind,active] of [[positive,"proved","false"],[contradictory,"disproved","true"],[weak,"unproven","true"]]) {
-    assert.equal(out.interpretation.proposals[0].evidence.kind,kind);
+    assert.deepEqual(out.interpretation.proposals[0].evidence,
+      {...evidence,kind,...(kind==="unproven" ? {burdenBearer:"landlord"} : {})});
     assert.equal(out.rules[renewal].pleadingClosure,active);
     for (const key of [renewal,"RULE-HL-6-1","RULE-HL-6-2"]) {
       assert.deepEqual(out.rules[key].heuristicSlots,[residence]);

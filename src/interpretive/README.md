@@ -2,6 +2,8 @@
 
 [mod.rs](mod.rs)는 증거 출처와 허용 모드를 관리합니다. [housing_lease.rs](housing_lease.rs)는 실거주와 차임에 대한 두 가지 실험적 제안을 만듭니다. Rust 조립 지점만 이 코드를 호출합니다. 사건의 규칙 선택, 의존 경로와 판정은 Lean이 계산합니다.
 
+실험적 증거 제안의 `burdenBearer`는 `unproven`에만 넣는다. 설명과 실제 제출에 같은 증거 객체를 사용하며, 제안의 출처와 권위는 별도로 보존한다.
+
 | 실행 명령 | 적용되는 제안 |
 | --- | --- |
 | `node scripts/run.mjs eval` | 기본 `strict` 모드에서 실험적 제안을 보류합니다. |

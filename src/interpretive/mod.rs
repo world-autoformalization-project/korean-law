@@ -67,6 +67,29 @@ impl SourceTier {
     }
 }
 
+/// Only a failure-of-proof report can name a reported burden bearer.
+/// Both the public explanation and the submitted slot use the same payload.
+enum ProofProposal {
+    Proved,
+    Disproved,
+    Unproven(&'static str),
+}
+
+impl ProofProposal {
+    fn into_report(self) -> V {
+        let kind = match self {
+            Self::Proved => "proved",
+            Self::Disproved => "disproved",
+            Self::Unproven(_) => "unproven",
+        };
+        let mut report = json!({"kind":kind,"std":"highProbability"});
+        if let Self::Unproven(bearer) = self {
+            report["burdenBearer"] = json!(bearer);
+        }
+        report
+    }
+}
+
 struct Proposal {
     method: housing_lease::Method,
     factor_authority: Authority,
@@ -74,7 +97,7 @@ struct Proposal {
     evaluated: Vec<V>,
     reference: &'static str,
     warning: &'static str,
-    evidence: V,
+    evidence: ProofProposal,
 }
 
 const AGGREGATION: Authority = Authority::ExperimentalHeuristic;
@@ -150,6 +173,7 @@ impl Evidence {
         let mut downgraded = vec![];
         for p in proposals {
             let id = p.method.slot();
+            let report = p.evidence.into_report();
             let authority = p.factor_authority.min(AGGREGATION);
             let status = if slots.contains_key(id) {
                 "callerSpecified"
@@ -167,7 +191,7 @@ impl Evidence {
                     origins.push((id, onset[key].clone()));
                 }
                 self.applied.insert(id);
-                slots.insert(id.into(), p.evidence.clone());
+                slots.insert(id.into(), report.clone());
                 "applied"
             } else {
                 downgraded.push(id);
@@ -177,7 +201,7 @@ impl Evidence {
                 "sourceTier":SourceTier::PluginInternal.name(),"factorAuthority":p.factor_authority.name(),
                 "aggregationAuthority":AGGREGATION.name(),"effectiveAuthority":authority.name(),
                 "reference":p.reference,"factors":p.factors,"evaluatedFactors":p.evaluated,
-                "heuristicWarning":p.warning,"evidence":p.evidence}));
+                "heuristicWarning":p.warning,"evidence":report}));
         }
         for (id, date) in origins {
             case["timeline"]["evidenceFrom"][id] = date;

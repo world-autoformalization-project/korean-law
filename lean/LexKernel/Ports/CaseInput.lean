@@ -28,15 +28,15 @@ def parseEffectQuery (j : Json) : Except String (Option EffectQuery) := do
     ← name "jurisdiction"⟩
 
 def parseEvidence (j : Json) : Except String (EpistemicStatus String) := do
-  onlyFields "unsupported evidence field: " j ["kind","std","burdenBearer"]
-  if let .ok bearer := j.getObjVal? "burdenBearer" then
-    let _ ← bearer.getStr?
+  let kind ← string j "kind"
+  onlyFields "unsupported evidence field: " j
+    (if kind == "unproven" then ["kind","std","burdenBearer"] else ["kind","std"])
   let std ← match ← string j "std" with
     | "highProbability" => pure ProofStandard.highProbability
     | "primaFacie" => pure .primaFacie
     | "beyondReasonableDoubt" => pure .beyondReasonableDoubt
     | _ => throw "unknown standard"
-  match ← string j "kind" with
+  match kind with
   | "proved" => return .proved std
   | "disproved" => return .disproved std
   | "unproven" =>
