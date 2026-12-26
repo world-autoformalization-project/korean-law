@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Expansion
 import LexKernel.Semantics.Case
 import LexKernel.Semantics.Relations
 import LexKernel.NormativeIR.Profile
@@ -106,7 +107,9 @@ def specialize {profiles : List Profile} (binding : Option (Binding profiles))
   let args := row.bindings
   let pairs := row.keys
   checkPartyFacts links pairs args c
-  let used := laws.flatMap fun l => l.stipulable ++ l.rules.flatMap fun r =>
+  -- A template occurring only in a changed disposition must also be bound.
+  let rows ← expandDeclarations (laws.flatMap StatutePackage.rules)
+  let used := (laws.flatMap StatutePackage.stipulable) ++ rows.flatMap fun r =>
     r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
       | _ => none
@@ -140,7 +143,7 @@ def specialize {profiles : List Profile} (binding : Option (Binding profiles))
   let obligation := fun (s : ObligationSpec) =>
     {s.mapKeys id id key with duty := s.duty.mapAction bind, objectId := dutyObject pairs args s}
   let norm := fun (n : NormRef) => {n with key := key n.key}
-  let rule := fun (r : StatutoryRule) => do
+  let bindRow := fun (r : StatutoryRule) => do
     let boundTransition ← bindTransition pairs args r
     let scopedEffect ← bindEffect pairs args r
     return {r with
@@ -151,6 +154,19 @@ def specialize {profiles : List Profile} (binding : Option (Binding profiles))
       adaptedNorms := r.adaptedNorms.map norm
       scopedEffect
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
+  let change := fun (r : StatutoryRule) (edit : Revision) => do
+    let admission : AdmissionChange := {
+      required := edit.admission.required.map (transform key)
+      exception := edit.admission.exception.map (transform key) }
+    let consequence ← match edit.consequence with
+      | .amend amounts => pure (ConsequenceChange.amend amounts)
+      | .replace disposition exception => do
+        let path ← bindRow (r.replaceOutcome disposition exception)
+        pure (.replace path.toRuleOutcome path.exc)
+    return {edit with admission, consequence}
+  let rule := fun (r : StatutoryRule) => do
+    let row ← bindRow r
+    return {row with revisions := ← r.revisions.mapM (change r)}
   let laws ← laws.mapM fun m => do
     return {m with rules := ← m.rules.mapM rule, stipulable := m.stipulable.map key}
   return (laws,{c with stipulations := c.stipulations.map fun (k,v) => (key k,v)})

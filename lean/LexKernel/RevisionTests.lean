@@ -24,10 +24,10 @@ private def change : Revision where
   authority := authority.id
   priority := 10
   admission := {required := some (.fact "additional" "additional")}
-  consequence := {outputs := [("limit",.least (.const 100) (.const 80))]}
+  consequence := .amend [("limit",.least (.const 100) (.const 80))]
 
 private def scenario (trigger : Option Bool) (extra : Bool) (alternative := false) (stip := false) : Option (Truth3 × Truth3) := do
-  let rules ← (revisions base [change]).toOption
+  let rules := [{base with revisions := [change]}]
   let c : Case := {
     timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩
     fact := fun k => match k with
@@ -42,7 +42,11 @@ private def scenario (trigger : Option Bool) (extra : Bool) (alternative := fals
   return (d.closure.ruleTruth 1,d.closure.ruleTruth 2)
 
 -- Integration tests run at elaboration time.
-#guard (revisions base [change,change]).toOption.isNone
+#guard (expandDeclarations [{base with revisions := [change,change]},authority]).toOption.isNone
+#guard (expandDeclarations [{base with revisions := [
+    {change with consequence := .amend [("unknown",.const 1)]}]},authority]).toOption.isNone
+#guard (expandDeclarations [{base with revisions := [
+    {change with consequence := .amend [("limit",.const 1),("limit",.const 2)]}]},authority]).toOption.isNone
 #guard scenario none true == some (.tUnknown,.tUnknown)
 #guard scenario (some true) false == some (.tFalse,.tFalse)
 #guard scenario (some true) true == some (.tFalse,.tTrue)
@@ -61,10 +65,14 @@ private def record : Case := {
   fact := fun _ => some (.flag true)
   slot := fun _ => none }
 private def run (sources : List StatutoryRule) (options := [change])
-    (edit : List StatutoryRule → List StatutoryRule := id) (slice : List String := []) :
+    (edit : Option (List StatutoryRule → List StatutoryRule) := none) (slice : List String := []) :
     Option (List (String × Truth3)) := do
-  let rows ← (revisions base options).toOption
-  let rules := edit rows ++ sources
+  let declared := {base with revisions := options} :: sources
+  let rules ← match edit with
+    | none => some declared
+    | some tamper => do
+      let expanded ← (expandDeclarations declared).toOption
+      pure (tamper (expanded.take (options.length+1)) ++ sources)
   let p ← (buildProgram [{lawPath := "test",statuteId := "test",title := "test",rules}]
     record slice).toOption
   let result := (p.decideCase record).closure
@@ -80,16 +88,23 @@ private def run (sources : List StatutoryRule) (options := [change])
 #guard (run [{authority with additional := [.revision base.id fallback.id]}]).isNone
 #guard (run [{authority with rank := .contract}]).isNone
 #guard (run [{authority with overrides := [⟨base.id,.exclude,.lexSpecialis⟩]}]).isNone
-#guard (run [authority] (edit := List.take 1)).isNone
-#guard (run [authority] (edit := List.drop 1)).isNone
-#guard (run [authority] (edit := List.map fun r =>
+-- Returned execution paths cannot be submitted again, even unchanged.
+#guard (run [authority] (edit := some <| id)).isNone
+#guard (run [authority] (edit := some <| List.take 1)).isNone
+#guard (run [authority] (edit := some <| List.drop 1)).isNone
+#guard (run [authority] (edit := some <| List.map fun r =>
   if r.id == change.id then {r with pre := base.pre} else r)).isNone
-#guard (run [authority] (edit := List.map fun r =>
+#guard (run [authority] (edit := some <| List.map fun r =>
   if r.id == change.id then {r with closedHistory := true} else r)).isNone
-#guard (run [authority] (edit := List.map fun r =>
+#guard (run [authority] (edit := some <| List.map fun r =>
   if r.id == change.id then {r with source := recent.source} else r)).isNone
-#guard (run [authority] (edit := List.map fun r =>
+#guard (run [authority] (edit := some <| List.map fun r =>
   if r.id == change.id then {r with references := [base.id,base.id]} else r)).isNone
+
+#guard (run [authority] (edit := some <| List.map fun r =>
+  if r.id == change.id then {r with primary := signal, outputs := []} else r)).isNone
+#guard (run [authority] (edit := some <| List.map fun r =>
+  if r.id == change.id then {r with exc := some (.fact "forged" "reason")} else r)).isNone
 
 -- The alternative shares the base edition's validity. Defeating an
 -- individual application or rebutting the trigger are separate actions.
@@ -109,7 +124,7 @@ private def omitPrior (r : StatutoryRule) :=
   | .both test (.both required _) =>
     if r.id == fallback.id then {r with pre := .both test (.both required base.pre)} else r
   | _ => r
-#guard (run [authority,recent] [change,fallback] (edit := List.map omitPrior)).isNone
+#guard (run [authority,recent] [change,fallback] (edit := some <| List.map omitPrior)).isNone
 #guard (run [authority,recent] [change,{fallback with priority := change.priority}]).isNone
 #guard (run [authority,{recent with rank := .contract}] [change,fallback]
   (slice := [base.id])).isNone
@@ -145,5 +160,49 @@ private def contested (attacker : NormRank) (fire : Option Bool) :
 #guard contested .statute (some true) == some (.tTrue,.tFalse,[signal])
 #guard contested .statute none == some (.tTrue,.tUnknown,[signal])
 #guard contested .presidentialDecree (some true) == some (.tTrue,.tTrue,[base.primary,signal])
+
+-- The exclusion of an alternative is not counterproof of a presumption.
+private def contrary : ConditionExpr := .fact "contrary" "counterproof"
+private def presumed := {base with attribution := .presumption, exc := some contrary}
+private def excluded := {change with
+  admission := {exception := some (.fact "outside" "exclusion")}}
+
+private def bundle (original : StatutoryRule) (amendment : Revision) : StatutePackage :=
+  {lawPath := "test",statuteId := "test",title := "test",
+   rules := [{original with revisions := [amendment]},authority]}
+
+private def revised (original : StatutoryRule) (amendment : Revision) : Option StatutoryRule := do
+  let rows ← (checkedRules [bundle original amendment]).toOption
+  rows.find? (·.id == amendment.id)
+
+private def scopePreserved (path : StatutoryRule) : Bool :=
+  match path.counterproof, path.outputs with
+  | some (.fact "contrary" _ _ _ _ _), [("limit",.least (.const 100) (.const 80))] => true
+  | _,_ => false
+#guard (revised presumed excluded).any scopePreserved
+
+private def decision (outside : Option Bool) (rebut : Bool) : Option Truth3 := do
+  let input := {record with fact := fun k =>
+    if k == "outside" then outside.map Fact.flag
+    else if k == "contrary" then some (.flag rebut) else some (.flag true)}
+  let p ← (buildProgram [bundle presumed excluded] input).toOption
+  return (p.decideCase input).closure.ruleTruth 1
+#guard decision (some false) false == some .tTrue
+#guard decision (some true) false == some .tFalse
+#guard decision none false == some .tUnknown
+#guard decision none true == some .tFalse
+
+-- Even an inactive replacement must have its own grounds and complete
+-- disposition. Neither the old amount nor the former counterproof survives.
+private def fresh : RuleOutcome := {primary := .institution "new" []}
+private def replacement := {change with consequence := .replace fresh none}
+#guard (bundle presumed replacement).declaredRuleIds == [base.id,change.id,authority.id]
+#guard (revised presumed replacement).any fun path =>
+  path.primary == fresh.primary && path.attribution == .ordinary && path.exc.isNone &&
+    path.outputs.isEmpty && path.additional.isEmpty && path.revisions.isEmpty
+#guard (revised presumed {change with consequence := .replace {fresh with attribution := .presumption} none}).isNone
+#guard (revised base {change with consequence := .replace {fresh with attribution := .presumption} (some contrary)}).any fun path =>
+  path.counterproof.isSome && path.additional.isEmpty
+#guard (run [authority] [{change with consequence := .replace {fresh with attribution := .legalFiction " "} none}] (slice := [base.id])).isNone
 
 end LexKernel.RevisionTests

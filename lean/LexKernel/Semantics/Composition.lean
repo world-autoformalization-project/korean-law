@@ -266,16 +266,18 @@ private def runStages (producer consumer : Case → Except String Program)
   -- Visibility is established before edition selection or expression evaluation.
   -- Keep raw metadata only for rejecting attempts to shadow stage bindings.
   let raw := c
+  let before ← expandDeclarations before
+  let after ← expandDeclarations after
   (ObservationKeys.ofRules (before ++ after)).checkRecord raw
   let visible := raw.atRecord
-  let c := {visible with rosters := visible.stageRosters before}
+  let c := {visible with rosters := visible.rostersFor before}
   let p ← producer c
   let source := p.effectLayers c
   let d := source.decision
   let records ← certifyResult source.closure.transitions
   let awards ← certifyResult (distribute p c d plan)
   let states ← certifyResult (plan.states.mapM (observe p c records.val))
-  let input ← transfer raw c (visible.stageRosters after)
+  let input ← transfer raw c (visible.rostersFor after)
     records.val awards.val states.val
   let q ← consumer input.val
   let schema ← certifyResult (checkSharedObservations (p.editions ++ q.editions))

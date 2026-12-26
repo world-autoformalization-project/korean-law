@@ -18,7 +18,7 @@ def Assessment.resolveReview {laws : List StatutePackage} {c : Case}
   let text := {e with norm := none}
   for m in laws do
     if m.rules.any (fun r => text.matches m r && paths.any fun p =>
-        p.producer == r.id || r.mutatis.any (·.derivedRuleId == p.producer)) then
+        r.declaredIds.contains p.producer) then
       throw "self-review requires independent authority"
   let mut chosen := none
   let mut unresolved := false

@@ -487,4 +487,45 @@ private def batch (rows : List Application.ReviewRecord) :
 #guard (batch [late,finding "invalid" (day 1) ⟨2026,1,32⟩]).toOption.isNone
 
 end Review
+
+namespace AdaptedAuthority
+
+private def source := {grant with
+  id := "ordinary"
+  pre := .clause "basis" (.fact "ordinary" "ordinary")
+  primary := .institution "condition" []}
+
+private def upper := {grant with
+  id := "upper"
+  pre := .neg (.judgment source.primary)
+  primary := .institution "protected" []}
+
+private def invoke := {grant with
+  id := "invoke"
+  rank := .statute
+  pre := .fact "special" "special"
+  primary := .institution "special-path" []
+  mutatis := some ⟨source.id,"generated","basis",none⟩}
+
+private def query (rows : List StatutoryRule) : Except String Truth3 := do
+  let p : Plan := ⟨[package "authority" [source,upper]],[package "standing" rows],[],.statute⟩
+  let c : Case := {
+    timeline := ⟨day 1,fun _ => none⟩
+    fact := fun k => if k == "ordinary" then some (.flag false)
+      else if k == "special" then some (.flag true) else none
+    slot := fun _ => none }
+  let r ← run p [] c
+  let some a := r.downstream | throw "missing result"
+  return a.support upper
+
+-- The ordinary row does not affect the authority. Only its generated
+-- path can defeat the negative premise by introducing a second ground.
+#guard (query [{invoke with mutatis := none}]).toOption == some .tTrue
+private def rejected : Bool :=
+  match query [invoke] with
+  | .ok _ => false
+  | .error e => e == "cross-stage definition or attack: ordinary"
+#guard rejected
+
+end AdaptedAuthority
 end LexKernel.EnactmentTests

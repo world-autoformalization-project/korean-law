@@ -24,7 +24,7 @@
 
 ## 선언과 출처
 
-[같은 판본 안의 조건부 변경](../docs/semantics/well-founded-semantics.md#같은-판본-안의-조건부-변경)은 `Revision.authority`에 수권 규칙 ID를 지정하고 해당 규칙의 결론에 `Judgment.revision`으로 원경로와 변경 경로를 명시한다. [등록 검사](LexKernel/NormativeIR/Revision.lean)는 준용 전개 전에 변경 권한과 우선순위에 따른 전제의 연결을 검사한다.
+[같은 판본 안의 조건부 변경](../docs/semantics/well-founded-semantics.md#같은-판본-안의-조건부-변경)은 `Revision.authority`에 수권 규칙 ID를 지정하고 해당 규칙의 결론에 `Judgment.revision`으로 원경로와 변경 경로를 명시한다. 원규칙의 `revisions`를 [전개기](LexKernel/Semantics/Expansion.lean)에 전달한다. 한정된 금액 변경과 결과 전체의 교체는 [서로 다른 연산](LexKernel/NormativeIR/Revision.lean)이다. 단일 조문 준용의 모델과 공동 인스턴스의 복사 대상, 신규 입법안에는 복수 변경 경로를 허용하지 않는다. 일반 사건에서는 전개된 경로도 동일하게 구체화하고 입력·판본·권한을 검사한다.
 
 [논증 선호](../docs/semantics/justification.md)는 쟁점과 단계가 일치하는 직접 근거를 요구한다. `Priority.stronger`가 같은 맥락에서 간접적인 반대 경로가 있는지도 확인한다.
 

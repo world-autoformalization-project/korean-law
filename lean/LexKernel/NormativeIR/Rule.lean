@@ -366,6 +366,25 @@ structure RuleOutcome where
   rebuts : List Judgment := []
   overrides : List Edge := []
 
+/-- Changes to a named condition are evaluated inside the same fixed point. -/
+structure AdmissionChange where
+  required : Option ConditionExpr := none
+  exception : Option ConditionExpr := none
+
+/-- A local amount amendment retains the very same judgments. A different
+    disposition supplies the whole outcome plus the new path's exception. -/
+inductive ConsequenceChange where
+  | amend (outputs : List (String × Money))
+  | replace (outcome : RuleOutcome) (exception : Option ConditionExpr)
+
+structure Revision where
+  id : String
+  authority : String
+  /-- Local order among this rule's alternatives. Larger values come first. -/
+  priority : Nat
+  admission : AdmissionChange := {}
+  consequence : ConsequenceChange := .amend []
+
 /-- Evidence, applicability and institutional authority remain on the
     producer. Replacing its disposition is a single record operation. -/
 structure StatutoryRule extends RuleOutcome where
@@ -392,7 +411,9 @@ structure StatutoryRule extends RuleOutcome where
   coupledArticleJustification : Option String := none
   protectedParty : Option String := none
   enumeration : Option ListNature := none
+  /-- Only the linker generates provenance. -/
   derivedFrom : Option String := none
+  revisions : List Revision := []
   /-- Independent grounds for the named norms, local to this producer. -/
   norms : List NormRef := []
   /-- Each named norm must have support in addition to the ordinary body. -/
@@ -408,17 +429,17 @@ def StatutoryRule.replaceOutcome (r : StatutoryRule) (fresh : RuleOutcome)
     (exception : Option ConditionExpr) : StatutoryRule :=
   { r with
     toRuleOutcome := fresh, exc := exception, authorizes := [], norms := []
-    mutatis := none, adaptedGrantEvent := none, adaptedNorms := [] }
+    mutatis := none, adaptedGrantEvent := none, adaptedNorms := [], revisions := [] }
 
 /-- Quantifies over the complete outcome, including any future fields. -/
 theorem StatutoryRule.replaceOutcome_exact (r : StatutoryRule) (fresh : RuleOutcome)
     (exception : Option ConditionExpr) :
     let path := r.replaceOutcome fresh exception
     path.toRuleOutcome = fresh ∧ path.exc = exception ∧
-    path.authorizes = [] ∧ path.norms = [] ∧ path.mutatis = none ∧
+    path.authorizes = [] ∧ path.norms = [] ∧ path.mutatis = none ∧ path.revisions = [] ∧
     path.pre = r.pre ∧ path.normPremises = r.normPremises ∧
     path.source = r.source ∧ path.rank = r.rank ∧ path.anchor = r.anchor :=
-  ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 theorem StatutoryRule.replaceOutcome_last (r : StatutoryRule) (x y : RuleOutcome)
     (a b : Option ConditionExpr) :
@@ -509,10 +530,20 @@ structure StatutePackage where
   stipulable : List Judgment := []
   aggregateCaps : List AggregateCap := []
 
-/-- A reference by adaptation belongs to the adapting statute. The
-    original text is identified separately by the derived rule. -/
+/-- Declared vocabulary for hypothetical inputs, including conclusions that
+    occur only in a replacement. This does not establish any of them. -/
+def StatutoryRule.declaredConclusions (r : StatutoryRule) : List Judgment :=
+  r.conclusions ++ r.revisions.flatMap fun edit =>
+    match edit.consequence with
+    | .amend _ => []
+    | .replace outcome _ => outcome.primary :: outcome.additional
+
+/-- The statute owns the names of all paths generated from its clauses. -/
+def StatutoryRule.declaredIds (r : StatutoryRule) : List String :=
+  r.id :: ((r.mutatis.map (·.derivedRuleId)).toList ++ r.revisions.map (·.id))
+
 def StatutePackage.declaredRuleIds (p : StatutePackage) : List String :=
-  p.rules.flatMap fun r => r.id :: (r.mutatis.map (·.derivedRuleId)).toList
+  p.rules.flatMap StatutoryRule.declaredIds
 
 def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
   d.parentId = p.id ∧ p.rank.above c.rank ∧
@@ -522,7 +553,6 @@ def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
 instance (p c : StatutoryRule) (d : Delegation) : Decidable (Authorizes p c d) := by
   unfold Authorizes
   infer_instance
-
 
 /-- Lean's elaborator checks the unit of both operands of a comparison. -/
 scoped infixr:35 " 그리고 " => ConditionExpr.both

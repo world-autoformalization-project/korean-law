@@ -271,7 +271,7 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
         r.inputs.any (fun p => reserved p.1) || r.leaves.any (·.invalidPort reserved [k]) then
       throw "invalid judicial successor"
   let visible := raw.atRecord
-  let c := {visible with rosters := visible.stageRosters first}
+  let c := {visible with rosters := visible.rostersFor first}
   let p ← buildProgram before c
   let h := p.effectsAt c layer
   let _ ← h.transitions
@@ -279,7 +279,7 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
     r.recorded.le now)).map Candidate.issuedOn
   let days ← dates.eraseDups.mapM fun issued => do
     let past := atIssuance raw issued
-    let input := {past with rosters := past.stageRosters first}
+    let input := {past with rosters := past.rostersFor first}
     -- Only the selection consumes a materialized record. Lowering below also
     -- needs the deferred keys from the already checked issuance projection.
     let q ← buildProgram before input.atRecord
@@ -289,7 +289,7 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
     return (issued,DutyDay.mk q input fixed)
   let paths ← review ⟨now,fun d => days.lookup d⟩ ⟨p,c,h.result⟩ h.layer
   let input := {visible with
-    rosters := visible.stageRosters last
+    rosters := visible.rostersFor last
     derivedKeys := k :: visible.derivedKeys
     fact := fun x => if x == k then flag (answer paths) else visible.fact x
     evidenceFrom := fun x => if x == k then some now else visible.evidenceFrom x}

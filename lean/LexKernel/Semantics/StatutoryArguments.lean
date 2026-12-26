@@ -99,7 +99,7 @@ private def checkEvidence {laws raw slice} (s : UnstipulatedProgram laws raw sli
   let refs := (d.arguments.flatMap (·.evidenceReferences)).eraseDups
   if refs.isEmpty then return
   let declarations ← if slice.isEmpty then pure s.program.editions
-    else expandMutatis (laws.flatMap (·.rules))
+    else expandDeclarations (laws.flatMap (·.rules))
   let facts := refs.filterMap fun | .fact k => some k | _ => none
   let proofs := refs.filterMap fun | .slot k => some k | _ => none
   (ObservationKeys.ofRules declarations).checkEvidence raw facts proofs

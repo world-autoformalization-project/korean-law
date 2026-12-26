@@ -50,13 +50,14 @@ def execute (request : EnactmentInput.Request) : Except String Json := do
   let downstream := result.downstream.map fun a =>
     Json.mkObj [("procedure",.str (if a.input.procedure == .civilPleading then "civilPleading" else "openRecord")),
       ("rules",.mkObj (profile.dispute.map fun r => (r.id,support a r.id)))]
+  let missing ← if unresolved then pure [] else unavailable result.steps
   let status := if unresolved then "unresolved" else
     if downstream.isSome then "assessed" else "unavailable"
   return .mkObj [("plan",.str profile.name),("asOf",.str request.dispute.timeline.asOf.iso),
     ("roots",toJson (profile.plan.authorities.map (·.statuteId))),
     ("standing",toJson (profile.plan.standing.map (·.statuteId))),
     ("steps",toJson (← result.steps.mapM step)),("status",.str status),
-    ("unavailableProducers",toJson (if unresolved then [] else unavailable result.steps)),
+    ("unavailableProducers",toJson missing),
     ("downstream",toJson downstream)]
 
 end LexKernel.Application.EnactmentReport
