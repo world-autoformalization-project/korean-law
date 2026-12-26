@@ -193,15 +193,15 @@
 - 법률(위계 5) · 권한 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 applicant
 - 참조 RULE-CPA-423, RULE-CCA-47-5
 - 적용 기준 retrialRequestDate · 2014-05-20부터 (종료일 미정)
-- 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 법률 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · 근거와 이유 필요))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
+- 요건 (RULE-CCA-47-5의 지지 경로로 성립한 판단 (제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
-- 지지 경로 참조 /pre/args/0/args/0 (긍정) · 제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REQUEST · 외부 전제 불허
-- 지지 경로 참조 /pre/args/0/args/1/args/0 (긍정) · 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction) · 도출 후보 RULE-CCA-47-4 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) · 도출 후보 RULE-CCA-47-5 · 외부 전제 불허
 - 원규칙 RULE-CPA-423
 - 해석 선택 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5` · 검토 대기
 
 ## RULE-CCA-47-5-DISMISS-APPLIED · 제47조 제5항 — 이유 없는 청구의 기각결정 의무에 관한 규정 준용 (준용 전개)
 
@@ -212,18 +212,19 @@
 - 법률(위계 5) · 행위 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
 - 참조 RULE-CPA-434-1, RULE-CCA-47-5-DISMISS
 - 적용 기준 asOf · 2014-05-20부터 (종료일 미정)
-- 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
+- 요건 (RULE-CCA-47-5-DISMISS의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
 - 예외 없음
 - 도출 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)
 - 도출 지위 의무 · originalCourt → retrialApplicant · 작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 대조용 표준 지위 · 지위 청구권 · retrialApplicant → originalCourt · 작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 대조용 대립 지위 · 지위 자유 · originalCourt → retrialApplicant · 부작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) · 도출 후보 RULE-CCA-47-5-FORUM · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-DISMISS · 외부 전제 불허
 - 원규칙 RULE-CPA-434-1
 - 해석 선택 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
 - 해석 선택 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `retrialCourtFoundNoReason` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-DISMISS` · 검토 대기
 
 ## RULE-CCA-47-5-REPEAT-APPLIED · 제47조 제5항 — 동일한 이유의 재청구 제한에 관한 규정 준용 (준용 전개)
 
@@ -234,13 +235,14 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
 - 참조 RULE-CPA-434-2, RULE-CCA-47-5-REPEAT
 - 적용 기준 retrialDismissalDate · 2014-05-20부터 (종료일 미정)
-- 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
+- 요건 (RULE-CCA-47-5-REPEAT의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) · 도출 후보 RULE-CCA-47-5-FORUM · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REPEAT · 외부 전제 불허
 - 원규칙 RULE-CPA-434-2
 - 해석 선택 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
 - 해석 선택 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CPA-SLOT-434-2-SAME` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-REPEAT` · 검토 대기

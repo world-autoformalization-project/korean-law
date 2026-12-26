@@ -118,12 +118,7 @@
     [
       "RULE-CCA-47-5-FORUM",
       "supportedBy",
-      "RULE-CCA-47-4"
-    ],
-    [
-      "RULE-CCA-47-5-FORUM",
-      "supportedBy",
-      "RULE-CCA-47-5-REQUEST"
+      "RULE-CCA-47-5"
     ],
     [
       "RULE-CCA-47-5-DISMISS-APPLIED",
@@ -138,7 +133,7 @@
     [
       "RULE-CCA-47-5-DISMISS-APPLIED",
       "supportedBy",
-      "RULE-CCA-47-5-FORUM"
+      "RULE-CCA-47-5-DISMISS"
     ],
     [
       "RULE-CCA-47-5-REPEAT-APPLIED",
@@ -153,7 +148,7 @@
     [
       "RULE-CCA-47-5-REPEAT-APPLIED",
       "supportedBy",
-      "RULE-CCA-47-5-FORUM"
+      "RULE-CCA-47-5-REPEAT"
     ]
   ],
   "module": {
@@ -1721,10 +1716,8 @@
         {
           "key": {
             "args": [
-              "constitutional_retrial_requested",
+              "criminal_retrial_procedure_applies",
               [
-                "decision",
-                "reviewedNorm",
                 "conviction",
                 "retrial"
               ]
@@ -1734,29 +1727,9 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-CCA-47-5-REQUEST"
+            "RULE-CCA-47-5"
           ],
-          "site": "/pre/args/0/args/0",
-          "stipulable": false
-        },
-        {
-          "key": {
-            "args": [
-              "statutory_retrial_available",
-              [
-                "decision",
-                "reviewedNorm",
-                "conviction"
-              ]
-            ],
-            "op": "institution"
-          },
-          "kind": "supportedBy",
-          "negative": false,
-          "producers": [
-            "RULE-CCA-47-4"
-          ],
-          "site": "/pre/args/0/args/1/args/0",
+          "site": "/pre/args/0",
           "stipulable": false
         }
       ],
@@ -1770,55 +1743,19 @@
         "args": [
           {
             "args": [
+              "RULE-CCA-47-5",
               {
                 "args": [
-                  "RULE-CCA-47-5-REQUEST",
-                  {
-                    "args": [
-                      "constitutional_retrial_requested",
-                      [
-                        "decision",
-                        "reviewedNorm",
-                        "conviction",
-                        "retrial"
-                      ]
-                    ],
-                    "op": "institution"
-                  }
+                  "criminal_retrial_procedure_applies",
+                  [
+                    "conviction",
+                    "retrial"
+                  ]
                 ],
-                "op": "supportedBy"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      "RULE-CCA-47-4",
-                      {
-                        "args": [
-                          "statutory_retrial_available",
-                          [
-                            "decision",
-                            "reviewedNorm",
-                            "conviction"
-                          ]
-                        ],
-                        "op": "institution"
-                      }
-                    ],
-                    "op": "supportedBy"
-                  },
-                  {
-                    "args": [
-                      "CCA-SLOT-47-5-PROCEDURE",
-                      "제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임"
-                    ],
-                    "op": "legalAssessment"
-                  }
-                ],
-                "op": "or"
+                "op": "institution"
               }
             ],
-            "op": "and"
+            "op": "supportedBy"
           },
           {
             "args": [
@@ -1968,10 +1905,11 @@
         {
           "key": {
             "args": [
-              "retrial_original_court",
+              "constitutional_retrial_refers_dismissal",
               [
+                "decision",
+                "reviewedNorm",
                 "conviction",
-                "originalCourt",
                 "retrial"
               ]
             ],
@@ -1980,7 +1918,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-CCA-47-5-FORUM"
+            "RULE-CCA-47-5-DISMISS"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -2011,13 +1949,14 @@
         "args": [
           {
             "args": [
-              "RULE-CCA-47-5-FORUM",
+              "RULE-CCA-47-5-DISMISS",
               {
                 "args": [
-                  "retrial_original_court",
+                  "constitutional_retrial_refers_dismissal",
                   [
+                    "decision",
+                    "reviewedNorm",
                     "conviction",
-                    "originalCourt",
                     "retrial"
                   ]
                 ],
@@ -2117,10 +2056,11 @@
         {
           "key": {
             "args": [
-              "retrial_original_court",
+              "constitutional_retrial_refers_repeat_bar",
               [
+                "decision",
+                "reviewedNorm",
                 "conviction",
-                "originalCourt",
                 "retrial"
               ]
             ],
@@ -2129,7 +2069,7 @@
           "kind": "supportedBy",
           "negative": false,
           "producers": [
-            "RULE-CCA-47-5-FORUM"
+            "RULE-CCA-47-5-REPEAT"
           ],
           "site": "/pre/args/0",
           "stipulable": false
@@ -2145,13 +2085,14 @@
         "args": [
           {
             "args": [
-              "RULE-CCA-47-5-FORUM",
+              "RULE-CCA-47-5-REPEAT",
               {
                 "args": [
-                  "retrial_original_court",
+                  "constitutional_retrial_refers_repeat_bar",
                   [
+                    "decision",
+                    "reviewedNorm",
                     "conviction",
-                    "originalCourt",
                     "retrial"
                   ]
                 ],

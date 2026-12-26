@@ -17,6 +17,14 @@ def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
   | .clause k b => if k == key then replacement else .clause k (replaceClause key replacement b)
   | a => a
 
+/-- A mandatory positive premise cannot be bypassed by choosing another
+    branch. Negation never establishes the presence of such a premise. -/
+private def requiresPositive (matchesPremise : ConditionExpr → Bool) : ConditionExpr → Bool
+  | .both a b => requiresPositive matchesPremise a || requiresPositive matchesPremise b
+  | .either a b | .guarded _ a b => requiresPositive matchesPremise a && requiresPositive matchesPremise b
+  | clause@(.clause _ body) => matchesPremise clause || requiresPositive matchesPremise body
+  | leaf => matchesPremise leaf
+
 def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
   let mut expanded := rules
   for r in rules do
@@ -31,6 +39,8 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         throw s!"{r.id}: cyclic, nested or duplicate reference"
       unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
         throw s!"{r.id}: missing or ambiguous clause"
+      unless requiresPositive (fun | .clause k _ => k == spec.replaceClause | _ => false) target.pre do
+        throw s!"{r.id}: adaptation requires a mandatory positive clause"
       let overrideTarget ← match target.overrides,spec.newOverrideTarget with
         | [],none => pure id
         | _::_,some k => do
@@ -45,7 +55,10 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
             (.both s.authorization (.temporal (.onOrBefore k s.event))) s.authorization
         | none, some _ => throw s!"{r.id}: dated grant requires a transition"
         | some s, none => pure s.authorization
-        | none, none => pure r.pre
+        -- The adapting rule supplies its own activation, with its burden,
+        -- exception, supporting norms and defeats. Another producer of
+        -- the same public judgment cannot activate this provision.
+        | none, none => pure (.supportedBy r.id r.primary)
       expanded := expanded ++ [{ target with
         id := spec.derivedRuleId, title := r.title ++ " (준용 전개)"
         -- Only the adapting provision certifies the coverage of its edition.
@@ -55,8 +68,6 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
         derivedFrom := some target.id, transition
         transitionExpiry := none
         norms := r.adaptedNorms, adaptedNorms := []
-        normPremises := (target.normPremises ++
-          (if transition.isSome then [] else r.normPremises)).eraseDups
         pre := ConditionExpr.replaceClause spec.replaceClause replacement target.pre
         references := [target.id, r.id], coupledArticleJustification := none
         overrides := target.overrides.map fun edge => {edge with target := overrideTarget edge.target} }]
@@ -209,13 +220,10 @@ theorem Program.support_has_producer (p : Program) [p.OriginTable] (result : Ref
 
 /-- Every successful branch must depend positively on the named grant.
     Reject even a mentioning branch if it can succeed without that grant. -/
-def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool
-  | .supportedBy id key =>
-    id == s.power && key == .position (.power s.actor s.recipient {id := s.act})
-  | .clause _ body => s.requiresGrant body
-  | .both x y => s.requiresGrant x || s.requiresGrant y
-  | .either x y | .guarded _ x y => s.requiresGrant x && s.requiresGrant y
-  | _ => false
+def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool :=
+  requiresPositive fun
+    | .supportedBy id key => id == s.power && key == .position (.power s.actor s.recipient {id := s.act})
+    | _ => false
 
 /-- Repeatedly remove sinks. Every remaining edge must be accounted for
     before accepting even a currently inactive supersession declaration. -/
@@ -254,12 +262,8 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
 
 /-- Every successful branch of an immediate exercise needs a positive
     producer-specific power. Other prerequisites can vary by branch. -/
-private def requiresPower : ConditionExpr → Bool
-  | .supportedBy _ (.position (.power ..)) => true
-  | .clause _ a => requiresPower a
-  | .both a b => requiresPower a || requiresPower b
-  | .either a b | .guarded _ a b => requiresPower a && requiresPower b
-  | _ => false
+private def requiresPower : ConditionExpr → Bool :=
+  requiresPositive fun | .supportedBy _ (.position (.power ..)) => true | _ => false
 
 /-- Check all public reads against the declared vocabulary, before
     selecting a date or a test slice. This adds no support to a program. -/

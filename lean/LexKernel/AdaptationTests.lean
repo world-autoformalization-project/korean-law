@@ -74,4 +74,59 @@ private def shortened := Cessation.shorten {adapt none with closedHistory := tru
 #guard ((expandMutatis [{base with closedHistory := true},shortened]).toOption.bind (·.getLast?)).any
   fun r => r.id == "borrowed" && r.source.endDate == some cutoff && !r.closedHistory
 
+-- The adapting provision decides whether the borrowed route is available.
+-- Its independent public alternatives do not replace the named witness.
+private def entry := {adapt none with primary := .institution "apply" []}
+private def yes := ConditionExpr.fact "yes" "yes"
+private def openFact := ConditionExpr.fact "open" "open"
+private def rival := {base with id := "rival", pre := yes, primary := entry.primary}
+private def objection := {base with
+  id := "objection", pre := yes, primary := .institution "object" []}
+private def bar (id : String) (kind : Defeat) :=
+  {objection with overrides := [⟨id,kind,.lexSpecialis⟩]}
+private def rebut := {objection with rebuts := [entry.primary]}
+private def activated (r := entry) (others : List StatutoryRule := []) (model := base)
+    (layer := Semantics.EvalLayer.epistemic) : Option Truth3 := do
+  let rules := [model,r] ++ others
+  let c : Case := {
+    timeline := ⟨⟨2020,1,1⟩,fun _ => none⟩
+    fact := fun
+      | "open" => none
+      | "failed" => some (.evidence (.unproven "applicant" .highProbability))
+      | k => some (.flag (["yes","specialFiling"].contains k))
+    slot := fun _ => none}
+  let p ← (buildProgram [{lawPath := "test", statuteId := "test", title := "test", rules}] c).toOption
+  let derived ← p.rules.find? (·.id == "borrowed")
+  let result := Semantics.refEvalProgram (p.compile c layer) (p.environment c) layer
+  return p.supportTruth result derived derived.primary
+
+#guard activated entry == some .tTrue
+#guard activated {entry with exc := some yes} == some .tFalse
+#guard activated {entry with exc := some openFact} == some .tUnknown
+#guard activated entry [bar entry.id .exclude,rival] == some .tFalse
+#guard activated entry [bar entry.id .invalidate] == some .tFalse
+#guard activated entry [rebut] == some .tFalse
+#guard activated entry [{rebut with pre := openFact}] == some .tUnknown
+-- The applicant's burden belongs to the invocation. The model's claimant
+-- cannot turn this failure into a favorable finding for the applicant.
+private def proofRisk := {entry with
+  proponent := "applicant"
+  pre := .fact "failed" "failed" (some .highProbability) (some "applicant")}
+#guard activated proofRisk == some .tUnknown
+#guard activated proofRisk (layer := .adjudicative) == some .tFalse
+#guard activated {proofRisk with proponent := base.proponent} (layer := .adjudicative) == some .tTrue
+-- The original application and any non-replaced requirements are distinct.
+#guard activated entry [bar base.id .exclude] == some .tTrue
+#guard activated {entry with pre := .normValid base.id} [bar base.id .invalidate] == some .tFalse
+#guard activated entry [] {base with pre := .both base.pre openFact} == some .tUnknown
+#guard activated entry [] {base with pre := .both base.pre (.fact "other" "other")} == some .tFalse
+#guard activated entry [] {base with pre := .either base.pre yes} == none
+#guard activated entry [] {base with pre := .guarded ["yes"] base.pre yes} == none
+#guard activated entry [] {base with pre := .neg base.pre} == none
+-- A cycle through the adapted result needs an independent positive witness.
+private def cycle := {entry with pre := .judgment base.primary}
+#guard activated cycle == some .tFalse
+#guard activated cycle [{rival with primary := base.primary}] == some .tTrue
+#guard activated {entry with pre := .neg cycle.pre} == some .tUnknown
+
 end LexKernel.AdaptationTests

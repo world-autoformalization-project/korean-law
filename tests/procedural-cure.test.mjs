@@ -29,6 +29,7 @@ function assess(...args) {
   assert.equal(out.error, undefined);
   return {
     rule: id => out.rules["RULE-" + id],
+    paths: id => out.judgments.flatMap(row => row.paths.filter(p => p.rule === "RULE-" + id)),
     norm: name => out.norms.find(n => n.id === "NORM-AL-CURE-" + name),
     claim: name => out.judgments.find(row => row.key.args[0] === "procedural_cure_" + name)
   };
@@ -62,8 +63,19 @@ test("the civil and adapted conclusions have distinct grounds even with the same
     assert.equal(grounds[0].source,"AL-ART-8-2");
     assert.equal(grounds[0].derivedFrom,model);
   }
-  for (const part of ["CURE","CURE-APPLIED","EXCLUSION","EXCLUSION-APPLIED"]) {
-    assert.deepEqual(admin.rule("AL-8-2-"+part).normPremises.map(n=>n.id),["NORM-AL-CURE-SCOPE"]);
+  for (const part of ["CURE","EXCLUSION"]) {
+    const owner = "AL-8-2-" + part;
+    const applied = owner + "-APPLIED";
+    assert.deepEqual(admin.rule(owner).normPremises.map(n=>n.id),["NORM-AL-CURE-SCOPE"]);
+    assert.equal(admin.rule(applied).normPremises,undefined);
+    const paths = admin.paths(applied);
+    assert.ok(paths.length > 0);
+    for (const path of paths) {
+      assert.ok(path.premises.some(p=>!p.negative && p.producer === "RULE-" + owner));
+      assert.ok(!path.premises.some(p=>p.producer === "RULE-AL-8-2-BASIS"));
+    }
+    assert.ok(admin.paths(owner).some(path =>
+      path.premises.some(p=>!p.negative && p.producer === "RULE-AL-8-2-BASIS")));
   }
 });
 
@@ -89,7 +101,11 @@ test("the proviso needs an independent legal answer and the party's location at 
   const read = disclosed => {
     const result = assess(id,"2026-12-16",{}, {}, {}, {[key]:disclosed});
     const path = result.claim("available").paths.find(p=>p.rule==="RULE-AL-8-2-CURE-APPLIED");
-    const ref = path.evidenceReferences.map(e=>e.reference).find(r=>r.key===key);
+    assert.ok(path.premises.some(p=>p.producer==="RULE-AL-8-2-CURE"));
+    assert.ok(!path.evidenceReferences.some(e=>e.reference.key===key));
+    assert.ok(path.evidenceReferences.some(e=>e.reference.key==="CIVPROC-173-UNAVOIDABLE"));
+    const [owner] = result.paths("AL-8-2-CURE");
+    const ref = owner.evidenceReferences.map(e=>e.reference).find(r=>r.key===key);
     assert.equal(ref.kind,"assessment");
     assert.equal(ref.burdenBearer,undefined);
     assert.equal(ref.standard,undefined);

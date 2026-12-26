@@ -116,7 +116,7 @@
 | `NORM-AL-CURE-AVAILABLE` | `RULE-AL-8-2-CURE-APPLIED` | 준용한 제173조 제1항에 따른 추후보완 가능성 |
 | `NORM-AL-CURE-NO-ADJUSTMENT` | `RULE-AL-8-2-EXCLUSION-APPLIED` | 준용한 제173조 제2항에 따른 신축 및 부가기간 규정의 적용 배제 |
 
-두 준용 경로는 `normPremises`에서 공통으로 `NORM-AL-CURE-SCOPE`의 지지를 요구한다. `adaptedNorms`로 지정한 결론은 각각의 전개 경로에서 판정한다. 같은 당사자와 행위에 대해 민사소송의 직접 적용 경로에서 공통 명제가 성립하더라도 행정소송의 준용 근거까지 생기지는 않는다.
+제8조 제2항의 두 준용 규칙은 `normPremises`에서 공통으로 `NORM-AL-CURE-SCOPE`의 지지를 요구한다. 각 전개 경로는 해당 준용 규칙의 지지와 원형의 남은 요건을 함께 확인해 `adaptedNorms`로 지정한 결론을 판정한다. 예컨대 `RULE-AL-8-2-CURE-APPLIED`의 무귀책 판단은 전개 경로 자체에서, 외국에 있던 당사자에 관한 단서의 준용 판단은 그 경로가 인용한 `RULE-AL-8-2-CURE`에서 확인한다. 같은 당사자와 행위에 대해 민사소송의 직접 적용 경로에서 공통 명제가 성립하더라도 행정소송의 준용 근거까지 생기지는 않는다.
 
 `RULE-AL-8-2-CURE-APPLIED`는 기간 조건 외에 사유 소멸일의 도래를 요구한다. [민사소송법 제173조](civil-procedure.md)의 준용에서도 해당 장애로 기간을 지키지 못한 사실은 `CIVPROC-173-OBSTACLE`에서 증명하고, 당사자의 무귀책은 `CIVPROC-173-UNAVOIDABLE`에서 법률 판단으로 받는다. `RULE-AL-8-2-EXCLUSION-APPLIED`는 제172조 적용 배제만 다룬다. 실제 추완의 효력이나 본안 재판의 결과는 판단하지 않는다.
 

@@ -2071,15 +2071,15 @@
 - 법률(위계 5) · 권한 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 applicant
 - 참조 RULE-CPA-423, RULE-CCA-47-5
 - 적용 기준 retrialRequestDate · 2014-05-20부터 (종료일 미정)
-- 요건 ((RULE-CCA-47-5-REQUEST의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial)) 그리고 (RULE-CCA-47-4의 지지 경로로 성립한 판단 (제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction)) 또는 법률 판단 제4항의 청구사유 인정과 별도로 이 청구가 제5항의 절차상 심사 대상임 (CCA-SLOT-47-5-PROCEDURE · 근거와 이유 필요))) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
+- 요건 (RULE-CCA-47-5의 지지 경로로 성립한 판단 (제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
 - 예외 없음
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
-- 지지 경로 참조 /pre/args/0/args/0 (긍정) · 제도적 사실 constitutional_retrial_requested(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REQUEST · 외부 전제 불허
-- 지지 경로 참조 /pre/args/0/args/1/args/0 (긍정) · 제도적 사실 statutory_retrial_available(decision, reviewedNorm, conviction) · 도출 후보 RULE-CCA-47-4 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) · 도출 후보 RULE-CCA-47-5 · 외부 전제 불허
 - 원규칙 RULE-CPA-423
 - 해석 선택 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5` · 검토 대기
 
 ## RULE-CCA-47-5-DISMISS-APPLIED · 제47조 제5항 — 이유 없는 청구의 기각결정 의무에 관한 규정 준용 (준용 전개)
 
@@ -2090,18 +2090,19 @@
 - 법률(위계 5) · 행위 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
 - 참조 RULE-CPA-434-1, RULE-CCA-47-5-DISMISS
 - 적용 기준 asOf · 2014-05-20부터 (종료일 미정)
-- 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
+- 요건 (RULE-CCA-47-5-DISMISS의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
 - 예외 없음
 - 도출 제도적 사실 retrial_dismissal_for_no_reason_due(conviction, originalCourt, retrial)
 - 도출 지위 의무 · originalCourt → retrialApplicant · 작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 대조용 표준 지위 · 지위 청구권 · retrialApplicant → originalCourt · 작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 대조용 대립 지위 · 지위 자유 · originalCourt → retrialApplicant · 부작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) · 도출 후보 RULE-CCA-47-5-FORUM · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-DISMISS · 외부 전제 불허
 - 원규칙 RULE-CPA-434-1
 - 해석 선택 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
 - 해석 선택 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `retrialCourtFoundNoReason` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-DISMISS` · 검토 대기
 
 ## RULE-CCA-47-5-REPEAT-APPLIED · 제47조 제5항 — 동일한 이유의 재청구 제한에 관한 규정 준용 (준용 전개)
 
@@ -2112,16 +2113,17 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
 - 참조 RULE-CPA-434-2, RULE-CCA-47-5-REPEAT
 - 적용 기준 retrialDismissalDate · 2014-05-20부터 (종료일 미정)
-- 요건 (RULE-CCA-47-5-FORUM의 지지 경로로 성립한 판단 (제도적 사실 retrial_original_court(conviction, originalCourt, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
+- 요건 (RULE-CCA-47-5-REPEAT의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
 - 예외 없음
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 retrial_original_court(conviction, originalCourt, retrial) · 도출 후보 RULE-CCA-47-5-FORUM · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REPEAT · 외부 전제 불허
 - 원규칙 RULE-CPA-434-2
 - 해석 선택 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
 - 해석 선택 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CPA-SLOT-434-2-SAME` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-REPEAT` · 검토 대기
 
 # 대한민국헌법 원문 대조
 
@@ -3175,6 +3177,8 @@
 - 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/mutatis/targetRuleId` = `RULE-CIVPROC-218-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/mutatis/replaceClause` = `instrument` · 검토 대기
+- 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
+- 대조 항목 ‘제1항 내지 제3항’ → `/pre/args/1/args/1/args/2/args/0` = `RULE-CIVPROC-218-4-2-APPLIED` · 검토 대기
 
 ## RULE-CIVPROC-218-4-2 · 제218조 제4항 — 가집행 선고에 대한 준용 · 제218조 제2항
 
@@ -3193,6 +3197,7 @@
 - 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/mutatis/targetRuleId` = `RULE-CIVPROC-218-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/mutatis/replaceClause` = `instrument` · 검토 대기
+- 대조 항목 ‘가집행의 선고’ → `/pre/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
 
 ## RULE-CIVPROC-218-4-3 · 제218조 제4항 — 가집행 선고에 대한 준용 · 제218조 제3항
 
@@ -3211,6 +3216,7 @@
 - 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/mutatis/targetRuleId` = `RULE-CIVPROC-218-3` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/mutatis/replaceClause` = `instrument` · 검토 대기
+- 대조 항목 ‘가집행의 선고’ → `/pre/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
 
 ## RULE-CIVPROC-218-4 · 제218조 제4항 — 이 사람에 대한 가집행 선고의 인적 효력 확인
 
@@ -3259,17 +3265,16 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 proponent
 - 참조 RULE-CIVPROC-218-1, RULE-CIVPROC-218-4-1
 - 적용 기준 asOf · 2026-10-02부터 (종료일 미정)
-- 요건 ((((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [RULE-CIVPROC-218-4-2-APPLIED의 지지 경로로 성립한 판단 (제도적 사실 civil_succession_presumed_later(decision, claim, affected))])) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 (법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
+- 요건 (RULE-CIVPROC-218-4-1의 지지 경로로 성립한 판단 (제도적 사실 civil_provisional_timing_for_person(decision, claim, affected)) 그리고 ((이 효력 대상자가 소송의 당사자임 (civilNamedParty) 또는 (미결 판단 효력 대상자가 이 청구의 목적물을 소지하고 있음 (CIVPROC-218-POSSESSION · highProbability · 부담 proponent) 그리고 법률 판단 이 소지는 당사자 또는 효력이 미치는 승계인을 위한 소지에 해당하는가 (CIVPROC-218-HOLDER · 근거와 이유 필요))) 또는 (법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)])))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
-- 지지 경로 참조 /pre/args/0/args/1/args/1/args/2 (긍정) · 제도적 사실 civil_succession_presumed_later(decision, claim, affected) · 도출 후보 RULE-CIVPROC-218-4-2-APPLIED · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing_for_person(decision, claim, affected) · 도출 후보 RULE-CIVPROC-218-4-1 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-1
 - 해석 선택 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
 - 해석 선택 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
 - 해석 선택 [openForPlane2] 그를 위하여 → 소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음 (현실적인 점유만으로 효력 범위를 넓히지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-1` · 검토 대기
-- 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
-- 대조 항목 ‘제1항 내지 제3항’ → `/pre/args/0/args/1/args/1/args/2/args/0` = `RULE-CIVPROC-218-4-2-APPLIED` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-1` · 검토 대기
 
 ## RULE-CIVPROC-218-4-2-APPLIED · 제218조 제4항 — 가집행 선고에 대한 준용 · 제218조 제2항 (준용 전개)
 
@@ -3280,14 +3285,15 @@
 - 법률(위계 5) · 증거 규범 · 강행성 있음 · 문언 한정 · 주장자 proponent
 - 참조 RULE-CIVPROC-218-2, RULE-CIVPROC-218-4-2
 - 적용 기준 asOf · 2026-10-02부터 (종료일 미정)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 ((법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
+- 요건 (RULE-CIVPROC-218-4-2의 지지 경로로 성립한 판단 (제도적 사실 civil_provisional_timing(decision, claim)) 그리고 ((법률 판단 효력 대상자가 이 청구에 관하여 당사자의 승계인에 해당하는가 (CIVPROC-218-SUCCESSOR · 근거와 이유 필요) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [civilSuccessionDate ≤ 평가일], 그 밖에는 [기준일까지 이 청구에 관하여 승계가 이루어짐 (civilSuccessionOccurred)]) 그리고 (((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilJudgmentDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 주 분기 선택 조건 [관찰(civilSuccessionStatementDate) 중 하나라도 기록에 있음]에 해당하면 [(civilSuccessionStatementDate ≤ 평가일 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionStatementDate 또는 (civilArgumentCloseDate이(가) civilSuccessionStatementDate 당일 또는 그 이전 그리고 (civilSuccessionStatementDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 최초 진술이 같은 날의 법정 기준시각보다 뒤임 (civilStatementLaterSameDay)))))], 그 밖에는 [해당 기준시각까지 당사자가 이 승계사실을 진술하지 않았음 (civilSuccessionNotStated)]))) 그리고 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [((변론 없이 선고한 판결임 (civilWithoutArgument) 그리고 (civilJudgmentDate + 1일 ≤ civilSuccessionDate 또는 (civilJudgmentDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay))))) 또는 (부정(변론 없이 선고한 판결임 (civilWithoutArgument)) 그리고 (civilArgumentCloseDate이(가) civilJudgmentDate 당일 또는 그 이전 그리고 (civilArgumentCloseDate + 1일 ≤ civilSuccessionDate 또는 (civilArgumentCloseDate이(가) civilSuccessionDate 당일 또는 그 이전 그리고 (civilSuccessionDate이(가) civilArgumentCloseDate 당일 또는 그 이전 그리고 승계가 같은 날의 법정 기준시각보다 뒤임 (civilLaterSameDay)))))))], 그 밖에는 [1(scalar) = 1(scalar)])))
 - 예외 주 분기 선택 조건 [관찰(civilSuccessionDate) 중 하나라도 기록에 있음]에 해당하면 [0(scalar) = 1(scalar)], 그 밖에는 [기준시각 이전 또는 그 시각에 이미 승계한 것으로 확인됨 (civilEarlierSuccessionEstablished)]
 - 도출 제도적 사실 civil_succession_presumed_later(decision, claim, affected)
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-2 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-2
 - 해석 선택 [modelingAssumption] 진술하지 아니한 때 → 진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함 (예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음)
 - 해석 선택 [modelingAssumption] 추정한다 → 승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함 (이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-2` · 검토 대기
-- 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-2` · 검토 대기
 
 ## RULE-CIVPROC-218-4-3-APPLIED · 제218조 제4항 — 가집행 선고에 대한 준용 · 제218조 제3항 (준용 전개)
 
@@ -3298,13 +3304,14 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 proponent
 - 참조 RULE-CIVPROC-218-3, RULE-CIVPROC-218-4-3
 - 적용 기준 asOf · 2026-10-02부터 (종료일 미정)
-- 요건 (((2026-10-02 ≤ civilJudgmentDate 그리고 civilJudgmentDate ≤ 평가일) 그리고 이 부분에 가집행 선고가 있고 그 효력이 유지됨 (civilProvisionalEnforcement)) 그리고 (미결 판단 다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함 (CIVPROC-218-LITIGANT · highProbability · 부담 proponent) 그리고 법률 판단 그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가 (CIVPROC-218-BENEFICIARY · 근거와 이유 필요)))
+- 요건 (RULE-CIVPROC-218-4-3의 지지 경로로 성립한 판단 (제도적 사실 civil_provisional_beneficiary(decision, claim)) 그리고 (미결 판단 다른 사람이 이 사건의 원고 또는 피고로 소송을 수행함 (CIVPROC-218-LITIGANT · highProbability · 부담 proponent) 그리고 법률 판단 그 소송수행이 이 효력 대상자를 위한 소송에 해당하는가 (CIVPROC-218-BENEFICIARY · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_beneficiary(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-3 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-3
 - 해석 선택 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-3` · 검토 대기
-- 대조 항목 ‘가집행의 선고’ → `/pre/args/0/args/1/args/0` = `civilProvisionalEnforcement` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-3` · 검토 대기
 
 # 법령 등 공포에 관한 법률 원문 대조
 
@@ -4172,6 +4179,7 @@
 - 해석 선택 [modelingAssumption] 제30조제1항 → 취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함 (제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음)
 - 대조 항목 ‘제2항’ → `/pre/args/0` = `RULE-AL-23-2` · 검토 대기
 - 대조 항목 ‘제30조제1항’ → `/mutatis/targetRuleId` = `RULE-AL-30-1` · 검토 대기
+- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0` = `RULE-AL-23-2` · 검토 대기
 
 ## RULE-AL-30-1-AT-ACT · 제30조 제1항 — 후속 처분 당시 취소판결로 기속되는 행정청
 
@@ -4594,13 +4602,13 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 thirdParty
 - 참조 RULE-AL-29-1-2017, RULE-AL-29-2-STAY-2017
 - 적용 기준 asOf · 2017-07-26부터 2026-05-12까지 (종료일 제외)
-- 요건 (RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (RULE-AL-29-2-STAY-2017의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_order(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_in_force(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-2 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
-- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/0` = `RULE-AL-23-2` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY-2017` · 검토 대기
 
 ## RULE-AL-29-2-LIFT-2017-APPLIED · 제29조 제2항 — 제24조 집행정지 취소결정의 제3자 효력 준용 (준용 전개)
 
@@ -4611,13 +4619,13 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 thirdParty
 - 참조 RULE-AL-29-1-2017, RULE-AL-29-2-LIFT-2017
 - 적용 기준 asOf · 2017-07-26부터 2026-05-12까지 (종료일 제외)
-- 요건 (RULE-AL-24-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_lifting_in_force(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (RULE-AL-29-2-LIFT-2017의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_lifted(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifting_in_force(disposition, part, judicialAct) · 도출 후보 RULE-AL-24-1 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
-- 대조 항목 ‘취소결정’ → `/pre/args/0/args/0` = `RULE-AL-24-1` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT-2017` · 검토 대기
 
 ## RULE-AL-29-2-STAY-APPLIED · 제29조 제2항 — 제23조 집행정지결정의 제3자 효력 준용 (준용 전개)
 
@@ -4628,13 +4636,13 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 thirdParty
 - 참조 RULE-AL-29-1, RULE-AL-29-2-STAY
 - 적용 기준 asOf · 2026-05-12부터 (종료일 미정)
-- 요건 (RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (RULE-AL-29-2-STAY의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_order(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_in_force(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-2 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
-- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/0` = `RULE-AL-23-2` · 검토 대기
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY` · 검토 대기
 
 ## RULE-AL-29-2-LIFT-APPLIED · 제29조 제2항 — 제24조 집행정지 취소결정의 제3자 효력 준용 (준용 전개)
 
@@ -4645,13 +4653,13 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 thirdParty
 - 참조 RULE-AL-29-1, RULE-AL-29-2-LIFT
 - 적용 기준 asOf · 2026-05-12부터 (종료일 미정)
-- 요건 (RULE-AL-24-1의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_lifting_in_force(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
+- 요건 (RULE-AL-29-2-LIFT의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_lifted(disposition, part, judicialAct)) 그리고 소송 당사자가 아닌 제3자임 (adminThirdParty))
 - 예외 없음
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifting_in_force(disposition, part, judicialAct) · 도출 후보 RULE-AL-24-1 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
-- 대조 항목 ‘취소결정’ → `/pre/args/0/args/0` = `RULE-AL-24-1` · 검토 대기
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT` · 검토 대기
 
 ## RULE-AL-23-6-APPLIED · 제23조 제6항 — 집행정지결정에 대한 행정청 기속 규정의 준용 (준용 전개)
 
@@ -4662,16 +4670,16 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 applicant
 - 참조 RULE-AL-30-1, RULE-AL-23-6
 - 적용 기준 asOf · 2017-07-26부터 (종료일 미정)
-- 요건 (RULE-AL-23-2의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_in_force(disposition, part, judicialAct)) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 법률 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · 근거와 이유 필요)))
+- 요건 (RULE-AL-23-6의 지지 경로로 성립한 판단 (제도적 사실 administrative_stay_invokes_agency_binding(disposition, part, judicialAct)) 그리고 (평가하는 행정청이 이 취소소송의 당사자임 (adminAgencyIsParty) 또는 법률 판단 이 사건에 관하여 기속되는 다른 관계행정청임 (AL-SLOT-30-RELATED · 근거와 이유 필요)))
 - 예외 없음
 - 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
-- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_in_force(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-2 · 외부 전제 불허
+- 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_invokes_agency_binding(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-6 · 외부 전제 불허
 - 원규칙 RULE-AL-30-1
 - 해석 선택 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
 - 대조 항목 ‘제30조제1항’ → `/derivedFrom` = `RULE-AL-30-1` · 검토 대기
-- 대조 항목 ‘집행정지의 결정’ → `/pre/args/0/args/0` = `RULE-AL-23-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/0/args/0` = `adminAgencyIsParty` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `AL-SLOT-30-RELATED` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-23-6` · 검토 대기
 
 ## RULE-AL-30-3-APPLIED · 제30조 제3항 — 신청에 따른 처분이 절차 위법으로 취소된 경우의 준용 (준용 전개)
 
@@ -4682,18 +4690,18 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 applicant
 - 참조 RULE-AL-30-2, RULE-AL-30-3
 - 적용 기준 asOf · 2017-07-26부터 (종료일 미정)
-- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 이 부분의 취소 이유가 절차의 위법임 (adminProceduralGround)))))
+- 요건 (제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) 그리고 (이 처분청이 해당 신청인의 이전 신청에 대해 한 처분임 (adminPriorApplication) 그리고 RULE-AL-30-3의 지지 경로로 성립한 판단 (제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant))))
 - 예외 없음
 - 지위 개시 당시 요건 adminFinalDate
 - 도출 제도적 사실 administrative_reconsideration_required(disposition, part, judicialAct, agency, priorApplication, applicant)
 - 판단 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-1-CANCEL-2017, RULE-AL-29-1-CANCEL · 외부 전제 불허
-- 판단 참조 /pre/args/1/args/1/args/0 (긍정) · 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-1-CANCEL-2017, RULE-AL-29-1-CANCEL · 외부 전제 불허
+- 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant) · 도출 후보 RULE-AL-30-3 · 외부 전제 불허
 - 원규칙 RULE-AL-30-2
 - 해석 선택 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
 - 대조 항목 ‘취소되는 경우’ → `/establishedAt` = `adminFinalDate` · 검토 대기
-- 대조 항목 ‘절차의 위법’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `adminProceduralGround` · 검토 대기
 - 대조 항목 ‘신청에 따른 처분’ → `/pre/args/1/args/0/args/0` = `adminPriorApplication` · 검토 대기
 - 대조 항목 ‘제2항’ → `/derivedFrom` = `RULE-AL-30-2` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `RULE-AL-30-3` · 검토 대기
 
 ## RULE-AL-8-2-CURE-APPLIED · 제8조 제2항 — 행정소송 추후보완 기간을 대입한 민사소송법 제173조 제1항의 준용 (준용 전개)
 
@@ -4704,24 +4712,21 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 cureApplicant
 - 참조 RULE-CIVPROC-173-1, RULE-AL-8-2-CURE
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 (종료일 미정)
-- 요건 ((미결 판단 해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음 (CIVPROC-173-OBSTACLE · highProbability · 부담 cureApplicant) 그리고 법률 판단 이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가 (CIVPROC-173-UNAVOIDABLE · 근거와 이유 필요)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 (부정(cureObstacleEndedDate + 15일 ≤ 평가일) 또는 (((부정((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요)))) 또는 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))) 그리고 (2주 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureTwoWeeksExtended) 그리고 평가일 ≤ cureTwoWeeksAdjustedEnd)) 또는 ((RULE-AL-5-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_abroad(cureApplicant, missedAct)) 또는 (사유가 없어진 당시 이 당사자가 외국에 있었음 (curePartyAbroadAtRemoval) 그리고 법률 판단 이 보완에 민사소송법 제173조 제1항 단서의 외국 소재 기준도 준용하는가 (AL-SLOT-8-FOREIGN · 근거와 이유 필요))) 그리고 (부정(cureObstacleEndedDate + 31일 ≤ 평가일) 또는 (30일 말일의 토요일·공휴일 연장과 조정일이 확인됨 (cureThirtyExtended) 그리고 평가일 ≤ cureThirtyAdjustedEnd))))))))
+- 요건 ((미결 판단 해당 장애 때문에 당사자가 기간 안에 이 소송행위를 할 수 없었음 (CIVPROC-173-OBSTACLE · highProbability · 부담 cureApplicant) 그리고 법률 판단 이 장애가 당사자에게 책임을 돌릴 수 없는 사유에 해당하는가 (CIVPROC-173-UNAVOIDABLE · 근거와 이유 필요)) 그리고 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 RULE-AL-8-2-CURE의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct))))
 - 예외 없음
 - 지지 규범 NORM-AL-CURE-AVAILABLE · 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
-- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 procedural_cure_available(cureApplicant, missedAct)
 - 지지 경로 참조 /pre/args/1/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
-- 지지 경로 참조 /pre/args/1/args/1/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
-- 지지 경로 참조 /pre/args/1/args/1/args/1/args/1/args/0/args/0/args/0/args/0/args/0 (부정) · 제도적 사실 administrative_cure_abroad(cureApplicant, missedAct) · 도출 후보 RULE-AL-5-CURE · 외부 전제 불허
-- 지지 경로 참조 /pre/args/1/args/1/args/1/args/1/args/1/args/0/args/0 (긍정) · 제도적 사실 administrative_cure_abroad(cureApplicant, missedAct) · 도출 후보 RULE-AL-5-CURE · 외부 전제 불허
+- 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-CURE · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-1
 - 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
 - 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
 - 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
-- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-AVAILABLE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-1` · 검토 대기
 - 대조 항목 ‘민사소송법’ → `/pre/args/0/args/1/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
 - 대조 항목 ‘민사소송법’ → `/pre/args/0/args/0/args/0` = `CIVPROC-173-OBSTACLE` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `RULE-AL-8-2-CURE` · 검토 대기
 
 ## RULE-AL-8-2-EXCLUSION-APPLIED · 제8조 제2항 — 행정소송 추후보완 기간에 대한 민사소송법 제173조 제2항의 준용 (준용 전개)
 
@@ -4732,14 +4737,14 @@
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 cureApplicant
 - 참조 RULE-CIVPROC-173-2, RULE-AL-8-2-EXCLUSION
 - 적용 기준 cureObstacleEndedDate · 2017-07-26부터 (종료일 미정)
-- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 ((추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment) 그리고 (주 분기 선택 조건 [관찰(adminCureForRetrial) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)])) 또는 (추완 당사자와 놓친 행위가 이 제3자의 재심청구와 일치함 (adminCureForRetrial) 그리고 (주 분기 선택 조건 [관찰(civilPeremptoryMissed) 중 하나라도 기록에 있음]에 해당하면 [부정(이 당사자가 해당 민사소송행위의 불변기간을 놓침 (civilPeremptoryMissed))], 그 밖에는 [0(scalar) = 0(scalar)] 그리고 주 분기 선택 조건 [관찰(adminCureForAnnulment) 중 하나라도 기록에 있음]에 해당하면 [부정(추완 당사자와 놓친 행위가 이 원고의 취소소송 제기와 일치함 (adminCureForAnnulment))], 그 밖에는 [0(scalar) = 0(scalar)]))))
+- 요건 (RULE-CIVPROC-173-1-START의 지지 경로로 성립한 판단 (제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct)) 그리고 RULE-AL-8-2-EXCLUSION의 지지 경로로 성립한 판단 (제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct)))
 - 예외 없음
 - 지지 규범 NORM-AL-CURE-NO-ADJUSTMENT · 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
-- 추가 요건으로 지지를 요구하는 규범 NORM-AL-CURE-SCOPE · 제도적 사실 administrative_cure_basis(cureApplicant, missedAct)
 - 도출 제도적 사실 procedural_cure_excludes_court_adjustment(cureApplicant, missedAct)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
+- 지지 경로 참조 /pre/args/1 (긍정) · 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-EXCLUSION · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-2
 - 해석 선택 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
-- 대조 항목 ‘특별한 규정이 없는 사항’ → `/normPremises/0/id` = `NORM-AL-CURE-SCOPE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-NO-ADJUSTMENT` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-2` · 검토 대기
+- 대조 항목 ‘준용한다’ → `/pre/args/1/args/0` = `RULE-AL-8-2-EXCLUSION` · 검토 대기
