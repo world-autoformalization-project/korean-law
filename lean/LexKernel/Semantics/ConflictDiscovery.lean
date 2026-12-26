@@ -62,23 +62,23 @@ def paths (rules : List StatutoryRule) : List Path :=
   rules.flatMap fun r => r.conclusions.map (Path.mk r)
 
 /-- No requirement for a priority edge, rebuttal, distinct rules or named norms. -/
-def candidates : List Path → List (Path × Path)
+def candidatesBy {α : Type} (key : α → Judgment) : List α → List (α × α)
   | [] => []
-  | a :: rest => (rest.filter (a.key.conflicts ·.key)).map (a,·) ++ candidates rest
+  | a :: rest => (rest.filter fun b => (key a).conflicts (key b)).map (a,·) ++ candidatesBy key rest
 
-theorem candidates_iff (xs : List Path) (a b : Path) :
-    ((a,b) ∈ candidates xs ∨ (b,a) ∈ candidates xs) ↔
-      a ∈ xs ∧ b ∈ xs ∧ a.key.conflicts b.key = true := by
+theorem candidatesBy_iff {α : Type} (key : α → Judgment) (xs : List α) (a b : α) :
+    ((a,b) ∈ candidatesBy key xs ∨ (b,a) ∈ candidatesBy key xs) ↔
+      a ∈ xs ∧ b ∈ xs ∧ (key a).conflicts (key b) = true := by
   induction xs with
-  | nil => simp [candidates]
+  | nil => simp [candidatesBy]
   | cons x xs ih =>
-    simp only [candidates,List.mem_append,List.mem_map,List.mem_filter,Prod.mk.injEq,
+    simp only [candidatesBy,List.mem_append,List.mem_map,List.mem_filter,Prod.mk.injEq,
       List.mem_cons,← and_assoc,exists_eq_right]
     simp only [and_assoc]
-    have ab : a = b → a.key.conflicts b.key ≠ true := by
+    have ab : a = b → (key a).conflicts (key b) ≠ true := by
       rintro rfl
       simp [irreflexive]
-    have s := symmetric a.key b.key
+    have s := symmetric (key a) (key b)
     constructor
     · rintro ((⟨hb,h,rfl⟩ | h) | ⟨ha,h,rfl⟩ | h)
       · exact ⟨.inl rfl,.inr hb,h⟩
@@ -92,6 +92,22 @@ theorem candidates_iff (xs : List Path) (a b : Path) :
       · exact .inl (.inl ⟨hb,h,rfl⟩)
       · exact .inr (.inl ⟨ha,s.mp h,rfl⟩)
       · exact (ih.mpr ⟨ha,hb,h⟩).imp Or.inr Or.inr
+
+theorem candidatesBy_map {α β : Type} (key : β → Judgment) (f : α → β) (xs : List α) :
+    candidatesBy key (xs.map f) =
+      (candidatesBy (key ∘ f) xs).map (fun (a,b) => (f a,f b)) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons,candidatesBy,List.filter_map,List.map_map,List.map_append,ih]
+    rfl
+
+def candidates := candidatesBy Path.key
+
+theorem candidates_iff (xs : List Path) (a b : Path) :
+    ((a,b) ∈ candidates xs ∨ (b,a) ∈ candidates xs) ↔
+      a ∈ xs ∧ b ∈ xs ∧ a.key.conflicts b.key = true :=
+  candidatesBy_iff Path.key xs a b
 
 private theorem mem_paths (xs : List StatutoryRule) (a : Path) :
     a ∈ paths xs ↔ a.rule ∈ xs ∧ a.key ∈ a.rule.conclusions := by
@@ -125,14 +141,30 @@ private def overlap (t : EventTimeline) (a b : Path) : Truth3 :=
       k3And2 (x.applies t .tTrue q) (y.applies t .tTrue q)
   | _, _ => .tUnknown
 
+private def compareAt (t : EventTimeline) (a : Path)
+    (anchor exercise : String) (extent : Truth3) : Truth3 :=
+  k3And [sameDate t a.rule.anchor anchor,
+    sameDate t (a.rule.exerciseAt.getD "asOf") exercise, extent]
+
 def sameScope (t : EventTimeline) (a b : Path) : Truth3 :=
-  k3And [sameDate t a.rule.anchor b.rule.anchor,
-    sameDate t (a.rule.exerciseAt.getD "asOf") (b.rule.exerciseAt.getD "asOf"), overlap t a b]
+  compareAt t a b.rule.anchor (b.rule.exerciseAt.getD "asOf") (overlap t a b)
+
+/-- A current argument has no retrospective exercise or independent
+    effect scope. It cannot certify a match to a scoped or historical effect. -/
+def sameObservation (t : EventTimeline) (a : Path) : Truth3 :=
+  compareAt t a "asOf" "asOf" (if a.requiresHistory || a.scope.isSome then .tUnknown else .tTrue)
+
+def jointSupport (scope left right : Truth3) : Truth3 :=
+  k3And2 scope (k3And2 left right)
+
+theorem jointSupport_iff (scope left right : Truth3) :
+    jointSupport scope left right = .tTrue ↔ scope = .tTrue ∧ left = .tTrue ∧ right = .tTrue := by
+  cases scope <;> cases left <;> cases right <;> decide
 
 def coSupported (p : Program) [p.OriginTable] (t : EventTimeline)
     (result : RefEvalResult) (a b : Path) : Truth3 :=
-  k3And2 (sameScope t a b)
-    (k3And2 (p.supportTruth result a.rule a.key) (p.supportTruth result b.rule b.key))
+  jointSupport (sameScope t a b)
+    (p.supportTruth result a.rule a.key) (p.supportTruth result b.rule b.key)
 
 /-- Exact for selected paths, the stated conflict relation and a common
     observation. The truth of a public judgment alone is insufficient. -/
@@ -145,8 +177,6 @@ theorem discovered_iff (p : Program) [p.OriginTable] (t : EventTimeline)
       a.key.conflicts b.key = true ∧ sameScope t a b = .tTrue ∧
       p.supportTruth result a.rule a.key = .tTrue ∧
       p.supportTruth result b.rule b.key = .tTrue := by
-  have both (x y : Truth3) : k3And2 x y = .tTrue ↔ x = .tTrue ∧ y = .tTrue := by
-    cases x <;> cases y <;> decide
-  simp only [candidates_iff,mem_paths,coSupported,both,and_assoc]
+  simp only [candidates_iff,mem_paths,coSupported,jointSupport_iff,and_assoc]
 
 end LexKernel.ConflictDiscovery

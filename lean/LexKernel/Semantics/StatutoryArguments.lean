@@ -314,7 +314,7 @@ variable {laws : List StatutePackage} {c : Case} {slice : List String} {ctx : Co
 
 def Resolution.program (r : Resolution laws c slice ctx d ws) := r.operative.core
 
-private def Resolution.result (r : Resolution laws c slice ctx d ws) : EvalLayer → RefEvalResult
+def Resolution.result (r : Resolution laws c slice ctx d ws) : EvalLayer → RefEvalResult
   | .epistemic => r.decision.epistemic
   | .adjudicative => r.decision.adjudicative
   | .pleadingClosure => r.decision.closure
