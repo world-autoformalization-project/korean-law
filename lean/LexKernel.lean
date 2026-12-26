@@ -48,6 +48,7 @@ import LexKernel.LocalEffectTests
 import LexKernel.CausalCompositionTests
 import LexKernel.CompositionTests
 import LexKernel.StatutoryArgumentsTests
+import LexKernel.ArgumentEvidenceTests
 import LexKernel.ReachabilityTests
 import LexKernel.CyclicCompositionTests
 import LexKernel.Semantics.JointResolution

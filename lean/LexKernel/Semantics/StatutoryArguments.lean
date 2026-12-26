@@ -30,21 +30,29 @@ private def Target.ruleName : Justification.Target → Option String
   | .inference id | .undercut id => some id
   | _ => none
 
-private def observation (p : Program) (c : Case) (ref : EvidenceRef) :
-    Except String (Option (EpistemicStatus String)) := do
-  let key := match ref with | .fact k | .slot k => k
-  if (c.assessment key).isSome || (p.rules ++ p.editions).any (fun r =>
-      r.leaves.any (fun | .slot (.legal id _) => id == key | _ => false)) then
-    throw ("legal assessment used as evidence: " ++ key)
-  match ref with
-  | .fact k =>
-    if (c.fact k).isSome && (evidence c k).isNone then throw ("expected boolean evidence: " ++ k)
-    return evidence c k
-  | .slot k => return c.slot k
+private def observation (c : Case) : EvidenceRef → Option (EpistemicStatus String)
+  | .fact k => evidence c k
+  | .slot k => c.slot k
 
-private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
+/-- Check channels before applying record visibility. A slice restricts
+    legal support but cannot free a reserved observation name. -/
+private def checkEvidence {laws raw slice} (s : UnstipulatedProgram laws raw slice)
+    (d : Dispute) : Except String Unit := do
+  let refs := (d.arguments.flatMap (·.evidenceReferences)).eraseDups
+  if refs.isEmpty then return
+  let declarations ← if slice.isEmpty then pure s.program.editions
+    else expandMutatis (laws.flatMap (·.rules))
+  let facts := refs.filterMap fun | .fact k => some k | _ => none
+  let proofs := refs.filterMap fun | .slot k => some k | _ => none
+  (ObservationKeys.ofRules declarations).checkEvidence raw facts proofs
+    (laws.flatMap (·.inputs)) s.program.tables
+
+private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (ctx : Context) (d : Dispute)
     (ws : List Warrant) : Except String (List Plan) := do
   unless d.evidence.isEmpty do throw "integrated arguments read the case record"
+  checkEvidence s d
+  let p := s.program
+  let c := raw.atRecord
   let laws := p.rules.map (·.id)
   let reserved := laws ++ p.editions.map (·.id) ++ p.origins.map Prod.fst
   let statutory := p.keys ++ p.editions.flatMap StatutoryRule.claims
@@ -101,7 +109,7 @@ private def prepare (p : Program) (c : Case) (ctx : Context) (d : Dispute)
   let indexed := ids.zip (List.range ids.length)
   d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => do
-      return (k, ← assess d.burdens ctx k (← observation p c k))
+      return (k, ← assess d.burdens ctx k (observation c k))
     let defeats := indexed.filterMap fun (id,i) =>
       let hits := fun e => match d.arguments.find? (·.id == id) with
         | some b => targets b e
@@ -163,7 +171,19 @@ private def evaluate (p : Program) (c : Case) (plans : List Plan) : Resolution :
     so it cannot be exchanged for another record at the same date. -/
 def resolve {laws c slice} (s : UnstipulatedProgram laws c slice)
     (ctx : Context) (d : Dispute) (warrants : List Warrant := []) : Except String Resolution := do
-  return evaluate s.program c (← prepare s.program c.atRecord ctx d warrants)
+  return evaluate s.program c (← prepare s ctx d warrants)
+
+/-- Argument evidence consults the ordered declarations, independently
+    of how a source package was split into files. -/
+theorem resolve_congr {a b c slice} (x : UnstipulatedProgram a c slice)
+    (y : UnstipulatedProgram b c slice) (ctx : Context) (d : Dispute) (ws : List Warrant)
+    (programs : x.program = y.program)
+    (rules : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
+    (inputs : a.flatMap StatutePackage.inputs = b.flatMap StatutePackage.inputs) :
+    resolve x ctx d ws = resolve y ctx d ws := by
+  have evidence : checkEvidence x d = checkEvidence y d := by
+    simp only [checkEvidence,programs,rules,inputs]
+  simp only [resolve,prepare,evidence,programs]
 
 def resolveCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispute)
     (warrants : List Warrant := []) : Except String Resolution := do
@@ -229,7 +249,7 @@ theorem resolution_wf {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx
     (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r)
     (base : ∀ l, (s.program.historyLayer c.atRecord l).wf) : r.program.wf := by
   unfold resolve at h
-  cases h' : prepare s.program c.atRecord ctx d ws with
+  cases h' : prepare s ctx d ws with
   | error e => rw [h'] at h; contradiction
   | ok plans =>
     rw [h'] at h
