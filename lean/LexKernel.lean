@@ -12,6 +12,7 @@ import LexKernel.LicensingTests
 import LexKernel.Application.Evaluate
 import LexKernel.RevisionTests
 import LexKernel.IdentityTests
+import LexKernel.ArgumentIdentityTests
 import LexKernel.RentSafety
 import LexKernel.StatuteSafety
 import LexKernel.Expressiveness
