@@ -331,3 +331,11 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [반대해석](../docs/semantics/statutory-arguments.md#반대해석의-적용-범위)에 의한 논증의 영향은 대상별 해석 정책과 열거 성격을 확인합니다. 명시적 대조는 필수 요건과 반대 판단의 성문법 경로에 연결합니다. 하나의 적용을 다툴 수 있고, 새 효과를 공급하려면 별도 권원이 필요합니다.
 
 [ProgramFrame](LexKernel/Semantics/ProgramFrame.lean)의 `Program.frame`은 같은 기록에서 층별 이력과 환경을 얻습니다. [논증 결합](../docs/semantics/statutory-arguments.md)의 `Resolution`은 판정에 사용한 프로그램과 사건을 고정합니다.
+
+### 필수 전제와 단순 출현
+
+[전제의 구조](LexKernel/Semantics/Premises.lean)는 표현식에 등장한 모든 항목과 성립에 필요한 항목을 구분합니다. 하나의 조항을 지목하려면 예외를 포함한 전체 규칙에서 그 이름이 유일해야 합니다. 권능의 근거, 입법행위와 시행, 준용 대상, 반대해석의 대조 조건은 같은 분기 규칙을 사용합니다. 각 문맥이 요구하는 생산자, 결론, 표지는 해당 문맥에서 정합니다.
+
+예를 들어 `(허가 ∧ 신고) ∨ (허가 ∧ 통지)`에는 허가가 필요합니다. `허가 ∨ 신고`에는 허가가 등장해도 허가 없이 성립하는 경로가 있습니다. 미리 선택하는 대체 조건도 두 경로를 모두 검사합니다. 부정 아래에 들어간 항목으로 적극적 권한을 부여하지 않습니다.
+
+[PositiveSupport](LexKernel/Semantics/PositiveSupport.lean)의 `Program.active_requiresPositive`는 각 평가 층위와 고정점의 양쪽 경계에서 규칙이 활성화되면 그 경계에서 인정되는 전제의 출현이 하나 이상 있음을 증명합니다. 상한의 가능성은 그 전제를 확정하지 않습니다. 이 검사는 충분조건이며 이중 부정을 포함한 모든 논리적 필연성을 탐색하지 않습니다.

@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Premises
 import LexKernel.Semantics.SharedSupport
 import LexKernel.Semantics.Composition
 import LexKernel.NormativeIR.Enactment
@@ -8,13 +9,11 @@ import LexKernel.NormativeIR.Enactment
 namespace LexKernel.Enactment
 open Grounding
 
-private def requires (producer : String) (goal : Judgment) (allowShared : Bool) : ConditionExpr → Bool
-  | .judgment j => allowShared && j == goal
-  | .supportedBy id j => id == producer && j == goal
-  | .clause _ a => requires producer goal allowShared a
-  | .both a b => requires producer goal allowShared a || requires producer goal allowShared b
-  | .either a b | .guarded _ a b => requires producer goal allowShared a && requires producer goal allowShared b
-  | _ => false
+private def requires (producer : String) (goal : Judgment) (allowShared : Bool) : ConditionExpr → Bool :=
+  ConditionExpr.requiresPositive fun
+    | .judgment j => allowShared && j == goal
+    | .supportedBy id j => id == producer && j == goal
+    | _ => false
 
 private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
     Except String (StatutoryRule × StatutoryRule) := do

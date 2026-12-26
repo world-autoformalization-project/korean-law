@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Share the positive-premise check across adaptation, grants, enactment and contrasts. Prove that each active body has a matching witness at the same evaluation bound.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Reuse the dependency graph of each compiled replay when tracing historical inputs for multiple rules and judgments.
 - Split institutional and administrative scenarios by legal question. Keep one fixture reader per family and run every existing assertion.
