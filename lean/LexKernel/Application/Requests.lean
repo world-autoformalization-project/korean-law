@@ -27,25 +27,8 @@ structure Configuration where
 
 namespace Configuration
 
-private def groundedCase (cfg : Configuration) (registry : List StatutePackage)
-    (j : Json) (c : Case) : Except String ReviewBatch.Prepared := do
-  let (pairs,binding) ← groundingInput cfg.profiles j
-  let (laws,c) ← Grounding.specialize pairs registry c binding cfg.partyConstraints
-  return (laws,c,binding)
-
-private def batch (cfg : Configuration) (j : Json) : Except String Json := do
-  let prepare := fun record => do
-    cfg.groundedCase cfg.registry record (← checkedCase cfg.registry false record)
-  let request ← Ports.ReviewBatch.parse j
-  let rows ← ReviewBatch.prepare cfg.registry cfg.reviewPolicy prepare request
-  let dispute := request.dispute
-  let asOf := request.asOf
-  let raw ← checkedCase cfg.registry false dispute
-  let (revised,records) ← ReviewBatch.execute cfg.registry cfg.reviewPolicy asOf rows
-  let (laws,c,_) ← cfg.groundedCase revised dispute raw
-  let result ← evaluate laws c [] none (← parseEffectQuery dispute)
-  return .mkObj [("asOf",.str asOf.iso),("normReviews",toJson records),
-    ("dispute",← withRecordVisibility dispute c result)]
+private def batch (cfg : Configuration) (j : Json) : Except String Json :=
+  ReviewBatch.execute cfg.registry cfg.profiles cfg.partyConstraints cfg.reviewPolicy j
 
 private def joint (cfg : Configuration) (j : Json) : Except String Json := do
   let request ← Ports.Joint.parse j

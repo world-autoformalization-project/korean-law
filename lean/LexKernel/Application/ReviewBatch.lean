@@ -1,11 +1,13 @@
 import LexKernel.Application.NormReview
+import LexKernel.Application.Evaluate
 import LexKernel.Ports.ReviewBatch
-import LexKernel.Ports.Export
+import LexKernel.Ports.Evaluation
+import LexKernel.Semantics.Specialize
 
 namespace LexKernel.Application.ReviewBatch
 open Lean Ports Cessation
 
-structure Row where
+private structure Row where
   id : String
   disclosed : Date
   scope : String
@@ -28,11 +30,16 @@ private def identity (policy : Policy) (rules : List StatutoryRule) :
   unless roles.contains policy.targetRole do throw "missing reviewed norm role"
   return (action,event)
 
-abbrev Prepared := List StatutePackage × Case × Option (String × List Grounding.Argument)
+private def ground (registry : List StatutePackage) (profiles : List Grounding.Profile)
+    (constraints : List Grounding.PartyConstraint) (j : Json) (raw : Case) :
+    Except String (List StatutePackage × Case × Option (String × List Grounding.Argument)) := do
+  let (pairs,binding) ← groundingInput profiles j
+  let (laws,c) ← Grounding.specialize pairs registry raw binding constraints
+  return (laws,c,binding)
 
-def prepare (registry : List StatutePackage) (policy : Policy)
-    (readCase : Json → Except String Prepared) (request : Ports.ReviewBatch.Request) :
-    Except String (List Row) := do
+private def prepare (registry : List StatutePackage) (profiles : List Grounding.Profile)
+    (constraints : List Grounding.PartyConstraint) (policy : Policy)
+    (request : Ports.ReviewBatch.Request) : Except String (List Row) := do
   let asOf := request.asOf
   let ids := (registry.filter fun m => m.rules.any (fun r =>
     policy.paths.any (·.producer == r.id))).flatMap StatutePackage.declaredRuleIds
@@ -40,7 +47,7 @@ def prepare (registry : List StatutePackage) (policy : Policy)
   let (role,event) ← identity policy rules
   let mut rows : List Row := []
   for ⟨id,disclosed,record⟩ in request.entries do
-    let (laws,input,binding) ← readCase record
+    let (laws,input,binding) ← ground registry profiles constraints record (← checkedCase registry false record)
     let edition ← reviewTarget record policy binding
     edition.validate registry
     let some (scope,args) := binding | throw "ungrounded review"
@@ -60,7 +67,8 @@ def prepare (registry : List StatutePackage) (policy : Policy)
   return rows.mergeSort (fun a b => a.id ≤ b.id)
 
 private def audit (policy : Policy) (revised : List StatutePackage) (row : Row)
-    (f : Finding) : Except String Json := do
+    {asOf : Date} (result : ReviewedFinding row.laws policy.paths asOf) : Except String Json := do
+  let f := result.finding
   let o := f.outcome
   let some r := (row.laws.flatMap (·.rules)).find? (·.id == o.producer)
     | throw "missing decision source"
@@ -74,17 +82,28 @@ private def audit (policy : Policy) (revised : List StatutePackage) (row : Row)
     ("original",toJson (reviewedEditions row.laws f.edition)),
     ("projected",toJson (reviewedEditions revised f.edition))]
 
-/-- First check each decision in its own grounded program. Project only the
-    resulting temporal limits onto the ungrounded registry. Neither evidence
-    nor the review instances are passed into the dispute. -/
-def execute (registry : List StatutePackage) (policy : Policy) (asOf : Date)
-    (rows : List Row) : Except String (List StatutePackage × List Json) := do
-  let findings ← rows.mapM fun row => do
-    match reviewFinding row.laws policy.paths asOf ⟨row.id,row.edition,row.input⟩ with
-    | .error msg => throw ("review " ++ row.id ++ ": " ++ msg)
-    | .ok f => return f.finding
-  let revised ← Hypothetical.projectMany registry findings
-  let records ← (rows.zip findings).mapM fun (row,f) => audit policy revised row f
-  return (revised,records)
+/-- A batch has one registry. Each record is checked and grounded from that
+    registry, never from an injected row or preparation function. Apply only
+    its verified limits to the original registry, then ground the dispute
+    independently. The public result contains no reusable execution inputs. -/
+def execute (registry : List StatutePackage) (profiles : List Grounding.Profile)
+    (constraints : List Grounding.PartyConstraint) (policy : Policy)
+    (j : Json) : Except String Json := do
+  let request ← Ports.ReviewBatch.parse j
+  let rows ← prepare registry profiles constraints policy request
+  let dispute := request.dispute
+  let raw ← checkedCase registry false dispute
+  let asOf := request.asOf
+  let judgments : List (Σ row : Row, ReviewedFinding row.laws policy.paths asOf) ←
+    rows.mapM fun row => do
+      match reviewFinding row.laws policy.paths asOf ⟨row.id,row.edition,row.input⟩ with
+      | .error msg => throw ("review " ++ row.id ++ ": " ++ msg)
+      | .ok f => return ⟨row,f⟩
+  let revised ← Hypothetical.projectMany registry (judgments.map (·.2.finding))
+  let records ← judgments.mapM fun ⟨row,f⟩ => audit policy revised row f
+  let (laws,c,_) ← ground revised profiles constraints dispute raw
+  let result ← evaluate laws c [] none (← parseEffectQuery dispute)
+  return .mkObj [("asOf",.str asOf.iso),("normReviews",toJson records),
+    ("dispute",← withRecordVisibility dispute c result)]
 
 end LexKernel.Application.ReviewBatch

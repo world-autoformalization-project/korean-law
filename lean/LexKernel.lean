@@ -76,6 +76,7 @@ import LexKernel.DutySuccessorTests
 import LexKernel.ProfileTests
 import LexKernel.EnactmentTests
 import LexKernel.PartialReviewTests
+import LexKernel.ReviewBatchTests
 import LexKernel.SlotEvidenceTests
 import LexKernel.EnactmentConstitutionTests
 import LexKernel.EnactmentRoadTests

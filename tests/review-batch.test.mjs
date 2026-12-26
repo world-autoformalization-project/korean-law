@@ -57,6 +57,28 @@ test("only a supported cutoff crosses from a disclosed record into the separate 
   assert.ok(ok(later).rules["RULE-CA-9"]);
 });
 
+test("a review and its dispute bind independently over the same statutory text",()=>{
+  const row=entry("a",ordinary,"CA-ART-9","ruling","review-docket");
+  const other=entry("b",ordinary,"CA-ART-13","appeal","dispute-docket");
+  const request={...batch(row),dispute:{...dispute,grounding:other.record.grounding}};
+  const result=ok(request);
+  assert.deepEqual(ok(request,kernel),result);
+  const [effect]=result.normReviews;
+  const original=effect.authority.groundedJudgment.args[1];
+  const rebound=result.dispute.judgments.map(j=>j.key.args)
+    .find(([kind,roles])=>kind==="typed/v1"&&roles[0]===original[0])[1];
+  for(const id of ["review-docket","ruling","CA-ART-9"]) {
+    assert.ok(original.includes(id));
+    assert.ok(!rebound.includes(id));
+  }
+  for(const id of ["dispute-docket","appeal","CA-ART-13"]) {
+    assert.ok(rebound.includes(id));
+    assert.ok(!original.includes(id));
+  }
+  assert.equal(effect.projected[0].sha256,effect.original[0].sha256);
+  assert.equal(effect.projected[0].untilExclusive,effect.boundary);
+});
+
 test("independent effects commute, identical copies collapse and original reasons stay distinct",()=>{
   const a=entry("a"),b=entry("b",limited),c=entry("c",base,"CA-ART-13","a","case","2021-12-09");
   const first=ok(batch(c,b,a,a)), second=ok(batch(a,b,c));
@@ -103,6 +125,9 @@ test("batch boundaries reject forged targets, misplaced evidence and nested prog
   const a=entry("a");
   for(const change of [
     row=>row.record.normReview.until="2020-01-01",
+    row=>row.laws=[{statuteId:statute,rules:[]}],
+    row=>row.record.authority={rule:"RULE-CCA-47-2"},
+    row=>row.record.normReview.sha256="replacement",
     row=>row.record.normReview.editionFrom="2021-12-09",
     row=>row.record.grounding.profile="wrong",
     row=>row.record.grounding.bindings[1].id="CA-ART-13",
