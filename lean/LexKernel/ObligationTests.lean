@@ -264,10 +264,39 @@ private def wireAudit : Except String Bool := do
     if (← layer.getObjVal? "paymentEvents") != groups then return false
   let [first,second] := (← (← entry.getObjVal? "performances").getArr?).toList | return false
   return r.balance == some 50 && (← first.getObjVal? "effective") == .str "true" &&
+    (← first.getObjVal? "won") == .num 50 && (← second.getObjVal? "won") == .null &&
     (← second.getObjVal? "effective") == .str "false" &&
     (← entry.getObjVal? "paymentEvents") == groups
 
 #guard wireAudit.toOption == some true
+
+-- Conditional amounts remain available for bounds. An amount on a
+-- defeated or unresolved path is not a confirmed principal or payment.
+private def disputedAmounts (key : Judgment) (openIssue := false) : Except String Bool := do
+  let dates := [("first",2),("wire",3)]
+  let c := {record none with timeline := ⟨day 10,fun k => (dates.lookup k).map day⟩}
+  let other := Judgment.institution "other" []
+  let debt := {month "first" 100 ["a"] with additional := [other]}
+  let attack := {grant with
+    id := "attack", primary := .institution "opposition" [], rebuts := [key]
+    pre := if openIssue then .fact "uncertain" "uncertain" else grant.pre}
+  let p ← buildProgram [packageOf [grant,debt,a,attack]] c
+  let [entry] := Application.obligationRows (p.effectLayers c) | return false
+  let layers ← entry.getObjVal? "layers"
+  let principal := if key == debt.primary then Lean.Json.null else .num 100
+  for field in ["epistemic","adjudicative","pleadingClosure"] do
+    let layer ← layers.getObjVal? field
+    if (← layer.getObjVal? "principalWon") != principal then return false
+    let [path] := (← (← layer.getObjVal? "performances").getArr?).toList | return false
+    let applied := if key == other then Lean.Json.num 50 else .null
+    if (← path.getObjVal? "won") != applied then return false
+  return (← entry.getObjVal? "principalWon") == principal
+
+#guard (disputedAmounts (.position spec.duty)).toOption == some true
+#guard (disputedAmounts (.position spec.duty) true).toOption == some true
+#guard (disputedAmounts paid).toOption == some true
+#guard (disputedAmounts paid true).toOption == some true
+#guard (disputedAmounts (.institution "other" [])).toOption == some true
 
 private def doubleAllocation : Except String Program :=
   buildProgram [packageOf [grant,month "first" 100 ["a"],month "second" 100 ["b"],a,b]] (record none)

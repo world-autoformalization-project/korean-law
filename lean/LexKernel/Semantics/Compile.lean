@@ -155,6 +155,12 @@ theorem Program.support_has_producer (p : Program) [p.OriginTable] (result : Ref
 @[nospecialize] def Program.established (p : Program) [p.OriginTable] (result : RefEvalResult) (r : StatutoryRule) :=
   r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
 
+/-- Rule-level effects belong to this producer's primary conclusion.
+    Adoption of the rule and support for the same key elsewhere do not suffice. -/
+def Program.primarySupport (p : Program) [p.OriginTable] (result : RefEvalResult)
+    (r : StatutoryRule) : Truth3 :=
+  p.supportTruth result r r.primary
+
 /-- Every successful branch must depend positively on the named grant.
     Reject even a mentioning branch if it can succeed without that grant. -/
 def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool :=

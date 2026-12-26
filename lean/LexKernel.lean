@@ -70,6 +70,7 @@ import LexKernel.ContrastTests
 import LexKernel.OfficeTests
 import LexKernel.SourcePeriodTests
 import LexKernel.ObligationTests
+import LexKernel.EffectAttributionTests
 import LexKernel.DutySuccessorTests
 import LexKernel.ProfileTests
 import LexKernel.EnactmentTests

@@ -95,6 +95,11 @@ private def check : Except String Unit := do
   unless optional single "amount" == .str "x" && optional single "amounts" == .null &&
       optional single "allocations" == .arr #[.mkObj [("id",.str "A"),("lo",toJson 60),("hi",toJson 60)]] do
     throw "singleton shape"
+  -- Only the amount producer's own primary judgment warrants allocation.
+  for (key,n) in [(one.primary,0),(Judgment.validity "act" .valid,60)] do
+    let attack := {ordinary with pre := one.pre, rebuts := [key]}
+    let disputed ← run [attack,one,two]
+    unless (← amounts disputed).contains ("x","A",n,n) do throw "wrong allocation path"
 
 private def partialMembership : Except String Unit := do
   let a := {row "A" with bindings := [], unresolved := ["team"]}

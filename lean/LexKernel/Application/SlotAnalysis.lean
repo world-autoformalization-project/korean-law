@@ -62,7 +62,7 @@ structure Reading where
 
 private def project (p : Program) [p.OriginTable] (i j : Nat) (r : StatutoryRule)
     (result : RefEvalResult) : Reading :=
-  ⟨result.ruleTruth i,p.supportTruth result r r.primary,result.ruleTruth j⟩
+  ⟨result.ruleTruth i,p.primarySupport result r,result.ruleTruth j⟩
 
 structure Observation where
   epistemic : Reading

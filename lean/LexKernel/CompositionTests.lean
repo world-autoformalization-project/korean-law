@@ -195,6 +195,16 @@ private def atRecord (input : Case) (claim := producer) := do
 -- Face value is nominal even on rejection. A supported positive award is a distinct premise.
 #guard (atRecord (sample (some false)) {producer with pre := rival.pre}).toOption ==
   some (.tFalse,0,some 0,.tFalse,.tTrue)
+private def contested (key : Judgment) := do
+  let claim := {producer with additional := [nominal.primary]}
+  let attack := {rival with rebuts := [key],outputs := []}
+  let res ← Composition.run (pkg [claim,attack]) (pkg [positive]) (sample (some true))
+    {claims := [a],openWorld := false}
+  let some x := res.awards.head? | throw "missing award"
+  return (x.origin.support,x.allocation.lo,x.allocation.hi,res.closure.ruleTruth 0)
+
+#guard (contested producer.primary).toOption == some (.tFalse,0,some 0,.tFalse)
+#guard (contested nominal.primary).toOption == some (.tTrue,100,some 100,.tTrue)
 #guard (atRecord {(sample (some false)) with evidenceFrom := afterDate "eligible"}).toOption ==
   some (.tUnknown,0,some 100,.tUnknown,.tTrue)
 #guard (atRecord {(sample (some false)) with disclosed := afterDate "eligible"}).toOption ==
