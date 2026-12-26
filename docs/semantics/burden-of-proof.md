@@ -26,7 +26,7 @@
 - 예를 들어 주장자 부담 사실 X에 명시적인 증명 실패가 있으면 요건의 X와 ¬X 각각이 실패합니다. 증거 층의 X는 여전히 미정입니다.
 - 생략한 사실과 미결 슬롯은 두 층에서 모두 미정입니다. 명시적 `"undecided"`는 해석 제안으로 덮어쓰지 않습니다.
 
-[관찰 일관성 증명](../../lean/LexKernel/LoweringSafety.lean)의 `unassigned_consistent`는 같은 시점·증명도에서 부담이 배정되지 않은 사실의 긍정과 부정이 모두 확정될 수 없음을 보입니다. 의결 안건과 공포자에 관한 [경계 검사](../../tests/constitutional-institutions.test.mjs)에서는 임의로 제출한 부담자만 달라져도 두 권능이 동시에 성립하던 오류를 재현합니다. 시간·절차나 할당이 다른 두 판단의 일치까지 보장하지 않습니다.
+[관찰 일관성 증명](../../lean/LexKernel/LoweringSafety.lean)의 `unassigned_consistent`는 같은 시점·증명도에서 부담이 배정되지 않은 사실의 긍정과 부정이 모두 확정될 수 없음을 보입니다. [의결 안건](../../tests/constitutional-institutions.test.mjs)과 [공포자](../../tests/constitutional-legislation.test.mjs)에 관한 경계 검사에서는 임의로 제출한 부담자만 달라져도 두 권능이 동시에 성립하던 오류를 재현합니다. 시간·절차나 할당이 다른 두 판단의 일치까지 보장하지 않습니다.
 
 ### 양극성 반복의 확인
 

@@ -22,7 +22,7 @@
 
 **수정 전 재현.** `KR_53_REVOTE`에 `KR_65_PENDING`의 `facts`와 `rosters`를 합치고 조회일을 2026-03-18로 둔다. 환부일은 3월 17일이다. `billReturnByImpeachedOfficer=false`, `billReturnAlternativeAuthorized=false`를 명시한다. 소추 표결일이 17일이면 `RULE-KR-53-2`가 거짓인데 18일이면 참으로 뒤집힌다. `presidentialExerciseAt`의 소추 전 분기가 다른 행위자의 자격을 우회한다. 소추가 행사를 막지 않는다는 사실은 다른 사람이 행사할 독립 권원을 주지 않는다.
 
-**수정 후 검증.** [행위자 자격 검사](semantics/constitutional-institutions.md)에서 행위자가 제시되면 그 사람에게 해당하는 권원과 제한을 함께 검사한다. 위 두 경우 모두 거짓이고, 다른 행위자로 확인한 뒤 자격만 생략하면 미정이다. [재의 요구와 공포 회귀 검사](../tests/constitutional-institutions.test.mjs)를 포함해 두 테스트 파일에서 20개 검사가 통과했다. 행위자 자료가 전혀 없는 법률안 단독 조회는 대통령직을 통한 행사를 가정했다는 범위를 명시한다. 이 검사로 [헌법 제71조](https://www.law.go.kr/lsEfInfoP.do?lsiSeq=61603)의 대행 순위·범위 전부를 판정할 수 없다.
+**수정 후 검증.** [행위자 자격 검사](semantics/constitutional-institutions.md)에서 행위자가 제시되면 그 사람에게 해당하는 권원과 제한을 함께 검사한다. 위 두 경우 모두 거짓이고, 다른 행위자로 확인한 뒤 자격만 생략하면 미정이다. [재의 요구와 공포](../tests/constitutional-legislation.test.mjs), [직무정지](../tests/constitutional-office-suspension.test.mjs), [권한대행](../tests/constitutional-acting-authority.test.mjs)에 관한 검사를 구분해 실행할 수 있다. 행위자 자료가 전혀 없는 법률안 단독 조회는 대통령직을 통한 행사를 가정했다는 범위를 명시한다. 이 검사로 [헌법 제71조](https://www.law.go.kr/lsEfInfoP.do?lsiSeq=61603)의 대행 순위·범위 전부를 판정할 수 없다.
 
 **후속 이식과 한계** [권한대행과 재판관 임명](semantics/constitutional-institutions.md)은 대통령직의 임명 권능과 국회 선출·대법원장 지명 몫의 구성상 의무를 구분한다. 특정 대행자의 개별 임명 의무까지 추론하지 않는다. [국회법 제134조 제2항](https://www.law.go.kr/법령/국회법/제134조)의 송달일을 정지 기산일로 연결했다. 의결 10시, 행사 11시, 송달 12시와 의결 10시, 송달 11시, 행사 12시는 동일한 일자 입력이므로 당일의 선후는 구별할 수 없다.
 
