@@ -567,6 +567,10 @@ pub fn validate(ir: &V) -> Result<()> {
         }
     }
     for (&id, r) in &rules {
+        ensure!(
+            r.get("adaptationContext").is_some() == derived.contains(id),
+            "missing or orphan adaptation context {id}"
+        );
         if !r["derivedFrom"].is_null() && !derived.contains(id) {
             let base = rules
                 .get(text(&r["derivedFrom"])?)
@@ -590,6 +594,7 @@ pub fn validate(ir: &V) -> Result<()> {
             let child = rules
                 .get(text(&spec["derivedRuleId"])?)
                 .context("mutatis child")?;
+            declarations::check_adaptation(r, target, child)?;
             ensure!(
                 target["mutatis"].is_null()
                     && target["derivedFrom"].is_null()
@@ -997,15 +1002,7 @@ pub fn report<'a>(m: &'a V, sources: &V, links: &V) -> Result<Comparison<'a>> {
                 show(&edge["reason"])
             );
         }
-        for c in array(&r["commitments"])? {
-            out += &format!(
-                "- 해석 선택 [{}] {} → {} ({})\n",
-                show(&c["status"]),
-                show(&c["phrase"]),
-                show(&c["choice"]),
-                show(&c["rationale"])
-            );
-        }
+        out += &declarations::interpretations(r)?;
         ensure!(!array(&links[id])?.is_empty(), "empty trace {id}");
         let mut trace = Vec::new();
         for link in array(&links[id]).with_context(|| format!("{id} missing trace"))? {

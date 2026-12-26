@@ -14949,12 +14949,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-29-2-STAY-2017",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-2-2017"
+        },
+        "model": {
+          "commitments": [],
+          "enumeration": null,
+          "id": "RULE-AL-29-1-2017",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-1-2017"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -15056,12 +15079,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-29-2-LIFT-2017",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-2-2017"
+        },
+        "model": {
+          "commitments": [],
+          "enumeration": null,
+          "id": "RULE-AL-29-1-2017",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-1-2017"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -15163,12 +15209,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-29-2-STAY",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-2"
+        },
+        "model": {
+          "commitments": [],
+          "enumeration": null,
+          "id": "RULE-AL-29-1",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-1"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -15270,12 +15339,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-29-2-LIFT",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-2"
+        },
+        "model": {
+          "commitments": [],
+          "enumeration": null,
+          "id": "RULE-AL-29-1",
+          "regime": "literalOnly",
+          "source": "AL-ART-29-1"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제29조 제2항",
       "authorizes": [],
       "canonical": null,
       "category": "constitutive",
-      "commitments": [],
+      "commitments": [
+        {
+          "choice": "각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함",
+          "phrase": "준용한다",
+          "rationale": "결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음",
+          "status": "modelingAssumption"
+        }
+      ],
       "conclusions": [
         {
           "args": [
@@ -15377,6 +15469,29 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-23-6",
+          "regime": "literalOnly",
+          "source": "AL-ART-23-6"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "이 사건과 행정청의 관계를 별도 심사함",
+              "phrase": "그 밖의 관계행정청",
+              "rationale": "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음",
+              "status": "openForPlane2"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-AL-30-1",
+          "regime": "literalOnly",
+          "source": "AL-ART-30-1"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제23조 제6항",
       "authorizes": [],
@@ -15384,10 +15499,10 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "이 사건과 행정청의 관계를 별도 심사함",
-          "phrase": "그 밖의 관계행정청",
-          "rationale": "제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음",
-          "status": "openForPlane2"
+          "choice": "취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함",
+          "phrase": "제30조제1항",
+          "rationale": "제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음",
+          "status": "modelingAssumption"
         }
       ],
       "conclusions": [
@@ -15503,6 +15618,29 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-30-3",
+          "regime": "literalOnly",
+          "source": "AL-ART-30-3"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
+              "phrase": "판결에 의하여 취소되는 처분",
+              "rationale": "확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-AL-30-2",
+          "regime": "literalOnly",
+          "source": "AL-ART-30-2"
+        },
+        "replacedClause": "cause"
+      },
       "anchor": "asOf",
       "article": "제30조 제3항",
       "authorizes": [],
@@ -15510,9 +15648,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
-          "phrase": "판결에 의하여 취소되는 처분",
-          "rationale": "확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음",
+          "choice": "신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈",
+          "phrase": "신청에 따른 처분",
+          "rationale": "직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -15668,6 +15806,41 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-8-2-CURE",
+          "regime": "literalOnly",
+          "source": "AL-ART-8-2"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
+              "phrase": "책임질 수 없는 사유",
+              "rationale": "장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음",
+              "status": "openForPlane2"
+            },
+            {
+              "choice": "사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함",
+              "phrase": "그 사유가 없어진 날부터",
+              "rationale": "불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임",
+              "status": "modelingAssumption"
+            },
+            {
+              "choice": "사유 소멸 당시 해당 당사자의 소재를 확인함",
+              "phrase": "외국에 있던 당사자",
+              "rationale": "주소·거소, 신청 시점의 체류와 구분함",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CIVPROC-173-1",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-173-1"
+        },
+        "replacedClause": "period"
+      },
       "anchor": "cureObstacleEndedDate",
       "article": "제8조 제2항",
       "authorizes": [],
@@ -15675,22 +15848,10 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
-          "phrase": "책임질 수 없는 사유",
-          "rationale": "장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음",
+          "choice": "국외 추완과 별개로 민사소송법 제173조 제1항 단서의 준용 여부를 법률 판단으로 받음",
+          "phrase": "민사소송법",
+          "rationale": "사유 소멸 당시 당사자가 외국에 있었다는 사실과 그 사실에 30일을 적용할 근거를 구분함",
           "status": "openForPlane2"
-        },
-        {
-          "choice": "사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함",
-          "phrase": "그 사유가 없어진 날부터",
-          "rationale": "불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임",
-          "status": "modelingAssumption"
-        },
-        {
-          "choice": "사유 소멸 당시 해당 당사자의 소재를 확인함",
-          "phrase": "외국에 있던 당사자",
-          "rationale": "주소·거소, 신청 시점의 체류와 구분함",
-          "status": "modelingAssumption"
         }
       ],
       "conclusions": [
@@ -15856,6 +16017,29 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-AL-8-2-EXCLUSION",
+          "regime": "literalOnly",
+          "source": "AL-ART-8-2"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",
+              "phrase": "제1항의 기간",
+              "rationale": "원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CIVPROC-173-2",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-173-2"
+        },
+        "replacedClause": "missed"
+      },
       "anchor": "cureObstacleEndedDate",
       "article": "제8조 제2항",
       "authorizes": [],
@@ -15863,9 +16047,9 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",
-          "phrase": "제1항의 기간",
-          "rationale": "원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음",
+          "choice": "대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함",
+          "phrase": "준용한다",
+          "rationale": "원래 소송행위의 기간에 적용할 규정은 별도임",
           "status": "modelingAssumption"
         }
       ],

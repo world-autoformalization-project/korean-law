@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Cessation
+import LexKernel.Semantics.StatutoryArguments
 
 namespace LexKernel.AdaptationTests
 
@@ -23,6 +24,10 @@ private def other := {base with id := "other"}
 #guard (expandMutatis [inherited,adapt none,other]).toOption.isNone
 #guard (expandMutatis [inherited,adapt (some "ghost"),other]).toOption.isNone
 #guard (expandMutatis [inherited,adapt (some "other"),other]).isOk
+#guard (expandMutatis [{base with derivedFrom := some other.id},adapt none,other]).toOption.isNone
+#guard (expandMutatis [{base with exc := some base.pre},adapt none]).toOption.isNone
+#guard (expandMutatis [{base with pre := .clause " " base.pre},
+  {adapt none with mutatis := some ⟨base.id,"borrowed"," ",none⟩}]).toOption.isNone
 
 private def checked (rules : List StatutoryRule) :=
   checkedRules [{lawPath := "test", statuteId := "test", title := "test", rules}]
@@ -128,5 +133,52 @@ private def cycle := {entry with pre := .judgment base.primary}
 #guard activated cycle == some .tFalse
 #guard activated cycle [{rival with primary := base.primary}] == some .tTrue
 #guard activated {entry with pre := .neg cycle.pre} == some .tUnknown
+
+-- Neither a transferred regime nor a transferred closed list may unlock
+-- a permission denied or left unclassified by the invoking provision.
+private def expanded (invoking model : StatutoryRule) : Option StatutoryRule :=
+  (expandMutatis [model,invoking]).toOption.bind (·.getLast?)
+private def closedList := {base with enumeration := some .exhaustive, regime := .civilFlexible}
+private def strict := {entry with regime := .literalOnly, enumeration := none}
+#guard (expanded strict closedList).any fun r => r.regime == .literalOnly && r.enumeration.isNone
+#guard (expanded {entry with enumeration := some .exhaustive} closedList).any
+  fun r => r.enumeration == some .exhaustive
+#guard (expanded {entry with enumeration := some .illustrative} closedList).any
+  fun r => r.enumeration == some .illustrative
+#guard (expanded strict {closedList with enumeration := some .illustrative}).any
+  fun r => r.enumeration == some .illustrative
+
+-- The adapted rule can contribute additional conclusions. The policy is
+-- checked at the interpreted target, independently of the warrant witness.
+open Semantics Justification StatutoryArguments
+private def extra := Judgment.institution "extra" []
+private def permit (invoking model : InterpretationRegime) (attack : Bool)
+    (op := InterpretiveOp.analogy) (dir := EffectDirection.disadvantageous) : Bool :=
+  let c : Case := {
+    timeline := ⟨⟨2020,1,1⟩,fun _ => none⟩
+    fact := fun _ => some (.flag true)
+    slot := fun _ => none }
+  let witness := {objection with regime := .literalOnly}
+  let rules := [{base with regime := model,additional := [extra]},
+    {entry with regime := invoking},witness]
+  let laws : List StatutePackage := [{
+    lawPath := "test",statuteId := "test",title := "test",rules}]
+  let a : Argument := {
+    id := "argument", inference := "method"
+    conclusion := if attack then .institution "objection" [] else extra }
+  let dispute : Dispute := {
+    arguments := [a],attacks := if attack then [⟨a.id,.inference "borrowed"⟩] else [] }
+  let permission := if attack then Permission.challenge "borrowed" op dir
+    else Permission.supply extra op dir
+  let w : Warrant := ⟨a.id,witness.id,witness.primary,permission⟩
+  (resolveCase laws c ⟨"test","decision"⟩ dispute [w]).isOk
+
+#guard [false,true].all fun attack =>
+  permit .civilFlexible .civilFlexible attack &&
+  !permit .literalOnly .civilFlexible attack &&
+  !permit .civilFlexible .literalOnly attack &&
+  permit .literalOnly .civilFlexible attack .literal &&
+  !permit .criminalStrict .civilFlexible attack &&
+  permit .criminalStrict .civilFlexible attack .analogy .advantageous
 
 end LexKernel.AdaptationTests

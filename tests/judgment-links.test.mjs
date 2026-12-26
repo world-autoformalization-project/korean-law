@@ -47,6 +47,40 @@ test("canonical judgment uses retain polarity, exact site and declared paths", (
   }
 });
 
+test("adapted interpretations retain separate source contexts in declarations and paths",()=>{
+  const exe="lean/.lake/build/bin/lexkernel"+(process.platform==="win32"?".exe":"");
+  const request={timeline:{asOf:"2026-06-01"},facts:{}};
+  const out=JSON.parse(execFileSync(exe,[],{input:JSON.stringify(request)+"\n",maxBuffer:8e6}));
+  const paths=out.judgments.flatMap(row=>row.paths);
+  const origin=({id,source,regime,enumeration})=>({id,source,regime,enumeration});
+  for(const owner of rules.filter(r=>r.mutatis)){
+    const {targetRuleId,derivedRuleId,replaceClause}=owner.mutatis;
+    const model=table.get(targetRuleId), child=table.get(derivedRuleId);
+    const context={invoking:origin(owner),replacedClause:replaceClause,
+      model:{...origin(model),commitments:model.commitments}};
+    assert.deepEqual(child.adaptationContext,context,child.id);
+    assert.deepEqual(child.commitments,owner.commitments,child.id);
+    assert.equal(owner.adaptationContext,undefined);
+    for (const path of paths.filter(p=>p.rule===child.id)){
+      assert.deepEqual(path.adaptationContext,context);
+      assert.deepEqual(path.interpretiveAssumptions,owner.commitments);
+      assert.equal(path.applicableContext.regime,child.regime);
+    }
+  }
+  const forum="RULE-CCA-47-5-FORUM";
+  const path=paths.find(p=>p.rule===forum);
+  assert.equal(path.adaptationContext.model.regime,"criminalStrict");
+  assert.equal(path.applicableContext.regime,"literalOnly");
+  assert.ok(path.adaptationContext.model.commitments.some(c=>c.phrase==="원판결의 법원"));
+  assert.ok(path.interpretiveAssumptions.some(c=>c.phrase==="준용한다"));
+  const fixture=JSON.parse(execFileSync(exe,["--fixture"],{
+    input:JSON.stringify({...request,ruleIds:[forum]})+"\n"}));
+  assert.deepEqual(Object.keys(fixture.rules),[forum]);
+  const isolated=fixture.judgments.flatMap(row=>row.paths).find(p=>p.rule===forum);
+  assert.deepEqual(isolated.adaptationContext,path.adaptationContext);
+  assert.deepEqual(isolated.sourceReferences,path.sourceReferences);
+});
+
 test("public reads account for a producer even when the cited article stays false",()=>{
   const target="RULE-HL-3-4", source="RULE-HL-3_3-5-ACQUIRE";
   assert.ok(has(target,"readsJudgment",source));

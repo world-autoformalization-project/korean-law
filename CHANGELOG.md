@@ -237,6 +237,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Validate declared observation channels and calendar dates before statutory selection even for direct Lean records. Keep unresolved path projections undated.
 - Take historical coverage for an adapted rule from the provision that declares its source interval.
+- Respect both interpretation policies on adapted rules. Show the original commitments separately from the invoking provision’s assumptions in case paths and source comparisons.
 - Require named support from the adapting provision so that its exceptions, defeats and rebuttals also govern the borrowed route.
 - Preserve uncertainty in historical norm validity queries when a declared edition falls outside its recorded coverage.
 - Reject burden reports on proved or disproved evidence and emit them only for unproven proposals.

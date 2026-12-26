@@ -18,6 +18,8 @@ Transition audits display the producer, participants, object, jurisdiction, act,
 
 The [declaration renderer](src/audit/declarations.rs) includes module input constraints, permitted premises, allocation limits and mutual exclusions. Rule comparisons show rank, category, interpretation, parties, references, delegations and adaptations. Candidate conflicts and judgment dependencies are static indices from Lean. A new rule or module field must be classified before the audit can be published.
 
+For an adapted rule, `adaptationContext` identifies the replaced clause and both source declarations. The audit checks these references and displays the original rule's commitments separately from those of the invoking provision. Use the declarations themselves for source phrase links. Lean determines the permitted interpretations of the generated path.
+
 The audit lists each grouped allocation rule’s identity, shared membership, input sum and consistency keys. Group formation and all amount decisions remain in Lean.
 
 Roster rows pass through to Lean. The audit renders class filters, uniqueness constraints and fractional weights.

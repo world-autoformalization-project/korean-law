@@ -143,11 +143,14 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values)] ++
       conclusionFields accepted)
     results := (r.id,outcome) :: results
+  -- A fixture can select an adapted path alone. Its sources still belong
+  -- to the declaration set, even when they do not participate in inference.
+  let declarations := laws.flatMap (·.rules)
   let judgments := (p.keys.zip (List.range p.keys.length)).map fun (k,j) =>
     let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
       let (r,i) := pair
       if r.claims.contains k then
-        some (justificationPath p trace k r i)
+        some (justificationPath p trace k r i declarations)
       else none
     let node := p.rules.length + j
     Json.mkObj (layerValues d node ++ trace.fields [node] ++ [("key",judgment k),

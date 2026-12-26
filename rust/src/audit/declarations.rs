@@ -9,7 +9,8 @@ use serde_json::json;
 pub(super) fn traceable(key: &str) -> Result<bool> {
     Ok(match key {
         "id" | "title" | "source" | "article" | "sha256" | "from" | "to" | "level"
-        | "canonical" | "opposite" | "conflicts" | "judgmentLinks" | "validityUses" => false,
+        | "canonical" | "opposite" | "conflicts" | "judgmentLinks" | "validityUses"
+        | "adaptationContext" => false,
         "pre"
         | "exc"
         | "closedHistory"
@@ -206,6 +207,70 @@ fn label(rule: &V, field: &str) -> Result<&'static str> {
         ("enumeration", "illustrative") => "예시열거",
         _ => bail!("unknown {field} label {v}"),
     })
+}
+
+/// Compare the provenance supplied by Lean with the two independent rules.
+/// The kernel determines which interpretations the combined path permits.
+pub(super) fn check_adaptation(invoking: &V, model: &V, child: &V) -> Result<()> {
+    let origin = |r: &V| {
+        json!({"id":r["id"],"source":r["source"],
+            "regime":r["regime"],"enumeration":r["enumeration"]})
+    };
+    let mut original = origin(model);
+    original["commitments"] = model["commitments"].clone();
+    let expected = json!({
+        "invoking":origin(invoking),
+        "model":original,
+        "replacedClause":invoking["mutatis"]["replaceClause"]
+    });
+    ensure!(
+        child["adaptationContext"] == expected && child["commitments"] == invoking["commitments"],
+        "inconsistent adaptation context"
+    );
+    Ok(())
+}
+
+fn commitments(r: &V, title: &str) -> Result<String> {
+    let mut out = String::new();
+    for c in array(&r["commitments"])? {
+        out += &format!(
+            "- {title} [{}] {} → {} ({})\n",
+            super::show(&c["status"]),
+            super::show(&c["phrase"]),
+            super::show(&c["choice"]),
+            super::show(&c["rationale"])
+        );
+    }
+    Ok(out)
+}
+
+pub(super) fn interpretations(r: &V) -> Result<String> {
+    let Some(context) = r.get("adaptationContext") else {
+        return commitments(r, "해석 선택");
+    };
+    let origin = |role: &str, title: &str| -> Result<String> {
+        let source = &context[role];
+        Ok(format!(
+            "- {title} {} · 원문 {} · {} · {}\n",
+            nonblank(&source["id"])?,
+            nonblank(&source["source"])?,
+            label(source, "regime")?,
+            if source["enumeration"].is_null() {
+                "열거 방식 미분류"
+            } else {
+                label(source, "enumeration")?
+            }
+        ))
+    };
+    let mut out = origin("invoking", "준용을 정한 규칙")?;
+    out += &commitments(r, "준용 조문의 해석 선택")?;
+    out += &origin("model", "준용한 원규칙")?;
+    out += &format!(
+        "- 원형 요건 {}은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.\n",
+        nonblank(&context["replacedClause"])?
+    );
+    out += &commitments(&context["model"], "원형 해석 참고")?;
+    Ok(out)
 }
 
 pub(super) fn rule(r: &V) -> Result<String> {
