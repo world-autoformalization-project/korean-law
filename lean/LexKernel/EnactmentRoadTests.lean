@@ -44,8 +44,10 @@ private def deny (c : Case) (key : String) :=
   {c with fact := fun k => if k == key then some (.flag false) else c.fact k}
 
 def proceedings (application : Case) (additional : List StatutePackage)
-    (issuance := publish) (bill := vote) := do
-  run (plan additional) [(← decree.key,issuance),(← law.key,bill)] application
+    (issuance := publish) (bill := vote) :=
+  let decreeKey := decree.key.toOption.get (by decide)
+  let lawKey := law.key.toOption.get (by decide)
+  run (plan additional) [(decreeKey,issuance),(lawKey,bill)] application
 
 private def evaluate (application : Case) (issuance := publish) (bill := vote) := do
   let result ← proceedings application [] issuance bill

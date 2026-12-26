@@ -248,6 +248,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Check source and interpretation identity on each split path and prove preservation of both accepted assessments in a rule partition report.
 - Attribute amounts, legal fictions and shares to their producer’s primary support. Show confirmed debt and payment amounts only on established paths in each evidence layer.
 - Apply the same grant-rank and authority checks to correlative positions and recognize a debt declared through the creditor’s claim.
+- Bind enactment assessments to their original records and certify the complete replay, including the separate dispute.
 - Reject unverified derived markers on original records while preserving the declared return edges of a feedback trial.
 - Require declared stipulations and original observations for a checked assessment, and reselect each hypothetical record before computing its decision.
 - Bind statutory argument results to the selected laws, record and warrants, and prove agreement with the history evaluator at procedural closure.

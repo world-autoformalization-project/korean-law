@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Premises
 import LexKernel.Semantics.SharedSupport
 import LexKernel.Semantics.Composition
@@ -119,35 +120,57 @@ private def Plan.validate (p : Plan) : Except String Unit := do
 
 /-- A reviewed candidate is a declaration, never an extra edition,
     stipulation or named path. Keep this operation local to the replay. -/
-private def Plan.compile (plan : Plan) (_valid : plan.validate = .ok ())
-    (packages : List StatutePackage) (raw : Case) : Except String Program := do
+private def Plan.review (plan : Plan) (_valid : plan.validate = .ok ())
+    (packages : List StatutePackage) (raw : Case) :
+    Except String { v : Program × Decision // v.2 = v.1.historyDecision raw.atRecord } := do
+  raw.checkSubmission []
   let declarations ← linkDeclarations packages plan.candidates
-  return (← declarations.select raw []).program
+  let p := (← declarations.select raw []).program
+  let c := raw.atRecord
+  if p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate) then
+    throw "future edition"
+  let layers := p.effectLayers c
+  let _ ← layers.closure.transitions
+  return ⟨(p,layers.decision),p.effectLayers_decision c⟩
 
-/-- An ordinary assessment uses the public builder. A replay must instead
-    certify its exact plan and the original record before normalization. -/
-structure Assessment (packages : List StatutePackage) (plan : Option Plan := none) where
+/-- The optional replay source is part of the type. Independent authority
+    projections keep their ordinary public-builder certificate. -/
+structure Assessment (packages : List StatutePackage) (source : Option (Plan × Case) := none) where
   input : Case
   program : Program
   decision : Decision
-  built : match plan with
+  built : match source with
     | none => buildProgram packages input = .ok program
-    | some p => ∃ valid : p.validate = .ok (), ∃ raw,
-        raw.atRecord = input ∧ p.compile valid packages raw = .ok program
+    | some (p,raw) => raw.atRecord = input ∧ ∃ valid : p.validate = .ok (),
+        (p.review valid packages raw).map Subtype.val = .ok (program,decision)
   decided : decision = program.historyDecision input
 
 private def assess (plan : Plan) (valid : plan.validate = .ok ())
-    (packages : List StatutePackage) (raw : Case) : Except String (Assessment packages (some plan)) := do
-  raw.checkSubmission []
-  let c := raw.atRecord
-  match h : plan.compile valid packages raw with
-  | .error msg => throw msg
-  | .ok p =>
-    if p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate) then
-      throw "future edition"
-    let layers := p.effectLayers c
-    let _ ← layers.closure.transitions
-    return ⟨c,p,layers.decision,⟨valid,raw,rfl,h⟩,p.effectLayers_decision c⟩
+    (packages : List StatutePackage) (raw : Case) :
+    Except String (Assessment packages (some (plan,raw))) := do
+  let r ← certifyResult (plan.review valid packages raw)
+  return ⟨raw.atRecord,r.val.val.1,r.val.val.2,
+    ⟨rfl,valid,congrArg (Except.map Subtype.val) r.property⟩,r.val.property⟩
+
+theorem Assessment.input_eq {laws p raw} (a : Assessment laws (some (p,raw))) :
+    a.input = raw.atRecord := a.built.1.symm
+
+instance {laws p raw} : Subsingleton (Assessment laws (some (p,raw))) where
+  allEq
+    | ⟨_,_,_,⟨rfl,_,left⟩,_⟩, ⟨_,_,_,⟨rfl,_,right⟩,_⟩ => by
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Except.ok.inj (left.symm.trans right))
+      rfl
+
+/-- A packaged assessment may be substituted exactly when its plan and
+    original input match, even if distinct raw inputs project identically. -/
+theorem Assessment.same_iff {laws p q raw other}
+    (a : Assessment laws (some (p,raw))) (b : Assessment laws (some (q,other))) :
+    (⟨(p,raw),a⟩ : Σ src : Plan × Case, Assessment laws (some src)) = ⟨(q,other),b⟩ ↔
+    p = q ∧ raw = other := by
+  constructor
+  · exact fun h => Prod.mk.inj (congrArg Sigma.fst h)
+  · rintro ⟨rfl,rfl⟩
+    rw [Subsingleton.elim a b]
 
 /-- No procedural default may turn an epistemically unresolved path into
     authority to amend the corpus. -/
@@ -160,27 +183,62 @@ theorem Assessment.support_gap {packages plan} (a : Assessment packages plan) (r
   exact a.program.sharedSupport_gap a.decision r r.primary
     (by simp [StatutoryRule.claims,StatutoryRule.conclusions]) gap
 
-structure Step (plan : Plan) where
+abbrev Records := List (Judgment × Case)
+
+structure Step (plan : Plan) (records : Records) where
+  private mk ::
   measure : Measure
   basis : List (Measure × StatutePackage)
-  record : Assessment (plan.authorities ++ basis.map Prod.snd) (some plan)
-  previous : Assessment (plan.authorities ++ basis.map Prod.snd) (some plan)
+  source : Case
+  supplied : ∃ k, measure.key = .ok k ∧ records.lookup k = some source
+  cutoff : source.timeline.asOf = measure.date
+  record : Assessment (plan.authorities ++ basis.map Prod.snd)
+    (some (plan,{source with procedure := .openRecord}))
+  previous : Assessment (plan.authorities ++ basis.map Prod.snd)
+    (some (plan,{source.withCutoff measure.date.previous with procedure := .openRecord}))
   prior : Truth3
   listed : measure ∈ plan.measures
 
-variable {plan : Plan}
+variable {plan : Plan} {records : Records}
+
+theorem Step.source_unique (s t : Step plan records) (same : s.measure = t.measure) :
+    s.source = t.source := by
+  obtain ⟨k,ls,rs⟩ := s.supplied
+  obtain ⟨l,lt,rt⟩ := t.supplied
+  rw [same,lt] at ls
+  cases Except.ok.inj ls
+  exact Option.some.inj (rs.symm.trans rt)
+
+/-- The two prefix-dependent values and the measure suffice. Neither
+    evaluation may be chosen independently from a second execution. -/
+theorem Step.unique (s t : Step plan records) (same : s.measure = t.measure)
+    (basis : s.basis = t.basis) (prior : s.prior = t.prior) : s = t := by
+  have src := s.source_unique t same
+  obtain ⟨_,_,_,_,_,a,b,_,_⟩ := s
+  obtain ⟨_,_,_,_,_,c,d,_,_⟩ := t
+  cases same
+  cases basis
+  cases prior
+  cases src
+  rw [Subsingleton.elim a c,Subsingleton.elim b d]
+
+theorem Step.dates (s : Step plan records) :
+    s.record.input.timeline.asOf = s.measure.date ∧
+    s.previous.input.timeline.asOf = s.measure.date.previous := by
+  rw [s.record.input_eq,s.previous.input_eq]
+  exact ⟨s.cutoff,rfl⟩
 
 /-- Resolve the named paths in the editions admitted to this step. Active
     selection is a separate question for supportTruth on each date. A
     rejected or future proposal never enters the replay's editions. -/
-def Step.selected (s : Step plan) :=
+def Step.selected (s : Step plan records) :=
   (paths s.record.program.editions s.measure (plan.rankOf s.measure)).toOption
 
 /-- Use the same named-path lookup on the preceding day's own record. -/
-def Step.earlier (s : Step plan) (start : StatutoryRule) : Truth3 :=
+def Step.earlier (s : Step plan records) (start : StatutoryRule) : Truth3 :=
   s.previous.support start
 
-def Step.effective (s : Step plan) : Truth3 :=
+def Step.effective (s : Step plan records) : Truth3 :=
   match s.selected with
   | none => .tFalse
   | some (act,start) =>
@@ -197,7 +255,7 @@ private theorem and_false (x y : Truth3) :
 /-- For a selected change, a negative answer requires a concrete blocker.
     No procedural failure by itself can establish a failed exercise or
     commencement in the legal history. -/
-theorem Step.rejected_iff (s : Step plan) (act start : StatutoryRule)
+theorem Step.rejected_iff (s : Step plan records) (act start : StatutoryRule)
     (selected : s.selected = some (act,start)) :
     let d := s.record.program.historyDecision s.record.input
     s.effective = .tFalse ↔
@@ -208,7 +266,7 @@ theorem Step.rejected_iff (s : Step plan) (act start : StatutoryRule)
   simp [effective, selected, k3And, and_false, neg, Assessment.support,
     Program.sharedSupport, Truth3.common_false, s.record.decided]
 
-theorem Step.authorized (s : Step plan) (ok : s.effective = .tTrue) :
+theorem Step.authorized (s : Step plan records) (ok : s.effective = .tTrue) :
     ∃ act start, s.selected = some (act,start) ∧
       s.prior = .tTrue ∧ s.earlier start = .tFalse ∧ ∀ r ∈ [act,start],
       let d := s.record.program.historyDecision s.record.input
@@ -229,7 +287,7 @@ theorem Step.authorized (s : Step plan) (ok : s.effective = .tTrue) :
 
 /-- Each edition has its own history. A replacement ends only its named
     predecessor, permanently. Repealing the replacement cannot revive it. -/
-def status (steps : List (Step plan)) (id : Instrument) : Truth3 :=
+def status (steps : List (Step plan records)) (id : Instrument) : Truth3 :=
   History.holdsAt .tFalse (steps.filterMap fun s =>
     if s.measure.id == id && s.measure.change.text.isSome then
       some ⟨some s.measure.date,true,s.effective⟩
@@ -243,18 +301,18 @@ def untilDate (t : StatutePackage) (endDate : Option Date) : StatutePackage :=
   {t with rules := t.rules.map fun r =>
     {r with source := {r.source with endDate}, closedHistory := true}}
 
-private def release (steps : List (Step plan)) (s : Step plan) : Option StatutePackage :=
+private def release (steps : List (Step plan records)) (s : Step plan records) : Option StatutePackage :=
   if s.effective = .tTrue then s.measure.change.text.map fun t =>
     let endDate := (steps.find? fun later =>
       later.measure.change.prior == some s.measure.id && later.effective == .tTrue).map (·.measure.date)
     untilDate t endDate
   else none
 
-def editions (steps : List (Step plan)) := steps.filterMap (release steps)
+def editions (steps : List (Step plan records)) := steps.filterMap (release steps)
 
 /-- Every newly compiled edition has a listed and effective instrument.
     Step.authorized recovers both named supports from that same step. -/
-theorem edition_origin (steps : List (Step plan)) (t : StatutePackage) (h : t ∈ editions steps) :
+theorem edition_origin (steps : List (Step plan records)) (t : StatutePackage) (h : t ∈ editions steps) :
     ∃ s ∈ steps, s.measure ∈ plan.measures ∧ s.effective = .tTrue ∧
       ∃ original cutoff, s.measure.change.text = some original ∧ t = untilDate original cutoff := by
   obtain ⟨s,hs,ok⟩ := List.mem_filterMap.mp h
@@ -267,26 +325,26 @@ theorem edition_origin (steps : List (Step plan)) (t : StatutePackage) (h : t �
 
 /-- All changes on one day read the same prior state. The edition cutoffs
     retain earlier texts for the compiler's exercise-time selection. -/
-private def before (steps : List (Step plan)) (m : Measure) :=
+private def before (steps : List (Step plan records)) (m : Measure) :=
   steps.filter fun s => s.measure.date.lt m.date
 
-private def basisFor (steps : List (Step plan)) (m : Measure) :=
+private def basisFor (steps : List (Step plan records)) (m : Measure) :=
   let prior := before steps m
   prior.filterMap fun s => do
     let t ← release prior s
     return (s.measure,t)
 
 /-- Each step was compiled against the exact prefix of this execution. -/
-inductive Replay (p : Plan) : List (Step p) → Prop where
-  | empty : Replay p []
-  | next {steps} (history : Replay p steps) (s : Step p)
+inductive Replay (p : Plan) {records : Records} : List (Step p records) → Prop where
+  | empty : Replay p (records := records) []
+  | next {steps : List (Step p records)} (history : Replay p steps) (s : Step p records)
       (basis : s.basis = basisFor steps s.measure)
       (prior : s.prior = (s.measure.change.prior.map (status steps)).getD .tTrue) :
       Replay p (steps ++ [s])
 
 /-- Every non-root package read when assessing a measure came from an
     accepted, strictly earlier measure in this very execution. -/
-theorem Replay.authority_origin {steps} (h : Replay plan steps) (s : Step plan) (hs : s ∈ steps)
+theorem Replay.authority_origin {steps : List (Step plan records)} (h : Replay plan steps) (s : Step plan records) (hs : s ∈ steps)
     (origin : Measure) (t : StatutePackage) (ht : (origin,t) ∈ s.basis) :
     ∃ parent ∈ steps, parent.measure = origin ∧ parent.effective = .tTrue ∧
       parent.measure.date.toOrd < s.measure.date.toOrd ∧
@@ -319,13 +377,13 @@ theorem Replay.authority_origin {steps} (h : Replay plan steps) (s : Step plan) 
 
 /-- Follow one or more uses of actual released editions through the trace.
     Chronology is derived from compilation provenance at each hop. -/
-inductive Depends (steps : List (Step plan)) : Measure → Measure → Prop where
-  | direct {s : Step plan} {parent : Measure} (member : s ∈ steps)
+inductive Depends (steps : List (Step plan records)) : Measure → Measure → Prop where
+  | direct {s : Step plan records} {parent : Measure} (member : s ∈ steps)
       (t : StatutePackage) (read : (parent,t) ∈ s.basis) :
       Depends steps s.measure parent
   | trans {a b c} : Depends steps a b → Depends steps b c → Depends steps a c
 
-theorem Replay.descending {steps} (h : Replay plan steps) {a b} (chain : Depends steps a b) :
+theorem Replay.descending {steps : List (Step plan records)} (h : Replay plan steps) {a b} (chain : Depends steps a b) :
     b.date.toOrd < a.date.toOrd := by
   induction chain with
   | direct member t read =>
@@ -333,29 +391,37 @@ theorem Replay.descending {steps} (h : Replay plan steps) {a b} (chain : Depends
     exact lt
   | trans _ _ ab bc => exact Nat.lt_trans bc ab
 
-theorem Replay.no_bootstrap {steps} (h : Replay plan steps) (m : Measure) :
+theorem Replay.no_bootstrap {steps : List (Step plan records)} (h : Replay plan steps) (m : Measure) :
     ¬ Depends steps m m := fun chain => Nat.lt_irrefl _ (h.descending chain)
 
-structure Result (p : Plan) where
-  steps : List (Step p)
+structure Trace (p : Plan) (records : Records) (dispute : Case) where
+  steps : List (Step p records)
   replay : Replay p steps
-  downstream : Option (Assessment (p.standing ++ editions steps ++ p.authorities) (some p))
-
-def Result.packages (r : Result plan) : Option (List StatutePackage) :=
-  r.downstream.map fun _ => plan.standing ++ editions r.steps ++ plan.authorities
+  downstream : Option (Assessment (p.standing ++ editions steps ++ p.authorities) (some (p,dispute)))
 
 /-- An explicit producer named by standing law cannot be replaced by
     a public proposition. A rejected or not-yet-reached measure can leave
     this dependency unavailable even after a determinate replay. -/
-def unavailable (steps : List (Step plan)) : List String :=
+def unavailable (steps : List (Step plan records)) : List String :=
   let catalog := (plan.standing ++ editions steps ++ plan.authorities).flatMap (·.rules)
   let dependencies := ((plan.standing.flatMap (·.rules)).flatMap StatutoryRule.leaves).filterMap fun
     | .supportedBy id _ | .normValid id => some id
     | _ => none
   dependencies.eraseDups.filter fun id => !catalog.any (fun r => r.id == id || r.mutatis.any (·.derivedRuleId == id))
 
-private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
-    (records : List (Judgment × Case)) (dispute : Case) : Except String (Result plan) := do
+private def instrument (m : Measure) (records : Records) :
+    Except String { c : Case // (∃ k, m.key = .ok k ∧ records.lookup k = some c) ∧
+      c.timeline.asOf = m.date } := do
+  let k ← certifyResult m.key
+  match h : records.lookup k.val with
+  | none => throw "missing instrument record"
+  | some c =>
+    if d : c.timeline.asOf = m.date then return ⟨c,⟨k.val,k.property,h⟩,d⟩
+    else throw "wrong commencement cutoff"
+
+private def replayPlan (plan : Plan) (records : Records) (dispute : Case) :
+    Except String (Trace plan records dispute) := do
+  let valid := (← certifyResult plan.validate).property
   let keys ← plan.measures.mapM Measure.key
   let supplied := records.map Prod.fst
   unless supplied.eraseDups == supplied && supplied.all keys.contains do
@@ -366,8 +432,8 @@ private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
     if dispute.timeline.asOf.lt m.date then continue
     -- Nobody may act on a guessed resolution of a previous day.
     if (before trace.val m).any (·.effective == .tUnknown) then break
-    let some c := records.lookup (← m.key) | throw "missing instrument record"
-    unless c.timeline.asOf == m.date do throw "wrong commencement cutoff"
+    let source ← instrument m records
+    let c := source.val
     let history := trace
     let basis := basisFor history.val m
     let a ← assess plan valid (plan.authorities ++ basis.map Prod.snd) {c with procedure := .openRecord}
@@ -378,7 +444,7 @@ private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
         throw "invalid exercise date or recording order"
     let predecessor := (m.change.prior.map (status history.val)).getD .tTrue
     let listed := (List.mergeSort_perm plan.measures order).mem_iff.mp h
-    let s : Step plan := ⟨m,basis,a,previous,predecessor,listed⟩
+    let s : Step plan records := ⟨m,basis,c,source.property.1,source.property.2,a,previous,predecessor,listed⟩
     let next : { steps // Replay plan steps } :=
       ⟨history.val ++ [s],.next history.property s rfl rfl⟩
     if s.selected.any (fun (_,start) => s.earlier start == .tTrue) then
@@ -389,12 +455,29 @@ private def replayPlan (plan : Plan) (valid : plan.validate = .ok ())
   let result ← assess plan valid (plan.standing ++ editions trace.val ++ plan.authorities) dispute
   return ⟨trace.val,trace.property,some result⟩
 
+/-- Replay certifies prefix dependencies. This extra equation also covers
+    chronological traversal, halting and the separate dispute evaluation. -/
+structure Result (p : Plan) (records : Records) (dispute : Case) extends Trace p records dispute where
+  private mk ::
+  computed : replayPlan p records dispute = .ok toTrace
+
+variable {dispute : Case}
+
+def Result.packages (r : Result plan records dispute) : Option (List StatutePackage) :=
+  r.downstream.map fun _ => plan.standing ++ editions r.steps ++ plan.authorities
+
 /-- The key is the typed, fully grounded commencement judgment. No case
     may supply a package, a support value, or a choice of authority. -/
-def run (plan : Plan) (records : List (Judgment × Case)) (dispute : Case) :
-    Except String (Result plan) :=
-  match h : plan.validate with
-  | .error e => .error e
-  | .ok () => replayPlan plan h records dispute
+def run (plan : Plan) (records : Records) (dispute : Case) :
+    Except String (Result plan records dispute) :=
+  (certifyResult (replayPlan plan records dispute)).map fun r => ⟨r.val,r.property⟩
+
+theorem Result.rerun (r : Result plan records dispute) : run plan records dispute = .ok r := by
+  unfold run
+  rw [certifyResult_ok r.computed]
+  rfl
+
+instance : Subsingleton (Result plan records dispute) where
+  allEq a b := Except.ok.inj (a.rerun.symm.trans b.rerun)
 
 end LexKernel.Enactment

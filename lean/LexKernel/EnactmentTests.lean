@@ -84,6 +84,34 @@ private def observe (d : Date) (application := day 1) (inputs := records) (p := 
   return (r.steps.map Step.effective, status r.steps enact.id, status r.steps replace.id,
     a.decision.closure.ruleTruth 0, a.decision.closure.ruleTruth 2)
 
+-- The dispute supports commencement one day too late. Both programs
+-- have identical authority packages. Only the earlier record belongs
+-- to this measure and it cannot release the proposed edition.
+private def lateStart := do
+  let p := {plan with standing := [],measures := [enact]}
+  let onDay := sample enact.date "publication" enact.date
+  let later := onDay.withCutoff enact.date.next
+  let r ← run p [record enact onDay] later
+  let some s := r.steps.head? | throw "missing step"
+  let some d := r.downstream | throw "missing dispute"
+  return (s.previous.support start,s.record.support start,d.support start,
+    s.effective,(editions r.steps).isEmpty)
+#guard lateStart.toOption == some (.tFalse,.tFalse,.tTrue,.tFalse,true)
+
+-- The procedure, raw input and plan must agree, even when neither
+-- assessment could distinguish the two projected records.
+example {laws p} (a b : Assessment laws (some (p,first.2))) : a = b :=
+  Subsingleton.elim _ _
+
+example {laws p} (a : Assessment laws (some (p,first.2)))
+    (b : Assessment laws (some (p,first.2.withCutoff enact.date.next))) :
+    (⟨(p,first.2),a⟩ : Σ src : Plan × Case, Assessment laws (some src)) ≠
+    ⟨(p,first.2.withCutoff enact.date.next),b⟩ := by
+  intro h
+  have eq := (Assessment.same_iff a b).mp h
+  have bad := congrArg (fun c : Case => c.timeline.asOf) eq.2
+  contradiction
+
 -- Reordering records or declarations cannot supply a later power to an earlier filing.
 #guard (observe (day 1).previous).toOption == some ([],.tFalse,.tFalse,.tFalse,.tFalse)
 #guard (observe (day 1)).toOption == some ([.tTrue],.tTrue,.tFalse,.tTrue,.tTrue)
