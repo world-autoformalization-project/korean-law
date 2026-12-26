@@ -229,11 +229,7 @@ private def validateLinks (row : Instance) (r : StatutoryRule) (contexts : List 
 
 /-- These keys are substituted by the declaring row. An imported or absent
     premise cannot also bind an output, rebuttal, norm or duty event. -/
-def localKeys (r : StatutoryRule) : List Judgment :=
-  let events := r.obligation.toList.flatMap fun s =>
-    (s.performances ++ s.releases ++ s.transfers.map (·.path)).map (·.result) ++
-      s.violation.toList.map Prod.snd
-  r.conclusions ++ r.rebuts ++ (r.norms ++ r.normPremises).map NormRef.key ++ events
+abbrev localKeys := StatutoryRule.localKeys
 
 private def owns (row : Instance) : Judgment → Bool
   | k@(.institution ..) => (row.keys.lookup k).isSome

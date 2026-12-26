@@ -1,5 +1,6 @@
 import LexKernel.Application.Evaluate
 import LexKernel.Semantics.Decomposition
+import LexKernel.Semantics.Specialize
 
 namespace LexKernel.NormTests
 open Lean CyclicComposition
@@ -246,5 +247,92 @@ private def delegated (grant child : StatutoryRule) : Bool :=
 example (p : StatutePackage) (c : Case) (k : Nat) :
     buildProgram [p] c = buildProgram (Repartition.splitAt p k) c := by
   simpa using (Repartition.split [] [] p k).build c
+
+namespace Specialization
+open Grounding
+
+private def sig : Signature := ⟨"performed",[⟨"task",.action⟩],by decide⟩
+private def req : ProfileInput := ⟨"example","S",[⟨"task",.action,"X"⟩]⟩
+private def claim : Position := .claim "P" "Q" {
+  id := "pay", qualifiers := [("source","task")], scopes := [⟨"office","task",true,none⟩] }
+private def bound := claim.mapAction (bindAction req.scope req.bindings)
+private def payment (p : Position) : NormRef := ⟨⟨"payment"⟩,.position p⟩
+
+private def applyBinding (law : StatutePackage) (c := record mar) := do
+  let binding ← req.certify [⟨req.profile,[sig]⟩]
+  specialize (some binding) [law] c
+
+-- The producer states the claim only. The norm and its reader may use
+-- either perspective, also when the adapter assigns the norm.
+private def reading (byDuty readDuty : Bool) (adapted := false) : Except String Bool := do
+  let view := fun (p : Position) b => payment (if b then p.correlative else p)
+  let maker := {base with primary := .position claim, additional := [sig.template]
+                          norms := if adapted then [] else [view claim byDuty]}
+  let call := {adapt with adaptedNorms := [view claim byDuty]}
+  let reader := {consumer with normPremises := [view claim readDuty]}
+  let rules := [maker,reader] ++ if adapted then [call] else []
+  let law := pack rules
+  let _ ← checkedRules [law]
+  let (laws,c) ← applyBinding law
+  let p ← buildProgram laws c
+  let some src := p.rules.find? (·.id == (if adapted then "adapted" else maker.id)) | throw "source"
+  let some dst := p.rules.find? (·.id == reader.id) | throw "reader"
+  return src.primary == .position bound && src.norms == [view bound byDuty] &&
+    dst.normPremises == [view bound readDuty] && p.primarySupport (p.decideCase c).closure dst == .tTrue
+
+#guard (reading false false).toOption == some true
+#guard (reading true false).toOption == some true
+#guard (reading false true).toOption == some true
+#guard (reading true true).toOption == some true
+#guard (reading true false true).toOption == some true
+
+-- A registered premise admits a correlative stipulation. A literal
+-- context with the same spelling and a role label remain fixed.
+private def stipulated : Except String Bool := do
+  let literal : Position := .power "task" "Q" {id := "issue",scopes := [⟨"office","task",false,none⟩]}
+  let rule := {consumer with
+    normPremises := [], additional := [sig.template,.position literal]
+    pre := .judgment (.position claim)}
+  let law := {pack [rule] with stipulable := [.position claim]}
+  let (laws,c) ← applyBinding law {record mar with stipulations := [(.position claim.correlative,.tTrue)]}
+  let p ← buildProgram laws c
+  let [r] := p.rules | throw "missing reader"
+  return c.stipulations == [(.position bound.correlative,.tTrue)] &&
+    r.additional.contains (.position literal) && (positionParts bound).2.2.2.qualifiers == [("source","task")] &&
+    p.primarySupport (p.decideCase c).closure r == .tTrue
+#guard stipulated.toOption == some true
+
+-- An obligation may name the other side of the performance result, even
+-- if only one orientation is visible among the exercise's conclusions.
+private def eventViews : Except String Bool := do
+  let action := ActionTerm.mk "accept" false [] [⟨"office","task",true,none⟩]
+  let grant := {base with norms := [], additional := [sig.template]
+                          primary := .position (.power "P" "Q" action)}
+  let result : Position := .immunity "P" "Q" action
+  let breached : Position := .claim "P" "Q" action
+  let exercise := {unmarked with
+    exerciseAt := some "act", pre := .supportedBy grant.id grant.primary
+    primary := .position result, additional := []}
+  let spec : ObligationSpec := {
+    duty := claim.correlative, objectId := "fixed", jurisdiction := "J"
+    performances := [⟨exercise.id,.position result.correlative⟩]
+    violation := some (other.id,.position breached.correlative)}
+  let debt := {consumer with primary := .position claim, normPremises := [], obligation := some spec}
+  let attack := {other with primary := .position breached, norms := [], rebuts := [.position claim.correlative], pre := no.pre}
+  let law := pack [grant,exercise,debt,attack]
+  let _ ← checkedRules [law]
+  let (laws,_) ← applyBinding law
+  let [g,e,d,a] ← checkedRules laws | throw "missing path"
+  let some ob := d.obligation | throw "missing obligation"
+  let [event] := ob.performances | throw "missing event"
+  let boundResult := result.mapAction (bindAction req.scope req.bindings)
+  return g.primary == .position (.power "P" "Q" (bindAction req.scope req.bindings action)) &&
+    e.primary == .position boundResult && d.primary == .position bound &&
+    a.rebuts == [.position bound.correlative] && ob.duty == bound.correlative &&
+    event.result == .position boundResult.correlative && ob.objectId == "fixed" &&
+    ob.violation == some (other.id,.position (breached.mapAction (bindAction req.scope req.bindings)).correlative)
+#guard eventViews.toOption == some true
+
+end Specialization
 
 end LexKernel.NormTests
