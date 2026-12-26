@@ -14,6 +14,15 @@ def Date.parse (s : String) : Option Date := do
   guard (y > 0 && m > 0 && m ≤ 12 && d > 0 && d ≤ monthDays y m)
   return ⟨y,m,d⟩
 
+/-- Empty periods are necessary for an edition wholly cut off by a
+    cessation decision. Reversed intervals and invalid days are errors. -/
+def Source.validPeriod (s : Source) : Bool :=
+  Date.parse s.startDate.iso == some s.startDate &&
+    s.endDate.all (fun d => Date.parse d.iso == some d && s.startDate.le d)
+
+def Source.specified (s : Source) : Bool :=
+  ![s.id,s.article,s.sha256].any isBlankString && s.validPeriod
+
 def Date.shift (d : Date) (months : Int) : Date :=
   let k := (Int.ofNat (12*d.year + d.month - 1) + months).toNat
   let (y,m) := (k/12, k%12+1)

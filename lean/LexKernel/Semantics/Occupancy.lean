@@ -160,8 +160,7 @@ def derive (s : Occupancy) (laws : List StatutePackage) (rows : List Instance)
         | throw "missing inventory observer"
       unless consumer.leaves.any (fun | .fact k .. => k == row.observation s.credential | _ => false)
         do throw "missing inventory credentials"
-      if consumer.source.startDate.le c.timeline.asOf &&
-          consumer.source.endDate.all (c.timeline.asOf.lt ·) then
+      if consumer.activeAt c.atRecord then
         out ← observe s consumer out v
     summaries := v :: summaries
   return (out,summaries.reverse)

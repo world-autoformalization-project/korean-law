@@ -119,6 +119,8 @@
 
 [규칙 간 결과 전달](../docs/semantics/composition.md)은 선행 법령의 배분액과 상태를 후속 법령에서 사용하는 Lean API다.
 
+[적용 구간](../docs/semantics/transitions.md#적용-구간과-기준일)은 원문·규칙·수치표에서 같은 양 끝의 포함 여부를 사용합니다. 법령 식별자와 원문 기록 식별자를 분리하고, 소유 법령을 지정한 `Source.span`에서 원문과 같은 적용 구간을 보존합니다.
+
 [판본 선택](LexKernel/Semantics/Compile.lean)은 등록된 생산자가 있으나 기준일에 적용할 판본이 없는 공통 명제를 coverageGaps로 표시한다. 특정 규칙을 지목한 경로는 별도로 supportGaps에 남긴다. 다른 생산자가 같은 결론을 내도 해당 근거를 대신하지 않는다. closedHistory는 구간 밖에서 해당 경로가 존재하지 않음을 확인한 선언에만 쓴다. 별도 지정이 없으면 과거의 규정 누락을 미정으로 둔다. 등록 자체가 안 된 조문과 부칙은 탐지하지 못한다. `Program.support_has_producer`는 근거 경로가 참이면 현재 선택한 생산자가 그 결론을 실제로 선언했다는 것을 보인다.
 
 [StatutoryArguments.resolveCase](../docs/semantics/statutory-arguments.md) evaluates enacted paths and authorized arguments together. Only a Lean author can declare a warrant. The ordinary case input cannot introduce one.

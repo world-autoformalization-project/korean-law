@@ -22,6 +22,18 @@ def Date.le (a b : Date) : Bool :=
 def Date.lt (a b : Date) : Bool :=
   a.toOrd < b.toOrd
 
+/-- Half-open application periods share one boundary convention. The
+    declaration determines which date to use as the anchor. -/
+def Date.inPeriod (day start : Date) (stop : Option Date) : Bool :=
+  start.le day && stop.all (day.lt ·)
+
+@[simp] theorem Date.outside_stop (day start : Date) :
+    day.inPeriod start (some day) = false := by
+  simp [inPeriod,Date.lt]
+
+theorem Date.empty_period (day same : Date) : day.inPeriod same (some same) = false := by
+  simp [inPeriod, Date.le, Date.lt]
+
 /-- C1 & C8: 성문법 원문 1:1 앵커 및 Bi-temporal 효력 구간 -/
 structure SourceSpan where
   statuteId     : String
@@ -33,10 +45,7 @@ structure SourceSpan where
 
 /-- 특정 기준일(`asOf`)에 해당 조문이 유효하게 시행 중인지 판별 -/
 def SourceSpan.isEffectiveOn (s : SourceSpan) (asOf : Date) : Bool :=
-  Date.le s.effectiveFrom asOf &&
-  match s.effectiveTo with
-  | none => true
-  | some endDate => Date.lt asOf endDate
+  asOf.inPeriod s.effectiveFrom s.effectiveTo
 
 /-- 행위 자체의 유효성. 특정 사유에 대한 판단은 별도 명제이다. -/
 inductive LegalValidity where
@@ -437,8 +446,7 @@ def rowMatchesKeys (row : BiTemporalRow) (keys : List (String × String)) : Bool
 
 def lookupTableInt (rows : List BiTemporalRow) (asOf : Date) (keys : List (String × String)) (col : String) (fallback : Int) : Int :=
   let matched := rows.find? fun r =>
-    Date.le r.effectiveFrom asOf &&
-    (match r.effectiveTo with | none => true | some endD => Date.lt asOf endD) &&
+    asOf.inPeriod r.effectiveFrom r.effectiveTo &&
     rowMatchesKeys r keys
   match matched with
   | none => fallback
