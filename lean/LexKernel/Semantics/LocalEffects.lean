@@ -278,7 +278,7 @@ private def project (laws : List StatutePackage) (raw : Case) (layer : Semantics
     (id : String) (needs : Option Relation) (target : Point) :
     Except String {s : Step // s.projected laws raw layer} := do
   let day := target.2
-  if raw.timeline.asOf.lt day || Date.parse day.iso != some day then throw "invalid local date"
+  if raw.timeline.asOf.lt day || !day.isValid then throw "invalid local date"
   let c := {raw with timeline := {raw.timeline with asOf := day}}
   let p ← certify (buildProgram laws c)
   let rows ← certify (p.val.effectsAt c layer).transitions

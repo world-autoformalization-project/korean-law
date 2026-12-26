@@ -153,13 +153,11 @@ def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case
   let timeline ← j.getObjVal? "timeline"
   checkRecordNames j timeline
   let asOf ← parseDate (← string timeline "asOf")
-  let events ← (← fields (optional timeline "events" (.mkObj []))).mapM fun (k,v) => do
-    return (k, ← parseDate (← v.getStr?))
-  let recorded ← (← fields (optional timeline "recorded" (.mkObj []))).mapM fun (k,v) => do
-    let some occurrence := events.lookup k | throw ("record without event: " ++ k)
-    let date ← parseDate (← v.getStr?)
-    unless occurrence.le date do throw ("record before event: " ++ k)
-    return (k,date)
+  let parseDates := fun field => do
+    (← fields (optional timeline field (.mkObj []))).mapM fun (k,v) => do
+      return (k, ← parseDate (← v.getStr?))
+  let events ← parseDates "events"
+  let recorded ← parseDates "recorded"
   let facts ← (← fields (← j.getObjVal? "facts")).mapM fun (k,v) => do
     let value ← parseFact v
     return (k, value)
@@ -170,13 +168,8 @@ def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case
     if optional v "kind" == .str "assessment" then
       assessments := (k, ← parseAssessment v) :: assessments
     else slots := (k, ← parseEvidence v) :: slots
-  let dates := fun field => do
-    (← fields (optional timeline field (.mkObj []))).mapM fun (k,v) => do
-      unless (facts.lookup k).isSome || (slots.lookup k).isSome || (assessments.lookup k).isSome do
-        throw ("date without evidence: " ++ k)
-      return (k, ← parseDate (← v.getStr?))
-  let fromDates ← dates "evidenceFrom"
-  let disclosed ← dates "disclosed"
+  let fromDates ← parseDates "evidenceFrom"
+  let disclosed ← parseDates "disclosed"
   let stips ← (← (optional j "stipulatedJudgments" (.arr #[])).getArr?).toList.mapM parseStipulation
   if (stips.map Prod.fst).eraseDups.length != stips.length then throw "duplicate stipulation"
   let procedure ← match ← (optional j "procedure" (.str "civilPleading")).getStr? with
@@ -188,6 +181,8 @@ def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case
     assessment := assessments.lookup
     stipulations := stips, procedure, rosters, recorded := recorded.lookup
     evidenceFrom := fromDates.lookup, disclosed := disclosed.lookup }
+  for (k,_) in recorded do raw.checkEventDates k
+  for k in ((fromDates ++ disclosed).map Prod.fst).eraseDups do raw.checkEvidenceDates k
   let raw ← match j.getObjVal? "inquiries" with
     | .error _ => pure raw
     | .ok v => do raw.withInquiries laws (← inquiryRequest v)

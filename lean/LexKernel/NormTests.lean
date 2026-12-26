@@ -9,7 +9,7 @@ private def feb : Date := ⟨2026,2,1⟩
 private def mar : Date := ⟨2026,3,1⟩
 private def record (day : Date) : Case where
   timeline := ⟨day,fun k => if k == "act" then some jan else none⟩
-  fact := fun k => if k == "unknown" then none else some (.flag (k == "yes"))
+  fact := fun k => if ["yes","no"].contains k then some (.flag (k == "yes")) else none
   slot := fun _ => none
 
 private def n : NormRef := ⟨⟨"entry"⟩,.validity "act" .valid⟩

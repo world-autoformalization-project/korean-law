@@ -59,9 +59,17 @@ private def plan : Plan :=
   ⟨[package "authority" [grant,exercise,start]], [package "standing" [current,standing,past]],
    [repeal,enact,replace], .statute⟩
 
+private def answers (value : String → Bool) (k : String) : Option Fact :=
+  if ["authorized","qualified","final","missing","withinScope","listed","determination"].contains k then
+    some (.flag (value k))
+  else none
+
+private def publicationDate (day : Date) (key : String) : Option Date :=
+  if key == "publication" then some day else none
+
 private def sample (date : Date) (event := "publication") (atDate := date.previous) : Case where
   timeline := ⟨date,fun k => if k == event then some atDate else none⟩
-  fact k := if k == "qualified" then some (.flag false) else some (.flag true)
+  fact := answers (· != "qualified")
   slot _ := none
 
 private def record (m : Measure) (c : Case) := (force.ground (m.id,()),c)
@@ -144,7 +152,7 @@ private def named := {current with pre := .supportedBy "edition1" permission}
 
 -- A failed replacement leaves the first edition untouched. A successful
 -- attempt to repeal the absent second edition cannot repeal the first.
-private def refused : Case := {second.2 with fact := fun _ => some (.flag false)}
+private def refused : Case := {second.2 with fact := answers (fun _ => false)}
 #guard (observe (day 3) (day 1) [first,record replace refused,third]).toOption ==
   some ([.tTrue,.tFalse,.tFalse],.tTrue,.tFalse,.tTrue,.tTrue)
 
@@ -153,14 +161,14 @@ private def check (c : Case) (rs := [grant,exercise,start]) := do
   return (r.steps.map Step.effective,r.downstream.isSome)
 
 #guard (check {first.2 with fact := fun _ => none}).toOption == some ([.tUnknown],false)
-#guard (check {first.2 with evidenceFrom := fun _ => some enact.date}).toOption ==
+#guard (check {first.2 with evidenceFrom := fun k => (first.2.fact k).map fun _ => enact.date}).toOption ==
   some ([.tUnknown],false)
-#guard (check {first.2 with recorded := fun _ => some (day 2)}).toOption ==
+#guard (check {first.2 with recorded := publicationDate (day 2)}).toOption ==
   some ([.tUnknown],false)
 #guard (check (sample enact.date "publication" (day 2))).toOption == some ([.tFalse],true)
 #guard (check (sample enact.date "publication" ⟨2025,12,31⟩)).toOption.isNone
 -- A late disclosure cannot certify that yesterday's record already excluded commencement.
-#guard (check {first.2 with recorded := fun _ => some enact.date}).toOption ==
+#guard (check {first.2 with recorded := publicationDate enact.date}).toOption ==
   some ([.tUnknown],false)
 #guard (check first.2 [grant,exercise,{start with exc := some (.fact "missing" "missing")}]).toOption ==
   some ([.tFalse],true)
@@ -170,7 +178,7 @@ private def check (c : Case) (rs := [grant,exercise,start]) := do
 
 -- An alternative public support path cannot substitute for the selected one.
 private def alternative := {start with id := "other", pre := always}
-#guard (check {first.2 with fact := fun k => some (.flag (k != "final"))}
+#guard (check {first.2 with fact := answers (· != "final")}
   [grant,exercise,start,alternative]).toOption == some ([.tFalse],true)
 private def attack := {grant with
   id := "attack", pre := always, primary := .institution "stop" []
@@ -193,7 +201,7 @@ private def otherPath := ConditionExpr.supportedBy otherGrant.id otherGrant.prim
 #guard (check first.2 [grant,otherGrant,{exercise with pre := .guarded ["authorized"] exercise.pre otherPath},
   start]).toOption.isNone
 #guard (check (sample enact.date "publication" ⟨2026,1,0⟩)).toOption.isNone
-#guard (check {first.2 with recorded := fun _ => some ⟨2025,12,31⟩}).toOption.isNone
+#guard (check {first.2 with recorded := publicationDate ⟨2025,12,31⟩}).toOption.isNone
 #guard (check {first.2 with timeline := ⟨enact.date,fun _ => some enact.date⟩}).toOption.isNone
 #guard (check first.2 [{grant with
   source := {grant.source with startDate := enact.date}, closedHistory := true},exercise,start]).toOption ==
@@ -226,7 +234,7 @@ private def unrelated := {enact with
   change := .enact (package "other" [{current with
     id := "other", source := {current.source with startDate := day 1}, pre := always}])}
 private def separate := do
-  let z := record unrelated {first.2 with fact := fun _ => some (.flag false)}
+  let z := record unrelated {first.2 with fact := answers (fun _ => false)}
   let result ← run {plan with measures := [unrelated,enact]} [first,z] first.2
   return (status result.steps enact.id, status result.steps unrelated.id)
 #guard separate.toOption == some (.tTrue,.tFalse)
@@ -277,10 +285,10 @@ private def series (ms := [regulation,enabling]) (rs := [published,first])
 #guard (series [enabling,regulation] [first] (day 1)).toOption == some ([.tTrue],some .tFalse)
 #guard (series [enabling,regulation] [record enabling {first.2 with fact := fun _ => none}]).toOption ==
   some ([.tUnknown],none)
-#guard (series [enabling,regulation] [record enabling {first.2 with fact := fun _ => some (.flag false)},published]).toOption ==
+#guard (series [enabling,regulation] [record enabling {first.2 with fact := answers (fun _ => false)},published]).toOption ==
   some ([.tFalse,.tFalse],some .tFalse)
 #guard (series [enabling,regulation] [first,delegatedRecord regulation
-  {published.2 with evidenceFrom := fun _ => some (day 2)}]).toOption == some ([.tTrue,.tUnknown],none)
+  {published.2 with evidenceFrom := fun k => (published.2.fact k).map fun _ => day 2}]).toOption == some ([.tTrue,.tUnknown],none)
 
 private def offScope (d : Option Delegation) :=
   series [enabling,{regulation with change := .enact (package "decree" [{listRule with delegatedFrom := d}])}]
@@ -298,7 +306,7 @@ private def revoked := record endGrant (sample endGrant.date)
 #guard (series [enabling,regulation,endGrant] [first,published,revoked]).toOption ==
   some ([.tTrue,.tTrue,.tFalse],some .tFalse)
 #guard (series [enabling,regulation,endGrant] [first,published,record endGrant
-  {revoked.2 with fact := fun _ => some (.flag false)}]).toOption ==
+  {revoked.2 with fact := answers (fun _ => false)}]).toOption ==
   some ([.tTrue,.tFalse,.tTrue],some .tTrue)
 private def substitute := {endGrant with change := .replace enabling.id (package "law"
   [{current with id := "amended", source := {grant.source with startDate := endGrant.date}}])}
@@ -418,7 +426,7 @@ private def batch (rows : List Application.ReviewRecord) :
 #guard (batch [early,{late with edition := ⟨⟨"court",none⟩,none,none⟩}]).toOption.isNone
 #guard (batch [late,{early with edition := ⟨⟨"law",none⟩,none,none⟩}]).toOption.isNone
 #guard (batch [late,{early with input := {early.input with fact := fun _ => none}}]).toOption.isNone
-#guard (batch [early,{late with input := {late.input with fact := fun _ => some (.flag false)}}]).toOption.isNone
+#guard (batch [early,{late with input := {late.input with fact := answers (fun _ => false)}}]).toOption.isNone
 #guard (batch [early,{late with input := sample (day 3).next "boundary" (day 1)}]).toOption.isNone
 #guard (batch [late,finding "invalid" (day 1) ⟨2026,1,32⟩]).toOption.isNone
 

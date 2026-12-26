@@ -230,7 +230,10 @@ def Projection.attach (p : Projection) (c : Case) (r : Result) : Case :=
   {c with
     fact := fun key => (values.lookup key).getD (c.fact key)
     evidenceFrom := fun key =>
-      if (values.lookup key).isSome then some c.timeline.asOf else c.evidenceFrom key}
+      -- A missing witness has no onset. Never inherit an unrelated input's date.
+      match values.lookup key with
+      | some value => value.map fun _ => c.timeline.asOf
+      | none => c.evidenceFrom key}
 
 /-- A positive walk of exactly n edges. Repeating vertices is allowed. -/
 inductive Walk (es : List (α × α)) (roots : List α) : α → Nat → Prop

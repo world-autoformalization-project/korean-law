@@ -89,7 +89,7 @@ private def certified {α : Type} (x : Except String α) : Except String {v // x
 
 private def snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
     (d : Date) : Except String (Snapshot laws raw layer) := do
-  if raw.timeline.asOf.lt d || Date.parse d.iso != some d then throw "invalid causal date"
+  if raw.timeline.asOf.lt d || !d.isValid then throw "invalid causal date"
   let c := atDay raw d
   let p ← certified (buildProgram laws c)
   let history := p.val.effectsAt c layer

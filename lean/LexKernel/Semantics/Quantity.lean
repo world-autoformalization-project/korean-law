@@ -95,7 +95,10 @@ def Case.present (c : Case) (key : String) : Bool :=
   (c.fact key).isSome || (c.timeline.event key).isSome || c.hasSlot key
 
 def Case.anchor (c : Case) (key : String) : Date :=
-  (c.timeline.event key).getD c.timeline.asOf
+  if key = "asOf" then c.timeline.asOf else (c.timeline.event key).getD c.timeline.asOf
+
+@[simp] theorem Case.anchor_cutoff (c : Case) : c.anchor "asOf" = c.timeline.asOf := by
+  simp [Case.anchor]
 
 def Case.absent (c : Case) (key : String) : Truth3 :=
   match c.fact key with

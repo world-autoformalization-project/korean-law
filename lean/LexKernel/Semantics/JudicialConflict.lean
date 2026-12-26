@@ -185,7 +185,7 @@ theorem Result.premise_read (r : Result) (layer : EvalLayer) (who : String) (neg
 
 private def wellFormed (i : Issue) :=
   ![i.claimant,i.opponent,i.objectId,i.jurisdiction,i.act,i.question.parts.2].any isBlankString &&
-  Date.parse i.reference.iso == some i.reference
+  i.reference.isValid
 
 /-- Require a binding for every occurrence of either signed key. Rulings
     are terminal in the source graph so an invisible ruling cannot affect
@@ -197,7 +197,7 @@ private def validateSources (i : Issue) (entries : List Candidate) (first : List
   for e in entries do
     if !wellFormed e.issue || isBlankString e.basis || isBlankString e.producer ||
         !e.issuedOn.le e.recorded ||
-        [e.issuedOn,e.recorded].any (fun d => Date.parse d.iso != some d) ||
+        ![e.issuedOn,e.recorded].all Date.isValid ||
         !first.any (fun r => r.id == e.producer && r.claims == [e.issue.finding e.affirmed]) then
       throw "invalid judicial binding"
   let (judicial,other) := first.partition (fun r => names.contains r.id)
@@ -241,19 +241,6 @@ theorem undisclosed (c : Case) (issued d : Date) (k : String)
     (atIssuance c issued).assessment k = none := by
   simp [atIssuance, Case.atExercise, Case.atRecord, Case.visibleAtRecord, date, later]
 
-/-- This API takes Lean records directly. Check dates and their channels
-    before filtering the record, including the evidence of inactive rules. -/
-def checkRecordDates (keys : ObservationKeys) (raw : Case) : Except String Unit := do
-  let invalid := fun (d : Date) => Date.parse d.iso != some d
-  for k in keys.events do
-    if (raw.timeline.event k).any invalid || (raw.recorded k).any invalid ||
-        (raw.disclosed k).isSome || (raw.evidenceFrom k).isSome then
-      throw ("invalid event date: " ++ k)
-  for k in keys.facts ++ keys.slots do
-    if (raw.disclosed k).any invalid || (raw.evidenceFrom k).any invalid ||
-        (raw.recorded k).isSome || (raw.timeline.event k).isSome then
-      throw ("invalid observation date: " ++ k)
-
 /-- A single issue and as-of date per call. Consumer rules may use the
     protected premise at either polarity, including in exceptions. -/
 def runWith (i : Issue) (entries : List Candidate) (before after : List StatutePackage)
@@ -264,14 +251,13 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
   let last ← checkedRules after
   let now := raw.timeline.asOf
   let k := i.address
-  if (raw.timeline.event "asOf").isSome || !wellFormed i || Date.parse now.iso != some now || now.lt i.reference then
+  if !wellFormed i || now.lt i.reference then
     throw "invalid judicial query"
   if !raw.stipulations.isEmpty || raw.present k || raw.derivedKeys.contains k ||
       (raw.disclosed k).isSome || (raw.recorded k).isSome || (raw.evidenceFrom k).isSome ||
       (raw.rosters.lookup k).isSome then throw "judicial input collision"
   checkSharedObservations (first ++ last)
   let observations := ObservationKeys.ofRules (first ++ last)
-  checkRecordDates observations raw
   observations.checkRecord raw
   Composition.isolated first last
   validateSources i entries first
@@ -293,7 +279,9 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
   let days ← dates.eraseDups.mapM fun issued => do
     let past := atIssuance raw issued
     let input := {past with rosters := past.stageRosters first}
-    let q ← buildProgram before input
+    -- Only the selection consumes a materialized record. Lowering below also
+    -- needs the deferred keys from the already checked issuance projection.
+    let q ← buildProgram before input.atRecord
     -- Terminal rulings neither rely on historical producers nor receive
     -- attacks. Compile the dated input directly to preserve deferred guards.
     let fixed := refEvalProgram (q.compile input h.layer) (q.environment input) h.layer
@@ -313,7 +301,7 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
 /-- Compatibility entry point for independently certified dates and ranks. -/
 def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
     (layer := EvalLayer.pleadingClosure) : Except String Result := do
-  if entries.any (fun r => !r.issuedOn.le r.finalOn || Date.parse r.finalOn.iso != some r.finalOn) then
+  if entries.any (fun r => !r.issuedOn.le r.finalOn || !r.finalOn.isValid) then
     throw "invalid judicial binding"
   let eligible := fun (c : Candidate) => entries.any fun r =>
     r.producer == c.producer && r.finalOn.le raw.timeline.asOf

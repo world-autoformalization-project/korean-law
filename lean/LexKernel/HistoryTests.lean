@@ -62,6 +62,11 @@ private def input (date : Date) : Case :=
    fact := fun k => if k == "authorized" || k == "exercised" then some (.flag true) else none
    slot := fun _ => none}
 
+private def factDate (d : Date) (k : String) :=
+  if ["authorized","exercised"].contains k then some d else none
+private def filingDate (d : Date) (k : String) :=
+  if ["receipt","end"].contains k then some d else none
+
 private def run (rules : List StatutoryRule) (c := input mar) : Except String (Truth3 × Truth3) := do
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "sample", rules}] c
   let rs ← (p.effectsAt c .pleadingClosure).transitions
@@ -78,7 +83,7 @@ private def expired := {grant with source := {grant.source with endDate := some 
 #guard (run [incomplete,start]).toOption == some (.tUnknown,.tUnknown)
 #guard (run [incomplete,{grant with id := "other"},start]).toOption == some (.tUnknown,.tUnknown)
 #guard (run [late,start]).toOption == some (.tFalse,.tUnknown)
-#guard (run [grant,start] {input mar with evidenceFrom := fun _ => some mar}).toOption ==
+#guard (run [grant,start] {input mar with evidenceFrom := factDate mar}).toOption ==
   some (.tUnknown,.tUnknown)
 #guard (run [expired,start]).toOption == some (.tTrue,.tTrue)
 #guard (run [grant,start,stop]).toOption == some (.tTrue,.tFalse)
@@ -130,9 +135,9 @@ private def coverage : Except String Truth3 := do
 
 #guard coverage.toOption == some .tUnknown
 
-#guard (run [grant,start] {input mar with disclosed := fun _ => some ⟨2026,5,1⟩}).toOption ==
+#guard (run [grant,start] {input mar with disclosed := factDate ⟨2026,5,1⟩}).toOption ==
   some (.tUnknown,.tUnknown)
-#guard (run [grant,start] {input mar with recorded := fun _ => some ⟨2026,5,1⟩}).toOption ==
+#guard (run [grant,start] {input mar with recorded := filingDate ⟨2026,5,1⟩}).toOption ==
   some (.tUnknown,.tUnknown)
 
 private def delayed : InstitutionalAct where
@@ -215,9 +220,9 @@ private def immediateCase (g : StatutoryRule) (c : Case) (act := immediate) :=
 #guard immediateCase expired (input mar) == some (.tTrue,[])
 #guard immediateCase late (input mar) == some (.tFalse,[])
 #guard immediateCase incomplete (input mar) == some (.tUnknown,[grant.id])
-#guard immediateCase grant {input mar with disclosed := fun _ => some mar} == some (.tTrue,[])
-#guard immediateCase grant {input mar with recorded := fun _ => some mar} == some (.tTrue,[])
-#guard immediateCase grant {input mar with recorded := fun _ => some apr.next} == some (.tUnknown,[])
+#guard immediateCase grant {input mar with disclosed := factDate mar} == some (.tTrue,[])
+#guard immediateCase grant {input mar with recorded := filingDate mar} == some (.tTrue,[])
+#guard immediateCase grant {input mar with recorded := filingDate apr.next} == some (.tUnknown,[])
 private def afterExercise (key : String) :=
   {input mar with evidenceFrom := fun k => if k == key then some mar else none}
 #guard immediateCase grant (afterExercise "authorized") == some (.tUnknown,[])
@@ -236,8 +241,11 @@ private def datedActor (d : Date) (k : String) := if k == "alternate" then some 
 #guard immediateCase grant {identified with evidenceFrom := datedActor mar} guardedAct == some (.tUnknown,[])
 #guard immediateCase grant {identified with disclosed := datedActor mar} guardedAct == some (.tFalse,[])
 #guard immediateCase grant {identified with disclosed := datedActor apr.next} guardedAct == some (.tTrue,[])
-#guard immediateCase grant (afterExercise "alternate") guardedAct == some (.tTrue,[])
-#guard immediateCase grant {input mar with fact := fun k => some (.flag (k != "exercised"))} ==
+#guard immediateCase grant (input mar) guardedAct == some (.tTrue,[])
+-- A date for an entirely absent actor cannot select a different route.
+#guard (immediateCase grant (afterExercise "alternate") guardedAct).isNone
+#guard immediateCase grant {input mar with
+    fact := fun k => if k == "exercised" then some (.flag false) else (input mar).fact k} ==
   some (.tFalse,[])
 #guard immediateCase grant {input mar with timeline := ⟨jan,(input mar).timeline.event⟩} ==
   some (.tFalse,[])
@@ -258,7 +266,7 @@ private def triggered := {immediate with
   pre := .fact "authorized" "sample"}
 #guard immediateCase grant (input mar) triggered == some (.tTrue,[])
 #guard immediateCase grant (afterExercise "authorized") triggered == some (.tUnknown,[])
-#guard immediateCase grant {input mar with disclosed := fun _ => some mar} triggered == some (.tTrue,[])
+#guard immediateCase grant {input mar with disclosed := factDate mar} triggered == some (.tTrue,[])
 #guard immediateCase grant {input mar with timeline := ⟨jan,(input mar).timeline.event⟩} triggered ==
   some (.tFalse,[])
 #guard (immediateCase grant (input mar) {triggered with primary := grant.primary}).isNone
@@ -280,7 +288,7 @@ private def savedEdition (r : StatutoryRule) :=
   some (.tTrue,[])
 #guard immediateCase grant (contractCase apr feb) {savedEdition triggered with closedHistory := true} ==
   some (.tFalse,[])
-#guard immediateCase grant {contractCase apr with evidenceFrom := fun _ => some mar}
+#guard immediateCase grant {contractCase apr with evidenceFrom := factDate mar}
   (savedEdition triggered) == some (.tUnknown,[])
 
 -- Today's second grant cannot support a first exercise at an earlier date.
@@ -325,7 +333,8 @@ private def otherStop (a b : String) : List StatutoryRule :=
 #guard (run ([grant,start] ++ otherStop "B" "A")).toOption == some (.tTrue,.tTrue)
 #guard (run ([grant,start] ++ otherStop "A" "B")).toOption == some (.tTrue,.tFalse)
 -- Even consistent-looking prior observations may not be shared across scopes.
-private def observed := {input apr.next with fact := fun _ => some (.flag true)}
+private def observed := {input apr.next with
+  fact := fun k => if k == "status" then some (.flag true) else (input apr.next).fact k}
 #guard (run ([grant,start] ++ otherStop "A" "B") observed).toOption == some (.tTrue,.tTrue)
 #guard (run ([grant,start] ++ otherStop "A" "C") observed).toOption == none
 
@@ -467,7 +476,7 @@ private def historyIds (r : StatutoryRule) (c := input mar) :
   some ([],[])
 #guard (historyIds {saved with transition := scheduled.transition,pre := scheduled.pre}).toOption ==
   some ([],[])
-#guard (historyIds saved {input mar with recorded := fun _ => some apr.next}).toOption == some ([],[])
+#guard (historyIds saved {input mar with recorded := filingDate apr.next}).toOption == some ([],[])
 
 -- A client receives the prior source separately from current statutory support.
 private def pastOutput (slice : List String) : Except String (List String) := do

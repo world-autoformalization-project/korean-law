@@ -297,3 +297,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [금액 선언](LexKernel/Semantics/QuantitySchema.lean)은 판본과 사건을 고르기 전에 검사합니다. 한 규칙의 출력명, 전체 프로그램의 표 ID와 배분 금액명, 한 행의 열 이름과 선택 키는 각각 고유해야 합니다. 배분 대상 금액을 내는 규칙은 같은 규칙에서 한도액도 제공해야 합니다. 표 조회는 현재 단일 선택 키를 사용하므로 모든 행이 해당 키와 조회 열을 제공해야 합니다. 같은 선택값에 대한 효력 구간은 종료일을 제외하며 서로 겹칠 수 없습니다. [경계 사례](LexKernel/QuantitySchemaTests.lean)는 평가와 감사 내보내기가 같은 오류를 거절하는지 확인합니다.
 
 `Judgment.mem_views_iff`는 같은 법률관계로 정규화되는 서술이 정확히 그 관계의 두 관점임을 증명합니다. 호펠드 관계 이외의 판단에는 자기 자신의 서술만 있습니다. 내보내기의 `positionViews`는 정규형을 먼저 적으며, `judgmentLinks`는 사용 위치와 생산자를, `validityUses`는 규범 효력 참조를 전달합니다.
+
+[사건 자료 검사](LexKernel/Semantics/ObservationKeys.lean)는 Lean 호출에서도 공개 시점에 따른 선별 전에 실행됩니다. 적용일 `asOf`는 별도 사건으로 덮어쓸 수 없습니다. 사건의 기록일은 발생일보다 이를 수 없고, 증거의 발효일과 공개일에는 그런 순서를 가정하지 않습니다. 관찰값 없는 날짜를 거절하되, 후속 판단이 명시적으로 예약한 입력은 미결 상태로 남겨 둡니다. [회귀 검사](LexKernel/RecordBoundaryTests.lean)는 파서를 거치지 않고 이 경계를 확인합니다.

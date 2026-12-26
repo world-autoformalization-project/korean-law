@@ -48,8 +48,12 @@ private def linked (r : StatutoryRule) (c := input) : Except String (Bool × Boo
 private def later := {observer with source := {observer.source with startDate := gap, endDate := none}}
 #guard (linked observer).toOption == some (true,true)
 #guard (linked later).toOption == some (false,false)
-#guard (linked observer {input with recorded := fun _ => some cutoff.next}).toOption == some (false,false)
-#guard (linked later {input with recorded := fun _ => some cutoff.next}).toOption == some (true,true)
+private def withheld := {input with recorded := fun k => if k == "contract" then some cutoff.next else none}
+#guard (linked observer withheld).toOption == some (false,false)
+#guard (linked later withheld).toOption == some (true,true)
+-- A record date on every key also assigns one to the observer's fact and roster.
+#guard (linked observer {input with recorded := fun _ => some cutoff.next}).toOption.isNone
+#guard (linked later {input with recorded := fun _ => some cutoff.next}).toOption.isNone
 
 private def admitted (start : Date) (stop : Option Date) :=
   (checkedRules [pkg {observer with source := {observer.source with startDate := start,endDate := stop}}]).toOption.isSome

@@ -17,9 +17,8 @@ private def checkTable (t : BiTemporalTable) : Except String Unit := do
   for row in t.rows do
     unless hasVisibleText row.sourceRecordId && !row.values.isEmpty do
       throw ("missing table source or values: " ++ t.id)
-    let valid := fun (d : Date) => Date.parse d.iso == some d
-    unless valid row.effectiveFrom &&
-        row.effectiveTo.all (fun stop => valid stop && row.effectiveFrom.lt stop) do
+    unless row.effectiveFrom.isValid &&
+        row.effectiveTo.all (fun stop => stop.isValid && row.effectiveFrom.lt stop) do
       throw ("invalid table interval: " ++ t.id)
     names ("table column: " ++ t.id) (row.values.map Prod.fst)
     names ("selector: " ++ t.id) (row.matchKeys.map Prod.fst)

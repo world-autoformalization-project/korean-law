@@ -84,6 +84,27 @@ structure ObservationKeys where
   otherFacts : List String
   guards : List String
 
+/-- Shared by the direct evaluator and the transport decoder. The decoder
+    also enumerates optional observations outside the statutory vocabulary. -/
+def Case.checkCutoff (c : Case) : Except String Unit := do
+  unless c.timeline.asOf.isValid do throw "invalid cutoff"
+  if (c.timeline.event "asOf").isSome then throw "asOf is reserved"
+
+def Case.checkEvidenceDates (c : Case) (k : String) : Except String Unit := do
+  let onset := c.evidenceFrom k
+  let disclosed := c.disclosed k
+  if !onset.all Date.isValid || !disclosed.all Date.isValid then throw ("invalid observation date: " ++ k)
+  if (onset.isSome || disclosed.isSome) && (c.fact k).isNone && !c.hasSlot k && !c.derivedKeys.contains k then
+    throw ("date without evidence: " ++ k)
+
+def Case.checkEventDates (c : Case) (k : String) : Except String Unit := do
+  let event := c.timeline.event k
+  let recorded := c.recorded k
+  unless event.all Date.isValid && recorded.all Date.isValid do throw ("invalid event date: " ++ k)
+  if let some known := recorded then
+    let some date := event | throw ("record without event: " ++ k)
+    unless date.le known do throw ("record before event: " ++ k)
+
 namespace ObservationKeys
 
 def ofRules (rules : List StatutoryRule) : ObservationKeys :=
@@ -155,17 +176,19 @@ def checkReservedUses (leaves : List ConditionExpr) (constraints : List InputCon
   for k in reserved ++ selectors do
     if assessments.contains k then throw ("legal assessment used as fact: " ++ k)
 
-/-- A guard checks presence, so a malformed observation must not count as
-    a detail. Even a withheld value cannot reserve a different channel. -/
-private def checkGuards (v : ObservationKeys) (c : Case) : Except String Unit := do
-  for key in v.guards do
-    let event := v.events.contains key
-    let slot := v.slots.contains key
-    if (!event && ((c.timeline.event key).isSome || (c.recorded key).isSome)) ||
-        (!slot && c.hasSlot key) ||
-        ((event || slot) && (c.fact key).isSome) ||
-        (event && ((c.disclosed key).isSome || (c.evidenceFrom key).isSome)) then
-      throw ("misplaced guard observation: " ++ key)
+/-- All readers of a fact, including bare presence tests, share its channel.
+    No truth assignment or burden is applied before the record cutoff. -/
+def checkFactRecord (c : Case) (k : String) : Except String Unit := do
+  if (c.timeline.event k).isSome || (c.recorded k).isSome || c.hasSlot k ||
+      (c.rosters.lookup k).isSome then throw ("misplaced fact: " ++ k)
+  let value := c.fact k
+  c.checkEvidenceDates k
+  if let some (.evidence e) := value then e.checkObservation
+
+private def checkEventRecord (c : Case) (k : String) : Except String Unit := do
+  if (c.fact k).isSome || c.hasSlot k || (c.rosters.lookup k).isSome ||
+      (c.disclosed k).isSome || (c.evidenceFrom k).isSome then throw ("misplaced event: " ++ k)
+  c.checkEventDates k
 
 /-- Check raw answers before the record cutoff, including inactive editions. -/
 private def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := do
@@ -173,6 +196,7 @@ private def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := 
     let k := s.id
     if (c.fact k).isSome || (c.timeline.event k).isSome || (c.recorded k).isSome ||
         (c.rosters.lookup k).isSome then throw ("misplaced slot: " ++ k)
+    c.checkEvidenceDates k
     match s with
     | .proof _ =>
       if (c.assessment k).isSome then throw ("expected proof evidence: " ++ k)
@@ -186,10 +210,13 @@ private def checkSlots (v : ObservationKeys) (c : Case) : Except String Unit := 
 /-- Run on the original record. Selection by disclosure date, branch or
     version must not turn a legal conclusion into a submitted observation. -/
 def checkRecord (v : ObservationKeys) (c : Case) : Except String Unit := do
-  v.checkGuards c
+  c.checkCutoff
   v.checkSlots c
-  for k in v.facts.eraseDups do
-    if let some (.evidence e) := c.fact k then e.checkObservation
+  for k in v.facts.eraseDups do checkFactRecord c k
+  for k in v.events do checkEventRecord c k
+  for k in v.rosters do
+    if c.present k || (c.disclosed k).isSome || (c.evidenceFrom k).isSome || (c.recorded k).isSome then
+      throw ("misplaced roster: " ++ k)
 
 end ObservationKeys
 

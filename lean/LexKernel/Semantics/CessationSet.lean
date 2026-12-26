@@ -9,30 +9,26 @@ structure Finding where
   edition : Edition
   recorded : Date
   outcome : Outcome
-  calendar : outcome.endDate.all (fun d => Date.parse d.iso == some d) = true
+  calendar : outcome.endDate.all Date.isValid = true
   deriving DecidableEq
 
 def Finding.limit (f : Finding) := f.edition.limit f.outcome
 
 /-- Compare dates as values. The decimal order key alone is not injective
     on arbitrary triples of natural numbers. -/
-private theorem calendar_digits (d : Date) (ok : Date.parse d.iso = some d) :
+private theorem calendar_digits (d : Date) (valid : d.isValid = true) :
     d.month < 100 ∧ d.day < 100 := by
-  unfold Date.parse at ok
-  split at ok
-  · simp [Option.bind_eq_some,guard] at ok
-    obtain ⟨_,y,_,m,_,n,_,⟨_,_,mm,_,nn⟩,rfl⟩ := ok
-    simp only
-    unfold monthDays at nn
-    split at nn <;> split at nn <;> omega
-  · contradiction
+  simp [Date.isValid] at valid
+  obtain ⟨⟨⟨_,mm⟩,_⟩,nn⟩ := valid
+  unfold monthDays at nn
+  split at nn <;> split at nn <;> omega
 
 private theorem same_stop (a b : Finding) (start : Date)
     (eq : (a.outcome.stop start).toOrd = (b.outcome.stop start).toOrd) :
     a.outcome.stop start = b.outcome.stop start := by
   have stop (f : Finding) : f.outcome.stop start = start ∨
       start.toOrd < (f.outcome.stop start).toOrd ∧
-        Date.parse (f.outcome.stop start).iso = some (f.outcome.stop start) := by
+        (f.outcome.stop start).isValid = true := by
     have cal := f.calendar
     unfold Outcome.stop
     cases h : f.outcome.endDate with
@@ -245,7 +241,7 @@ theorem limits_ext {fs gs : List Finding} (same : ∀ f, f ∈ fs ↔ f ∈ gs)
 
 def admissible (laws : List StatutePackage) (fs : List Finding) : Bool :=
   fs.all fun f => !isBlankString f.id && !isBlankString f.outcome.producer &&
-    Date.parse f.recorded.iso == some f.recorded &&
+    f.recorded.isValid &&
     (f.edition.validate laws).isOk &&
     fs.all (fun g => f.id != g.id || f == g)
 

@@ -30,14 +30,14 @@ def reviewFinding (laws : List StatutePackage) (paths : List Cessation.Path)
   unless row.input.stipulations.isEmpty && (row.input.timeline.event "asOf").isNone do
     throw "stipulated judgment or shadowed review cutoff"
   let o ← resolveReview laws row.input paths row.edition
-  if h : o.endDate.all (fun d => Date.parse d.iso == some d) = true then
+  if h : o.endDate.all Date.isValid = true then
     return Cessation.Finding.mk row.id row.edition recorded o h
   else throw "invalid review boundary"
 
 def normReviews (laws : List StatutePackage) (paths : List Cessation.Path) (asOf : Date)
     (records : List ReviewRecord) :
     Except String (List StatutePackage × List Cessation.Finding) := do
-  unless Date.parse asOf.iso == some asOf do throw "invalid review cutoff"
+  unless asOf.isValid do throw "invalid review cutoff"
   let findings ← records.mapM (reviewFinding laws paths asOf)
   return (← Cessation.projectMany laws findings,findings)
 
