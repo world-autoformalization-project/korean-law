@@ -159,6 +159,12 @@ private def assess (plan : Plan) (valid : plan.validate = .ok ())
 def Assessment.support {packages plan} (a : Assessment packages plan) (r : StatutoryRule) : Truth3 :=
   a.program.sharedSupport a.decision r r.primary
 
+/-- In particular, an enactment must keep a missing exercise or commencement open. -/
+theorem Assessment.support_gap {packages plan} (a : Assessment packages plan) (r : StatutoryRule)
+    (gap : a.program.missingOrigin r.id r.primary = true) : a.support r = .tUnknown := by
+  exact a.program.sharedSupport_gap a.decision r r.primary
+    (by simp [StatutoryRule.claims,StatutoryRule.conclusions]) gap
+
 structure Step (plan : Plan) where
   measure : Measure
   basis : List (Measure × StatutePackage)
@@ -169,18 +175,15 @@ structure Step (plan : Plan) where
 
 variable {plan : Plan}
 
-/-- A rejected or terminated enabling text can have no selected exercise or
-    commencement. Static errors were rejected against the declaration catalog. -/
+/-- Resolve the named paths in the editions admitted to this step. Active
+    selection is a separate question for supportTruth on each date. A
+    rejected or future proposal never enters the replay's editions. -/
 def Step.selected (s : Step plan) :=
-  (paths s.record.program.rules s.measure (plan.rankOf s.measure)).toOption
+  (paths s.record.program.editions s.measure (plan.rankOf s.measure)).toOption
 
-/-- Read the named commencement path on the preceding day's own record.
-    An unavailable edition or either unresolved layer cannot certify absence. -/
+/-- Use the same named-path lookup on the preceding day's own record. -/
 def Step.earlier (s : Step plan) (start : StatutoryRule) : Truth3 :=
-  let a := s.previous
-  match a.program.rules.find? (·.id == start.id) with
-  | none => if start.closedHistory then .tFalse else .tUnknown
-  | some r => a.support r
+  s.previous.support start
 
 def Step.effective (s : Step plan) : Truth3 :=
   match s.selected with
