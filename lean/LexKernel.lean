@@ -1,4 +1,5 @@
 import LexKernel.DefeatReportTests
+import LexKernel.Semantics.AllocationSafety
 import LexKernel.RequiredPremiseTests
 import LexKernel.Semantics.PositiveSupport
 import LexKernel.AttributionTests

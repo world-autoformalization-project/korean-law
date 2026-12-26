@@ -93,17 +93,20 @@ private def origin (p : Program) (c : Case) (d : Decision) (port : ClaimPort) :
   return ⟨port,r.source,r.primary,p.primarySupport d.closure r,
     ← output p r c port.claimOutput, ← output p r c port.capOutput⟩
 
-private def participant (entry : ClaimOrigin) : Participant :=
-  { id := entry.port.member, scope := entry.port.scope, cap := entry.cap.val
+private def participant (entry : ClaimOrigin) : Except String Participant := do
+  let cap ← Relation.Bounds.allocatable entry.cap.val
+  let amount ← Relation.Bounds.allocatable entry.principal.val
+  return {
+    id := entry.port.member, scope := entry.port.scope, cap
     must := entry.support == .tTrue
-    claim := if entry.support == .tFalse then .exact 0 else entry.principal.val }
+    claim := if entry.support == .tFalse then .exact 0 else amount }
 
 private def distribute (p : Program) (c : Case) (d : Decision) (plan : Plan) :
     Except String (List Award) := do
   let paths := plan.claims.map fun a => (a.producer,a.claimOutput)
   unless paths.eraseDups == paths do throw "duplicate claim path"
   let entries ← plan.claims.mapM (origin p c d)
-  let results ← allocate (entries.map participant) plan.openWorld
+  let results ← allocate (← entries.mapM participant) plan.openWorld
   results.mapM fun a => do
     let some entry := entries.find? (·.port.member == a.id) | throw "unknown allocation recipient"
     let bounds := a.interval

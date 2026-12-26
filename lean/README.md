@@ -424,3 +424,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [판단의 진릿값과 오류](LexKernel/Semantics/AbstractTruth.lean), [정수 구간](LexKernel/Semantics/IntervalArithmetic.lean), [배분](LexKernel/Semantics/ProRata.lean)은 각각 필요한 연산만 가져온다. 기존 [Approx](LexKernel/Semantics/Approx.lean)는 날짜·집합 모형과 [배분 정리](LexKernel/Semantics/ProRataSafety.lean)까지 제공하는 참조용 진입점이다.
 
 덧셈·뺄셈·최솟값·최댓값·곱셈은 `ApproxResult.combine`을 사용한다. `combine_sound`와 `combine_infoLe`가 정상값의 포함과 정밀도 보존을 각 연산의 구간 성질로 환원한다. 이 보장은 가능한 값을 빠뜨리지 않는다는 뜻이다. 구간 안의 모든 값이 가능하다는 보장은 아니다. 분모가 0일 수 있는 나눗셈이나 선택되지 않은 분기의 오류를 전파하지 않는 조건문은 각자의 오류 규칙을 유지한다.
+
+배분의 `Participant.claim`과 `cap`은 [Relation.Bounds](LexKernel/Semantics/FiniteRelation.lean)를 사용한다. 정수 범위는 `Relation.Bounds.ofInterval`로 변환한다. 결과가 `none`이면 배분 가능한 금액이 없고, `some (.exact 0)`은 0원이 확정됐다는 뜻이다. [배분 건전성](LexKernel/Semantics/AllocationSafety.lean)은 각 행의 기여와 한도가 허용한 집합 안에 있다는 가정에서 성립한다.
