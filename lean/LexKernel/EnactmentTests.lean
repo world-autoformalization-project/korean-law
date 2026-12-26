@@ -188,6 +188,33 @@ private def attack := {grant with
 #guard (check first.2 [grant,{exercise with exerciseAt := none},start]).toOption.isNone
 #guard (check first.2 [grant,exercise,{start with rank := .statute}]).toOption.isNone
 #guard (check first.2 [{grant with rank := .statute},exercise,start]).toOption.isNone
+
+-- The exercise and producer can present different views of one power.
+-- The designated holder's role and each named grant's rank stay fixed.
+private def subjectView := {exercise with
+  pre := .supportedBy grant.id (.position power.correlative)}
+#guard (check first.2 [grant,subjectView,start]).toOption == some ([.tTrue],true)
+#guard (check first.2 [{grant with primary := .position power.correlative},exercise,start]).toOption ==
+  some ([.tTrue],true)
+#guard (check first.2 [{grant with rank := .statute},subjectView,start]).toOption.isNone
+#guard (check first.2 [grant,{exercise with pre := .supportedBy grant.id (.position power.opposite)},
+  start]).toOption.isNone
+#guard (run {plan with measures := [{enact with power := power.correlative}]} [first] first.2).toOption.isNone
+
+private def supplementary : Position := .power "C" "D" {id := "sign"}
+private def extraGrant (k : Position) (rank : NormRank) := do
+  let low := {grant with id := "supplement",rank,primary := .position supplementary}
+  let act := {exercise with pre := .both exercise.pre (.supportedBy low.id (.position k))}
+  check first.2 [grant,low,act,start]
+
+#guard (extraGrant supplementary .constitution).toOption == some ([.tTrue],true)
+#guard (extraGrant supplementary.correlative .constitution).toOption == some ([.tTrue],true)
+private def rejectedRank (k : Position) :=
+  match extraGrant k .statute with
+  | .error e => e == "insufficient grant rank"
+  | .ok _ => false
+#guard rejectedRank supplementary
+#guard rejectedRank supplementary.correlative
 -- An unrelated power, a second producer of the same power and a fallback
 -- branch all fail even if they independently support the institutional act.
 private def foreignPower := {grant with primary := .position (.power "A" "B" {id := "appoint"})}

@@ -74,6 +74,18 @@ private def run (rules : List StatutoryRule) (c := input mar) : Except String (T
   return (r.act.power,r.state c rs)
 
 private def start := change "receipt" false
+
+private def subject : Position := .liability "B" "A" {id := "change"}
+private def bySubject (p : Position) := {start with
+  pre := spec.condition (.supportedBy grant.id (.position p)) "exercised"}
+
+#guard (run [grant,bySubject subject]).toOption == some (.tTrue,.tTrue)
+#guard (run [{grant with primary := .position subject},start]).toOption == some (.tTrue,.tTrue)
+#guard (run [grant,bySubject subject.opposite]).toOption.isNone
+#guard (run [grant,bySubject (.liability "A" "B" {id := "change"})]).toOption.isNone
+#guard (run [grant,bySubject (.liability "B" "A" {id := "change",refrain := true})]).toOption.isNone
+#guard (run [grant,bySubject (.liability "B" "A" {id := "change",qualifiers := [("asset","other")]})]).toOption.isNone
+
 private def stop := change "end" true
 private def incomplete := {grant with source := {grant.source with startDate := mar}}
 private def late := {incomplete with closedHistory := true}

@@ -80,6 +80,24 @@ private def attack (k : Judgment) := {grant with
 #guard (run (record none) [] {spec with performances := [⟨"grant",authority⟩]}).toOption.isNone
 #guard (run (record none) [] {spec with duty := .power "a" "b" {id := "transfer"}}).toOption.isNone
 
+-- A creditor's claim can declare this debt. The obligation still names a
+-- debtor, and the grant to receive performance still names a power.
+private def debtAs (declared : Position) (duty := spec.duty) := do
+  let loan := {origin with primary := .position declared,obligation := some {spec with duty}}
+  let pay := {transfer with
+    pre := .both (.supportedBy grant.id (.position (.liability "creditor" "borrower" {id := "transfer"})))
+      (.fact "received" "payment received")}
+  let c := record (some 7)
+  let rules := [loan,grant,pay,late]
+  let p ← buildProgram [{lawPath := "example",title := "example",statuteId := "example",rules}] c
+  let some r := (p.effectsAt c .pleadingClosure).obligations.head? | throw "missing obligation"
+  return (r.created,r.discharged,r.spec.duty)
+
+#guard (debtAs spec.duty.correlative).toOption == some (.tTrue,.tTrue,spec.duty)
+#guard (debtAs spec.duty.opposite).toOption.isNone
+#guard (debtAs (.claim "borrower" "creditor" {id := "repay"})).toOption.isNone
+#guard (debtAs spec.duty spec.duty.correlative).toOption.isNone
+
 -- Release and performance both extinguish the obligation. Only the first
 -- can explain the extinction. Neither declaration order nor a tie breaks it.
 private def alternatives (a b : Option Nat) (status := Truth3.tTrue) :=
