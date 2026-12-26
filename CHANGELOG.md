@@ -182,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Build the runtime closure for evaluation and native CI. Keep the complete Lean library in required proof verification and local checks.
 - Declare conditional changes on the original rule. Generate all branches at linkage, keep admission exclusions separate from counterproof, and require a complete disposition when changing conclusions.
 - Report `UNRESOLVED` when no negative cycle survives the one-step check. Preserve the former structural label and report positive recursion and signed witnesses in `cycleDiagnostics`.
 - Bind tables, constraints, external premises and inquiry scopes to the declaration set used for selection. Index prospective links by their candidates and share the ordinary linker with enactment replay.

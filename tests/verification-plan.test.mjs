@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { testPlan, scenarioFiles } from "../scripts/verification.mjs";
+import { nativeSuite, testPlan, scenarioFiles } from "../scripts/verification.mjs";
 
 const entries = readdirSync("tests");
 test("CI runs the entire local test inventory exactly once", () => {
@@ -25,4 +25,13 @@ test("no worker can silently succeed with an invalid or missing suite", () => {
   for (const name of [...plan.architecture,...plan.native,...plan.harness])
     assert.throws(() => testPlan(entries.filter(x => x !== name)), /invalid/);
   assert.throws(() => testPlan([...plan.architecture,...plan.native,...plan.harness]), /no scenario/);
+});
+
+test("only an explicit native suite may build just the engines during verification", () => {
+  assert.equal(nativeSuite([]), false);
+  assert.equal(nativeSuite(["--native-suite"]), true);
+  for (const args of [["--native"], ["--native-suite","--native-suite"],
+    ["--scenario-suite"], ["--native-suite","suite-1"]]) {
+    assert.throws(() => nativeSuite(args), /invalid test suite/);
+  }
 });
