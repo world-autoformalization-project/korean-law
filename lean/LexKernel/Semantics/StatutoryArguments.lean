@@ -30,6 +30,60 @@ private def Target.ruleName : Justification.Target → Option String
   | .inference id | .undercut id => some id
   | _ => none
 
+/-- The declaration vocabulary authorizes a public read, never a witness
+    or a new producer. External questions are already registered by the
+    statutory compiler and remain open without direct stipulations. -/
+private def declared (p : Program) :=
+  p.externalPremises ++ p.editions.flatMap StatutoryRule.claims
+
+def requested (d : Dispute) :=
+  ((d.arguments.flatMap (·.premises)).map Judgment.canonical).eraseDups
+
+def extraPremises (p : Program) (d : Dispute) :=
+  let allowed := declared p
+  (requested d).filter fun k => !p.keys.contains k && allowed.contains k
+
+theorem extraPremises_iff (p : Program) (d : Dispute) (k : Judgment) :
+    k ∈ extraPremises p d ↔ k ∈ requested d ∧ k ∉ p.keys ∧
+      (k ∈ p.externalPremises ∨ ∃ r ∈ p.editions, k ∈ r.claims) := by
+  simp [extraPremises,declared]
+
+/-- Register only the public questions demanded by the argument network.
+    No rule is imported and no new ground is stipulated. -/
+def withPremises (p : Program) (d : Dispute) : Program :=
+  let extra := extraPremises p d
+  if extra.isEmpty then p else
+    {p with
+      keys := p.keys ++ extra
+      uncovered := p.uncovered ++ coverageAt p.editions p.rules extra p.closedSlice}
+
+theorem withPremises_unchanged (p : Program) (d : Dispute)
+    (none : extraPremises p d = []) : withPremises p d = p := by
+  simp [withPremises,none]
+
+theorem withPremises_read (p : Program) (d : Dispute) (k : Judgment)
+    (read : k ∈ extraPremises p d) :
+    k ∈ (withPremises p d).keys ∧
+      (withPremises p d).openPremise k =
+        (p.openPremise k || (coverageAt p.editions p.rules (extraPremises p d) p.closedSlice).any
+          (·.1 == k)) := by
+  simp only [withPremises]
+  split
+  · rename_i empty
+    simp [List.isEmpty_iff.mp empty] at read
+  · simp [Program.openPremise, read, Bool.or_assoc]
+
+theorem withPremises_retains (p : Program) (d : Dispute) :
+    let q := withPremises p d
+    q.rules = p.rules ∧ q.editions = p.editions ∧ q.origins = p.origins ∧
+    q.externalPremises = p.externalPremises ∧ q.closedSlice = p.closedSlice ∧
+    ∀ i, i < p.keys.length → q.keys[i]? = p.keys[i]? := by
+  simp only [withPremises]
+  split
+  · simp
+  · simp only [Program.origins, true_and]
+    exact fun i h => List.getElem?_append_left h
+
 private def observation (c : Case) : EvidenceRef → Option (EpistemicStatus String)
   | .fact k => evidence c k
   | .slot k => c.slot k
@@ -55,11 +109,11 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
   let c := raw.atRecord
   let laws := p.rules.map (·.id)
   let reserved := laws ++ p.editions.map (·.id) ++ p.origins.map Prod.fst
-  let statutory := p.keys ++ p.editions.flatMap StatutoryRule.claims
+  let statutory := p.keys ++ declared p
   let args := d.arguments.map (·.id)
   let ids := laws ++ args
   unless args.eraseDups == args && !args.any isBlankString do throw "ambiguous argument"
-  let keys := p.keys ++ d.arguments.map (·.conclusion.canonical)
+  let keys := statutory ++ d.arguments.map (·.conclusion.canonical)
   for a in d.arguments do
     if reserved.contains a.id || reserved.contains a.inference || isBlankString a.inference then
       throw "reserved or empty inference"
@@ -152,6 +206,8 @@ private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) 
 
 structure Resolution where
   private mk ::
+  /-- Exact statutory program underlying both sides of an audit. -/
+  selection : Program
   /-- Compiled graph for procedural closure. Indices are shared by all layers. -/
   program : CoreProgram
   decision : Decision
@@ -165,13 +221,13 @@ private def evaluate (p : Program) (c : Case) (plans : List Plan) : Resolution :
     (prog,refEvalProgram prog env layer)
   let adj := run .adjudicative
   let last := if c.procedure == .civilPleading then run .pleadingClosure else adj
-  ⟨last.1, ⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
+  ⟨p,last.1, ⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
 
 /-- Resolve a checked selection. The record is inferred from the selection,
     so it cannot be exchanged for another record at the same date. -/
 def resolve {laws c slice} (s : UnstipulatedProgram laws c slice)
     (ctx : Context) (d : Dispute) (warrants : List Warrant := []) : Except String Resolution := do
-  return evaluate s.program c (← prepare s ctx d warrants)
+  return evaluate (withPremises s.program d) c (← prepare s ctx d warrants)
 
 /-- Argument evidence consults the ordered declarations, independently
     of how a source package was split into files. -/
@@ -243,19 +299,32 @@ private theorem extend_wf (base : CoreProgram) (plans : List Plan) (l : EvalLaye
   · exact h r hb
   · exact ⟨premises_wf _ _ _ (.inl rfl), True.intro⟩
 
-/-- The extra conditions preserve the premise required by the universal WFS
-    theorem even if the signed graph has cycles. -/
-theorem resolution_wf {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r)
-    (base : ∀ l, (s.program.historyLayer c.atRecord l).wf) : r.program.wf := by
+private theorem resolved_as {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
+    ∃ plans, r = evaluate (withPremises s.program d) c plans := by
   unfold resolve at h
   cases h' : prepare s ctx d ws with
   | error e => rw [h'] at h; contradiction
   | ok plans =>
     rw [h'] at h
-    change Except.ok (evaluate s.program c plans) = Except.ok r at h
-    cases h
-    simp only [evaluate]
-    split <;> exact extend_wf _ _ _ (base _)
+    change Except.ok (evaluate (withPremises s.program d) c plans) = Except.ok r at h
+    exact ⟨plans,(Except.ok.inj h).symm⟩
+
+/-- The program kept for an independent baseline was enriched exactly once. -/
+theorem selection_eq {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
+    r.selection = withPremises s.program d := by
+  obtain ⟨_,rfl⟩ := resolved_as s ctx d ws r h
+  rfl
+
+/-- The extra conditions preserve the premise required by the universal WFS
+    theorem even if the signed graph has cycles. -/
+theorem resolution_wf {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r)
+    (base : ∀ l, ((withPremises s.program d).historyLayer c.atRecord l).wf) : r.program.wf := by
+  obtain ⟨_,rfl⟩ := resolved_as s ctx d ws r h
+  simp only [evaluate]
+  split <;> exact extend_wf _ _ _ (base _)
 
 end LexKernel.Semantics.StatutoryArguments

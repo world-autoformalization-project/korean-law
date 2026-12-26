@@ -42,7 +42,8 @@ def operativeLayer (c : Case) : EvalLayer :=
 
 theorem closure_eq {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
     (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
-    r.decision.closure = refEvalProgram r.program (s.program.environment c.atRecord) (operativeLayer c) := by
+    r.decision.closure = refEvalProgram r.program
+      ((withPremises s.program d).environment c.atRecord) (operativeLayer c) := by
   unfold resolve at h
   obtain ⟨z,rfl⟩ := success _ _ _ h
   obtain ⟨_,_,_,_,procedure,_⟩ := c
@@ -65,13 +66,21 @@ def Resolution.Sound (r : Resolution) (p : Program) (c : Case) : Prop :=
 
 theorem resolve_sound {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
     (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
-    r.Sound s.program c := by
-  have hw := resolution_wf s ctx d ws r h (s.program.historyLayer_wf c.atRecord)
-  let f := r.operative s.program c hw
+    r.Sound (withPremises s.program d) c := by
+  have hw := resolution_wf s ctx d ws r h ((withPremises s.program d).historyLayer_wf c.atRecord)
+  let f := r.operative (withPremises s.program d) c hw
   have same : r.decision.closure = f.eval := closure_eq s ctx d ws r h
   refine ⟨hw, ?_⟩
   rw [same]
   exact ⟨f.stable,fun _ => f.encloses⟩
+
+/-- When all public questions already have coordinates, soundness is
+    stated directly over the original statutory selection. -/
+theorem resolve_sound_selected {laws c slice} (s : UnstipulatedProgram laws c slice)
+    (ctx : Context) (d : Dispute) (ws : List Warrant) (r : Resolution)
+    (h : resolve s ctx d ws = .ok r) (known : extraPremises s.program d = []) :
+    r.Sound s.program c := by
+  simpa only [withPremises_unchanged s.program d known] using resolve_sound s ctx d ws r h
 
 /-- Includes public judgments and producer-specific paths via their offsets
     in the combined graph. Unresolved coordinates may still be refined. -/
@@ -102,7 +111,7 @@ theorem Resolution.Sound.definite {p : Program} {c : Case} {r : Resolution} (h :
 theorem resolveCase_sound (laws : List StatutePackage) (c : Case) (ctx : Context)
     (d : Dispute) (ws : List Warrant) (r : Resolution)
     (h : resolveCase laws c ctx d ws = .ok r) :
-    ∃ p, buildProgram laws c = .ok p ∧ r.Sound p c := by
+    ∃ p, buildProgram laws c = .ok p ∧ r.Sound (withPremises p d) c := by
   unfold resolveCase at h
   cases hs : selectUnstipulated laws c with
   | error _ => rw [hs] at h; contradiction
@@ -125,7 +134,7 @@ def resolveArguments (ctx : Context) (d : Dispute) (ws : List Warrant := []) :
   resolve j.toUnstipulatedProgram ctx d ws
 
 theorem arguments_sound (ctx : Context) (d : Dispute) (ws : List Warrant) (r : Resolution)
-    (h : j.resolveArguments ctx d ws = .ok r) : r.Sound j.program raw :=
+    (h : j.resolveArguments ctx d ws = .ok r) : r.Sound (withPremises j.program d) raw :=
   resolve_sound j.toUnstipulatedProgram ctx d ws r h
 
 end LexKernel.CyclicComposition.Joint
