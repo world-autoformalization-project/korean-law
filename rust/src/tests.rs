@@ -132,14 +132,15 @@ fn bfs_does_not_accept_arbitrary_failure_as_counterexample() {
         .iter_mut()
         .find(|p| p["expectedOutcome"] == "MUST_VIOLATE_INVARIANT")
         .unwrap();
-    assert!(protocol::bfs(p).is_ok());
+    assert!(protocol::Model::parse(p).and_then(|m| m.bfs()).is_ok());
     let expected = p["expectedViolatedInvariant"].clone();
     p["expectedViolatedInvariant"] = json!("WrongInvariant");
-    assert!(protocol::bfs(p).is_err());
+    assert!(protocol::Model::parse(p).and_then(|m| m.bfs()).is_err());
     p["expectedViolatedInvariant"] = expected;
     p["transitions"] = json!([]);
     p["terminalCondition"] = json!({"op":"const","value":false});
-    assert!(protocol::bfs(p)
+    assert!(protocol::Model::parse(p)
+        .and_then(|m| m.bfs())
         .unwrap_err()
         .to_string()
         .contains("deadlock"));
@@ -210,8 +211,9 @@ fn relocking_a_source_does_not_approve_it() {
 fn protocol_checks_even_unreachable_updates_and_short_circuits() {
     let models = read("../tla/protocols.json").unwrap();
     for p in array(&models).unwrap() {
-        protocol::bfs(p).unwrap();
-        protocol::project(p).unwrap();
+        let checked = protocol::Model::parse(p).unwrap();
+        checked.bfs().unwrap();
+        let _ = checked.project();
     }
     let pass = array(&models)
         .unwrap()
@@ -230,8 +232,7 @@ fn protocol_checks_even_unreachable_updates_and_short_circuits() {
     short["invariants"][0]["expr"] =
         json!({"op":"or","args":[{"op":"const","value":true},{"op":"var","name":"absent"}]});
     for invalid in [unknown, empty, shadow, hidden, short] {
-        assert!(protocol::bfs(&invalid).is_err());
-        assert!(protocol::project(&invalid).is_err());
+        assert!(protocol::Model::parse(&invalid).is_err());
     }
 }
 
