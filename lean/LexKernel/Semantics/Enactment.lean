@@ -109,10 +109,6 @@ private def Plan.validate (p : Plan) : Except String Unit := do
     unless Date.parse m.date.iso == some m.date do throw "invalid change date"
     if let some t := m.change.text then
       checkText t m rank
-      for r in t.rules do
-        for edge in r.overrides do
-          unless catalog.any (fun target => target.id == edge.target && target.rank.level ≤ r.rank.level) do
-            throw "missing or superior override target"
     for r in target.rules do
       checkDelegation grant r
     if let .replace _ next := m.change then
@@ -130,6 +126,7 @@ private def Plan.compile (plan : Plan) (_valid : plan.validate = .ok ())
     (packages : List StatutePackage) (raw : Case) : Except String Program := do
   let rules ← checkRuleStructure packages
   checkJudgmentLinks rules (packages.flatMap (·.stipulable) ++ plan.candidates.flatMap (·.claims))
+  checkOverrides rules plan.candidates
   Internal.selectUnlinked packages rules raw []
 
 /-- An ordinary assessment uses the public builder. A replay must instead

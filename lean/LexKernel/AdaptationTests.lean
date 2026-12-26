@@ -24,4 +24,21 @@ private def other := {base with id := "other"}
 #guard (expandMutatis [inherited,adapt (some "ghost"),other]).toOption.isNone
 #guard (expandMutatis [inherited,adapt (some "other"),other]).isOk
 
+private def checked (rules : List StatutoryRule) :=
+  checkedRules [{lawPath := "test", statuteId := "test", title := "test", rules}]
+
+-- The generated attack has the rank of the adapting provision.
+private def invalidator := {base with
+  authorizes := ["topic"], overrides := [⟨other.id,.invalidate,.lexSpecialis⟩]}
+private def borrower := adapt (some other.id)
+private def inferior := {borrower with rank := .contract}
+#guard (checked [invalidator,borrower,other]).isOk
+#guard (checked [invalidator,inferior,other]).toOption.isNone
+#guard ((checked [invalidator,inferior,{other with rank := .contract}]).toOption.bind (·.getLast?)).any
+  fun r => r.id == "borrowed" && r.rank == .contract && r.authorizes.isEmpty
+
+-- A candidate can resolve an unreleased target only in its absence.
+#guard (checkOverrides [invalidator] [other]).isOk
+#guard (checkOverrides [invalidator,{other with rank := .constitution}] [other]).toOption.isNone
+
 end LexKernel.AdaptationTests
