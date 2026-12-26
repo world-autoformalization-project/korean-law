@@ -20,6 +20,8 @@
 
 ## 선언과 출처
 
+[같은 판본 안의 조건부 변경](../docs/semantics/well-founded-semantics.md#같은-판본-안의-조건부-변경)은 `Revision.authority`에 수권 규칙 ID를 지정하고 해당 규칙의 결론에 `Judgment.revision`으로 원경로와 변경 경로를 명시한다. [등록 검사](LexKernel/NormativeIR/Revision.lean)는 준용 전개 전에 변경 권한과 우선순위에 따른 전제의 연결을 검사한다.
+
 `Slot`은 증명 기준과 부담자가 있는 사실 질문이다. `OpenSlot`은 사실 질문과 법적 평가를 구분한다. [StatutorySlot](LexKernel/Semantics/ObservationKeys.lean)은 해당 질문이 등장한 규칙과 요건·예외 구분을 함께 보관한다. 별도 레이블이나 부담자 복사본을 받지 않는다. 기존에 이 구조체를 직접 만들던 코드는 `StatutoryRule.slotSites`나 `Program.slotSites`를 사용한다. `SlotKind`는 경험적 단위, 규범적 평가, 재량 및 일반조항이라는 독립적인 검토 관점을 표현한다. `normativeSlot`에는 증명책임자를 기재하지 않는다. 이미 선언된 질문을 자동으로 특정 검토 관점에 배정하지 않는다.
 
 법령 선언은 `Core`와 `NormativeIR`에만 의존합니다. `Semantics`가 선언을 실행식으로 옮깁니다. 요건사실의 네 역할은 `PropositionRole`로 통일하고, 절차상 위험이 어느 편에 있는지는 `PropositionRole.toBurdenRole`로 정합니다. 기존 `BurdenRoleIR`을 직접 참조하는 Lean 코드는 `LexKernel.PropositionRole`을 사용합니다. 권리저지사실의 이름은 공개 형식과 같은 `obstructive`입니다.
