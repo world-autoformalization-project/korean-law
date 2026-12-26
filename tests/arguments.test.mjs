@@ -52,6 +52,30 @@ test("contextual preference blocks an attack only in its own issue and stage", (
   }
 });
 
+test("an indirect reverse path defeats a preference without licensing indirect preference", () => {
+  const third = {...network.arguments[0], id: "third", inference: "context", conclusion: "other"};
+  const chain = [preference, {...preference, stronger: "narrow", weaker: "third"}];
+  const back = {...preference, stronger: "third", weaker: "broad"};
+  const cycle = {
+    ...network, arguments: [...network.arguments, third],
+    attacks: [network.attacks[0], {attacker: "third", target: "narrow"}, {attacker: "broad", target: "third"}],
+    preferences: [...chain, back],
+  };
+  const [closed, reordered, open, separate] = lines([
+    cycle, {...cycle, preferences: cycle.preferences.toReversed()},
+    {...cycle, preferences: chain, attacks: [{attacker: "third", target: "broad"}]},
+    {...cycle, preferences: [...chain, {...back, context: {...context, stage: "initial"}}]},
+  ]);
+  for (const row of [closed, reordered]) {
+    assert.deepEqual(row.conclusions, {included: "unknown", excluded: "unknown", other: "unknown"});
+    assert.ok(row.preferences.every(p => !p.active));
+    assert.ok(row.attacks.every(a => !a.blockedByPreference));
+  }
+  assert.equal(open.attacks[0].blockedByPreference, false);
+  assert.equal(open.conclusions.included, "false");
+  assert.deepEqual(separate.preferences.map(p => p.active), [true, true, false]);
+});
+
 test("an attack on a named inference leaves another producer of its conclusion intact", () => {
   const extra = {...network.arguments[0], id: "extra", inference: "independent"};
   const [row] = lines([{...network, arguments: [...network.arguments, extra]}]);
