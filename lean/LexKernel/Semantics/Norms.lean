@@ -7,6 +7,11 @@ namespace LexKernel
 def NormRef.matches (n : NormRef) (r : StatutoryRule) : Bool :=
   r.norms.any fun m => m.id == n.id && m.key.canonical == n.key.canonical
 
+theorem NormRef.matches_correlative (id : NormId) (p : Position) (r : StatutoryRule) :
+    (NormRef.mk id (.position p.correlative)).matches r =
+    (NormRef.mk id (.position p)).matches r := by
+  simp [NormRef.matches,Judgment.canonical,correlative_identity]
+
 private def sameScope (a b : StatutoryRule) : Bool :=
   let scope := fun (r : StatutoryRule) =>
     r.transition.map fun t => (t.identity,t.jurisdiction,t.act,t.event,t.afterMonths)

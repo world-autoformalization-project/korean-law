@@ -381,13 +381,33 @@ private def equation (nodes : List Node) (initial : State) (clock : Clock)
           else none
       ⟨id,s.base n,needs⟩
 
+/-- Use the same membership relation as norm lowering. The declaration
+    need not use the same side of a correlative position as its reader. -/
+def readsExerciseNorm (nodes : List Node) (r : StatutoryRule) : Bool :=
+  r.normPremises.any fun n => nodes.any fun x => n.matches x.rule
+
+/-- No active or fallback ground of a permitted family read can be a
+    constrained exercise, for any selection at any replay date. -/
+theorem no_exercise_ground {nodes : List Node} {r : StatutoryRule}
+    (closed : readsExerciseNorm nodes r = false)
+    {n : NormRef} (premise : n ∈ r.normPremises) {x : Node} (exercise : x ∈ nodes)
+    (editions selected : List StatutoryRule) :
+    x.rule ∉ n.grounds editions selected := by
+  intro ground
+  have matched : n.matches x.rule = true := by
+    simp only [NormRef.grounds] at ground
+    split at ground <;> exact (List.mem_filter.mp ground).2
+  have used : readsExerciseNorm nodes r = true :=
+    List.any_eq_true.mpr ⟨n,premise,List.any_eq_true.mpr ⟨x,exercise,matched⟩⟩
+  rw [closed] at used
+  contradiction
+
 /-- Keep the causal test separate from source WFS. A constrained result
     must not leak back through the unconstrained statutory path. -/
 private def checkBoundary (rules : List StatutoryRule) (nodes : List Node) (raw : Case) :
     Except String Unit := do
   let claims := nodes.flatMap (·.rule.claims)
   let paths := nodes.map (·.rule.id)
-  let norms := nodes.flatMap (·.rule.norms)
   for n in nodes do
     if n.rule.scopedEffect.isSome then
       throw ("scoped effect requires a separate effect query: " ++ n.rule.id)
@@ -398,7 +418,7 @@ private def checkBoundary (rules : List StatutoryRule) (nodes : List Node) (raw 
     if n.state.any (fun a => (raw.fact a.observation).isSome) then
       throw ("supply dated initial state separately: " ++ n.rule.id)
   for r in rules do
-    if r.normPremises.any (norms.contains ·) || (r.leaves.any fun
+    if readsExerciseNorm nodes r || (r.leaves.any fun
       | .judgment k => claims.contains k.canonical
       | .supportedBy id _ => paths.contains id
       | _ => false) then throw ("unconstrained exercise dependency: " ++ r.id)
