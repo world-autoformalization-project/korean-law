@@ -1,3 +1,4 @@
+import LexKernel.NormativeIR.Revision
 import LexKernel.Semantics.Inquiries
 import LexKernel.Semantics.Adaptation
 import LexKernel.Semantics.Norms
@@ -224,7 +225,9 @@ theorem checkJudgmentLinks_iff (rules : List StatutoryRule) (declared : List Jud
 /-- Structural checks shared by ordinary compilation and enactment replay.
     Public links still need the vocabulary of the respective declaration set. -/
 def checkRuleStructure (packages : List StatutePackage) : Except String DeclarationSet := do
-  let rules ← expandMutatis (packages.flatMap (·.rules))
+  let declared := packages.flatMap (·.rules)
+  checkRevisions declared
+  let rules ← expandMutatis declared
   let ids := rules.map (·.id)
   if ids.any isBlankString then throw "blank rule identifier"
   unless ids.eraseDups == ids do throw "duplicate rule"
