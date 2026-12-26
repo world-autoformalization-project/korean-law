@@ -339,3 +339,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 예를 들어 `(허가 ∧ 신고) ∨ (허가 ∧ 통지)`에는 허가가 필요합니다. `허가 ∨ 신고`에는 허가가 등장해도 허가 없이 성립하는 경로가 있습니다. 미리 선택하는 대체 조건도 두 경로를 모두 검사합니다. 부정 아래에 들어간 항목으로 적극적 권한을 부여하지 않습니다.
 
 [PositiveSupport](LexKernel/Semantics/PositiveSupport.lean)의 `Program.active_requiresPositive`는 각 평가 층위와 고정점의 양쪽 경계에서 규칙이 활성화되면 그 경계에서 인정되는 전제의 출현이 하나 이상 있음을 증명합니다. 상한의 가능성은 그 전제를 확정하지 않습니다. 이 검사는 충분조건이며 이중 부정을 포함한 모든 논리적 필연성을 탐색하지 않습니다.
+
+[DatedEffects](LexKernel/Semantics/DatedEffects.lean)는 전이 합성에 쓰이는 날짜마다 원본 기록을 다시 선택하고 이력 계산과 전이 검사를 수행합니다. [행사의 선행 요건](../docs/semantics/causal-composition.md)과 [지역 효과](../docs/semantics/local-effects.md)는 이 계산을 공유합니다.

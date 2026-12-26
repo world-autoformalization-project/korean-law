@@ -163,4 +163,25 @@ private def bypass := {exercise "b" with pre := .both (spec "b" "b").authorizati
 #guard runCase alternate {data with
   fact := fun k => if k == "permit" then some (.flag true) else data.fact k} [blocked] "first" == none
 
+-- A stand-alone truth equation is no longer a certified computation.
+example {laws c layer needs target initial clock}
+    (r : Result laws c layer needs target initial clock) (_other : Case) (_goal : String) :
+    Result laws c layer needs target initial clock := by
+  fail_if_success exact ⟨[],⟨"unregistered",.tTrue,[]⟩,[]⟩
+  fail_if_success exact (show Result laws _other layer needs target initial clock from r)
+  fail_if_success exact (show Result laws c layer needs _goal initial clock from r)
+  fail_if_success exact {r with toTrace := {r.toTrace with goal := ⟨"unregistered",.tTrue,[]⟩}}
+  exact r
+
+example {laws c layer needs target initial clock message}
+    (failed : run laws c needs target initial clock layer = .error message) :
+    ¬ Nonempty (Result laws c layer needs target initial clock) := by
+  rintro ⟨r⟩
+  rw [r.replay] at failed
+  contradiction
+
+#guard (run [] same [] "unregistered" (fun _ => .tTrue)).toOption.isNone
+#guard (run [law pair] {same with timeline := {same.timeline with asOf := day 33}}
+    [] "a" (fun _ => .tTrue)).toOption.isNone
+
 end LexKernel.CausalComposition.Tests

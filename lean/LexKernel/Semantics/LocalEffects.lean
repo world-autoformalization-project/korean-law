@@ -1,4 +1,4 @@
-import LexKernel.Semantics.CheckedResult
+import LexKernel.Semantics.DatedEffects
 import LexKernel.Semantics.CessationSet
 
 /-! Local composition of supported transitions. The shared algebra describes
@@ -270,48 +270,33 @@ def Step.projected (s : Step) (laws : List StatutePackage) (raw : Case)
 
 /-- Rebuild the active edition and WFS at this day. Changing only the
     StateQuery would retain support and disclosure from a different day. -/
-private def project (laws : List StatutePackage) (raw : Case) (layer : Semantics.EvalLayer)
+private def project {laws raw layer} (s : DatedEffects laws raw layer)
     (id : String) (needs : Option Relation) (target : Point) :
-    Except String {s : Step // s.projected laws raw layer} := do
-  let day := target.2
-  if raw.timeline.asOf.lt day || !day.isValid then throw "invalid local date"
-  let c := raw.withCutoff day
-  let p ← certifyResult (buildProgram laws c)
-  let rows ← certifyResult (p.val.effectsAt c layer).transitions
-  let [r] := rows.val.attach.filter (·.val.rule == id) | throw ("missing or ambiguous transition: " ++ id)
+    Except String {step : Step // step.projected laws raw layer} := do
+  let [r] := s.rows.attach.filter (·.val.rule == id) | throw ("missing or ambiguous transition: " ++ id)
   unless relation r.val == target.1 do throw ("wrong transition address: " ++ id)
   match e : r.val.act.basis with
   | .exercise =>
     if h : r.val.supersedes = [] ∧ r.val.permanentSupersession = false then
-      return ⟨⟨day,r.val,needs,e,h.1,h.2⟩,p.val,rows.val,p.property,rows.property,r.property⟩
+      return ⟨⟨s.day,r.val,needs,e,h.1,h.2⟩,s.at_own_date r.val r.property⟩
     throw ("unsupported displacement: " ++ id)
   | .assessed .. => throw ("expected exercise: " ++ id)
 
-structure Result (laws : List StatutePackage) (raw : Case) (layer : Semantics.EvalLayer) where
+structure Trace (laws : List StatutePackage) (raw : Case) (layer : Semantics.EvalLayer) where
   target : Point
   observations : List {s : Step // s.projected laws raw layer}
   initial : State
 
-variable {laws : List StatutePackage} {raw : Case} {layer : Semantics.EvalLayer}
-
-def Result.steps (r : Result laws raw layer) := r.observations.map Subtype.val
-
-theorem Result.at_own_date (r : Result laws raw layer) (s : Step) (h : s ∈ r.steps) :
-    s.projected laws raw layer := by
-  obtain ⟨v,_,rfl⟩ := List.mem_map.mp h
-  exact v.property
-
-def Result.answer (r : Result laws raw layer) := Step.replay r.steps r.initial r.target
-
 /-- Trace the required points backwards, then apply the resulting dated
     steps in the caller's order. A previous request may need several days.
     A later request cannot supply a missing premise of an earlier one. -/
-def run (laws : List StatutePackage) (raw : Case) (requests : List Request)
+private def compute (laws : List StatutePackage) (raw : Case) (requests : List Request)
     (target : String) (initial : State) (layer := Semantics.EvalLayer.adjudicative) :
-    Except String (Result laws raw layer) := do
-  if !raw.stipulations.isEmpty || !raw.derivedKeys.isEmpty then throw "expected original observations"
-  let rules ← checkedRules laws
+    Except String (Trace laws raw layer) := do
+  let catalog ← prepareCatalog laws
+  let rules := catalog.rules
   let goal : Point := (← address rules target,raw.timeline.asOf)
+  let now ← DatedEffects.read catalog raw layer raw.timeline.asOf
   let mut points := [goal]
   let mut steps := []
   for request in requests.reverse do
@@ -320,12 +305,42 @@ def run (laws : List StatutePackage) (raw : Case) (requests : List Request)
     -- Prepending in ascending order keeps a single request from
     -- supplying its own earlier premise at another queried day.
     for x in (points.filter (·.1 == dest)).mergeSort (fun a b => a.2.le b.2) do
-      let s ← project laws raw layer request.producer needs x
+      let snapshot ← if x.2 == now.day then pure now else DatedEffects.read catalog raw layer x.2
+      let s ← project snapshot request.producer needs x
       steps := s :: steps
       if s.val.writes.hit x then
         if let some y := s.val.reads then
           unless points.contains y do points := y :: points
   return ⟨goal,steps,initial⟩
+
+structure Result (laws : List StatutePackage) (raw : Case) (layer : Semantics.EvalLayer)
+    (requests : List Request) (targetId : String) (start : State)
+    extends Trace laws raw layer where
+  private mk ::
+  computed : compute laws raw requests targetId start layer = .ok toTrace
+
+def run (laws : List StatutePackage) (raw : Case) (requests : List Request)
+    (target : String) (initial : State) (layer := Semantics.EvalLayer.adjudicative) :
+    Except String (Result laws raw layer requests target initial) :=
+  (certifyResult (compute laws raw requests target initial layer)).map fun r => ⟨r.val,r.property⟩
+
+variable {laws : List StatutePackage} {raw : Case} {layer : Semantics.EvalLayer}
+  {requests : List Request} {target : String} {initial : State}
+
+theorem Result.replay (r : Result laws raw layer requests target initial) :
+    run laws raw requests target initial layer = .ok r := by
+  unfold run
+  rw [certifyResult_ok r.computed]
+  rfl
+
+def Result.steps (r : Result laws raw layer requests target initial) := r.observations.map Subtype.val
+
+theorem Result.at_own_date (r : Result laws raw layer requests target initial) (s : Step) (h : s ∈ r.steps) :
+    s.projected laws raw layer := by
+  obtain ⟨v,_,rfl⟩ := List.mem_map.mp h
+  exact v.property
+
+def Result.answer (r : Result laws raw layer requests target initial) := Step.replay r.steps r.initial r.target
 
 namespace Editions
 open Cessation
