@@ -232,16 +232,27 @@ test("calendar inputs prevent fallback and report coexisting approximations",()=
   for(const [d,value] of [["2026-02-28","false"],["2026-03-01","true"],["2026-07-01","true"],["2026-07-02","false"]]){
     const out=evaluate(request(renewal.facts,{renewalDemandDate:d,leaseExpiryDate:"2026-09-01",leaseAgreementOrRenewalDate:"2024-09-01"},"2026-08-01"));
     assert.equal(out.rules[renewalId].pleadingClosure,value,d);
-    assert.ok(out.inputContradictions.includes("HL-IC-ART6_3-DATE-VS-MONTHS"));
+    const id="HL-IC-ART6_3-DATE-VS-MONTHS";
+    assert.ok(out.inputDiagnostics.some(d=>d.kind==="redundant"&&d.id===id));
+    assert.ok(!out.inputContradictions.includes(id));
   }
   const r=rent(1000,1050,null);
   r.timeline.events={lastRentAgreementOrIncreaseDate:"2025-06-01"};
   const out=evaluate(r);
   assert.equal(out.rules["RULE-HL-7-1"].pleadingClosure,"false");
-  assert.ok(out.inputContradictions.includes("HL-IC-ART7-DATE-VS-MONTHS"));
-  assert.ok(out.inputContradictions.includes("HL-IC-RENT-RATIO-CONSISTENCY"));
+  assert.ok(out.inputDiagnostics.some(d=>d.kind==="redundant"&&d.id==="HL-IC-ART7-DATE-VS-MONTHS"));
+  assert.ok(out.inputDiagnostics.some(d=>d.kind==="ratioMismatch"&&d.id==="HL-IC-RENT-RATIO-CONSISTENCY"));
+  assert.deepEqual(out.inputContradictions,["HL-IC-RENT-RATIO-CONSISTENCY"]);
   r.timeline.asOf="2026-06-02";
   assert.equal(evaluate(r).rules["RULE-HL-7-1"].pleadingClosure,"true");
+});
+test("an undefined ratio and a comparison within tolerance are not contradictions",()=>{
+  const zero=evaluate(rent(0,0,null));
+  assert.deepEqual(zero.inputDiagnostics,[{kind:"undefinedRatio",id:"HL-IC-RENT-RATIO-CONSISTENCY"}]);
+  assert.deepEqual(zero.inputContradictions,[]);
+  const boundary=evaluate(rent(1000,1015,null));
+  assert.deepEqual(boundary.inputDiagnostics,[]);
+  assert.deepEqual(boundary.inputContradictions,[]);
 });
 test("later delivery controls effect and a separate path can survive",()=>{
   const facts={housingDelivered:true,residentRegistrationFiled:true,leaseholdRegistrationCompleted:true,registrationNamesTenant:true,isPriorRegisteredTenant:false,subsequentToLeaseholdRegOrder:false};

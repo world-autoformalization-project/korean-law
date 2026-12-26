@@ -31,6 +31,18 @@
 
 정보 순서 `a ⊑ b`와 역포함 `γ(b) ⊆ γ(a)`는 불리언에서 동치입니다. 정수에서는 b에 담긴 구간이 하한 ≤ 상한을 만족할 때 동치입니다. 두 증명은 각각 `ApproxBool.infoLe_iff_gamma_subset`과 `ApproxInt.infoLe_iff_gamma_subset`입니다. 거꾸로 된 구간 [1, 0]에는 정수가 하나도 없지만 `val`은 여전히 구간을 담고 있어 공집합 표현 `⟨none, false⟩`과 정보 순서에서 같지 않습니다.
 
+## 입력 진단
+
+단일 사건과 [슬롯 가정행](slot-analysis.md)은 각각 해당 기록에서 확인할 수 있는 자료로 `inputDiagnostics`를 계산합니다. 각 항목의 `id`는 검사 선언을 가리키고 `kind`는 경고의 원인입니다.
+
+| `kind` | 검사 결과 |
+|---|---|
+| `redundant` | 구체 자료와 요약 자료가 함께 있습니다. 두 값의 일치 여부는 판단하지 않습니다. |
+| `undefinedRatio` | 비율을 계산할 기준값이 0입니다. |
+| `ratioMismatch` | 0이 아닌 기준값으로 계산한 비율과 제출한 비율의 차이가 허용 오차를 넘습니다. |
+
+기존 `inputContradictions`에는 확인된 불일치의 ID만 남습니다. 과거 이 목록에서 동시 제출을 찾던 소비자는 `inputDiagnostics`에서 `kind`가 `redundant`인 항목을 읽습니다. 두 목록이 비어 있어도 모든 관찰이 일치한다는 보장은 없습니다. 진단은 규칙의 채택이나 결론의 지지를 직접 변경하지 않습니다.
+
 ## 증명도
 
 `primaFacie` < `highProbability` < `beyondReasonableDoubt` 순으로 증명도를 비교합니다. `.fact`의 선택적 증명도와 증명 슬롯의 증명도는 각 선언에서 결정합니다. 요구 증명도가 없으면 등급의 추가 제한이 없습니다.

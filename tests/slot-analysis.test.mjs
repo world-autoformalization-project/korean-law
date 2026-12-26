@@ -27,6 +27,18 @@ const record = {
 };
 const request = (options={})=>({...record,slotAnalysis:{rule,slots:[a,b],...options}});
 
+test("assumption rows retain source diagnostics without inferring disagreement from overlap",()=>{
+  const [out] = run([request({assignments:[[true,false],[false,true]]})]);
+  const id = "HL-IC-ART6_3-CHECK-OBSERVATION-DATES";
+  assert.ok(out.inputDiagnostics.some(d=>d.kind==="redundant"&&d.id===id));
+  assert.deepEqual(out.inputContradictions,[]);
+  assert.equal(out.slotAnalysis.rows.length,2);
+  for (const row of out.slotAnalysis.rows) {
+    assert.deepEqual(row.inputDiagnostics,out.inputDiagnostics);
+    assert.deepEqual(row.inputContradictions,[]);
+  }
+});
+
 test("a question retains each statutory source without assigning legal assessments a proof policy",()=>{
   const legal = "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT";
   const input = request({slots:[a,legal],assignments:[[false,true]]});

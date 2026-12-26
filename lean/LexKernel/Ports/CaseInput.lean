@@ -5,6 +5,16 @@ import LexKernel.Semantics.Inquiries
 namespace LexKernel.Ports
 open Lean
 
+/-- Single-case and trial responses retain each cause and provide a
+    projection of just the constraints with an established discrepancy. -/
+def inputDiagnosticFields (ds : List InputDiagnostic) : Fields :=
+  let tagged := fun (kind id : String) => Json.mkObj [("kind",.str kind),("id",.str id)]
+  let rows := ds.map fun
+    | .redundant id => tagged "redundant" id
+    | .undefinedRatio id => tagged "undefinedRatio" id
+    | .ratioMismatch id => tagged "ratioMismatch" id
+  [("inputDiagnostics",toJson rows),("inputContradictions",toJson (ds.filterMap InputDiagnostic.contradiction))]
+
 /-- Common evidence channels. Scope-specific metadata belongs to a request
     or a relation row, not to the case or to its open observation maps. -/
 def recordFields : List String :=

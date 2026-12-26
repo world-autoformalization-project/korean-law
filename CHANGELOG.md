@@ -192,6 +192,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ground every review and its dispute from a single supplied registry. Batch execution accepts records directly and keeps each finding with its assessed row.
 - Bind each reviewed cutoff to one verified assessment and its original corpus, policy paths and record date. Move assumed interval projections to Cessation.Hypothetical.
 - Separate path, joint and review decoding from execution. Input codecs and standalone argument results no longer depend on the statutory effect engine.
+- Single-case and slot-trial responses now report typed `inputDiagnostics`. Consumers looking for overlapping inputs should use `kind: "redundant"`. Only established discrepancies remain in `inputContradictions`.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Check the grounds of declared overrides and use the same rank comparison for authorization, rebuttals and their public explanations.
 - Separate reported evidence from statutory attributions. Require a rebuttal route for a presumption and project either mode only on the supported primary judgment.

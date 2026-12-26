@@ -53,7 +53,7 @@ private def selections : Except String Bool := do
     if k == "specific" then some (.number 1) else none}
   return early.diagnostics.isEmpty && !early.input.present "specific" &&
     early.program.rules.map (·.id) == ["original"] &&
-    later.diagnostics == ["duplicate"] && later.input.present "specific" &&
+    later.diagnostics == [.redundant "duplicate"] && later.input.present "specific" &&
     later.program.rules.length == 2 && only.program.rules.map (·.id) == ["new"] &&
     first.diagnostics.isEmpty && !first.input.present "specific" &&
     (catalog.select input ["new"]).toOption.isNone &&

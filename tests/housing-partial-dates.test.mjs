@@ -12,7 +12,7 @@ function evaluate(events, facts, asOf="2026-06-01"){
   const out=JSON.parse(execFileSync(exe,[],{input:JSON.stringify(request)+"\n",maxBuffer:8e6}));
   assert.equal(out.error,undefined);
   return {status:id=>out.rules["RULE-HL-"+id]?.pleadingClosure,
-    warnings:out.inputContradictions};
+    warnings:out.inputDiagnostics.filter(d=>d.kind==="redundant").map(d=>d.id)};
 }
 
 const notices={tenantDemandedRenewal:false,rentPeriodsInArrearsAtExpiry:0,

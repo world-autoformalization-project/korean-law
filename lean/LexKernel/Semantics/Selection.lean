@@ -27,8 +27,8 @@ def StatutoryRule.readsProofReport (r : StatutoryRule) (active : List StatutoryR
     | _ => false
 
 private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTable)
-    (c : Case) : Except String (List String) := do
-  let mut warnings := []
+    (c : Case) : Except String (List InputDiagnostic) := do
+  let mut warnings : List InputDiagnostic := []
   for check in inputs do
     match check with
     | .assessmentContext key flag =>
@@ -58,16 +58,17 @@ private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTa
         | none | some .absent => pure ()
         | _ => throw (id ++ ": invalid number " ++ k)
     | .redundant id primary fallback =>
-      if primary.any c.present && fallback.any c.present then warnings := id :: warnings
+      if primary.any c.present && fallback.any c.present then warnings := .redundant id :: warnings
     | .ratio id a b pct tolerance =>
       match c.fact a, c.fact b, c.fact pct with
       | some (.number x), some (.number y), some (.number z) =>
-        if x == 0 || ((y-x)*10000 - x*z*100).natAbs > x.toNat*tolerance then
-          warnings := id :: warnings
+        if x == 0 then warnings := .undefinedRatio id :: warnings
+        else if ((y-x)*10000 - x*z*100).natAbs > x.natAbs*tolerance then
+          warnings := .ratioMismatch id :: warnings
       | _,_,_ => pure ()
   return warnings
 
-def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) :=
+def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List InputDiagnostic) :=
   diagnose (packages.flatMap (·.inputs)) (packages.flatMap (·.tables)) c
 
 /-- A partial historical series is an evidence gap. Explicit test slices
@@ -139,7 +140,7 @@ structure SelectedInput (raw : Case) (candidates : List StatutoryRule := []) whe
   private mk ::
   program : Program
   input : Case
-  diagnostics : List String
+  diagnostics : List InputDiagnostic
   visible : input = raw.atRecord
 
 /-- Selection reads only the linked declaration set and the new record.

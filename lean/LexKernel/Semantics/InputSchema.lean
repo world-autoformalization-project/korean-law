@@ -116,4 +116,26 @@ def checkNumericFacts (rules : List StatutoryRule) (c : Case) : Except String Un
     | some (.wonInterval _) => unless u == .won do throw ("expected won input: " ++ k)
     | _ => throw ("expected integer input: " ++ k)
 
+/-- Coexistence of detailed and summary observations says nothing about
+    their agreement. A ratio test also needs a nonzero denominator. -/
+inductive InputDiagnostic where
+  | redundant (id : String)
+  | undefinedRatio (id : String)
+  | ratioMismatch (id : String)
+  deriving DecidableEq, Repr
+
+def InputDiagnostic.contradiction : InputDiagnostic → Option String
+  | .ratioMismatch id => some id
+  | .redundant _ | .undefinedRatio _ => none
+
+theorem InputDiagnostic.contradiction_iff (ds : List InputDiagnostic) (id : String) :
+    id ∈ ds.filterMap InputDiagnostic.contradiction ↔ InputDiagnostic.ratioMismatch id ∈ ds := by
+  rw [List.mem_filterMap]
+  constructor
+  · rintro ⟨d,h,e⟩
+    cases d <;> simp [InputDiagnostic.contradiction] at e
+    exact e ▸ h
+  · intro h
+    exact ⟨.ratioMismatch id,h,rfl⟩
+
 end LexKernel

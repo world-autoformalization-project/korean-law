@@ -165,12 +165,14 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
   let missingPaths := (p.supportGaps c).map fun (id,k) =>
     Json.mkObj [("producer",.str id),("key",judgment k)]
-  let result := Json.mkObj [("normativeConflicts",normativeConflicts p c d),
+  let result := Json.mkObj (inputDiagnosticFields base.diagnostics ++ [
+    ("normativeConflicts",normativeConflicts p c d),
     ("proofSlotIds",toJson (trace.proofSlotIds none)),
     ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify trace.graph d.closure)),
     ("transitions",toJson transitions),
     ("obligations",toJson (obligationRows layers)),
-    ("inputContradictions",toJson base.diagnostics), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
+    ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")),
+    ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)])
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
   let groups := p.inquiries
