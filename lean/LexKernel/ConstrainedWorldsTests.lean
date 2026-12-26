@@ -24,7 +24,7 @@ private def rule : StatutoryRule where
 
 private def prepare (r := rule) (raw := c) :=
   SlotAnalysis.prepareTrials
-    [{lawPath := "test",statuteId := "test",title := "test",rules := [r]}]
+    [{lawPath := "test",statuteId := "test",title := "test",rules := [r],stipulable := [finding]}]
     raw r.id ["x","y"]
 
 -- A contradictory base record must fail before computing the image.

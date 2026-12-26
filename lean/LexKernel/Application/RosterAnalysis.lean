@@ -46,7 +46,7 @@ private def sampleSelection {laws raw slice} (catalog : Catalog laws) (selected 
     let active := current.program.rules.map (·.id)
     unless active.contains rule do throw ("inactive completed roster target: " ++ rule)
     let index := active.indexOf rule
-    let decision ← (checkedDecision current.program current.input).mapError fun reason =>
+    let decision ← (checkedDecision current).mapError fun reason =>
       "invalid roster completion " ++ (witness a).compress ++ ": " ++ reason
     return Sample.mk a (decision.epistemic.ruleTruth index)
       (decision.adjudicative.ruleTruth index) (decision.closure.ruleTruth index)

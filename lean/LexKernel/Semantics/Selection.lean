@@ -173,6 +173,19 @@ def DeclarationSet.select {candidates : List StatutoryRule}
     !slice.isEmpty,externalPremises,[],declarations.inquiries⟩
   return ⟨program,c,diagnostics,rfl⟩
 
+def Case.checkSubmission (c : Case) (laws : List StatutePackage) : Except String Unit :=
+  c.checkOriginal (laws.flatMap StatutePackage.stipulable)
+
+theorem Case.checkSubmission_iff (c : Case) (laws : List StatutePackage) :
+    c.checkSubmission laws = .ok () ↔
+      c.derivedKeys = [] ∧ (c.stipulations.map (·.1.canonical)).Nodup ∧
+      ∀ s ∈ c.stipulations, ∃ m ∈ laws, ∃ k ∈ m.stipulable, k.canonical = s.1.canonical := by
+  have test (b : Bool) (ok : Except String Unit) (msg : String) :
+      (if b then ok else .error msg) = .ok () ↔ b = true ∧ ok = .ok () := by
+    cases b <;> simp
+  simp only [checkSubmission,checkOriginal,test]
+  simp [List.mem_flatMap, List.any_eq_true, List.all_eq_true]
+
 /-- The reference computation, including diagnostics and the particular
     visible record. Its projection is the public mathematical builder. -/
 def selectInput (packages : List StatutePackage) (raw : Case)

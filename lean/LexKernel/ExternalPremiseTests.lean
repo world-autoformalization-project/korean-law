@@ -107,8 +107,9 @@ private def checked (body : ConditionExpr) (v : Truth3) (rebut := false) :
   let producer := {grant with pre := body, primary := issue}
   let blocker := {grant with id := "block", pre := yes, rebuts := [issue]}
   let laws := [pkg (producer :: (if rebut then [blocker] else []))]
-  let p ← buildProgram laws c
-  let d ← Application.checkedDecision p c
+  let selected ← selectProgram laws c
+  let p := selected.program
+  let d ← Application.checkedDecision selected
   return p.supportTruth d.closure producer issue
 
 private def guarded := ConditionExpr.guarded [] (.either yes (.judgment issue)) (.neg yes)
@@ -135,8 +136,8 @@ private def duty := Judgment.position (.duty "B" "A" {id := "pay"})
 private def correlated (keys : List Judgment) : Except String Truth3 := do
   let c := {exampleCase none with stipulations := keys.map (·,Truth3.tTrue)}
   let r := {grant with pre := .guarded [] (.judgment claim) (.neg yes)}
-  let p ← buildProgram [{pkg [r] with stipulable := [claim]}] c
-  let d ← Application.checkedDecision p c
+  let selected ← selectProgram [{pkg [r] with stipulable := [claim]}] c
+  let d ← Application.checkedDecision selected
   return d.closure.ruleTruth 0
 
 #guard (correlated [claim]).toOption == some .tTrue
@@ -154,8 +155,9 @@ private def stored (v : Truth3) (rebut := false) : Except String Truth3 := do
     establishedAt := some "receipt", pre := .both (.supportedBy "p" issue) (.neg (.judgment issue))}
   let blocker := {producer with id := "block", primary := grant.primary, rebuts := [issue]}
   let c := exampleCase (some v)
-  let p ← buildProgram [pkg ([producer,consumer] ++ (if rebut then [blocker] else []))] c
-  let d ← Application.checkedDecision p c
+  let selected ← selectProgram [pkg ([producer,consumer] ++ (if rebut then [blocker] else []))] c
+  let p := selected.program
+  let d ← Application.checkedDecision selected
   return p.supportTruth d.closure consumer consumer.primary
 
 #guard contradiction (stored .tFalse)

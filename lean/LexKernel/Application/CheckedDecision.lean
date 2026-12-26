@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Catalog
 import LexKernel.Semantics.Transitions
 
 namespace LexKernel.Application
@@ -9,7 +10,6 @@ private def checkStipulationSupport (layers : EffectLayers) : Except String Unit
   let p := layers.closure.current.program
   let c := layers.closure.current.input
   let keys := c.stipulations.map fun s => s.1.canonical
-  unless keys.eraseDups == keys do throw "duplicate stipulation"
   for key in keys do
     unless p.keys.contains key do throw "no in-force judgment for stipulation"
   let disputed := c.stipulations.filterMap fun (k,v) =>
@@ -25,34 +25,37 @@ private def checkStipulationSupport (layers : EffectLayers) : Except String Unit
     if conflict run.current || run.days.any (fun (_,day) => conflict day) then
       throw "stipulation contradicts established support"
 
-def checkStipulations (p : Program) (c : Case) : Except String Unit :=
-  checkStipulationSupport (p.effectLayers c)
+variable {laws : List StatutePackage} {raw : Case} {slice : List String}
 
-/-- Checked execution of a particular program. The witness is erased at
-    runtime, while clients cannot exchange a record or its computed layers. -/
+private def verifyLayers (layers : EffectLayers) : Except String Unit := do
+  checkStipulationSupport layers
+  let _ ← layers.closure.transitions
+
+/-- The explanatory trace only needs a program index. Retain the selection
+    and the successful consistency checks as erased witnesses, even when
+    the full assessment is no longer in scope. -/
 structure CheckedEffects (p : Program) where
   private mk ::
   input : Case
   layers : EffectLayers
+  selected : ∃ laws raw slice, ∃ s : Selection laws raw slice, s.program = p ∧ s.input = input
   replayed : layers = p.effectLayers input
+  verified : verifyLayers layers = .ok ()
 
-/-- Keep each historical witness attached to the evaluated layer, including
-    the layer used for checking stipulated premises and state observations. -/
-def checkedEffects (p : Program) (c : Case) : Except String (CheckedEffects p) := do
-  let layers := p.effectLayers c
-  checkStipulationSupport layers
-  let _ ← layers.closure.transitions
-  return ⟨c,layers,rfl⟩
+def checkedEffects (s : Selection laws raw slice) : Except String (CheckedEffects s.program) :=
+  let layers := s.program.effectLayers s.input
+  match h : verifyLayers layers with
+  | .error msg => .error msg
+  | .ok _ => .ok ⟨s.input,layers,⟨laws,raw,slice,s,rfl,rfl⟩,rfl,h⟩
 
-theorem checkedEffects_input {p : Program} {c : Case} {a : CheckedEffects p}
-    (h : checkedEffects p c = .ok a) : a.input = c := by
-  cases hc : checkStipulationSupport (p.effectLayers c) <;>
-    cases ht : (p.effectLayers c).closure.transitions <;>
-    simp [checkedEffects,hc,ht,bind,Except.bind,pure,Except.pure] at h
-  subst a
-  rfl
+theorem checkedEffects_input {s : Selection laws raw slice} {a : CheckedEffects s.program}
+    (h : checkedEffects s = .ok a) : a.input = s.input := by
+  simp only [checkedEffects] at h
+  split at h
+  · contradiction
+  · cases h; rfl
 
-def checkedDecision (p : Program) (c : Case) : Except String Decision :=
-  (checkedEffects p c).map (·.layers.decision)
+def checkedDecision (s : Selection laws raw slice) : Except String Decision :=
+  (checkedEffects s).map (·.layers.decision)
 
 end LexKernel.Application

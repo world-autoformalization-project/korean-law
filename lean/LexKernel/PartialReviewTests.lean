@@ -62,8 +62,9 @@ private def effects (reviews : List ReviewRecord) (whenIssued : Nat) :
   let (laws,_) ← normReviews [subject,proceedings] [⟨ruling.id,.event "boundary"⟩]
     c.timeline.asOf reviews
   let some text := laws.head? | throw "missing text"
-  let p ← buildProgram laws c
-  let d ← checkedDecision p c
+  let selected ← selectProgram laws c
+  let p := selected.program
+  let d ← checkedDecision selected
   let read := fun r => p.supportTruth d.closure r r.primary
   return (text.rules.map (·.source.endDate),
     [orderA,follow orderA,orderB,follow orderB,remedy].map read)

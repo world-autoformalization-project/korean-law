@@ -51,17 +51,18 @@ private def answer {laws} (catalog : Catalog laws) (input : SingleInput) (c : Ca
   let report ← RosterAnalysis.analyze catalog selected roster rule
   return result.setObjVal! "rosterAnalysis" report
 
-private def single (cfg : Configuration) (catalog : Catalog cfg.registry) (j : Json) (input : SingleInput) :
+private def single (cfg : Configuration) (catalog : Catalog cfg.registry) (fixture : Bool) (j : Json) (input : SingleInput) :
     Except String Json := do
   let binding ← requestBinding cfg.profiles j
   let (c,paths) ← withPathQuery (← parsePath j) input.record cfg.pathBindings binding
   let review := (j.getObjVal? "normReview").isOk
-  let (result,record) ← if binding.isNone && !review then do
+  let (result,record) ← if binding.isNone && !review && (!fixture || c.stipulations.isEmpty) then do
       pure (← answer catalog input c j, c)
     else do
       -- Specialization and a change of applicable law each create a
       -- different corpus. Neither may reuse the ordinary catalog.
       let (laws,c) ← Grounding.specialize binding cfg.registry c cfg.partyConstraints
+      let laws := if fixture then fixtureLaws laws c else laws
       if !review then pure (← answer (← prepareCatalog laws) input c j, c)
       else
         let focus ← requestedEdition j
@@ -79,7 +80,7 @@ def prepare (cfg : Configuration) (fixture : Bool) : Except String (Json → Exc
   let schema := catalog.recordSchema
   return fun j => do
     match ← parseEvaluation schema fixture j with
-    | .single input => cfg.single catalog j input
+    | .single input => cfg.single catalog fixture j input
     | .relations rows openWorld =>
       withRelationVisibility j rows (← distributionWith catalog rows openWorld)
     | .joint => cfg.joint j

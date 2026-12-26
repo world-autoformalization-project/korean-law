@@ -6,16 +6,26 @@ import LexKernel.Semantics.Catalog
     explicitly hypothetical changes of the record. -/
 namespace LexKernel.Application
 
+/-- Explicit hypotheses for a fixture. They can refer only to a judgment
+    already produced by the corpus. The resulting selection is indexed by
+    these extended declarations and cannot be reused for the original laws. -/
+def fixtureLaws (laws : List StatutePackage) (c : Case) : List StatutePackage :=
+  if c.stipulations.isEmpty then laws else
+  laws.map fun m =>
+    let added := (c.stipulations.map (·.1.canonical)).filter fun j =>
+      m.rules.any (fun r => r.claims.contains j)
+    {m with stipulable := (m.stipulable ++ added).eraseDups}
+
 structure Assessment (laws : List StatutePackage) (raw : Case) (slice : List String := [])
     extends Selection laws raw slice where
   private mk ::
   execution : CheckedEffects program
-  admitted : checkedEffects program input = .ok execution
+  admitted : checkedEffects toSelection = .ok execution
 
 variable {laws : List StatutePackage} {raw : Case} {slice : List String}
 
 def assessSelection (s : Selection laws raw slice) : Except String (Assessment laws raw slice) := do
-  let ⟨run,h⟩ ← certifyResult (checkedEffects s.program s.input)
+  let ⟨run,h⟩ ← certifyResult (checkedEffects s)
   return ⟨s,run,h⟩
 
 def assess (packages : List StatutePackage) (c : Case) (ids : List String := []) :
@@ -28,7 +38,7 @@ variable (a : Assessment laws raw slice)
 
 def decision := a.execution.layers.decision
 
-theorem validated : checkedDecision a.program a.input = .ok a.decision := by
+theorem validated : checkedDecision a.toSelection = .ok a.decision := by
   rw [checkedDecision,a.admitted]
   rfl
 
