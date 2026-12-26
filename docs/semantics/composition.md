@@ -12,6 +12,10 @@
 
 선행 판단에서 넘긴 상태와 금액은 이미 선행 절차를 거쳤다. 상태가 미정이거나 배분액이 0원 이상 100원 이하인 경우, 각각 그 상태와 양수 배분을 단서로 둔 후속 규칙은 [민사 종결](burden-of-proof.md)에서도 미정이다. 부정 단서에도 같은 원칙이 적용된다. 반면 양수 배분과 미제출 증거를 **모두** 요구하는 단서에서 그 증거가 절차상 해소되면 미결 배분만으로 채택을 막지 않는다.
 
+[원기록 검사](../../lean/LexKernel/Semantics/Selection.lean)에서 외부 합의를 받지 않는 단계는 `checkSubmission []`을 사용한다. 출발 기록에 임의로 표시한 파생 주소를 거부한다. 실제로 전달하는 주소와 이름이 달라도 마찬가지다. 이 표지만으로 일반 사실에 관한 미결 단서를 민사 종결 때 보류하게 만들 수 있기 때문이다.
+
+[순환 전달](../../lean/LexKernel/Semantics/Composition.lean)의 `Feedback.trial_keys`는 성공한 시험에서 주입한 주소가 지정된 반환 경로와 정확히 일치함을 보인다. `trial_read`는 미정을 포함한 각 좌표가 후속 계산의 입력값으로 읽힘을 보인다. 시험은 지지 값들의 벡터만 반환한다. 같은 가정값을 독립 단계의 결정으로 제출할 수 없다.
+
 `Case.derivedKeys`는 전달한 주소를 기록한다. 과거 시점에 전달값이 아직 보이지 않아도 주소의 성격은 유지된다. [수량식](../../lean/LexKernel/Semantics/Quantity.lean)의 `readsDerived`는 산식에서 읽는 전달값을 추적한다. `ifAbsent`가 한 분기를 확정하면 그 분기만 검사한다. 전달 금액과 다른 자료가 한 비교에 쓰이면 미정의 원인을 분리하지 않고 비교 전체를 유보한다.
 
 [컴파일러](../../lean/LexKernel/Semantics/Compile.lean)의 `eval_observation`은 모든 층과 극성에서 원래 값과 오류 가능성을 보존함을 보인다. `reserve_derived_unknown`은 민사 하한을 구할 때 전달된 미정을 단서가 성립할 수 있는 쪽으로 읽음을 보인다. `Result.amounts_derived`와 `Result.state_read`는 전달한 금액과 상태가 이 처리를 위한 표시를 갖는지 확인한다.

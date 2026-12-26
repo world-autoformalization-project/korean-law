@@ -83,6 +83,7 @@ private def opponent := stage "other" {high with bearer := "$opponent"} .openRec
 #guard (results {raw none with disclosed := date evidenceKey 3}).toOption.isNone
 #guard (results {proof with fact := fun k => if k == evidenceKey then some (.flag false) else none}).toOption.isNone
 #guard (results {proof with timeline := ⟨day 10,date high.id 8⟩}).toOption.isNone
+#guard (results {proof with derivedKeys := ["unrelated"]}).toOption.isNone
 #guard (results {proof with stipulations := [(act.primary,.tTrue)]}).toOption.isNone
 example (_effect : Attribution) : Case := by
   fail_if_success exact raw (some _effect)

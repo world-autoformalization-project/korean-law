@@ -53,9 +53,10 @@ private def validate (source : String) (raw : Case) (stages : List Stage) : Exce
   let ids := stages.map (·.target.id)
   if names.isEmpty || names.any isBlankString || names.eraseDups != names || ids.eraseDups != ids then
     throw "missing or duplicate proceeding or destination"
-  let reserved := fun k => k == "asOf" || raw.derivedKeys.contains k || (raw.timeline.event k).isSome ||
+  raw.checkSubmission []
+  let reserved := fun k => k == "asOf" || (raw.timeline.event k).isSome ||
     (raw.recorded k).isSome || (raw.assessment k).isSome || (raw.rosters.lookup k).isSome || (raw.fact k).isSome
-  if !raw.stipulations.isEmpty || isBlankString source || reserved source || ids.contains source then
+  if isBlankString source || reserved source || ids.contains source then
     throw "ambiguous evidence source or stipulated result"
   raw.checkCutoff
   raw.checkEvidenceDates source

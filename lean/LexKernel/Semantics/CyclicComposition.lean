@@ -18,15 +18,10 @@ structure Joint (packages : List StatutePackage) (raw : Case)
     extends UnstipulatedProgram packages raw where
   ordinary : program.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) = true
 
-private def invalidChannel (reserved : String → Bool) (allowed : List String)
-    (r : StatutoryRule) : Bool :=
-  r.indirectRead reserved || r.inputs.any (fun (k,_) => reserved k) ||
-    r.leaves.any (·.invalidPort reserved allowed)
-
 def link (packages : List StatutePackage) (raw : Case) : Except String (Joint packages raw) := do
   let s ← selectUnstipulated packages raw
   let reserved := fun (k : String) => k.startsWith "@stage/" || k.startsWith "@cycle/"
-  if s.program.editions.any (invalidChannel reserved []) then throw "unlinked channel"
+  if s.program.editions.any (Composition.invalidChannel reserved []) then throw "unlinked channel"
   if hh : s.program.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) then
     return ⟨s,hh⟩
   else throw "historical acts require the history evaluator"
@@ -48,81 +43,8 @@ theorem closure_sound {r : RefEvalResult} (h : j.operative.Stable r) :
 
 end Joint
 
-/-- One coordinate per consumer rule, read at its own primary support.
-    Forward links remain the original typed monetary and historical ports. -/
-structure Feedback where
-  producers : List StatutePackage
-  consumers : List StatutePackage
-  plan : Composition.Plan
-  sources : List String
-
 namespace Feedback
-
-abbrev Values (f : Feedback) := Fin f.sources.length → Truth3
-private def key (source : String) := "@cycle/support/" ++ source
-private def reserved (k : String) := k.startsWith "@cycle/"
-def premise (source : String) : ConditionExpr := .fact (key source) "operative support"
-
-private def flag : Truth3 → Option Fact
-  | .tTrue => some (.flag true)
-  | .tFalse => some (.flag false)
-  | .tUnknown => none
-
 variable (f : Feedback) (c : Case)
-
-/-- Return edges have no force at an earlier exercise date. -/
-def bind (v : f.Values) : Case :=
-  let keys := f.sources.map key
-  {c with
-    derivedKeys := keys ++ c.derivedKeys
-    fact := fun k =>
-      let i := keys.indexOf k
-      if h : i < f.sources.length then flag (v ⟨i,h⟩) else c.fact k
-    evidenceFrom := fun k => if keys.contains k then some c.timeline.asOf else c.evidenceFrom k}
-
-private def delivered (v : f.Values) : Bool :=
-  decide (∀ i, (f.bind c v).fact (key (f.sources.get i)) = flag (v i))
-
-private theorem premise_read (p : Program) (v : f.Values) (h : f.delivered c v)
-    (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
-    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
-  have hv : ∀ i, (f.bind c v).fact (key (f.sources.get i)) = flag (v i) := of_decide_eq_true h
-  have derived : (f.bind c v).derivedKeys.contains (key (f.sources.get i)) = true := by
-    simp [bind]
-    exact Or.inl ⟨_,List.get_mem f.sources i.val i.isLt,rfl⟩
-  simp only [premise,Program.lower,evidence,hv i,derived]
-  cases v i <;> cases l <;> rfl
-
-/-- One synchronous trial. The forward program is run once for the entire
-    assignment, including when several coordinates compete for the same cap. -/
-def trial (v : f.Values) : Except String f.Values := do
-  if !f.delivered c v then throw "incomplete feedback"
-  let keys := f.sources.map key
-  if keys.isEmpty || f.sources.any isBlankString || keys.eraseDups != keys then
-    throw "empty or ambiguous feedback"
-  if keys.any (fun k => c.present k || c.derivedKeys.contains k ||
-      (c.recorded k).isSome || (c.evidenceFrom k).isSome ||
-      (c.disclosed k).isSome || (c.rosters.lookup k).isSome) then
-    throw "feedback input collision"
-  let r ← Composition.run f.producers f.consumers (f.bind c v) f.plan
-  if r.producer.editions.any (invalidChannel reserved keys) || r.consumer.editions.any (invalidChannel reserved []) then
-    throw "indirect or reclassified feedback"
-  let readings ← f.sources.mapM fun source => do
-    let some rule := r.consumer.rules.find? (·.id == source) | throw "missing feedback source"
-    return r.consumer.supportTruth r.closure rule rule.primary
-  if h : readings.length = f.sources.length then
-    return fun i => readings.get (Fin.cast h.symm i)
-  else throw "incomplete support vector"
-
-theorem trial_read {v y : f.Values} (h : f.trial c v = .ok y)
-    (p : Program) (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
-    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
-  apply f.premise_read c p v _ i l who negative
-  cases he : f.delivered c v with
-  | true => rfl
-  | false =>
-    simp only [trial,he,Bool.not_false,↓reduceIte] at h
-    contradiction
 
 /-- Information grows pointwise, never by flipping a definite decision. -/
 def Below {n : Nat} (x y : Fin n → Truth3) : Prop := ∀ i, (x i).infoLe (y i) = true

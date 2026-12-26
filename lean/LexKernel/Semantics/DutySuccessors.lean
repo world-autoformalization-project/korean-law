@@ -249,9 +249,9 @@ private def validate (p : Plan) (raw : Case) (before after : List StatutoryRule)
   let dates := [p.through,p.knownAt,raw.timeline.asOf]
   if !dates.all Date.isValid ||
       !p.through.le p.knownAt || !p.knownAt.lt raw.timeline.asOf then throw "unordered duty snapshot"
-  if !raw.stipulations.isEmpty then throw "duty composition does not admit stipulations"
+  raw.checkSubmission []
   for k in [p.key "owed",p.key "balance"] do
-    if raw.present k || raw.derivedKeys.contains k || (raw.disclosed k).isSome || (raw.recorded k).isSome ||
+    if raw.present k || (raw.disclosed k).isSome || (raw.recorded k).isSome ||
         (raw.evidenceFrom k).isSome || (raw.rosters.lookup k).isSome then
       throw "duty input collision"
   checkSharedObservations (before ++ after)

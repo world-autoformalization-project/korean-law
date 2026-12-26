@@ -253,7 +253,8 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
   let k := i.address
   if !wellFormed i || now.lt i.reference then
     throw "invalid judicial query"
-  if !raw.stipulations.isEmpty || raw.present k || raw.derivedKeys.contains k ||
+  raw.checkSubmission []
+  if raw.present k ||
       (raw.disclosed k).isSome || (raw.recorded k).isSome || (raw.evidenceFrom k).isSome ||
       (raw.rosters.lookup k).isSome then throw "judicial input collision"
   checkSharedObservations (first ++ last)

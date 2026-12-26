@@ -234,6 +234,7 @@ private def otherPath := ConditionExpr.supportedBy otherGrant.id otherGrant.prim
   source := {grant.source with startDate := enact.date}, closedHistory := true},exercise,start]).toOption ==
   some ([.tFalse],true)
 #guard (check first.2 [{grant with pre := .judgment permission},exercise,start]).toOption.isNone
+#guard (check {first.2 with derivedKeys := ["unrelated"]}).toOption.isNone
 #guard (check {first.2 with stipulations := [(start.primary,.tTrue)]}).toOption.isNone
 
 private def rejects (ms : List Measure) (inputs := records) :=

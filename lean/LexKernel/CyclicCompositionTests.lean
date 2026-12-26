@@ -140,6 +140,15 @@ private def exception := {eligible with pre := seed.pre, exc := some (Feedback.p
 #guard (table (feedback {eligible with pre := .fact "@cycle/support/paid" "" none (some "party")})).isNone
 private def forged := {input with fact := fun _ => some (.flag true)}
 #guard (table (feedback) forged).isNone
+#guard (trial (feedback) {input with derivedKeys := ["unrelated"]} .tTrue).isNone
+#guard (inspect [a,b] {input with derivedKeys := ["unrelated"]}).toOption.isNone
+-- A guessed fixed point is useful in a trial only. Neither the bound
+-- record nor a plain observation may settle a one-way transfer.
+private def direct (c : Case) :=
+  let f := feedback
+  Composition.run f.producers f.consumers c f.plan
+#guard (direct ((feedback).bind input (fun _ => .tTrue))).toOption.isNone
+#guard (direct forged).toOption.isNone
 #guard (table (feedback) {input with disclosed := fun _ => some ⟨2027,1,1⟩}).isNone
 #guard (table (feedback eligible {paid with pre := (Feedback.premise "paid")})).isNone
 #guard (table (feedback {eligible with pre := .guarded ["@cycle/support/paid"] seed.pre seed.pre})).isNone
