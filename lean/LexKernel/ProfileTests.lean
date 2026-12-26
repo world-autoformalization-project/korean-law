@@ -53,7 +53,8 @@ private def notice (signature : Signature) (links : List PartyConstraint) : Exce
   let laws : List StatutePackage := [{
     lawPath := "example",title := "example",statuteId := "example",rules := []
     stipulable := [signature.template]}]
-  let _ ← specialize (← p.bind "q" args) laws c (some ("q",args)) links
+  let resolved ← (ProfileInput.mk p.name "q" args).certify [p]
+  let _ ← specialize (some resolved) laws c links
   return ()
 
 #guard (notice sender []).isOk

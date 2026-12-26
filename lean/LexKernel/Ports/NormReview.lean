@@ -1,16 +1,12 @@
-import LexKernel.Ports.Grounding
+import LexKernel.Ports.InputFields
 import LexKernel.NormativeIR.Cessation
 
 namespace LexKernel.Ports
-open Lean Grounding
+open Lean
 
-def reviewTarget (request : Json) (policy : Cessation.Policy) (bindings : Option (String × List Argument)) :
-    Except String Cessation.Edition := do
+def requestedEdition (request : Json) : Except String Cessation.Edition := do
   let j ← request.getObjVal? "normReview"
   onlyFields "unexpected normReview field: " j ["statuteId","sourceId","editionFrom"]
-  let some (_,args) := bindings | throw "expected grounded decision"
-  unless (← string (← request.getObjVal? "grounding") "profile") == policy.profile do
-    throw "expected registered review profile"
   let statute ← string j "statuteId"
   let source ← match j.getObjVal? "sourceId" with
     | .ok v => some <$> v.getStr?
@@ -18,14 +14,6 @@ def reviewTarget (request : Json) (policy : Cessation.Policy) (bindings : Option
   let fromDate ← match j.getObjVal? "editionFrom" with
     | .ok v => some <$> parseDate (← v.getStr?)
     | .error _ => pure none
-  let acts := (args.filter (·.kind == .action)).map (·.id)
-  unless acts.eraseDups.length == acts.length do throw "aliased review actions"
-  let [a] := args.filter (fun a => a.kind == .scope && a.role == policy.targetRole)
-    | throw "review requires one norm"
-  let identity := match fromDate with
-    | none => source.getD statute
-    | some d => (Json.arr #[.str statute,toJson source,.str d.iso]).compress
-  unless a.id == identity do throw "decision and reviewed target disagree"
   return ⟨⟨statute,source⟩,fromDate,none⟩
 
 end LexKernel.Ports

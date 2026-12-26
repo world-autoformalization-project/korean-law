@@ -1,3 +1,5 @@
+import LexKernel.Ports.NormReview
+import LexKernel.Application.Binding
 import LexKernel.Application.NormReview
 import LexKernel.Application.Evaluate
 import LexKernel.Ports.ReviewBatch
@@ -32,9 +34,9 @@ private def identity (policy : Policy) (rules : List StatutoryRule) :
 
 private def ground (registry : List StatutePackage) (profiles : List Grounding.Profile)
     (constraints : List Grounding.PartyConstraint) (j : Json) (raw : Case) :
-    Except String (List StatutePackage × Case × Option (String × List Grounding.Argument)) := do
-  let (pairs,binding) ← groundingInput profiles j
-  let (laws,c) ← Grounding.specialize pairs registry raw binding constraints
+    Except String (List StatutePackage × Case × Option (Grounding.Binding profiles)) := do
+  let binding ← requestBinding profiles j
+  let (laws,c) ← Grounding.specialize binding registry raw constraints
   return (laws,c,binding)
 
 private def prepare (registry : List StatutePackage) (profiles : List Grounding.Profile)
@@ -48,9 +50,11 @@ private def prepare (registry : List StatutePackage) (profiles : List Grounding.
   let mut rows : List Row := []
   for ⟨id,disclosed,record⟩ in request.entries do
     let (laws,input,binding) ← ground registry profiles constraints record (← checkedCase registry false record)
-    let edition ← reviewTarget record policy binding
+    let edition ← requestedEdition record
+    let row ← reviewBinding laws edition policy binding
     edition.validate registry
-    let some (scope,args) := binding | throw "ungrounded review"
+    let scope := row.scope
+    let args := row.bindings
     let [act] := args.filter (fun a => a.role == role && a.kind == .action)
       | throw "ambiguous decision action"
     unless input.timeline.asOf.le disclosed && disclosed.le asOf do

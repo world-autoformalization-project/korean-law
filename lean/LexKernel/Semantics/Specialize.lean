@@ -85,64 +85,71 @@ private def transform (subst : Judgment → Judgment) : ConditionExpr → Condit
     institutional conclusions. Never infer this link from a matching name
     elsewhere in the case, nor rewrite an event, jurisdiction or validity ID. -/
 private def bindEffect (pairs : List (Judgment × Judgment)) (args : List Argument)
-    (r : StatutoryRule) (s : ScopedEffectSpec) : ScopedEffectSpec :=
+    (r : StatutoryRule) : Except String (Option ScopedEffectSpec) := do
+  let some s := r.scopedEffect | return none
   let selected := r.conclusions.any fun k =>
     match k with
     | .institution _ roles =>
       (pairs.lookup k).isSome && (s.objectId :: s.persons).all roles.contains
     | _ => false
-  if !selected then s else
-    match objectArgument args s.objectId,s.persons.mapM (party args) with
-    | some o,some people => {s with persons := people.eraseDups, objectId := o.id}
-    | _,_ => s
+  if !selected then return some s
+  let some obj := objectArgument args s.objectId | throw ("expected scoped object: " ++ r.id)
+  let some people := s.persons.mapM (party args) | throw ("expected scoped parties: " ++ r.id)
+  return some {s with persons := people.eraseDups, objectId := obj.id}
 
 /-- Perform one simultaneous substitution before rule expansion, producer
     checking and WFS compilation. Rule IDs and statutory source text stay fixed. -/
-def specialize (pairs : List (Judgment × Judgment)) (laws : List StatutePackage)
-    (c : Case) (binding : Option (String × List Argument) := none)
-    (links : List PartyConstraint := []) : Except String (List StatutePackage × Case) := do
-  if pairs.isEmpty && binding.isNone then return (laws,c)
-  checkBoundKeys pairs binding
-  if let some (_,args) := binding then checkPartyFacts links pairs args c
+def specialize {profiles : List Profile} (binding : Option (Binding profiles))
+    (laws : List StatutePackage) (c : Case) (links : List PartyConstraint := []) :
+    Except String (List StatutePackage × Case) := do
+  let some row := binding | return (laws,c)
+  let args := row.bindings
+  let pairs := row.keys
+  checkPartyFacts links pairs args c
   let used := laws.flatMap fun l => l.stipulable ++ l.rules.flatMap fun r =>
     r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
       | _ => none
-  let bind := match binding with
-    | none => id
-    | some (scope,args) => bindAction scope args
-  let positions := used.eraseDups.filterMap fun
-    | .position p =>
-      let q := p.mapAction bind
-      if p == q then none else some (Judgment.position p, Judgment.position q)
-    | _ => none
+  let bind := bindAction row.scope args
+  let positions ← used.eraseDups.filterMapM fun k => do
+    let .position pos := k | return none
+    let bound := pos.mapAction bind
+    if pos == bound then return none
+    -- Only unresolved action contexts need an unambiguous profile.
+    let (_,_,_,act) := positionParts pos
+    for scope in act.scopes do
+      if scope.parameter && scope.instanceKey.isNone &&
+          args.any (fun a => a.kind == .action && a.role == scope.context) &&
+          profiles.any (fun prof => prof.name != row.profile && prof.declaresAction scope.context) then
+        throw ("ambiguous action context: " ++ scope.context)
+    return some (k,Judgment.position bound)
   let pairs := pairs ++ positions
+  let registered := (used ++ c.stipulations.map Prod.fst).map Judgment.canonical
   for (source,target) in pairs do
     unless used.contains source do throw "unregistered grounding template"
-    if used.contains target || c.stipulations.any (·.1 == target) then
+    if registered.contains target.canonical then
       throw "ground instance aliases existing judgment"
   if (pairs.map Prod.snd).eraseDups.length != pairs.length ||
      (pairs.map Prod.fst).eraseDups.length != pairs.length then throw "ambiguous grounding"
+  -- Two perspectives on the same right may share a target, but
+  -- different legal identities must never collapse under substitution.
+  let canonical := (pairs.map fun (x,y) => (x.canonical,y.canonical)).eraseDups
+  unless (canonical.map Prod.fst).Nodup && (canonical.map Prod.snd).Nodup do
+    throw "ambiguous canonical grounding"
   let key := fun k => (pairs.lookup k).getD k
   let obligation := fun (s : ObligationSpec) =>
-    let obj := binding.map fun (_,args) => dutyObject pairs args s
-    {s.mapKeys id id key with duty := s.duty.mapAction bind, objectId := obj.getD s.objectId}
-  let effect := fun (r : StatutoryRule) =>
-    match binding with
-    | some (_,args) => r.scopedEffect.map (bindEffect pairs args r)
-    | none => r.scopedEffect
+    {s.mapKeys id id key with duty := s.duty.mapAction bind, objectId := dutyObject pairs args s}
   let norm := fun (n : NormRef) => {n with key := key n.key}
   let rule := fun (r : StatutoryRule) => do
-    let boundTransition ← match binding with
-      | some (_,args) => bindTransition pairs args r
-      | none => pure r.boundTransition
+    let boundTransition ← bindTransition pairs args r
+    let scopedEffect ← bindEffect pairs args r
     return {r with
       pre := transform key r.pre, exc := r.exc.map (transform key),
       obligation := r.obligation.map obligation
       boundTransition
       norms := r.norms.map norm, normPremises := r.normPremises.map norm
       adaptedNorms := r.adaptedNorms.map norm
-      scopedEffect := effect r
+      scopedEffect
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
   let laws ← laws.mapM fun m => do
     return {m with rules := ← m.rules.mapM rule, stipulable := m.stipulable.map key}

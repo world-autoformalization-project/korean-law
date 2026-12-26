@@ -5,15 +5,7 @@ import LexKernel.NormativeIR.Profile
     rule selection nor the links are supplied by the caller. -/
 namespace LexKernel.Grounding.Joint
 
-structure Row where
-  profile : String
-  scope : String
-  bindings : List Argument
-  deriving DecidableEq
-
-def Row.get (r : Row) (role : String) : Except String String := do
-  let [a] := r.bindings.filter (·.role == role) | throw ("missing or duplicate role: " ++ role)
-  return a.id
+abbrev Row := ProfileInput
 
 structure ExclusiveTerms where
   principal : String
@@ -59,6 +51,9 @@ structure Instance extends Row where
   matter : List (String × String)
   deriving DecidableEq
 
+/-- Projection of the submitted profile fields, excluding derived keys. -/
+abbrev Instance.toRow (row : Instance) : Row := row.toProfileInput
+
 /-- Producer and observation keys have disjoint namespaces. User identifiers
     occupy JSON fields, never a delimiter-separated path. -/
 def address (scope key : String) : String := (Lean.toJson [scope,key]).compress
@@ -67,7 +62,7 @@ def Instance.observation (row : Instance) (key : String) := address row.scope ke
 
 def Row.bind (r : Row) (families : List Family) (profiles : List Profile) :
     Except String Instance := do
-  let [p] := profiles.filter (·.name == r.profile) | throw "unknown or ambiguous profile"
+  let p ← r.registered profiles
   let [f] := families.filter (·.name == r.profile) | throw "unsupported joint profile"
   let fields := (p.signatures.flatMap (·.fields)).eraseDups
   let all := fields ++ f.participants

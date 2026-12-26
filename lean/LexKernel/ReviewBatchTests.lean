@@ -54,4 +54,20 @@ private def run (authority : StatutoryRule) (digest : String) (raw := request) :
 #guard (run judge "first" (request.replace "2026-01-05" "2026-01-08")).toOption.isNone
 #guard (run judge "first" (request.replace "\"record\":" "\"laws\":[],\"record\":")).toOption.isNone
 
+-- A raw name can be both a statute and a source of another statute.
+-- A qualified address is independent of catalog order and never aliases
+-- the shorthand for another statutory unit.
+private def addressed (id : String) : Except String Unit := do
+  let laws := corpus judge "text" ++
+    [{lawPath := "another",statuteId := "norm",title := "other",rules := [judge]}]
+  let req : Grounding.ProfileInput := ⟨"review","S",[⟨"act",.action,"D"⟩,⟨"target",.scope,id⟩]⟩
+  let row ← req.certify [profile]
+  let query := Json.mkObj [("normReview",Json.mkObj [
+    ("statuteId",.str "permits"),("sourceId",.str "norm")])]
+  let target ← Ports.requestedEdition query
+  discard (reviewBinding laws target policy (some row))
+  discard (reviewBinding laws.reverse target policy (some row))
+
+#guard (addressed "norm").toOption.isNone
+#guard (addressed r#"["permits","norm",null]"#).isOk
 end LexKernel.ReviewBatchTests

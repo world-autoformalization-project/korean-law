@@ -10,7 +10,7 @@
 - 일치하는 묶음이 하나여야 한다. 한 원문에서 여러 규칙을 나눈 경우 원문 ID, 조문명, 시작일, 해시가 모두 일치해야 한다. 이를 충족하지 않으면 요청을 거부한다.
 - 원문 ID를 생략하면 묶음 전체를 지정한다. 단일 묶음에서 조문별 시작일이 다른 경우 시행일 하나로 그 일부만 고를 수 없다. 기존처럼 시행일을 생략하면 원문별 판본이 유일한 묶음 전체가 대상이다.
 
-`eval`에서 `normReview.editionFrom`을 생략하면 기존의 `reviewedNorm` 바인딩을 쓴다. 시행일을 지정할 때 바인딩 ID는 `JSON.stringify([statuteId, sourceId ?? null, editionFrom])`이다. [CLI 검사](../../tests/constitutional-review.test.mjs)는 법률 전체·조항 각각의 지정과 바인딩 불일치를 검증한다. 등록된 법령 이외의 판본과 외부에서 제공한 종료일은 입력할 수 없다.
+`eval`에서 `reviewedNorm` 역할의 ID는 `JSON.stringify([statuteId, sourceId ?? null, editionFrom ?? null])`이다. 시행일이 없고 이름이 법령이나 원문 하나를 분명히 가리키면 종전처럼 원문 ID나 법령 전체의 ID만 쓸 수 있다. 법령 ID와 원문 ID가 겹치거나 서로 다른 법령이 같은 원문 ID를 쓰면 배열 형식을 쓴다. [CLI 검사](../../tests/constitutional-review.test.mjs)는 법률 전체·조항 각각의 지정과 바인딩 불일치를 검증한다. 등록된 법령 이외의 판본과 외부에서 제공한 종료일은 입력할 수 없다.
 
 ## 같은 판본에서 특정 규범만 지정하기
 

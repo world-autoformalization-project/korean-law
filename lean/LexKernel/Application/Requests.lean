@@ -1,11 +1,12 @@
-import LexKernel.Semantics.Joint
+import LexKernel.Ports.NormReview
+import LexKernel.Application.Binding
 import LexKernel.Application.PathQuery
 import LexKernel.Application.Evaluate
 import LexKernel.Application.ReviewBatch
 import LexKernel.Application.Occupancy
 import LexKernel.Application.Allocation
 import LexKernel.Application.RosterAnalysis
-import LexKernel.Ports.Joint
+import LexKernel.Application.JointInput
 import LexKernel.Ports.Evaluation
 import LexKernel.Ports.RelationVisibility
 import LexKernel.Semantics.Specialize
@@ -32,9 +33,11 @@ private def batch (cfg : Configuration) (j : Json) : Except String Json :=
 
 private def joint (cfg : Configuration) (j : Json) : Except String Json := do
   let request ← Ports.Joint.parse j
-  let (laws,bindings) ← Grounding.Joint.instantiate cfg.registry cfg.profiles
-    cfg.jointFamilies cfg.jointContexts (request.entries.map Prod.fst)
-  let (c,rows,slots) ← Ports.Joint.decode request cfg.jointFamilies laws bindings
+  let checked ← Grounding.Joint.expand cfg.registry cfg.profiles
+    cfg.jointFamilies cfg.jointContexts request.rows
+  let (c,rows,slots) ← JointInput.decode request checked
+  let bindings := checked.rows
+  let laws := checked.laws
   Grounding.Joint.checkTerms cfg.jointFamilies bindings c
   let (active,cohorts) ← Grounding.Joint.Occupancy.derive cfg.courtInventory laws bindings c
   let assessment ← evaluate laws active
@@ -42,11 +45,12 @@ private def joint (cfg : Configuration) (j : Json) : Except String Json := do
   return (result.setObjVal! "instances" rows).setObjVal! "jointSlots" slots
 
 private def single (cfg : Configuration) (j : Json) (input : SingleInput) : Except String Json := do
-  let (pairs,binding) ← groundingInput cfg.profiles j
-  let (c,paths) ← withPathQuery j input.record cfg.pathBindings binding
-  let (laws,c) ← Grounding.specialize pairs cfg.registry c binding cfg.partyConstraints
+  let binding ← requestBinding cfg.profiles j
+  let (c,paths) ← withPathQuery (← parsePath j) input.record cfg.pathBindings binding
+  let (laws,c) ← Grounding.specialize binding cfg.registry c cfg.partyConstraints
   let (laws,review) ← if (j.getObjVal? "normReview").isOk then do
-      let focus ← reviewTarget j cfg.reviewPolicy binding
+      let focus ← requestedEdition j
+      discard (reviewBinding laws focus cfg.reviewPolicy binding)
       let (revised,record) ← normReview laws c cfg.reviewPolicy.paths focus.target focus.fromDate
       pure (revised,some record)
     else pure (laws,none)

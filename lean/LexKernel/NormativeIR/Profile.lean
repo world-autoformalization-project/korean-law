@@ -46,6 +46,11 @@ private def scopeField : Field := ⟨"caseScope",.scope⟩
 
 private def scopeArgument (scope : String) : Argument := ⟨scopeField.role,.scope,scope⟩
 
+/-- Only unqualified action parameters need a unique owner. Ordinary
+    roles can have the same spelling in unrelated transactions. -/
+def Profile.declaresAction (p : Profile) (role : String) : Bool :=
+  p.signatures.any fun sig => sig.fields.contains ⟨role,.action⟩
+
 def Profile.bind (p : Profile) (scope : String) (args : List Argument) :
     Except String (List (Judgment × Judgment)) := do
   let fields := p.signatures.flatMap (·.fields)
@@ -60,22 +65,45 @@ def Profile.bind (p : Profile) (scope : String) (args : List Argument) :
       return (s.template,key)
     else throw "reserved case scope role"
 
-/-- A direct Lean caller can supply the judgment substitution and the row
-    separately. Ensure both identify exactly the same scoped individuals. -/
-def checkBoundKeys (pairs : List (Judgment × Judgment))
-    (binding : Option (String × List Argument)) : Except String Unit := do
-  let some (scope,args) := binding | do
-    for (_,target) in pairs do
-      if let .institution "typed/v1" _ := target then throw "missing grounding row"
-    return
-  if isBlankString scope || args.any (fun a =>
-      isBlankString a.id || isBlankString a.role || a.role == scopeField.role) ||
-      (args.map Argument.role).eraseDups.length != args.length then throw "invalid grounding row"
-  for (source,target) in pairs do
-    let .institution name roles := source | throw "expected grounding template"
-    let some selected := roles.mapM (fun k => args.find? (·.role == k))
-      | throw "missing template role"
-    unless target == (Atom.mk name (scopeArgument scope :: selected)).ground do
-      throw "ground judgment and row disagree"
+/-- A scoped row precedes resolution. Joint rows can additionally carry
+    the participants required by their family. -/
+structure ProfileInput where
+  profile : String
+  scope : String
+  bindings : List Argument
+  deriving DecidableEq, Repr
+
+def ProfileInput.get (r : ProfileInput) (role : String) : Except String String := do
+  let [a] := r.bindings.filter (·.role == role) | throw ("missing or duplicate role: " ++ role)
+  return a.id
+
+def ProfileInput.registered (row : ProfileInput) (profiles : List Profile) : Except String Profile := do
+  let [p] := profiles.filter (·.name == row.profile) | throw "unknown or ambiguous grounding profile"
+  if isBlankString row.profile then throw "blank grounding profile"
+  return p
+
+def ProfileInput.keysFor (row : ProfileInput) (profiles : List Profile) :
+    Except String (List (Judgment × Judgment)) := do
+  (← row.registered profiles).bind row.scope row.bindings
+
+/-- The row, selection of a registered profile and complete substitution
+    cannot be exchanged independently. The witness is erased at runtime. -/
+structure Binding (profiles : List Profile) extends ProfileInput where
+  private mk ::
+  keys : List (Judgment × Judgment)
+  resolved : toProfileInput.keysFor profiles = .ok keys
+
+def ProfileInput.certify (row : ProfileInput) (profiles : List Profile) :
+    Except String (Binding profiles) :=
+  match h : row.keysFor profiles with
+  | .ok keys => .ok ⟨row,keys,h⟩
+  | .error message => .error message
+
+theorem Binding.sameRow {profiles} (a b : Binding profiles)
+    (same : a.toProfileInput = b.toProfileInput) : a = b := by
+  have checked := a.resolved
+  rw [same,b.resolved] at checked
+  have keys := Except.ok.inj checked
+  cases a; cases b; cases same; cases keys; rfl
 
 end LexKernel.Grounding
