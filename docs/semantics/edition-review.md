@@ -1,6 +1,8 @@
 # 교체 이력에서 효력 상실 대상 정하기
 
-[입법 이력](enactment.md)과 [효력 상실 판단](constitutional-review.md)을 결합할 때는 `Enactment.run` 결과의 `packages`가 확정되어야 한다. 이 목록에는 교체된 구판도 남는다. [Cessation.project](../../lean/LexKernel/Semantics/Cessation.lean)는 그 목록의 평가 사본을 만들며, 남은 사건은 새 목록으로 다시 컴파일한다. 입법 당시의 수권을 다시 판단하거나 교체 전 판본을 부활시키지 않는다.
+[입법 이력](enactment.md)과 [효력 상실 판단](constitutional-review.md)을 결합할 때는 `Enactment.run` 결과의 `packages`가 확정되어야 한다. 이 목록에는 교체된 구판도 남는다. [Application.normReviews](../../lean/LexKernel/Application/NormReview.lean)는 그 목록의 평가 사본을 만들며, 남은 사건은 새 목록으로 다시 컴파일한다. 입법 당시의 수권을 다시 판단하거나 교체 전 판본을 부활시키지 않는다.
+
+한 기록의 판정과 다른 기록의 종료일을 섞지 않도록 `Assessment.resolveReview`는 전체 법령과 사건 자료를 검증한 실행 한 건에서 두 값을 읽는다. 예를 들어 5일의 결정만 지지를 얻었다면 2일의 다른 기록으로 그 결정을 소급할 수 없다. `Application.reviewFinding`이 돌려주는 `ReviewedFinding laws paths asOf`는 원래 기록과 검증 결과를 함께 보존한다. `Application.projectReviewed`에 별도의 법령 목록을 넘길 수 없다. 동일한 조문 번호와 시행일을 유지해도 원문 해시나 규칙 본문이 바뀌면 새 목록으로 다시 심사한다.
 
 ## 대상의 동일성
 
@@ -48,4 +50,4 @@ Lean의 [Application.normReviews](../../lean/LexKernel/Application/NormReview.le
 | `projectMany_ext` | 같은 효과의 순서와 중복 횟수가 달라도 검증과 패키지 전체의 투영 결과는 같다. |
 | `projectMany_repeat` | 같은 묶음의 연속 투영이 모두 검사를 통과하면 두 번째 결과는 첫 번째와 같다. |
 
-`Cessation.projectMany`는 이미 얻은 효과를 합치는 저수준 연산이다. 이 정리들은 사건 증거를 바꾸거나 수정된 목록에서 지지 경로를 재평가해도 같은 결론이 나온다는 보장을 포함하지 않는다.
+`Cessation.Hypothetical.project`와 `Cessation.Hypothetical.projectMany`는 가정한 종료 효과의 기간을 계산한다. 이 함수들은 심사 권한이나 종료일의 근거를 검증하지 않는다. 위 정리들은 사건 증거를 바꾸거나 수정된 목록에서 지지 경로를 재평가해도 같은 결론이 나온다는 보장을 포함하지 않는다.

@@ -2,8 +2,8 @@ import LexKernel.Semantics.Cessation
 
 namespace LexKernel.Cessation
 
-/-- One independently supported disposition. The ID names the recorded
-    effect, so distinct parts of one decision can have distinct IDs. -/
+/-- A temporal limit for the interval proofs. The calendar proof says
+    nothing about authority. Application.ReviewedFinding carries that evidence. -/
 structure Finding where
   id : String
   edition : Edition
@@ -252,6 +252,10 @@ theorem admissible.unique {laws : List StatutePackage} {fs : List Finding}
   have both := List.all_eq_true.mp (Bool.and_eq_true _ _ |>.mp checked).2 b hb
   simpa [same] using both
 
+namespace Hypothetical
+
+/-- Intersect assumed limits. A caller performing an actual review must
+    first establish the authority and preserve the assessed corpus. -/
 def projectMany (laws : List StatutePackage) (fs : List Finding) :
     Except String (List StatutePackage) :=
   if admissible laws fs then
@@ -284,4 +288,5 @@ theorem projectMany_repeat {laws once twice : List StatutePackage} {fs : List Fi
   rw [show limits fs {m with rules := m.rules.map (limits fs m)} = limits fs m from rfl]
   simp only [same]
 
+end Hypothetical
 end LexKernel.Cessation
