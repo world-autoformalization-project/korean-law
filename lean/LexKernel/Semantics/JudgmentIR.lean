@@ -78,6 +78,29 @@ structure CoreProgram where
   judgments : List JudgmentKeyIR
   deriving Repr, DecidableEq
 
+/-- A named attack has to be addressed in the exact producer list in use.
+    No index is reserved for a producer missing from that list. -/
+def CoreProgram.targetIndices (ids targets : List String) : List Nat :=
+  targets.filterMap fun id => ids.findIdx? (· == id)
+
+theorem CoreProgram.targetIndices_sound {ids targets : List String} {i : Nat}
+    (found : i ∈ targetIndices ids targets) :
+    ∃ h : i < ids.length, ids[i] ∈ targets := by
+  obtain ⟨name,named,index⟩ := List.mem_filterMap.mp found
+  obtain ⟨h,ok,_⟩ := List.findIdx?_eq_some_iff_getElem.mp index
+  exact ⟨h,by rw [beq_iff_eq.mp ok]; exact named⟩
+
+theorem CoreProgram.targetIndices_complete {ids targets : List String} {id : String}
+    (present : id ∈ ids) (named : id ∈ targets) :
+    ∃ i ∈ targetIndices ids targets, ids[i]? = some id := by
+  cases h : ids.findIdx? (· == id) with
+  | none =>
+    simp [List.findIdx?_eq_none_iff] at h
+    exact (h id present rfl).elim
+  | some i =>
+    obtain ⟨ok,same,_⟩ := List.findIdx?_eq_some_iff_getElem.mp h
+    exact ⟨i,List.mem_filterMap.mpr ⟨id,named,h⟩, by rw [List.getElem?_eq_getElem ok,beq_iff_eq.mp same]⟩
+
 /-- Concrete/partial case environment over AFT `ApproxResult ApproxBool`.
     - `factVal k`: epistemic truth of fact `k` (omitted → `ok .tUnknown`).
     - `factExplicitUnproven k`: true iff fact `k` is explicitly `.unproven` (for L2 Rosenberg burden,

@@ -174,6 +174,14 @@ def Dispute.checkedIds (d : Dispute) (ctx : Context) (statutory : List String :=
   for (ref,_) in d.evidence do ref.checkIdentity
   return ids
 
+/-- Direct statutory challenges and ordinary argument attacks share
+    the context-sensitive preference policy. The caller supplies the
+    matching relation because only the integrated case has warrants. -/
+def Dispute.attacksFrom (d : Dispute) (ctx : Context) (attacker target : String)
+    (hits : Target → Bool) : Bool :=
+  d.attacks.any fun e =>
+    e.attacker == attacker && hits e.target && !e.blocked ctx d.preferences target
+
 /-- Conjunctive argument network. An attack only operates if its own
     argument survives. A preference can block an attack, never add support. -/
 def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicative) :
@@ -184,7 +192,6 @@ def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicati
     unless a.premises.all (fun k => keys.contains k.canonical) do throw "missing premise"
   for edge in d.attacks do
     unless ids.contains edge.attacker && d.arguments.any (edge.target.hits ·) do throw "unbound attack"
-  let indexed := d.arguments.zip (List.range ids.length)
   let inputs := d.evidence.map Prod.fst
   unless inputs.eraseDups == inputs do throw "ambiguous evidence"
   for (_,e) in d.evidence do e.checkObservation
@@ -193,12 +200,11 @@ def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicati
     let asserted := findings.foldl (fun v f => k3And2 v (f.read layer)) Truth3.tTrue
     let pre := a.premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k.canonical)))) (CoreCond.cConst (.ok asserted))
-    let defeats := indexed.filterMap fun (b,i) =>
-      if d.attacks.any (fun edge => edge.attacker == a.id && edge.target.hits b &&
-          !edge.blocked ctx d.preferences b.id) then some i else none
+    let defeats := d.arguments.filterMap fun b =>
+      if d.attacksFrom ctx a.id b.id (Target.hits b) then some b.id else none
     return ({
       id := a.id, rankLevel := 0, proponent := a.id, pre, exc := none,
-      conclusions := [keys.indexOf a.conclusion.canonical], excludes := defeats,
+      conclusions := [keys.indexOf a.conclusion.canonical], excludes := CoreProgram.targetIndices ids defeats,
       invalidates := [], rebuts := [] } : CoreRule)
   return ⟨rows, keys.map Judgment.ir⟩
 

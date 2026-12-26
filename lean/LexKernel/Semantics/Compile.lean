@@ -195,8 +195,8 @@ def Program.compile (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :
   letI table := p.originTable
   let paths := table.paths.zip (List.range table.paths.length)
   let rows := p.rules.map fun r =>
-    let edges := fun kind => (r.overrides.filter (·.kind == kind)).filterMap fun e =>
-      if ids.contains e.target then some (ids.indexOf e.target) else none
+    let edges := fun kind =>
+      CoreProgram.targetIndices ids ((r.overrides.filter (·.kind == kind)).map (·.target))
     let lower := p.lower c layer r.proponent
     { id := r.id, rankLevel := r.rank.level, proponent := r.proponent
       pre := lower false r.pre, exc := r.exc.map (lower true)

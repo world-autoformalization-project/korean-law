@@ -161,10 +161,43 @@ def HistoricalInputs.allSlots (x : HistoricalInputs) := (x.slots ++ x.guardSlots
 def HistoricalInputs.allStipulations (x : HistoricalInputs) :=
   (x.stipulations ++ x.guardStipulations).eraseDups
 
+/-- A current dispute can add rows and private witnesses to an occurrence
+    calculation. Existing row identities and judgment addresses stay fixed.
+    This operation is never called for an earlier occurrence. -/
+structure CurrentExtension where
+  run : Program → CoreProgram → CoreProgram
+  safe : ∀ (p : Program) (base : CoreProgram), base.wf → (run p base).wf
+  rows : ∀ (p : Program) (base : CoreProgram), (base.rules.map (·.id)).IsPrefix ((run p base).rules.map (·.id))
+  keys : ∀ (p : Program) (base : CoreProgram), base.judgments.IsPrefix (run p base).judgments
+
+def CurrentExtension.atDate (ext : Option CurrentExtension) (cutoff day : Date)
+    (p : Program) (base : CoreProgram) : CoreProgram :=
+  if day == cutoff then (ext.map (·.run p base)).getD base else base
+
+theorem CurrentExtension.past_unchanged (ext : Option CurrentExtension) (cutoff day : Date)
+    (earlier : day.lt cutoff = true) (p : Program) (base : CoreProgram) :
+    atDate ext cutoff day p base = base := by
+  have h : day ≠ cutoff := by
+    intro eq
+    subst day
+    simp [Date.lt] at earlier
+  simp [atDate,h]
+
+theorem CurrentExtension.safe_atDate (ext : Option CurrentExtension) (cutoff day : Date)
+    (p : Program) (base : CoreProgram) (safe : base.wf) :
+    (atDate ext cutoff day p base).wf := by
+  unfold atDate
+  split
+  · cases ext with
+    | none => exact safe
+    | some e => exact e.safe p base safe
+  · exact safe
+
 private structure AtExercise where
   power : Truth3
   exercise : Truth3
   inputs : Thunk HistoricalInputs := Thunk.mk fun _ => {}
+  contributors : Thunk (List String) := Thunk.mk fun _ => []
 
 private structure Replay where
   prior : List (String × AtExercise) := []
@@ -242,14 +275,15 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     | none => []
   let stips := c.stipulations.filterMap fun (k,_) => do
     guard (p.keys.contains k.canonical &&
-      nodes.any (·.1 == p.rules.length + p.keys.indexOf k.canonical))
+      nodes.any (·.1 == compiled.rules.length + p.keys.indexOf k.canonical))
     return k.canonical
   .merge [{slots,stipulations := stips},earlier]
 
 /-- One WFS per distinct earlier date. Each batch sees exactly the same
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
-private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : Replay := Id.run do
+private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer)
+    (today : Option CurrentExtension := none) : Replay := Id.run do
   let schedule := p.replaySchedule c
   let mut prior : List (String × AtExercise) := schedule.future.map fun id =>
     (id,{power := .tFalse, exercise := .tUnknown})
@@ -257,7 +291,8 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : R
   for date in schedule.days do
     let (edition,input) := p.atOccurrence c date
     let old := edition.withAccruals input.timeline history
-    let (compiled,previous) := old.compileAt c input layer {history with prior}
+    let (native,previous) := old.compileAt c input layer {history with prior}
+    let compiled := CurrentExtension.atDate today c.timeline.asOf date old native
     let env := old.environment input
     let fixed := refEvalProgram compiled env layer
     -- Share the dated graph lazily. Truth queries never have to force it.
@@ -268,7 +303,7 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : R
       let k := (Judgment.position s.duty).canonical
       let deps := Thunk.mk fun _ =>
         let node := if old.origins.contains (r.id,k) then
-            old.rules.length + old.keys.length + old.origins.indexOf (r.id,k)
+            compiled.rules.length + old.keys.length + old.origins.indexOf (r.id,k)
           else (old.rules.map (·.id)).indexOf r.id
         old.pastInputs input compiled previous (reachable graph.get (fun _ => true) (node,false))
       history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
@@ -289,24 +324,42 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : R
         let eval := fun a b => evalCondPolarity compiled env layer r.proponent false a b body
         if isDefTrue (eval fixed.lower fixed.upper) then Truth3.tTrue
         else if canBeTrue (eval fixed.upper fixed.lower) then .tUnknown else .tFalse
-      let act := old.lower input layer r.proponent false exercise
-      let inputs := Thunk.mk fun _ =>
-        let nodes := (cond.dependencies compiled false ++ act.dependencies compiled false).flatMap
+      let action := old.lower input layer r.proponent false exercise
+      let reached := Thunk.mk fun _ =>
+        (cond.dependencies compiled false ++ action.dependencies compiled false).flatMap
           (reachable graph.get (fun _ => true))
-        HistoricalInputs.merge [{slots := cond.slots ++ act.slots},
-          previous.inherited c input [power,exercise], old.pastInputs input compiled previous nodes]
-      prior := (r.id,⟨status cond,status act,inputs⟩) :: prior
+      let inputs := Thunk.mk fun _ =>
+        HistoricalInputs.merge [{slots := cond.slots ++ action.slots},
+          previous.inherited c input [power,exercise], old.pastInputs input compiled previous reached.get]
+      -- A frozen value hides the edges used to compute it. Retain only
+      -- appended producers reachable from these two occurrence premises.
+      let contributors := Thunk.mk fun _ =>
+        if today.isNone || date != c.timeline.asOf then [] else
+          (reached.get.filterMap fun (i,_) => do
+            guard (old.rules.length ≤ i)
+            return (← compiled.rules[i]?).id).eraseDups
+      prior := (r.id,⟨status cond,status action,inputs,contributors⟩) :: prior
   return {history with prior}
 
 /-- The historical core is a compilation of this program with dated
     exercise premises. Reconstruct it only when reasoning about the compiler. -/
-def Program.historyPremises (p : Program) (c : Case) (layer : EvalLayer) : Program :=
-  p.withAccruals c.atRecord.timeline (p.authorities c.atRecord layer)
+def Program.historyPremises (p : Program) (c : Case) (layer : EvalLayer)
+    (today : Option CurrentExtension := none) : Program :=
+  p.withAccruals c.atRecord.timeline (p.authorities c.atRecord layer today)
 
-private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram × Replay :=
+private def Program.replayLayer (p : Program) (c : Case) (layer : EvalLayer)
+    (today : Option CurrentExtension := none) : CoreProgram × Replay :=
   let c := c.atRecord
-  let h := p.authorities c layer
+  let h := p.authorities c layer today
   (p.withAccruals c.timeline h).compileAt c c layer h
+
+/-- The current core and the potential contributors to each of its
+    frozen premises come from exactly the same dated calculation. -/
+def Program.occurrenceLayer (p : Program) (c : Case) (layer : EvalLayer)
+    (today : Option CurrentExtension) : CoreProgram × (Nat → List String) :=
+  let (compiled,h) := p.replayLayer c layer today
+  (compiled,fun i => ((p.rules[i]?).bind fun r => h.prior.lookup r.id).map
+    (·.contributors.get) |>.getD [])
 
 def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProgram :=
   (p.replayLayer c layer).1

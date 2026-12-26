@@ -62,10 +62,13 @@ private def checkTopology (p : Program) (c : Case) (joined : CoreProgram)
         other.graph == graph do throw "inconsistent statutory layer dependencies"
 
 private def observe (baseline joined : Decision) (graph : List (List SignedNode))
-    (arguments : List (String × Nat)) (before after : Nat) : Except String Observation := do
+    (arguments : List (String × Nat)) (atOccurrence : Nat → List String) (before after : Nat) : Except String Observation := do
   let reached := if arguments.isEmpty then [] else reachable graph (fun _ => true) (after,false)
+  -- At a filtered cutoff, a current premise may already be a constant.
+  -- Its audited dependencies belong to the graph that supplied it.
+  let inherited := reached.flatMap fun (i,_) => atOccurrence i
   let ids := arguments.filterMap fun (id,i) =>
-    if reached.any (·.1 == i) then some id else none
+    if inherited.contains id || reached.any (·.1 == i) then some id else none
   let b := readNode baseline before
   let j := readNode joined after
   if h : ids = [] → b = j then return ⟨b,j,ids,h⟩
@@ -83,7 +86,7 @@ def auditCase (laws : List StatutePackage) (c : Case) (ctx : Context) (d : Dispu
   let prog := r.program
   checkTopology p c.atRecord prog arguments
   let indexed := arguments.zip ((List.range arguments.length).map (p.rules.length + ·))
-  let compare := observe (p.historyDecision c) r.decision prog.graph indexed
+  let compare := observe (p.historyDecision c) r.decision prog.graph indexed r.occurrenceContributors
   let rows := p.rules.zip (List.range p.rules.length)
   let rules ← rows.mapM fun (rule,i) => do
     return (rule.id, ← compare i i)

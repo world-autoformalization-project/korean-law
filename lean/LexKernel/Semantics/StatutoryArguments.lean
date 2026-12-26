@@ -28,7 +28,8 @@ private structure Plan where
   argument : Argument
   paths : List (String × Judgment)
   findings : List (EvidenceRef × Finding)
-  defeats : List Nat
+  defeats : List String
+  supplies : Bool
 
 private def Target.ruleName : Justification.Target → Option String
   | .inference id | .undercut id => some id
@@ -159,21 +160,25 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
         w.argument == edge.attacker && match w.permission with
           | .challenge id .. => Target.ruleName edge.target == some id
           | _ => false) do throw "unbound or unwarranted attack"
-  let indexed := ids.zip (List.range ids.length)
   d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => do
       return (k, ← assess d.burdens ctx k (observation c k))
-    let defeats := indexed.filterMap fun (id,i) =>
+    let defeats := ids.filter fun id =>
       let hits := fun e => match d.arguments.find? (·.id == id) with
         | some b => targets b e
         | none => Target.ruleName e == some id
-      if d.attacks.any (fun e => e.attacker == a.id && hits e.target &&
-          !e.blocked ctx d.preferences id) then some i else none
-    return ⟨a, pathsFor a.id, findings, defeats⟩
+      d.attacksFrom ctx a.id id hits
+    let supplies := ws.any fun w => w.argument == a.id && match w.permission with
+      | .supply .. => true
+      | _ => false
+    return ⟨a, pathsFor a.id, findings, defeats, supplies⟩
 
 /-- Rebuttals follow a judgment onto every new private witness. A witness
     itself has exactly one producer. Native judgment indices never move. -/
-private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) : CoreProgram :=
+private def extend (p : Program) (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) : CoreProgram :=
+  -- A filtered occurrence can drop or reorder producers. Resolve attack
+  -- targets in that local space, including attacks on other arguments.
+  let ids := base.rules.map (·.id) ++ plans.map (·.argument.id)
   let additions := ((plans.map (·.argument.conclusion.ir)).filter
     (!base.judgments.contains ·)).eraseDups
   let publicKeys := base.judgments ++ additions
@@ -195,11 +200,19 @@ private def extend (base : CoreProgram) (plans : List Plan) (layer : EvalLayer) 
     let a := x.argument
     let asserted := x.findings.foldl (fun v (_,f) =>
       k3And2 v (f.read layer)) Truth3.tTrue
-    let premises := a.premises.map Judgment.ir ++ x.paths.map (fun (id,k) => pathKey id k)
+    -- A private permission is never borrowed from a scheduled edition.
+    -- An open gap in a named origin has the statutory K₃ reading. The
+    -- supply permission also requires a contemporaneous statutory target.
+    let gap := fun (path : String × Judgment) => p.missingOrigin path.1 path.2
+    let asserted := if x.paths.any gap then k3And2 asserted .tUnknown else asserted
+    let asserted := if x.supplies && !p.rules.any (·.claims.contains a.conclusion.canonical)
+      then .tFalse else asserted
+    let premises := a.premises.map Judgment.ir ++
+      (x.paths.filter (!gap ·)).map (fun (id,k) => pathKey id k)
     let pre := premises.foldl (fun acc k =>
       acc.cAnd (.atom (.judgment (keys.indexOf k)))) (CoreCond.cConst (.ok asserted))
     { id := a.id, rankLevel := 0, proponent := a.id, pre, exc := none
-      conclusions := [keys.indexOf a.conclusion.ir], excludes := x.defeats
+      conclusions := [keys.indexOf a.conclusion.ir], excludes := CoreProgram.targetIndices ids x.defeats
       invalidates := [], rebuts := [] : CoreRule }
   ⟨(base.rules ++ rows).map augment, keys⟩
 
@@ -210,8 +223,8 @@ private theorem premises_wf (keys premises : List JudgmentKeyIR) (body : CoreCon
   | nil => exact h
   | cons k ks ih => exact ih _ ⟨⟨h,True.intro⟩,.inl rfl⟩
 
-private theorem extend_wf (base : CoreProgram) (plans : List Plan) (l : EvalLayer)
-    (h : base.wf) : (extend base plans l).wf := by
+private theorem extend_wf (p : Program) (base : CoreProgram) (plans : List Plan) (l : EvalLayer)
+    (h : base.wf) : (extend p base plans l).wf := by
   intro row hr
   simp only [extend, List.mem_map, List.mem_append] at hr
   obtain ⟨r,hr,rfl⟩ := hr
@@ -221,22 +234,39 @@ private theorem extend_wf (base : CoreProgram) (plans : List Plan) (l : EvalLaye
 
 /-- Argument rows may extend the graph. The layer and environment are fixed
     by the same source frame used by a plain statutory evaluation. -/
-private def augment (f : Frame) (plans : List Plan) : Frame :=
-  ⟨extend f.core plans f.layer,f.env,f.layer,extend_wf _ _ _ f.programWf,f.envWf⟩
+private def extension (plans : List Plan) (l : EvalLayer) : CurrentExtension where
+  run p core := extend p core plans l
+  safe p core := extend_wf p core plans l
+  rows p core := by
+    simp [extend, List.map_map, Function.comp_def]
+  keys p core := by
+    simp [extend,List.append_assoc]
+
+private def augment (p : Program) (f : Frame) (plans : List Plan) : Frame :=
+  let ext := extension plans f.layer
+  ⟨ext.run p f.core,f.env,f.layer,ext.safe p f.core f.programWf,f.envWf⟩
 
 structure Outcome where
   selection : Program
   operative : Frame
   decision : Decision
   findings : List (String × List (EvidenceRef × Finding))
+  occurrenceContributors : Nat → List String
+
+private def runLayer (p : Program) (c : Case) (plans : List Plan) (layer : EvalLayer) :
+    Frame × RefEvalResult × (Nat → List String) :=
+  let join := if plans.isEmpty then none else some (extension plans layer)
+  let (native,prior) := p.occurrenceFrame c layer join
+  let f := augment p native plans
+  (f,f.eval,prior)
 
 private def evaluate (p : Program) (c : Case) (plans : List Plan) : Outcome :=
-  let run := fun layer =>
-    let f := augment (p.frame c layer) plans
-    (f,f.eval)
+  let run := runLayer p c plans
+  let ep := run .epistemic
   let adj := run .adjudicative
   let last := if c.procedure == .civilPleading then run .pleadingClosure else adj
-  ⟨p,last.1,⟨(run .epistemic).2,adj.2,last.2⟩,plans.map fun x => (x.argument.id,x.findings)⟩
+  ⟨p,last.1,⟨ep.2.1,adj.2.1,last.2.1⟩,plans.map (fun x => (x.argument.id,x.findings)),
+    fun i => (ep.2.2 i ++ adj.2.2 i ++ last.2.2 i).eraseDups⟩
 
 private def compute {laws c slice} (s : UnstipulatedProgram laws c slice)
     (ctx : Context) (d : Dispute) (ws : List Warrant) : Except String Outcome :=
@@ -311,15 +341,16 @@ def Resolution.support (r : Resolution laws c slice ctx d ws) (l : EvalLayer) (i
   if keys.contains path then return (r.result l).judgmentTruth r.program (keys.indexOf path)
   r.status l id
 
-private theorem extend_empty (base : CoreProgram) (l : EvalLayer) :
-    extend base [] l = base := by
+private theorem extend_empty (p : Program) (base : CoreProgram) (l : EvalLayer) :
+    extend p base [] l = base := by
   simp [extend, List.eraseDups, List.eraseDups.loop]
 
 theorem conservative {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) :
     (resolve s ctx {arguments := [], attacks := []}).toOption.map (·.decision) =
       some (s.program.historyDecision c) := by
   change some (evaluate s.program c []).decision = _
-  simp only [evaluate,augment,Frame.eval,Program.frame,extend_empty,Program.historyDecision,Case.atRecord]
+  simp only [evaluate,runLayer,augment,extension,List.isEmpty_nil,↓reduceIte,Frame.eval,Program.occurrenceFrame,
+    extend_empty,Program.historyDecision,Case.atRecord]
   split <;> rfl
 
 private theorem Resolution.evaluated (r : Resolution laws c slice ctx d ws) :
@@ -337,17 +368,36 @@ theorem Resolution.selection_eq (r : Resolution laws c slice ctx d ws) :
   obtain ⟨plans,h⟩ := r.evaluated
   exact congrArg Outcome.selection h
 
-private theorem chosen_eval (usePleading : Bool) (x y : Frame) :
-    let chosen := if usePleading then (x, x.eval) else (y, y.eval)
-    chosen.2 = chosen.1.eval := by
-  cases usePleading <;> rfl
+private theorem chosen_eval (usePleading : Bool) (x y : Frame × RefEvalResult × (Nat → List String))
+    (hx : x.2.1 = x.1.eval) (hy : y.2.1 = y.1.eval) :
+    let chosen := if usePleading then x else y
+    chosen.2.1 = chosen.1.eval := by
+  cases usePleading
+  · exact hy
+  · exact hx
+
+private theorem evaluation_of (frame : Frame) (prior : Nat → List String) :
+    let r := (frame,frame.eval,prior)
+    r.2.1 = r.1.eval := rfl
+
+private theorem runLayer_eval (p : Program) (c : Case) (plans : List Plan) (l : EvalLayer) :
+    let r := runLayer p c plans l
+    r.2.1 = r.1.eval := by
+  let join := if plans.isEmpty then none else some (extension plans l)
+  let report := p.occurrenceFrame c l join
+  exact evaluation_of (augment p report.1 plans) report.2
+
+private theorem closure_eval (p : Program) (c : Case) (plans : List Plan) :
+    (evaluate p c plans).decision.closure = (evaluate p c plans).operative.eval := by
+  let run := runLayer p c plans
+  exact chosen_eval (c.procedure == .civilPleading) (run .pleadingClosure) (run .adjudicative)
+    (runLayer_eval p c plans .pleadingClosure) (runLayer_eval p c plans .adjudicative)
 
 theorem Resolution.closure_eq (r : Resolution laws c slice ctx d ws) :
     r.decision.closure = r.operative.eval := by
   obtain ⟨plans,h⟩ := r.evaluated
   rw [h]
-  let run := fun layer => augment ((withPremises r.selected.program d).frame c layer) plans
-  exact chosen_eval (c.procedure == .civilPleading) (run .pleadingClosure) (run .adjudicative)
+  exact closure_eval _ _ _
 
 theorem Resolution.environment_eq (r : Resolution laws c slice ctx d ws) :
     r.operative.env = r.selection.environment c.atRecord ∧
