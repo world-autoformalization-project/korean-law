@@ -91,21 +91,19 @@ private def parseRoster (j : Json) : Except String Roster := do
     return Member.mk (← string row "id") (← string row "class") membership
   return rosterOf rows (← (optional j "openWorld" (.bool true)).getBool?)
 
-def checkRequestedUnits (laws : List StatutePackage) (j : Json) : Except String Unit := do
+def checkRequestedUnits (schema : ObservationKeys) (j : Json) : Except String Unit := do
   let supplied ← fields (optional j "units" (.mkObj []))
   if supplied.isEmpty then return
-  let schema := (laws.flatMap (·.rules)).flatMap StatutoryRule.inputs
   for (k,v) in supplied do
-    let some u := schema.lookup k | throw ("unknown quantity: " ++ k)
+    let some u := schema.units.lookup k | throw ("unknown quantity: " ++ k)
     unless (optional j "facts").getObjVal? k |>.isOk do throw ("unit without value: " ++ k)
     unless v == toJson u do throw ("unit mismatch: " ++ k)
 
 /-- Check the supplied names before visibility filtering. The caller may
     supply additional observations for external interpretation, but they
     cannot shadow a statutory event, slot, roster or fact. -/
-def checkEvidenceKeys (laws : List StatutePackage) (j : Json) (closedSlots := true) :
+def checkEvidenceKeys (schema : ObservationKeys) (j : Json) (closedSlots := true) :
     Except String Unit := do
-  let schema := ObservationKeys.ofRules (laws.flatMap (·.rules))
   let t ← j.getObjVal? "timeline"
   let facts ← fields (optional j "facts" (.mkObj []))
   let slots ← fields (optional j "slotInputs" (.mkObj []))
@@ -142,7 +140,7 @@ private def inquiryRequest (j : Json) : Except String Inquiry.Request := do
   let .ok xs := j.getArr? | throw "expected inquiry list or all"
   return .only (← xs.toList.mapM Json.getStr?)
 
-def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case := do
+def parseCase (j : Json) (groups : List Inquiry := []) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)
   let timeline ← j.getObjVal? "timeline"
@@ -180,7 +178,7 @@ def parseCase (j : Json) (laws : List StatutePackage := []) : Except String Case
   for k in ((fromDates ++ disclosed).map Prod.fst).eraseDups do raw.checkEvidenceDates k
   let raw ← match j.getObjVal? "inquiries" with
     | .error _ => pure raw
-    | .ok v => do raw.withInquiries laws (← inquiryRequest v)
+    | .ok v => do raw.withInquiries groups (← inquiryRequest v)
   let c := raw.atRecord
   for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
     unless (c.timeline.event k).isSome do throw ("required event missing: " ++ k)

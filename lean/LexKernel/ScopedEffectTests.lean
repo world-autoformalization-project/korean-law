@@ -185,12 +185,13 @@ example (req : Ports.Joint.Request) : Ports.Joint.Request := by
 
 example {laws profiles families join} (req : Ports.Joint.Request) (elsewhere : List ProfileInput)
     (checked : Grounding.Joint.Expansion laws profiles families join req.rows)
-    (_foreign : Grounding.Joint.Expansion laws profiles families join elsewhere) :
+    (_foreign : Grounding.Joint.Expansion laws profiles families join elsewhere)
+    (catalog : Catalog checked.laws) :
     Except String (Case × Json × Json) := by
-  fail_if_success exact JointInput.decode req _foreign
-  fail_if_success exact JointInput.decode req {checked with laws := []}
-  fail_if_success exact JointInput.decode req {checked with rows := []}
-  exact JointInput.decode req checked
+  fail_if_success exact JointInput.decode req _foreign catalog
+  fail_if_success exact JointInput.decode req {checked with laws := []} catalog
+  fail_if_success exact JointInput.decode req {checked with rows := []} catalog
+  exact JointInput.decode req checked catalog
 
 private def sameJointRow (names : List String) : Except String Unit := do
   let j ← Json.parse r#"{"timeline":{"asOf":"2026-02-01"},"openWorld":false,"joint":[{"grounding":{"profile":"example","scope":"S","bindings":[{"role":"task","kind":"action","id":"X"}]}}]}"#
@@ -203,7 +204,7 @@ private def sameJointRow (names : List String) : Except String Unit := do
   let family : Grounding.Joint.Family := {name := "example",identity := "task",rules := names}
   let checked ← Grounding.Joint.expand (suite [rule]) [profile] [family]
     (fun _ _ _ => .ok [[{}]]) request.rows
-  discard (JointInput.decode request checked)
+  discard (JointInput.decode request checked (← prepareCatalog checked.laws))
 
 #guard (sameJointRow ["action"]).isOk
 #guard !(sameJointRow []).isOk

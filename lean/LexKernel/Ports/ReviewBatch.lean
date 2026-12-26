@@ -14,10 +14,9 @@ private def timeline (j : Json) : Except String Json := do
 
 /-- Only observations declared by the reviewing package belong in a record.
     Inspect every submitted name, including invisible and undecided inputs. -/
-def checkObservations (rules : List StatutoryRule) (j : Json) (day : Date) : Except String Unit := do
+def checkObservations (schema : ObservationKeys) (j : Json) (day : Date) : Except String Unit := do
   exact j ["timeline","grounding","normReview","facts","slotInputs","procedure"]
   let t ← timeline j
-  let schema := ObservationKeys.ofRules rules
   exact (optional t "events" (.mkObj [])) schema.events
   for field in ["events","recorded","disclosed","evidenceFrom"] do
     for (key,v) in ← fields (optional t field (.mkObj [])) do

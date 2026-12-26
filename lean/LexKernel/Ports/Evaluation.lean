@@ -7,14 +7,20 @@ import LexKernel.Ports.PathQuery
 namespace LexKernel.Ports
 open Lean
 
-def checkedCase (laws : List StatutePackage) (fixture : Bool) (j : Json) : Except String Case := do
+/-- The decoder receives the public vocabulary of the linked corpus.
+    The application alone chooses which declarations are operative. -/
+structure RecordSchema where
+  observations : ObservationKeys
+  inquiries : List Inquiry
+  stipulable : List Judgment
+
+def checkedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except String Case := do
   guardPathInputs j
-  checkEvidenceKeys laws j (!fixture)
-  checkRequestedUnits laws j
-  let c ← parseCase j laws
+  checkEvidenceKeys schema.observations j (!fixture)
+  checkRequestedUnits schema.observations j
+  let c ← parseCase j schema.inquiries
   if !fixture then
-    let allowed := laws.flatMap (·.stipulable)
-    unless c.stipulations.all (fun (k,_) => allowed.contains k) do throw "non-stipulable judgment"
+    unless c.stipulations.all (fun (k,_) => schema.stipulable.contains k) do throw "non-stipulable judgment"
   return c
 
 structure SingleInput where
@@ -30,7 +36,7 @@ inductive Evaluation
   | joint
   | reviews
 
-private def relationRow (laws : List StatutePackage) (j : Json) : Except String RelationRow := do
+private def relationRow (schema : RecordSchema) (j : Json) : Except String RelationRow := do
   onlyFields "unsupported relation row field: " j (["id","scope","roleBindings"] ++ recordFields)
   let roles ← fields (optional j "roleBindings" (.mkObj []))
   let bindings ← roles.filterMapM fun (role,v) => do
@@ -44,7 +50,7 @@ private def relationRow (laws : List StatutePackage) (j : Json) : Except String 
   let id ← string j "id"
   let scope ← string j "scope"
   if isBlankString id || isBlankString scope then throw "missing participant or scope"
-  return ⟨id,scope,bindings,← checkedCase laws false j,unresolved⟩
+  return ⟨id,scope,bindings,← checkedCase schema false j,unresolved⟩
 
 private def rosterQuery (j : Json) : Except String (Option (String × String)) := do
   let .ok query := j.getObjVal? "rosterAnalysis" | return none
@@ -56,7 +62,7 @@ private def rosterQuery (j : Json) : Except String (Option (String × String)) :
 
 /-- Joint and batch inputs are closed by their own qualified decoders.
     A row is never decoded as an independent evaluation request. -/
-def parseEvaluation (laws : List StatutePackage) (fixture : Bool) (j : Json) :
+def parseEvaluation (schema : RecordSchema) (fixture : Bool) (j : Json) :
     Except String Evaluation := do
   if (j.getObjVal? "normReviews").isOk then
     if fixture then throw "normReviews requires complete statutory assessments"
@@ -64,7 +70,7 @@ def parseEvaluation (laws : List StatutePackage) (fixture : Bool) (j : Json) :
   if (j.getObjVal? "joint").isOk then return .joint
   if let .ok relations := j.getObjVal? "relations" then
     onlyFields "unsupported distribution field: " j ["relations","openWorld"]
-    return .relations (← (← relations.getArr?).toList.mapM (relationRow laws))
+    return .relations (← (← relations.getArr?).toList.mapM (relationRow schema))
       (← (optional j "openWorld" (.bool true)).getBool?)
   if (j.getObjVal? "normReview").isOk then
     if fixture then throw "normReview requires one complete statutory assessment"
@@ -79,7 +85,7 @@ def parseEvaluation (laws : List StatutePackage) (fixture : Bool) (j : Json) :
     | .ok t => some <$> t.getStr?
     | .error _ => pure none
   let slice ← (← (optional j "ruleIds" (.arr #[])).getArr?).toList.mapM Json.getStr?
-  return .single ⟨← checkedCase laws fixture j, slice, target,
+  return .single ⟨← checkedCase schema fixture j, slice, target,
     ← parseEffectQuery j, ← rosterQuery j⟩
 
 end LexKernel.Ports

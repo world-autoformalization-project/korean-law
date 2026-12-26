@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Catalog
 import LexKernel.Ports.Joint
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Joint
@@ -51,13 +52,14 @@ private def observations (families : List Family) (laws : List StatutePackage) (
     ("rosters",← flatten rows "rosters" rosters),("units",← flatten rows "units" numeric)]
 
 def decode {registry profiles families join} (request : Ports.Joint.Request)
-    (checked : Expansion registry profiles families join request.rows) : Except String (Case × Json × Json) := do
+    (checked : Expansion registry profiles families join request.rows)
+    (catalog : Catalog checked.laws) : Except String (Case × Json × Json) := do
   let input := request.entries.map Prod.snd
   let rows := checked.rows
   let laws := checked.laws
   let combined ← observations families laws (rows.zip input) request.common
-  checkEvidenceKeys laws combined
-  checkRequestedUnits laws combined
+  checkEvidenceKeys catalog.observations combined
+  checkRequestedUnits catalog.observations combined
   let c ← parseCase combined
   let slots ← fields (optional combined "slotInputs")
   let admitted := slots.filter fun (k,v) => c.hasSlot k || v == .str "undecided"

@@ -117,7 +117,7 @@ private def closurePaths :=
 private def submit (v : Json) (key := "priority") (day := "2026-01-03") : Except String Case := do
   let j := Json.mkObj [("timeline",.mkObj [("asOf",.str "2026-01-03"),
       ("disclosed",.mkObj [(key,.str day)])]),("facts",.mkObj []),("slotInputs",.mkObj [(key,v)])]
-  checkEvidenceKeys [law [general,original "other" (.slot factual)]] j
+  checkEvidenceKeys (ObservationKeys.ofRules [general,original "other" (.slot factual)]) j
   parseCase j
 
 private def answer := Json.mkObj [("kind",.str "assessment"),("value",.bool false),
@@ -137,7 +137,7 @@ private def answer := Json.mkObj [("kind",.str "assessment"),("value",.bool fals
 
 private def withheld := Json.mkObj [("timeline",.mkObj [("asOf",.str "2026-01-03")]),
   ("facts",.mkObj []),("slotInputs",.mkObj [(priority.id,.str "undecided")])]
-#guard (checkEvidenceKeys [law [general]] withheld).toOption.isSome
+#guard (checkEvidenceKeys (ObservationKeys.ofRules [general]) withheld).toOption.isSome
 #guard (parseCase withheld).toOption.any fun c => read c [general] == some [waiting]
 
 private def dispute : Justification.Dispute := {

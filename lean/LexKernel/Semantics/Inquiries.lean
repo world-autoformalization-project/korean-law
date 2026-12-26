@@ -65,16 +65,16 @@ end Inquiry
 
 /-- The request is procedural. Every piece of evidence and every legal
     answer remains independently subject to the ordinary record cutoff. -/
-def Case.withInquiries (laws : List StatutePackage) (c : Case)
+def Case.withInquiries (groups : List Inquiry) (c : Case)
     (request : Inquiry.Request) : Except String Case := do
-  let flags ← Inquiry.resolve (Inquiry.groups laws) request
+  let flags ← Inquiry.resolve groups request
   for k in flags do
     if (c.fact k).isSome || (c.disclosed k).isSome || (c.evidenceFrom k).isSome then
       throw ("duplicate inquiry context: " ++ k)
   return {c with fact := fun k => if flags.contains k then some (.flag true) else c.fact k}
 
-theorem Case.inquiries_preserve_answers {laws c request updated}
-    (h : Case.withInquiries laws c request = .ok updated) :
+theorem Case.inquiries_preserve_answers {groups c request updated}
+    (h : Case.withInquiries groups c request = .ok updated) :
     updated.slot = c.slot ∧ updated.assessment = c.assessment := by
   unfold Case.withInquiries at h
   simp only [bind, Except.bind, pure, Except.pure] at h

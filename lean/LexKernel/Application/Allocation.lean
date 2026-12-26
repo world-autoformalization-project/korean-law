@@ -216,11 +216,10 @@ private def schemes (rules : List StatutoryRule) (scope : String) (caps : List A
     result := result ++ [⟨cap,plan,sharedIds⟩]
   return result
 
-def distribution (laws : List StatutePackage) (rows : List RelationRow)
+def distributionWith {laws} (catalog : Catalog laws) (rows : List RelationRow)
     (openWorld : Bool) : Except String Json := do
   let caps := laws.flatMap (·.aggregateCaps)
   let some first := caps.head? | throw "missing aggregate scheme"
-  let catalog ← prepareCatalog laws
   let rules := catalog.rules
   let plans ← schemes rules first.scopeRole caps
   let names := catalog.observations
@@ -277,5 +276,9 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     ("boundFindings",toJson (← findings.mapM describe)), ("boundValidities",toJson (← validities.mapM describe)),
     ("conflicts",toJson conflicts),
     ("mutexViolations",toJson excess), amounts, ("allocations",toJson results)]
+
+def distribution (laws : List StatutePackage) (rows : List RelationRow)
+    (openWorld : Bool) : Except String Json := do
+  distributionWith (← prepareCatalog laws) rows openWorld
 
 end LexKernel.Application

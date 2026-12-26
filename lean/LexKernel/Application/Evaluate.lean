@@ -184,10 +184,23 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let some q := slots | return result
   return result.setObjVal! "slotAnalysis" (← SlotAnalysis.analyze base q)
 
+def evaluateSelected {laws raw slice} (selection : Selection laws raw slice)
+    (sensitivity : Option String := none) (query : Option EffectQuery := none)
+    (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
+  if query.any (fun q => raw.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
+  render (← assessSelection selection) sensitivity query slots
+
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
     (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
-  if query.any (fun q => c.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
-  render (← assess laws c slice) sensitivity query slots
+  evaluateSelected (← selectProgram laws c slice) sensitivity query slots
+
+/-- Sharing a catalog preserves both the full report and every failure. -/
+theorem evaluate_with_catalog {laws} (catalog : Catalog laws) (c : Case) (slice : List String)
+    (sensitivity : Option String) (query : Option EffectQuery) (slots : Option Ports.SlotAnalysis.Query) :
+    (do evaluateSelected (← catalog.select c slice) sensitivity query slots) =
+      evaluate laws c slice sensitivity query slots := by
+  rw [catalog.one_off]
+  rfl
 
 end LexKernel.Application

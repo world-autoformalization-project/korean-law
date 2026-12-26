@@ -29,7 +29,7 @@ private def checkedObservations (rules : List StatutoryRule) :
   checkRosterSchema rules
   let observations := ObservationKeys.ofRules rules
   observations.check
-  checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
+  checkObservationSchema (rules.flatMap StatutoryRule.leaves) observations.units
   return ⟨observations,rfl⟩
 
 def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=

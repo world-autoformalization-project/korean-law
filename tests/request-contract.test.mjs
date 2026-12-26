@@ -64,3 +64,33 @@ test("fixture slicing stays explicit and cannot make unknown channels legal",()=
   assert.ok(bad.error);
   assert.match(run(lean,[],[testCase])[0].error,/fixture/);
 });
+
+test("a stream shares declarations but never a selection, inquiry, binding or failure",()=>{
+  const temporary="HL-SLOT-11-TEMPORARY";
+  const hearing={...record,inquiries:[temporary]};
+  const bound={...record,grounding:{
+    profile:"assembly",scope:"line-3",bindings:[
+      {role:"assembly",kind:"party",id:"A"},{role:"motion",kind:"action",id:"M"}
+    ]
+  }};
+  const invalid={...record,units:{notAQuantity:"won"}};
+  const [a,b,c,d,e,f]=run(lean,[],[record,hearing,bound,invalid,hearing,record]);
+  const requested=x=>x.inquiryGroups.find(g=>g.questions.includes(temporary)).requested;
+  assert.equal(requested(a),false);
+  assert.equal(requested(b),true);
+  assert.equal(c.error,undefined);
+  assert.ok(JSON.stringify(c).includes("line-3"));
+  assert.match(d.error,/unknown quantity/);
+  assert.deepEqual(e,b);
+  assert.deepEqual(f,a);
+
+  const now={...record,ruleIds:["RULE-CIVIL-618"]};
+  const other={...record,ruleIds:["RULE-KR-49-QUORUM","RULE-KR-49-PASS","RULE-KR-49-TIE"]};
+  const past={...now,timeline:{asOf:"1900-01-01"}};
+  const mixed=run(lean,["--fixture"],[now,other,past,now]);
+  assert.deepEqual(Object.keys(mixed[0].rules),now.ruleIds);
+  assert.deepEqual(Object.keys(mixed[1].rules).sort(),other.ruleIds.slice().sort());
+  assert.notDeepEqual(mixed[2],mixed[0]);
+  assert.deepEqual(mixed[3],mixed[0]);
+  assert.deepEqual(mixed[2],run(lean,["--fixture"],[past])[0]);
+});

@@ -332,7 +332,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 ### 법령 명부와 사건의 수명
 
-법령을 한 번만 쓸 때는 [`selectProgram`](LexKernel/Semantics/Catalog.lean)을 사용합니다. 여러 건을 처리할 때는 같은 패키지 목록으로 `prepareCatalog`를 한 번 호출하고, 매번 `catalog.select raw slice`로 사건과 판본을 선택합니다. `Catalog.one_off`는 두 경로의 성공값과 오류가 모두 같음을 증명합니다.
+법령을 한 번만 쓸 때는 [`selectProgram`](LexKernel/Semantics/Catalog.lean)을 사용합니다. 여러 건을 처리할 때는 같은 패키지 목록으로 `prepareCatalog`를 한 번 호출하고, 매번 `catalog.select raw slice`로 사건과 판본을 선택합니다. `Catalog.one_off`는 두 경로의 성공값과 오류가 모두 같음을 증명합니다. [`evaluate_with_catalog`](LexKernel/Application/Evaluate.lean)는 같은 성질을 전체 평가 응답까지 보입니다.
+
+[요청 처리기](LexKernel/Application/Requests.lean)는 JSONL 스트림마다 법령 선언을 한 번 연결합니다. 입력 채널, 법적 질문과 수량 단위는 전개된 규칙의 [관측 스키마](LexKernel/Semantics/ObservationKeys.lean)에서 가져옵니다. 당사자를 구체화하거나 규범 심사로 적용 범위가 바뀌거나 공동 사건의 규칙을 확장하면 새 법령 목록을 별도로 연결합니다. 각 줄의 기록 시점과 절차, 명부의 가정별 완성, 판단과 오류는 공유하지 않습니다. [혼합 실행 검사](../tests/request-contract.test.mjs)는 심사 신청, 다른 당사자, 잘못된 단위와 판본을 연속해서 입력합니다.
 
 - [선언 연결](LexKernel/Semantics/Declarations.lean)을 마친 `DeclarationSet`은 전개된 규칙과 관측 스키마, 표, 입력 제약, 심사 범위와 외부 전제를 한 묶음으로 보존합니다. [선택](LexKernel/Semantics/Selection.lean)은 다른 패키지 목록을 받을 수 없습니다. 입법 후보는 해당 계획에서 미리 참조할 수 있지만 시행되기 전에는 사건에 규칙, 외부 전제나 입력을 추가하지 않습니다. 후보를 참조한 선언과 선택의 타입에는 그 후보 목록이 남습니다.
 - `Selection`은 원자료·허용 범위·법령에 종속됩니다. 선택한 프로그램과 공개된 기록, 입력 진단을 함께 반환합니다. `Selection.built`는 이 프로그램이 기존 수학적 정의인 `buildProgram`의 결과와 같음을 보입니다.
