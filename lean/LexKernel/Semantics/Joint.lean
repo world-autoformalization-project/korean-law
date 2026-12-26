@@ -171,7 +171,7 @@ private def copy (row : Instance) (r : StatutoryRule) (requirements : List (List
     id := producer r.id
     norms := r.norms.map norm, normPremises := r.normPremises.map norm
     references := refs.eraseDups
-    interpretiveCommitments := r.interpretiveCommitments ++ (contexts.head?.map (·.commitments)).getD []
+    interpretiveCommitments := r.interpretiveCommitments ++ contexts.flatMap Context.commitments
     pre := expand .every requirements (fun choices => choose choices (fun ctx => condition row ctx r.pre))
     exc := r.exc.map fun x => expand .someMember contexts (fun ctx => condition row ctx x)
     primary := row.key r.primary, additional := r.additional.map row.key, rebuts := r.rebuts.map row.key
@@ -185,6 +185,12 @@ private def copy (row : Instance) (r : StatutoryRule) (requirements : List (List
 
 theorem copied_source (row : Instance) (r : StatutoryRule) (cs : List (List Context)) :
     (copy row r cs).source = r.source := rfl
+
+theorem copied_commitments (row : Instance) (r : StatutoryRule) (cs : List (List Context))
+    (note : Commitment) :
+    note ∈ (copy row r cs).interpretiveCommitments ↔ note ∈ r.interpretiveCommitments ∨
+      ∃ ctx ∈ cs.flatten, note ∈ ctx.commitments := by
+  simp only [copy,List.mem_append,List.mem_flatMap]
 
 theorem joined_precondition (row : Instance) (r : StatutoryRule) (cs : List (List Context))
     (p : Program) (c : Case) (layer : Semantics.EvalLayer)
@@ -201,7 +207,7 @@ theorem joined_precondition (row : Instance) (r : StatutoryRule) (cs : List (Lis
 
 /-- A join cannot generate vacuous authorizations, mix two origins for
     one predicate, import an unregistered predicate or leave a free key. -/
-private def validate (row : Instance) (r : StatutoryRule) (contexts : List Context) :
+private def validateLinks (row : Instance) (r : StatutoryRule) (contexts : List Context) :
     Except String Unit := do
   if contexts.isEmpty then throw "empty joint precondition"
   if r.transition.isSome || r.scopedEffect.isSome || r.grouping.isSome || r.mutatis.isSome ||
@@ -213,27 +219,62 @@ private def validate (row : Instance) (r : StatutoryRule) (contexts : List Conte
     for (_,owner) in ctx.owners do
       if let some scope := owner then
         unless ctx.imports.any (·.scope == scope) do throw "unbound joint observation"
-    let used := r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
+    let used := r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
       | _ => none
     for k in used do
       if let .institution .. := k then
         unless keys.contains k do throw ("unbound joint judgment: " ++ r.id)
 
-/-- Instantiate only registered families, retaining original source records.
-    The final package passes through the ordinary checked compiler. -/
-def instantiate (registry : List StatutePackage) (profiles : List Profile)
-    (families : List Family) (join : Join) (input : List Row) :
-    Except String (List StatutePackage × List Instance) := do
-  if (input.map (·.scope)).any isBlankString then throw "blank joint scope"
-  if input.isEmpty then throw "empty joint domain"
-  let rows ← input.mapM (·.bind families profiles)
-  let domain ← keyed (k := .scope) {rows} (fun r => ⟨r.scope⟩)
-  let all ← domain.domain
+/-- These keys are substituted by the declaring row. An imported or absent
+    premise cannot also bind an output, rebuttal, norm or duty event. -/
+def localKeys (r : StatutoryRule) : List Judgment :=
+  let events := r.obligation.toList.flatMap fun s =>
+    (s.performances ++ s.releases ++ s.transfers.map (·.path)).map (·.result) ++
+      s.violation.toList.map Prod.snd
+  r.conclusions ++ r.rebuts ++ (r.norms ++ r.normPremises).map NormRef.key ++ events
+
+private def owns (row : Instance) : Judgment → Bool
+  | k@(.institution ..) => (row.keys.lookup k).isSome
+  | _ => true
+
+/-- Check whole instances, including their bindings, rule lists and mapped
+    predicates. A matching scope name alone does not identify an import. -/
+def validate (domain : List Instance) (row : Instance) (r : StatutoryRule)
+    (contexts : List Context) : Except String Unit :=
+  if !(localKeys r).all (owns row) then .error ("unbound local judgment: " ++ r.id)
+  else if domain.contains row && row.rules.contains r.id &&
+      contexts.all (fun ctx => ctx.imports.all domain.contains) then
+    validateLinks row r contexts
+  else .error ("unregistered joint source: " ++ r.id)
+
+theorem validate_closed {domain row r contexts} (h : validate domain row r contexts = .ok ()) :
+    (∀ name args, Judgment.institution name args ∈ localKeys r →
+      (row.keys.lookup (.institution name args)).isSome = true) ∧
+    row ∈ domain ∧ r.id ∈ row.rules ∧
+      ∀ ctx ∈ contexts, ∀ src ∈ ctx.imports, src ∈ domain := by
+  unfold validate at h
+  split at h
+  · contradiction
+  · rename_i localBound
+    split at h
+    · rename_i imports
+      simp only [Bool.not_eq_true',Bool.not_eq_false,List.all_eq_true] at localBound
+      refine ⟨fun name args member => localBound _ member,?_⟩
+      simpa [and_assoc] using imports
+    · contradiction
+
+private def assemble (registry : List StatutePackage) (join : Join) (all : List Instance) :
+    Except String (List StatutePackage) := do
+  if all.isEmpty then throw "empty joint domain"
+  let _ ← keyed (k := .scope) {rows := all} (fun r => ⟨r.scope⟩)
   unless (all.map (fun r => (r.profile,r.object))).Nodup do throw "duplicate joint object"
   let registryRules ← checkedRules registry
   for row in all do
-    unless row.rules.all (fun id => registryRules.any (·.id == id)) do throw "missing registered rule"
+    if row.rules.isEmpty || !decide row.rules.Nodup then throw "empty or duplicate joint producers"
+    for id in row.rules do
+      let some r := registryRules.find? (·.id == id) | throw ("missing registered rule: " ++ id)
+      if r.derivedFrom.isSome then throw ("unsupported joint effect: " ++ id)
   let mut packages := []
   for m in registry do
     let mut rules := []
@@ -243,7 +284,7 @@ def instantiate (registry : List StatutePackage) (profiles : List Profile)
       let plans ← selected.mapM fun row => do
         let contexts ← join all row r.id
         if contexts.any (·.isEmpty) then throw "empty joint alternatives"
-        validate row r contexts.flatten
+        validate all row r contexts.flatten
         return (row,contexts)
       let group ← keyed (k := .scope) {rows := plans} (fun p => ⟨p.1.scope⟩)
       let instances ← group.instantiate fun _ (row,contexts) => copy row r contexts
@@ -252,7 +293,63 @@ def instantiate (registry : List StatutePackage) (profiles : List Profile)
     if !m.aggregateCaps.isEmpty || !m.mutexes.isEmpty || !m.stipulable.isEmpty ||
         !m.inputs.all (fun | .retired .. => true | _ => false) then throw "unsupported joint package"
     packages := {m with rules,inputs := []} :: packages
-  checkJudgmentLinks (packages.flatMap (·.rules)) []
-  return (packages.reverse,all)
+  let _ ← checkedRules packages.reverse
+  return packages.reverse
+
+def expected (rows : List Instance) : List String :=
+  rows.flatMap fun row => row.rules.map (address row.scope)
+
+def producers (packages : List StatutePackage) :=
+  (packages.flatMap StatutePackage.rules).map StatutoryRule.id
+
+/-- The wire projection zips rows with the input in order. Production order
+    may follow the registry, but every requested address occurs exactly once. -/
+def Covers (input : List Row) (packages : List StatutePackage) (rows : List Instance) : Prop :=
+  rows.map Instance.toRow = input ∧ rows ≠ [] ∧ (rows.map (·.scope)).Nodup ∧
+  rows.all (fun row => !row.rules.isEmpty) = true ∧
+  (expected rows).Nodup ∧ (expected rows).Perm (producers packages)
+
+instance (input packages rows) : Decidable (Covers input packages rows) := by
+  unfold Covers
+  infer_instance
+
+def instantiate (registry : List StatutePackage) (profiles : List Profile)
+    (families : List Family) (join : Join) (input : List Row) :
+    Except String (List StatutePackage × List Instance) :=
+  match input.mapM (·.bind families profiles) with
+  | .error e => .error e
+  | .ok rows =>
+    match assemble registry join rows with
+    | .error e => .error e
+    | .ok packages =>
+      if Covers input packages rows then .ok (packages,rows)
+      else .error "joint instantiation does not cover the submitted rows"
+
+/-- Including the bind equation ties the producer lists to the registered
+    families. A replay cannot substitute a different list for the same row. -/
+theorem instantiate_covers {registry profiles families join input packages rows}
+    (h : instantiate registry profiles families join input = .ok (packages,rows)) :
+    input.mapM (·.bind families profiles) = .ok rows ∧ Covers input packages rows := by
+  unfold instantiate at h
+  split at h
+  · contradiction
+  · split at h
+    · contradiction
+    · split at h
+      · cases h
+        exact ⟨by assumption,by assumption⟩
+      · contradiction
+
+theorem Covers.producers_unique {input packages rows} (h : Covers input packages rows) :
+    (producers packages).Nodup := by
+  obtain ⟨_,_,_,_,unique,perm⟩ := h
+  exact perm.nodup_iff.mp unique
+
+theorem Covers.producer_iff {input packages rows} (h : Covers input packages rows) (id : String) :
+    id ∈ producers packages ↔
+      ∃ row ∈ rows, ∃ k ∈ row.rules, address row.scope k = id := by
+  obtain ⟨_,_,_,_,_,perm⟩ := h
+  rw [← perm.mem_iff]
+  simp only [expected,List.mem_flatMap,List.mem_map]
 
 end LexKernel.Grounding.Joint

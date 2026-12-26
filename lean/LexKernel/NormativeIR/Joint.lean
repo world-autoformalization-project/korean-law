@@ -9,6 +9,7 @@ structure Row where
   profile : String
   scope : String
   bindings : List Argument
+  deriving DecidableEq
 
 def Row.get (r : Row) (role : String) : Except String String := do
   let [a] := r.bindings.filter (·.role == role) | throw ("missing or duplicate role: " ++ role)
@@ -56,6 +57,7 @@ structure Instance extends Row where
   rules : List String
   keys : List (Judgment × Judgment)
   matter : List (String × String)
+  deriving DecidableEq
 
 /-- Producer and observation keys have disjoint namespaces. User identifiers
     occupy JSON fields, never a delimiter-separated path. -/
