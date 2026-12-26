@@ -22,7 +22,7 @@ def CoreProgram.graph (p : CoreProgram) : List (List SignedNode) :=
   let rows := p.rules.zip (List.range p.rules.length)
   let byRule := rows.map fun (r,i) =>
     let attacks := rows.filterMap fun (a,j) =>
-      if a.excludes.contains i || a.invalidates.contains i then some (j,true) else none
+      if a.targetsRule i then some (j,true) else none
     r.pre.dependencies p false ++ (r.exc.map (·.dependencies p true)).getD [] ++ attacks
   let byKey := (List.range p.judgments.length).map fun j =>
     rows.flatMap fun (r,i) =>

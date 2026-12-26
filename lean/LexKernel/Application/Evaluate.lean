@@ -1,3 +1,4 @@
+import LexKernel.Semantics.DefeatReport
 import LexKernel.Application.SlotAnalysis
 import LexKernel.Ports.Export
 import LexKernel.Ports.CaseInput
@@ -98,17 +99,13 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
   let trace := dependencyTrace execution
   let compiled := trace.compiled
   let epistemic := layers.epistemic.compiled
+  let attacks := compiled.defeatIndex d.closure
   let mut results := []
   for (r,i) in indexed do
     let active := d.closure.ruleTruth i == Truth3.tTrue
     let accepted := if active then p.established d.closure r else []
     let values := if active then r.outputs.map (fun (k,v) => (k,resultAmount (v.eval c p.tables))) else []
-    let defeated := indexed.filterMap fun (other,j) =>
-      if d.closure.ruleTruth j == Truth3.tTrue && other.overrides.any (·.target == r.id) then some other.id else none
-    let unresolved := indexed.filterMap fun (other,j) =>
-      if d.closure.ruleTruth j == Truth3.tUnknown && other.overrides.any (·.target == r.id) then some other.id else none
-    let normValid := if ruleInvalidated compiled i d.closure.lower then Truth3.tFalse
-      else if ruleInvalidated compiled i d.closure.upper then Truth3.tUnknown else Truth3.tTrue
+    let some ⟨defeated,unresolved,normValid⟩ := attacks.lookup i | throw "invalid defeat target"
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
     let some pr := compiled.rules[i]? | throw "invalid procedural index"
     let ratios := do
