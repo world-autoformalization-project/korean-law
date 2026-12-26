@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.LocalEffects
 import LexKernel.Semantics.CyclicComposition
 
@@ -82,18 +83,13 @@ theorem Snapshot.at_own_date (s : Snapshot laws raw layer) (r : TransitionRecord
       (p.effectsAt (atDay raw s.day) layer).transitions = .ok rows ∧ r ∈ rows := by
   exact ⟨s.program,s.rows,s.built,by rw [s.computed,s.projected],h⟩
 
-private def certified {α : Type} (x : Except String α) : Except String {v // x = .ok v} :=
-  match x with
-  | .ok v => .ok ⟨v,rfl⟩
-  | .error e => .error e
-
 private def snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
     (d : Date) : Except String (Snapshot laws raw layer) := do
   if raw.timeline.asOf.lt d || !d.isValid then throw "invalid causal date"
   let c := atDay raw d
-  let p ← certified (buildProgram laws c)
+  let p ← certifyResult (buildProgram laws c)
   let history := p.val.effectsAt c layer
-  let rows ← certified history.transitions
+  let rows ← certifyResult history.transitions
   return ⟨d,p.val,p.property,history,rfl,rows.val,rows.property⟩
 
 /-- A small well-formed fragment of the actual kernel language. -/

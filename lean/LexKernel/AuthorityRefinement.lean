@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Enactment
 import LexKernel.Laws.Registry
 
@@ -265,9 +266,8 @@ private def record (t : Trial) (n : Nat) : Case where
       [⟨"1","signedYes",.tTrue⟩,⟨"2","signedYes",.tTrue⟩,⟨"3","unsignedOther",.tTrue⟩] false)]
 
 private def assess (c : Case) : Except String Record := do
-  match h : buildProgram authorities c with
-  | .error msg => throw msg
-  | .ok p => return ⟨c,p,p.historyDecision c,h,rfl⟩
+  let ⟨p,h⟩ ← certifyResult (buildProgram authorities c)
+  return ⟨c,p,p.historyDecision c,h,rfl⟩
 
 private def text : StatutePackage where
   lawPath := reviewed

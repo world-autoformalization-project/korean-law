@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.CessationSet
 
 /-! Local composition of supported transitions. The shared algebra describes
@@ -267,11 +268,6 @@ def Step.projected (s : Step) (laws : List StatutePackage) (raw : Case)
   ∃ p rows, buildProgram laws c = .ok p ∧ (p.effectsAt c layer).transitions = .ok rows ∧
     s.record ∈ rows
 
-private def certify {α : Type} (x : Except String α) : Except String { v // x = .ok v } :=
-  match x with
-  | .error e => .error e
-  | .ok v => .ok ⟨v,rfl⟩
-
 /-- Rebuild the active edition and WFS at this day. Changing only the
     StateQuery would retain support and disclosure from a different day. -/
 private def project (laws : List StatutePackage) (raw : Case) (layer : Semantics.EvalLayer)
@@ -280,8 +276,8 @@ private def project (laws : List StatutePackage) (raw : Case) (layer : Semantics
   let day := target.2
   if raw.timeline.asOf.lt day || !day.isValid then throw "invalid local date"
   let c := {raw with timeline := {raw.timeline with asOf := day}}
-  let p ← certify (buildProgram laws c)
-  let rows ← certify (p.val.effectsAt c layer).transitions
+  let p ← certifyResult (buildProgram laws c)
+  let rows ← certifyResult (p.val.effectsAt c layer).transitions
   let [r] := rows.val.attach.filter (·.val.rule == id) | throw ("missing or ambiguous transition: " ++ id)
   unless relation r.val == target.1 do throw ("wrong transition address: " ++ id)
   match e : r.val.act.basis with
