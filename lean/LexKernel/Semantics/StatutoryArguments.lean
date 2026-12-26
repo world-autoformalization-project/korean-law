@@ -135,14 +135,14 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
       let some target := p.rules.find? (·.id == id) | throw "unknown challenge target"
       unless admitsChallenge target a op direction basis w.producer w.key do
         throw ("interpretation not permitted at " ++ target.id)
-      unless target.rank.level ≤ source.rank.level &&
+      unless source.rank.atLeast target.rank &&
           d.attacks.any (fun e => e.attacker == a.id && Target.ruleName e.target == some id) do
         throw "insufficient or unused challenge warrant"
     | .supply target op direction =>
       let k := target.canonical
       let targets := p.rules.filter (·.claims.contains k)
       unless k == a.conclusion.canonical && !targets.isEmpty &&
-          targets.all (fun r => decide (r.rank.level ≤ source.rank.level)) do
+          targets.all (fun r => decide (source.rank.atLeast r.rank)) do
         throw "insufficient or unused supply warrant"
       -- The permission adds a public route. A more permissive producer of
       -- the same judgment must not mask a restriction on another route.

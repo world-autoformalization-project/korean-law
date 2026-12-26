@@ -388,6 +388,12 @@ structure StatutoryRule where
 /-- A rule must establish something. Positions and act statuses are projections. -/
 def StatutoryRule.premiseDate (r : StatutoryRule) := r.exerciseAt.orElse fun _ => r.establishedAt
 
+/-- A declared rebuttal addresses one public judgment at the rank of
+    each producer. Discovery and explanation use the same directed test. -/
+def StatutoryRule.addressesRebuttal (attacker : StatutoryRule) (rebutted : Judgment)
+    (producer : StatutoryRule) (key : Judgment) : Bool :=
+  rebutted.canonical == key.canonical && decide (attacker.rank.atLeast producer.rank)
+
 def StatutoryRule.conclusions (r : StatutoryRule) := r.primary :: r.additional
 
 def Judgment.firstPosition (xs : List Judgment) : Option Position :=
@@ -443,7 +449,7 @@ def StatutePackage.declaredRuleIds (p : StatutePackage) : List String :=
   p.rules.flatMap fun r => r.id :: (r.mutatis.map (·.derivedRuleId)).toList
 
 def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
-  d.parentId = p.id ∧ p.rank.level > c.rank.level ∧
+  d.parentId = p.id ∧ p.rank.above c.rank ∧
   d.subject ∈ p.authorizes ∧ [d.parentId,d.subject,d.scope].any isBlankString = false ∧
   c.delegatedFrom = some d
 

@@ -240,6 +240,25 @@ def NormRank.level : NormRank -> Nat
   | .localOrdinance     => 2
   | .contract           => 1
 
+/-- The reference evaluator also accepts abstract finite programs. Only
+    the compiler translates a statutory rank to this numerical scale. -/
+abbrev NormRank.coversLevel (source target : Nat) : Prop := target ≤ source
+
+abbrev NormRank.atLeast (source target : NormRank) : Prop :=
+  coversLevel source.level target.level
+
+abbrev NormRank.above (source target : NormRank) : Prop :=
+  target.level < source.level
+
+theorem NormRank.same_iff (a b : NormRank) :
+    a.atLeast b ∧ b.atLeast a ↔ a = b := by
+  cases a <;> cases b <;> decide
+
+theorem NormRank.above_iff (a b : NormRank) :
+    a.above b ↔ a.atLeast b ∧ ¬ b.atLeast a := by
+  simp only [above,atLeast,coversLevel]
+  omega
+
 /-- C5: 비단조 우선순위 근거 -/
 inductive OverrideReason where
   | lexSuperior
@@ -322,7 +341,7 @@ theorem criminal_advantageous_analogy_allowed :
 theorem illustrative_forbids_eContrario :
     allowEContrario .illustrative = false := rfl
 
-/-- 정리 7: 켈젠 위계 — 헌법 > 법률 > 대통령령 > 부령 > 조례 > 계약 특약. -/
+/-- 이 모형에서 채택한 여섯 등급의 순서. 개별 규율의 관할이나 적용 가능성은 별도 요건이다. -/
 theorem kelsen_rank_strict_hierarchy :
     NormRank.contract.level < NormRank.localOrdinance.level ∧
     NormRank.localOrdinance.level < NormRank.ministerialRule.level ∧

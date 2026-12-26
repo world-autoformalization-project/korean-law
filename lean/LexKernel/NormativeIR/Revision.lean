@@ -68,13 +68,13 @@ def revisions (base : StatutoryRule) (changes : List Revision) : Except String (
     the base. A registered judgment must describe this specific alternative. -/
 def Revision.authorized (base path authority : StatutoryRule) : Bool :=
   base.id != authority.id && path.id != authority.id && authority.derivedFrom.isNone &&
-  decide (base.rank.level ≤ authority.rank.level) &&
+  decide (authority.rank.atLeast base.rank) &&
   authority.conclusions.contains (.revision base.id path.id) &&
   !authority.overrides.any (fun e => e.target == base.id || e.target == path.id)
 
 theorem Revision.grant {base path authority : StatutoryRule}
     (h : authorized base path authority = true) :
-    base.rank.level ≤ authority.rank.level ∧
+    authority.rank.atLeast base.rank ∧
       Judgment.revision base.id path.id ∈ authority.conclusions := by
   simp [authorized] at h
   exact ⟨h.1.1.2,h.1.2⟩

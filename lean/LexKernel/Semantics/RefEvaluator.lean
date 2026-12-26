@@ -393,7 +393,7 @@ def judgmentRebuttedAtRank (prog : CoreProgram) (jIdx producerRank : Nat) (negSt
   (List.range prog.rules.length).any (fun k =>
     match prog.rules[k]? with
     | none => false
-    | some rk => getBool negState k && rk.rebuts.contains jIdx && decide (producerRank ≤ rk.rankLevel))
+    | some rk => getBool negState k && rk.rebuts.contains jIdx && decide (NormRank.coversLevel rk.rankLevel producerRank))
 
 /-- Single-step AFT Judgment-WFS consequence operator `Γ_prog(isUpper, posState, negState)`:
     - For `idx < n` (rule `idx`): active body AND not defeated by `exclude`/`invalidate` in `negState`.
@@ -473,7 +473,7 @@ private theorem defeats_eq (p : CoreProgram) (neg : List Bool) (i : Nat) :
     List.any_append, active_any]
 
 private def rebuts (rows : List CoreRule) (j rank : Nat) : Bool :=
-  rows.any (fun r => r.rebuts.contains j && decide (rank ≤ r.rankLevel))
+  rows.any (fun r => r.rebuts.contains j && decide (NormRank.coversLevel r.rankLevel rank))
 
 private theorem rebuts_eq (p : CoreProgram) (neg : List Bool) (j rank : Nat) :
     rebuts (activeRules p.rules neg) j rank = judgmentRebuttedAtRank p j rank neg := by

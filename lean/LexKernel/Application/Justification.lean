@@ -161,7 +161,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
         some (objection "inference" (.mkObj [("kind",toJson e.kind), ("ground",label e.reason)]))
       else none
     defeats ++ attacker.rebuts.flatMap fun k =>
-      let againstConclusion := (Target.conclusion k).hits a && attacker.rank.level >= r.rank.level
+      let againstConclusion := attacker.addressesRebuttal k r a.conclusion
       (if againstConclusion then [objection "conclusion" (judgment k.canonical)] else []) ++
       (if (Target.premise k).hits a then [objection "premise" (judgment k.canonical)] else [])
 
