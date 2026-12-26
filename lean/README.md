@@ -398,3 +398,7 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 ### 경로 관측의 인수와 재검사
 
 [PathInput](LexKernel/Semantics/PathInput.lean)은 관계와 관측일을 보관하고, [Reachability](LexKernel/Semantics/Reachability.lean)는 관계를 계산합니다. [PathRecord](LexKernel/Semantics/PathRecord.lean)의 `Projection.attach`는 질의를 받아 사건과 답을 함께 반환합니다. [RecordAdmission](LexKernel/Semantics/RecordAdmission.lean)에서 사건을 인수할 때 법령과 논증의 추가 독자가 읽는 경로를 같은 방식으로 검증합니다. [관측일과 검증 범위](../docs/semantics/reachability.md)를 참조하세요.
+
+### 주결론과 효과의 소유
+
+[RuleOutcome](LexKernel/NormativeIR/Rule.lean)은 주결론·추가결론과 그 경로의 금액, 추정·간주, 의무·전이, 법적 시간, 적용 범위, 반박·배제 정보를 함께 보관합니다. 기존 선언은 같은 필드명을 사용합니다. 조건부로 결론을 교체할 때는 `StatutoryRule.replaceOutcome`에 새 효과 묶음과 예외를 명시합니다. 새 묶음에 적지 않은 이전 효과가 남지 않는다는 점은 `replaceOutcome_exact`가 보입니다. 위임·준용·개별 규범의 권원은 별도로 선언하고 검증합니다. 이 연산은 권한 있는 변경인지 판단하지 않습니다.

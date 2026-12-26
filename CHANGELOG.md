@@ -195,6 +195,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-case and slot-trial responses now report typed `inputDiagnostics`. Consumers looking for overlapping inputs should use `kind: "redundant"`. Only established discrepancies remain in `inputContradictions`.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Check the grounds of declared overrides and use the same rank comparison for authorization, rebuttals and their public explanations.
+- Group a producer’s conclusions and dependent effects in one Lean disposition. An explicit replacement supplies all effects and the new exception together.
 - Separate reported evidence from statutory attributions. Require a rebuttal route for a presumption and project either mode only on the supported primary judgment.
 - Move historical input encodings and their comparison proofs to ReferenceInputs. Use one table reader for concrete and abstract evaluation, keeping incomplete coordinates separate from missing cells.
 - Share nonnegative interval bounds across rosters, aggregation and pro-rata allocation. Lean allocation results now extend `Relation.Bounds` and allocation depends only on quantitative semantics.
