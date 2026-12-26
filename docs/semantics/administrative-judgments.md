@@ -1,6 +1,6 @@
 # 처분 취소와 집행정지의 효력 및 제3자의 재심
 
-[행정소송법 제29~31조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033135791) 법률 제21615호의 2026년 5월 12일 시행본을 따른다. [원문](../../src/laws/statutes/administrative_litigation_act/source_texts.json), [실행 사례](../../tests/vectors/administrative_litigation_act.json), [경계 검사](../../tests/administrative-judgments.test.mjs)를 대조할 수 있다.
+[행정소송법 제29~31조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033135791) 법률 제21615호의 2026년 5월 12일 시행본을 따른다. [원문](../../src/laws/statutes/administrative_litigation_act/source_texts.json), [실행 사례](../../tests/vectors/administrative_litigation_act.json), [판결 효력](../../tests/administrative-judgments.test.mjs), [제삼자 재심](../../tests/administrative-retrial.test.mjs), [추후보완](../../tests/administrative-retrial-cure.test.mjs)의 경계 검사를 대조할 수 있다.
 
 제29조 제1항은 [2017년 7월 26일 시행본](https://www.law.go.kr/LSW/lsInfoP.do?efYd=20170726&lsiSeq=195052)에도 같은 문언이 있다. [법률 제21615호](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285913)는 제43조를 삭제했다. 제29조 제1항의 취소 부분은 확정일에 해당하는 판본 하나에서 확인하고, 제3자 효력은 조회일의 판본에서 확인한다. 예컨대 2026년 5월 11일 확정된 취소판결은 5월 12일에도 그 부분의 통용을 막는다.
 

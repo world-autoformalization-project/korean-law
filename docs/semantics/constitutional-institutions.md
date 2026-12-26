@@ -123,6 +123,6 @@
 
 소장 임명은 재판관인 후보자에 대한 국회 동의가 제49조로 가결되고 동의일(`courtPresidentConsentDate`)이 도래한 경우만 연결한다. 같은 의결에 법률안과 임명동의안 표지가 모두 있으면 두 경로를 모두 차단한다. 제111조 제1항의 다른 관할과 제113조 제1항의 다른 결정, 제2항·제3항 및 헌법재판소법상 절차는 범위 밖이다.
 
-[검사](../../tests/constitutional-institutions.test.mjs)는 재적 0~5명에서 두 대상별 발의 수와 찬성 수 조합 182개, 기한의 양쪽, 미정ㆍ열린 명단, 정원과 찬성 수, 파면 전후를 확인한다. [기대값 사례](../../tests/vectors/republic_of_korea.json)의 `KR_53_REVOTE`, `KR_65_PENDING`, `KR_113_REMOVAL`, `KR_71_APPOINT` 요청을 `node scripts/run.mjs eval`에 한 줄씩 입력할 수 있다.
+[소추·임명 검사](../../tests/constitutional-institutions.test.mjs), [재의·공포 검사](../../tests/constitutional-legislation.test.mjs), [직무정지 검사](../../tests/constitutional-office-suspension.test.mjs), [권한대행 검사](../../tests/constitutional-acting-authority.test.mjs)는 재적 0~5명에서 두 대상별 발의 수와 찬성 수 조합 182개, 기한의 양쪽, 미정ㆍ열린 명단, 정원과 찬성 수, 파면 전후를 확인한다. [기대값 사례](../../tests/vectors/republic_of_korea.json)의 `KR_53_REVOTE`, `KR_65_PENDING`, `KR_113_REMOVAL`, `KR_71_APPOINT` 요청을 `node scripts/run.mjs eval`에 한 줄씩 입력할 수 있다.
 
 국회 선출·대법원장 지명 몫의 임명 의무는 사건의 해당 자리와 후보자에 관해 유효한 임명 행사만 이행으로 연결한다. 별도 위반 판단이나 임명 기한은 선언하지 않았으므로 `violated`는 `null`이다. 임명 사실을 알 수 없으면 이행 여부도 열려 있다. 의무의 상대방을 헌법재판소로 두어 그 기관의 상관적 청구 지위도 발생하는 모형이다. 이 상대방 선택은 검토가 필요한 해석으로 현재 경로에 실제 적용된다. 소송상 청구 적격과 청구 방법은 별개의 문제다.
