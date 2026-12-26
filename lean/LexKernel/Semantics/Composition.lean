@@ -228,7 +228,8 @@ private def runStages (producer consumer : Case → Except String Program)
   (ObservationKeys.ofRules (before ++ after)).checkRecord raw
   let visible := raw.atRecord
   let c := {visible with rosters := visible.rostersFor before}
-  let p ← producer c
+  let selected ← producer c
+  let p := selected.authorityAtRecord c
   let source := p.effectLayers c
   let d := source.decision
   let records ← certifyResult source.closure.transitions
@@ -238,7 +239,7 @@ private def runStages (producer consumer : Case → Except String Program)
     records.val awards.val states.val
   let q ← consumer input.val
   let schema ← certifyResult (checkSharedObservations (p.editions ++ q.editions))
-  checkRosters (p.rules ++ q.rules) visible.rosters
+  checkRosters (selected.rules ++ q.rules) visible.rosters
   validate p.editions q.editions [] []
   validate q.editions p.editions (awards.val.flatMap fun a =>
     [a.origin.port.address "award",a.origin.port.address "principal"]) (states.val.map (·.port.address))

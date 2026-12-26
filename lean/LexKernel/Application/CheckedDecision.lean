@@ -42,6 +42,18 @@ structure CheckedEffects (p : Program) where
   replayed : layers = p.effectLayers input
   verified : verifyLayers layers = .ok ()
 
+/-- Reuse the accepted decision when its editions have all commenced.
+    Otherwise the narrower graph needs its own fixed point and checks. -/
+def CheckedEffects.authorityDecision {p : Program} (run : CheckedEffects p) :
+    Except String { d // d = (p.authorityAtRecord run.input).historyDecision run.input } := do
+  if h : p.commencedBy run.input.timeline.asOf then
+    return ⟨run.layers.decision, by
+      rw [run.replayed, Program.authorityAtRecord, if_pos h, Program.effectLayers_decision]⟩
+  let q := p.authorityAtRecord run.input
+  let layers := q.effectLayers run.input
+  verifyLayers layers
+  return ⟨layers.decision, q.effectLayers_decision run.input⟩
+
 def checkedEffects (s : Selection laws raw slice) : Except String (CheckedEffects s.program) :=
   let layers := s.program.effectLayers s.input
   match h : verifyLayers layers with

@@ -22,12 +22,14 @@ private def Assessment.reviewAuthority {laws : List StatutePackage} {c : Case}
   e.validate laws
   let ids := reviewedRuleIds laws {e with norm := none}
   if paths.any (fun p => ids.contains p.producer) then throw "self-review requires independent authority"
+  let authority := result.program.authorityAtRecord result.execution.input
+  let decision ← result.execution.authorityDecision
   let mut chosen := none
   let mut unresolved := false
   for path in paths do
-    let some r := result.program.rules.find? (·.id == path.producer)
+    let some r := authority.rules.find? (·.id == path.producer)
       | throw "unavailable cessation authority"
-    match result.program.sharedSupport result.decision r r.primary with
+    match authority.sharedSupport decision.val r r.primary with
     | .tTrue =>
       if chosen.isSome then throw "incompatible cessation grounds"
       chosen := some (Cessation.Outcome.mk r.id (← path.boundary.read result.input),r)

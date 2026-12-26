@@ -324,6 +324,8 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [종전 판본의 전이](../docs/semantics/transitions.md)는 당시 권능과 효력 개시, 판본 종료 직전의 근거, 경과 규정을 따로 확인합니다.
 
+[판본 선택](LexKernel/Semantics/Editions.lean)에서 일반 사건은 기록에 나타난 예정일로 적용 판본을 조회할 수 있습니다. 효력 상실 심사, 입법 이력 평가, 단계별 합성의 선행 판단은 `Program.authorityAtRecord`로 각 기록의 기준일까지 시행된 판본만 사용합니다. 시행 전 판본이 섞였으면 예정일은 그대로 두고 규범 전제와 이력 공백을 다시 연결해 지지와 반박을 재평가합니다. `Program.authorityAtRecord_started`는 선택된 모든 규칙이 이 시점 조건을 만족함을 보입니다.
+
 [일부 규범의 심사](../docs/semantics/edition-review.md)는 원문 판본과 해당 규범을 함께 지정하고 다른 근거와 후속 처분을 재평가합니다.
 
 [상충하는 확정 판단](../docs/semantics/judicial-conflict.md)은 개별 지지 경로를 유지하고 동일한 범위의 양립할 수 없는 판단을 후속 평가에서 미정으로 둡니다.

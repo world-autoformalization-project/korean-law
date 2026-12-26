@@ -80,4 +80,9 @@ def Program.missingOrigin (p : Program) (id : String) (k : Judgment) : Bool :=
 def Program.openPremise (p : Program) (k : Judgment) : Bool :=
   p.externalPremises.contains k || p.uncovered.any (·.1 == k)
 
+/-- An ordinary projection may include texts selected by a scheduled
+    anchor. A present authority or transfer can use only commenced texts. -/
+def Program.commencedBy (p : Program) (day : Date) : Bool :=
+  p.rules.all (fun r => r.source.startDate.le day)
+
 end LexKernel

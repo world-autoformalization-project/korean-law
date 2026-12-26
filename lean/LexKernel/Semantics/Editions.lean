@@ -86,6 +86,30 @@ def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Cas
   let atCase := c.atExercise date
   (p.projectEditions (·.availableAtOccurrence atCase),atCase)
 
+/-- Restrict an already selected record using the occurrence policy.
+    Rebind named premises and gaps together, preserving scheduled events
+    in the record and all declarations for historical replay. -/
+def Program.authorityAtRecord (p : Program) (c : Case) : Program :=
+  if p.commencedBy c.timeline.asOf then p else (p.atOccurrence c c.timeline.asOf).1
+
+theorem Program.authorityAtRecord_started (p : Program) (c : Case) (r : StatutoryRule)
+    (h : r ∈ (p.authorityAtRecord c).rules) :
+    r.source.startDate.le c.timeline.asOf = true := by
+  unfold authorityAtRecord at h
+  split at h
+  · rename_i started
+    exact List.all_eq_true.mp started r h
+  · let rows := p.declarationRules.filter (·.availableAtOccurrence (c.atExercise c.timeline.asOf))
+    have begun : ∀ x ∈ rows, x.source.startDate.le c.timeline.asOf = true := by
+      intro x hx
+      exact (Bool.and_eq_true_iff.mp (List.mem_filter.mp hx).2).1
+    change r ∈ bindNorms p.declarationRules rows at h
+    unfold bindNorms at h
+    split at h
+    · exact begun r h
+    · obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
+      split <;> exact begun x hx
+
 theorem Program.atOccurrence_retains (p : Program) (c : Case) (date : Date) (i : Nat)
     (h : i < p.keys.length) : (p.atOccurrence c date).1.keys[i]? = p.keys[i]? :=
   selectionKeys_retains _ _ _ _ i h

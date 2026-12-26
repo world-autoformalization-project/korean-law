@@ -53,6 +53,24 @@ private def vote (other : Option Bool) (openWorld := false) := do
 #guard (vote (some true)).toOption == some (50,some 50,.tFalse)
 #guard (vote (some false) true).toOption == some (0,some 100,.tUnknown)
 
+private def tomorrow : Date := ⟨2026,3,2⟩
+private def scheduled (r : StatutoryRule) :=
+  {r with anchor := "schedule", source := {r.source with startDate := tomorrow}}
+private def forecast := scheduled (consumer "future" producer.pre)
+private def atTransfer (rows : List StatutoryRule) := do
+  let c := {sample (some false) with timeline := ⟨⟨2026,3,1⟩,fun k =>
+    if k == "schedule" then some tomorrow else none⟩}
+  let r ← Composition.run (pkg rows) (pkg [zeroBalance,extinct,noVote]) c plan
+  let some x := r.awards.head? | throw "missing award"
+  return (x.allocation.lo,x.allocation.hi,r.closure.ruleTruth 2)
+
+-- A missing scheduled claim is not transferable. A missing premise
+-- leaves a support gap instead of a guaranteed payment.
+#guard (atTransfer [scheduled producer,rival]).toOption.isNone
+#guard (atTransfer [{producer with pre := .supportedBy forecast.id forecast.primary},rival,forecast]).toOption ==
+  some (0,some 100,.tUnknown)
+#guard (atTransfer [producer,rival,forecast]).toOption == some (100,some 100,.tTrue)
+
 private def reject (r : StatutoryRule) (c := sample none) (bindings := plan) :=
   (Composition.run (pkg [producer,rival]) (pkg [r]) c bindings).toOption.isNone
 

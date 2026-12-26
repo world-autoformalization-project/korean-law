@@ -126,10 +126,9 @@ private def Plan.review (plan : Plan) (_valid : plan.validate = .ok ())
     Except String { v : Program × Decision // v.2 = v.1.historyDecision raw.atRecord } := do
   raw.checkSubmission []
   let declarations ← linkDeclarations packages plan.candidates
-  let p := (← declarations.select raw []).program
+  let selected ← declarations.select raw []
   let c := raw.atRecord
-  if p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate) then
-    throw "future edition"
+  let p := selected.program.authorityAtRecord c
   let layers := p.effectLayers c
   let _ ← layers.closure.transitions
   return ⟨(p,layers.decision),p.effectLayers_decision c⟩

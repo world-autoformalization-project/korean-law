@@ -59,7 +59,7 @@ def Program.replaySchedule (p : Program) (c : Case) : ReplaySchedule := Id.run d
   -- Normally today's fixed point already evaluates today's exercises.
   -- A future-anchored edition in it requires the same filtered batch as a
   -- past day. All exercises in that batch still see one common fixed point.
-  let projected := p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate)
+  let projected := !(p.commencedBy c.timeline.asOf)
   let mut future := []
   let mut dated := []
   for (r,k) in events do
