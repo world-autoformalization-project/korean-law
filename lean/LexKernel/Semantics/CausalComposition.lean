@@ -125,11 +125,6 @@ def frame (eqs : List Equation) : Frame :=
     exact ⟨⟨⟨trivial,(Test.all e.needs).valid⟩,.inl rfl⟩,trivial⟩,
     ⟨fun _ => .inl rfl,fun _ => .inl rfl,by simp⟩⟩
 
-private theorem def_and (x y : ApproxResult ApproxBool) :
-    isDefTrue (abAnd x y) = (isDefTrue x && isDefTrue y) := by
-  rcases x with ⟨_|⟨_|_|_⟩,a⟩ <;> rcases y with ⟨_|⟨_|_|_⟩,b⟩ <;>
-    cases a <;> cases b <;> rfl
-
 def holds (f : Frame) (t : Test) : Bool :=
   isDefTrue (evalCondPolarity f.core f.env f.layer "" false f.eval.lower f.eval.upper t.code)
 
@@ -139,7 +134,7 @@ private theorem holds_all (f : Frame) (ts : List Test) :
   | nil => rfl
   | cons a rest ih =>
     change holds f (a.both (Test.all rest)) = _
-    simp only [holds,Test.both,eval_cAnd,def_and,List.all_cons] at ih ⊢
+    simp only [holds,Test.both,eval_cAnd,isDefTrue_abAnd,List.all_cons] at ih ⊢
     rw [ih]
 
 /-- Even inside a cycle, a settled acceptance requires the dated grant
@@ -161,7 +156,7 @@ theorem necessary (f : Frame) (e : Equation) (i : Nat)
   unfold Frame.step stepProgram at low
   rw [getBool_mkBoolList _ _ i (by omega),if_pos hi,row] at low
   have pre := (Bool.and_eq_true_iff.mp low).1
-  simp only [ruleBodyActive,Equation.rule,eval_cAnd,def_and,Bool.and_true,
+  simp only [ruleBodyActive,Equation.rule,eval_cAnd,isDefTrue_abAnd,Bool.and_true,
     Bool.and_eq_true,Bool.false_eq_true,↓reduceIte] at pre
   refine ⟨?_,?_⟩
   · have h := pre.1
@@ -214,10 +209,6 @@ def may (f : Frame) (t : Test) :=
 private def blocks (f : Frame) (t : Test) :=
   !canBeFalse (evalCondPolarity f.core f.env f.layer "" true f.eval.upper f.eval.lower t.code)
 
-private theorem can_and (a b : ApproxResult ApproxBool) :
-    canBeTrue (abAnd a b) = (canBeTrue a && canBeTrue b) := by
-  rcases a with ⟨_|⟨_|_|_⟩,_⟩ <;> rcases b with ⟨_|⟨_|_|_⟩,_⟩ <;> rfl
-
 private theorem can_or (a b : ApproxResult ApproxBool) :
     canBeTrue (abOr a b) = (canBeTrue a || canBeTrue b) := by
   rcases a with ⟨_|⟨_|_|_⟩,_⟩ <;> rcases b with ⟨_|⟨_|_|_⟩,_⟩ <;> rfl
@@ -232,7 +223,7 @@ private theorem can_neg (a : ApproxResult ApproxBool) :
 
 private theorem may_both (f : Frame) (a b : Test) :
     may f (a.both b) = (may f a && may f b) := by
-  simp only [may,Test.both,eval_cAnd,can_and]
+  simp only [may,Test.both,eval_cAnd,canBeTrue_abAnd]
 
 private theorem may_either (f : Frame) (a b : Test) :
     may f (a.either b) = (may f a || may f b) := by
@@ -378,7 +369,7 @@ def Snapshot.read (s : Snapshot laws raw layer) (nodes : List Node) (initial : S
 private theorem read_gate (f : Frame) (a b : Truth3) (path : Test)
     (yes : holds f ((Test.fixed (k3And2 a b)).both path) = true) :
     b = .tTrue ∧ holds f path = true := by
-  simp only [holds,Test.both,eval_cAnd,def_and,Bool.and_eq_true] at yes
+  simp only [holds,Test.both,eval_cAnd,isDefTrue_abAnd,Bool.and_eq_true] at yes
   refine ⟨?_,yes.2⟩
   have gate := yes.1
   cases a <;> cases b <;> first | rfl | contradiction

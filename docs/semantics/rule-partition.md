@@ -10,7 +10,9 @@
 
 ## 일반 정리
 
-[RulePartition](../../lean/LexKernel/Semantics/RulePartition.lean)의 `Simulation`은 두 상태를 연결하는 임의의 관계 R을 받는다. 두 프로그램의 크기는 달라도 된다.
+[`Semantics.Simulation`](../../lean/LexKernel/Semantics/Frame.lean)은 두 `Semantics.Frame`의 상태를 연결하는 임의의 관계 R을 받는다. 두 프로그램의 크기는 달라도 된다. [규칙 분할](../../lean/LexKernel/Semantics/RulePartition.lean)과 [순환 합성](cyclic-composition.md)은 이 관계의 보존 정리를 공유한다.
+
+기존 `RulePartition.Evaluation`은 `Semantics.Frame`, `RulePartition.Simulation`은 `Semantics.Simulation`으로 옮겼다. 상태와 경계 쌍의 약칭은 각각 `Semantics.Frame.Bits`, `Semantics.Frame.Bounds`다.
 
 1. 두 공집합과 두 전체집합이 각각 R로 연결된다. 연결된 상태는 해당 프로그램의 크기에 맞는다.
 2. 양의 입력끼리, 음의 입력끼리 각각 R로 연결되면 하한과 상한 각각에서 `stepProgram`의 결과도 R로 연결된다.

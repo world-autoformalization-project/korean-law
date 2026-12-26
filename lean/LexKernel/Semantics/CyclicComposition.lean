@@ -3,6 +3,14 @@ import LexKernel.Semantics.Completion
 import LexKernel.Semantics.UnstipulatedProgram
 import LexKernel.Semantics.CompiledSafety
 import LexKernel.Semantics.Composition
+import LexKernel.Semantics.Frame
+
+namespace LexKernel.Semantics.Frame
+
+def compiled (p : Program) (c : Case) (l : EvalLayer) : Frame :=
+  ⟨p.compile c l,p.environment c,l,p.compile_wf c l,p.environment_wf c⟩
+
+end LexKernel.Semantics.Frame
 
 /-!
 Recursive judgment links share one well-founded model. Monetary and historical
@@ -10,104 +18,6 @@ links use checked return edges over the existing two-stage interpreter.
 -/
 namespace LexKernel.CyclicComposition
 open Semantics
-
-/-- A single record and evaluation layer, with all rule, public judgment
-    and private support rows in the same index space. -/
-structure Frame where
-  core : CoreProgram
-  env : CaseEnv
-  layer : EvalLayer
-  programWf : core.wf
-  envWf : env.wf
-
-namespace Frame
-
-def compiled (p : Program) (c : Case) (l : EvalLayer) : Frame :=
-  ⟨p.compile c l,p.environment c,l,p.compile_wf c l,p.environment_wf c⟩
-
-variable (s : Frame)
-
-abbrev size := s.core.rules.length + s.core.judgments.length
-abbrev step := stepProgram s.core s.env s.layer
-abbrev eval := refEvalProgram s.core s.env s.layer
-def close (up : Bool) (neg : List Bool) :=
-  computeLfp s.size (fun pos => s.step up pos neg)
-
-private theorem close_spec (up : Bool) {neg : List Bool} (hn : neg.length = s.size) :
-    let f := fun x => s.step up x neg
-    let y := s.close up neg
-    y.length = s.size ∧ f y = y ∧
-      ∀ x, x.length = s.size → stateLe s.size (f x) x → stateLe s.size y x :=
-  computeLfp_spec _ _ (fun _ => length_stepProgram ..) fun _ _ ha hab =>
-    stepProgram_mono _ s.programWf _ s.envWf
-      _ _ ha hn hab (stateLe_refl _ _)
-
-private theorem antitone (up : Bool) {a b : List Bool}
-    (ha : a.length = s.size) (hb : b.length = s.size) (hle : stateLe s.size a b) :
-    stateLe s.size (s.close up b) (s.close up a) := by
-  obtain ⟨hy,fix,_⟩ := s.close_spec up ha
-  apply (s.close_spec up hb).2.2 _ hy
-  have h := stepProgram_mono _ s.programWf _
-    s.envWf s.layer up hy ha (stateLe_refl s.size (s.close up a)) hle
-  change s.step up (s.close up a) a = _ at fix
-  change stateLe _ _ (s.step up (s.close up a) a) at h
-  rw [fix] at h
-  exact h
-
-/-- A competing solution must justify both bounds from the empty positive
-    state. Merely solving the one-step equations admits circular proofs. -/
-structure Stable (r : RefEvalResult) : Prop where
-  lo : r.lower.length = s.size
-  hi : r.upper.length = s.size
-  consistent : stateLe s.size r.lower r.upper
-  lower : s.close false r.upper = r.lower
-  upper : s.close true r.lower = r.upper
-
-theorem stable : s.Stable s.eval := by
-  obtain ⟨hl,hu,hc,fl,fu,_⟩ := aft_wfs_converges_and_consistent _
-    s.programWf _ s.envWf s.layer
-  exact ⟨hl,hu,hc,fl.symm,fu.symm⟩
-
-/-- Includes every two-valued stable solution as the diagonal case. -/
-theorem encloses {r : RefEvalResult} (h : s.Stable r) :
-    stateLe s.size s.eval.lower r.lower ∧ stateLe s.size r.upper s.eval.upper := by
-  have loop (fuel : Nat) (l u : List Bool) (hl : l.length = s.size) (hu : u.length = s.size)
-      (al : stateLe s.size l r.lower) (au : stateLe s.size r.upper u) :
-      let z := refWfsLoop s.core s.env s.layer fuel l u
-      stateLe s.size z.1 r.lower ∧ stateLe s.size r.upper z.2 := by
-    induction fuel generalizing l u with
-    | zero => exact ⟨al,au⟩
-    | succ n ih =>
-      have low := s.antitone false h.hi hu au
-      have high := s.antitone true hl h.lo al
-      rw [h.lower] at low
-      rw [h.upper] at high
-      simp only [refWfsLoop]
-      split
-      · exact ⟨al,au⟩
-      · exact ih _ _ (s.close_spec false hu).1 (s.close_spec true hl).1 low high
-  exact loop (s.size+1) (allFalse _) (allTrue _) (length_mkBoolList ..) (length_mkBoolList ..)
-    (stateLe_allFalse _ _) (stateLe_allTrue _ _)
-
-/-- Any excluded set whose complement survives one upper step without
-    importing support from that set stays out, even as a possibility. -/
-theorem unfounded {outside : List Bool} (len : outside.length = s.size)
-    (h : stateLe s.size (s.step true outside s.eval.lower) outside)
-    (i : Nat) (hi : i < s.size) (excluded : getBool outside i = false) :
-    s.eval.ruleTruth i = .tFalse := by
-  have sub := (s.close_spec true s.stable.lo).2.2 outside len h
-  rw [s.stable.upper] at sub
-  have absent : getBool s.eval.upper i = false := by
-    cases he : getBool s.eval.upper i with
-    | false => rfl
-    | true => exact Bool.noConfusion ((sub i hi he).symm.trans excluded)
-  unfold RefEvalResult.ruleTruth
-  rw [absent]
-  cases he : getBool s.eval.lower i with
-  | false => rfl
-  | true => exact Bool.noConfusion ((s.stable.consistent i hi he).symm.trans absent)
-
-end Frame
 
 /-- Judgment recursion can cross any number of package boundaries. Keep
     source selection, path allocation, validation and lowering global. -/
@@ -461,114 +371,5 @@ theorem Solution.agree {f : Feedback} {c : Case} (a b : f.Solution c) : a.value 
   Below.antisymm (a.least _ b.fixed) (b.least _ a.fixed)
 
 end Feedback
-
-namespace Frame
-private def repeatStep {α : Type} (fn : α → α) : Nat → α → α
-  | 0, x => x
-  | n+1, x => repeatStep fn n (fn x)
-
-private theorem stopped {α : Type} {fn : α → α} {x : α} (h : fn x = x) (n : Nat) :
-    repeatStep fn n x = x := by
-  induction n with
-  | zero => rfl
-  | succ _ ih => rw [repeatStep,h,ih]
-
-private theorem extend {α : Type} (fn : α → α) (n m : Nat) (x : α)
-    (h : fn (repeatStep fn n x) = repeatStep fn n x) :
-    repeatStep fn (n+m) x = repeatStep fn n x := by
-  induction n generalizing x with
-  | zero => rw [Nat.zero_add]; exact stopped h m
-  | succ n ih => rw [Nat.succ_add]; exact ih (fn x) h
-
-/-- The larger program may need more rounds to converge. Synchronize
-    both computations only after each has reached its proved bound. -/
-private theorem transport {α : Type} (fn gn view : α → α) (n m : Nat)
-    (good : α → Prop) (pres : ∀ x, good x → good (fn x))
-    (comm : ∀ x, good x → view (fn x) = gn (view x)) (x : α) (hx : good x)
-    (hf : fn (repeatStep fn n x) = repeatStep fn n x)
-    (hg : gn (repeatStep gn m (view x)) = repeatStep gn m (view x)) :
-    view (repeatStep fn n x) = repeatStep gn m (view x) := by
-  rw [← extend _ _ m _ hf, ← extend _ _ n _ hg, Nat.add_comm m n]
-  suffices ∀ k y, good y → view (repeatStep fn k y) = repeatStep gn k (view y) from this _ x hx
-  intro k
-  induction k with
-  | zero => exact fun _ _ => rfl
-  | succ k ih =>
-    intro y hy
-    rw [repeatStep,repeatStep,ih _ (pres y hy),comm y hy]
-
-private theorem inner (fn : List Bool → List Bool) (n : Nat) (x : List Bool) :
-    lfpLoop fn n x = repeatStep fn n x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    rw [lfpLoop]
-    split
-    · rename_i he
-      exact (stopped (eq_of_beq he) _).symm
-    · exact ih _
-
-private abbrev Pair := List Bool × List Bool
-private def advance (s : Frame) (z : Pair) : Pair := (s.close false z.2,s.close true z.1)
-private def start (s : Frame) : Pair := (allFalse s.size,allTrue s.size)
-
-private theorem outer (s : Frame) (n : Nat) (z : Pair) :
-    refWfsLoop s.core s.env s.layer n z.1 z.2 = repeatStep s.advance n z := by
-  induction n generalizing z with
-  | zero => rfl
-  | succ n ih =>
-    simp only [refWfsLoop]
-    split
-    · rename_i he
-      obtain ⟨a,b⟩ := Bool.and_eq_true_iff.mp he
-      have stop : s.advance z = z := Prod.ext (eq_of_beq a) (eq_of_beq b)
-      exact (stopped stop _).symm
-    · exact ih (s.advance z)
-
-private theorem result (s : Frame) :
-    repeatStep s.advance (s.size+1) s.start = (s.eval.lower,s.eval.upper) :=
-  (s.outer _ _).symm
-
-/-- A closed view can drop or rename arbitrary rows, including private
-    support. Its obligation concerns one step, not the final answers. -/
-structure Projection (large small : Frame) where
-  view : List Bool → List Bool
-  length : ∀ x, x.length = large.size → (view x).length = small.size
-  bot : view (allFalse large.size) = allFalse small.size
-  top : view (allTrue large.size) = allTrue small.size
-  commutes : ∀ up x y, x.length = large.size → y.length = large.size →
-    view (large.step up x y) = small.step up (view x) (view y)
-
-namespace Projection
-variable {a b : Frame} (p : Projection a b)
-
-private theorem closes (up : Bool) (y : List Bool) (hy : y.length = a.size) :
-    p.view (a.close up y) = b.close up (p.view y) := by
-  have la := (a.close_spec up hy).2.1
-  have lb := (b.close_spec up (p.length _ hy)).2.1
-  simp only [close,computeLfp,inner] at la lb ⊢
-  rw [← p.bot] at lb ⊢
-  exact transport (fun x => a.step up x y) (fun x => b.step up x (p.view y))
-    p.view a.size b.size (fun x => x.length = a.size)
-    (fun _ _ => length_stepProgram ..) (fun x h => p.commutes up x y h hy)
-    _ (length_mkBoolList ..) la lb
-
-theorem preserves : p.view a.eval.lower = b.eval.lower ∧ p.view a.eval.upper = b.eval.upper := by
-  let v := fun z : Pair => (p.view z.1,p.view z.2)
-  have init : v a.start = b.start := Prod.ext p.bot p.top
-  have fix (s : Frame) : s.advance (repeatStep s.advance (s.size+1) s.start) =
-      repeatStep s.advance (s.size+1) s.start := by
-    rw [s.result]
-    exact Prod.ext s.stable.lower s.stable.upper
-  have h := transport a.advance b.advance v (a.size+1) (b.size+1)
-    (fun z => z.1.length = a.size ∧ z.2.length = a.size)
-    (fun z h => ⟨(a.close_spec false h.2).1,(a.close_spec true h.1).1⟩)
-    (fun z h => Prod.ext (p.closes false z.2 h.2) (p.closes true z.1 h.1))
-    a.start ⟨length_mkBoolList ..,length_mkBoolList ..⟩ (fix a) (by rw [init]; exact fix b)
-  rw [init,a.result,b.result] at h
-  exact ⟨congrArg Prod.fst h,congrArg Prod.snd h⟩
-
-end Projection
-end Frame
 
 end LexKernel.CyclicComposition

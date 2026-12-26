@@ -101,7 +101,10 @@ theorem feedback {u v : List StatutePackage} (second : Repartition u v)
 
 end Repartition
 
-namespace Frame
+end LexKernel.CyclicComposition
+
+namespace LexKernel.Semantics.Frame
+open CyclicComposition
 variable (p : Frame) {n : Nat}
 
 /-- A rule, public judgment or private path offset in the joint WFS. A
@@ -124,7 +127,10 @@ theorem read_encloses (rows : Fin n → Fin p.size) {r : RefEvalResult} (hr : p.
     cases ru : getBool r.upper j <;>
     simp [hl,hu,rl,ru,RefEvalResult.ruleTruth,Truth3.infoLe] at l u ok ⊢
 
-end Frame
+end LexKernel.Semantics.Frame
+
+namespace LexKernel.CyclicComposition
+open Semantics
 
 namespace Feedback.Solution
 variable {f : Feedback} {c : Case} (s : f.Solution c) (p : Frame)
