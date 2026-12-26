@@ -1,6 +1,7 @@
 import LexKernel.Semantics.DefeatReport
 import LexKernel.Application.SlotAnalysis
 import LexKernel.Ports.Export
+import LexKernel.Application.CycleDiagnostics
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
 import LexKernel.Semantics.Transitions
@@ -169,9 +170,10 @@ inductive ReportAudience where
     Json.mkObj [("key",judgment key),("excludedSourceVersions",toJson sources)]
   let missingPaths := (p.supportGaps c).map fun (id,k) =>
     Json.mkObj [("producer",.str id),("key",judgment k)]
-  let result := Json.mkObj (inputDiagnosticFields base.diagnostics ++ [
+  let cycles := resolutionFields "convergence" compiled env procedural d.closure base.closureComputed trace.graph
+  let result := Json.mkObj (inputDiagnosticFields base.diagnostics ++ cycles ++ [
     ("normativeConflicts",normativeConflicts p c d),
-    ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify trace.graph d.closure)),
+    ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),
     ("transitions",toJson transitions),
     ("obligations",toJson (obligationRows layers)),
     ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")),

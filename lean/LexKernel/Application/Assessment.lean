@@ -50,6 +50,19 @@ theorem same_record : a.execution.input = raw.atRecord := a.same_input.trans a.v
 theorem replay : a.execution.layers = a.program.effectLayers a.input := by
   rw [a.execution.replayed,a.same_input]
 
+/-- The closure trace is the evaluation of this selected record, even
+    when open proceedings share the adjudicative evaluation. -/
+theorem closureComputed :
+    a.decision.closure = Semantics.refEvalProgram a.execution.layers.closure.compiled
+      (a.program.environment a.input) a.execution.layers.closure.layer := by
+  change a.execution.layers.closure.result = _
+  rw [a.replay, Program.closure_effects]
+  have visible : a.input.atRecord = a.input := by rw [a.visible,Case.atRecord_idem]
+  exact (show (a.program.effectsAt a.input .pleadingClosure).result =
+      Semantics.refEvalProgram (a.program.effectsAt a.input .pleadingClosure).compiled
+        (a.program.environment a.input.atRecord)
+        (a.program.effectsAt a.input .pleadingClosure).layer from rfl).trans (by rw [visible])
+
 theorem unique (b : Assessment laws raw slice) : a = b := by
   have same := a.toSelection.unique b.toSelection
   cases a

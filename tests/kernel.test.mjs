@@ -189,7 +189,15 @@ test("unresolved later termination and norm validity stay distinct",()=>{
   assert.equal(rule.normValid,"true");
   assert.equal(rule.procedurallyEstablished,"true");
   assert.deepEqual(rule.possibleDefeaters,["RULE-HL-6_3-4-DERIVED"]);
-  assert.equal(out.convergence,"EPISTEMICALLY_UNDECIDED");
+  assert.equal(out.convergence,"UNRESOLVED");
+  assert.equal(out.cycleDiagnostics.structural.legacyStatus,"EPISTEMICALLY_UNDECIDED");
+  const [strict,explore]=[["eval"],["eval","--explore"]].map(args=>
+    batch(ctl,args,[request({...renewal.facts,renewedByDemand:undefined})])[0]);
+  for(const report of [strict,explore]) {
+    assert.equal(report.convergence,out.convergence);
+    assert.deepEqual(report.cycleDiagnostics,out.cycleDiagnostics);
+    assert.equal(report.strictCycleDiagnostics,undefined);
+  }
 });
 test("insufficient information does not grant a monetary benefit",()=>{
   const q=deposit();

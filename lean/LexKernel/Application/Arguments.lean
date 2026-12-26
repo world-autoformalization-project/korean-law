@@ -1,5 +1,5 @@
 import LexKernel.Semantics.Justification
-import LexKernel.Semantics.Dependencies
+import LexKernel.Application.CycleDiagnostics
 import LexKernel.Ports.Judgment
 import LexKernel.Ports.Arguments
 
@@ -25,7 +25,8 @@ private def network (q : Request) : Except String Dispute := do
     all surviving inferences. A blocked attack is distinct from a failed attacker. -/
 def compareArguments (q : Request) : Except String Json := do
   let dispute ← network q
-  let result ← dispute.resolveAll q.context
+  let layer := EvalLayer.adjudicative
+  let result ← dispute.resolveAll q.context layer
   let ids := q.arguments.map (·.id)
   let status := fun id => truth (result.result.ruleTruth (ids.indexOf id))
   let args := q.arguments.map fun a =>
@@ -39,10 +40,10 @@ def compareArguments (q : Request) : Except String Json := do
     Json.mkObj [("context",contextJson p.context), ("stronger",.str p.stronger),
       ("weaker",.str p.weaker), ("ground",.str p.ground),
       ("active",toJson (p.context == q.context && prefer q.context q.preferences p.stronger p.weaker))]
-  return .mkObj [("context",contextJson q.context), ("question",.str q.question),
+  return .mkObj ([("context",contextJson q.context), ("question",.str q.question),
     ("facts",toJson q.facts), ("sources",toJson q.sources),
     ("arguments",toJson args), ("conclusions",.mkObj conclusions),
-    ("attacks",toJson traces), ("preferences",toJson prefs),
-    ("status",.str (classify result.program.graph result.result))]
+    ("attacks",toJson traces), ("preferences",toJson prefs)] ++
+    resolutionFields "status" result.program argumentEnvironment layer result.result result.computed)
 
 end LexKernel.Application

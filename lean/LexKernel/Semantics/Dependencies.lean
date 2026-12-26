@@ -41,18 +41,71 @@ def reachable (graph : List (List SignedNode)) (allowed : Nat → Bool)
       loop fuel (seen ++ fresh) (queue ++ fresh)
   loop (graph.length * 2) [start] [start]
 
-def classify (graph : List (List SignedNode)) (result : RefEvalResult) : String := Id.run do
-  let unknown := fun i => result.ruleTruth i == .tUnknown
+/-- Only the strongest residual negative-cycle classification is used for
+    the legacy scalar. Positive recursion is an independent property. -/
+inductive ResidualStatus where
+  | decided | unresolved | evenNegative | oddNegative
+  deriving DecidableEq, Repr
+
+def ResidualStatus.label : ResidualStatus → String
+  | .decided => "CONVERGED"
+  | .unresolved => "UNRESOLVED"
+  | .evenNegative => "WELL_FOUNDED_UNDECIDED"
+  | .oddNegative => "ODD_CYCLE_UNDECIDED"
+
+def ResidualStatus.legacyLabel (s : ResidualStatus) : String :=
+  if s == .unresolved then "EPISTEMICALLY_UNDECIDED" else s.label
+
+/-- Targets depending on one coordinate of the split-polarity operator. -/
+structure CycleInputs where
+  source : Nat
+  negative : Bool
+  targets : List Nat
+
+structure ResidualCycles where
+  status : ResidualStatus
+  positive : Bool
+  inputs : List CycleInputs
+
+/-- Retain only edges on a closed walk of undecided nodes. For a dependency
+    target → source, a path back from source to target closes the walk.
+    Collect each source's dependents together so they can share a probe. -/
+def residualCycles (graph : List (List SignedNode)) (result : RefEvalResult) : ResidualCycles := Id.run do
+  let openBits := (result.lower.zipWith (· != ·) result.upper).toArray
+  let unknown := fun i => (openBits[i]?).getD false
   let nodes := (List.range graph.length).filter unknown
-  if nodes.isEmpty then return "CONVERGED"
-  let mut evenCycle := false
-  for i in nodes do
-    for (j,neg) in (graph[i]?).getD [] do
-      if neg && unknown j then
-        let reached := reachable graph unknown (j,true)
-        if reached.contains (i,true) then return "ODD_CYCLE_UNDECIDED"
-        if reached.contains (i,false) then evenCycle := true
-  return if evenCycle then "WELL_FOUNDED_UNDECIDED" else "EPISTEMICALLY_UNDECIDED"
+  if nodes.isEmpty then return ⟨.decided,false,[]⟩
+  let mut dependents : Array (List SignedNode) := Array.mkArray graph.length []
+  for target in nodes do
+    for (source,neg) in ((graph[target]?).getD []).eraseDups do
+      if unknown source then
+        dependents := dependents.modify source ((target,neg) :: ·)
+  let mut status := ResidualStatus.unresolved
+  let mut positive := false
+  let mut inputs := []
+  let positiveGraph := graph.map (·.filter (!·.2))
+  for source in nodes do
+    let outgoing := (dependents[source]?).getD []
+    if outgoing.isEmpty || ((graph[source]?).getD []).isEmpty then continue
+    let reached := reachable graph unknown (source,false)
+    for neg in [false,true] do
+      let targets := outgoing.filterMap fun (target,sign) => do
+        guard (sign == neg && (reached.contains (target,true) || reached.contains (target,false)))
+        return target
+      if targets.isEmpty then continue
+      inputs := ⟨source,neg,targets.reverse⟩ :: inputs
+      if neg then
+        if targets.any (fun i => reached.contains (i,false)) then status := .oddNegative
+        else if status != .oddNegative then status := .evenNegative
+      else if !positive then
+        let same := reachable positiveGraph unknown (source,false)
+        positive := targets.any fun i => same.contains (i,false)
+  return ⟨status,positive,inputs.reverse⟩
+
+/-- Legacy structural label only. It cannot establish the cause of an
+    unknown value. Public consumers use the checked one-step diagnostics. -/
+def classify (graph : List (List SignedNode)) (result : RefEvalResult) : String :=
+  (residualCycles graph result).status.legacyLabel
 
 /-- A conservative dependency closure. It includes unsatisfied branches. -/
 def slotDependencies (p : CoreProgram) (g : List (List SignedNode)) (i : Nat) : List String :=

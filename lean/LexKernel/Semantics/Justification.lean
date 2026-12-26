@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Priority
 import LexKernel.Semantics.ArgumentContext
 import LexKernel.Semantics.InputSchema
@@ -201,17 +202,36 @@ def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicati
       invalidates := [], rebuts := [] } : CoreRule)
   return ⟨rows, keys.map Judgment.ir⟩
 
-/-- One compilation and one fixed point for all path and conclusion queries. -/
-structure Resolution where
+def argumentEnvironment : CaseEnv := {factVal := fun _ => .ok .tUnknown}
+
+/-- The net, its evaluation context and layer identify the program behind
+    each conclusion and each diagnostic. Both equations are erased. -/
+structure Resolution (network : Dispute) (context : Context) (layer : EvalLayer) where
+  private mk ::
   program : CoreProgram
   result : RefEvalResult
+  compiled : network.compile context layer = .ok program
+  computed : result = refEvalProgram program argumentEnvironment layer
 
 def Dispute.resolveAll (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicative) :
-    Except String Resolution := do
-  let prog ← d.compile ctx layer
-  return ⟨prog, refEvalProgram prog {factVal := fun _ => .ok .tUnknown} layer⟩
+    Except String (Resolution d ctx layer) := do
+  let ⟨prog,h⟩ ← certifyResult (d.compile ctx layer)
+  return ⟨prog,refEvalProgram prog argumentEnvironment layer,h,rfl⟩
 
-def Resolution.lookup (r : Resolution) (key : Judgment) : Except String Truth3 := do
+variable {d : Dispute} {ctx : Context} {l : EvalLayer}
+
+theorem Resolution.replay (r : Resolution d ctx l) :
+    d.resolveAll ctx l = .ok r := by
+  rcases r with ⟨p,result,compiled,computed⟩
+  subst result
+  unfold Dispute.resolveAll
+  rw [certifyResult_ok compiled]
+  rfl
+
+instance : Subsingleton (Resolution d ctx l) :=
+  ⟨fun x y => Except.ok.inj (x.replay.symm.trans y.replay)⟩
+
+def Resolution.lookup (r : Resolution d ctx l) (key : Judgment) : Except String Truth3 := do
   unless r.program.judgments.contains key.ir do throw "unbound conclusion"
   return r.result.judgmentTruth r.program (r.program.judgments.indexOf key.ir)
 

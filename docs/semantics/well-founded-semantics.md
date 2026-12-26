@@ -43,8 +43,27 @@ Lean에서 고정점 판정은 `refEvalProgram`을 사용합니다. 상하한에
 
 ## 진단
 
-[Dependencies](../../lean/LexKernel/Semantics/Dependencies.lean)는 잔여 미정 노드에서 부정 간선마다 부호를 뒤집는 도달성 검사를 수행합니다. 부호를 포함한 방문 상태 수는 최대 2|D|입니다. 홀수 부정 순환이 있으면 `ODD_CYCLE_UNDECIDED`, 짝수 부정 순환만 있으면 `WELL_FOUNDED_UNDECIDED`, 부정 순환이 없는 미정은 `EPISTEMICALLY_UNDECIDED`입니다. 모든 노드가 결정되면 `CONVERGED`입니다. 구조적 경로는 원인 후보입니다. 특정 사건에서 실제로 결과가 달라지는지는 슬롯 재평가로 확인합니다.
+단건 평가의 `convergence`와 논증 비교의 `status`는 최종 판단층 전체의 미정 상태를 요약합니다. 규칙과 판단, 특정 생산자의 지지 경로까지 검사합니다. 고정점 계산의 종료 여부와 규범 충돌은 별개입니다. 예를 들어 서로 반대인 두 결론이 모두 확정되면 `CONVERGED`이면서 `normativeConflicts`에 두 경로의 공동 지지가 표시될 수 있습니다.
+
+| 값 | 의미 |
+| --- | --- |
+| `CONVERGED` | 모든 노드의 하한과 상한이 같습니다. `cycleDiagnostics`를 생략합니다. |
+| `ODD_CYCLE_UNDECIDED` | 한 단계 검사에서 확인한 간선으로 부정 간선 수가 홀수인 순환을 구성할 수 있습니다. |
+| `WELL_FOUNDED_UNDECIDED` | 부정 간선을 포함하는 짝수 부정 순환이 있고 홀수 부정 순환은 확인되지 않았습니다. |
+| `UNRESOLVED` | 미정이 남았지만 한 단계 검사에서 부정 간선을 포함하는 순환을 확인하지 못했습니다. 입력이 부족하다고 단정할 수 없습니다. |
+
+기존 `EPISTEMICALLY_UNDECIDED`를 읽던 소비자는 `UNRESOLVED`도 처리해야 합니다. 이전 구조 분류는 `cycleDiagnostics.structural.legacyStatus`에서 조회합니다. [의존 그래프](../../lean/LexKernel/Semantics/Dependencies.lean)는 감사에 쓰이는 모든 참조를 유지합니다. `structural.cyclicEdges`는 미정 노드들 사이에서 출발점으로 돌아올 수 있는 부호별 간선 수입니다. 위계상 효력이 없는 반박이나 거짓 요건에 막힌 분기도 포함될 수 있습니다.
+
+[한 단계 검사](../../lean/LexKernel/Semantics/CycleDiagnostics.lean)는 그 후보에 대해서만 기존 `stepProgram`을 호출합니다. 하한 계산에서는 양의 참조에 L, 음의 참조에 U를 쓰고 상한 계산에서는 반대로 씁니다. 한 번에 한 부호의 한 입력 비트만 뒤집습니다. 같은 입력을 읽는 모든 대상은 그 연산 결과를 공유합니다. 고정점을 다시 계산하지 않습니다.
+
+`cycleDiagnostics.oneStep.witnesses`의 `source`는 뒤집은 비트, `target`은 결과가 달라진 노드입니다. `negative`는 음의 참조 여부, `lower`와 `upper`는 각 계산에서 대상 비트가 달라졌는지를 표시합니다. 이 간선들의 합집합에서 다시 순환을 검사합니다. 구조적 순환의 일부만 확인되면 간선이 있어도 순환이 끊길 수 있습니다. `structural.positiveRecursion`과 `oneStep.positiveRecursion`은 각각 양의 참조만으로 이뤄진 잔여 순환을 표시합니다. 근거 없는 양의 재귀가 최소 고정점에서 거짓으로 확정되면 미정 순환에 포함되지 않습니다.
+
+간선별 실험의 조건은 서로 다를 수 있습니다. 공통 원인이나 실제 사건에서 가능한 변경을 보장하지 않습니다. 여러 비트를 함께 바꿔야 드러나는 의존성도 있습니다. [회귀 검사](../../lean/LexKernel/CycleDiagnosticsTests.lean)는 약한 반박, 막힌 분기, 자기 공격, 양의 재귀와 확정된 규범 충돌을 구분합니다.
 
 [컴파일 일관성 정리](../../lean/LexKernel/Semantics/CompiledSafety.lean)의 판단 집합에는 특정 생산자에 대한 내부 지지 경로도 포함됩니다. [민감도 검사](../../lean/LexKernel/SensitivityTests.lean)는 열린 슬롯을 모두 공급할 때 선택되는 분기를 기준으로 의존 그래프를 한 번 구성하고, 목표 규칙에 도달하는 지지와 공격을 따라 관련 슬롯의 값만 전수 검사합니다.
 
 과거의 권능과 의무를 다시 평가할 때는 실제로 재생한 각 날짜의 프로그램과 그날의 지지를 검사한다. 현재의 판본에서 사라진 생산 경로도 과거 판단의 전제가 되었다면 합의 검사를 피할 수 없다.
+
+### 동시에 실현되지 않는 민감도
+
+[두 끝점 검사](../../lean/LexKernel/CycleDiagnosticsTests.lean)의 A와 B는 각각 `X ∨ ¬K → J`, `X ∧ ¬J → K`이다. X가 미정이면 음의 의존성 한쪽은 하한에서만, 다른 쪽은 상한에서만 관찰된다. 두 간선을 모으면 음의 간선이 두 개인 순환이 있다. 그러나 X에 참 또는 거짓을 넣은 어느 완성에서도 A와 J는 참, B와 K는 거짓으로 정해진다. 이 진단으로 여러 간선의 동시 민감성, 공통 원인, 모든 완성에서의 미정을 주장할 수 없다.
