@@ -172,9 +172,10 @@ def exportRegistry (laws : List StatutePackage) : Except String Json := do
     Json.mkObj [("path",.str p.lawPath), ("title",.str p.title), ("statuteId",.str p.statuteId),
       ("rules",toJson ((expanded.filter fun r => ids.contains r.id).map fun r => exportRule expanded r allowed)), ("mutexes",toJson p.mutexes),
       ("tables",toJson (p.tables.map exportTable)), ("inputs",toJson p.inputs), ("stipulable",toJson (p.stipulable.map judgment)), ("aggregateCaps",toJson p.aggregateCaps)]
-  -- Adapters check membership and links against these exact descriptions.
-  -- They have no pairing rules of their own.
-  let positions := (expanded.flatMap StatutoryRule.claims).filter fun
+  -- A position can be stipulated or rebutted even without a producer.
+  -- Describing the relation gives it neither support nor permission to read it.
+  let targets := (expanded.flatMap (·.rebuts)).map Judgment.canonical
+  let positions := (expanded.flatMap StatutoryRule.claims ++ allowed ++ targets).filter fun
     | .position _ => true
     | _ => false
   let views := positions.eraseDups.map fun k => toJson (k.views.map judgment)

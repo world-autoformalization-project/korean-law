@@ -96,6 +96,8 @@ Lean emits judgmentLinks per occurrence. The graph projects their producer IDs f
 
 [판단 인용 감사](src/audit/links.rs)는 Lean이 내보낸 `positionViews`에서 관계의 두 관점을 조회합니다. 원 표현식 순회는 사용 위치·극성·생산자와 등록된 규범 효력 참조의 누락을 검사하는 데만 씁니다. 그래프의 출처는 `judgmentLinks`와 `validityUses`입니다.
 
+[경계 검사](src/tests.rs)는 [합성 법령](../tests/position_views.lean)을 Lake로 내보내 감사와 비교표에 전달합니다. 지위가 결론·합의·반박 대상 중 하나 이상에 등장하면 두 관점을 하나의 관계로 대조합니다. 생산자가 없을 때 합의가 허용되면 `externalPremise`, 반박 대상으로만 등장하면 `unresolvedJudgment`로 표시합니다. 생산자가 있고 합의도 가능한 공개 판단은 그래프에 생산자를 연결하고 비교표에 합의 가능 여부를 표시합니다. 지정 경로의 합의는 허용하지 않습니다.
+
 [유한 프로토콜](src/protocol.rs)에서 `Model::parse`가 모든 분기와 갱신 대상을 검사합니다. 탐색과 TLA+ 생성은 같은 변수 순서와 타입이 정해진 식을 공유합니다. 연산자 해석은 [식 모듈](src/protocol/expr.rs)에 두고, 입력 구조와 이름 검증은 [파서](src/protocol/parse.rs)가 맡습니다.
 
 개별 검토표도 채택한 입력 정책과 기준표를 함께 표시합니다. 각 규칙의 검토문과 공통 선언은 같은 모듈 대조표에서 가져옵니다. 자동 계산한 규범 효력 참조 목록의 정확성은 원 표현식과 대조하며 원문 구절의 직접 연결 대상에서는 제외합니다.
