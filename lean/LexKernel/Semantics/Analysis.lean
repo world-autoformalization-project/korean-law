@@ -86,6 +86,13 @@ def Program.checkAnalysisSlots (p : Program) (c : Case) (slots : List String) :
     unless Inquiry.permits p.inquiries c.atRecord k do
       throw ("assessment requires explicit context: " ++ k)
 
+/-- A trial edits the submitted record. It cannot replace an observation
+    whose onset or disclosure date lies outside the visible record. -/
+def Program.checkTrialSlots (p : Program) (raw : Case) (slots : List String) : Except String Unit := do
+  for k in slots do
+    unless raw.visibleAtRecord k do throw ("slot not visible at record cutoff: " ++ k)
+  p.checkAnalysisSlots raw slots
+
 private def prepareSearch (p : Program) (c : Case) (i : Nat) (slots : List String) :=
   let c := c.atRecord
   let layer := if c.procedure == .civilPleading then EvalLayer.pleadingClosure else .adjudicative
@@ -111,5 +118,20 @@ def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String)
 
 def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact :=
   search p c i (p.analysisSlots c)
+
+/-- Sensitivity ranges over hypothetical answers to the same observable
+    questions. Neither the existence nor the value of later evidence may
+    affect the reported columns, reachable limit or decision tree. -/
+theorem Program.analysisSlots_atRecord (p : Program) (c : Case) :
+    p.analysisSlots c.atRecord = p.analysisSlots c := by
+  simp [analysisSlots,openSlots]
+
+theorem Program.analyze_atRecord (p : Program) (c : Case) (i : Nat) :
+    p.analyze c.atRecord i = p.analyze c i := by
+  simp only [analyze,analysisSlots_atRecord,search,prepareSearch,Case.atRecord_idem]
+
+theorem Program.analyze_same_record (p : Program) {x y : Case}
+    (h : x.atRecord = y.atRecord) (i : Nat) : p.analyze x i = p.analyze y i := by
+  rw [← p.analyze_atRecord x, h, p.analyze_atRecord]
 
 end LexKernel

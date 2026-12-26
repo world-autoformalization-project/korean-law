@@ -52,4 +52,31 @@ private def compare (c : Case) : Except String Bool := do
 #guard (compare hearing).toOption == some true
 #guard (compare later).toOption == some true
 
+private def withheld (answer disclosure : Bool) : Case :=
+  let later := fun k : String => if k == "question" then some (Date.mk 2026 4 2) else none
+  {hearing with
+    assessment := fun k => if k == "question" then some ⟨answer,"rule","late"⟩ else none
+    evidenceFrom := if disclosure then fun _ => none else later
+    disclosed := if disclosure then later else fun _ => none}
+
+/-- The base decision and the sensitivity are functions of the visible
+    record. Actual assignments also require permission to edit a column. -/
+private def editing (c : Case) : Except String Bool := do
+  let base ← assess laws c
+  let p := base.program
+  let q : Ports.SlotAnalysis.Query := ⟨focus.id,["question"],some [],[],false⟩
+  let reference ← p.analyze hearing 0
+  let visible ← p.sensitivity c 0 q.slots
+  return reference == visible && reference == (← p.analyze c 0) &&
+    (p.analysisSlots c).contains "question" &&
+    (SlotAnalysis.analyze base q).toOption.isNone && !trials c &&
+    (SlotAnalysis.analyze base {q with slots := ["ordinary"]}).isOk && trials c "ordinary"
+
+#guard [true,false].all fun answer => [true,false].all fun disclosure =>
+  (editing (withheld answer disclosure)).toOption == some true
+
+private def malformed : Ports.SlotAnalysis.Query := ⟨focus.id,["ordinary"],some [],["question"],false⟩
+#guard malformed.choices.toOption.isNone
+#guard {malformed with undecided := ["ordinary","ordinary"]}.choices.toOption.isNone
+
 end LexKernel.InquiryAnalysisTests

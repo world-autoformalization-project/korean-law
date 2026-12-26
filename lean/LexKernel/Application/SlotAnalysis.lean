@@ -112,10 +112,12 @@ private def target (p : Program) [p.OriginTable] (id : String) :
   let projectLayer := project p i (p.rules.length + j) r
   return (r,fun d => ⟨projectLayer d.epistemic,projectLayer d.adjudicative,projectLayer d.closure⟩)
 
-/-- Withheld evidence must not become an editable column when projected away. -/
-def checkVisibility (raw : Case) (slots : List String) : Except String Unit := do
-  for k in slots do
-    unless raw.visibleAtRecord k do throw ("slot not visible at record cutoff: " ++ k)
+private def checkedChoices (p : Program) (raw : Case) (q : Ports.SlotAnalysis.Query) :
+    Except String (List Assignment) := do
+  let choices ← q.choices
+  p.checkTrialSlots raw q.slots
+  if q.undecided.any raw.hasSlot then throw "undecided column already has an observation"
+  return choices
 
 /-- A typed trial for a family of constrained cases. Validate the base
     record and target once, before any infeasible or rejected rows can
@@ -128,9 +130,7 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let c := base.input
   let (_,observe) ← target p id
   let q : Ports.SlotAnalysis.Query := ⟨id,slots,some [],[],false⟩
-  let _ ← q.choices
-  checkVisibility raw slots
-  p.checkAnalysisSlots c slots
+  discard (checkedChoices p raw q)
   let legal := p.legalSlotIds
   return fun bits => do
     let a := slots.zip (Array.ofFn bits).toList
@@ -140,17 +140,15 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
     recompiles guards, freezes historical premises and runs the fixed point. -/
 @[nospecialize] def analyze {laws raw slice} (base : Assessment laws raw slice)
     [base.program.OriginTable] (q : Ports.SlotAnalysis.Query) : Except String Json := do
-  checkVisibility raw q.slots
   let p := base.program
   let c := base.input
   let d := base.decision
-  let choices ← q.choices
+  let choices ← checkedChoices p raw q
   let catalog ← prepareCatalog laws
   let (r,observe) ← target p q.rule
   let sites := p.slotSites
   let owners := laws.flatMap fun m => m.declaredRuleIds.map (·,m.statuteId)
   let selected := p.rules.map (·.id)
-  p.checkAnalysisSlots c q.slots
   let legal := p.legalSlotIds
   let mixed := q.slots.any legal.contains
   let columns ← q.slots.mapM fun k => do

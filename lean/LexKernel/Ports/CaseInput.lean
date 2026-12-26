@@ -140,7 +140,9 @@ private def inquiryRequest (j : Json) : Except String Inquiry.Request := do
   let .ok xs := j.getArr? | throw "expected inquiry list or all"
   return .only (← xs.toList.mapM Json.getStr?)
 
-def parseCase (j : Json) (groups : List Inquiry := []) : Except String Case := do
+/-- Retain submission dates until the owner of the operation has checked
+    which observations it is allowed to change. -/
+def submittedRecord (j : Json) (groups : List Inquiry := []) : Except String Case := do
   let rosters ← (← fields (optional j "rosters" (.mkObj []))).mapM fun (k,v) => do
     return (k, ← parseRoster v)
   let timeline ← j.getObjVal? "timeline"
@@ -182,11 +184,16 @@ def parseCase (j : Json) (groups : List Inquiry := []) : Except String Case := d
   let c := raw.atRecord
   for k in ← (← (optional timeline "requiredEvents" (.arr #[])).getArr?).toList.mapM Json.getStr? do
     unless (c.timeline.event k).isSome do throw ("required event missing: " ++ k)
-  return c
+  return raw
+
+/-- Read-only consumers see only the record at the requested cutoff. -/
+def parseCase (j : Json) (groups : List Inquiry := []) : Except String Case :=
+  Case.atRecord <$> submittedRecord j groups
 
 /-- Adapters must run proposals only over the already admitted observation
     keys. No dates are interpreted or compared again by the adapter. -/
 def withRecordVisibility (j : Json) (c : Case) (result : Json) : Except String Json := do
+  let c := c.atRecord
   let timeline := optional j "timeline"
   let dated ← ["disclosed","evidenceFrom"].mapM fun k => do
     return (← fields (optional timeline k (.mkObj []))).map Prod.fst

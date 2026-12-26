@@ -201,3 +201,22 @@ test("fewest specified coordinates across all witness pairs, even after permutin
       out.at(-1).slotAnalysis.summary.epistemic.rule.expressionCheck);
   }
 });
+
+test("sensitivity cannot reveal whether a later observation was submitted, trials cannot replace it",()=>{
+  const focus={...record,sensitivity:rule};
+  const when=(k,v)=>({...focus,slotInputs:{...record.slotInputs,[a]:v},
+    timeline:{...record.timeline,[k]:{[a]:"2026-04-02"}}});
+  const hidden=when("disclosed",denied);
+  const later=when("evidenceFrom",{kind:"proved",std:"highProbability"});
+  const blocked=r=>({...r,slotAnalysis:{rule,slots:[a],assignments:[]}});
+  const [base,x,y,z,w,again]=run([focus,hidden,later,blocked(hidden),blocked(later),focus]);
+  assert.equal(base.error,undefined);
+  assert.ok(base.sensitivity.slots.includes(a));
+  for(const row of [x,y]){
+    assert.deepEqual(row.rules[rule],base.rules[rule]);
+    assert.deepEqual(row.sensitivity,base.sensitivity);
+    assert.deepEqual(row.admittedObservations,[]);
+  }
+  for(const row of [z,w]) assert.match(row.error,/not visible/);
+  assert.deepEqual(again,base);
+});
