@@ -26,9 +26,10 @@ def StatutoryRule.readsProofReport (r : StatutoryRule) (active : List StatutoryR
       source.leaves.any (fun | .fact k _ _ _ _ _ => k == key | _ => false)
     | _ => false
 
-def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) := do
+private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTable)
+    (c : Case) : Except String (List String) := do
   let mut warnings := []
-  for check in packages.flatMap (·.inputs) do
+  for check in inputs do
     match check with
     | .assessmentContext key flag =>
       -- This switch selects a hearing. It never has a proof grade or burden.
@@ -41,7 +42,7 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
       if (c.fact key).isSome then
         throw ("retired fact: " ++ key ++ " -> " ++ String.intercalate ", " replacements)
     | .tableKey id k =>
-      let some t := (packages.flatMap (·.tables)).find? (·.id == id)
+      let some t := tables.find? (·.id == id)
         | throw ("unknown table " ++ id)
       if let some value := c.fact k then
         let .text token := value | throw ("invalid table key " ++ k)
@@ -65,6 +66,9 @@ def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String
           warnings := id :: warnings
       | _,_,_ => pure ()
   return warnings
+
+def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List String) :=
+  diagnose (packages.flatMap (·.inputs)) (packages.flatMap (·.tables)) c
 
 /-- A partial historical series is an evidence gap. Explicit test slices
     intentionally close their boundary. Both selections use the same policy. -/
@@ -131,17 +135,18 @@ theorem selectionKeys_retains (editions rules : List StatutoryRule)
 
 /-- A temporal selection and its own diagnostics. The visibility proof
     ties this particular observation to the caller's raw record. -/
-structure SelectedInput (raw : Case) where
+structure SelectedInput (raw : Case) (candidates : List StatutoryRule := []) where
   private mk ::
   program : Program
   input : Case
   diagnostics : List String
   visible : input = raw.atRecord
 
-/-- This operation does not validate public links. The ordinary catalog
-    and validated enactment plans supply their own link checks. -/
-def Internal.selectUnlinked (packages : List StatutePackage) (declarations : DeclarationSet)
-    (raw : Case) (slice : List String) : Except String (SelectedInput raw) := do
+/-- Selection reads only the linked declaration set and the new record.
+    Prospective links cannot be supplied in place of ordinary selection. -/
+def DeclarationSet.select {candidates : List StatutoryRule}
+    (declarations : DeclarationSet candidates) (raw : Case) (slice : List String) :
+    Except String (SelectedInput raw candidates) := do
   let allRules := declarations.rules
   declarations.observations.checkRecord raw
   let c := raw.atRecord
@@ -149,7 +154,7 @@ def Internal.selectUnlinked (packages : List StatutePackage) (declarations : Dec
   let rules := bindNorms editions (editions.filter (·.activeAt c))
   checkRosters rules c.rosters
   checkNumericFacts rules c
-  let diagnostics ← inputDiagnostics packages c
+  let diagnostics ← diagnose declarations.inputs declarations.tables c
   for r in rules do
     for leaf in r.leaves do
       if let .fact key _ _ bearer role policy := leaf then
@@ -161,20 +166,18 @@ def Internal.selectUnlinked (packages : List StatutePackage) (declarations : Dec
   let ids := rules.map (·.id)
   unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
     throw "duplicate or unavailable rule"
-  let tables := packages.flatMap (·.tables)
-  let externalPremises := ((packages.flatMap (·.stipulable)).map Judgment.canonical).eraseDups.filter
-    fun k => !allRules.any (fun r => r.claims.contains k)
+  let externalPremises := declarations.externalPremises
   let keys := selectionKeys editions rules externalPremises []
   let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
-  let program : Program := ⟨rules,keys,tables,uncovered,editions,
-    !slice.isEmpty,externalPremises,[],Inquiry.groups packages⟩
+  let program : Program := ⟨rules,keys,declarations.tables,uncovered,editions,
+    !slice.isEmpty,externalPremises,[],declarations.inquiries⟩
   return ⟨program,c,diagnostics,rfl⟩
 
 /-- The reference computation, including diagnostics and the particular
     visible record. Its projection is the public mathematical builder. -/
 def selectInput (packages : List StatutePackage) (raw : Case)
     (slice : List String := []) : Except String (SelectedInput raw) := do
-  Internal.selectUnlinked packages (← linkDeclarations packages) raw slice
+  (← linkDeclarations packages).select raw slice
 
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program :=

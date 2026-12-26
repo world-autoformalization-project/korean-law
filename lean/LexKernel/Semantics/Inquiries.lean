@@ -12,12 +12,15 @@ structure Inquiry where
 
 namespace Inquiry
 
-def groups (laws : List StatutePackage) : List Inquiry :=
-  let pairs := (laws.flatMap (·.inputs)).filterMap fun
+def fromInputs (inputs : List InputConstraint) : List Inquiry :=
+  let pairs := inputs.filterMap fun
     | .assessmentContext k flag => some (k,flag)
     | _ => none
   (pairs.map Prod.snd).eraseDups.map fun flag =>
     ⟨flag, ((pairs.filter (·.2 == flag)).map Prod.fst).eraseDups⟩
+
+def groups (laws : List StatutePackage) : List Inquiry :=
+  fromInputs (laws.flatMap (·.inputs))
 
 def enabled (c : Case) (flag : String) : Bool :=
   match c.fact flag with
