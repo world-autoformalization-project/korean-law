@@ -9,16 +9,6 @@ theorem correlative_satisfaction (w : Judgment → Truth3) (p : Position) :
     w (Judgment.position p.correlative).canonical = w (Judgment.position p).canonical := by
   simp [Judgment.canonical, correlative_identity]
 
-def positionParts : Position → String × String × String × ActionTerm
-  | .claim a b t => ("claim",a,b,t)
-  | .duty a b t => ("duty",a,b,t)
-  | .privilege a b t => ("privilege",a,b,t)
-  | .noRight a b t => ("noRight",a,b,t)
-  | .power a b t => ("power",a,b,t)
-  | .liability a b t => ("liability",a,b,t)
-  | .immunity a b t => ("immunity",a,b,t)
-  | .disability a b t => ("disability",a,b,t)
-
 def ActionScope.json (s : ActionScope) : Json :=
   .mkObj [("office",.str s.office),("context",.str s.context),
     ("parameter",toJson s.parameter),("instance",toJson s.instanceKey)]
@@ -301,14 +291,10 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
     | _ => none
   for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
       packages.flatMap (·.stipulable) do
-    if let .finding act question _ := k then
-      if isBlankString act || isBlankString question.parts.2 then throw "invalid act finding"
-    if let .position p := k then
-      let (_,a,b,act) := positionParts p
-      for scope in act.scopes do
-        if [a,b,act.id,scope.office,scope.context].any isBlankString ||
-            scope.instanceKey.any (fun (x,y) => !scope.parameter || isBlankString x || isBlankString y) then
-          throw "invalid action scope"
+    k.checkIdentity
+  for r in rules do
+    if [r.id,r.title,r.anchor,r.proponent].any isBlankString then
+      throw ("invalid rule identity: " ++ r.id)
   let observations ← checkedObservations rules
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)

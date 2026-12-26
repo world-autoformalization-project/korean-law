@@ -511,8 +511,26 @@ def isWhitespaceChar (c : Char) : Bool :=
   n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F ||
   n == 0x3000 || n == 0xFEFF
 
-def isBlankString (s : String) : Bool :=
-  s.data.all isWhitespaceChar
+/-- Unicode 17 Default_Ignorable_Code_Point. These scalars can be
+    meaningful inside text. They cannot serve as a name on their own. -/
+private def defaultIgnorable (n : Nat) : Bool :=
+  n == 0xAD || n == 0x34F || n == 0x61C || (0x115F ≤ n && n ≤ 0x1160) ||
+  (0x17B4 ≤ n && n ≤ 0x17B5) || (0x180B ≤ n && n ≤ 0x180F) ||
+  (0x200B ≤ n && n ≤ 0x200F) || (0x202A ≤ n && n ≤ 0x202E) ||
+  (0x2060 ≤ n && n ≤ 0x206F) || n == 0x3164 || (0xFE00 ≤ n && n ≤ 0xFE0F) ||
+  n == 0xFEFF || n == 0xFFA0 || (0xFFF0 ≤ n && n ≤ 0xFFF8) ||
+  (0x1BCA0 ≤ n && n ≤ 0x1BCA3) || (0x1D173 ≤ n && n ≤ 0x1D17A) ||
+  (0xE0000 ≤ n && n ≤ 0xE0FFF)
+
+/-- Exclude blank-only submissions without folding, trimming or normalizing
+    distinct identifiers. The Braille blank also counts as a filler. -/
+def hasVisibleText (s : String) : Bool :=
+  s.data.any fun c =>
+    let n := c.toNat
+    if 0x21 ≤ n && n ≤ 0x7E then true else
+      n ≥ 0xA0 && !isWhitespaceChar c && n != 0x2800 && !defaultIgnorable n
+
+def isBlankString (s : String) : Bool := !hasVisibleText s
 
 def normalizeBearer : Option String -> Option String
   | some s => if isBlankString s then none else some s
