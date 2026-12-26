@@ -42,8 +42,9 @@ private def answered (b : Bool) : Case :=
 private def date (day : Nat) (k : String) : Option Date :=
   if k == priority.id then some ⟨2026,1,day⟩ else none
 
-private def read (c : Case) (rs : List StatutoryRule) : Option (List (List Truth3)) := do
-  let p ← (buildProgram [law rs] c).toOption
+private def read (c : Case) (rs : List StatutoryRule) (inputs : List InputConstraint := []) :
+    Option (List (List Truth3)) := do
+  let p ← (buildProgram [{law rs with inputs}] c).toOption
   let d := p.historyDecision c
   return (List.range rs.length).map fun i =>
     [d.epistemic.ruleTruth i,d.adjudicative.ruleTruth i,d.closure.ruleTruth i]
@@ -59,6 +60,31 @@ private def waiting := [Truth3.tUnknown,.tUnknown,.tUnknown]
 #guard read {answered true with evidenceFrom := date 4} [general,special] == some [waiting,waiting]
 #guard read {answered false with evidenceFrom := date 2} [general,past] == some [yes,waiting]
 #guard read {answered false with evidenceFrom := date 1,disclosed := date 3} [past] == some [no]
+
+-- The same answer is visible today but cannot decide either polarity
+-- of yesterday's exercise if the hearing did not yet apply. A late
+-- disclosure of an earlier hearing leaves that exercise reviewable.
+private def request := original "request" (.fact "summary" "request")
+private def inputs : List InputConstraint := [.assessmentContext priority.id "summary"]
+private def hearingCase (positive : Bool) (onset : Nat) : Case :=
+  let flag := fun (k : String) n => if k == "summary" then some (Date.mk 2026 1 n) else none
+  {answered positive with evidenceFrom := (flag · onset),disclosed := (flag · 3)}
+private def hearing (positive : Bool) (onset : Nat) :=
+  let opposite := {general with establishedAt := some "filing"}
+  read (hearingCase positive onset) [past,opposite,{special with id := "today"},request] inputs
+
+#guard hearing true 2 == some [waiting,waiting,yes,yes]
+#guard hearing false 2 == some [waiting,waiting,no,yes]
+#guard hearing true 1 == some [yes,no,yes,yes]
+#guard hearing false 1 == some [no,yes,no,yes]
+
+private def flagReader (q : ConditionExpr) :=
+  (checkedRules [{law [special,{request with pre := q}] with inputs}]).toOption.isSome
+#guard flagReader request.pre
+#guard !flagReader (.fact "summary" "request" (some .highProbability))
+#guard !flagReader (.fact "summary" "request" none (some "A"))
+#guard !flagReader (.fact "summary" "request" none none (some .constitutive))
+#guard !flagReader (.fact "summary" "request" none none none .fromRecord)
 
 #guard (buildProgram [law [special,guardRule]] record).toOption.isNone
 private def hidden : Except String Bool := do
@@ -187,6 +213,13 @@ private def citesBothEditions := adaptedQuestion.toOption.any fun j =>
 
 private def references (j : Json) :=
   ((children j "judgments").flatMap (children · "paths")).flatMap (children · "evidenceReferences")
+
+-- The path must not cite an answer that the exercise could not read.
+#guard (Application.evaluate [{law [past,request] with inputs}] (hearingCase true 2)).toOption.any fun j =>
+  (references j).any fun e =>
+    let a := optional e "reference"
+    optional a "kind" == .str "assessment" && optional a "present" == .bool false &&
+      optional a "epistemic" == .str "unknown" && (a.getObjVal? "reason").toOption.isNone
 
 #guard direct.any fun j => (references j).any fun e =>
   let a := optional e "reference"

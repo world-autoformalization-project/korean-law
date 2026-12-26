@@ -241,7 +241,7 @@ def Program.environment (p : Program) (c : Case) : CaseEnv :=
   let slots := p.proofSlots
   let value := fun k => match proofReader slots k with
     | some s => (c.slot k).map (·.resolvesTo3Opt (some s.standard))
-    | none => (c.assessment k).map (fun a => optBoolToTruth3 (some a.value))
+    | none => (Inquiry.answer p.inquiries c k).map (fun a => optBoolToTruth3 (some a.value))
   { factVal := fun _ => .ok .tUnknown
     slotVal := fun k => .ok ((value k).getD .tUnknown)
     slotExplicitUnproven := fun k => value k == some .tUnknown
@@ -265,16 +265,20 @@ theorem Program.proof_read (p : Program) (c : Case) {k : String} {s : Slot}
   unfold proofSlot at found
   simp [environment,found]
 
-/-- With no proof policy on this key, all polarities and procedural layers
-    read exactly the legal answer. No proof input can change it. -/
+/-- Every layer reads only an answer authorized in this frame. A hearing
+    opened later cannot decide an earlier exercise in either direction. -/
 theorem Program.legal_read (p : Program) [p.OriginTable] (c : Case) (k question : String)
     (legal : p.proofSlot k = none) (l : EvalLayer) (who : String)
     (negative : Bool) (pos neg : List Bool) :
     evalCondPolarity (p.compile c l) (p.environment c) l who negative pos neg
-      (p.lower c l who negative (.slot (.legal k question))) = .ok (c.legalTruth k) ∧
+      (p.lower c l who negative (.slot (.legal k question))) =
+        .ok (if Inquiry.permits p.inquiries c k then c.legalTruth k else .tUnknown) ∧
     (p.environment c).slotExplicitUnproven k = false := by
   unfold proofSlot at legal
-  simp only [lower,OpenSlot.atom,evalCondPolarity,evalAtomPolarity,environment,legal,Case.legalTruth]
+  simp only [lower,OpenSlot.atom,evalCondPolarity,evalAtomPolarity,environment,legal,Case.legalTruth,
+    Inquiry.answer]
+  split
+  case isFalse => exact ⟨rfl,rfl⟩
   cases c.assessment k with
   | none => exact ⟨rfl,rfl⟩
   | some a => cases a with

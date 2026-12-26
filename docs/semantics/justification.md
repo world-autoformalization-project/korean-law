@@ -17,11 +17,21 @@
 | `ruleTruth`, `supportTruth` | 규칙의 채택과 이 결론에 대한 지지 여부를 각각 표시합니다. |
 | `sourceReferences`, `interpretiveAssumptions` | 동결한 원문 레코드와 모델링에서 채택한 해석 선택입니다. |
 | `premises`, `normReferences` | 연결된 판단 키와 부정 극성, 특정 생산자를 요구하는 경우 그 ID, 효력을 조회하는 규범 ID입니다. |
-| `evidenceReferences` | 사실·슬롯의 증거 상태, 부담자와 요구 증명도, 수량 비교와 시간 조건입니다. `negative`는 단서와 부정 연산을 합산한 극성입니다. |
+| `evidenceReferences` | 사실·슬롯의 증거 상태, 심사 개시 표시, 법률 평가, 수량 비교와 시간 조건입니다. `negative`는 단서와 부정 연산을 합산한 극성입니다. |
 | `inferenceRule`, `applicableContext` | 적용한 규칙, 쟁점, 절차, 해석 체제와 기준일입니다. |
 | `attacks` | 배제·무효화는 추론을, 직접 반박은 결론을, 인용한 판단에 대한 반박은 전제를 겨냥합니다. 공격 규칙의 채택 여부를 함께 표시합니다. |
 
 전제를 향한 공격은 간접 영향 후보입니다. 다른 생산자가 있으면 그 전제가 유지될 수 있습니다. 원문에서 입력 종류에 따라 고르는 조건은 선택된 쪽만 기록합니다. 일반적인 논리합의 두 피연산자는 모두 남기므로 이 목록은 최소 충분 근거보다 클 수 있습니다. 최종 채택과 반박 여부는 [고정점](well-founded-semantics.md)의 결과를 읽습니다.
+
+### 선택 심사 표시의 응답 형식 변경
+
+`judgments[].paths[].evidenceReferences[].reference`에서 심사 개시 표시는 종전 `fact`에서 `inquiry`로 바뀌었습니다. 예를 들어 `{"inquiries":["HL-SLOT-2-RESIDENTIAL"]}`로 주거용 여부의 심사를 요청한 사건에서 관련 경로는 다음 항목을 반환합니다.
+
+```json
+{"kind":"inquiry","key":"housingUseDisputed","present":true,"requested":true}
+```
+
+호출자는 이 종류에서 `requested`로 심사 요청 여부를 읽습니다. `present`는 그 시점에 표시가 있는지 뜻합니다. `epistemic`, `requiredStandard`, `party`, `riskFallsOn`은 제공하지 않습니다. 심사할 수 없던 시점의 `assessment`는 `present: false`이고 `epistemic`은 `unknown`입니다. 이 경우 나중에 수리한 답변과 이유도 그 경로에 표시하지 않습니다.
 
 ## 대체 근거와 해석의 상한
 

@@ -75,6 +75,23 @@ private def run (rules : List StatutoryRule) (c := input mar) : Except String (T
 
 private def start := change "receipt" false
 
+-- A request is not evidence of an exercise, a resulting state, or
+-- the lawfulness of the act, even when these have Boolean encodings.
+private def inquiryAlias (key : String) :=
+  let s := {spec with lawful := some "lawful"}
+  let request := {grant with
+    id := "request", primary := .institution "question" []
+    pre := .both (.fact key "request") (.slot (.legal "scope" "applies"))}
+  (checkedRules [{
+    lawPath := "test",title := "test",statuteId := "sample",
+    rules := [grant,{start with transition := some s},request],
+    inputs := [.assessmentContext "scope" key]}]).toOption.isSome
+
+#guard inquiryAlias "hearing"
+#guard !inquiryAlias spec.exercise
+#guard !inquiryAlias spec.observed
+#guard !inquiryAlias "lawful"
+
 private def subject : Position := .liability "B" "A" {id := "change"}
 private def bySubject (p : Position) := {start with
   pre := spec.condition (.supportedBy grant.id (.position p)) "exercised"}

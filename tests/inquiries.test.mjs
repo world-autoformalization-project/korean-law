@@ -35,6 +35,31 @@ test("an inquiry selects a declared group without supplying either answer",()=>{
   const viaCli=run({inquiries:"all",slotInputs:both},true);
   assert.equal(viaCli.rules["RULE-HL-2"].epistemic,"true");
   assert.deepEqual(group(viaCli),group(full));
+  for(const out of [full,viaCli]) {
+    const path=out.judgments.flatMap(j=>j.paths).find(p=>p.rule==="RULE-HL-2");
+    const request=path.evidenceReferences.find(e=>e.reference.key==="housingUseDisputed");
+    assert.deepEqual(request.reference,{kind:"inquiry",key:"housingUseDisputed",present:true,requested:true});
+  }
+});
+
+test("a later hearing cannot supply earlier notice authority, but retrospective disclosure can",()=>{
+  const receipt="2026-01-31", later="2026-02-01";
+  const req={
+    facts:{...facts,housingUseDisputed:true,tenantSentTerminationNotice:true,
+      renewedByImpliedRenewal:true,renewedByDemand:false},
+    slotInputs:both
+  };
+  for(const cli of [false,true]) {
+    const check=(timing,expected)=>{
+      const out=run({...req,timeline:{...base.timeline,events:{terminationNoticeReceiptDate:receipt},...timing}},cli);
+      assert.equal(out.error,undefined);
+      assert.equal(out.rules["RULE-HL-2"].epistemic,"true");
+      const t=out.transitions.find(t=>t.rule==="RULE-HL-6_2-1");
+      assert.deepEqual([t.power,t.exercise,t.valid,t.effective],[expected,"true",expected,expected]);
+    };
+    check({evidenceFrom:{housingUseDisputed:later}},"unknown");
+    check({evidenceFrom:{housingUseDisputed:receipt},disclosed:{housingUseDisputed:later}},"true");
+  }
 });
 
 test("inquiries preserve disclosure boundaries and reject ambiguous routing",()=>{
