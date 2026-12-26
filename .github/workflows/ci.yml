@@ -6,11 +6,18 @@ on:
   pull_request: {}
 
 jobs:
-  lexkernel-harness:
-    name: TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
+  build-engines:
+    name: Native tests and architecture (Node 24)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      suites: ${{ steps.plan.outputs.suites }}
+      artifact: ${{ steps.engines.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -26,8 +33,66 @@ jobs:
           cargo fmt --manifest-path rust/Cargo.toml --check
           cargo check --locked --manifest-path rust/Cargo.toml --all-targets
       - run: npm run test:arch
-      - run: npm test
-      - run: npm run harness
+      - run: npm test -- --native-suite
+      - name: Verify the partition and stage the tested binaries
+        id: plan
+        run: |
+          suites="$(node scripts/run.mjs test-suites)"
+          echo "suites=$suites" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/engines"
+          cp lean/.lake/build/bin/lexkernel rust/target/debug/lexctl "$RUNNER_TEMP/engines/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: engines
+        with:
+          name: checked-engines-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/engines/
+          if-no-files-found: error
+          retention-days: 1
+
+  scenario-tests:
+    name: Scenario tests (${{ matrix.suite }})
+    needs: build-engines
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.build-engines.outputs.suites) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checked-engines
+        with:
+          artifact: ${{ needs.build-engines.outputs.artifact }}
+      - name: Run the assigned scenarios
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: npm test -- --scenario-suite "$SUITE"
+
+  lexkernel-harness:
+    name: TypeCheck, ArchTest, Unit Tests & 7-Gate Harness (Node 24)
+    needs: [build-engines, scenario-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require successful native tests and every scenario suite
+        env:
+          BUILD_RESULT: ${{ needs.build-engines.result }}
+          TEST_RESULT: ${{ needs.scenario-tests.result }}
+        run: |
+          test "$BUILD_RESULT" = success
+          test "$TEST_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checked-engines
+        with:
+          artifact: ${{ needs.build-engines.outputs.artifact }}
+      - run: npm run harness -- --prebuilt
       - uses: actions/upload-artifact@v4
         with:
           name: lexkernel-audit-reports
