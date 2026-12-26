@@ -62,7 +62,7 @@ def inspect (p : Program) (c : Case) (recorded : InstitutionalAct) (q : StateQue
 - `HistoryEffects.finding`은 [같은 평가층](effect-layers.md)에서 긍정과 부정의 지지를 각각 읽는다.
   한쪽이 참이고 다른 쪽의 지지가 거짓일 때만 답이 정해진다. 두 결론이 모두 없거나,
   둘 다 성립하거나, 한쪽의 지지가 미정이면 답은 미정이다. 양쪽의 지지 경로는 `judgments[].paths`에 남는다.
-- [`opposingActKeys_iff`](../../lean/LexKernel/Semantics/Compile.lean)는 지정된 행위의 질문과 충돌하는 선언을 조회 범위에 포함하는 조건을 보인다. 예를 들어 유효성을 지지하는 규칙이 선택되고 무효를 지지하는 규칙의 판본에 이력 공백이 있으면 답은 미정이다. 무효를 읽는 다른 조문을 추가해도 이 답은 바뀌지 않는다. 행위·질문·대상이 다르거나, 반대 근거가 전혀 선언되지 않은 경우에는 이력 공백을 만들지 않는다.
+- [`opposingActKeys_iff`](../../lean/LexKernel/Semantics/Selection.lean)는 지정된 행위의 질문과 충돌하는 선언을 조회 범위에 포함하는 조건을 보인다. 예를 들어 유효성을 지지하는 규칙이 선택되고 무효를 지지하는 규칙의 판본에 이력 공백이 있으면 답은 미정이다. 무효를 읽는 다른 조문을 추가해도 이 답은 바뀌지 않는다. 행위·질문·대상이 다르거나, 반대 근거가 전혀 선언되지 않은 경우에는 이력 공백을 만들지 않는다.
 - [InstitutionalAct.assess](../../lean/LexKernel/Semantics/Transitions.lean)는 독립적으로 기록한 행위에 쓴다.
   호출자가 같은 사건의 행위·시점·권능·범위를 연결하고 `q.knownAt`을 평가 기록일과 일치시킨다.
   `existsAt`은 행사 사실과 발생일 및 공개일을 확인한다. `authorizedExercise`는 권능과 형식도 요구한다.

@@ -1,6 +1,6 @@
 # 판단과 규칙의 고정점
 
-[Compile](../../lean/LexKernel/Semantics/Compile.lean)은 사건 시점에 적용되는 규칙을 찾고, 역할과 행위의 방향을 보존하면서 상관 지위를 같은 판단으로 정규화합니다. 사실, 수치 비교, 시간 조건은 해당 사건에 고정됩니다. 준용은 표지한 절만 교체합니다. 순환·중첩 준용과 대상 절 누락은 오류입니다.
+[Selection](../../lean/LexKernel/Semantics/Selection.lean)은 사건 시점에 적용되는 규칙을 찾습니다. [Compile](../../lean/LexKernel/Semantics/Compile.lean)은 역할과 행위의 방향을 보존하면서 상관 지위를 같은 판단으로 정규화합니다. 사실, 수치 비교, 시간 조건은 해당 사건에 고정됩니다. 준용은 표지한 절만 교체합니다. 순환·중첩 준용과 대상 절 누락은 오류입니다.
 
 ## 유한 격자
 

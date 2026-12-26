@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Selection
 import LexKernel.NormativeIR.Revision
 import LexKernel.Semantics.Compile
 

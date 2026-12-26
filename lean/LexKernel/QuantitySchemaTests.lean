@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Quantity
+import LexKernel.Semantics.Selection
 import LexKernel.Ports.Export
 
 namespace LexKernel.QuantitySchemaTests

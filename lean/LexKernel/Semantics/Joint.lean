@@ -1,3 +1,5 @@
+import LexKernel.Semantics.GroundingProofs
+import LexKernel.Semantics.Declarations
 import LexKernel.NormativeIR.Joint
 import LexKernel.Semantics.Grounding
 import LexKernel.Semantics.Specialize

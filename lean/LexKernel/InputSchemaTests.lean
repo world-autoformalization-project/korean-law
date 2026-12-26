@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Selection
 import LexKernel.Semantics.Compile
 import LexKernel.Semantics.Inquiries
 

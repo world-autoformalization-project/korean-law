@@ -1,5 +1,7 @@
+import LexKernel.Semantics.Case
+import LexKernel.Semantics.Relations
 import LexKernel.NormativeIR.Profile
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.JudgmentLinks
 
 namespace LexKernel.Grounding
 

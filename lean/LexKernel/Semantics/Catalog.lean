@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Selection
 import LexKernel.Semantics.CheckedResult
 
 /-! Static linking and record-dependent selection have different lifetimes.

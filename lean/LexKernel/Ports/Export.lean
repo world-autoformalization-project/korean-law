@@ -1,5 +1,5 @@
 import LexKernel.Ports.Judgment
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Declarations
 
 namespace LexKernel.Ports
 open Lean

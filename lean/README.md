@@ -10,7 +10,9 @@
 |---|---|
 | [Core](LexKernel/Core.lean), [NormativeIR](LexKernel/NormativeIR/Rule.lean) | 호펠드 관계, 단위가 있는 산식, 절차와 수권 |
 | [Laws](LexKernel/Laws/Registry.lean) | 원문 참조, 기초 해석, 법령별 순수 선언 |
-| [Semantics](LexKernel/Semantics/Compile.lean) | 시점 필터, [준용 전개](LexKernel/Semantics/Adaptation.lean), 동일 판단 정규화, CoreProgram 구성 |
+| [선언 검사](LexKernel/Semantics/Declarations.lean) | [준용 전개](LexKernel/Semantics/Adaptation.lean), [공개 판단 연결](LexKernel/Semantics/JudgmentLinks.lean), 위임·권한 및 정적 입력 검사 |
+| [사건별 선택](LexKernel/Semantics/Selection.lean) | 관측 가능한 사건과 적용할 판본, 누락된 이력, 진단 및 [프로그램](LexKernel/Semantics/Program.lean) 구성 |
+| [평가용 변환](LexKernel/Semantics/Compile.lean) | 프로그램의 조건과 판단을 평가용 색인으로 변환하고 선택된 증명 정책에 맞게 관측값을 전달 |
 | [RefEvaluator](LexKernel/Semantics/RefEvaluator.lean) | 긍정·부정 의존을 구분하는 고정점 |
 | [Ports](LexKernel/Ports/CaseInput.lean) | JSON을 값으로 변환하고 버전이 있는 표현식을 내보냄 |
 | [Application](LexKernel/Application/Evaluate.lean) | 결정의 층위, 근거 경로, 금액, 반사실 분석과 배분 |
@@ -145,7 +147,7 @@
 
 [적용 구간](../docs/semantics/transitions.md#적용-구간과-기준일)은 원문·규칙·수치표에서 같은 양 끝의 포함 여부를 사용합니다. 법령 식별자와 원문 기록 식별자를 분리하고, 소유 법령을 지정한 `Source.span`에서 원문과 같은 적용 구간을 보존합니다.
 
-[판본 선택](LexKernel/Semantics/Compile.lean)은 등록된 생산자가 있으나 기준일에 적용할 판본이 없는 공통 명제를 coverageGaps로 표시한다. 특정 규칙을 지목한 경로는 별도로 supportGaps에 남긴다. 다른 생산자가 같은 결론을 내도 해당 근거를 대신하지 않는다. closedHistory는 구간 밖에서 해당 경로가 존재하지 않음을 확인한 선언에만 쓴다. 별도 지정이 없으면 과거의 규정 누락을 미정으로 둔다. 등록 자체가 안 된 조문과 부칙은 탐지하지 못한다. `Program.support_has_producer`는 근거 경로가 참이면 현재 선택한 생산자가 그 결론을 실제로 선언했다는 것을 보인다.
+[판본 선택](LexKernel/Semantics/Selection.lean)은 등록된 생산자가 있으나 기준일에 적용할 판본이 없는 공통 명제를 coverageGaps로 표시한다. 특정 규칙을 지목한 경로는 별도로 supportGaps에 남긴다. 다른 생산자가 같은 결론을 내도 해당 근거를 대신하지 않는다. closedHistory는 구간 밖에서 해당 경로가 존재하지 않음을 확인한 선언에만 쓴다. 별도 지정이 없으면 과거의 규정 누락을 미정으로 둔다. 등록 자체가 안 된 조문과 부칙은 탐지하지 못한다. `Program.support_has_producer`는 근거 경로가 참이면 현재 선택한 생산자가 그 결론을 실제로 선언했다는 것을 보인다.
 
 [StatutoryArguments.resolveCase](../docs/semantics/statutory-arguments.md) evaluates enacted paths and authorized arguments together. `selectUnstipulated` binds a successful build to its laws, record and optional fixture slice. Pass that selection to `StatutoryArguments.resolve` to reuse it. Only a Lean author can declare a warrant. The ordinary case input cannot introduce one.
 

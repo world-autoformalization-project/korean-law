@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Selection
 import LexKernel.Semantics.Grounding
 
 /-! Two contracts with the same parties and property in one program.
