@@ -279,6 +279,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Split Art. 3-3(5) into `ACQUIRE` (new acquisition) and `PRESERVE` (preservation), Art. 3-3(1)/(2) into tenant `APPLY` vs. court `ORDER`, and Art. 7 into `INCREASE` (with municipal ordinance cap) vs. `REDUCE`.
 - Updated Lean `evalArt10Validity` and `art10_favorable_clause_not_invalidated` to return `.notInvalidated` instead of conflating non-invalidation with global `.valid`.
 - Validate allocation scopes on admitted records and keep withheld observations out of grouping, trials and exploratory resubmission.
+- Reject unknown party and grouping roles and inconsistent asset identifiers before assigning allocation groups.
 - Use Lean’s selected individual and grouped paths for evidence proposals and source attribution on bound positions, findings, validities and conflicts.
 
 ### Removed

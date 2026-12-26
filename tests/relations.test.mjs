@@ -43,6 +43,26 @@ for (const endpoint of endpoints) {
   });
 }
 
+test("only declared roles can name participants and the scope has one asset ID", () => {
+  const member = (id, extra) => row(id, 90_000_000, {tenant:id, landlord:"owner-"+id, ...extra});
+  for (const endpoint of endpoints) {
+    const check = (...rows) => run(rows,false,endpoint);
+    const a = member("A", {household:"f", house:"home"});
+    const b = member("B", {household:"f"});
+    assert.deepEqual(check(a,b).allocations, [fixed("A",0)]);
+    // A misspelled common household used to split the group into two awards.
+    for (const bad of ["f",null]) {
+      const typo = id => member(id,{househ0ld:bad});
+      assert.match(check(typo("A"),typo("B")).error, /unknown/);
+    }
+    const other = member("C",{household:"other",house:"another"});
+    for (const rows of [[a,other],[other,a]]) {
+      assert.match(check(...rows).error,/scope role/);
+    }
+    assert.equal(check(a,{...other,scope:"another"}).error,undefined);
+  }
+});
+
 test("coalescing one actor is transitive across contracts but scoped to one property", () => {
   const a = row("A", 40_000_000, { tenant: "p" });
   const b = row("B", 30_000_000, { tenant: "p", ...home });

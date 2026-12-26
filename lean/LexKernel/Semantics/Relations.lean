@@ -45,12 +45,43 @@ structure BoundRule where
   rule : String
   effects : List Judgment
 
+/-- Only party occurrences in the projected conclusions are role bindings.
+    A ground, performance or institutional argument is not a party. -/
+def Judgment.boundRoles : Judgment → List String
+  | .position p => let (_,a,b,_) := positionParts p; [a,b]
+  | .finding _ (.opposability who) _ => [who]
+  | _ => []
+
+def StatutoryRule.boundRoles (r : StatutoryRule) := r.conclusions.flatMap Judgment.boundRoles
+
+private def bindEffect (actor : String → String) : Judgment → Option Judgment
+  | .position p => some (.position (bindPosition actor p))
+  | .finding act q yes => some (.finding act (q.bindParty actor) yes)
+  | k@(.validity ..) => some k
+  | .institution .. => none
+
 def bindEffects (actor : String → String) (conclusions : List Judgment) : List Judgment :=
-  conclusions.filterMap fun
-    | .position p => some (.position (bindPosition actor p))
-    | .finding act q yes => some (.finding act (q.bindParty actor) yes)
-    | k@(.validity ..) => some k
-    | .institution .. => none
+  conclusions.filterMap (bindEffect actor)
+
+theorem bindEffects_agree (f g : String → String) (cs : List Judgment)
+    (agree : ∀ k ∈ cs.flatMap Judgment.boundRoles, f k = g k) :
+    bindEffects f cs = bindEffects g cs := by
+  unfold bindEffects
+  induction cs with
+  | nil => rfl
+  | cons c cs ih =>
+    have head : ∀ k ∈ c.boundRoles, f k = g k :=
+      fun k hk => agree k (by simp [hk])
+    have same : bindEffect f c = bindEffect g c := by
+      cases c with
+      | position p =>
+        cases p <;> simp [Judgment.boundRoles,positionParts] at head <;>
+          simp [bindEffect,bindPosition,head]
+      | finding act q yes =>
+        cases q <;> simp [Judgment.boundRoles] at head <;> simp [bindEffect,ActQuestion.bindParty,head]
+      | _ => rfl
+    have tail := ih fun k hk => agree k (by simp [hk])
+    simp [List.filterMap,same,tail]
 
 structure BoundEffect where
   origin : BoundRule
