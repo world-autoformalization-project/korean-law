@@ -376,12 +376,16 @@ def ruleBodyActive
             (excCond.reserve env true))
   preOk && excOk
 
+/-- A public rebuttal targets a judgment and does not attack the rule. -/
+def CoreRule.targetsRule (r : CoreRule) (i : Nat) : Bool :=
+  r.excludes.contains i || r.invalidates.contains i
+
 /-- Checks whether any active `exclude` or `invalidate` attacker in `negState` defeats rule `rIdx`. -/
 def ruleDefeatedBy (prog : CoreProgram) (rIdx : Nat) (negState : List Bool) : Bool :=
   (List.range prog.rules.length).any (fun k =>
     match prog.rules[k]? with
     | none => false
-    | some rk => getBool negState k && (rk.excludes.contains rIdx || rk.invalidates.contains rIdx))
+    | some rk => getBool negState k && rk.targetsRule rIdx)
 
 /-- Checks whether any active `rebut` attacker in `negState` with `rankLevel ≥ producerRank`
     rebuts judgment `jIdx`. -/
@@ -465,7 +469,7 @@ private def defeats (rows : List CoreRule) : List Nat :=
 
 private theorem defeats_eq (p : CoreProgram) (neg : List Bool) (i : Nat) :
     (defeats (activeRules p.rules neg)).contains i = ruleDefeatedBy p i neg := by
-  simp only [defeats, ruleDefeatedBy, List.contains_eq_any_beq, List.any_flatMap,
+  simp only [defeats, ruleDefeatedBy, CoreRule.targetsRule, List.contains_eq_any_beq, List.any_flatMap,
     List.any_append, active_any]
 
 private def rebuts (rows : List CoreRule) (j rank : Nat) : Bool :=
@@ -562,6 +566,60 @@ private theorem bound_active (p : CoreProgram) (e : CaseEnv) (l : EvalLayer)
   unfold ruleBodyActive
   cases h : r.exc <;> simp only [boundRule, h, Option.map, reserve_bind, bind_eval]
 
+/-- A finite index is an execution detail. Even malformed targets outside
+    the program do not allocate space and keep their original answer. -/
+private structure Targets where
+  entries : List Nat
+  marks : Array Bool
+
+private def fillTargets : List Nat → Array Bool → Array Bool
+  | [], a => a
+  | j :: rest, a =>
+    fillTargets rest (if h : j < a.size then a.set ⟨j,h⟩ true else a)
+
+private theorem fill_targets (xs : List Nat) (a : Array Bool) (i : Nat) :
+    (fillTargets xs a)[i]? =
+      if xs.contains i && decide (i < a.size) then some true else a[i]? := by
+  induction xs generalizing a with
+  | nil => simp [fillTargets]
+  | cons x xs ih =>
+    simp only [fillTargets, ih, List.contains_cons]
+    by_cases same : x = i
+    · subst x
+      by_cases h : i < a.size
+      · have hit : (a.set ⟨i,h⟩ true)[i]? = some true := Array.getElem?_set_eq a ⟨i,h⟩ true
+        simp [h,hit]
+      · simp [h]
+    · split
+      · rename_i h
+        rw [Array.getElem?_set_ne _ _ _ same]
+        simp [Ne.symm same]
+      · simp [Ne.symm same]
+
+private def targets (size : Nat) (xs : List Nat) : Targets :=
+  ⟨xs, fillTargets xs (Array.mkArray size false)⟩
+
+private def Targets.contains (index : Targets) (i : Nat) : Bool :=
+  match index.marks[i]? with
+  | some v => v
+  | none => index.entries.contains i
+
+private theorem contains_target (size : Nat) (xs : List Nat) (i : Nat) :
+    (targets size xs).contains i = xs.contains i := by
+  simp only [Targets.contains, targets, fill_targets, Array.getElem?_mkArray, Array.size_mkArray]
+  cases h : xs.contains i <;> by_cases hi : i < size <;> simp [hi]
+
+/-- All targets invalidated by one approximation of the active rules.
+    Captured by the explanation of the same evaluation. -/
+def CoreProgram.invalidations (p : CoreProgram) (state : List Bool) : Nat → Bool :=
+  let index := targets p.rules.length ((activeRules p.rules state).flatMap (·.invalidates))
+  fun i => index.contains i
+
+theorem invalidations_exact (p : CoreProgram) (state : List Bool) (i : Nat) :
+    p.invalidations state i = ruleInvalidated p i state := by
+  simp only [CoreProgram.invalidations, contains_target, ruleInvalidated_eq_active,
+    invalidatedByActive, List.contains_eq_any_beq, List.any_flatMap]
+
 private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
     (upper : Bool) (pos neg : List Bool) : List Bool :=
   let n := prog.rules.length
@@ -569,9 +627,9 @@ private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
   let posBits := pos.toArray
   let negBits := neg.toArray
   let attackers := activeRules prog.rules neg
-  let excluded := defeats attackers
+  let excluded := targets n (defeats attackers)
   let challenges := rebutters attackers
-  let established := supported (activeRules prog.rules pos) challenges
+  let established := targets prog.judgments.length (supported (activeRules prog.rules pos) challenges)
   mkBoolList (n + prog.judgments.length) fun idx =>
     if idx < n then
       match rules[idx]? with
@@ -592,7 +650,7 @@ private def stepIndexed (prog : CoreProgram) (env : CaseEnv) (layer : EvalLayer)
   have hs : supported (activeRules p.rules pos) (rebutters (activeRules p.rules neg)) =
       supported (activeRules p.rules pos) (activeRules p.rules neg) := by
     simp only [supported, rebuts_filtered]
-  simp only [stepIndexed, stepProgram, List.getElem?_toArray, bound_active, defeats_eq,
+  simp only [stepIndexed, stepProgram, contains_target, List.getElem?_toArray, bound_active, defeats_eq,
     hs, supported_eq, rebuts_filtered, rebuts_eq]
 
 /-- Asymmetric AFT Judgment-WFS alternating loop using `Γ_L = stepProgram false` (must)

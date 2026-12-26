@@ -1479,7 +1479,7 @@ theorem conflict_safety_exclude_invalidate
     (hkLt : k < prog.rules.length) (hrLt : r < prog.rules.length)
     (hkGet : prog.rules[k]? = some rk)
     (hkAcc : getBool (refEvalProgram prog env layer).lower k = true)
-    (hAttack : (rk.excludes.contains r || rk.invalidates.contains r) = true) :
+    (hAttack : rk.targetsRule r = true) :
     (refEvalProgram prog env layer).ruleTruth r = .tFalse := by
   have hFix := aft_wfs_converges_and_consistent prog hprog env henv layer
   have hDef : ruleDefeatedBy prog r (refEvalProgram prog env layer).lower = true := by

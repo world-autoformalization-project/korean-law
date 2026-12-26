@@ -128,7 +128,7 @@ private theorem undefeated (idx : Nat) (neg : List Bool) :
   intro k hk
   rw [List.mem_range, count] at hk
   rw [lookup ks js f ⟨k, hk⟩]
-  simp [producer]
+  simp [producer, CoreRule.targetsRule]
 
 private theorem unrebutted (j rank : Nat) (neg : List Bool) :
     judgmentRebuttedAtRank (compile ks js f) j rank neg = false := by
