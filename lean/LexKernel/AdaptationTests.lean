@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Cessation
 
 namespace LexKernel.AdaptationTests
 
@@ -40,5 +40,38 @@ private def inferior := {borrower with rank := .contract}
 -- A candidate can resolve an unreleased target only in its absence.
 #guard (checkOverrides [invalidator] [other]).isOk
 #guard (checkOverrides [invalidator,{other with rank := .constitution}] [other]).toOption.isNone
+
+private def later (sourceClosed : Bool) := {adapt none with
+    source := {base.source with startDate := ⟨2021,1,1⟩}
+    closedHistory := sourceClosed}
+
+theorem adapted_history (original sourceClosed : Bool) :
+    (((expandMutatis [{base with closedHistory := original},later sourceClosed]).toOption.bind
+      (·.getLast?)).map fun r => (r.id,r.source.startDate,r.closedHistory)) =
+      some ("borrowed",⟨2021,1,1⟩,sourceClosed) := by rfl
+
+-- Changing only the borrowed text's history cannot decide the negation
+-- of a missing adapted path, even with an active public producer.
+private def borrowedGap (original sourceClosed : Bool) : Option Truth3 := do
+  let consumer := {base with
+    id := "reliance", primary := .institution "read" []
+    pre := .neg (.supportedBy "borrowed" base.primary)}
+  let c : Case := {
+    timeline := ⟨⟨2020,1,1⟩,fun _ => none⟩
+    fact := fun _ => some (.flag true)
+    slot := fun _ => none}
+  let rules := [{base with closedHistory := original},later sourceClosed,consumer]
+  let p ← (buildProgram [{lawPath := "test", statuteId := "test", title := "test", rules}] c).toOption
+  let result := Semantics.refEvalProgram (p.compile c .epistemic) (p.environment c) .epistemic
+  return p.supportTruth result consumer consumer.primary
+
+#guard [false,true].all fun original =>
+  borrowedGap original false == some .tUnknown && borrowedGap original true == some .tTrue
+
+-- A later shortening of this source reopens the removed interval.
+private def cutoff : Date := ⟨2021,1,1⟩
+private def shortened := Cessation.shorten {adapt none with closedHistory := true} cutoff
+#guard ((expandMutatis [{base with closedHistory := true},shortened]).toOption.bind (·.getLast?)).any
+  fun r => r.id == "borrowed" && r.source.endDate == some cutoff && !r.closedHistory
 
 end LexKernel.AdaptationTests
