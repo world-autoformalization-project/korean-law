@@ -252,6 +252,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Certify stage transfers and duty successors against the requested laws, original case, dates and plan.
 - Bind judicial and civil review results to their original requests and dedicated review procedures.
 - Reject indirect reads of a constrained exercise through either side of a correlative norm.
+- Share one cohort membership result across the observer roster, occupancy bounds and public report.
 - Bind Lean judgment paths and obligation reports to one accepted assessment. The CLI response format is unchanged.
 - Keep proposal metadata out of published case reports and embedded disputes while preserving the Lean adapter interface.
 - Preserve changed Lean projections during exploration. Return the public strict result alongside errors from optional proposals or their replay.

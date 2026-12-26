@@ -37,9 +37,9 @@ private def joint (cfg : Configuration) (j : Json) : Except String Json := do
   let bindings := checked.rows
   let laws := checked.laws
   Grounding.Joint.checkTerms cfg.jointFamilies bindings c
-  let (active,cohorts) ← Grounding.Joint.Occupancy.derive cfg.courtInventory laws bindings c
+  let (active,cohorts) ← deriveOccupancy cfg.courtInventory laws bindings c
   let assessment ← evaluateSelected (← catalog.select active)
-  let result := assessment.setObjVal! "courtOccupancy" (toJson (cohorts.map (occupancy cfg.courtInventory)))
+  let result := assessment.setObjVal! "courtOccupancy" (toJson cohorts)
   return (result.setObjVal! "instances" rows).setObjVal! "jointSlots" slots
 
 private def answer {laws} (catalog : Catalog laws) (input : SingleInput) (c : Case) (j : Json) :
