@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Priority
 import LexKernel.Semantics.Transitions
 
 /-! Arguments use the same well-founded evaluator as statutory rules. -/
@@ -115,12 +116,32 @@ structure Preference where
   weaker : String
   ground : String
 
-def grounded (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
-  ps.any fun p => p.context == ctx && p.stronger == a && p.weaker == b && !isBlankString p.ground
+/-- Only reasons submitted at this issue and stage participate. -/
+def preferenceRelation (ctx : Context) (ps : List Preference) : Relation (String × String) :=
+  {rows := ps.filterMap fun p =>
+    if p.context == ctx && !isBlankString p.ground then some (p.stronger,p.weaker) else none}
 
-/-- Contradictory or absent grounds never manufacture a tie-break. -/
+def grounded (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
+  (preferenceRelation ctx ps).rows.contains (a,b)
+
+/-- A chain can expose a contrary path. Blocking a particular attack
+    still needs a direct reason comparing those two arguments. -/
 def prefer (ctx : Context) (ps : List Preference) (a b : String) : Bool :=
-  grounded ctx ps a b && !grounded ctx ps b a
+  let r := preferenceRelation ctx ps
+  r.rows.contains (a,b) && Priority.stronger r a b
+
+theorem prefer_iff (ctx : Context) (ps : List Preference) (a b : String) :
+    prefer ctx ps a b = true ↔ grounded ctx ps a b = true ∧
+      ¬ Reachability.Path (preferenceRelation ctx ps).rows [b] a := by
+  simp only [prefer,grounded,Bool.and_eq_true,Priority.stronger_iff]
+  have same (possible : Bool) : Reachability.edges (preferenceRelation ctx ps) possible =
+      (preferenceRelation ctx ps).rows := by simp [Reachability.edges,preferenceRelation]
+  rw [same,same]
+  constructor
+  · exact fun h => ⟨h.1,h.2.2.2⟩
+  · rintro ⟨direct,no⟩
+    refine ⟨direct,.first (x := a) (by simp) ?_,rfl,no⟩
+    simpa [grounded] using direct
 
 /-- A challenge to the applicability of a warrant is independent of
     preferences between rival readings. Its own support must still survive. -/
@@ -134,8 +155,13 @@ theorem undercut_independent (a b name : String) (ctx : Context) (ps : List Pref
 
 theorem prefer_asymmetric (ctx : Context) (ps : List Preference) (a b : String)
     (h : prefer ctx ps a b = true) : prefer ctx ps b a = false := by
-  unfold prefer at *
-  cases e : grounded ctx ps b a <;> simp_all
+  have no := ((prefer_iff ..).mp h).2
+  cases rev : prefer ctx ps b a with
+  | false => rfl
+  | true =>
+    apply False.elim
+    apply no
+    exact .first (x := b) (by simp) (by simpa [grounded] using ((prefer_iff ..).mp rev).1)
 
 structure Dispute where
   arguments : List Argument

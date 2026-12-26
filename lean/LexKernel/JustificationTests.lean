@@ -32,6 +32,25 @@ example : outcome {debate with preferences := [p,⟨hearing,"a","z","later rule"
     some .tUnknown := by decide
 
 private def contract := Judgment.institution "contract" ["party"]
+private def second : Preference := ⟨hearing,"a","b","time"⟩
+private def third : Preference := ⟨hearing,"b","z","scope"⟩
+private def cyclic := [p,second,third]
+
+#guard !prefer hearing [p,second] "z" "b"
+#guard prefer hearing [p,second] "z" "a"
+#guard cyclic.all fun edge => !prefer hearing cyclic edge.stronger edge.weaker
+#guard prefer hearing [p,second,{third with context := ⟨"coverage","initial"⟩}] "z" "a"
+#guard prefer hearing [p,second,{third with context := ⟨"elsewhere","review"⟩}] "z" "a"
+#guard prefer hearing [p,second,{third with ground := " "}] "z" "a"
+#guard prefer hearing (⟨hearing,"z","d","independent"⟩ :: cyclic) "z" "d"
+
+private def loop : Dispute := {
+  arguments := [broadPath,narrowPath,{id := "b",inference := "basis",conclusion := contract}]
+  attacks := [⟨"a",.conclusion broad⟩,⟨"b",.conclusion narrow⟩,⟨"z",.conclusion contract⟩]
+  preferences := cyclic }
+#guard [contract,broad,narrow].all fun k =>
+  outcome loop k == some .tUnknown && outcome {loop with preferences := cyclic.reverse} k == some .tUnknown
+
 private def routes (target : Target) : Dispute := {
   arguments := [{id := "base",inference := "formation",conclusion := contract},
     {broadPath with premises := [contract]}, narrowPath,

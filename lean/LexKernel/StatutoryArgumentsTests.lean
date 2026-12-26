@@ -40,6 +40,11 @@ private def inspectPaths (d : Dispute) (context := ctx) := do
 #guard (inspectPaths attack).toOption == some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
 private def preferred := {attack with preferences := [⟨ctx,original.id,objection.id,"scope"⟩]}
 #guard (inspectPaths preferred).toOption == some [.tTrue,.tTrue,.tTrue,.tTrue,.tTrue]
+-- An indirect reverse path cancels the ground for blocking this attack.
+-- It does not grant any new argument permission to attack another statute.
+private def circular := {preferred with preferences := preferred.preferences ++
+  [Preference.mk ctx objection.id alternative.id "timing", Preference.mk ctx alternative.id original.id "scope"]}
+#guard (inspectPaths circular).toOption == some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
 #guard (inspectPaths preferred ⟨"other","hearing"⟩).toOption ==
   some [.tFalse,.tTrue,.tTrue,.tTrue,.tTrue]
 #guard (inspectPaths {preferred with attacks := [⟨objection.id,.undercut original.id⟩]}).toOption ==
