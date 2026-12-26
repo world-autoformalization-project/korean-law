@@ -62,20 +62,18 @@ theorem Judgment.checkIdentity_correlative (p : Position) :
     checkIdentity (.position p.correlative) = checkIdentity (.position p) := by
   simp only [checkIdentity, Judgment.canonical, correlative_identity]
 
-/-- The evidence algebra also describes the results of legal inferences.
-    A reported observation cannot itself enact a presumption or a fiction. -/
+/-- Only a failed proof can report a burden bearer. -/
 def EpistemicStatus.checkObservation : EpistemicStatus String → Except String Unit
   | .proved _ | .disproved _ => pure ()
   | .unproven who _ =>
     if hasVisibleText who then pure () else throw "missing burden bearer"
-  | .presumed .. | .legalFiction .. => throw "presumption or fiction is not an observation"
 
 theorem EpistemicStatus.observation_iff (e : EpistemicStatus String) :
     e.checkObservation = .ok () ↔
     (match e with
       | .proved _ | .disproved _ => True
       | .unproven who _ => hasVisibleText who = true
-      | .presumed .. | .legalFiction .. => False) := by
+    ) := by
   cases e <;> simp [checkObservation, pure, Except.pure, throw, Except.error]
 
 /-- Preserve order and multiplicity. Validation must still see conflicting

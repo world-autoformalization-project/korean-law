@@ -18,13 +18,13 @@ private def origin : StatutoryRule where
   pre := .fact "yes" "fixture"
   primary := .validity "act" .valid
   additional := [other]
-  fiction := some "deemed valid"
+  attribution := .legalFiction "deemed valid"
   outputs := [("amount",.const 42)]
   roster := some ⟨"pool",["member"],[],[("member",1)]⟩
 
 private def rival := {origin with
   id := "rival", primary := .validity "act" .void, additional := [], roster := none,
-  outputs := [], fiction := none, rebuts := [origin.primary]}
+  outputs := [], attribution := .ordinary, rebuts := [origin.primary]}
 
 private def check (keys : List Judgment) (primary full : Truth3)
     (accepted : List Judgment) (uncertain := false) : Except String Bool := do
@@ -44,7 +44,7 @@ private def check (keys : List Judgment) (primary full : Truth3)
     (← row.getObjVal? "primarySupport") == truth primary &&
     (← row.getObjVal? "effectFullyDetermined") == truth full &&
     (← row.getObjVal? "conclusions") == toJson (accepted.map judgment) &&
-    (← row.getObjVal? "fiction") == (if hasEffect then toJson origin.fiction else .null) &&
+    (← row.getObjVal? "fiction") == (if hasEffect then .str "deemed valid" else .null) &&
     (if hasEffect then value row == .num 42 else optional row "computedValues" == .mkObj []) &&
     (optional row "shares" != .null) == hasEffect &&
     (← alt.getObjVal? "primarySupport") == .str "true" && value alt == .num 42

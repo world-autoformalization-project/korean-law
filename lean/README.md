@@ -2,6 +2,8 @@
 
 `lake build`는 라이브러리, 일반 정리, 사례 증명, `lexkernel` 실행 파일을 빌드합니다. `LexKernel/Laws/Registry.lean`의 모듈이 단일 법령 목록입니다. `Main.lean`만 구체 법령과 응용 코드를 연결하고 표준 입출력을 처리합니다.
 
+[증거와 법률상 귀속](../docs/semantics/epistemic-semantics.md)에서 관찰은 증명·반증·미증명으로 한정합니다. 규칙의 `attribution`은 주결론에만 붙습니다. 기존 `fiction := some 설명` 선언은 `attribution := .legalFiction 설명`으로 작성합니다. `.presumption`은 같은 규칙의 `exc`를 반증 경로로 표시하며 자체적으로 사실값이나 입증책임자를 만들지 않습니다. [경계 검사](LexKernel/AttributionTests.lean)는 전제 미충족, 예외 성립, 주결론만 반박된 경우를 각각 확인합니다.
+
 증거 입력의 `proved`와 `disproved`는 `kind`와 `std`만 받는다. `unproven`에만 미증명 보고의 `burdenBearer`가 필요하다. [증명책임 규칙](../docs/semantics/burden-of-proof.md)이 그 보고를 채택할 조건을 정한다.
 
 [판단의 동일성](LexKernel/NormativeIR/Judgment.lean)은 선언과 실행 양쪽에서 같은 타입을 쓴다. `Judgment.ir`는 정규화된 판단을 보존한다. `Judgment.ir_eq_iff_mem_views`는 실행 키가 일치할 필요충분조건이 공개된 관점 중 하나에 속하는 것임을 증명한다. JSON은 내보낼 때만 구성한다.

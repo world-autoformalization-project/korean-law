@@ -24,7 +24,7 @@ def RULE_HL_4_1 : 규범 where
   temporal := some (.duration 24)
   references := ["RULE-CIVIL-618"]
   protectedParty := some "tenant"
-  fiction := some "기간을 정하지 아니하거나 2년 미만으로 정한 임대차는 그 기간을 2년으로 본다"
+  attribution := .legalFiction "기간을 정하지 아니하거나 2년 미만으로 정한 임대차는 그 기간을 2년으로 본다"
   interpretiveCommitments := [{ phrase := "기간을 정하지 아니하거나", choice := "명시적 null", rationale := "미입력과 기간 미정을 구별" }]
 
 def RULE_HL_4_2 : 규범 where
@@ -41,7 +41,7 @@ def RULE_HL_4_2 : 규범 where
   primary := .position (.immunity "tenant" "landlord"
     { id := "statutory_lease_continuation_until_deposit_return" })
   references := ["RULE-HL-4-1"]
-  fiction := some "임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다"
+  attribution := .legalFiction "임차인이 보증금을 반환받을 때까지는 임대차관계가 존속되는 것으로 본다"
 
 private def noTimelyNotice : ConditionExpr :=
   (.neg (.guarded ["landlordNoticeDate"]
@@ -70,7 +70,7 @@ def RULE_HL_6_1 : 규범 where
     { phrase := "2기의 차임액에 달하도록 연체", choice := "만료 당시 미납액이 약정상 두 지급기의 차임액에 도달했는지 비교"
       rationale := "달력상의 연체 기간 및 이미 해소된 연체 이력과 구별" },
     { phrase := "그 기간이 끝난 때", choice := "만료일이 있으면 다음 날부터, 없으면 통지기간 경과를 전제로 한 요약 입력 사용", rationale := "만료 전 의제와 시행 전에 이미 만료된 임대차에 대한 두 달 기한의 적용을 방지" }]
-  fiction := some "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
+  attribution := .legalFiction "전 임대차와 동일한 조건으로 다시 임대차한 것으로 본다"
   primary := Concepts.impliedRenewal.template
   coupledArticleJustification := some "제6조 제1항(묵시적 갱신 성립 요건)과 제3항(2기 차임 연체·현저한 의무 위반 적용 배제)은 단일 묵시적 갱신 규범의 구성요건과 예외"
 
@@ -124,7 +124,7 @@ def RULE_HL_6_2 : 규범 where
     { id := "implied_renewal_two_year_term" })
   temporal := some (.duration 24)
   references := ["RULE-HL-6-1"]
-  fiction := some "제1항의 경우 임대차의 존속기간은 2년으로 본다"
+  attribution := .legalFiction "제1항의 경우 임대차의 존속기간은 2년으로 본다"
 
 def RULE_HL_6_2_1 : 규범 where
   id := "RULE-HL-6_2-1"

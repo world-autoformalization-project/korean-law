@@ -123,22 +123,13 @@ def optBoolToTruth3 : Option Bool -> Truth3
   | some false => .tFalse
   | none       => .tUnknown
 
-/-- C3 (축 2): 법문 명시 사실·입증·추정·간주 상태 -/
+/-- Reported proof states. Neither a statutory consequence nor a
+    judgment can be supplied in place of an observation. -/
 inductive EpistemicStatus (Actor : Type) where
   | proved       (std : ProofStandard)
   | disproved    (std : ProofStandard)
-  | legalFiction (source : SourceSpan)                       -- "~로 본다" (반증 원천 불가)
-  | presumed     (rebuttalBearer : Actor) (source : SourceSpan) -- "~로 추정한다" (반증 가능, 입증책임 전환)
-  | unproven     (burdenBearer : Actor) (std : ProofStandard)   -- 진위불명 (Non Liquet)
+  | unproven     (burdenBearer : Actor) (std : ProofStandard)
   deriving Repr, DecidableEq
-
-/-- 해당 사실 상태가 반증 가능한지 여부 -/
-def EpistemicStatus.isRebuttable {Actor : Type} : EpistemicStatus Actor -> Bool
-  | .legalFiction _ => false
-  | .presumed _ _   => true
-  | .proved _       => true
-  | .disproved _    => true
-  | .unproven _ _   => true
 
 /-- Subjects for independent review of a statutory question. A topic
     carries no burden assignment, answer, or rule of decision. -/
@@ -321,10 +312,6 @@ theorem hohfeld_correlative_involution {Actor : Type} (p : HohfeldPosition Actor
 theorem hohfeld_opposite_involution {Actor : Type} (p : HohfeldPosition Actor) :
     p.opposite.opposite = p := by
   cases p <;> simp [HohfeldPosition.opposite, HohfeldPosition.correlative]
-
-/-- 정리 3: 법률상 간주("~로 본다")는 어떠한 경우에도 반증 불가능하다. -/
-theorem legalFiction_irrebuttable {Actor : Type} (s : SourceSpan) :
-    (EpistemicStatus.legalFiction (Actor := Actor) s).isRebuttable = false := rfl
 
 /-- 정리 4: 죄형법정주의 가드 — 형사 영역에서 피고인에게 불리한 유추해석은 원천 차단된다. -/
 theorem criminal_disadvantageous_analogy_forbidden :
@@ -569,9 +556,19 @@ def EpistemicStatus.resolvesTo3Opt {Actor : Type}
     match req with
     | some r => if meetsProofStandard std r then .tFalse else .tUnknown
     | none   => .tFalse
-  | .legalFiction _ => .tTrue
-  | .presumed _ _   => .tTrue
   | .unproven _ _   => .tUnknown
+
+theorem EpistemicStatus.resolves_true_iff {Actor} (e : EpistemicStatus Actor)
+    (required : Option ProofStandard) :
+    e.resolvesTo3Opt required = .tTrue ↔
+      ∃ s, e = .proved s ∧ required.all (meetsProofStandard s) = true := by
+  cases e <;> cases required <;> simp [resolvesTo3Opt, Option.all] <;> split <;> simp_all
+
+theorem EpistemicStatus.resolves_false_iff {Actor} (e : EpistemicStatus Actor)
+    (required : Option ProofStandard) :
+    e.resolvesTo3Opt required = .tFalse ↔
+      ∃ s, e = .disproved s ∧ required.all (meetsProofStandard s) = true := by
+  cases e <;> cases required <;> simp [resolvesTo3Opt, Option.all] <;> split <;> simp_all
 
 theorem EpistemicStatus.unproven_is_unknown {Actor : Type} (a : Actor)
     (s : ProofStandard) (required : Option ProofStandard) :

@@ -106,7 +106,7 @@ def sameAuthority (r s : StatutoryRule) : Bool :=
   r.mandatory == s.mandatory && r.regime == s.regime &&
   r.interpretiveCommitments == s.interpretiveCommitments &&
   r.protectedParty == s.protectedParty && r.enumeration == s.enumeration &&
-  r.fiction == s.fiction && r.coupledArticleJustification == s.coupledArticleJustification &&
+  r.attribution == s.attribution && r.coupledArticleJustification == s.coupledArticleJustification &&
   r.delegatedFrom == s.delegatedFrom && r.authorizes == s.authorizes &&
   r.derivedFrom == s.derivedFrom && r.mutatis == s.mutatis &&
   same r.references s.references && same r.normPremises s.normPremises &&

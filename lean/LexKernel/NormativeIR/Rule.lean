@@ -326,6 +326,15 @@ structure NormRef where
   key : Judgment
   deriving Repr, DecidableEq
 
+/-- The mode of the primary conclusion, never an additional premise.
+    A presumption designates the rule's exception as its rebuttal.
+    A fiction leaves its conditions, scope, and applicability contestable. -/
+inductive Attribution where
+  | ordinary
+  | legalFiction (description : String)
+  | presumption
+  deriving DecidableEq, Repr
+
 structure StatutoryRule where
   id : String
   title : String
@@ -374,7 +383,7 @@ structure StatutoryRule where
   adaptedGrantEvent : Option String := none
   interpretiveCommitments : List Commitment := []
   coupledArticleJustification : Option String := none
-  fiction : Option String := none
+  attribution : Attribution := .ordinary
   protectedParty : Option String := none
   enumeration : Option ListNature := none
   derivedFrom : Option String := none
@@ -384,6 +393,33 @@ structure StatutoryRule where
   normPremises : List NormRef := []
   /-- Explicit assignments to the generated path, never copied from its model. -/
   adaptedNorms : List NormRef := []
+
+/-- The original source, judgment and proof policies remain on the
+    producing rule. There is no default reassignment of a burden. -/
+def StatutoryRule.counterproof (r : StatutoryRule) : Option ConditionExpr :=
+  match r.attribution with
+  | .presumption => r.exc
+  | _ => none
+
+def StatutoryRule.checkAttribution (r : StatutoryRule) : Except String Unit := do
+  match r.attribution with
+  | .ordinary => pure ()
+  | .legalFiction s =>
+    unless hasVisibleText s do throw ("missing fiction scope: " ++ r.id)
+  | .presumption =>
+    if r.exc.isNone then throw ("missing presumption rebuttal: " ++ r.id)
+
+theorem StatutoryRule.presumption_has_counterproof (r : StatutoryRule)
+    (ok : r.checkAttribution = .ok ()) (kind : r.attribution = .presumption) :
+    ∃ e, r.counterproof = some e ∧ r.exc = some e := by
+  cases h : r.exc with
+  | some e => exact ⟨e, by simp [counterproof,kind,h], rfl⟩
+  | none => simp [checkAttribution,kind,h,throw,Except.error] at ok
+
+theorem StatutoryRule.fiction_preserves_exceptions (r : StatutoryRule) (s : String) :
+    let stated := {r with attribution := .legalFiction s}
+    stated.pre = r.pre ∧ stated.exc = r.exc ∧ stated.counterproof = none :=
+  ⟨rfl,rfl,rfl⟩
 
 /-- A rule must establish something. Positions and act statuses are projections. -/
 def StatutoryRule.premiseDate (r : StatutoryRule) := r.exerciseAt.orElse fun _ => r.establishedAt

@@ -64,7 +64,7 @@ def RULE_KR_49_TIE : 규범 where
   pre := 판단 Concepts.ordinaryQuorum.template 그리고 .cmp .eq (count ["yes"]) (count ["no"])
   references := [RULE_KR_49_QUORUM.id]
   primary := Concepts.motionRejectedOnTie.template
-  fiction := some "가부동수인 때에는 부결된 것으로 본다."
+  attribution := .legalFiction "가부동수인 때에는 부결된 것으로 본다."
   interpretiveCommitments := [
     { phrase := "가부동수", choice := "출석정족수가 충족된 표결에서 찬성과 반대 수가 같은 경우로 한정"
       rationale := "기권은 가부 양쪽에서 제외하고 전원 기권도 수적 동수로 처리" }]

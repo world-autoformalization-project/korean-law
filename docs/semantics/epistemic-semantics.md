@@ -42,7 +42,7 @@
 | `unproven` | 미정 |
 | 생략한 사실, 생략한 슬롯, `"undecided"` 슬롯 | 미정 |
 
-[Core](../../lean/LexKernel/Core.lean)의 법률상 의제와 추정은 내부 표현에 포함됩니다. 외부 증거 입력은 [허용된 형식](../../lean/LexKernel/Ports/CaseInput.lean)만 받습니다. 명시적 증명 실패의 절차 효과는 [증명책임](burden-of-proof.md)에서 다룹니다.
+[관찰형](../../lean/LexKernel/Core.lean)에는 증명, 반증, 미증명만 있습니다. 공개 JSON과 직접 작성한 Lean 사건에 같은 제약을 적용합니다. [입력 형식](../../lean/LexKernel/Ports/CaseInput.lean)은 이 세 종류만 해석합니다. 명시적 증명 실패의 절차 효과는 [증명책임](burden-of-proof.md)에서 다룹니다.
 
 ## 법률 판단을 보류하는 경우
 
@@ -124,4 +124,16 @@
 
 ## 자료의 출처와 법적 도출
 
-입력으로 받은 사실·증명 슬롯·논증의 자료는 증명, 반증 또는 미증명만 허용합니다. 미증명은 인식적 층위에서 항상 미정이며 절차상 위험 배정이 별도로 필요합니다. 의제와 추정은 법률상 도출로 표현할 수 있습니다. 이를 제출자가 관찰값으로 넣어 법적 근거와 반대 경로 검토를 건너뛸 수 없습니다. [요건 검사](../../lean/LexKernel/Semantics/InputSchema.lean)와 [원자료 검사](../../lean/LexKernel/Semantics/ObservationKeys.lean)가 이 경계를 확인합니다.
+입력으로 받은 사실·증명 슬롯·논증의 자료는 증명, 반증 또는 미증명만 허용합니다. 미증명은 인식적 층위에서 항상 미정이며 절차상 위험 배정이 별도로 필요합니다. 의제와 추정은 [법령 규칙](../../lean/LexKernel/NormativeIR/Rule.lean)의 주결론에 대한 귀속 방식입니다. 이를 제출자가 관찰값으로 넣어 법적 근거와 반대 경로 검토를 건너뛸 수 없습니다. [요건 검사](../../lean/LexKernel/Semantics/InputSchema.lean)와 [원자료 검사](../../lean/LexKernel/Semantics/ObservationKeys.lean)가 이 경계를 확인합니다.
+
+### 관찰과 귀속의 경계
+
+`EpistemicStatus.resolves_true_iff`와 `resolves_false_iff`는 관찰 하나의 인식적 값이 확정되려면 해당 방향의 증명도에 도달해야 함을 보인다. 미증명과 미제출의 절차상 효과는 별도로 평가한다.
+
+| 선언 | 이 모형에서의 의미 | 근거가 남지 않을 때 |
+|---|---|---|
+| `.ordinary` | 일반적인 규칙 결론 | 별도의 귀속을 표시하지 않는다. |
+| `.legalFiction 설명` | 지정한 범위에서 그 효과를 부여한다. 원래 사실의 참을 요구하지 않는다. | 요건·예외·적용 범위·주결론에 대한 다툼은 그대로 평가한다. |
+| `.presumption` | 이 경로의 예외 전체를 반증으로 명시한다. 예외가 없으면 연결에 실패한다. | 반증이 성립하거나 해당 지지가 사라지면 추정을 표시하지 않는다. |
+
+`StatutoryRule.presumption_has_counterproof`는 반증 경로의 존재를 보장한다. 실제 반증의 가능성이나 법적 타당성까지 증명하지 않는다. 단순히 예외가 있는 규칙을 추정으로 분류하지 않는다. 입증책임, 문턱과 절차상 미제출의 처리는 개별 전제와 예외의 선언을 따른다. 출처·판본·대상은 생산 규칙에서 읽으며 주결론이 배척되어도 다른 결론의 지지를 별도로 보존한다. [실행 검사](../../lean/LexKernel/AttributionTests.lean)가 이를 대조한다.

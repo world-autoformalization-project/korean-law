@@ -90,10 +90,11 @@ example : (assess trial.burdens charge allegation (trial.evidence.lookup allegat
 #guard (trial.resolve charge broad .adjudicative).toOption == some .tFalse
 #guard (singleRoute (.path "base" contract) |>.resolveAll hearing).toOption.isNone
 
-private def claimedSource : SourceSpan := ⟨"asserted","1",⟨2050,1,1⟩,none,"unverified"⟩
+example (_mode : Attribution) : Except String Finding := by
+  fail_if_success exact assess trial.burdens charge allegation (some _mode)
+  exact assess trial.burdens charge allegation none
 
-#guard [EpistemicStatus.legalFiction claimedSource, .presumed "P" claimedSource,
-    .unproven " " .primaFacie].all fun e =>
+#guard [EpistemicStatus.unproven " " .primaFacie].all fun e =>
   (assess trial.burdens charge allegation (some e)).toOption.isNone &&
   (outcome {trial with evidence := [(allegation,e)]} broad charge).isNone &&
   (outcome {trial with evidence := (.fact "unused",e) :: trial.evidence} broad charge).isNone
