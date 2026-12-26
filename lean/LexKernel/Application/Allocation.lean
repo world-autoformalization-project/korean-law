@@ -26,7 +26,7 @@ private def SupportedRule.records (a : SupportedRule) (key : Option Judgment) : 
 private def mergeRecords (records : List (String × HistoricalInputs)) : List (String × HistoricalInputs) :=
   (records.map Prod.fst).eraseDups.map fun id =>
     let inputs := (records.filter (·.1 == id)).map Prod.snd
-    (id,⟨inputs.flatMap (·.slots),inputs.flatMap (·.stipulations)⟩)
+    (id,HistoricalInputs.merge inputs)
 
 /-- Shared rules have one grouping context, checked in schemes. Their
     separately established amounts may require different entitlements. -/
