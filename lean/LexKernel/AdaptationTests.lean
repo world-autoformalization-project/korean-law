@@ -39,7 +39,10 @@ private def borrower := adapt (some other.id)
 private def inferior := {borrower with rank := .contract}
 #guard (checked [invalidator,borrower,other]).isOk
 #guard (checked [invalidator,inferior,other]).toOption.isNone
-#guard ((checked [invalidator,inferior,{other with rank := .contract}]).toOption.bind (·.getLast?)).any
+-- The original statute and the contract do not have the same rank.
+#guard (checked [invalidator,inferior,{other with rank := .contract}]).toOption.isNone
+private def explicit := {invalidator with overrides := [⟨other.id,.invalidate,.notwithstandingClause⟩]}
+#guard ((checked [explicit,inferior,{other with rank := .contract}]).toOption.bind (·.getLast?)).any
   fun r => r.id == "borrowed" && r.rank == .contract && r.authorizes.isEmpty
 
 -- A candidate can resolve an unreleased target only in its absence.

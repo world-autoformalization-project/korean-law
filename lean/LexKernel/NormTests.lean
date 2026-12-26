@@ -188,6 +188,27 @@ private def accepts (target : String) (kind : Defeat) (reason : OverrideReason) 
 #guard (Ports.exportRegistry [pack [base,{attack with
   overrides := [⟨base.id,.exclude,.lexSuperior⟩]}]]).toOption.isNone
 
+-- A reason is a claim made by the declarations. Its necessary conditions
+-- must hold even for an inactive text. Its converse is never generated.
+private def byReason (why : OverrideReason) (src dst : StatutoryRule) :=
+  checkedRules [pack [dst,{src with overrides := [⟨dst.id,.exclude,why⟩]}]]
+private def newer := {attack with source := {attack.source with id := "new",startDate := feb}}
+private def weaker := {base with mandatory := false}
+#guard !(byReason .lexPosterior attack base).isOk
+#guard !(byReason .lexPosterior attack current).isOk
+#guard !(byReason .lexPosterior {newer with rank := .constitution} base).isOk
+#guard (byReason .lexPosterior newer base).isOk
+#guard !(byReason .lexSpecialis {newer with rank := .constitution} base).isOk
+#guard (byReason .lexSpecialis newer base).isOk
+#guard !(byReason .mandatoryProvision {attack with mandatory := false} weaker).isOk
+#guard !(byReason .mandatoryProvision attack base).isOk
+#guard (byReason .mandatoryProvision attack weaker).isOk
+#guard !(byReason .mandatoryProvision {attack with rank := .contract} weaker).isOk
+#guard (Ports.exportRegistry [pack [base,{attack with
+  overrides := [⟨base.id,.invalidate,.lexPosterior⟩]}]]).toOption.isNone
+#guard ((checkedRules [pack [base,{newer with overrides := []}]]).toOption.map
+  (fun rules => rules.all (·.overrides.isEmpty))) == some true
+
 -- A delegated determination may satisfy one element of an exception
 -- declared by the higher rule. It cannot bypass the other element or
 -- affect the validity of the delegating rule.

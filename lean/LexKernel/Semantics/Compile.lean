@@ -190,7 +190,7 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
       let some target := rules.find? (·.id == id) | throw ("unknown replaced effect: " ++ id)
       let some s := r.transition | throw ("missing transition: " ++ r.id)
       let some t := target.transition | throw ("not a state effect: " ++ id)
-      unless id != r.id && target.rank.level ≤ r.rank.level &&
+      unless id != r.id && r.rank.atLeast target.rank &&
           r.primary.canonical == target.primary.canonical && s.observed == t.observed &&
           s.actor == t.actor && s.recipient == t.recipient && s.objectId == t.objectId &&
           r.boundTransition == target.boundTransition &&
@@ -338,13 +338,42 @@ def checkRuleStructure (packages : List StatutePackage) : Except String Declarat
       | _ => pure ()
   return declarations
 
+/-- These are structural limits on an explicit claim of priority.
+    This fragment only represents later-law claims that follow the
+    stated commencement order. Neither dates nor rank create an edge. -/
+def OverrideReason.compatible (reason : OverrideReason) (source target : StatutoryRule) : Prop :=
+  match reason with
+  | .lexSuperior => source.rank.above target.rank
+  | .lexPosterior => source.rank = target.rank ∧
+      target.source.startDate.lt source.source.startDate = true
+  | .lexSpecialis => source.rank = target.rank
+  | .mandatoryProvision => source.mandatory = true ∧ target.mandatory = false
+  | .notwithstandingClause => True
+
+instance (reason : OverrideReason) (source target : StatutoryRule) :
+    Decidable (reason.compatible source target) := by
+  cases reason <;> unfold OverrideReason.compatible <;> infer_instance
+
 /-- Both direct attacks require authority at least equal to the target.
     A superior text may instead condition its own exception on a lower
     rule's finding. A grant alone never authorizes a direct attack. -/
 def Edge.permitted (e : Edge) (source target : StatutoryRule) : Prop :=
   e.target = target.id ∧ source.id ≠ target.id ∧
-  source.rank.level ≥ target.rank.level ∧
-  (e.reason = .lexSuperior → source.rank.level > target.rank.level)
+  source.rank.atLeast target.rank ∧ e.reason.compatible source target
+
+theorem Edge.later_same_rank {e : Edge} {source target : StatutoryRule}
+    (ok : e.permitted source target) (why : e.reason = .lexPosterior) :
+    source.rank = target.rank ∧ target.source.startDate.lt source.source.startDate = true := by
+  have h := ok.2.2.2
+  rw [why] at h
+  exact h
+
+theorem Edge.mandatory_contrast {e : Edge} {source target : StatutoryRule}
+    (ok : e.permitted source target) (why : e.reason = .mandatoryProvision) :
+    source.mandatory = true ∧ target.mandatory = false := by
+  have h := ok.2.2.2
+  rw [why] at h
+  exact h
 
 instance (e : Edge) (source target : StatutoryRule) : Decidable (e.permitted source target) := by
   unfold Edge.permitted

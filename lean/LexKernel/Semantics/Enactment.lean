@@ -32,7 +32,7 @@ private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
       start.premiseDate.isNone && start.transition.isNone && start.anchor == "asOf" &&
       roles == m.conclusion.fields.map Field.role && start.primary == m.conclusion.template &&
       start.category == .constitutive && requires act.id act.primary true start.pre &&
-      start.rank.level > rank.level && act.rank.level > rank.level do
+      start.rank.above rank && act.rank.above rank do
     throw "invalid change authority"
   return (act,start)
 
@@ -88,14 +88,14 @@ private def Plan.validate (p : Plan) : Except String Unit := do
     let _ ← m.key
     let target ← p.target m
     let rank := p.rankOf m
-    unless rank.level ≤ p.rank.level do throw "change above plan ceiling"
+    unless p.rank.atLeast rank do throw "change above plan ceiling"
     -- Declaration checks do not put any candidate into a running program.
     let (act,start) ← paths catalog m rank
     let some grant := catalog.find? (·.id == m.producer) | throw "undeclared grant"
     unless grant.conclusions.contains (.position m.power) do throw "wrong power"
     for premise in act.pre.leaves do
       if let .supportedBy id (.position (.power ..)) := premise then
-        unless catalog.any (fun r => r.id == id && r.rank.level > rank.level) do
+        unless catalog.any (fun r => r.id == id && r.rank.above rank) do
           throw "insufficient grant rank"
     for owner in p.measures do
       if owner.change.text.any (fun t => t.rules.any (fun r =>

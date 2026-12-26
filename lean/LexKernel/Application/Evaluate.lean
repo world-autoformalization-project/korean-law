@@ -77,8 +77,7 @@ private def normResults (p : Program) [p.OriginTable] (d : Decision) : Json :=
 private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Decision) : Json :=
   let side := fun (a b : ConflictDiscovery.Path) =>
     let attacks := (a.rule.overrides.filter (·.target == b.rule.id)).map (toJson ·.kind)
-    let rebut := a.rule.rank.level >= b.rule.rank.level &&
-      a.rule.rebuts.any (·.canonical == b.key.canonical)
+    let rebut := a.rule.rebuts.any fun k => a.rule.addressesRebuttal k b.rule b.key
     Json.mkObj [("rule",.str a.rule.id),("key",judgment a.key),
       ("supportTruth",truth (p.supportTruth d.closure a.rule a.key)),
       ("attacksOther",toJson (if rebut then Json.str "rebut" :: attacks else attacks))]
