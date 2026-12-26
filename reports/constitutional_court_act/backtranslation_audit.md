@@ -190,7 +190,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 권한 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 applicant
+- 법률(위계 5) · 권한 규범 · 강행성 있음 · 문언 한정 · 주장자 applicant
 - 참조 RULE-CPA-423, RULE-CCA-47-5
 - 적용 기준 retrialRequestDate · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5의 지지 경로로 성립한 판단 (제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
@@ -198,7 +198,11 @@
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) · 도출 후보 RULE-CCA-47-5 · 외부 전제 불허
 - 원규칙 RULE-CPA-423
-- 해석 선택 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 준용을 정한 규칙 RULE-CCA-47-5 · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [openForPlane2] 준용한다 → 제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함 (청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음)
+- 준용한 원규칙 RULE-CPA-423 · 원문 CPA-ART-423 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 retrialBasis은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5` · 검토 대기
@@ -209,7 +213,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 행위 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
+- 법률(위계 5) · 행위 규범 · 강행성 있음 · 문언 한정 · 주장자 court
 - 참조 RULE-CPA-434-1, RULE-CCA-47-5-DISMISS
 - 적용 기준 asOf · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5-DISMISS의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
@@ -220,8 +224,12 @@
 - 대조용 대립 지위 · 지위 자유 · originalCourt → retrialApplicant · 부작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-DISMISS · 외부 전제 불허
 - 원규칙 RULE-CPA-434-1
-- 해석 선택 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
-- 해석 선택 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
+- 준용을 정한 규칙 RULE-CCA-47-5-DISMISS · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함 (제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함)
+- 준용한 원규칙 RULE-CPA-434-1 · 원문 CPA-ART-434-1 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 forum은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
+- 원형 해석 참고 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `retrialCourtFoundNoReason` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-DISMISS` · 검토 대기
@@ -232,7 +240,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 구성 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
+- 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 court
 - 참조 RULE-CPA-434-2, RULE-CCA-47-5-REPEAT
 - 적용 기준 retrialDismissalDate · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5-REPEAT의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
@@ -240,8 +248,12 @@
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REPEAT · 외부 전제 불허
 - 원규칙 RULE-CPA-434-2
-- 해석 선택 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
-- 해석 선택 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
+- 준용을 정한 규칙 RULE-CCA-47-5-REPEAT · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함 (제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함)
+- 준용한 원규칙 RULE-CPA-434-2 · 원문 CPA-ART-434-2 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 forum은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
+- 원형 해석 참고 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CPA-SLOT-434-2-SAME` · 검토 대기

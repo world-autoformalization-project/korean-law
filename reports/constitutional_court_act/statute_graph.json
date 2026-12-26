@@ -1676,6 +1676,29 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CCA-47-5",
+          "regime": "literalOnly",
+          "source": "CCA-ART-47-5"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
+              "phrase": "원판결의 법원",
+              "rationale": "청구의 당부 및 재심개시와 관할을 분리함",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CPA-423",
+          "regime": "criminalStrict",
+          "source": "CPA-ART-423"
+        },
+        "replacedClause": "retrialBasis"
+      },
       "anchor": "retrialRequestDate",
       "article": "제47조 제5항",
       "authorizes": [],
@@ -1683,10 +1706,10 @@
       "category": "competence",
       "commitments": [
         {
-          "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
-          "phrase": "원판결의 법원",
-          "rationale": "청구의 당부 및 재심개시와 관할을 분리함",
-          "status": "modelingAssumption"
+          "choice": "제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함",
+          "phrase": "준용한다",
+          "rationale": "청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음",
+          "status": "openForPlane2"
         }
       ],
       "conclusions": [
@@ -1799,7 +1822,7 @@
         "RULE-CPA-423",
         "RULE-CCA-47-5"
       ],
-      "regime": "criminalStrict",
+      "regime": "literalOnly",
       "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
       "source": "CCA-ART-47-5",
       "temporal": null,
@@ -1808,6 +1831,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CCA-47-5-DISMISS",
+          "regime": "literalOnly",
+          "source": "CCA-ART-47-5"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함",
+              "phrase": "이유없다고 인정한 때",
+              "rationale": "특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음",
+              "status": "modelingAssumption"
+            },
+            {
+              "choice": "청구인에 대한 법원의 기각결정 의무를 표시함",
+              "phrase": "결정으로 기각",
+              "rationale": "의무의 발생만으로 실제 결정을 도출하지 않음",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CPA-434-1",
+          "regime": "criminalStrict",
+          "source": "CPA-ART-434-1"
+        },
+        "replacedClause": "forum"
+      },
       "anchor": "asOf",
       "article": "제47조 제5항",
       "authorizes": [],
@@ -1830,15 +1882,9 @@
       "category": "conduct",
       "commitments": [
         {
-          "choice": "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함",
-          "phrase": "이유없다고 인정한 때",
-          "rationale": "특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음",
-          "status": "modelingAssumption"
-        },
-        {
-          "choice": "청구인에 대한 법원의 기각결정 의무를 표시함",
-          "phrase": "결정으로 기각",
-          "rationale": "의무의 발생만으로 실제 결정을 도출하지 않음",
+          "choice": "이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함",
+          "phrase": "준용한다",
+          "rationale": "제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함",
           "status": "modelingAssumption"
         }
       ],
@@ -2001,7 +2047,7 @@
         "RULE-CPA-434-1",
         "RULE-CCA-47-5-DISMISS"
       ],
-      "regime": "criminalStrict",
+      "regime": "literalOnly",
       "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
       "source": "CCA-ART-47-5",
       "temporal": null,
@@ -2010,6 +2056,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CCA-47-5-REPEAT",
+          "regime": "literalOnly",
+          "source": "CCA-ART-47-5"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "이유 없다는 실제 기각결정의 존재·효력을 확인함",
+              "phrase": "전항의 결정",
+              "rationale": "재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음",
+              "status": "modelingAssumption"
+            },
+            {
+              "choice": "청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음",
+              "phrase": "누구든지 동일한 이유",
+              "rationale": "기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음",
+              "status": "openForPlane2"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CPA-434-2",
+          "regime": "criminalStrict",
+          "source": "CPA-ART-434-2"
+        },
+        "replacedClause": "forum"
+      },
       "anchor": "retrialDismissalDate",
       "article": "제47조 제5항",
       "authorizes": [],
@@ -2017,16 +2092,10 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "이유 없다는 실제 기각결정의 존재·효력을 확인함",
-          "phrase": "전항의 결정",
-          "rationale": "재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음",
+          "choice": "이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함",
+          "phrase": "준용한다",
+          "rationale": "제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함",
           "status": "modelingAssumption"
-        },
-        {
-          "choice": "청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음",
-          "phrase": "누구든지 동일한 이유",
-          "rationale": "기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음",
-          "status": "openForPlane2"
         }
       ],
       "conclusions": [
@@ -2171,7 +2240,7 @@
         "RULE-CPA-434-2",
         "RULE-CCA-47-5-REPEAT"
       ],
-      "regime": "criminalStrict",
+      "regime": "literalOnly",
       "sha256": "c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0",
       "source": "CCA-ART-47-5",
       "temporal": null,

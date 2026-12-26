@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Inquiries
+import LexKernel.Semantics.Adaptation
 import LexKernel.Semantics.Norms
 import LexKernel.Semantics.Quantity
 import LexKernel.Semantics.QuantitySchema
@@ -7,71 +8,6 @@ import LexKernel.Semantics.Relations
 
 namespace LexKernel
 open Semantics
-
-def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
-    ConditionExpr → ConditionExpr
-  | .both l r => .both (replaceClause key replacement l) (replaceClause key replacement r)
-  | .either l r => .either (replaceClause key replacement l) (replaceClause key replacement r)
-  | .neg a => .neg (replaceClause key replacement a)
-  | .guarded ks a b => .guarded ks (replaceClause key replacement a) (replaceClause key replacement b)
-  | .clause k b => if k == key then replacement else .clause k (replaceClause key replacement b)
-  | a => a
-
-/-- A mandatory positive premise cannot be bypassed by choosing another
-    branch. Negation never establishes the presence of such a premise. -/
-private def requiresPositive (matchesPremise : ConditionExpr → Bool) : ConditionExpr → Bool
-  | .both a b => requiresPositive matchesPremise a || requiresPositive matchesPremise b
-  | .either a b | .guarded _ a b => requiresPositive matchesPremise a && requiresPositive matchesPremise b
-  | clause@(.clause _ body) => matchesPremise clause || requiresPositive matchesPremise body
-  | leaf => matchesPremise leaf
-
-def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
-  let mut expanded := rules
-  for r in rules do
-    if !r.adaptedNorms.isEmpty && r.mutatis.isNone then
-      throw s!"{r.id}: norm without an adaptation"
-    if r.adaptedGrantEvent.isSome && r.mutatis.isNone then
-      throw s!"{r.id}: missing adaptation for dated grant"
-    if let some spec := r.mutatis then
-      let some target := rules.find? (·.id == spec.targetRuleId)
-        | throw s!"{r.id}: unresolved reference"
-      if target.mutatis.isSome || expanded.any (·.id == spec.derivedRuleId) then
-        throw s!"{r.id}: cyclic, nested or duplicate reference"
-      unless (target.pre.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
-        throw s!"{r.id}: missing or ambiguous clause"
-      unless requiresPositive (fun | .clause k _ => k == spec.replaceClause | _ => false) target.pre do
-        throw s!"{r.id}: adaptation requires a mandatory positive clause"
-      let overrideTarget ← match target.overrides,spec.newOverrideTarget with
-        | [],none => pure id
-        | _::_,some k => do
-          unless rules.any (·.id == k) do throw s!"{r.id}: unknown adapted override target"
-          pure (fun (_ : String) => k)
-        | _,_ => throw s!"{r.id}: override target must correspond to an inherited edge"
-      let transition := target.transition.map fun s => {s with power := r.id}
-      let replacement ← match transition, r.adaptedGrantEvent with
-        | some s, some k => do
-          if isBlankString k then throw s!"{r.id}: empty grant event"
-          pure <| ConditionExpr.guarded [k]
-            (.both s.authorization (.temporal (.onOrBefore k s.event))) s.authorization
-        | none, some _ => throw s!"{r.id}: dated grant requires a transition"
-        | some s, none => pure s.authorization
-        -- The adapting rule supplies its own activation, with its burden,
-        -- exception, supporting norms and defeats. Another producer of
-        -- the same public judgment cannot activate this provision.
-        | none, none => pure (.supportedBy r.id r.primary)
-      expanded := expanded ++ [{ target with
-        id := spec.derivedRuleId, title := r.title ++ " (준용 전개)"
-        -- Only the adapting provision certifies the coverage of its edition.
-        source := r.source, closedHistory := r.closedHistory
-        -- Borrowing a rule does not confer its rank or its power to delegate.
-        rank := r.rank, delegatedFrom := r.delegatedFrom, authorizes := []
-        derivedFrom := some target.id, transition
-        transitionExpiry := none
-        norms := r.adaptedNorms, adaptedNorms := []
-        pre := ConditionExpr.replaceClause spec.replaceClause replacement target.pre
-        references := [target.id, r.id], coupledArticleJustification := none
-        overrides := target.overrides.map fun edge => {edge with target := overrideTarget edge.target} }]
-  return expanded
 
 structure Program where
   rules : List StatutoryRule
@@ -221,7 +157,7 @@ theorem Program.support_has_producer (p : Program) [p.OriginTable] (result : Ref
 /-- Every successful branch must depend positively on the named grant.
     Reject even a mentioning branch if it can succeed without that grant. -/
 def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool :=
-  requiresPositive fun
+  ConditionExpr.requiresPositive fun
     | .supportedBy id key => id == s.power && key == .position (.power s.actor s.recipient {id := s.act})
     | _ => false
 
@@ -263,7 +199,7 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
 /-- Every successful branch of an immediate exercise needs a positive
     producer-specific power. Other prerequisites can vary by branch. -/
 private def requiresPower : ConditionExpr → Bool :=
-  requiresPositive fun | .supportedBy _ (.position (.power ..)) => true | _ => false
+  ConditionExpr.requiresPositive fun | .supportedBy _ (.position (.power ..)) => true | _ => false
 
 /-- Check all public reads against the declared vocabulary, before
     selecting a date or a test slice. This adds no support to a program. -/

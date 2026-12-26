@@ -61,8 +61,27 @@ def condition : ConditionExpr → Json
 def normRef (n : NormRef) : Json :=
   .mkObj [("id",.str n.id.name),("key",judgment n.key.canonical)]
 
+private def interpretationFields (r : StatutoryRule) : List (String × Json) :=
+  [("regime",label r.regime), ("enumeration",toJson (r.enumeration.map label))]
+
+/-- The invocation's assumptions are already on the generated rule. Keep
+    the model's text for comparison, without attributing it to that rule.
+    A revision may also name a source but has no invoking provision. -/
+def adaptationContext (rules : List StatutoryRule) (r : StatutoryRule) : Option (String × Json) := do
+  let modelId ← r.derivedFrom
+  let invoking ← rules.find? fun a => a.mutatis.any (·.derivedRuleId == r.id)
+  let spec ← invoking.mutatis
+  let model ← rules.find? (·.id == modelId)
+  let origin := fun (a : StatutoryRule) =>
+    [("id",Json.str a.id), ("source",Json.str a.source.id)] ++ interpretationFields a
+  return ("adaptationContext",.mkObj [
+    ("replacedClause",.str spec.replaceClause),
+    ("invoking",.mkObj (origin invoking)),
+    ("model",.mkObj (origin model ++ [("commitments",toJson model.interpretiveCommitments)]))])
+
 private def optionalFields (allRules : List StatutoryRule) (r : StatutoryRule) : List (String × Json) :=
   let fields : List (Option (String × Json)) := [
+    adaptationContext allRules r,
     if r.norms.isEmpty then none else some ("norms",toJson (r.norms.map normRef)),
     if r.normPremises.isEmpty then none else some ("normPremises",toJson (r.normPremises.map normRef)),
     if r.adaptedNorms.isEmpty then none else some ("adaptedNorms",toJson (r.adaptedNorms.map normRef)),
@@ -89,10 +108,9 @@ private def ruleIdentity (allRules : List StatutoryRule) (r : StatutoryRule) : L
     ("article",.str r.source.article), ("sha256",.str r.source.sha256),
     ("from",.str r.source.startDate.iso), ("to",toJson (r.source.endDate.map Date.iso)),
     ("anchor",.str r.anchor), ("rank",label r.rank), ("level",toJson r.rank.level),
-    ("proponent",.str r.proponent), ("category",toJson r.category), ("regime",label r.regime),
+    ("proponent",.str r.proponent), ("category",toJson r.category),
     ("mandatory",toJson r.mandatory), ("protectedParty",toJson r.protectedParty),
-    ("enumeration",toJson (r.enumeration.map label)), ("fiction",toJson r.fiction),
-    ("coupled",toJson r.coupledArticleJustification)]
+    ("fiction",toJson r.fiction), ("coupled",toJson r.coupledArticleJustification)] ++ interpretationFields r
 
 /-- Static use sites include both guard arms. At runtime justification paths
     expose only the selected arm. A public read can have several producers

@@ -168,7 +168,8 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
 /-- Attach the producer to its public proposition, never to every conclusion
     of the rule at once. Support status is read from the finished WFS result. -/
 @[nospecialize] def justificationPath (p : Program) [p.OriginTable]
-    (trace : DependencyTrace p) (k : Judgment) (r : StatutoryRule) (i : Nat) : Json :=
+    (trace : DependencyTrace p) (k : Judgment) (r : StatutoryRule) (i : Nat)
+    (declarations : List StatutoryRule := p.declarationRules) : Json :=
   let c := trace.execution.input
   let d := trace.decision
   let path := supportNode p i r k
@@ -186,7 +187,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     | .supportedBy id key => some (key.canonical,neg,some id)
     | _ => none
   let inherited := r.derivedFrom.toList.filterMap fun id =>
-    (p.declarationRules.find? (·.id == id)).map (·.source.id)
+    (declarations.find? (·.id == id)).map (·.source.id)
   let a : Argument := {
     id := r.id, inference := r.id, conclusion := k,
     premises := premises.map Prod.fst, sourceReferences := (r.source.id :: inherited).eraseDups,
@@ -216,6 +217,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("premises",toJson (premises.map fun (key,neg,producer) =>
       Json.mkObj [("key",judgment key),("negative",toJson neg),("producer",toJson producer)])),
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
-      | .normValid id => some id | _ => none))] ++ trace.fields [path])
+      | .normValid id => some id | _ => none))] ++
+    (adaptationContext declarations r).toList ++ trace.fields [path])
 
 end LexKernel.Application

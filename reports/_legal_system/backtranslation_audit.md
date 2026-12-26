@@ -1533,10 +1533,15 @@
 - 지지 경로 참조 /pre/args/0/args/2 (긍정) · 지위 권능 · tenant → landlord · 작위 notify_lease_termination · 도출 후보 RULE-HL-6_3-4 · 외부 전제 불허
 - 원규칙 RULE-HL-6_2-1
 - 적용 배제 RULE-HL-6_3-2 · notwithstandingClause
-- 해석 선택 [modelingAssumption] 통지를 받은 날부터 → 해지 효력 규칙은 도달일에 시행 중인 조문을 적용 (도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음)
-- 해석 선택 [modelingAssumption] 해지 → 당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용 (같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존)
-- 해석 선택 [modelingAssumption] 계약이 갱신된 경우 → 묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함 (통지 권능과 행사 결과의 시점 구별)
-- 해석 선택 [modelingAssumption] 통지를 받은 날부터 3개월이 지나면 → 민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용 (90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택)
+- 준용을 정한 규칙 RULE-HL-6_3-4 · 원문 HL-ART-6_3-4 · 보호 목적 해석 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 갱신되는 임대차 → 갱신 성립의 독립 관찰이 있으면 그 기록과 도달·횟수·기간 자료의 양립 여부를 확인함. 없으면 거절 사유 없는 적법한 요구의 도달로 갱신을 인정함 (행사 전 권능과 행사 결과를 분리하고 갱신의 명시적 부인을 추론으로 덮지 않음)
+- 준용 조문의 해석 선택 [modelingAssumption] 제1항에 따라 갱신되는 임대차 → 갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존 (일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음)
+- 준용한 원규칙 RULE-HL-6_2-1 · 원문 HL-ART-6_2-1-2 · 보호 목적 해석 · 열거 방식 미분류
+- 원형 요건 renewal은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 통지를 받은 날부터 → 해지 효력 규칙은 도달일에 시행 중인 조문을 적용 (도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음)
+- 원형 해석 참고 [modelingAssumption] 해지 → 당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용 (같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존)
+- 원형 해석 참고 [modelingAssumption] 계약이 갱신된 경우 → 묵시적 갱신의 만료일이 주어지면 도달일에 갱신이 이미 성립해야 함 (통지 권능과 행사 결과의 시점 구별)
+- 원형 해석 참고 [modelingAssumption] 통지를 받은 날부터 3개월이 지나면 → 민법 제157조(초일 불산입)·제160조(역법 월 계산) 적용, 제161조 공휴일 연장 미적용 (90일 근사 대신 민법 일반 기간 계산 규정을 적용한 기저 형식화 선택)
 - 대조 항목 ‘준용한다’ → `/transition/power` = `RULE-HL-6_3-4` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-HL-6_2-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0/elapsed/months` = `3` · 검토 대기
@@ -2068,7 +2073,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 권한 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 applicant
+- 법률(위계 5) · 권한 규범 · 강행성 있음 · 문언 한정 · 주장자 applicant
 - 참조 RULE-CPA-423, RULE-CCA-47-5
 - 적용 기준 retrialRequestDate · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5의 지지 경로로 성립한 판단 (제도적 사실 criminal_retrial_procedure_applies(conviction, retrial)) 그리고 (해당 재심 대상 원판결을 한 법원임 (isOriginalJudgmentCourt) 그리고 retrialRequestDate ≤ 평가일))
@@ -2076,7 +2081,11 @@
 - 도출 제도적 사실 retrial_original_court(conviction, originalCourt, retrial)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 criminal_retrial_procedure_applies(conviction, retrial) · 도출 후보 RULE-CCA-47-5 · 외부 전제 불허
 - 원규칙 RULE-CPA-423
-- 해석 선택 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
+- 준용을 정한 규칙 RULE-CCA-47-5 · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [openForPlane2] 준용한다 → 제4항의 사유가 성립하거나 해당 청구의 절차상 포섭을 별도로 확인한 때에 관할 규정을 준용함 (청구사유 부정만으로 관할을 부정하지 않으며 청구 사실만으로 특별 절차의 적용을 단정하지 않음)
+- 준용한 원규칙 RULE-CPA-423 · 원문 CPA-ART-423 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 retrialBasis은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 원판결의 법원 → 해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함 (청구의 당부 및 재심개시와 관할을 분리함)
 - 대조 항목 ‘준용한다’ → `/conclusions/0/args/0` = `retrial_original_court` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CPA-423` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5` · 검토 대기
@@ -2087,7 +2096,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 행위 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
+- 법률(위계 5) · 행위 규범 · 강행성 있음 · 문언 한정 · 주장자 court
 - 참조 RULE-CPA-434-1, RULE-CCA-47-5-DISMISS
 - 적용 기준 asOf · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5-DISMISS의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial)) 그리고 (이 법원이 해당 재심청구의 이유에 관하여 결정할 단계에 있음 (retrialMeritsDecisionDue) 그리고 이 법원이 이 재심청구 전체에 이유가 없다고 인정함 (retrialCourtFoundNoReason)))
@@ -2098,8 +2107,12 @@
 - 대조용 대립 지위 · 지위 자유 · originalCourt → retrialApplicant · 부작위 dismiss_groundless_retrial_by_order [직위 originalCourt · 대상 변수 retrial]
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_dismissal(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-DISMISS · 외부 전제 불허
 - 원규칙 RULE-CPA-434-1
-- 해석 선택 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
-- 해석 선택 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
+- 준용을 정한 규칙 RULE-CCA-47-5-DISMISS · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함 (제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함)
+- 준용한 원규칙 RULE-CPA-434-1 · 원문 CPA-ART-434-1 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 forum은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 이유없다고 인정한 때 → 해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함 (특정 재심사유의 부정·자료 누락·방식 위반으로 이유 없음을 추론하지 않음)
+- 원형 해석 참고 [modelingAssumption] 결정으로 기각 → 청구인에 대한 법원의 기각결정 의무를 표시함 (의무의 발생만으로 실제 결정을 도출하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `retrialCourtFoundNoReason` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CCA-47-5-DISMISS` · 검토 대기
@@ -2110,7 +2123,7 @@
 
 원문 CCA-ART-47-5 · SHA-256 c861ddfa72c637dd38e5e88e0e2c704c82ba31d82168355655b6e07c63f8cac0
 
-- 법률(위계 5) · 구성 규범 · 강행성 있음 · 형사 엄격해석 · 주장자 court
+- 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 court
 - 참조 RULE-CPA-434-2, RULE-CCA-47-5-REPEAT
 - 적용 기준 retrialDismissalDate · 2014-05-20부터 (종료일 미정)
 - 요건 (RULE-CCA-47-5-REPEAT의 지지 경로로 성립한 판단 (제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial)) 그리고 (retrialRequestDate이(가) retrialDismissalDate 당일 또는 그 이전 그리고 (retrialDismissalDate ≤ 평가일 그리고 (이 청구에 대해 제434조 제1항의 기각결정이 실제 있었고 효력이 유지됨 (effectiveReasonDismissal) 그리고 법률 판단 이 판결에 대해 다시 주장하려는 이유가 기각결정에서 판단한 이유와 동일함 (CPA-SLOT-434-2-SAME · 근거와 이유 필요)))))
@@ -2118,8 +2131,12 @@
 - 도출 제도적 사실 retrial_same_ground_bar(conviction, originalCourt, retrial)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 constitutional_retrial_refers_repeat_bar(decision, reviewedNorm, conviction, retrial) · 도출 후보 RULE-CCA-47-5-REPEAT · 외부 전제 불허
 - 원규칙 RULE-CPA-434-2
-- 해석 선택 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
-- 해석 선택 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
+- 준용을 정한 규칙 RULE-CCA-47-5-REPEAT · 원문 CCA-ART-47-5 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 이 청구에 적용된 형사소송법 제423조의 관할 경로만 교체함 (제434조의 이유 판단과 실제 기각결정 및 이유의 동일성은 각각 별도 확인함)
+- 준용한 원규칙 RULE-CPA-434-2 · 원문 CPA-ART-434-2 · 형사 엄격해석 · 열거 방식 미분류
+- 원형 요건 forum은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 전항의 결정 → 이유 없다는 실제 기각결정의 존재·효력을 확인함 (재심청구 취하나 다른 사유의 기각은 이 경로에 포함하지 않음)
+- 원형 해석 참고 [openForPlane2] 누구든지 동일한 이유 → 청구인의 동일성을 요구하지 않고 같은 판결에 대한 두 이유의 동일성을 근거와 이유가 있는 별도 법률 판단으로 받음 (기각결정의 존재만으로 새로운 이유나 사정 변경에까지 제한을 전파하지 않음)
 - 대조 항목 ‘형사소송법’ → `/derivedFrom` = `RULE-CPA-434-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/op` = `legalAssessment` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/1/args/1/args/0` = `CPA-SLOT-434-2-SAME` · 검토 대기
@@ -3270,9 +3287,13 @@
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing_for_person(decision, claim, affected) · 도출 후보 RULE-CIVPROC-218-4-1 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-1
-- 해석 선택 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
-- 해석 선택 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
-- 해석 선택 [openForPlane2] 그를 위하여 → 소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음 (현실적인 점유만으로 효력 범위를 넓히지 않음)
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-1 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
+- 준용한 원규칙 RULE-CIVPROC-218-1 · 원문 CIVPROC-ART-218-1 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
+- 원형 해석 참고 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
+- 원형 해석 참고 [openForPlane2] 그를 위하여 → 소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음 (현실적인 점유만으로 효력 범위를 넓히지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-1` · 검토 대기
 
@@ -3290,8 +3311,12 @@
 - 도출 제도적 사실 civil_succession_presumed_later(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-2 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-2
-- 해석 선택 [modelingAssumption] 진술하지 아니한 때 → 진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함 (예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음)
-- 해석 선택 [modelingAssumption] 추정한다 → 승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함 (이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음)
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-2 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
+- 준용한 원규칙 RULE-CIVPROC-218-2 · 원문 CIVPROC-ART-218-2 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 진술하지 아니한 때 → 진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함 (예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음)
+- 원형 해석 참고 [modelingAssumption] 추정한다 → 승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함 (이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-2` · 검토 대기
 
@@ -3309,7 +3334,11 @@
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_beneficiary(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-3 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-3
-- 해석 선택 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-3 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
+- 준용한 원규칙 RULE-CIVPROC-218-3 · 원문 CIVPROC-ART-218-3 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-3` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-CIVPROC-218-4-3` · 검토 대기
 
@@ -4607,6 +4636,10 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
+- 준용을 정한 규칙 RULE-AL-29-2-STAY-2017 · 원문 AL-ART-29-2-2017 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
+- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY-2017` · 검토 대기
 
@@ -4624,6 +4657,10 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT-2017 · 외부 전제 불허
 - 원규칙 RULE-AL-29-1-2017
+- 준용을 정한 규칙 RULE-AL-29-2-LIFT-2017 · 원문 AL-ART-29-2-2017 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
+- 준용한 원규칙 RULE-AL-29-1-2017 · 원문 AL-ART-29-1-2017 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1-2017` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT-2017` · 검토 대기
 
@@ -4641,6 +4678,10 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_order(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-STAY · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
+- 준용을 정한 규칙 RULE-AL-29-2-STAY · 원문 AL-ART-29-2 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
+- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-STAY` · 검토 대기
 
@@ -4658,6 +4699,10 @@
 - 도출 제도적 사실 administrative_order_reaches_third_party(disposition, part, judicialAct, thirdParty)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_lifted(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-2-LIFT · 외부 전제 불허
 - 원규칙 RULE-AL-29-1
+- 준용을 정한 규칙 RULE-AL-29-2-LIFT · 원문 AL-ART-29-2 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 각 결정의 효력과 대상 일치를 확인한 뒤 제3자 효력만 준용함 (결정의 발령 요건과 범위는 입력이며 처분 자체의 취소로 보지 않음)
+- 준용한 원규칙 RULE-AL-29-1 · 원문 AL-ART-29-1 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 대조 항목 ‘제1항’ → `/derivedFrom` = `RULE-AL-29-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/0/args/0` = `RULE-AL-29-2-LIFT` · 검토 대기
 
@@ -4675,7 +4720,11 @@
 - 도출 제도적 사실 administrative_binding_on_agency(disposition, part, judicialAct, boundAgency)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_stay_invokes_agency_binding(disposition, part, judicialAct) · 도출 후보 RULE-AL-23-6 · 외부 전제 불허
 - 원규칙 RULE-AL-30-1
-- 해석 선택 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
+- 준용을 정한 규칙 RULE-AL-23-6 · 원문 AL-ART-23-6 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 제30조제1항 → 취소 확정판결 요건만 집행정지결정으로 교체하고 기속 대상은 그대로 확인함 (제3자 효력이나 확정판결을 요구하지 않음. 재처분의무와 취소판결에만 관한 저촉 판단은 준용하지 않음)
+- 준용한 원규칙 RULE-AL-30-1 · 원문 AL-ART-30-1 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [openForPlane2] 그 밖의 관계행정청 → 이 사건과 행정청의 관계를 별도 심사함 (제3자에게 미치는 처분 취소의 효과만으로 그 사람에게 행정청의 의무를 지우지 않음)
 - 대조 항목 ‘제30조제1항’ → `/derivedFrom` = `RULE-AL-30-1` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/0/args/0` = `adminAgencyIsParty` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/1/args/0` = `AL-SLOT-30-RELATED` · 검토 대기
@@ -4697,7 +4746,11 @@
 - 판단 참조 /pre/args/0 (긍정) · 제도적 사실 administrative_court_cancelled_part(disposition, part, judicialAct) · 도출 후보 RULE-AL-29-1-CANCEL-2017, RULE-AL-29-1-CANCEL · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_procedural_cancellation(disposition, part, judicialAct, agency, priorApplication, applicant) · 도출 후보 RULE-AL-30-3 · 외부 전제 불허
 - 원규칙 RULE-AL-30-2
-- 해석 선택 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
+- 준용을 정한 규칙 RULE-AL-30-3 · 원문 AL-ART-30-3 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 신청에 따른 처분 → 신청과 취소의 연결을 유지하고 거부처분 요건을 절차 위법 사유로 바꿈 (직권 처분의 취소까지 신청에 대한 재처분의무를 확장하지 않음)
+- 준용한 원규칙 RULE-AL-30-2 · 원문 AL-ART-30-2 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 cause은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 판결에 의하여 취소되는 처분 → 확정일에 해당 부분의 신청과 취소 사유를 함께 확인함 (확정일 뒤에 비로소 충족한 사정을 이전의 의무 발생 근거로 사용하지 않음)
 - 대조 항목 ‘취소되는 경우’ → `/establishedAt` = `adminFinalDate` · 검토 대기
 - 대조 항목 ‘신청에 따른 처분’ → `/pre/args/1/args/0/args/0` = `adminPriorApplication` · 검토 대기
 - 대조 항목 ‘제2항’ → `/derivedFrom` = `RULE-AL-30-2` · 검토 대기
@@ -4719,9 +4772,13 @@
 - 지지 경로 참조 /pre/args/1/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1/args/1 (긍정) · 제도적 사실 administrative_cure_period_condition(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-CURE · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-1
-- 해석 선택 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
-- 해석 선택 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
-- 해석 선택 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
+- 준용을 정한 규칙 RULE-AL-8-2-CURE · 원문 AL-ART-8-2 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [openForPlane2] 민사소송법 → 국외 추완과 별개로 민사소송법 제173조 제1항 단서의 준용 여부를 법률 판단으로 받음 (사유 소멸 당시 당사자가 외국에 있었다는 사실과 그 사실에 30일을 적용할 근거를 구분함)
+- 준용한 원규칙 RULE-CIVPROC-173-1 · 원문 CIVPROC-ART-173-1 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 period은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [openForPlane2] 책임질 수 없는 사유 → 해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함 (장애의 증명만으로 무귀책을 인정하지 않으며 귀책 판단에 증명책임을 적용하지 않음)
+- 원형 해석 참고 [modelingAssumption] 그 사유가 없어진 날부터 → 사유 소멸일을 제외한 14일 또는 30일과 확인된 휴일 연장을 적용함 (불변기간의 원래 말일과 추후보완 기간의 기산 원인을 구별함. 실제 보완이나 상소의 적법성은 별도임)
+- 원형 해석 참고 [modelingAssumption] 외국에 있던 당사자 → 사유 소멸 당시 해당 당사자의 소재를 확인함 (주소·거소, 신청 시점의 체류와 구분함)
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-AVAILABLE` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-1` · 검토 대기
 - 대조 항목 ‘민사소송법’ → `/pre/args/0/args/1/args/0` = `CIVPROC-173-UNAVOIDABLE` · 검토 대기
@@ -4744,7 +4801,11 @@
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 procedural_cure_obstacle_ended(cureApplicant, missedAct) · 도출 후보 RULE-CIVPROC-173-1-START · 외부 전제 불허
 - 지지 경로 참조 /pre/args/1 (긍정) · 제도적 사실 administrative_cure_adjustment_referral(cureApplicant, missedAct) · 도출 후보 RULE-AL-8-2-EXCLUSION · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-173-2
-- 해석 선택 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
+- 준용을 정한 규칙 RULE-AL-8-2-EXCLUSION · 원문 AL-ART-8-2 · 문언 한정 · 열거 방식 미분류
+- 준용 조문의 해석 선택 [modelingAssumption] 준용한다 → 대상이 된 행정소송의 추후보완 기간에 신축과 부가기간 배제를 적용함 (원래 소송행위의 기간에 적용할 규정은 별도임)
+- 준용한 원규칙 RULE-CIVPROC-173-2 · 원문 CIVPROC-ART-173-2 · 문언 한정 · 열거 방식 미분류
+- 원형 요건 missed은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
+- 원형 해석 참고 [modelingAssumption] 제1항의 기간 → 추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함 (원래의 불변기간이나 휴일에 따른 말일 계산에 전이하지 않음)
 - 대조 항목 ‘준용한다’ → `/norms/0/id` = `NORM-AL-CURE-NO-ADJUSTMENT` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/derivedFrom` = `RULE-CIVPROC-173-2` · 검토 대기
 - 대조 항목 ‘준용한다’ → `/pre/args/1/args/0` = `RULE-AL-8-2-EXCLUSION` · 검토 대기

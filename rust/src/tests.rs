@@ -366,6 +366,30 @@ fn rejected_evidence_is_never_annotated() {
 }
 
 #[test]
+fn rejects_detached_adaptation_contexts() {
+    let ir = registry();
+    audit::validate(&ir).unwrap();
+    for key in ["source", "regime", "commitments", "missing", "invoking"] {
+        let mut copy = ir.clone();
+        let child = copy["modules"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .flat_map(|m| m["rules"].as_array_mut().unwrap())
+            .find(|r| r.get("adaptationContext").is_some())
+            .unwrap();
+        match key {
+            "missing" => {
+                child.as_object_mut().unwrap().remove("adaptationContext");
+            }
+            "invoking" => child["adaptationContext"]["invoking"]["id"] = json!("unrelated"),
+            _ => child["adaptationContext"]["model"][key] = json!("unrelated"),
+        }
+        assert!(audit::validate(&copy).is_err());
+    }
+}
+
+#[test]
 fn graph_use_sites_are_audited_independently_of_rendering() {
     let ir = registry();
     audit::validate(&ir).unwrap();

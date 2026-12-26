@@ -4476,6 +4476,41 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-4-1",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-4"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
+              "phrase": "종결한 뒤",
+              "rationale": "승계일이 기준일과 같으면 시각의 선후를 추가 확인함",
+              "status": "modelingAssumption"
+            },
+            {
+              "choice": "승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함",
+              "phrase": "승계인",
+              "rationale": "승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음",
+              "status": "openForPlane2"
+            },
+            {
+              "choice": "소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음",
+              "phrase": "그를 위하여",
+              "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
+              "status": "openForPlane2"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-1",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-1"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제218조 제4항",
       "authorizes": [],
@@ -4483,22 +4518,10 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
-          "phrase": "종결한 뒤",
-          "rationale": "승계일이 기준일과 같으면 시각의 선후를 추가 확인함",
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
           "status": "modelingAssumption"
-        },
-        {
-          "choice": "승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함",
-          "phrase": "승계인",
-          "rationale": "승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음",
-          "status": "openForPlane2"
-        },
-        {
-          "choice": "소지 사실을 증명한 뒤 당사자나 효력이 미치는 승계인을 위한 것인지 별도 법률 판단으로 받음",
-          "phrase": "그를 위하여",
-          "rationale": "현실적인 점유만으로 효력 범위를 넓히지 않음",
-          "status": "openForPlane2"
         }
       ],
       "conclusions": [
@@ -4679,6 +4702,35 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-4-2",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-4"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
+              "phrase": "진술하지 아니한 때",
+              "rationale": "예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음",
+              "status": "modelingAssumption"
+            },
+            {
+              "choice": "승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함",
+              "phrase": "추정한다",
+              "rationale": "이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음",
+              "status": "modelingAssumption"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-2",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-2"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제218조 제4항",
       "authorizes": [],
@@ -4686,15 +4738,9 @@
       "category": "evidentiary",
       "commitments": [
         {
-          "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
-          "phrase": "진술하지 아니한 때",
-          "rationale": "예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음",
-          "status": "modelingAssumption"
-        },
-        {
-          "choice": "승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함",
-          "phrase": "추정한다",
-          "rationale": "이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음",
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
           "status": "modelingAssumption"
         }
       ],
@@ -5370,6 +5416,29 @@
       "validity": null
     },
     {
+      "adaptationContext": {
+        "invoking": {
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-4-3",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-4"
+        },
+        "model": {
+          "commitments": [
+            {
+              "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",
+              "phrase": "다른 사람을 위하여",
+              "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
+              "status": "openForPlane2"
+            }
+          ],
+          "enumeration": null,
+          "id": "RULE-CIVPROC-218-3",
+          "regime": "literalOnly",
+          "source": "CIVPROC-ART-218-3"
+        },
+        "replacedClause": "instrument"
+      },
       "anchor": "asOf",
       "article": "제218조 제4항",
       "authorizes": [],
@@ -5377,10 +5446,10 @@
       "category": "constitutive",
       "commitments": [
         {
-          "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",
-          "phrase": "다른 사람을 위하여",
-          "rationale": "일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함",
-          "status": "openForPlane2"
+          "choice": "확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함",
+          "phrase": "가집행의 선고",
+          "rationale": "가집행으로 확정판결의 기판력이 생긴다고 보지 않음",
+          "status": "modelingAssumption"
         }
       ],
       "conclusions": [
