@@ -3,7 +3,7 @@ import LexKernel.Application.Binding
 import LexKernel.Application.NormReview
 import LexKernel.Application.Evaluate
 import LexKernel.Ports.ReviewBatch
-import LexKernel.Ports.Evaluation
+import LexKernel.Application.RecordSchema
 import LexKernel.Semantics.Specialize
 
 namespace LexKernel.Application.ReviewBatch
@@ -39,17 +39,19 @@ private def ground (registry : List StatutePackage) (profiles : List Grounding.P
   let (laws,c) ← Grounding.specialize binding registry raw constraints
   return (laws,c,binding)
 
-private def prepare (registry : List StatutePackage) (profiles : List Grounding.Profile)
+private def prepare {registry} (catalog : Catalog registry) (profiles : List Grounding.Profile)
     (constraints : List Grounding.PartyConstraint) (policy : Policy)
     (request : Ports.ReviewBatch.Request) : Except String (List Row) := do
   let asOf := request.asOf
   let ids := (registry.filter fun m => m.rules.any (fun r =>
     policy.paths.any (·.producer == r.id))).flatMap StatutePackage.declaredRuleIds
-  let rules := (← checkedRules registry).filter (fun r => ids.contains r.id)
+  let rules := catalog.rules.filter (fun r => ids.contains r.id)
+  let permitted := ObservationKeys.ofRules rules
+  let schema := catalog.recordSchema
   let (role,event) ← identity policy rules
   let mut rows : List Row := []
   for ⟨id,disclosed,record⟩ in request.entries do
-    let (laws,input,binding) ← ground registry profiles constraints record (← checkedCase registry false record)
+    let (laws,input,binding) ← ground registry profiles constraints record (← checkedCase schema false record)
     let edition ← requestedEdition record
     let row ← reviewBinding laws edition policy binding
     edition.validate registry
@@ -59,7 +61,7 @@ private def prepare (registry : List StatutePackage) (profiles : List Grounding.
       | throw "ambiguous decision action"
     unless input.timeline.asOf.le disclosed && disclosed.le asOf do
       throw ("unavailable review record: " ++ id)
-    Ports.ReviewBatch.checkObservations rules record input.timeline.asOf
+    Ports.ReviewBatch.checkObservations permitted record input.timeline.asOf
     let some decided := input.timeline.event event | throw ("missing decision event: " ++ id)
     for other in rows do
       if scope == other.scope && act.id == other.decision then
@@ -90,13 +92,13 @@ private def audit (policy : Policy) (revised : List StatutePackage) (row : Row)
     registry, never from an injected row or preparation function. Apply only
     its verified limits to the original registry, then ground the dispute
     independently. The public result contains no reusable execution inputs. -/
-def execute (registry : List StatutePackage) (profiles : List Grounding.Profile)
+def execute {registry} (catalog : Catalog registry) (profiles : List Grounding.Profile)
     (constraints : List Grounding.PartyConstraint) (policy : Policy)
     (j : Json) : Except String Json := do
   let request ← Ports.ReviewBatch.parse j
-  let rows ← prepare registry profiles constraints policy request
+  let rows ← prepare catalog profiles constraints policy request
   let dispute := request.dispute
-  let raw ← checkedCase registry false dispute
+  let raw ← checkedCase catalog.recordSchema false dispute
   let asOf := request.asOf
   let judgments : List (Σ row : Row, ReviewedFinding row.laws policy.paths asOf) ←
     rows.mapM fun row => do

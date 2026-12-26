@@ -26,29 +26,36 @@ private def fill (r : Roster) (a : Assignment) : Roster :=
     { m with included := (a.lookup m.id).map (fun b => if b then .tTrue else .tFalse)
         |>.getD (r.membership m) }) false
 
-def samples (laws : List StatutePackage) (c : Case) (slice : List String)
+private def sampleSelection {laws raw slice} (catalog : Catalog laws) (selected : Selection laws raw slice)
     (roster rule : String) : Except String (List String × List Sample) := do
+  let c := selected.input
   let some r := c.rosters.lookup roster | throw ("missing roster: " ++ roster)
   if r.openWorld then throw "rosterAnalysis requires a closed roster"
   let ids := (r.rows.filter fun m => r.membership m == .tUnknown).map (·.id)
   if ids.length > 8 then throw "rosterAnalysis limit: 8 uncertain members"
-  let selected ← selectProgram laws c slice
   let p := selected.program
-  let c := selected.input
   let rules := p.rules.map (·.id)
   unless rules.contains rule do throw ("unknown or inactive rosterAnalysis target: " ++ rule)
-  let index := rules.indexOf rule
   let rows ← (assignments ids).mapM fun a => do
     let updated := c.rosters.map fun (k,v) => (k, if k == roster then fill r a else v)
     let completed := {c with rosters := updated}
-    -- Membership changes cannot alter rule or version selection. Recheck
-    -- the roster and every case-level consistency constraint before counting.
-    checkRosters p.rules updated
-    let decision ← (checkedDecision p completed).mapError fun reason =>
+    -- Share only the linked declarations. Recheck each completed roster and
+    -- its case constraints and recover the target in its own selection.
+    let current ← (catalog.select completed slice).mapError fun reason =>
+      "invalid roster completion " ++ (witness a).compress ++ ": " ++ reason
+    let active := current.program.rules.map (·.id)
+    unless active.contains rule do throw ("inactive completed roster target: " ++ rule)
+    let index := active.indexOf rule
+    let decision ← (checkedDecision current.program current.input).mapError fun reason =>
       "invalid roster completion " ++ (witness a).compress ++ ": " ++ reason
     return Sample.mk a (decision.epistemic.ruleTruth index)
       (decision.adjudicative.ruleTruth index) (decision.closure.ruleTruth index)
   return (ids, rows)
+
+def samples (laws : List StatutePackage) (c : Case) (slice : List String)
+    (roster rule : String) : Except String (List String × List Sample) := do
+  let catalog ← prepareCatalog laws
+  sampleSelection catalog (← catalog.select c slice) roster rule
 
 private def layer (rows : List Sample) (value : Sample → Truth3) : Json :=
   let buckets := [("true",Truth3.tTrue),("false",.tFalse),("unknown",.tUnknown)].map fun (key,v) =>
@@ -62,9 +69,9 @@ private def layer (rows : List Sample) (value : Sample → Truth3) : Json :=
     ("counts",.mkObj (buckets.map fun (key,xs) => (key,toJson xs.length))),
     ("witnesses",.mkObj witnesses)]
 
-def analyze (laws : List StatutePackage) (c : Case) (slice : List String)
+def analyze {laws raw slice} (catalog : Catalog laws) (selection : Selection laws raw slice)
     (roster rule : String) : Except String Json := do
-  let (ids,rows) ← samples laws c slice roster rule
+  let (ids,rows) ← sampleSelection catalog selection roster rule
   return .mkObj [("roster",.str roster), ("rule",.str rule),
     ("uncertainMembers",toJson ids), ("assignments",toJson rows.length),
     ("epistemic",layer rows Sample.epistemic),

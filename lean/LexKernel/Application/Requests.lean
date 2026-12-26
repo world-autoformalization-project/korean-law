@@ -28,48 +28,65 @@ structure Configuration where
 
 namespace Configuration
 
-private def batch (cfg : Configuration) (j : Json) : Except String Json :=
-  ReviewBatch.execute cfg.registry cfg.profiles cfg.partyConstraints cfg.reviewPolicy j
-
 private def joint (cfg : Configuration) (j : Json) : Except String Json := do
   let request ← Ports.Joint.parse j
   let checked ← Grounding.Joint.expand cfg.registry cfg.profiles
     cfg.jointFamilies cfg.jointContexts request.rows
-  let (c,rows,slots) ← JointInput.decode request checked
+  let catalog ← prepareCatalog checked.laws
+  let (c,rows,slots) ← JointInput.decode request checked catalog
   let bindings := checked.rows
   let laws := checked.laws
   Grounding.Joint.checkTerms cfg.jointFamilies bindings c
   let (active,cohorts) ← Grounding.Joint.Occupancy.derive cfg.courtInventory laws bindings c
-  let assessment ← evaluate laws active
+  let assessment ← evaluateSelected (← catalog.select active)
   let result := assessment.setObjVal! "courtOccupancy" (toJson (cohorts.map (occupancy cfg.courtInventory)))
   return (result.setObjVal! "instances" rows).setObjVal! "jointSlots" slots
 
-private def single (cfg : Configuration) (j : Json) (input : SingleInput) : Except String Json := do
-  let binding ← requestBinding cfg.profiles j
-  let (c,paths) ← withPathQuery (← parsePath j) input.record cfg.pathBindings binding
-  let (laws,c) ← Grounding.specialize binding cfg.registry c cfg.partyConstraints
-  let (laws,review) ← if (j.getObjVal? "normReview").isOk then do
-      let focus ← requestedEdition j
-      discard (reviewBinding laws focus cfg.reviewPolicy binding)
-      let (revised,record) ← normReview laws c cfg.reviewPolicy.paths focus.target focus.fromDate
-      pure (revised,some record)
-    else pure (laws,none)
+private def answer {laws} (catalog : Catalog laws) (input : SingleInput) (c : Case) (j : Json) :
+    Except String Json := do
   let slots ← Ports.SlotAnalysis.parse j c
-  let result ← evaluate laws c input.slice input.sensitivity input.view slots
-  let result := (review.map (result.setObjVal! "normReview")).getD result
-  let result ← withRecordVisibility j c result
-  let result := paths.map (result.setObjVal! "pathQuery") |>.getD result
+  let selected ← catalog.select c input.slice
+  let result ← evaluateSelected selected input.sensitivity input.view slots
   let some (roster,rule) := input.roster | return result
-  let report ← RosterAnalysis.analyze laws c input.slice roster rule
+  let report ← RosterAnalysis.analyze catalog selected roster rule
   return result.setObjVal! "rosterAnalysis" report
 
+private def single (cfg : Configuration) (catalog : Catalog cfg.registry) (j : Json) (input : SingleInput) :
+    Except String Json := do
+  let binding ← requestBinding cfg.profiles j
+  let (c,paths) ← withPathQuery (← parsePath j) input.record cfg.pathBindings binding
+  let review := (j.getObjVal? "normReview").isOk
+  let (result,record) ← if binding.isNone && !review then do
+      pure (← answer catalog input c j, c)
+    else do
+      -- Specialization and a change of applicable law each create a
+      -- different corpus. Neither may reuse the ordinary catalog.
+      let (laws,c) ← Grounding.specialize binding cfg.registry c cfg.partyConstraints
+      if !review then pure (← answer (← prepareCatalog laws) input c j, c)
+      else
+        let focus ← requestedEdition j
+        discard (reviewBinding laws focus cfg.reviewPolicy binding)
+        let (revised,reviewRecord) ← normReview laws c cfg.reviewPolicy.paths focus.target focus.fromDate
+        let result ← answer (← prepareCatalog revised) input c j
+        pure (result.setObjVal! "normReview" reviewRecord, c)
+  let result ← withRecordVisibility j record result
+  return paths.map (result.setObjVal! "pathQuery") |>.getD result
+
+/-- Compile the registry once per stream. The closure retains no case,
+    selection, assigned identity, review finding or decision. -/
+def prepare (cfg : Configuration) (fixture : Bool) : Except String (Json → Except String Json) := do
+  let catalog ← prepareCatalog cfg.registry
+  let schema := catalog.recordSchema
+  return fun j => do
+    match ← parseEvaluation schema fixture j with
+    | .single input => cfg.single catalog j input
+    | .relations rows openWorld =>
+      withRelationVisibility j rows (← distributionWith catalog rows openWorld)
+    | .joint => cfg.joint j
+    | .reviews => ReviewBatch.execute catalog cfg.profiles cfg.partyConstraints cfg.reviewPolicy j
+
 def request (cfg : Configuration) (fixture : Bool) (j : Json) : Except String Json := do
-  match ← parseEvaluation cfg.registry fixture j with
-  | .single input => cfg.single j input
-  | .relations rows openWorld =>
-    withRelationVisibility j rows (← distribution cfg.registry rows openWorld)
-  | .joint => cfg.joint j
-  | .reviews => cfg.batch j
+  (← cfg.prepare fixture) j
 
 end Configuration
 end LexKernel.Application

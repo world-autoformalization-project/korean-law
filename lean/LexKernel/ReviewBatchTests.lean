@@ -43,7 +43,7 @@ private def request := r#"{
 
 private def run (authority : StatutoryRule) (digest : String) (raw := request) :
     Except String (String × String) := do
-  let result ← ReviewBatch.execute (corpus authority digest) [profile] [] policy (← Json.parse raw)
+  let result ← ReviewBatch.execute (← prepareCatalog (corpus authority digest)) [profile] [] policy (← Json.parse raw)
   let [effect] := (← (← result.getObjVal? "normReviews").getArr?).toList | throw "missing effect"
   let [text] := (← (← effect.getObjVal? "projected").getArr?).toList | throw "missing edition"
   return (← Ports.string text "sha256",← Ports.string text "untilExclusive")

@@ -69,7 +69,7 @@ private def StatutoryRule.dates (r : StatutoryRule) : List String :=
 structure ObservationKeys where
   flags : List String
   slotDeclarations : List OpenSlot
-  quantities : List String
+  units : List (String × Dimension)
   tableReads : List TableRead
   rosters : List String
   events : List String
@@ -93,13 +93,15 @@ def ofRules (rules : List StatutoryRule) : ObservationKeys :=
     reads.map (·.anchor)
   { flags := (flags ++ states).eraseDups
     slotDeclarations := (slotOccurrences leaves).eraseDups
-    quantities := ((rules.flatMap StatutoryRule.inputs).map Prod.fst).eraseDups
+    units := (rules.flatMap StatutoryRule.inputs).eraseDups
     tableReads := reads
     rosters := ((rules.filterMap (·.roster)).map (·.id)).eraseDups
     events := (dates.filter (· != "asOf")).eraseDups
     otherFacts := ((aux.filterMap fun | .presence k => some k | _ => none) ++
       (rules.filterMap (·.grouping)).flatMap (fun g => g.sumKey :: g.uniformFacts)).eraseDups
     guards := (rules.flatMap (fun r => r.pre.guardKeys ++ (r.exc.map (·.guardKeys)).getD [])).eraseDups }
+
+def quantities (v : ObservationKeys) := (v.units.map Prod.fst).eraseDups
 
 def slots (v : ObservationKeys) := v.slotDeclarations.map OpenSlot.id
 
