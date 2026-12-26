@@ -88,6 +88,11 @@ structure Program where
   /-- Set only in dated compilation. Legal inputs cannot stipulate a private path. -/
   accrued : List ((String × Judgment) × Truth3) := []
 
+/-- Questions remain addressable across editions, even when an earlier rule
+    is no longer selected. Only selected proof slots supply a threshold. -/
+def Program.declarationRules (p : Program) : List StatutoryRule :=
+  if p.editions.isEmpty then p.rules else p.editions
+
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
 private def checkedObservations (rules : List StatutoryRule) : Except String ObservationKeys := do
@@ -654,9 +659,7 @@ def Program.openPremise (p : Program) (k : Judgment) : Bool :=
 /-- Proof thresholds are scoped to the selected editions. Materialize the
     declarations before building the callbacks used by every iteration. -/
 def Program.proofSlots (p : Program) : List Slot :=
-  (slotOccurrences (p.rules.flatMap StatutoryRule.leaves)).filterMap fun
-    | .proof s => some s
-    | _ => none
+  (slotOccurrences (p.rules.flatMap StatutoryRule.leaves)).filterMap OpenSlot.proofPolicy
 
 private def proofReader (slots : List Slot) (k : String) := slots.find? (·.id == k)
 
@@ -674,7 +677,7 @@ theorem Program.proofSlots_eq (p : Program) : p.proofSlots =
   | cons x xs ih =>
     cases x <;> try exact ih
     rename_i s
-    cases s <;> simp only [List.filterMap_cons, ih]
+    cases s <;> simp only [List.filterMap_cons,OpenSlot.proofPolicy, ih]
 
 theorem Program.has_proofSlot (p : Program) {s : Slot}
     (member : ConditionExpr.slot s ∈ p.rules.flatMap StatutoryRule.leaves) :

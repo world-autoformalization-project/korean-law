@@ -14,6 +14,30 @@ def ConditionExpr.leaves : ConditionExpr → List ConditionExpr
 def StatutoryRule.leaves (r : StatutoryRule) :=
   r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
 
+/-- A question occurs at a specific precondition or exception of a rule.
+    Read label and proof policy from the very same OpenSlot that is evaluated.
+    The owning record is kept even for a superseded edition or an adaptation. -/
+structure StatutorySlot where
+  private mk ::
+  rule : StatutoryRule
+  branch : BranchKind
+  question : OpenSlot
+
+def StatutorySlot.slotId (s : StatutorySlot) : String := s.question.id
+
+def StatutoryRule.slotSites (r : StatutoryRule) : List StatutorySlot :=
+  let sites := fun branch leaves =>
+    (slotOccurrences leaves).map (StatutorySlot.mk r branch)
+  sites .preconditions r.pre.leaves ++ sites .exceptions ((r.exc.map ConditionExpr.leaves).getD [])
+
+theorem StatutoryRule.slotSites_questions (r : StatutoryRule) :
+    r.slotSites.map StatutorySlot.question = slotOccurrences r.leaves := by
+  simp [slotSites,slotOccurrences,leaves,List.filterMap_append,Function.comp_def]
+
+theorem StatutorySlot.assessment_without_proof (s : StatutorySlot) (id label : String)
+    (h : s.question = .legal id label) : s.question.proofPolicy = none := by
+  rw [h]; rfl
+
 def ConditionExpr.guardKeys : ConditionExpr → List String
   | .both a b | .either a b => a.guardKeys ++ b.guardKeys
   | .guarded ks a b => ks ++ a.guardKeys ++ b.guardKeys

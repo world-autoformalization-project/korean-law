@@ -15,6 +15,11 @@ private def original (id : String) (pre : ConditionExpr) : StatutoryRule where
   pre := pre
   primary := .institution id []
 
+private def twoUses := {original "two" question with exc := some (.neg question)}
+#guard twoUses.slotSites.map (·.branch) == [.preconditions,.exceptions]
+#guard twoUses.slotSites.map (·.slotId) == [priority.id,priority.id]
+#guard twoUses.slotSites.all (fun s => s.rule.id == "two" && s.question.proofPolicy.isNone)
+
 private def general := {original "general" (.neg question) with outputs := [("amount",.const 3)]}
 private def special := original "special" question
 private def inherited := original "path" (.supportedBy special.id special.primary)
@@ -155,6 +160,30 @@ private def direct := (audit (answered false)).toOption
 
 private def children (j : Json) (field : String) : List Json :=
   ((optional j field).getArr?.toOption.getD #[]).toList
+
+-- An expired source can still supply the text used by an adaptation.
+-- Its own rule stays unselected and confers no independent support.
+private def adaptedQuestion := Id.run do
+  let base := original "base" (.both (.clause "ground" (.fact "f" "filing")) question)
+  let base := {base with source := {base.source with id := "former", endDate := some ⟨2026,1,2⟩}}
+  let adapter := {original "adapter" (.fact "g" "substitute") with
+    mutatis := some ⟨"base","borrowed","ground",none⟩}
+  let laws := [law [base],{law [adapter] with statuteId := "other",lawPath := "another"}]
+  return Application.evaluate laws record [] none none
+    (some {rule := "borrowed",slots := ["priority"],explicit := none,undecided := []})
+
+private def citesBothEditions := adaptedQuestion.toOption.any fun j =>
+  let paths := (children j "judgments").flatMap (children · "paths")
+  let cites := paths.any fun path => optional path "inferenceRule" == .str "borrowed" &&
+    optional path "sourceReferences" == toJson ["fixture","former"]
+  match (children (optional j "slotAnalysis") "slots").flatMap (children · "declarations") with
+  | [past,adaptation] =>
+    cites && optional past "statuteId" == .str "test" && optional past "selected" == .bool false &&
+      optional adaptation "statuteId" == .str "other" && optional adaptation "selected" == .bool true &&
+      optional adaptation "derivedFrom" == .str "base"
+  | _ => false
+
+#guard citesBothEditions
 
 private def references (j : Json) :=
   ((children j "judgments").flatMap (children · "paths")).flatMap (children · "evidenceReferences")

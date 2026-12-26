@@ -165,7 +165,7 @@ def exportRegistry (laws : List StatutePackage) : Except String Json := do
   let expanded ← checkedRules laws
   let allowed := (laws.flatMap (·.stipulable)).map Judgment.canonical
   let modules := laws.map fun p =>
-    let ids := p.rules.map (·.id) ++ p.rules.filterMap (fun r => r.mutatis.map (·.derivedRuleId))
+    let ids := p.declaredRuleIds
     Json.mkObj [("path",.str p.lawPath), ("title",.str p.title), ("statuteId",.str p.statuteId),
       ("rules",toJson ((expanded.filter fun r => ids.contains r.id).map fun r => exportRule expanded r allowed)), ("mutexes",toJson p.mutexes),
       ("tables",toJson (p.tables.map exportTable)), ("inputs",toJson p.inputs), ("stipulable",toJson (p.stipulable.map judgment)), ("aggregateCaps",toJson p.aggregateCaps)]

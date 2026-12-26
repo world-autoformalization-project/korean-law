@@ -111,7 +111,7 @@ private def distribute (p : Program) (c : Case) (d : Decision) (plan : Plan) :
 private def observe (p : Program) (c : Case) (records : List TransitionRecord) (port : StatePort) :
     Except String StateOrigin := do
   let some t := records.find? (·.rule == port.selector) | throw "missing transition"
-  let source := if p.editions.isEmpty then p.rules else p.editions
+  let source := p.declarationRules
   let some r := source.find? (·.id == port.selector) | throw "missing state selector"
   let q := t.query c.timeline.asOf
   unless q.person == port.actor && q.objectId == port.objectId && q.jurisdiction == port.jurisdiction do

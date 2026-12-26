@@ -151,6 +151,14 @@ def OpenSlot.id : OpenSlot → String
   | .proof s => s.id
   | .legal k _ => k
 
+def OpenSlot.label : OpenSlot → String
+  | .proof s => s.label
+  | .legal _ label => label
+
+def OpenSlot.proofPolicy : OpenSlot → Option Slot
+  | .proof s => some s
+  | .legal .. => none
+
 def OpenSlot.rename (id : String) : OpenSlot → OpenSlot
   | .proof s => .proof {s with id}
   | .legal _ label => .legal id label
@@ -506,6 +514,11 @@ structure StatutePackage where
   tables : List BiTemporalTable := []
   stipulable : List Judgment := []
   aggregateCaps : List AggregateCap := []
+
+/-- A reference by adaptation belongs to the adapting statute. The
+    original text is identified separately by the derived rule. -/
+def StatutePackage.declaredRuleIds (p : StatutePackage) : List String :=
+  p.rules.flatMap fun r => r.id :: (r.mutatis.map (·.derivedRuleId)).toList
 
 def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
   d.parentId = p.id ∧ p.rank.level > c.rank.level ∧

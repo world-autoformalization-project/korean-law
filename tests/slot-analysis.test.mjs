@@ -27,6 +27,32 @@ const record = {
 };
 const request = (options={})=>({...record,slotAnalysis:{rule,slots:[a,b],...options}});
 
+test("a question retains each statutory source without assigning legal assessments a proof policy",()=>{
+  const legal = "HL-SLOT-6_3-1-9-SERIOUS-REASON-ASSESSMENT";
+  const input = request({slots:[a,legal],assignments:[[false,true]]});
+  input.slotInputs = {...input.slotInputs};
+  delete input.slotInputs[legal];
+  const [out] = run([input]);
+  assert.equal(out.error,undefined);
+  const [fact,assessment] = out.slotAnalysis.slots;
+  assert.equal(fact.burdenBearer,"landlord");
+  assert.equal(assessment.kind,"assessment");
+  assert.equal("burdenBearer" in assessment,false);
+  assert.equal("requiredStandard" in assessment,false);
+  for(const s of [fact,assessment]){
+    assert.ok(s.question.trim());
+    assert.ok(s.declarations.length>0);
+    for(const use of s.declarations){
+      assert.equal(use.statuteId,"KR-LAW-HOUSING-LEASE");
+      assert.ok(use.article.length>0);
+      assert.ok(["preconditions","exceptions"].includes(use.branch));
+      assert.equal(use.selected,Object.hasOwn(out.rules,use.rule));
+      if(use.selected) assert.equal(use.source,out.rules[use.rule].source);
+    }
+  }
+  assert.ok(fact.declarations.some(use=>use.branch==="exceptions" && use.selected));
+});
+
 test("listed assumptions can contradict the current procedural result without replacing it",()=>{
   const listed = {...request({assignments:[[true,false],[false,true]]}),sensitivity:rule};
   const [base,full,out] = run([record,request(),listed]);

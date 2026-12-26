@@ -143,21 +143,14 @@ def EpistemicStatus.isRebuttable {Actor : Type} : EpistemicStatus Actor -> Bool
   | .disproved _    => true
   | .unproven _ _   => true
 
-/-- C4 (축 3): 불확정개념의 '빈 슬롯' 유형 선언 (구체 판단 기준은 Plane 2에서 주입) -/
+/-- Subjects for independent review of a statutory question. A topic
+    carries no burden assignment, answer, or rule of decision. -/
 inductive SlotKind where
-  | empiricalSlot     (unit : String)          -- 예: "상당한 기간"
-  | normativeSlot     (burdenBearer : String)  -- 예: "실제 거주 목적", "현저한 위반"
-  | discretionSlot    (agency : String)        -- 예: "~할 수 있다" (행정재량)
-  | generalClauseSlot (clauseRef : String)     -- 예: 민법 제2조 신의칙 훅
+  | empiricalSlot (unit : String)
+  | normativeSlot
+  | discretionSlot (agency : String)
+  | generalClauseSlot (clauseRef : String)
   deriving Repr, DecidableEq
-
-structure StatutorySlot where
-  slotId : String
-  label  : String
-  kind   : SlotKind
-  source : SourceSpan
-  deriving Repr, DecidableEq
-
 
 /-- A scope is part of the legal identity. A declared parameter may be
     bound once to a case and object. Concrete contexts are not variables. -/
@@ -705,7 +698,7 @@ def EpistemicInput.evalCmpBoolAdjudicative
     | .tFalse   => evalBoolCmp op false rhs
     | .tUnknown => s.evalAdjudicative req staticBearer proponentActor branch negatedInBranch explicitRole
 
-/-- Encodes `EpistemicStatus | "undecided"` on a Plane 1 `StatutorySlot`. -/
+/-- Encodes an undecided or observed proof input. Legal questions take a separate assessment. -/
 inductive SlotInput where
   | undecided
   | epistemic (s : EpistemicStatus String)

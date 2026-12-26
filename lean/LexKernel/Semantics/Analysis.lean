@@ -14,10 +14,20 @@ def Impact.critical : Impact → List String
   | .leaf _ => []
   | .branch k a b => (k :: a.critical ++ b.critical).eraseDups
 
-/-- Questions remain addressable across editions, even when an earlier rule
-    is no longer selected. Only selected proof slots supply a threshold. -/
 def Program.slotDeclarations (p : Program) : List OpenSlot :=
-  slotOccurrences ((if p.editions.isEmpty then p.rules else p.editions).flatMap StatutoryRule.leaves)
+  slotOccurrences (p.declarationRules.flatMap StatutoryRule.leaves)
+
+def Program.slotSites (p : Program) : List StatutorySlot :=
+  p.declarationRules.flatMap StatutoryRule.slotSites
+
+theorem Program.slotSites_questions (p : Program) :
+    p.slotSites.map StatutorySlot.question = p.slotDeclarations := by
+  unfold slotSites slotDeclarations
+  induction p.declarationRules with
+  | nil => rfl
+  | cons r rest ih =>
+    simp only [List.flatMap_cons,List.map_append,StatutoryRule.slotSites_questions,ih]
+    simp [slotOccurrences,List.filterMap_append]
 
 def Program.legalSlotIds (p : Program) : List String :=
   (legalQuestions p.slotDeclarations).eraseDups
