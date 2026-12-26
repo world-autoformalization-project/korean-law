@@ -99,14 +99,15 @@ inductive ReportAudience where
     (slots : Option Ports.SlotAnalysis.Query) (audience : ReportAudience) : Except String Json := do
   let p := base.program
   let c := base.input
-  let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
+  let explanation := base.explanation
+  let indexed := explanation.indexed
   let execution := base.execution
   let layers := execution.layers
   let d := base.decision
   let transitions ← base.transitionRows
   let env := p.environment c
   let procedural := layers.closure.layer
-  let trace := dependencyTrace execution
+  let trace := explanation.trace
   let compiled := trace.compiled
   let epistemic := layers.epistemic.compiled
   let attacks := compiled.defeatIndex d.closure
@@ -150,15 +151,9 @@ inductive ReportAudience where
       attributionFields (if attributed then r.attribution else .ordinary) ++
       conclusionFields accepted)
     results := (r.id,outcome) :: results
-  -- A fixture can select an adapted path alone. Its sources still belong
-  -- to the declaration set, even when they do not participate in inference.
-  let declarations := laws.flatMap (·.rules)
+  let pathsFor := explanation.paths
   let judgments := (p.keys.zip (List.range p.keys.length)).map fun (k,j) =>
-    let paths : List Json := indexed.filterMap fun (pair : StatutoryRule × Nat) =>
-      let (r,i) := pair
-      if r.claims.contains k then
-        some (justificationPath p trace k r i declarations)
-      else none
+    let paths := pathsFor k
     let node := p.rules.length + j
     Json.mkObj (layerValues d node ++ trace.fields [node] ++ [("key",judgment k),
       ("stipulated",toJson ((c.stipulation k).map truth)), ("paths",toJson paths)])
@@ -174,7 +169,7 @@ inductive ReportAudience where
     ("normativeConflicts",normativeConflicts p c d),
     ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),
     ("transitions",toJson transitions),
-    ("obligations",toJson (obligationRows layers)),
+    ("obligations",toJson base.obligationRows),
     ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")),
     ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)])
   let result := match audience with

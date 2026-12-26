@@ -225,14 +225,13 @@ private def periods (n : Nat) (reused := false) : Except String
 -- A wire and its independent support paths share a date. A separate
 -- wire on that very day remains a separate payment.
 private def wires (xs : List StatutoryRule) (principal : Int := 100) :
-    Except String (EffectLayers × ObligationRecord) := do
+    Except String (List Lean.Json × ObligationRecord) := do
   let dates := [("first",2),("wire",3),("otherWire",3),("next",4)]
   let c := {record none with timeline := ⟨day 10,fun k => (dates.lookup k).map day⟩}
   let loan := month "first" principal (xs.map (·.id))
-  let p ← buildProgram [packageOf ([grant,loan] ++ xs)] c
-  let h := p.effectLayers c
-  let [r] := h.closure.obligations | throw "missing wire obligation"
-  return (h,r)
+  let checked ← Application.assess [packageOf ([grant,loan] ++ xs)] c
+  let [r] := checked.execution.layers.closure.obligations | throw "missing wire obligation"
+  return (checked.obligationRows,r)
 
 private def wire (id : String) (won : Int) (event := "wire") :=
   {installment id won with exerciseAt := some event}
@@ -269,11 +268,11 @@ private def cutoff : Except String Bool := do
 
 private def wireAudit : Except String Bool := do
   let defeated := {wire "b" 120 with exc := some (.fact "received" "payment received")}
-  let (layers,r) ← wires [a,defeated]
+  let (rows,r) ← wires [a,defeated]
   let staticRule := Ports.exportRule [a,defeated] (month "first" 100 ["a","b"])
   let paths ← (← (← staticRule.getObjVal? "obligation").getObjVal? "performances").getArr?
   if (← paths.toList.mapM (·.getObjVal? "event")) != [.str "wire",.str "wire"] then return false
-  let some entry := (Application.obligationRows layers).head? | throw "missing obligation"
+  let some entry := rows.head? | throw "missing obligation"
   let groups := Lean.toJson [Lean.Json.mkObj [
     ("event",.str "wire"),("occurred",Lean.toJson (day 3)),("effective",.str "true"),
     ("lowerWon",.num 50),("upperWon",.num 50)]]
@@ -298,8 +297,8 @@ private def disputedAmounts (key : Judgment) (openIssue := false) : Except Strin
   let attack := {grant with
     id := "attack", primary := .institution "opposition" [], rebuts := [key]
     pre := if openIssue then .fact "uncertain" "uncertain" else grant.pre}
-  let p ← buildProgram [packageOf [grant,debt,a,attack]] c
-  let [entry] := Application.obligationRows (p.effectLayers c) | return false
+  let checked ← Application.assess [packageOf [grant,debt,a,attack]] c
+  let [entry] := checked.obligationRows | return false
   let layers ← entry.getObjVal? "layers"
   let principal := if key == debt.primary then Lean.Json.null else .num 100
   for field in ["epistemic","adjudicative","pleadingClosure"] do

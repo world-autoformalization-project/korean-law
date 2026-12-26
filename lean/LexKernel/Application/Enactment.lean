@@ -1,13 +1,14 @@
 import LexKernel.Ports.Enactment
 import LexKernel.Semantics.Enactment
-import LexKernel.Application.Justification
+import LexKernel.Ports.Judgment
+import LexKernel.Semantics.SharedSupport
 
 /-! Render the replay's own checked programs. No second evaluation against
     the full registry or against a merged record is permitted. -/
 namespace LexKernel.Application.EnactmentReport
 open Lean LexKernel.Enactment Ports Semantics
 
-private def support {laws plan} (a : Assessment laws plan) (id : String)
+private def support {laws plan} (a : Enactment.Assessment laws plan) (id : String)
     (key : Option Judgment := none) : Json :=
   match a.program.rules.find? (·.id == id) with
   | none => .mkObj [("rule",.str id),("available",.bool false)]
