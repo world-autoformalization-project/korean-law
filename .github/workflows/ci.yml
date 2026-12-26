@@ -24,10 +24,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - name: Install Lean toolchain manager
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - uses: ./.github/actions/verification-tools
       - name: Check native adapter types and formatting
         run: |
           cargo fmt --manifest-path rust/Cargo.toml --check
@@ -105,10 +102,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install elan (Lean 4 toolchain manager)
-        run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - uses: ./.github/actions/verification-tools
 
       - name: Build and verify the Lean kernel and all proofs
         working-directory: lean
@@ -126,11 +120,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - run: curl -fsSL https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar -o tla2tools.jar
-      - name: Install Lean for statutory trace replay
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - uses: ./.github/actions/verification-tools
+        with:
+          tlc: 'true'
       - run: npm run tla:check
 
   docs-and-pr-hygiene:

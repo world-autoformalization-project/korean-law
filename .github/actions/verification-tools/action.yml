@@ -1,0 +1,49 @@
+name: Prepare verification tools
+description: Install the repository's Lean version and optionally the checked TLC release
+inputs:
+  tlc:
+    description: Download the model checker for statutory replay
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Verify and install elan and optional TLC
+      shell: bash
+      env:
+        WITH_TLC: ${{ inputs.tlc }}
+      run: |
+        set -euo pipefail
+        dir="$(mktemp -d "$RUNNER_TEMP/verification.XXXXXXXX")"
+        download_verified() {
+          local file="$1" digest="$2" url="$3"
+          curl --fail --show-error --silent --location --retry 4 --retry-delay 2 \
+            --retry-connrefused --connect-timeout 15 --max-time 90 --output "$file" "$url"
+          printf '%s  %s\n' "$digest" "$file" | sha256sum --check --strict
+        }
+        download_verified "$dir/elan.tar.gz" \
+          797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4 \
+          https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+        tar -xzf "$dir/elan.tar.gz" -C "$dir" elan-init
+        "$dir/elan-init" -y --default-toolchain none --no-modify-path
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        if [[ "$WITH_TLC" == true ]]; then
+          download_verified "$dir/tla2tools.jar" \
+            9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1 \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+          echo "TLA_JAR=$dir/tla2tools.jar" >> "$GITHUB_ENV"
+        fi
+    - name: Install the declared Lean release
+      shell: bash
+      working-directory: lean
+      run: |
+        set -euo pipefail
+        for attempt in 1 2 3; do
+          if lake --version 2>&1 | tee "$RUNNER_TEMP/lake-version.log"; then
+            exit 0
+          fi
+          if [[ "$attempt" == 3 ]] || ! grep -Eiq 'HTTP.*(429|50[0234])|timed out|connection reset' "$RUNNER_TEMP/lake-version.log"; then
+            exit 1
+          fi
+          sleep "$((attempt * 5))"
+        done

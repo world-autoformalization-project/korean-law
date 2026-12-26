@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Share verified elan and TLC downloads across the workflow definitions and retry transient installation errors.
 - Preserve the linked statutory catalog and its observation schema across allocations. Bind every selection to its own raw record, slice, visible input and diagnostics.
 - Share one Lean evaluation frame and one proof of fixed-point preservation across cyclic composition and rule partitioning.
 
