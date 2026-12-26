@@ -34,18 +34,15 @@ theorem split (before after : List StatutePackage) (p : StatutePackage) (n : Nat
 variable {a b : List StatutePackage} (h : Repartition a b)
 include h
 
-private theorem checked : linkDeclarations a = linkDeclarations b := by
-  simp only [linkDeclarations,checkRuleStructure,h.rules,h.caps,h.premises,h.inputs,h.tables]
-
-private theorem diagnostics (c : Case) :
-    inputDiagnostics a c = inputDiagnostics b c := by
-  simp only [inputDiagnostics,h.inputs,h.tables]
+theorem linked (candidates : List StatutoryRule) :
+    linkDeclarations a candidates = linkDeclarations b candidates := by
+  simp only [linkDeclarations,h.rules,h.caps,h.premises,h.inputs,h.tables]
 
 /-- Equality includes rejection and diagnostics. No assumption of acyclic
     references, available editions, or successful expansion is required. -/
 theorem build (c : Case) (slice : List String := []) :
     buildProgram a c slice = buildProgram b c slice := by
-  simp only [buildProgram,selectInput,Internal.selectUnlinked,h.checked,h.diagnostics,h.tables,h.premises,Inquiry.groups,h.inputs]
+  simp only [buildProgram,selectInput,h.linked]
 
 theorem evaluate (c : Case) :
     (buildProgram a c).map (·.historyDecision c.atRecord) =

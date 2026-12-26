@@ -6,7 +6,7 @@ import LexKernel.Semantics.CheckedResult
     a count of rules, or the date alone. No global cache. -/
 namespace LexKernel
 
-structure Catalog (packages : List StatutePackage) extends DeclarationSet where
+structure Catalog (packages : List StatutePackage) extends DeclarationSet [] where
   private mk ::
   linked : linkDeclarations packages = .ok toDeclarationSet
 
@@ -15,7 +15,7 @@ def prepareCatalog (packages : List StatutePackage) : Except String (Catalog pac
   return ⟨rules,linked⟩
 
 structure Selection (packages : List StatutePackage) (raw : Case) (slice : List String)
-    extends SelectedInput raw where
+    extends SelectedInput raw [] where
   private mk ::
   chosen : selectInput packages raw slice = .ok toSelectedInput
 
@@ -43,7 +43,7 @@ theorem Selection.unique (a b : Selection laws raw slice) : a = b := by
     observation channels, dated values, active editions and the slice. -/
 def Catalog.select (catalog : Catalog laws) (c : Case)
     (requested : List String := []) : Except String (Selection laws c requested) :=
-  (certifyResult (Internal.selectUnlinked laws catalog.toDeclarationSet c requested)).map fun s =>
+  (certifyResult (catalog.toDeclarationSet.select c requested)).map fun s =>
     ⟨s.val,by rw [selectInput, catalog.linked]; exact s.property⟩
 
 /-- The full outcome agrees, including failures and their messages. -/

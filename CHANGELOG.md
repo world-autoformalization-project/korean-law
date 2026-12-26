@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Bind tables, constraints, external premises and inquiry scopes to the declaration set used for selection. Index prospective links by their candidates and share the ordinary linker with enactment replay.
 - Separate declaration linking, selected program data, record selection and lowering. Export and catalog preparation can now run without importing the fixed-point evaluator.
 - CI에서 같은 실행 파일을 사용하는 시나리오와 하네스를 병렬로 실행합니다. 기존 필수 검사는 두 결과와 빌드의 성공을 모두 확인합니다.
 - Share the positive-premise check across adaptation, grants, enactment and contrasts. Prove that each active body has a matching witness at the same evaluation bound.

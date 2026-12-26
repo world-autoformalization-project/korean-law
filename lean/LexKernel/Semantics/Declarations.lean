@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Inquiries
 import LexKernel.NormativeIR.Revision
 import LexKernel.Semantics.JudgmentLinks
 import LexKernel.Semantics.Norms
@@ -8,22 +9,28 @@ import LexKernel.Semantics.Relations
 /-! Structural checks, private witnesses and public links for a corpus of declarations. -/
 namespace LexKernel
 
-/-- Expanded rules and the exact schema derived from those rules.
-    This record alone does not certify that the public links are closed. -/
-structure DeclarationSet where
+/-- The inputs, tables and premise vocabulary are obtained in the same
+    pass as the expanded rules. Prospective declarations carry the exact
+    candidate list used for linking, even if no candidate is in force. -/
+structure DeclarationSet (candidates : List StatutoryRule := []) where
   private mk ::
   rules : List StatutoryRule
   observations : ObservationKeys
   schema : observations = ObservationKeys.ofRules rules
+  inputs : List InputConstraint
+  tables : List BiTemporalTable
+  externalPremises : List Judgment
+  inquiries : List Inquiry
 
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
-private def checkedObservations (rules : List StatutoryRule) : Except String DeclarationSet := do
+private def checkedObservations (rules : List StatutoryRule) :
+    Except String {o // o = ObservationKeys.ofRules rules} := do
   checkRosterSchema rules
   let observations := ObservationKeys.ofRules rules
   observations.check
   checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
-  return ⟨rules,observations,rfl⟩
+  return ⟨observations,rfl⟩
 
 def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
   discard (checkedObservations rules)
@@ -89,9 +96,86 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
 private def requiresPower : ConditionExpr → Bool :=
   ConditionExpr.requiresPositive (·.powerPath.isSome)
 
-/-- Structural checks shared by ordinary compilation and enactment replay.
-    Public links still need the vocabulary of the respective declaration set. -/
-def checkRuleStructure (packages : List StatutePackage) : Except String DeclarationSet := do
+/-- These are structural limits on an explicit claim of priority.
+    This fragment only represents later-law claims that follow the
+    stated commencement order. Neither dates nor rank create an edge. -/
+def OverrideReason.compatible (reason : OverrideReason) (source target : StatutoryRule) : Prop :=
+  match reason with
+  | .lexSuperior => source.rank.above target.rank
+  | .lexPosterior => source.rank = target.rank ∧
+      target.source.startDate.lt source.source.startDate = true
+  | .lexSpecialis => source.rank = target.rank
+  | .mandatoryProvision => source.mandatory = true ∧ target.mandatory = false
+  | .notwithstandingClause => True
+
+instance (reason : OverrideReason) (source target : StatutoryRule) :
+    Decidable (reason.compatible source target) := by
+  cases reason <;> unfold OverrideReason.compatible <;> infer_instance
+
+/-- Both direct attacks require authority at least equal to the target.
+    A superior text may instead condition its own exception on a lower
+    rule's finding. A grant alone never authorizes a direct attack. -/
+def Edge.permitted (e : Edge) (source target : StatutoryRule) : Prop :=
+  e.target = target.id ∧ source.id ≠ target.id ∧
+  source.rank.atLeast target.rank ∧ e.reason.compatible source target
+
+theorem Edge.later_same_rank {e : Edge} {source target : StatutoryRule}
+    (ok : e.permitted source target) (why : e.reason = .lexPosterior) :
+    source.rank = target.rank ∧ target.source.startDate.lt source.source.startDate = true := by
+  have h := ok.2.2.2
+  rw [why] at h
+  exact h
+
+theorem Edge.mandatory_contrast {e : Edge} {source target : StatutoryRule}
+    (ok : e.permitted source target) (why : e.reason = .mandatoryProvision) :
+    source.mandatory = true ∧ target.mandatory = false := by
+  have h := ok.2.2.2
+  rw [why] at h
+  exact h
+
+instance (e : Edge) (source target : StatutoryRule) : Decidable (e.permitted source target) := by
+  unfold Edge.permitted
+  infer_instance
+
+/-- A plan can mention an unreleased candidate. An existing edition
+    always takes precedence over any candidate with the same name. -/
+def checkOverrides (rules candidates : List StatutoryRule) : Except String Unit :=
+  let catalog := rules ++ candidates
+  let edges := rules.flatMap fun r => r.overrides.map (r,·)
+  match edges.find? (fun (r,e) =>
+      !(catalog.find? (·.id == e.target)).any (fun t => decide (e.permitted r t))) with
+  | some (r,e) => .error s!"{r.id}: invalid override of {e.target}"
+  | none => .ok ()
+
+theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
+    checkOverrides rules candidates = .ok () ↔
+      ∀ r ∈ rules, ∀ e ∈ r.overrides, ∃ t,
+        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
+  let edges := rules.flatMap fun r => r.overrides.map (r,·)
+  let allowed := fun (r : StatutoryRule) (e : Edge) =>
+    ((rules ++ candidates).find? (·.id == e.target)).any (fun t => decide (e.permitted r t))
+  refine Iff.trans (b := edges.find? (fun (r,e) => !allowed r e) = none) ?_ ?_
+  · simp only [checkOverrides, edges, allowed]
+    split <;> rename_i h <;> rw [h] <;> simp
+  · have mem (r : StatutoryRule) (e : Edge) :
+        (r,e) ∈ edges ↔ r ∈ rules ∧ e ∈ r.overrides := by simp [edges]
+    have ok (r : StatutoryRule) (e : Edge) : allowed r e = true ↔ ∃ t,
+        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
+      unfold allowed
+      cases (rules ++ candidates).find? (·.id == e.target) <;> simp
+    simp only [List.find?_eq_none, Bool.not_eq_true', Bool.not_eq_false]
+    constructor
+    · intro h r hr e he
+      exact (ok r e).mp (h (r,e) ((mem r e).mpr ⟨hr,he⟩))
+    · rintro h ⟨r,e⟩ he
+      obtain ⟨hr,he⟩ := (mem r e).mp he
+      exact (ok r e).mpr (h r hr e he)
+
+/-- A prospective edition may supply a reference target. Only the
+    packages supply operative rules, observations, tables or stipulations.
+    Ordinary selection and export use the empty candidate list. -/
+def linkDeclarations (packages : List StatutePackage) (candidates : List StatutoryRule := []) :
+    Except String (DeclarationSet candidates) := do
   let declared := packages.flatMap (·.rules)
   checkRevisions declared
   let rules ← expandMutatis declared
@@ -111,12 +195,12 @@ def checkRuleStructure (packages : List StatutePackage) : Except String Declarat
   for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
       packages.flatMap (·.stipulable) do
     k.checkIdentity
-  let declarations ← checkedObservations rules
+  let observations ← checkedObservations rules
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)
   let caps := packages.flatMap (·.aggregateCaps)
   ObservationKeys.checkReservedUses leaves inputs tables
-  QuantitySchema.check rules declarations.observations.tableReads tables inputs caps
+  QuantitySchema.check rules observations.val.tableReads tables inputs caps
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
@@ -203,90 +287,13 @@ def checkRuleStructure (packages : List StatutePackage) : Except String Declarat
           throw ("unknown support path: " ++ id)
       | .normValid id => unless ids.contains id do throw ("unknown norm: " ++ id)
       | _ => pure ()
-  return declarations
-
-/-- These are structural limits on an explicit claim of priority.
-    This fragment only represents later-law claims that follow the
-    stated commencement order. Neither dates nor rank create an edge. -/
-def OverrideReason.compatible (reason : OverrideReason) (source target : StatutoryRule) : Prop :=
-  match reason with
-  | .lexSuperior => source.rank.above target.rank
-  | .lexPosterior => source.rank = target.rank ∧
-      target.source.startDate.lt source.source.startDate = true
-  | .lexSpecialis => source.rank = target.rank
-  | .mandatoryProvision => source.mandatory = true ∧ target.mandatory = false
-  | .notwithstandingClause => True
-
-instance (reason : OverrideReason) (source target : StatutoryRule) :
-    Decidable (reason.compatible source target) := by
-  cases reason <;> unfold OverrideReason.compatible <;> infer_instance
-
-/-- Both direct attacks require authority at least equal to the target.
-    A superior text may instead condition its own exception on a lower
-    rule's finding. A grant alone never authorizes a direct attack. -/
-def Edge.permitted (e : Edge) (source target : StatutoryRule) : Prop :=
-  e.target = target.id ∧ source.id ≠ target.id ∧
-  source.rank.atLeast target.rank ∧ e.reason.compatible source target
-
-theorem Edge.later_same_rank {e : Edge} {source target : StatutoryRule}
-    (ok : e.permitted source target) (why : e.reason = .lexPosterior) :
-    source.rank = target.rank ∧ target.source.startDate.lt source.source.startDate = true := by
-  have h := ok.2.2.2
-  rw [why] at h
-  exact h
-
-theorem Edge.mandatory_contrast {e : Edge} {source target : StatutoryRule}
-    (ok : e.permitted source target) (why : e.reason = .mandatoryProvision) :
-    source.mandatory = true ∧ target.mandatory = false := by
-  have h := ok.2.2.2
-  rw [why] at h
-  exact h
-
-instance (e : Edge) (source target : StatutoryRule) : Decidable (e.permitted source target) := by
-  unfold Edge.permitted
-  infer_instance
-
-/-- A plan can mention an unreleased candidate. An existing edition
-    always takes precedence over any candidate with the same name. -/
-def checkOverrides (rules candidates : List StatutoryRule) : Except String Unit :=
-  let catalog := rules ++ candidates
-  let edges := rules.flatMap fun r => r.overrides.map (r,·)
-  match edges.find? (fun (r,e) =>
-      !(catalog.find? (·.id == e.target)).any (fun t => decide (e.permitted r t))) with
-  | some (r,e) => .error s!"{r.id}: invalid override of {e.target}"
-  | none => .ok ()
-
-theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
-    checkOverrides rules candidates = .ok () ↔
-      ∀ r ∈ rules, ∀ e ∈ r.overrides, ∃ t,
-        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
-  let edges := rules.flatMap fun r => r.overrides.map (r,·)
-  let allowed := fun (r : StatutoryRule) (e : Edge) =>
-    ((rules ++ candidates).find? (·.id == e.target)).any (fun t => decide (e.permitted r t))
-  refine Iff.trans (b := edges.find? (fun (r,e) => !allowed r e) = none) ?_ ?_
-  · simp only [checkOverrides, edges, allowed]
-    split <;> rename_i h <;> rw [h] <;> simp
-  · have mem (r : StatutoryRule) (e : Edge) :
-        (r,e) ∈ edges ↔ r ∈ rules ∧ e ∈ r.overrides := by simp [edges]
-    have ok (r : StatutoryRule) (e : Edge) : allowed r e = true ↔ ∃ t,
-        (rules ++ candidates).find? (·.id == e.target) = some t ∧ e.permitted r t := by
-      unfold allowed
-      cases (rules ++ candidates).find? (·.id == e.target) <;> simp
-    simp only [List.find?_eq_none, Bool.not_eq_true', Bool.not_eq_false]
-    constructor
-    · intro h r hr e he
-      exact (ok r e).mp (h (r,e) ((mem r e).mpr ⟨hr,he⟩))
-    · rintro h ⟨r,e⟩ he
-      obtain ⟨hr,he⟩ := (mem r e).mp he
-      exact (ok r e).mpr (h r hr e he)
-
-/-- Ordinary evaluation and export resolve public links exclusively
-    from the supplied packages, including explicitly stipulable judgments. -/
-def linkDeclarations (packages : List StatutePackage) : Except String DeclarationSet := do
-  let declarations ← checkRuleStructure packages
-  checkJudgmentLinks declarations.rules (packages.flatMap (·.stipulable))
-  checkOverrides declarations.rules []
-  return declarations
+  let stipulable := packages.flatMap (·.stipulable)
+  checkJudgmentLinks rules (stipulable ++ candidates.flatMap (·.claims))
+  checkOverrides rules candidates
+  let externalPremises := (stipulable.map Judgment.canonical).eraseDups.filter
+    fun k => !rules.any (fun r => r.claims.contains k)
+  return ⟨rules,observations.val,observations.property,inputs,tables,externalPremises,
+    Inquiry.fromInputs inputs⟩
 
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) :=
   (linkDeclarations packages).map (·.rules)

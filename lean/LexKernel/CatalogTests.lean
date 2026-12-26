@@ -7,6 +7,10 @@ example {a b : List StatutePackage} (x : Catalog a) (_y : Catalog b) : Catalog a
   fail_if_success exact _y
   fail_if_success exact {x with observations := _y.observations}
   fail_if_success exact {x with rules := []}
+  fail_if_success exact {x with tables := _y.tables}
+  fail_if_success exact {x with inputs := _y.inputs}
+  fail_if_success exact {x with inquiries := _y.inquiries}
+  fail_if_success exact {x with externalPremises := _y.externalPremises}
   exact x
 
 example {a b : List StatutePackage} {raw other : Case} {ids more : List String}
@@ -57,5 +61,31 @@ private def selections : Except String Bool := do
 
 #guard selections.toOption == some true
 #guard (prepareCatalog (laws ++ laws)).toOption.isNone
+
+example {q : StatutoryRule} {raw : Case}
+    (_draft : DeclarationSet [q]) (_replay : SelectedInput raw [q]) : True := by
+  fail_if_success exact (show DeclarationSet [] from _draft)
+  fail_if_success exact (show SelectedInput raw [] from _replay)
+  trivial
+
+-- An available candidate closes the reference, without putting its
+-- source or its private inputs into the selected program.
+private def draftLinks : Except String Bool := do
+  let pattern := Judgment.institution "draft" []
+  let candidate := {rule with
+    id := "draft", primary := pattern
+    pre := .fact "candidate-evidence" "candidate"}
+  let reader := {rule with pre := .judgment pattern}
+  let packages : List StatutePackage := [{
+    lawPath := "reader", statuteId := "reader", title := "reader", rules := [reader]}]
+  let links ← linkDeclarations packages [candidate]
+  let chosen ← links.select input []
+  return (prepareCatalog packages).toOption.isNone &&
+    chosen.program.rules.map (·.id) == ["original"] &&
+    chosen.program.editions.map (·.id) == ["original"] &&
+    chosen.program.externalPremises.isEmpty && chosen.program.inquiries.isEmpty &&
+    chosen.diagnostics.isEmpty && !(links.observations.flags.contains "candidate-evidence")
+
+#guard draftLinks.toOption == some true
 
 end LexKernel.CatalogTests
