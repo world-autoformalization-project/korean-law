@@ -29,10 +29,15 @@ def DependencyTrace.decision {p} (trace : DependencyTrace p) := trace.execution.
 private def DependencyTrace.slots {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List String :=
   nodes.flatMap fun i => slotDependencies t.compiled t.graph i ++ (t.prior i).slots
 
-def DependencyTrace.fields {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List (String × Json) :=
-  let slots := t.slots nodes
-  [("slotDependencies",toJson slots.eraseDups),
-   ("stipulationDependencies",toJson ((nodes.flatMap t.stipulated).eraseDups.map judgment))]
+def DependencyTrace.inputs {p : Program} (t : DependencyTrace p) (nodes : List Nat) : HistoricalInputs :=
+  ⟨t.slots nodes,nodes.flatMap t.stipulated⟩
+
+def dependencyFields (inputs : HistoricalInputs) : List (String × Json) :=
+  [("slotDependencies",toJson inputs.slots.eraseDups),
+   ("stipulationDependencies",toJson (inputs.stipulations.eraseDups.map judgment))]
+
+def DependencyTrace.fields {p : Program} (t : DependencyTrace p) (nodes : List Nat) :=
+  dependencyFields (t.inputs nodes)
 
 /-- Use the selected rules and their dependency closures. When all rules
     participate, every direct read already belongs to the union. -/

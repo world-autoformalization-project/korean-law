@@ -547,6 +547,15 @@ pub fn validate(ir: &V) -> Result<()> {
             }
         }
         for cap in array(&m["aggregateCaps"])? {
+            let basis = cap
+                .get("entitlementId")
+                .context("missing entitlement key")?;
+            if !basis.is_null() {
+                ensure!(
+                    rules.contains_key(nonblank(basis)?),
+                    "unbound aggregate entitlement"
+                );
+            }
             let amount = nonblank(&cap["amountKey"])?;
             let limit = nonblank(&cap["capKey"])?;
             ensure!(

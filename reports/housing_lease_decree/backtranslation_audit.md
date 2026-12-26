@@ -6,6 +6,7 @@
 - 입력 조건 표 HL-DEC-SUPER-PRIORITY의 선택 키 region
 - 입력 조건 HL-DEC-IC-AMOUNTS · 음수 금지 depositWon, houseValueWon
 - 공동 배분 범위 house · 금액 protectedAmountWon · 한도 halfHouseValueCapWon
+- protectedAmountWon의 배분 권리 근거 RULE-HL-8-1
 
 ## RULE-HL-DEC-11-2023 · 제10조·제11조 (2023.2.21. 시행) — 시행령 제11조 지역별 보증금 기준 충족
 

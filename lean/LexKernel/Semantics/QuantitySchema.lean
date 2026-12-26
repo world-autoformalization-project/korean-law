@@ -46,6 +46,12 @@ def check (rules : List StatutoryRule) (reads : List TableRead)
   names "aggregate amount" (caps.map (·.amountKey))
   for cap in caps do
     unless hasVisibleText cap.scopeRole && hasVisibleText cap.capKey do throw "invalid aggregate scheme"
+    if let some id := cap.entitlementId then
+      let some basis := rules.find? (·.id == id) | throw ("missing aggregate entitlement: " ++ id)
+      -- A primary judgment may be required by several amounts. A further
+      -- award would also require its own grouping and eligibility checks.
+      if !hasVisibleText id || caps.any (fun c => (basis.outputs.lookup c.amountKey).isSome) then
+        throw ("expected an independent aggregate entitlement: " ++ id)
     let producers := rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
     if producers.isEmpty then throw ("missing aggregate amount: " ++ cap.amountKey)
     for r in producers do
