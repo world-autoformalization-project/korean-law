@@ -387,21 +387,32 @@ def Program.historyLayer (p : Program) (c : Case) (layer : EvalLayer) : CoreProg
 private def Replay.snapshot (h : Replay) (current : DutyDay) (d : Date) : Option DutyDay :=
   (h.days.lookup d).orElse fun _ => if d == current.input.timeline.asOf then some current else none
 
-/-- Inputs are carried by the same batches that froze their truth values.
-    The selected producers at the cutoff need not have existed then. -/
-private def Replay.inputs (h : Replay) (p : Program) (compiled : CoreProgram) :
-    Nat → HistoricalInputs :=
-  if h.prior.isEmpty && h.dependencies.isEmpty then fun _ => {} else
-    let graph := Thunk.mk fun _ => compiled.graph
-    fun i =>
-      let inherited := (reachable graph.get (fun _ => true) (i,false)).flatMap fun (j,_) =>
-        ((p.rules[j]?).map h.inherited).getD []
-      ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩
+/-- Each reader owns one lazy dependency graph for the compilation that
+    froze its past inputs. A lookup takes only a node in that compilation. -/
+private structure ReplayInputs (compiled : CoreProgram) where
+  history : Replay
+  program : Program
+  graph : Thunk (List (List SignedNode))
+  exact : graph.get = compiled.graph
+
+-- Keep allocation outside the node lookup. Combining construction and
+-- reading lets native code rebuild the entire graph for every node.
+@[noinline] private def Replay.inputs (h : Replay) (p : Program) (compiled : CoreProgram) :
+    ReplayInputs compiled :=
+  ⟨h,p,Thunk.mk (fun _ => compiled.graph),rfl⟩
+
+private def ReplayInputs.read {compiled : CoreProgram} (x : ReplayInputs compiled)
+    (i : Nat) : HistoricalInputs :=
+  let h := x.history
+  if h.prior.isEmpty && h.dependencies.isEmpty then {} else
+    let inherited := (reachable x.graph.get (fun _ => true) (i,false)).flatMap fun (j,_) =>
+      ((x.program.rules[j]?).map h.inherited).getD []
+    ⟨(inherited.flatMap (·.slots)).eraseDups, (inherited.flatMap (·.stipulations)).eraseDups⟩
 
 def Program.historyTrace (p : Program) (c : Case) (layer : EvalLayer) :
     CoreProgram × (Nat → HistoricalInputs) :=
   let (compiled,h) := p.replayLayer c layer
-  (compiled,h.inputs p compiled)
+  (compiled,(h.inputs p compiled).read)
 
 theorem Program.historyTrace_layer (p : Program) (c : Case) (layer : EvalLayer) :
     (p.historyTrace c layer).1 = p.historyLayer c layer := rfl
@@ -645,7 +656,7 @@ private def Program.replayEffects (p : Program) (c : Case) (l : EvalLayer) : His
   let (compiled,h) := p.replayLayer c l
   let result := refEvalProgram compiled (p.environment c) l
   let current : DutyDay := ⟨p,c,result⟩
-  ⟨current,l,compiled,h.inputs p compiled,h.days,h.snapshot current,
+  ⟨current,l,compiled,(h.inputs p compiled).read,h.days,h.snapshot current,
    Thunk.mk (fun _ => p.projectTransitions c l result h),
    Thunk.mk (fun _ => p.projectObligations c result h)⟩
 
