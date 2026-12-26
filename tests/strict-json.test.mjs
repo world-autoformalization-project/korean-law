@@ -19,6 +19,8 @@ const duplicates = [
   '{"x":[{"\\\\":0,"\\u005c":1}]}',
   '{"가":1,"\\uac00":2}',
   '{"😀":null,"\\uD83D\\uDE00":false}',
+  '{"facts":{"$serde_json::private::Number":"42","\\u0024serde_json::private::Number":0}}',
+  '{"x":[{"$serde_json::private::RawValue":{},"$serde_json::private::Raw\\u0056alue":{}}]}',
 ];
 const valid = '{"timeline":{"asOf":"2026-06-01"},"facts":' +
   '{"prefix:quote\\\"":"slash\\\\:quoted\\\":","timeline":true,"\\\\u0061":1,"a":2,' +
@@ -37,6 +39,33 @@ for (const [program,args] of [[lean,[]],[lean,["--fixture"]],[rust,["eval"]],[ru
     assert.ok(rows.at(-1).rules);
   });
 }
+test("object names and field order cannot change JSONL interpretation", () => {
+  const prefix = '{"timeline":{"asOf":"2026-06-01"},"facts":{';
+  const requests = [
+    '"$serde_json::private::Number":true,"other":1',
+    '"other":1,"$serde_json::private::Number":true',
+    '"\\u0024serde_json::private::Number":"42"',
+    '"$serde_json::private::RawValue":"{\\"hidden\\":true}"',
+    '"$serde_json::private::Number":-1234567890123456789012345678901234567890',
+  ].map(fields => prefix+fields+'}}');
+  for (const [program,args] of [[lean,[]],[rust,["eval"]]]) {
+    const results = lines(program,args,requests);
+    assert.equal(results.length,requests.length);
+    for (const row of results) assert.ok(row.rules,row.error);
+    assert.deepEqual(results[0],results[1]);
+  }
+});
+
+test("both JSONL decoders admit 127 containers and reject deeper lines before evaluation", () => {
+  const nested = depth => '{"unused":'+'['.repeat(depth-1)+'"{[\\\"["'+']'.repeat(depth-1)+'}';
+  for (const [program,args] of [[lean,[]],[rust,["eval"]]]) {
+    const [allowed,deep,next] = lines(program,args,[nested(127),nested(128),valid]);
+    assert.match(allowed.error,/unsupported case field/);
+    assert.equal(deep.error,"JSON nesting limit exceeded");
+    assert.ok(next.rules);
+  }
+});
+
 test("argument networks reject duplicates before checking their schema", () => {
   for (const [program,args] of [[lean,["--arguments"]],[rust,["compare"]]]) {
     for (const row of lines(program,args,duplicates)) assert.match(row.error,/duplicate JSON field/);

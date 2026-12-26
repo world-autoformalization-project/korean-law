@@ -27,15 +27,21 @@ private def combine : List Char → String → Except String String
 
 /-- On valid JSON each colon outside a string denotes exactly one object
     field. Decoding can remove but never add fields, even in nested arrays. -/
-private def rawFields (line : String) : Nat := Id.run do
+private def rawFields (line : String) : Except String Nat := do
   let mut quoted := false
   let mut escaped := false
   let mut count := 0
+  let mut depth := 0
   for c in line.data do
     if escaped then escaped := false
     else if c == '\\' then escaped := true
     else if c == '"' then quoted := !quoted
     else if !quoted && c == ':' then count := count + 1
+    else if !quoted && (c == '{' || c == '[') then
+      -- The Rust adapter admits 127 nested containers, counting the root.
+      depth := depth + 1
+      if depth > 127 then throw "JSON nesting limit exceeded"
+    else if !quoted && (c == '}' || c == ']') then depth := depth - 1
   return count
 
 /-- A valid JSON input uses at least one character per node. Traverse the
@@ -57,9 +63,10 @@ private def decodedFields (j : Json) (limit : Nat) : Except String Nat := do
   return count
 
 def parse (line : String) : Except String Json := do
+  let expected ← rawFields line
   let normalized ← if line.contains '\\' then combine line.data "" else pure line
   let j ← Json.parse normalized
-  unless rawFields line == (← decodedFields j line.length) do throw "duplicate JSON field"
+  unless expected == (← decodedFields j line.length) do throw "duplicate JSON field"
   return j
 
 end LexKernel.Ports.StrictJson
