@@ -11,4 +11,12 @@ namespace LexKernel
     Except.map Subtype.val (certifyResult x) = x := by
   cases x <;> rfl
 
+theorem certifyResult_forget {ε α β : Type} (x : Except ε α)
+    (lift : { a // x = .ok a } → β) (get : β → α)
+    (inverse : ∀ a, get (lift a) = a.val) :
+    ((certifyResult x).map lift).map get = x := by
+  cases x with
+  | error => rfl
+  | ok a => exact congrArg Except.ok (inverse ⟨a,rfl⟩)
+
 end LexKernel

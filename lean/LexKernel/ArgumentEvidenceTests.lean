@@ -41,12 +41,14 @@ private def trial (refs : List EvidenceRef) (c := raw) (challenge := false) (sli
   let w : Warrant := ⟨a.id,basis.id,basis.primary,
     if challenge then .challenge target.id .literal .advantageous
     else .supply target.primary .literal .advantageous⟩
-  let r ← if slice then do
-      let s ← selectUnstipulated laws c [basis.id,target.id]
-      resolve s ctx d [w]
-    else resolveCase laws c ctx d [w]
-  return [← r.status .epistemic target.id, ← r.lookup .epistemic target.primary,
-    ← r.status .epistemic a.id, ← r.status .adjudicative a.id]
+  let observe {ids : List String} (r : StatutoryArguments.Resolution laws c ids ctx d [w]) :
+      Except String (List Truth3) := do
+    return [← r.status .epistemic target.id, ← r.lookup .epistemic target.primary,
+      ← r.status .epistemic a.id, ← r.status .adjudicative a.id]
+  if slice then
+    let s ← selectUnstipulated laws c [basis.id,target.id]
+    observe (← resolve s ctx d [w])
+  else observe (← resolveCase laws c ctx d [w])
 
 -- Reading a fact as a slot could formerly add a statutory route or
 -- challenge the opposite result without ever proving the declared fact.

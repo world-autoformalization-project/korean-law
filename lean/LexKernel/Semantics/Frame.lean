@@ -78,6 +78,26 @@ theorem encloses {r : RefEvalResult} (h : s.Stable r) :
   exact loop (s.size+1) (allFalse _) (allTrue _) (length_mkBoolList ..) (length_mkBoolList ..)
     (stateLe_allFalse _ _) (stateLe_allTrue _ _)
 
+/-- Every stable solution refines each coordinate of the computed pair. -/
+theorem refines {r : RefEvalResult} (hr : s.Stable r) (j : Fin s.size) :
+    (s.eval.ruleTruth j).infoLe (r.ruleTruth j) = true := by
+  obtain ⟨lo,up⟩ := s.encloses hr
+  have l := lo j j.isLt
+  have u := up j j.isLt
+  have ok := hr.consistent j j.isLt
+  cases hl : getBool s.eval.lower j <;>
+    cases hu : getBool s.eval.upper j <;>
+    cases rl : getBool r.lower j <;>
+    cases ru : getBool r.upper j <;>
+    simp [hl,hu,rl,ru,RefEvalResult.ruleTruth,Truth3.infoLe] at l u ok ⊢
+
+theorem definite {r : RefEvalResult} (hr : s.Stable r) (j : Fin s.size)
+    (settled : s.eval.ruleTruth j ≠ .tUnknown) :
+    r.ruleTruth j = s.eval.ruleTruth j := by
+  have h := s.refines hr j
+  cases a : s.eval.ruleTruth j <;> cases b : r.ruleTruth j <;>
+    simp [a,b,Truth3.infoLe] at h settled ⊢
+
 /-- Any excluded set whose complement survives one upper step without
     importing support from that set stays out, even as a possibility. -/
 theorem unfounded {outside : List Bool} (len : outside.length = s.size)

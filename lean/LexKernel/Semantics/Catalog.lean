@@ -46,19 +46,11 @@ def Catalog.select (catalog : Catalog laws) (c : Case)
   (certifyResult (Internal.selectUnlinked laws catalog.toDeclarationSet c requested)).map fun s =>
     ⟨s.val,by rw [selectInput, catalog.linked]; exact s.property⟩
 
-private theorem forget {α β : Type} (x : Except String α)
-    (lift : { a // x = .ok a } → β) (get : β → α)
-    (inverse : ∀ a, get (lift a) = a.val) :
-    ((certifyResult x).map lift).map get = x := by
-  cases x with
-  | error => rfl
-  | ok a => exact congrArg Except.ok (inverse ⟨a,rfl⟩)
-
 /-- The full outcome agrees, including failures and their messages. -/
 theorem Catalog.select_eq (catalog : Catalog laws) (c : Case) (requested : List String) :
     (catalog.select c requested).map Selection.toSelectedInput = selectInput laws c requested := by
   unfold Catalog.select
-  rw [forget]
+  rw [certifyResult_forget]
   · rw [selectInput, catalog.linked]
     rfl
   · intro a; rfl
@@ -77,7 +69,7 @@ theorem selectProgram_eq (packages : List StatutePackage) (c : Case) (requested 
     (selectProgram packages c requested).map Selection.toSelectedInput =
       selectInput packages c requested := by
   unfold selectProgram
-  rw [forget]
+  rw [certifyResult_forget]
   intro a; rfl
 
 theorem Catalog.one_off (catalog : Catalog laws) (c : Case) (requested : List String) :
