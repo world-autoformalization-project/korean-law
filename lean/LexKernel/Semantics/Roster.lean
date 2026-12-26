@@ -4,10 +4,6 @@ import LexKernel.Semantics.FiniteRelation
 namespace LexKernel
 open Semantics
 
-instance (i : ApproxInt) : Decidable i.wf := by
-  unfold ApproxInt.wf
-  split <;> infer_instance
-
 structure Member where
   id : String
   kind : String
@@ -20,10 +16,11 @@ def rosterOf (rows : List Member) (openWorld : Bool) : Roster :=
 
 def countRange (roster : Option Roster) (ks : List String) : { i : ApproxInt // i.wf } :=
   let r := roster.getD (rosterOf [] true)
-  let b := (r.filter fun a => if ks.contains a.kind then .tTrue else .tFalse).aggregate
-    (fun _ => .exact 1)
-  let interval : ApproxInt := ⟨some b.lo,b.hi.map Int.ofNat⟩
-  if h : interval.wf then ⟨interval,h⟩ else ⟨.top,True.intro⟩
+  let selected := r.filter fun a => if ks.contains a.kind then .tTrue else .tFalse
+  let weight := fun (_ : Member) => Relation.Bounds.exact 1
+  ⟨(selected.aggregate weight).interval, selected.aggregate_wf weight (by
+    intro m _
+    exact Int.le_refl 1)⟩
 
 def ValueExpr.rosterReads : {u : Dimension} → ValueExpr u → List (String × List String)
   | _, .count id ks => [(id,ks)]

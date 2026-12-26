@@ -186,6 +186,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share the positive-premise check across adaptation, grants, enactment and contrasts. Prove that each active body has a matching witness at the same evaluation bound.
 - Bind each public case report to a successful record selection and its own checked replay. Reuse the selected diagnostics across decisions and explanations.
 - Check the grounds of declared overrides and use the same rank comparison for authorization, rebuttals and their public explanations.
+- Share nonnegative interval bounds across rosters, aggregation and pro-rata allocation. Lean allocation results now extend `Relation.Bounds` and allocation depends only on quantitative semantics.
 - Reuse the dependency graph of each compiled replay when tracing historical inputs for multiple rules and judgments.
 - Split institutional and administrative scenarios by legal question. Keep one fixture reader per family and run every existing assertion.
 - Share verified elan and TLC downloads across the workflow definitions and retry transient installation errors.

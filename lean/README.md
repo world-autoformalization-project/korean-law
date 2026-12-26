@@ -349,3 +349,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [우선관계의 성립 조건](../docs/semantics/normative-semantics.md#우선-근거의-선언과-검증)은 선언할 때 검사합니다. `NormRank.atLeast`와 `NormRank.above`는 각각 동급 이상과 엄격한 상위를 뜻합니다. `NormRank.coversLevel`은 평가기가 수치로 표현한 같은 비교입니다. 반박은 생산자별 등급과 표준화한 판단을 함께 확인합니다.
 
 [규칙 분할](../docs/semantics/rule-partition.md)의 `Report.preserved`는 같은 사건에 대해 검증한 두 `Assessment`의 실제 결정에서 규칙과 판단의 대응을 증명합니다.
+
+### 명부와 배분의 수량 경계
+
+[구간](LexKernel/Semantics/Interval.lean)은 원자료가 나타내는 값의 범위를 기술합니다. [유한 관계](LexKernel/Semantics/FiniteRelation.lean)는 관측된 구성원과 누락 가능성을 함께 보존합니다. `Bounds.interval_mem`은 음이 아닌 정수가 구간에 속한다는 조건이 두 표현에서 동치임을, `aggregate_wf`는 일관된 행의 합계가 역전되지 않음을 보입니다. 인원수 계산은 이 증명을 사용합니다.
+
+[배분](LexKernel/Semantics/Allocation.lean)은 집단별 청구와 정한 한도를 받아 배분 구간을 반환합니다. 적용할 권원과 배분 대상이 누구인지는 앞단에서 정합니다. `Allocation`의 Lean 생성자에는 `⟨bounds,id⟩`를 전달합니다. 슬롯 민감도 분석과 인원 집계가 서로의 실행기를 불러오지 않습니다.

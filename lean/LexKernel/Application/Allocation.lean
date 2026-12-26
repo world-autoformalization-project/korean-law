@@ -1,6 +1,7 @@
 import LexKernel.Application.Justification
 import LexKernel.Application.Assessment
 import LexKernel.Semantics.Grouping
+import LexKernel.Semantics.Allocation
 
 namespace LexKernel.Application
 open Lean Semantics Ports
@@ -77,7 +78,7 @@ private def assessClaim {laws : List StatutePackage} (catalog : Catalog laws) (c
     | some g => do
       if !group.uncertain && group.members.length == 1 then pure row.input else
       let b := group.possible
-      let interval : ApproxInt := ⟨some b.lo, b.hi.map Int.ofNat⟩
+      let interval := b.interval
       if h : interval.wf then
         let total := if b.hi == some b.lo then Fact.number b.lo
           else Fact.wonInterval ⟨interval,h⟩

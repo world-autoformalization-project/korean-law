@@ -1,5 +1,4 @@
 import LexKernel.Semantics.Transitions
-import LexKernel.Semantics.FiniteRelation
 
 namespace LexKernel
 open Semantics
@@ -112,33 +111,5 @@ def Program.sensitivity (p : Program) (c : Case) (i : Nat) (slots : List String)
 
 def Program.analyze (p : Program) (c : Case) (i : Nat) : Except String Impact :=
   search p c i (p.analysisSlots c)
-
-structure Participant where
-  id : String
-  scope : String
-  must : Bool
-  claim : ApproxInt
-  cap : ApproxInt
-
-structure Allocation where
-  id : String
-  lo : Nat
-  hi : Option Nat
-
-/-- Only independently established amounts enter the lower bound. -/
-def allocate (entries : List Participant) (openWorld : Bool) : Except String (List Allocation) := do
-  if (entries.map (·.id)).eraseDups.length != entries.length then throw "duplicate participant"
-  entries.mapM fun e => do
-    if e.scope.isEmpty then throw "missing shared scope"
-    let group := entries.filter (·.scope == e.scope)
-    let others : Relation Participant := {
-      rows := group.filter (·.id != e.id)
-      membership := fun a => if a.must then .tTrue else .tUnknown
-      openWorld := openWorld }
-    if group.any (·.cap != e.cap) then throw "inconsistent aggregate caps"
-    let weight := fun (o : Participant) => Relation.Bounds.ofInterval o.claim
-    let bounds := others.share weight (if e.must then .tTrue else .tUnknown)
-      (weight e) (.ofInterval e.cap)
-    return ⟨e.id,bounds.lo,bounds.hi⟩
 
 end LexKernel

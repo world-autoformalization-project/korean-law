@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Approx
+import LexKernel.Semantics.Interval
 
 /-! Finite observations of a possibly incomplete relation. Rows retain their
     own types and keys. A missing row in an open relation may still exist. -/
@@ -39,8 +39,16 @@ structure Bounds where
 
 def Bounds.exact (x : Nat) : Bounds := ⟨x,some x⟩
 
+/-- Embed nonnegative quantity bounds without dropping an unbounded top. -/
+def Bounds.interval (b : Bounds) : ApproxInt :=
+  ⟨some b.lo,b.hi.map Int.ofNat⟩
+
 def Bounds.ofInterval (x : ApproxInt) : Bounds :=
   ⟨(x.lo.getD 0).toNat,x.hi.map Int.toNat⟩
+
+@[simp] theorem Bounds.of_interval (b : Bounds) : ofInterval b.interval = b := by
+  rcases b with ⟨lo,hi⟩
+  cases hi <;> rfl
 
 def Bounds.includeIf (w : Bounds) : Truth3 → Bounds
   | .tTrue => w
@@ -68,6 +76,32 @@ def quorum (r : Relation α) (eligible : α → Truth3) (weight : α → Nat)
     with the corresponding row. Extra unobserved members can only add mass. -/
 def Bounds.contains (b : Bounds) (x : Nat) : Prop :=
   b.lo ≤ x ∧ ∀ hi, b.hi = some hi → x ≤ hi
+
+theorem Bounds.interval_mem (b : Bounds) (n : Nat) :
+    ApproxInt.mem (Int.ofNat n) b.interval ↔ b.contains n := by
+  rcases b with ⟨lo,hi⟩
+  cases hi <;> simp [interval,ApproxInt.mem,contains,leLo,leHi]
+
+theorem Bounds.includeIf_wf (b : Bounds) (v : Truth3) (h : b.interval.wf) :
+    (b.includeIf v).interval.wf := by
+  rcases b with ⟨lo,hi⟩
+  cases hi <;> cases v <;> simp [includeIf,interval,exact,ApproxInt.wf] at h ⊢ <;> omega
+
+theorem Bounds.plus_wf (a b : Bounds) (ha : a.interval.wf) (hb : b.interval.wf) :
+    (a.plus b).interval.wf := by
+  rcases a with ⟨x,u⟩
+  rcases b with ⟨y,v⟩
+  cases u <;> cases v <;> simp [plus,interval,ApproxInt.wf] at ha hb ⊢ <;> omega
+
+theorem aggregate_wf (r : Relation α) (weight : α → Bounds)
+    (ok : ∀ x ∈ r.rows, (weight x).interval.wf) :
+    (r.aggregate weight).interval.wf := by
+  rcases r with ⟨xs,mem,extra⟩
+  induction xs with
+  | nil => cases extra <;> simp [aggregate,Bounds.interval,ApproxInt.wf]
+  | cons x xs ih =>
+    exact Bounds.plus_wf _ _ (Bounds.includeIf_wf _ _ (ok x (by simp)))
+      (ih (fun y h => ok y (by simp [h])))
 
 theorem Bounds.plus_sound {a b : Bounds} {x y : Nat}
     (hx : a.contains x) (hy : b.contains y) : (a.plus b).contains (x+y) := by
@@ -102,23 +136,6 @@ theorem open_upper (r : Relation α) (weight : α → Bounds) (h : r.openWorld =
     change (((weight x).includeIf (mem x)).plus (tail.aggregate weight)).hi = none
     change (tail.aggregate weight).hi = none at ih
     simp [Bounds.plus,ih]
-
-/-- The relation contains all other claimants in the same scope. -/
-def share (others : Relation α) (weight : α → Bounds)
-    (status : Truth3) (amount cap : Bounds) : Bounds :=
-  let other := others.aggregate weight
-  let own := amount.includeIf status
-  let b := evalParticipantProRataBound (status == .tTrue) own.lo own.hi
-    other.lo other.hi cap.lo cap.hi
-  ⟨b.1,b.2⟩
-
-theorem uncertain_no_guarantee (r : Relation α) (weight : α → Bounds) (a c : Bounds) :
-    (r.share weight .tUnknown a c).lo = 0 := rfl
-
-theorem open_no_guarantee (r : Relation α) (weight : α → Bounds) (a c : Bounds)
-    (h : r.openWorld = true) :
-    (r.share weight .tTrue a c).lo = 0 := by
-  simp [share,evalParticipantProRataBound,open_upper r weight h]
 
 end Relation
 end LexKernel
