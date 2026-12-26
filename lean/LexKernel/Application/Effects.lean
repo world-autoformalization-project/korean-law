@@ -1,4 +1,5 @@
 import LexKernel.Application.Justification
+import LexKernel.Application.Assessment
 
 namespace LexKernel.Application
 open Lean Semantics Ports
@@ -25,7 +26,7 @@ private def transitionFields (c : Case) (records : List TransitionRecord) (r : T
       ("beforeEnd",truth h.beforeEnd),("onExpiry",toJson h.policy)])) ++
     (if r.supersedes.isEmpty then [] else [("displacement",truth (r.effect q).displacement)])
 
-def transitionJson (c : Case) (layers : EffectLayers) (records : List TransitionRecord)
+private def transitionJson (c : Case) (layers : EffectLayers) (records : List TransitionRecord)
     (r : TransitionRecord) : Json :=
   let a := r.act
   let view := fun (e : HistoryEffects) => match e.transitions with
@@ -59,7 +60,7 @@ private def obligationFields (r : ObligationRecord) :=
     (if r.spec.amountKey.isNone then [] else
       [("paymentEvents",toJson ((PaymentEvent.collect r.performances).map payment))])
 
-def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json :=
+private def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json :=
   let view := fun (e : HistoryEffects) => match e.obligations.find? (·.rule == r.rule) with
     | some row => Json.mkObj (obligationFields row)
     | none => Json.mkObj [("error",.str "missing obligation")]
@@ -71,14 +72,31 @@ def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json :=
     ("violation",toJson (r.spec.violation.map fun (id,k) =>
       Json.mkObj [("rule",.str id),("key",judgment k)]))] ++ layered layers (obligationFields r) view)
 
-def scopedEffectJson (p : Program) [p.OriginTable] (c : Case) (layers : EffectLayers)
-    (r : StatutoryRule) (spec : ScopedEffectSpec) (query : EffectQuery) : Json :=
-  let t := c.timeline
+/-- Rows always come from the closure represented by their own layers. -/
+def obligationRows (layers : EffectLayers) : List Json :=
+  layers.closure.obligations.map (obligationJson layers)
+
+variable {laws : List StatutePackage} {raw : Case} {slice : List String}
+
+def Assessment.transitionRows (a : Assessment laws raw slice) : Except String (List Json) := do
+  let layers := a.execution.layers
+  let rows ← layers.closure.transitions
+  return rows.map (transitionJson a.input layers rows)
+
+/-- Resolve the subject within the selected rules. No caller can supply
+    another subject, scope or record alongside this result. -/
+def Assessment.scopedEffectAt (a : Assessment laws raw slice) [a.program.OriginTable]
+    (i : Nat) (query : EffectQuery) : Option Json := do
+  let p := a.program
+  let layers := a.execution.layers
+  let r ← p.rules[i]?
+  let spec ← r.scopedEffect
+  let t := a.input.timeline
   let fields := fun (e : HistoryEffects) =>
     let support := p.supportTruth e.result r r.primary
     [("support",truth support),("applies",truth (spec.applies t support query))]
   let date := fun k => toJson ((t.event k).map Date.iso)
-  .mkObj ([("spec",toJson spec), ("conclusion",judgment r.primary),
+  return .mkObj ([("spec",toJson spec), ("conclusion",judgment r.primary),
     ("begins",date spec.beginsEvent), ("occurred",date spec.occursEvent),
     ("knownAt",.str t.asOf.iso), ("legalDate",.str query.legalDate.iso),
     ("person",.str query.person), ("objectId",.str query.objectId),

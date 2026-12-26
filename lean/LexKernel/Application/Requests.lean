@@ -1,3 +1,4 @@
+import LexKernel.Application.Evaluate
 import LexKernel.Application.ReviewBatch
 import LexKernel.Application.Occupancy
 import LexKernel.Application.Allocation

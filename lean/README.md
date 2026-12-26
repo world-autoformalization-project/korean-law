@@ -319,3 +319,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 - `DeclarationSet`에는 전개된 규칙과 그 규칙에서 얻은 관측 스키마가 있습니다. 공개 전제 연결은 별도 단계입니다. 일반 `Catalog`는 등록 법령 안에서 연결을 마쳤다는 증명을 보존합니다. 입법 후보와 연결하는 권한은 [입법 과정](LexKernel/Semantics/Enactment.lean)의 검증된 계획에 한정됩니다.
 - `Selection`은 원자료·허용 범위·법령에 종속됩니다. 선택한 프로그램과 공개된 기록, 입력 진단을 함께 반환합니다. `Selection.built`는 이 프로그램이 기존 수학적 정의인 `buildProgram`의 결과와 같음을 보입니다.
 - [공동 배분](LexKernel/Application/Allocation.lean)은 여러 건에 명부만 공유합니다. 합산 후 변경된 사건, 원래 사건, 귀속이 불분명한 후보마다 다시 선택합니다. 날짜나 규칙 이름이 같아도 결정과 전제를 공유하지 않습니다. [경계 검사](LexKernel/CatalogTests.lean)는 다른 명부와 기록의 혼입을 거부합니다.
+
+[사건 판단](LexKernel/Application/Assessment.lean)은 선택한 법령, 원자료, 허용 범위와 그 기록으로 검증한 실행을 함께 보존합니다. 결정과 설명, 이행 내역, 민감도 분석은 같은 판단을 받습니다. 가정이 달라지면 새 기록으로 다시 판단합니다. `Assessment.unique`는 같은 선택 조건에서 승인된 판단이 유일함을 보입니다. 이 명제는 해석의 유일성이나 모든 쟁점의 결정 가능성을 뜻하지 않습니다.

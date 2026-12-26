@@ -24,8 +24,7 @@ private def assess (r : StatutoryRule) (others : List StatutoryRule := []) (inpu
   let laws : List StatutePackage := [{
     lawPath := "test",statuteId := "test",title := "test",
     rules := r :: others,stipulable := [conclusion]}]
-  let p ← buildProgram laws input
-  SlotAnalysis.analyze laws p input (← checkedDecision p input) ⟨r.id,["x"],rows,[],true⟩
+  SlotAnalysis.analyze (← Application.assess laws input) ⟨r.id,["x"],rows,[],true⟩
 
 private def field (j : Except String Json) (path : List String) : Option Json :=
   j.toOption.bind fun v => path.foldlM (fun a key => (a.getObjVal? key).toOption) v
