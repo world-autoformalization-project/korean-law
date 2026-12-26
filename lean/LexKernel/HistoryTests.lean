@@ -117,6 +117,14 @@ private def historicalConditions : Except String (List Judgment) := do
   unless earlier.program.rules.any (·.id == expired.id) &&
       !run.current.program.rules.any (·.id == expired.id) && (run.snapshot jan).isNone do
     throw "mixed editions"
+  -- Reuse the reader in different orders. Its historical dependencies
+  -- belong to a particular node, even when the graph is shared.
+  let (_,read) := p.historyTrace c run.layer
+  let judgment := p.rules.length + p.keys.indexOf start.primary
+  for prior in [run.prior,read] do
+    unless (prior 1).stipulations == [k] && (prior 0).stipulations.isEmpty &&
+        (prior judgment).stipulations == [k] && (prior 1).stipulations == [k] do
+      throw "mixed historical dependencies"
   return Semantics.Justification.stipulationDependencies p c layers.decision
     run.compiled run.compiled.graph run.prior 1
 

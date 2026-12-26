@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Reuse the dependency graph of each compiled replay when tracing historical inputs for multiple rules and judgments.
 - Split institutional and administrative scenarios by legal question. Keep one fixture reader per family and run every existing assertion.
 - Share verified elan and TLC downloads across the workflow definitions and retry transient installation errors.
 - Preserve the linked statutory catalog and its observation schema across allocations. Bind every selection to its own raw record, slice, visible input and diagnostics.
