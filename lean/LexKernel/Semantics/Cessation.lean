@@ -13,32 +13,16 @@ structure Outcome where
   endDate : Option Date -- none means inception, not open-ended
   deriving DecidableEq
 
-private def Boundary.read (b : Boundary) (c : Case) : Except String (Option Date) := do
+def Boundary.read (b : Boundary) (c : Case) : Except String (Option Date) := do
   let event := fun k => do
     let some d := c.timeline.event k | throw "unavailable commencement event"
+    unless d.isValid do throw "invalid commencement event"
     unless d.le c.timeline.asOf do throw "future commencement event"
     pure d
   match b with
   | .inception => return none
   | .event k => return some (← event k)
   | .dayAfter k => return some (← event k).next
-
-/-- A selected ground needs positive independent support. Missing information
-    may not be silently turned into either continued validity or cessation. -/
-def resolve (paths : List Path) (p : Program) (d : Decision) (c : Case) :
-    Except String (Option Outcome) := do
-  let mut chosen := none
-  let mut unresolved := false
-  for path in paths do
-    let some r := p.rules.find? (·.id == path.producer) | throw "unavailable cessation authority"
-    match p.sharedSupport d r r.primary with
-    | .tTrue =>
-      if chosen.isSome then throw "incompatible cessation grounds"
-      chosen := some (Outcome.mk r.id (← path.boundary.read c.atRecord))
-    | .tFalse => pure ()
-    | .tUnknown => unresolved := true
-  if unresolved then throw "undetermined cessation boundary"
-  return chosen
 
 /-- The legal boundary can precede this edition. Its intersection with the
     edition is then the empty interval [start, start). -/
@@ -148,7 +132,8 @@ theorem Edition.empty_at_inception (e : Edition) (o : Outcome) (m : StatutePacka
     · simp [Date.lt,lt]
     · simp [Date.lt,prev]
 
-def project (laws : List StatutePackage) (t : Target) (outcome : Option Outcome)
+/-- Interval arithmetic for hypothetical outcomes. This does not certify a decision. -/
+def Hypothetical.project (laws : List StatutePackage) (t : Target) (outcome : Option Outcome)
     (editionFrom : Option Date := none) : Except String (List StatutePackage) := do
   let e := Edition.mk t editionFrom none
   e.validate laws

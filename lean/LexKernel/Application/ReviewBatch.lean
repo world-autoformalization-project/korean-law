@@ -82,8 +82,8 @@ def execute (registry : List StatutePackage) (policy : Policy) (asOf : Date)
   let findings ← rows.mapM fun row => do
     match reviewFinding row.laws policy.paths asOf ⟨row.id,row.edition,row.input⟩ with
     | .error msg => throw ("review " ++ row.id ++ ": " ++ msg)
-    | .ok f => return f
-  let revised ← projectMany registry findings
+    | .ok f => return f.finding
+  let revised ← Hypothetical.projectMany registry findings
   let records ← (rows.zip findings).mapM fun (row,f) => audit policy revised row f
   return (revised,records)
 

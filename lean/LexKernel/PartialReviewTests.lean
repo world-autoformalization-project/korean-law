@@ -71,6 +71,59 @@ private def effects (reviews : List ReviewRecord) (whenIssued : Nat) :
 private def partialEnds := [some (day 5),some (day 5),none]
 private def cut := review (part "A")
 
+-- Keep the same rule IDs, start and article and change only the reviewed text.
+private def replacement : StatutePackage :=
+  let replace := fun (r : StatutoryRule) => {r with source := {r.source with sha256 := "replacement"}}
+  {subject with rules := subject.rules.map replace}
+private def paths : List Path := [⟨ruling.id,.event "boundary"⟩]
+private def laws := [subject,proceedings]
+
+example (f : ReviewedFinding laws paths (day 9)) (_other : ReviewRecord)
+    (_outcome : Cessation.Finding) : ReviewedFinding laws paths (day 9) := by
+  fail_if_success exact {f with record := _other}
+  fail_if_success exact {f with finding := _outcome}
+  fail_if_success have : ReviewedFinding [replacement,proceedings] paths (day 9) := f
+  fail_if_success have : ReviewedFinding laws [⟨left.id,.inception⟩] (day 9) := f
+  fail_if_success have : ReviewedFinding laws paths (day 8) := f
+  exact f
+
+example (f : ReviewedFinding laws paths (day 9)) : Except String (List StatutePackage) := by
+  fail_if_success exact projectReviewed (laws := [replacement,proceedings]) [f]
+  fail_if_success exact projectReviewed (laws := laws) (paths := paths) (asOf := day 9) [f.finding]
+  exact projectReviewed [f]
+
+example {c : Case} (a : Assessment laws c []) (_other : Case)
+    (_isolated : Assessment laws c [ruling.id]) :
+    Except String { o : Outcome // o.endDate.all Date.isValid = true } := by
+  fail_if_success exact Assessment.resolveReview (c := _other) a paths whole
+  fail_if_success exact _isolated.resolveReview paths whole
+  exact a.resolveReview paths whole
+
+private def cutoff (c : Case) : Option Date := do
+  let f ← (reviewFinding laws paths (day 9) {cut with input := c}).toOption
+  f.finding.outcome.endDate
+
+#guard cutoff cut.input == some (day 5)
+#guard cutoff (record "boundary" (day 2) []) == none
+#guard cutoff (record "boundary" (day 2) ["determined"]) == some (day 2)
+#guard cutoff {cut.input with recorded := fun k => if k == "boundary" then some (day 10) else none} == none
+#guard cutoff (record "boundary" (day 0) ["determined"]) == none
+#guard (normReview laws {cut.input with stipulations := [(ruling.primary,.tTrue)]}
+  paths whole.target).toOption.isNone
+#guard (reviewFinding laws [⟨"missing",.inception⟩] (day 9) cut).toOption.isNone
+
+-- A borrowed authority still derives from the text under review.
+private def borrowedReview : Bool :=
+  let basis := {ruling with pre := .clause "basis" ruling.pre}
+  let borrowing := {row "borrow" ruling.pre with
+    source := source, mutatis := some ⟨ruling.id,"adapted","basis",none⟩}
+  let corpus := [{subject with rules := [borrowing]},{proceedings with rules := [basis]}]
+  match reviewFinding corpus [⟨"adapted",.inception⟩] (day 9) (review whole) with
+  | .error msg => msg == "self-review requires independent authority"
+  | .ok _ => false
+
+#guard borrowedReview
+
 -- The full-source default cannot express this distinction.
 #guard (effects [review whole] 5).toOption ==
   some ([some (day 5),some (day 5),some (day 5)],List.replicate 5 .tUnknown)

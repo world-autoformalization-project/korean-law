@@ -381,7 +381,7 @@ private def review (fromDate : Option Date) (boundary : Option Date := none)
   let c := sample (day 2) "application" (day 1)
   let r ← run plan records c
   let some laws := r.packages | throw "unresolved"
-  let laws : List StatutePackage ← Cessation.project laws ⟨"law",source⟩ (some ⟨"decision",boundary⟩) fromDate
+  let laws : List StatutePackage ← Cessation.Hypothetical.project laws ⟨"law",source⟩ (some ⟨"decision",boundary⟩) fromDate
   let p ← buildProgram laws c
   let d := p.historyDecision c
   let texts := (laws.filter (·.statuteId == "law")).flatMap (·.rules)
@@ -402,7 +402,7 @@ private def splitSource (start : Date) (digest := "fixture") (fromDate : Option 
     (source : Option String := some "test") : Except String (List (Option Date)) := do
   let secondRule := {current with source := {grant.source with startDate := start, sha256 := digest}}
   let t := package "law" ((text 1 always).rules ++ [secondRule])
-  let revised : List StatutePackage ← Cessation.project [t] ⟨"law",source⟩ (some ⟨"decision",none⟩) fromDate
+  let revised : List StatutePackage ← Cessation.Hypothetical.project [t] ⟨"law",source⟩ (some ⟨"decision",none⟩) fromDate
   return (revised.flatMap (·.rules)).map (·.source.endDate)
 
 #guard (splitSource (day 1)).toOption == some [some (day 1),some (day 1)]
@@ -433,7 +433,7 @@ private def batch (rows : List Application.ReviewRecord) :
   let some laws := r.packages | throw "unresolved"
   let laws := laws ++ [package "court" [loss]]
   let (revised,fs) ← Application.normReviews laws [⟨loss.id,.event "boundary"⟩] (day 3) rows
-  let revised ← projectMany revised fs
+  let revised ← Hypothetical.projectMany revised (fs.map (·.finding))
   let p ← buildProgram revised c
   let d := p.historyDecision c
   let texts := (revised.filter (·.statuteId == "law")).flatMap (·.rules)

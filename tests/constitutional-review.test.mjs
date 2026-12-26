@@ -186,6 +186,31 @@ function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source
       ["originalCourt","party","C"],["conviction","action","V"],["retrial","action","R"]
     ].map(([role,kind,id])=>({role,kind,id}))}};
 }
+test("a single process keeps authority, source and commencement tied to each review",()=>{
+  const first = review(ordinary);
+  const earlier = review(dates(ordinary,{unconstitutionalityDate:"2026-09-02"}));
+  const altered = patch => ({...first,normReview:{...first.normReview,...patch}});
+  const requests = [
+    first,
+    review(facts(dates(ordinary,{unconstitutionalityDate:"2026-09-02"}),{normDeclaredUnconstitutional:false})),
+    {...first,timeline:{...first.timeline,recorded:{unconstitutionalityDate:"2026-10-04"}}},
+    altered({sourceId:"CA-ART-13"}), altered({sha256:"replaced"}),
+    altered({producer:"RULE-CCA-47-3"}), altered({boundary:"2026-09-02"}),
+    earlier, first,
+  ];
+  const result = execFileSync(cli,["eval"],{
+    input:requests.map(r=>JSON.stringify(r)).join("\n")+"\n", encoding:"utf8",maxBuffer:32e6
+  }).trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  assert.equal(result.length,requests.length);
+  assert.equal(result[0].normReview.boundary,"2026-09-30");
+  for(const rejected of result.slice(1,-2)) {
+    assert.ok(rejected.error);
+    assert.equal(rejected.normReview,undefined);
+  }
+  assert.equal(result.at(-2).normReview.boundary,"2026-09-02");
+  assert.deepEqual(result.at(-1).normReview,result[0].normReview);
+});
+
 test("a hypothetical loss closes only the reviewed edition on its own anchor",()=>{
   const req = facts(dates(ordinary,{criminalActDate:"2026-09-30"}),{completedAgeAtActYears:13});
   const before = evaluate(req);
