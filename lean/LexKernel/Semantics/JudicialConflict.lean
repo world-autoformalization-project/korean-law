@@ -1,3 +1,4 @@
+import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.Composition
 
 /-! One directed use of a scoped answer. A judgment and its producer's
@@ -163,8 +164,6 @@ structure Reviewed (α : Type) (answer : α → Truth3) where
   value : input.fact issue.address = flag (answer paths)
   decided : result = (consumer.effectsAt input layer).result
 
-abbrev Result := Reviewed (List Path) resolve
-
 variable {α : Type} {answer : α → Truth3}
 
 theorem Reviewed.premise_read (r : Reviewed α answer) (layer : EvalLayer) (who : String) (negative : Bool) :
@@ -175,13 +174,6 @@ theorem Reviewed.premise_read (r : Reviewed α answer) (layer : EvalLayer) (who 
 
 def Reviewed.support (r : Reviewed α answer) (id : String) (key : Judgment) :=
   DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
-
-abbrev Result.support (r : Result) := Reviewed.support r
-
-theorem Result.premise_read (r : Result) (layer : EvalLayer) (who : String) (negative : Bool) :
-    r.consumer.lower r.input layer who negative r.issue.premise =
-      .atom (.fixedJudgment (resolve r.paths)) :=
-  Reviewed.premise_read r layer who negative
 
 private def wellFormed (i : Issue) :=
   ![i.claimant,i.opponent,i.objectId,i.jurisdiction,i.act,i.question.parts.2].any isBlankString &&
@@ -241,8 +233,8 @@ theorem undisclosed (c : Case) (issued d : Date) (k : String)
     (atIssuance c issued).assessment k = none := by
   simp [atIssuance, Case.atExercise, Case.atRecord, Case.visibleAtRecord, date, later]
 
-/-- A single issue and as-of date per call. Consumer rules may use the
-    protected premise at either polarity, including in exceptions. -/
+/-- A caller-defined review can deliver an experimental answer. Only
+    the dedicated entry points certify a particular review policy. -/
 def runWith (i : Issue) (entries : List Candidate) (before after : List StatutePackage)
     (raw : Case) (layer : EvalLayer) (eligible : Candidate → Bool)
     (review : Record → DutyDay → EvalLayer → Except String α) (answer : α → Truth3) :
@@ -299,14 +291,78 @@ def runWith (i : Issue) (entries : List Candidate) (before after : List StatuteP
   let fixed := (consumer.effectsAt input h.layer).result
   return ⟨i,paths,input,consumer,h.layer,fixed,by simp [input,k],by simp [input,k],rfl⟩
 
-/-- Compatibility entry point for independently certified dates and ranks. -/
-def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
-    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+/-- A policy supplies the candidates and any extra scope assumptions.
+    Keep the original inputs distinct even when projections coincide. -/
+structure ReviewRequest (Policy : Type) where
+  issue : Issue
+  policy : Policy
+  before : List StatutePackage
+  after : List StatutePackage
+  raw : Case
+  layer : EvalLayer
+
+variable {Policy : Type}
+
+/-- A custom callback yields a Reviewed value. A certificate additionally
+    ties it to the designated procedure and the entire request. -/
+structure Certified (compute : ReviewRequest Policy → Except String (Reviewed α answer))
+    (request : ReviewRequest Policy) extends Reviewed α answer where
+  private mk ::
+  computed : compute request = .ok toReviewed
+
+def certifyReview (compute : ReviewRequest Policy → Except String (Reviewed α answer))
+    (request : ReviewRequest Policy) : Except String (Certified compute request) :=
+  (certifyResult (compute request)).map fun v => ⟨v.val,v.property⟩
+
+/-- Erasing the certificate recovers the full computation, including errors. -/
+theorem certifyReview_forget (compute : ReviewRequest Policy → Except String (Reviewed α answer))
+    (request : ReviewRequest Policy) :
+    (certifyReview compute request).map Certified.toReviewed = compute request := by
+  unfold certifyReview
+  apply certifyResult_forget
+  intro r
+  rfl
+
+theorem Certified.rerun {compute : ReviewRequest Policy → Except String (Reviewed α answer)}
+    {request : ReviewRequest Policy} (r : Certified compute request) :
+    certifyReview compute request = .ok r := by
+  unfold certifyReview
+  rw [certifyResult_ok r.computed]
+  rfl
+
+instance {compute : ReviewRequest Policy → Except String (Reviewed α answer)}
+    {request : ReviewRequest Policy} : Subsingleton (Certified compute request) where
+  allEq a b := Except.ok.inj (a.rerun.symm.trans b.rerun)
+
+private def fromRulings (q : ReviewRequest (List Ruling)) : Except String (Reviewed (List Path) resolve) := do
+  let ⟨i,entries,before,after,raw,layer⟩ := q
   if entries.any (fun r => !r.issuedOn.le r.finalOn || !r.finalOn.isValid) then
     throw "invalid judicial binding"
   let eligible := fun (c : Candidate) => entries.any fun r =>
     r.producer == c.producer && r.finalOn.le raw.timeline.asOf
   runWith i (entries.map Ruling.candidate) before after raw layer eligible
     (fun record _ _ => pure (select i record entries)) resolve
+
+abbrev Result (i : Issue) (entries : List Ruling) (before after : List StatutePackage)
+    (raw : Case) (layer : EvalLayer) :=
+  Certified fromRulings ⟨i,entries,before,after,raw,layer⟩
+
+/-- Compatibility entry point for independently certified dates and ranks. -/
+def run (i : Issue) (entries : List Ruling) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String (Result i entries before after raw layer) :=
+  certifyReview fromRulings ⟨i,entries,before,after,raw,layer⟩
+
+variable {i : Issue} {entries : List Ruling} {before after : List StatutePackage} {raw : Case} {layer : EvalLayer}
+
+theorem Result.replay (r : Result i entries before after raw layer) :
+    run i entries before after raw layer = .ok r := r.rerun
+
+abbrev Result.support (r : Result i entries before after raw layer) := Reviewed.support r.toReviewed
+
+theorem Result.premise_read (r : Result i entries before after raw layer)
+    (l : EvalLayer) (who : String) (negative : Bool) :
+    r.consumer.lower r.input l who negative r.issue.premise =
+      .atom (.fixedJudgment (resolve r.paths)) :=
+  r.toReviewed.premise_read l who negative
 
 end LexKernel.JudicialConflict

@@ -86,6 +86,8 @@
 
 `DefeatIndex`는 실제 프로그램과 평가 결과에 매여 있다. 확정 공격·미정 공격의 순서와 무효화 결과가 직접 조회와 같다는 증명을 담는다. [평가기](LexKernel/Semantics/RefEvaluator.lean)의 `stepProgram_eq_indexed`는 매 단계의 지지·공격 대상을 배열에 표시하는 구현에 대해서도 성립한다. 인덱스를 할당하는 크기는 선언된 규칙 수와 판단 수에 한정한다.
 
+[판결 충돌](../docs/semantics/judicial-conflict.md)과 [민사판결의 구속 범위](../docs/semantics/civil-review.md)는 해당 심사 절차가 원래 요청으로 계산한 결과를 각각 증명합니다. 작성자가 선택한 별도 심사 함수로 얻은 값은 실험용으로만 구분합니다.
+
 [등록 규칙 조합 검사](LexKernel/RegisteredCompositionTests.lean)는 제768조 혈족 관계의 선택지 분할, 헌법재판소법 제47조 제2항의 양립 가능한 분류, 민법 제142조 착오 취소에 적용한 가정적 순환을 빌드마다 실행합니다. 등록 규칙에서 가져온 국소 집합에 대한 검사입니다. 민사판결의 구속 범위는 법률 어댑터인 CivilReview에서 따로 검사하며, 일반 평가 요청에 가정적 의존성을 부과하지 않습니다.
 
 `Semantics/CompiledSafety.lean`은 수치식의 부분정보 평가가 관측값을 보존하는 구체화 결과를 포함함을 증명합니다. `Program.compiled_convergence`는 컴파일된 두 층의 고정점 일관성을, `compiled_partiality`는 같은 프로그램과 분기 선택에서 입력 환경을 구체화할 때 확정된 인식적 판단이 유지됨을 증명합니다. 법령 버전이나 분기가 달라지는 재컴파일에는 이 정리를 적용할 수 없습니다.

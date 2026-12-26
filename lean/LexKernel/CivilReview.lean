@@ -274,11 +274,23 @@ private def review (coverage : Coverage) (i : Issue) (entries : List Candidate) 
     return ⟨examine (some first),rest.map (fun p => examine (some p))⟩
   else throw "empty civil query amount"
 
-abbrev Result := Reviewed Review Review.answer
-
-def run (coverage : Coverage) (i : Issue) (entries : List Candidate) (before after : List StatutePackage) (raw : Case)
-    (layer := EvalLayer.pleadingClosure) (limits : Limits := []) : Except String Result := do
+private def fromCandidates (q : ReviewRequest (Coverage × List Candidate × Limits)) :
+    Except String (Reviewed Review Review.answer) := do
+  let ⟨i,(coverage,entries,limits),before,after,raw,layer⟩ := q
   if !raw.derivedKeys.isEmpty || i.claimant == i.opponent then throw "invalid civil review record"
   runWith i entries before after raw layer (fun _ => true) (review coverage i entries raw limits) Review.answer
+
+abbrev Result (coverage : Coverage) (i : Issue) (entries : List Candidate)
+    (before after : List StatutePackage) (raw : Case) (layer : EvalLayer) (limits : Limits) :=
+  Certified fromCandidates ⟨i,(coverage,entries,limits),before,after,raw,layer⟩
+
+def run (coverage : Coverage) (i : Issue) (entries : List Candidate) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) (limits : Limits := []) :
+    Except String (Result coverage i entries before after raw layer limits) :=
+  certifyReview fromCandidates ⟨i,(coverage,entries,limits),before,after,raw,layer⟩
+
+theorem Result.replay {coverage i entries before after raw layer limits}
+    (r : Result coverage i entries before after raw layer limits) :
+    run coverage i entries before after raw layer limits = .ok r := r.rerun
 
 end LexKernel.CivilReview
