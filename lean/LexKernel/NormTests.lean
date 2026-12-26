@@ -131,7 +131,7 @@ private def model := {base with pre := .clause "basis" no.pre}
 #guard (assess [{base with norms := [⟨⟨" "⟩,n.key⟩,n]}]).toOption.isNone
 #guard (assess [{base with norms := [n,n]}]).toOption.isNone
 #guard (assess [{base with source := {base.source with sha256 := ""}}]).toOption.isNone
-#guard (assess [base,{other with rank := .presidentialDecree}]).toOption.isNone
+#guard (assess [base,{other with rank := .contract}]).toOption.isNone
 #guard (assess [base,{other with anchor := "act"}]).toOption.isNone
 private def scopeFor (who : String) : ScopedEffectSpec := ⟨[who],"thing","region","start","act"⟩
 #guard (assess [{base with scopedEffect := some (scopeFor "A")},
@@ -204,6 +204,23 @@ private def validity := {consumer with pre := .normValid base.id, normPremises :
   validity).toOption == some (.tUnknown,.tTrue)
 #guard (checkedRules [pack [scope "no",{criterion with
   overrides := [⟨base.id,.exclude,.lexSpecialis⟩]}]]).toOption.isNone
+
+-- Check every edition, including declarations not selected on this day.
+private def delegated (grant child : StatutoryRule) : Bool :=
+  (checkedRules [pack [grant,child]]).isOk
+#guard delegated (scope "yes") criterion
+#guard delegated (scope "yes") {criterion with rank := .ministerialRule}
+#guard !(delegated (scope "yes") {criterion with delegatedFrom := none})
+#guard !(delegated (scope "yes") {criterion with rank := .ministerialRule, delegatedFrom := none})
+#guard !(delegated (scope "yes") {criterion with rank := .statute})
+#guard !(delegated (scope "yes") {criterion with rank := .constitution})
+#guard !(delegated base criterion)
+#guard !(delegated (scope "yes") {criterion with delegatedFrom := some ⟨"missing","classes","test"⟩})
+#guard !(delegated (scope "yes") {criterion with
+  source := prior.source
+  delegatedFrom := some ⟨base.id,"classes","\u3000"⟩})
+#guard !(delegated {base with authorizes := [" "]} {criterion with
+  delegatedFrom := some ⟨base.id," ","test"⟩})
 
 example (p : StatutePackage) (c : Case) (k : Nat) :
     buildProgram [p] c = buildProgram (Repartition.splitAt p k) c := by

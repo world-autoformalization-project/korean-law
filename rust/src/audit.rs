@@ -626,8 +626,7 @@ pub fn validate(ir: &V) -> Result<()> {
                 .get(text(&d["parentId"])?)
                 .context("missing delegation")?;
             ensure!(
-                level(p)? > level(r)?
-                    && array(&p["authorizes"])?.contains(&d["subject"])
+                array(&p["authorizes"])?.contains(&d["subject"])
                     && !text(&d["scope"])?.trim().is_empty()
                     && !text(&d["subject"])?.trim().is_empty(),
                 "invalid delegation {id}"

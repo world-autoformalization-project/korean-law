@@ -442,7 +442,12 @@ def StatutePackage.declaredRuleIds (p : StatutePackage) : List String :=
 
 def Authorizes (p c : StatutoryRule) (d : Delegation) : Prop :=
   d.parentId = p.id ∧ p.rank.level > c.rank.level ∧
-  d.subject ∈ p.authorizes ∧ d.scope ≠ "" ∧ c.delegatedFrom = some d
+  d.subject ∈ p.authorizes ∧ [d.parentId,d.subject,d.scope].any isBlankString = false ∧
+  c.delegatedFrom = some d
+
+instance (p c : StatutoryRule) (d : Delegation) : Decidable (Authorizes p c d) := by
+  unfold Authorizes
+  infer_instance
 
 
 /-- Lean's elaborator checks the unit of both operands of a comparison. -/

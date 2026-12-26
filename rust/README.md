@@ -6,7 +6,7 @@ The audit checks the compatibility fields against the first eligible item in the
 
 - [strict_json.rs](src/strict_json.rs) rejects duplicate field names in evaluation requests and review sheets before interpreting the decoded input. Repeating a field name in separate objects is allowed.
 - `eval` forwards JSONL to the Lean executable. The [Lean decoder](../lean/LexKernel/Ports/Evaluation.lean) validates record scope and evidence channels before the adapter considers proposals. `eval --explore` applies proposals only to unspecified slots and compares rule outcomes with a separate strict run.
-- `check` loads the Lean export and source records, checks authorization and override references and tags, verifies hashes, compares the reviewed expression pointers and checks deterministic reports and TLA+ files. Lean validates override authority before both evaluation and export. `sync` writes the same projections after validation.
+- `check` loads the Lean export and source records, checks delegation and override references and tags, verifies hashes, compares the reviewed expression pointers and checks deterministic reports and TLA+ files. Lean validates authority for delegation and overrides before both evaluation and export. `sync` writes the same projections after validation.
 - `audit.rs` operates on values. `projections.rs` owns filesystem effects. `protocol.rs` evaluates a finite protocol definition by breadth-first search and emits TLC inputs. Keep statutory decisions in Lean.
 - `port-law` creates a source template, vector file and Lean module. `--lock-all` updates record digests only. Verify and update Lean anchors separately.
 

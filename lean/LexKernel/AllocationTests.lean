@@ -107,7 +107,9 @@ private def partialMembership : Except String Unit := do
     throw "undeclared role accepted"
 
 private def commonGrant : Except String Unit := do
-  let parent := {ordinary with id := "parent", pre := .cmp .gt value (.const 0)}
+  let parent := {ordinary with
+    id := "parent", pre := .cmp .gt value (.const 0)
+    rank := .constitution, authorizes := ["sample"]}
   let grant := some (Delegation.mk "parent" "sample" "sample")
   let first := {one with delegatedFrom := grant}
   let second := {two with delegatedFrom := grant}
@@ -126,10 +128,12 @@ private def commonGrant : Except String Unit := do
 private def supportPaths : Except String Unit := do
   let issue := Judgment.finding "act" (.opposability "payor") true
   let individual := {ordinary with additional := [issue]}
-  let parent := {ordinary with id := "parent", pre := one.pre, primary := .institution "grant" []}
+  let parent := {ordinary with
+    id := "parent", rank := .constitution, authorizes := ["sample"],
+    pre := one.pre, primary := .institution "grant" []}
   let amount := {one with delegatedFrom := some ⟨parent.id,"sample","sample"⟩}
   let rebut := fun (id : String) (key : Judgment) (slot : OpenSlot) =>
-    {ordinary with id, pre := .slot slot, primary := .institution id [], rebuts := [key]}
+    {ordinary with id, rank := .constitution, pre := .slot slot, primary := .institution id [], rebuts := [key]}
   let laws := [program [individual,parent,amount,
     rebut "a" issue (.legal "findingQuestion" "finding"),
     rebut "b" parent.primary (.proof ⟨"grantQuestion","grant","owner",.highProbability⟩)] [x]]

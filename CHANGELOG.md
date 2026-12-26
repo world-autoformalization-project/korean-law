@@ -222,6 +222,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve the edition selected by an explicit statutory anchor when an exercise or status is assessed on a later date.
 - Keep legal fictions and presumptions out of submitted evidence in statutory and argument evaluation, including withheld observations.
 - Reject ambiguous JSON before locking source files and render review sheets and module reports from the same verified rule comparisons.
+- Apply the same Lean authorization predicate to delegated rules in evaluation, export and enactment plans, including inactive editions.
 - Validate override targets and rank in Lean before selection and export. Adapted rules no longer inherit the borrowed text’s authority.
 - Reject undeclared public judgment premises before selecting editions or branches so a missing producer cannot establish a negated condition.
 - Separate administrative legal assessments of nullity, filing periods and binding effect from proof grades.
