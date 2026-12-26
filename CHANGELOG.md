@@ -232,6 +232,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validate dated selections and transition projections in both effect interpreters and tie every result to the complete request and its successful execution.
 - Check source and interpretation identity on each split path and prove preservation of both accepted assessments in a rule partition report.
 - Attribute amounts, legal fictions and shares to their producer’s primary support. Show confirmed debt and payment amounts only on established paths in each evidence layer.
+- Apply the same grant-rank and authority checks to correlative positions and recognize a debt declared through the creditor’s claim.
 - Bind statutory argument results to the selected laws, record and warrants, and prove agreement with the history evaluator at procedural closure.
 - Bind each conditional revision to its registered authority, declared target and local priority. Preserve the original edition’s validity and unresolved history.
 - Keep attacks active when contextual argument preferences form a cycle. Require a direct reason to block each attack.

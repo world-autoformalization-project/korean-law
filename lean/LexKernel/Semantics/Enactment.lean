@@ -9,10 +9,10 @@ import LexKernel.NormativeIR.Enactment
 namespace LexKernel.Enactment
 open Grounding
 
-private def requires (producer : String) (goal : Judgment) (allowShared : Bool) : ConditionExpr → Bool :=
+private def requiresExercise (act : StatutoryRule) : ConditionExpr → Bool :=
   ConditionExpr.requiresPositive fun
-    | .judgment j => allowShared && j == goal
-    | .supportedBy id j => id == producer && j == goal
+    | .judgment j => j == act.primary
+    | .supportedBy id j => id == act.id && j == act.primary
     | _ => false
 
 private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
@@ -27,11 +27,11 @@ private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
     throw "grant belongs to a different instrument"
   unless ![m.producer,act.id,start.id].any isBlankString &&
       m.producer != act.id && m.producer != start.id &&
-      requires m.producer (.position m.power) false act.pre &&
+      ConditionExpr.requiresPowerFrom m.producer m.power act.pre &&
       act.exerciseAt == some m.event && act.id != start.id && act.primary != start.primary &&
       start.premiseDate.isNone && start.transition.isNone && start.anchor == "asOf" &&
       roles == m.conclusion.fields.map Field.role && start.primary == m.conclusion.template &&
-      start.category == .constitutive && requires act.id act.primary true start.pre &&
+      start.category == .constitutive && requiresExercise act start.pre &&
       start.rank.above rank && act.rank.above rank do
     throw "invalid change authority"
   return (act,start)
@@ -92,9 +92,9 @@ private def Plan.validate (p : Plan) : Except String Unit := do
     -- Declaration checks do not put any candidate into a running program.
     let (act,start) ← paths catalog m rank
     let some grant := catalog.find? (·.id == m.producer) | throw "undeclared grant"
-    unless grant.conclusions.contains (.position m.power) do throw "wrong power"
+    unless grant.declaresPosition m.power do throw "wrong power"
     for premise in act.pre.leaves do
-      if let .supportedBy id (.position (.power ..)) := premise then
+      if let some (id,_) := premise.powerPath then
         unless catalog.any (fun r => r.id == id && r.rank.above rank) do
           throw "insufficient grant rank"
     for owner in p.measures do

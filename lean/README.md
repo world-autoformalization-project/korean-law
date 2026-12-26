@@ -93,6 +93,8 @@
 
 [효과 귀속 검사](LexKernel/EffectAttributionTests.lean)는 채택된 규칙의 주결론과 추가 결론에 서로 다른 반박을 적용합니다. [규칙별 결과](../docs/semantics/normative-semantics.md)의 금액·의제·지분과 배분·조합은 `Program.primarySupport`를 함께 사용합니다.
 
+[상관관계](LexKernel/NormativeIR/Judgment.lean)는 수권·의무 선언과 생산자 검증에도 적용합니다. `ConditionExpr.powerPath_correlative`와 `StatutoryRule.declaresPosition_correlative`는 [지지 경로](LexKernel/Semantics/Compile.lean)가 관계를 표현한 쪽에 따라 달라지지 않음을 보입니다.
+
 `FiniteRelation`은 부분적으로 알려진 명단의 소속 여부와 합계 구간을 다룹니다. `Grouping`은 배분 규칙에 선언하며 같은 범위와 같은 배분 단위에서 금액을 먼저 합산합니다. 배분과 무관한 법적 효과에는 원래 사건 입력을 사용합니다.
 
 [결합 검증](LexKernel/CrossDomainTests.lean)은 쟁점별 증거 판단, 명단의 정족수, 권능과 효력 범위를 한 의결 사례에서 함께 검사합니다. [배분 구체화 검사](../tests/relational-refinement.test.mjs)는 세 계약의 모든 분할을 양쪽 실행 경로로 대조합니다.

@@ -55,6 +55,15 @@ def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
 def StatutoryRule.claims (r : StatutoryRule) :=
   r.conclusions.map Judgment.canonical
 
+/-- A role-specific specification can bind either declaration of the
+    underlying relation without changing the actor assigned to that role. -/
+def StatutoryRule.declaresPosition (r : StatutoryRule) (p : Position) : Bool :=
+  r.claims.contains (Judgment.position p).canonical
+
+theorem StatutoryRule.declaresPosition_correlative (r : StatutoryRule) (p : Position) :
+    r.declaresPosition p.correlative = r.declaresPosition p := by
+  simp [StatutoryRule.declaresPosition,Judgment.canonical,correlative_identity]
+
 /-- Public references may be supplied by a producer or an external premise.
     A private named support path is never a stipulable judgment. -/
 def ConditionExpr.stipulationKeys (a : ConditionExpr) : List Judgment :=
@@ -161,12 +170,26 @@ def Program.primarySupport (p : Program) [p.OriginTable] (result : RefEvalResult
     (r : StatutoryRule) : Truth3 :=
   p.supportTruth result r r.primary
 
-/-- Every successful branch must depend positively on the named grant.
-    Reject even a mentioning branch if it can succeed without that grant. -/
+/-- Read a producer-specific power in the holder's direction. The subject's
+    correlative liability carries the same action, scope and source. -/
+def ConditionExpr.powerPath : ConditionExpr → Option (String × Position)
+  | .supportedBy id (.position p) =>
+    match canonicalPosition p with
+    | k@(.power ..) => some (id,k)
+    | _ => none
+  | _ => none
+
+theorem ConditionExpr.powerPath_correlative (id : String) (p : Position) :
+    (ConditionExpr.supportedBy id (.position p.correlative)).powerPath =
+      (ConditionExpr.supportedBy id (.position p)).powerPath := by
+  simp [ConditionExpr.powerPath,correlative_identity]
+
+/-- Every successful branch must depend positively on the named grant. -/
+def ConditionExpr.requiresPowerFrom (id : String) (p : Position) : ConditionExpr → Bool :=
+  ConditionExpr.requiresPositive fun leaf => leaf.powerPath == some (id,canonicalPosition p)
+
 def TransitionSpec.requiresGrant (s : TransitionSpec) : ConditionExpr → Bool :=
-  ConditionExpr.requiresPositive fun
-    | .supportedBy id key => id == s.power && key == .position (.power s.actor s.recipient {id := s.act})
-    | _ => false
+  ConditionExpr.requiresPowerFrom s.power (.power s.actor s.recipient {id := s.act})
 
 /-- Repeatedly remove sinks. Every remaining edge must be accounted for
     before accepting even a currently inactive supersession declaration. -/
@@ -206,7 +229,7 @@ private def checkEffects (rules : List StatutoryRule) : Except String Unit := do
 /-- Every successful branch of an immediate exercise needs a positive
     producer-specific power. Other prerequisites can vary by branch. -/
 private def requiresPower : ConditionExpr → Bool :=
-  ConditionExpr.requiresPositive fun | .supportedBy _ (.position (.power ..)) => true | _ => false
+  ConditionExpr.requiresPositive (·.powerPath.isSome)
 
 /-- Check all public reads against the declared vocabulary, before
     selecting a date or a test slice. This adds no support to a program. -/
@@ -270,7 +293,7 @@ def checkRuleStructure (packages : List StatutePackage) : Except String Declarat
     checkRosterDecl r
     if let some s := r.obligation then
       let .duty .. := s.duty | throw ("expected duty: " ++ r.id)
-      unless r.conclusions.contains (.position s.duty) && !s.performances.isEmpty &&
+      unless r.declaresPosition s.duty && !s.performances.isEmpty &&
           ![s.objectId,s.jurisdiction].any isBlankString do
         throw ("unbound obligation: " ++ r.id)
       if let some a := s.accrual then
