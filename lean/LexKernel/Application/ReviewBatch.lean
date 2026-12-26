@@ -108,8 +108,8 @@ def execute {registry} (catalog : Catalog registry) (profiles : List Grounding.P
   let revised ← Hypothetical.projectMany registry (judgments.map (·.2.finding))
   let records ← judgments.mapM fun ⟨row,f⟩ => audit policy revised row f
   let (laws,c,_) ← ground revised profiles constraints dispute raw
-  let result ← evaluate laws c [] none (← parseEffectQuery dispute)
+  let result ← evaluate laws c [] none (← parseEffectQuery dispute) (audience := .publicResult)
   return .mkObj [("asOf",.str asOf.iso),("normReviews",toJson records),
-    ("dispute",← withRecordVisibility dispute c result)]
+    ("dispute",result)]
 
 end LexKernel.Application.ReviewBatch

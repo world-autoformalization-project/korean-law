@@ -79,6 +79,25 @@ test("a review and its dispute bind independently over the same statutory text",
   assert.equal(effect.projected[0].untilExclusive,effect.boundary);
 });
 
+test("a dispute publishes the decision without adapter-only observations or slot keys",()=>{
+  const timeline={...dispute.timeline,disclosed:{completedAgeAtActYears:"2026-10-15"}};
+  const request={...batch(entry("proofSlotIds")),dispute:{...dispute,timeline}};
+  const direct=ok(request,kernel);
+  const result=ok(request);
+  assert.deepEqual(result,direct);
+  assert.equal(result.normReviews[0].id,"proofSlotIds");
+  assert.equal(result.dispute.rules["RULE-CA-9"].epistemic,"true");
+  for(const side of [result,result.dispute]) {
+    for (const key of ["admittedObservations","proofSlotIds","jointSlots","relationSupport"]) {
+      assert.ok(!(key in side));
+    }
+  }
+  // The ordinary Lean stream is also used by optional adapters.
+  const ordinary=ok(request.dispute,kernel);
+  assert.deepEqual(ordinary.admittedObservations,["completedAgeAtActYears"]);
+  assert.ok(Array.isArray(ordinary.proofSlotIds));
+});
+
 test("independent effects commute, identical copies collapse and original reasons stay distinct",()=>{
   const a=entry("a"),b=entry("b",limited),c=entry("c",base,"CA-ART-13","a","case","2021-12-09");
   const first=ok(batch(c,b,a,a)), second=ok(batch(a,b,c));

@@ -88,10 +88,14 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("epistemic",both d.epistemic),("adjudicative",both d.adjudicative),
       ("pleadingClosure",both d.closure)])
 
+inductive ReportAudience where
+  | adapter
+  | publicResult
+
 @[nospecialize] private def render {laws raw slice} (base : Assessment laws raw slice)
     [base.program.OriginTable]
     (sensitivity : Option String) (query : Option EffectQuery)
-    (slots : Option Ports.SlotAnalysis.Query) : Except String Json := do
+    (slots : Option Ports.SlotAnalysis.Query) (audience : ReportAudience) : Except String Json := do
   let p := base.program
   let c := base.input
   let indexed : List (StatutoryRule × Nat) := p.rules.zip (List.range p.rules.length)
@@ -167,12 +171,14 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     Json.mkObj [("producer",.str id),("key",judgment k)]
   let result := Json.mkObj (inputDiagnosticFields base.diagnostics ++ [
     ("normativeConflicts",normativeConflicts p c d),
-    ("proofSlotIds",toJson (trace.proofSlotIds none)),
     ("supportGaps",toJson missingPaths),("coverageGaps",toJson gaps),("convergence",.str (classify trace.graph d.closure)),
     ("transitions",toJson transitions),
     ("obligations",toJson (obligationRows layers)),
     ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")),
     ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)])
+  let result := match audience with
+    | .adapter => result.setObjVal! "proofSlotIds" (toJson (trace.proofSlotIds none))
+    | .publicResult => result
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
   let groups := p.inquiries
@@ -189,20 +195,22 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
 
 def evaluateSelected {laws raw slice} (selection : Selection laws raw slice)
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
-    (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
+    (slots : Option Ports.SlotAnalysis.Query := none)
+    (audience : ReportAudience := .adapter) : Except String Json := do
   if query.any (fun q => raw.timeline.asOf.lt q.legalDate) then throw "legalDate after record cutoff"
-  render (← assessSelection selection) sensitivity query slots
+  render (← assessSelection selection) sensitivity query slots audience
 
 def evaluate (laws : List StatutePackage) (c : Case) (slice : List String := [])
     (sensitivity : Option String := none) (query : Option EffectQuery := none)
-    (slots : Option Ports.SlotAnalysis.Query := none) : Except String Json := do
-  evaluateSelected (← selectProgram laws c slice) sensitivity query slots
+    (slots : Option Ports.SlotAnalysis.Query := none)
+    (audience : ReportAudience := .adapter) : Except String Json := do
+  evaluateSelected (← selectProgram laws c slice) sensitivity query slots audience
 
 /-- Sharing a catalog preserves both the full report and every failure. -/
 theorem evaluate_with_catalog {laws} (catalog : Catalog laws) (c : Case) (slice : List String)
-    (sensitivity : Option String) (query : Option EffectQuery) (slots : Option Ports.SlotAnalysis.Query) :
-    (do evaluateSelected (← catalog.select c slice) sensitivity query slots) =
-      evaluate laws c slice sensitivity query slots := by
+    (sensitivity : Option String) (query : Option EffectQuery) (slots : Option Ports.SlotAnalysis.Query) (audience : ReportAudience := .adapter) :
+    (do evaluateSelected (← catalog.select c slice) sensitivity query slots audience) =
+      evaluate laws c slice sensitivity query slots audience := by
   rw [catalog.one_off]
   rfl
 

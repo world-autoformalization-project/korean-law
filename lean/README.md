@@ -76,6 +76,7 @@
 - [배분](LexKernel/Application/Allocation.lean)은 관계별 원본 입력에서 슬롯과 조건 분기에 쓰는 키의 자료 종류를 확인한 뒤 기준일에 보이는 자료만 묶습니다. 공개일이 기준일보다 늦은 자료도 잘못된 키로 제출하면 오류입니다.
 - `roleBindings`에는 [지위와 대항력 판단의 당사자](LexKernel/Semantics/Relations.lean), [동일인·집단·범위 역할](LexKernel/Semantics/Grouping.lean)만 지정합니다. 범위 역할을 다시 지정하면 행의 `scope`와 같아야 합니다. [역할 검사 예시](../tests/relations.test.mjs)를 참조하세요.
 - 단건의 `proofSlotIds`와 배분의 `relationSupport[].proofSlotIds`는 선택한 분기와 과거 이력에서 읽는 증거 슬롯입니다. 배분에서는 각 관계의 개별 규칙과 [공동 금액·자격 규칙](../docs/semantics/relations.md)을 각각 실제로 평가한 자료에서 추적합니다. `boundEffects`, `boundFindings`, `boundValidities`와 충돌 쌍의 `support.records`에는 해당 결론을 지지한 관계별 슬롯과 합의 의존성이 있습니다. [해석 어댑터](../src/interpretive/README.md)는 이 정보를 사용해 출처를 표시합니다.
+- `Application.ReportAudience.adapter`는 단건과 공동 사건의 Lean 응답에 `proofSlotIds`를 추가합니다. 단건은 날짜가 지정된 관찰이 있으면 `admittedObservations`도 반환합니다. 공동 사건의 `jointSlots`와 배분의 `relationSupport`도 이 해석 단계에서 사용합니다. [일괄 심사](../docs/semantics/review-batch.md)의 본안은 `.publicResult`로 평가해 제안용 자료를 만들지 않습니다. [Rust의 공개 변환](../src/interpretive/mod.rs)은 `lexctl eval` 응답을 내보내기 전에 이 네 필드를 제거합니다.
 
 `lexkernel export`는 감사용 `lexkernel/1` 전체 트리를 출력합니다. 커널에 파일 I/O, 해석 플러그인, 법령명에 의존하는 분기를 넣지 마세요.
 

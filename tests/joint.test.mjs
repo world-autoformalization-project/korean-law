@@ -63,6 +63,9 @@ test("one program uses the exact vote, service and office at each bill and appoi
   );
   const [q] = run([input],true);
   assert.equal(q.error,undefined);
+  for (const key of ["jointSlots","proofSlotIds","admittedObservations","relationSupport"]) {
+    assert.ok(!(key in q));
+  }
   assert.equal(q.instances.length,input.joint.length);
   assert.equal(published(q,"B"),"false");
   assert.equal(status(q,"law-B","RULE-KR-53-1"),"true");
