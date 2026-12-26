@@ -48,3 +48,9 @@
 기존 [sensitivity](../../lean/LexKernel/Semantics/Analysis.lean)는 기록일에 미정인 모든 슬롯을 공급한 상태에서 도달 가능한 최대 12개 슬롯의 두 극을 비교한다. 기록일에 숨겨진 값도 미입력으로 본다. 이 분석은 각 행의 합의·전이 검사를 따로 수행하지 않으며 절차 종결의 규칙 채택만 비교한다. `DETERMINED_ACTIVE`와 `DETERMINED_INACTIVE`는 이 범위에서의 일치다. `current`와 다를 수 있다. `critical`은 양극의 평가가 달라지는 열이며 존재 여부 자체가 분기 선택에 미치는 효과까지 측정하지 않는다.
 
 선택 항목 `expressionCheck`를 true로 지정하면 [부분 입력의 공통값을 조건식 하나로 표현할 수 있는지](completion-boundary.md) 각 층과 출력별로 검사한다. 조건식으로 표현하지 못하는 경우 두 부분 입력과 통과한 행과 일치하지 않는 공통 구체화를 표시한다.
+
+## 심사 범위와 미정인 답의 구별
+
+민감도 분석과 명시적인 가정 비교에는 같은 심사 범위가 적용된다. 조건부 심사로 선언한 질문은 기록일에 심사가 선택되어야 답을 가정할 수 있다. 선택 전에는 실제 답이 미정이어도 민감도 분석의 `slots`와 `critical`에 넣지 않는다. 명시적인 열 지정은 빈 행 목록을 포함해 거절한다. 그 질문과 무관한 일반 질문은 그대로 가정할 수 있다.
+
+주택 용도 심사에서 `inquiries: ["HL-SLOT-2-RESIDENTIAL"]`를 선택하면 같은 심사에 속하는 일시사용 판단도 열리지만, 어느 쪽에도 답이 자동으로 입력되지 않는다. [일반 정리](../../lean/LexKernel/Semantics/Analysis.lean)의 `Program.mem_analysisSlots`와 [서로 다른 절차의 검사](../../lean/LexKernel/InquiryAnalysisTests.lean)를 참조한다.

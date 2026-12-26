@@ -57,3 +57,29 @@ test("inquiries preserve disclosure boundaries and reject ambiguous routing",()=
   }
   assert.match(run({slotInputs:both}).error,/requires explicit context/);
 });
+
+test("sensitivity and explicit trials require the same inquiry as a submitted assessment",()=>{
+  const rule="RULE-HL-11";
+  const query={rule,slots:[temporary]};
+  for(const record of [{},{facts:{...facts,housingUseDisputed:false}},
+    {facts:{...facts,housingUseDisputed:true},
+     timeline:{...base.timeline,disclosed:{housingUseDisputed:"2026-06-02"}}}]) {
+    const out=run({...record,sensitivity:rule});
+    assert.equal(group(out).requested,false);
+    assert.equal(out.sensitivity.current,"unknown");
+    assert.equal(out.sensitivity.status,"UNRESOLVED");
+    for(const k of [residential,temporary]) {
+      assert.ok(!out.sensitivity.slots.includes(k));
+      assert.ok(!out.sensitivity.critical.includes(k));
+    }
+    assert.match(run({...record,slotAnalysis:query}).error,/requires explicit context/);
+    assert.match(run({...record,slotAnalysis:{...query,assignments:[]}},true).error,
+      /requires explicit context/);
+  }
+  const active=run({inquiries:[residential],sensitivity:rule,slotAnalysis:query},true);
+  assert.equal(active.sensitivity.current,"unknown");
+  assert.equal(active.sensitivity.status,"CONTINGENT_ON_SLOTS");
+  assert.deepEqual(active.sensitivity.critical,[temporary]);
+  assert.equal(active.slotAnalysis.accepted,2);
+  assert.deepEqual(new Set(group(active).unanswered),new Set([residential,temporary]));
+});

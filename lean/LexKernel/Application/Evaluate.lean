@@ -35,7 +35,7 @@ def analysis (p : Program) (c : Case) (id : String)
     | .leaf .tFalse => "DETERMINED_INACTIVE"
     | .leaf .tUnknown => "UNRESOLVED"
     | .branch .. => "CONTINGENT_ON_SLOTS"
-  let keys := p.openSlots c
+  let keys := p.analysisSlots c
   let assessments := keys.filter p.legalSlotIds.contains
   let policy : List (String × Json) := if assessments.isEmpty then
       [("assumedStandard",.str "beyondReasonableDoubt")]
@@ -161,7 +161,7 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
     ("inputContradictions",toJson (← inputDiagnostics laws c)), ("procedure",.str (if c.procedure == .civilPleading then "civilPleading" else "openRecord")), ("rules",.mkObj results), ("judgments",toJson judgments), ("sensitivity",extra)]
   let legal := p.legalSlotIds
   let result := if legal.isEmpty then result else result.setObjVal! "legalSlotIds" (toJson legal)
-  let groups := Inquiry.groups laws
+  let groups := p.inquiries
   let result := if groups.isEmpty then result else result.setObjVal! "inquiryGroups"
     (toJson (groups.map fun g => Json.mkObj [
       ("questions",toJson g.questions),("requested",toJson (g.selected c)),
