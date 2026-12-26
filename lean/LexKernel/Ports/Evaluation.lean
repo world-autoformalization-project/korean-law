@@ -19,8 +19,7 @@ def checkedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except Str
   checkEvidenceKeys schema.observations j (!fixture)
   checkRequestedUnits schema.observations j
   let c ← parseCase j schema.inquiries
-  if !fixture then
-    unless c.stipulations.all (fun (k,_) => schema.stipulable.contains k) do throw "non-stipulable judgment"
+  if !fixture then c.checkOriginal schema.stipulable
   return c
 
 structure SingleInput where

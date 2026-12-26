@@ -193,4 +193,16 @@ theorem Case.stipulation_correlative (c : Case) (p : Position) :
     c.stipulation (.position p.correlative) = c.stipulation (.position p) := by
   simp [stipulation,Judgment.canonical,correlative_identity]
 
+/-- Ordinary submissions are distinct from an internal stage's derived
+    record. A declaration authorizes a judgment in either correlative
+    form, never another judgment with a similar display name. -/
+def Case.checkOriginal (c : Case) (allowed : List Judgment) : Except String Unit :=
+  if c.derivedKeys.isEmpty then
+    if decide (c.stipulations.map (·.1.canonical)).Nodup then
+      if c.stipulations.all (fun x =>
+          allowed.any (·.canonical == x.1.canonical)) then .ok ()
+      else .error "non-stipulable judgment"
+    else .error "duplicate stipulation"
+  else .error "expected original observations"
+
 end LexKernel

@@ -122,7 +122,8 @@ def checkVisibility (raw : Case) (slots : List String) : Except String Unit := d
     be discarded. Keep per-assignment errors in the caller's trial log. -/
 def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots : List String) :
     Except String ((Fin slots.length → Bool) → Except String Observation) := do
-  let base ← assess laws raw
+  let catalog ← prepareCatalog laws
+  let base ← assessSelection (← catalog.select raw)
   let p := base.program
   let c := base.input
   let (_,observe) ← target p id
@@ -133,9 +134,9 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let legal := p.legalSlotIds
   return fun bits => do
     let a := slots.zip (Array.ofFn bits).toList
-    return observe (← checkedDecision p (supply c a legal))
+    return observe (← checkedDecision (← catalog.select (supply c a legal)))
 
-/-- Reuse only the selection of editions, keyed by dates. Every candidate
+/-- Reuse the linked declarations. Every new record rechecks observations,
     recompiles guards, freezes historical premises and runs the fixed point. -/
 @[nospecialize] def analyze {laws raw slice} (base : Assessment laws raw slice)
     [base.program.OriginTable] (q : Ports.SlotAnalysis.Query) : Except String Json := do
@@ -144,6 +145,7 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   let c := base.input
   let d := base.decision
   let choices ← q.choices
+  let catalog ← prepareCatalog laws
   let (r,observe) ← target p q.rule
   let sites := p.slotSites
   let owners := laws.flatMap fun m => m.declaredRuleIds.map (·,m.statuteId)
@@ -165,13 +167,13 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
   for a in choices do
     let updated := supply c a legal
     let values := ("assignment",toJson (a.map Prod.snd))
-    match checkedDecision p updated with
+    match catalog.select updated slice >>= assessSelection with
     | .error reason => rows := rows.push (Json.mkObj [values,("error",.str reason)])
-    | .ok decision =>
-      let sample := observe decision
+    | .ok trial =>
+      let sample := observe trial.decision
       accepted := (← profile q.slots.length a,sample) :: accepted
       rows := rows.push (Json.mkObj [values,("decision",layers reading sample),
-        ("inputContradictions",toJson (← inputDiagnostics laws updated))])
+        ("inputContradictions",toJson trial.diagnostics)])
   let result := Json.mkObj ([("rule",.str q.rule),("primary",judgment r.primary.canonical),
     ("scope",.str (if q.explicit.isSome then "listed" else "independent")),
     ("slots",toJson columns),

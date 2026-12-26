@@ -26,7 +26,7 @@ private def left := rule "left" claim
 private def right := rule "right" retry
 private def cuts : Split := [("one",["left","right"])]
 private def pack (rs : List StatutoryRule) : StatutePackage :=
-  {lawPath := "test",statuteId := "test",title := "test",rules := rs}
+  {lawPath := "test",statuteId := "test",title := "test",rules := rs,stipulable := [grant.key]}
 
 private def raw : Case where
   timeline := ⟨⟨2026,2,1⟩,fun _ => none⟩
@@ -117,8 +117,9 @@ private def constrained : Case :=
    fact := fun _ => none, slot := fun _ => none,
    stipulations := [(grant.key,.tFalse)]}
 private def status (r : StatutoryRule) : Except String (List Truth3) := do
-  let p ← buildProgram [pack [orig,r]] constrained
-  let d ← Application.checkedDecision p constrained
+  let selected ← selectProgram [pack [orig,r]] constrained
+  let p := selected.program
+  let d ← Application.checkedDecision selected
   return [d.closure.ruleTruth 0,d.closure.ruleTruth 2,p.normSupport d.closure grant]
 
 #guard (status attacker).toOption == some [.tUnknown,.tFalse,.tUnknown]
