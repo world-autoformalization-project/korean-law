@@ -109,8 +109,10 @@ fn review_boundaries_come_from_rule_identity_even_when_prose_contains_headings()
         }
     }
     let checked = audit::report(m, &sources, &links).unwrap();
-    let first = &checked.sections()[0];
+    let (first, sheet) = checked.reviews().next().unwrap();
     let original = first.render(None);
+    assert!(sheet.contains(&original));
+    assert!(sheet.contains("법령 "));
     assert!(original.contains("## Other · heading\nMore text"));
     assert!(original.contains("대조 항목"));
     assert_eq!(first.source["id"], id);
@@ -121,6 +123,85 @@ fn review_boundaries_come_from_rule_identity_even_when_prose_contains_headings()
     )]));
     assert!(labeled.contains(&first.render(Some("재검토"))));
     assert_eq!(original, first.render(None));
+}
+
+#[test]
+fn edition_policies_are_visible_and_traceable() {
+    let mut ir = registry();
+    let module = ir["modules"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|m| {
+            array(&m["rules"])
+                .unwrap()
+                .iter()
+                .any(|r| r.get("transition").is_some())
+        })
+        .unwrap();
+    let i = array(&module["rules"])
+        .unwrap()
+        .iter()
+        .position(|r| r.get("transition").is_some())
+        .unwrap();
+    let id = text(&module["rules"][i]["id"]).unwrap().to_owned();
+    let source = read(&format!(
+        "../src/laws/{}/source_texts.json",
+        text(&module["path"]).unwrap()
+    ))
+    .unwrap();
+    let mut links = read("../tests/trace.json").unwrap();
+    let phrase = links[&id][0]["phrase"].clone();
+    let fields = [
+        (
+            "closedHistory",
+            json!(true),
+            "이 규칙에 따른 도출 경로가 없다고 명시함",
+        ),
+        (
+            "terminatesState",
+            json!(true),
+            "전이 방향은 기존 상태의 종료",
+        ),
+        ("transitionExpiry", json!("survives"), "존속 (survives)"),
+    ];
+    for (key, value, _) in &fields {
+        module["rules"][i][*key] = value.clone();
+    }
+    let report = audit::report(module, &source, &links)
+        .unwrap()
+        .render(&Default::default());
+    for (key, value, label) in &fields {
+        assert!(report.contains(label));
+        module["rules"][i][*key] = json!("typo");
+        assert!(audit::report(module, &source, &links).is_err());
+        module["rules"][i][*key] = value.clone();
+    }
+    for (policy, label) in [
+        ("terminates", "종료 (terminates)"),
+        ("unresolved", "존속 여부 미정 (unresolved)"),
+    ] {
+        module["rules"][i]["transitionExpiry"] = json!(policy);
+        assert!(audit::report(module, &source, &links)
+            .unwrap()
+            .render(&Default::default())
+            .contains(label));
+    }
+    module["rules"][i]["transitionExpiry"] = json!("survives");
+    for (key, value, _) in fields {
+        links[&id].as_array_mut().unwrap().push(json!({
+            "phrase":phrase, "path":format!("/{key}"), "expected":value
+        }));
+        audit::report(module, &source, &links).unwrap();
+        let changed = if value.is_boolean() {
+            json!(false)
+        } else {
+            json!("terminates")
+        };
+        module["rules"][i][key] = changed;
+        assert!(audit::report(module, &source, &links).is_err());
+        module["rules"][i][key] = value;
+    }
 }
 
 #[test]

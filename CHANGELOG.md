@@ -253,6 +253,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve ordered party and object bindings in transition records and state ports across direct and adapted exercises.
 - Reject cross-stage reuse of a factual, slot or quantity key with a different declaration in a shared case.
 - Reject duplicate amount names, overlapping table rows and unbound lookups before evaluation or export can select different amounts.
+- Show module constraints, rule metadata, historical and transition policies, and static judgment links in source comparisons. Reject unclassified fields.
 - Validate civil judgment records and allocation rows before amount limits or disclosure cutoffs can hide malformed observations.
 - Keep a change unresolved when the evidence and procedural decision disagree, while retaining independently established blockers.
 - Carry the identified bill, application or seat through the obligation record without replacing the separate exercise identifier.

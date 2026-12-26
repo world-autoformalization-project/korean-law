@@ -2,13 +2,16 @@
 
 기계 검사는 원문 해시와 표현식 연결을 확인합니다. 법률적 의미 일치는 검토 대기 중입니다.
 
+법령 KR-LAW-PROMULGATION · 모듈 statutes/promulgation_act
+
 ## RULE-PROM-13 · 제13조 — 특별한 규정이 없는 대통령령의 시행 대기기간 경과
 
 > 대통령령, 총리령 및 부령은 특별한 규정이 없으면 공포한 날부터 20일이 경과함으로써 효력을 발생한다.
 
 원문 PROM-ART-13 · SHA-256 8fc8094171f2f1295032f89ac88a8a478b904488c44b0f5b0810fb4bbacf7fc4
 
-- 적용 기준 asOf · 2018-10-16부터 미정까지(종료일 제외)
+- 법률(위계 5) · 구성 규범 · 강행성 있음 · 문언 한정 · 주장자 president
+- 적용 기준 asOf · 2018-10-16부터 (종료일 미정)
 - 요건 (이 대통령령의 시행일에 특별한 규정이 없음 (decreeNoSpecialCommencement) 그리고 decreePublicationDate + 21일 ≤ 평가일)
 - 예외 없음
 - 도출 제도적 사실 decree_default_wait_elapsed(decree)

@@ -93,7 +93,7 @@ impl<'a> Materials<'a> {
             let path = text(&module["path"])?;
             let records = &sources[path];
             let report = audit::report(module, records, &links)?;
-            for section in report.sections() {
+            for (section, comparison) in report.reviews() {
                 let id = section.id;
                 ensure!(
                     id.starts_with(|c: char| c.is_ascii_alphanumeric())
@@ -105,7 +105,7 @@ impl<'a> Materials<'a> {
                 let sheet = json!({
                     "schema":"review/2","contextSha256":context,
                     "focus":{"rule":section.rule,"source":section.source,"trace":links[id],
-                       "comparison":section.render(None),"module":path},
+                       "comparison":comparison,"module":path},
                     "directExamples":examples.remove(id).unwrap_or_default(),
                     "annotation":{"reviewer":"","reviewedOn":"","decision":"pending","rationale":"","evidence":""}
                 });

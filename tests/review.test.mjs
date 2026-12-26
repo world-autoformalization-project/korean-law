@@ -16,6 +16,7 @@ test("external comparison binds the exact text, trace, assumptions and examples"
   const sheet = JSON.parse(result.stdout);
   assert.equal(sheet.annotation.decision,"pending");
   assert.ok(sheet.focus.comparison.includes(sheet.focus.source.verbatimText));
+  assert.ok(sheet.focus.comparison.includes("모듈 "+sheet.focus.module));
   assert.ok(sheet.focus.trace.length>0 && sheet.directExamples.length>0);
   assert.notEqual(run(ruleId,sheet).status,0);
   Object.assign(sheet.annotation,{decision:"needsChanges",reviewer:"fixture",rationale:"test-only objection"});
