@@ -337,12 +337,17 @@ theorem Resolution.selection_eq (r : Resolution laws c slice ctx d ws) :
   obtain ⟨plans,h⟩ := r.evaluated
   exact congrArg Outcome.selection h
 
+private theorem chosen_eval (usePleading : Bool) (x y : Frame) :
+    let chosen := if usePleading then (x, x.eval) else (y, y.eval)
+    chosen.2 = chosen.1.eval := by
+  cases usePleading <;> rfl
+
 theorem Resolution.closure_eq (r : Resolution laws c slice ctx d ws) :
     r.decision.closure = r.operative.eval := by
   obtain ⟨plans,h⟩ := r.evaluated
   rw [h]
-  simp only [evaluate]
-  split <;> rfl
+  let run := fun layer => augment ((withPremises r.selected.program d).frame c layer) plans
+  exact chosen_eval (c.procedure == .civilPleading) (run .pleadingClosure) (run .adjudicative)
 
 theorem Resolution.environment_eq (r : Resolution laws c slice ctx d ws) :
     r.operative.env = r.selection.environment c.atRecord ∧
