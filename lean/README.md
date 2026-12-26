@@ -6,6 +6,8 @@
 
 증거 입력의 `proved`와 `disproved`는 `kind`와 `std`만 받는다. `unproven`에만 미증명 보고의 `burdenBearer`가 필요하다. [증명책임 규칙](../docs/semantics/burden-of-proof.md)이 그 보고를 채택할 조건을 정한다.
 
+[요건의 미충족](LexKernel/NormativeIR/Rule.lean)은 `r.unmetRequirement criterion`으로 작성할 수 있다. 기본 대상은 주결론이다. 추가결론을 검사할 때는 `r.unmetRequirementFor criterion key owned`에 그 판단이 r의 결론 중 하나임을 보이는 증명을 전달한다. 규정 r이 유효하고 지정한 요건의 평가와 선택한 공개 결론이 모두 거짓이어야 한다. 다른 근거가 같은 결론을 지지하면 이 경로가 막힌다. 요건을 직접 지정하는 이유는 규칙 전체에 관할이나 날짜처럼 독립적인 조건이 있을 수 있기 때문이다. 소비하는 규칙의 주장자와 부정 위치에서 평가되므로 증명책임을 대조한다. [양쪽 경계의 동치 정리](LexKernel/Semantics/PositiveSupport.lean)와 [반례](LexKernel/UnmetRequirementTests.lean)에서 미입력·미증명·다른 근거·적용 배제·무효화를 구분한다. 별도의 부인 명제가 필요하면 명시적으로 선언한다.
+
 [판단의 동일성](LexKernel/NormativeIR/Judgment.lean)은 선언과 실행 양쪽에서 같은 타입을 쓴다. `Judgment.ir`는 정규화된 판단을 보존한다. `Judgment.ir_eq_iff_mem_views`는 실행 키가 일치할 필요충분조건이 공개된 관점 중 하나에 속하는 것임을 증명한다. JSON은 내보낼 때만 구성한다.
 
 | 경계 | 책임 |

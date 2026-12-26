@@ -62,4 +62,35 @@ theorem Program.active_requiresPositive (p : Program) (c : Case)
   · intro _ _ h
     exact h
 
+/-- An exact characterization in the same split state as the caller.
+    A definite finding needs a definitely failed criterion, while a merely
+    possible failure supplies at most the upper bound. Neither projection
+    may discard an alternative producer or a possible invalidation. -/
+theorem Program.unmetRequirementFor_bounds (p : Program) (c : Case) (prog : CoreProgram)
+    (env : CaseEnv) (l : EvalLayer) (who : String) (pos neg : List Bool)
+    (r : StatutoryRule) (criterion : ConditionExpr)
+    (key : Judgment) (owned : key ∈ r.conclusions) :
+    let run := fun n e => evalCondPolarity prog env l who n pos neg (p.lower c l who n e)
+    let result := run false (r.unmetRequirementFor criterion key owned)
+    let valid := run false (.normValid r.id)
+    let basis := run true criterion
+    let finding := run true (.judgment key)
+    isDefTrue result = (isDefTrue valid && (isDefFalse basis && isDefFalse finding)) ∧
+    canBeTrue result = (canBeTrue valid && (canBeFalse basis && canBeFalse finding)) := by
+  simp only [StatutoryRule.unmetRequirementFor,Program.lower,eval_cAnd,eval_cNot,
+    Bool.not_false,isDefTrue_abAnd,canBeTrue_abAnd,isDefTrue_abNot,canBeTrue_abNot,
+    and_self]
+
+theorem Program.unmetRequirement_bounds (p : Program) (c : Case) (prog : CoreProgram)
+    (env : CaseEnv) (l : EvalLayer) (who : String) (pos neg : List Bool)
+    (r : StatutoryRule) (criterion : ConditionExpr) :
+    let run := fun n e => evalCondPolarity prog env l who n pos neg (p.lower c l who n e)
+    let result := run false (r.unmetRequirement criterion)
+    let valid := run false (.normValid r.id)
+    let basis := run true criterion
+    let finding := run true (.judgment r.primary)
+    isDefTrue result = (isDefTrue valid && (isDefFalse basis && isDefFalse finding)) ∧
+    canBeTrue result = (canBeTrue valid && (canBeFalse basis && canBeFalse finding)) :=
+  p.unmetRequirementFor_bounds c prog env l who pos neg r criterion r.primary (.head _)
+
 end LexKernel
