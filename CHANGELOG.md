@@ -233,6 +233,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Validate dated selections and transition projections in both effect interpreters and tie every result to the complete request and its successful execution.
+- Reject missing or duplicate joint producers, fabricated imports and unbound outputs, and retain interpretation records from every joined branch.
 - Check source and interpretation identity on each split path and prove preservation of both accepted assessments in a rule partition report.
 - Attribute amounts, legal fictions and shares to their producer’s primary support. Show confirmed debt and payment amounts only on established paths in each evidence layer.
 - Apply the same grant-rank and authority checks to correlative positions and recognize a debt declared through the creditor’s claim.

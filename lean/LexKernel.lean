@@ -50,6 +50,7 @@ import LexKernel.RosterAnalysisTests
 import LexKernel.AllocationTests
 import LexKernel.ScopedEffectTests
 import LexKernel.GroundingTests
+import LexKernel.JointCoverageTests
 import LexKernel.HistoryTests
 import LexKernel.LocalEffectTests
 import LexKernel.CausalCompositionTests

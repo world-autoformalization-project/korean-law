@@ -372,3 +372,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 - [공동 사건](LexKernel/Application/Requests.lean)은 입력 행으로부터 등록된 규칙을 구체화하고 각 행의 관측 범위를 검사한 뒤 재직 및 효과를 계산합니다.
 - [일괄 심사](LexKernel/Application/ReviewBatch.lean)는 각 기록의 주체, 대상 판본, 결정일과 공개일을 대조한 뒤 그 기록에서 성립한 변경만 분쟁에 반영합니다.
 - [독립 논증](LexKernel/Application/Arguments.lean)은 쟁점 및 단계와 우선관계를 읽고 공통 평가기를 사용합니다. 성문법의 지지 경로와 이력 추적은 [별도 모듈](LexKernel/Semantics/SupportTrace.lean)에 있습니다.
+
+[공동 사건](../docs/semantics/relations.md)의 전개는 제출한 행과 규칙 주소의 대응을 보존합니다. 다른 행의 전제는 명단에 실제로 들어 있는 행에서만 가져오며, 각 결론의 이름은 생산한 행에서 정합니다.
