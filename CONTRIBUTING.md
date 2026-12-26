@@ -87,6 +87,8 @@ If you use the Python [`pre-commit`](https://pre-commit.com/) framework, `.pre-c
 
 ### Running the CI suites locally
 
+The [verification action](.github/actions/verification-tools/action.yml) loads [elan v4.5.0](https://github.com/leanprover/elan/releases/tag/v4.5.0) on Linux and [TLC v1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0) for model checking. When updating these tools, compare the SHA-256 digests with the release assets and update the asset URL and digest together. Lean itself follows [lean-toolchain](lean/lean-toolchain). Only downloads and transient installation failures are retried. Proof, scenario and model-checking failures are final for the attempt.
+
 `npm test` still builds both engines and runs the full Rust and Node test inventory. The hook runs that command in full. CI partitions the same Node files once per workflow. [The test plan](scripts/verification.mjs) assigns toolchain users to the native job, independent scenarios to workers, and kernel and adversarial tests to the final harness. It checks that all files occur exactly once before dispatch. Keep tests that invoke a compiler or rebuild the CLI in the native group.
 
 After a successful local build, use `node scripts/run.mjs test-suites` to list the scenario groups and `npm test -- --scenario-suite suite-1` to reproduce a single group. `npm run harness` builds locally and checks projections and integration tests. The CI jobs consume only the two tested binaries by artifact ID from the same run. The required harness job fails if the build or any group did not succeed. Lean proofs, TLC and repository hygiene keep separate required checks.
