@@ -167,4 +167,27 @@ private def division : Option (Nat × List Bool × List Bool) := do
 #guard (Amounts.divide debt 76).isNone
 #guard (Amounts.divide {debt with principal := none} 30).isNone
 
+-- A valid prior state is allowed without a requested change. It does not
+-- exempt the record from selection and transition validation.
+#guard (run [law] input [] "inspect" empty).toOption.map Result.answer == some .tFalse
+#guard (run [law] {input with timeline := {input.timeline with asOf := day 33}}
+    [] "inspect" (fun _ => .tTrue)).toOption.isNone
+#guard (run [law] {input with fact := fun _ => some (.number 1)}
+    [] "inspect" (fun _ => .tTrue)).toOption.isNone
+
+example {laws c layer requests target initial}
+    (r : Result laws c layer requests target initial) (_other : State) :
+    Result laws c layer requests target initial := by
+  fail_if_success exact ⟨point,[],_other⟩
+  fail_if_success exact (show Result laws c layer requests target _other from r)
+  fail_if_success exact {r with toTrace := {r.toTrace with observations := []}}
+  exact r
+
+example {laws c layer requests target initial message}
+    (failed : run laws c requests target initial layer = .error message) :
+    ¬ Nonempty (Result laws c layer requests target initial) := by
+  rintro ⟨r⟩
+  rw [r.replay] at failed
+  contradiction
+
 end LexKernel.LocalEffects.Tests

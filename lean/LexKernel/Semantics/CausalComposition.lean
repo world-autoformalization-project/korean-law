@@ -1,4 +1,3 @@
-import LexKernel.Semantics.CheckedResult
 import LexKernel.Semantics.LocalEffects
 import LexKernel.Semantics.CyclicComposition
 
@@ -63,32 +62,9 @@ theorem Clock.acyclic (c : Clock) (strict : c.joint = false) (d : Date) (a : Str
   obtain ⟨i,j,h,k,lt⟩ := p.increasing strict
   exact (Nat.ne_of_lt lt) (Option.some.inj (h.symm.trans k))
 
-/-- Keep the actual day, source selection and projected transitions together. -/
-structure Snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer) where
-  day : Date
-  program : Program
-  built : buildProgram laws (raw.withCutoff day) = .ok program
-  history : HistoryEffects
-  computed : program.effectsAt (raw.withCutoff day) layer = history
-  rows : List TransitionRecord
-  projected : history.transitions = .ok rows
+abbrev Snapshot := DatedEffects
 
 variable {laws : List StatutePackage} {raw : Case} {layer : EvalLayer}
-
-theorem Snapshot.at_own_date (s : Snapshot laws raw layer) (r : TransitionRecord)
-    (h : r ∈ s.rows) :
-    ∃ p rows, buildProgram laws (raw.withCutoff s.day) = .ok p ∧
-      (p.effectsAt (raw.withCutoff s.day) layer).transitions = .ok rows ∧ r ∈ rows := by
-  exact ⟨s.program,s.rows,s.built,by rw [s.computed,s.projected],h⟩
-
-private def snapshot (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
-    (d : Date) : Except String (Snapshot laws raw layer) := do
-  if raw.timeline.asOf.lt d || !d.isValid then throw "invalid causal date"
-  let c := raw.withCutoff d
-  let p ← certifyResult (buildProgram laws c)
-  let history := p.val.effectsAt c layer
-  let rows ← certifyResult history.transitions
-  return ⟨d,p.val,p.property,history,rfl,rows.val,rows.property⟩
 
 /-- A small well-formed fragment of the actual kernel language. -/
 structure Test where
@@ -409,7 +385,6 @@ private def equation (nodes : List Node) (initial : State) (clock : Clock)
     must not leak back through the unconstrained statutory path. -/
 private def checkBoundary (rules : List StatutoryRule) (nodes : List Node) (raw : Case) :
     Except String Unit := do
-  if !raw.stipulations.isEmpty || !raw.derivedKeys.isEmpty then throw "expected original observations"
   let claims := nodes.flatMap (·.rule.claims)
   let paths := nodes.map (·.rule.id)
   let norms := nodes.flatMap (·.rule.norms)
@@ -428,20 +403,63 @@ private def checkBoundary (rules : List StatutoryRule) (nodes : List Node) (raw 
       | .supportedBy id _ => paths.contains id
       | _ => false) then throw ("unconstrained exercise dependency: " ++ r.id)
 
-structure Result (laws : List StatutePackage) (raw : Case) (layer : EvalLayer) where
+structure Trace (laws : List StatutePackage) (raw : Case) (layer : EvalLayer) where
   days : List (Snapshot laws raw layer)
   goal : Equation
   actions : List Equation
 
-def Result.network (r : Result laws raw layer) := frame (r.goal :: r.actions)
-def Result.answer (r : Result laws raw layer) := r.network.eval.ruleTruth 0
+private def evaluate (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
+    (target : String) (initial : State) (clock : Clock) (valid : List String → Bool)
+    (has : Need → Bool) : Except String (Trace laws raw layer) := do
+  let catalog ← prepareCatalog laws
+  let rules := catalog.rules
+  let nodes := rules.filterMap node
+  checkBoundary rules nodes raw
+  unless valid (nodes.map (·.rule.id)) do throw "unknown causal endpoint"
+  let some goal := nodes.find? (·.rule.id == target) | throw ("unknown causal target: " ++ target)
+  let now ← DatedEffects.read catalog raw layer raw.timeline.asOf
+  let dates := nodes.filterMap (fun n => raw.atRecord.timeline.event n.event)
+  let earlier ← (dates.eraseDups.filter (·.lt now.day)).mapM (DatedEffects.read catalog raw layer)
+  let days := now :: earlier
+  let query := Snapshot.read now nodes initial clock none goal
+  return ⟨days,⟨target,.tTrue,[query]⟩,nodes.map (equation nodes initial clock has days)⟩
+
+private def compute (laws : List StatutePackage) (raw : Case) (needs : List Need) (target : String)
+    (initial : State) (clock : Clock := {}) (layer := EvalLayer.adjudicative) :=
+  evaluate laws raw layer target initial clock
+    (fun ids => needs.all (fun e => ids.contains e.consumer && ids.contains e.source))
+    needs.contains
+
+/-- Distinct edge lists may compute the same trace. The certificate still
+    records the precise question, initial state, clock and edges supplied. -/
+structure Result (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
+    (needs : List Need) (target : String) (initial : State) (clock : Clock)
+    extends Trace laws raw layer where
+  private mk ::
+  computed : compute laws raw needs target initial clock layer = .ok toTrace
+
+def run (laws : List StatutePackage) (raw : Case) (needs : List Need) (target : String)
+    (initial : State) (clock : Clock := {}) (layer := EvalLayer.adjudicative) :
+    Except String (Result laws raw layer needs target initial clock) :=
+  (certifyResult (compute laws raw needs target initial clock layer)).map fun r => ⟨r.val,r.property⟩
+
+variable {needs : List Need} {target : String} {initial : State} {clock : Clock}
+
+theorem Result.replay (r : Result laws raw layer needs target initial clock) :
+    run laws raw needs target initial clock layer = .ok r := by
+  unfold run
+  rw [certifyResult_ok r.computed]
+  rfl
+
+def Result.network (r : Result laws raw layer needs target initial clock) := frame (r.goal :: r.actions)
+def Result.answer (r : Result laws raw layer needs target initial clock) := r.network.eval.ruleTruth 0
 
 /-- Acceptance is indexed separately from state. A successful termination
     can leave a false state, and another producer can supply the same state. -/
-def Result.action (r : Result laws raw layer) (i : Fin r.actions.length) :=
+def Result.action (r : Result laws raw layer needs target initial clock) (i : Fin r.actions.length) :=
   r.network.eval.ruleTruth (i.val + 1)
 
-theorem Result.requires (r : Result laws raw layer) (i : Fin r.actions.length)
+theorem Result.requires (r : Result laws raw layer needs target initial clock) (i : Fin r.actions.length)
     (accepted : r.action i = .tTrue) :
     (r.actions.get i).base = .tTrue ∧
       ∀ t ∈ (r.actions.get i).needs, holds r.network t = true := by
@@ -452,46 +470,27 @@ theorem Result.requires (r : Result laws raw layer) (i : Fin r.actions.length)
 
 /-- All solutions of the alternating least-fixed-point equations agree
     on each determined answer, including for negative cycles. -/
-theorem Result.definite (r : Result laws raw layer) (other : RefEvalResult)
+theorem Result.definite (r : Result laws raw layer needs target initial clock) (other : RefEvalResult)
     (stable : r.network.Stable other) (settled : r.answer ≠ .tUnknown) :
     other.ruleTruth 0 = r.answer := by
   have hi : 0 < r.network.size := by simp [Frame.size,network,frame]; omega
-  obtain ⟨lo,up⟩ := r.network.encloses stable
-  have lower := lo 0 hi
-  have upper := up 0 hi
-  have ok := stable.consistent 0 hi
-  unfold answer at *
-  unfold RefEvalResult.ruleTruth at *
-  cases a : getBool r.network.eval.lower 0 <;> cases b : getBool r.network.eval.upper 0 <;>
-    cases x : getBool other.lower 0 <;> cases y : getBool other.upper 0 <;> simp_all
+  exact r.network.definite stable ⟨0,hi⟩ settled
 
-private def evaluate (laws : List StatutePackage) (raw : Case) (layer : EvalLayer)
-    (target : String) (initial : State) (clock : Clock) (valid : List String → Bool)
-    (has : Need → Bool) : Except String (Result laws raw layer) := do
-  let rules ← checkedRules laws
-  let nodes := rules.filterMap node
-  checkBoundary rules nodes raw
-  unless valid (nodes.map (·.rule.id)) do throw "unknown causal endpoint"
-  let some goal := nodes.find? (·.rule.id == target) | throw ("unknown causal target: " ++ target)
-  let now ← snapshot laws raw layer raw.timeline.asOf
-  let dates := nodes.filterMap (fun n => raw.atRecord.timeline.event n.event)
-  let earlier ← (dates.eraseDups.filter (·.lt now.day)).mapM (snapshot laws raw layer)
-  let days := now :: earlier
-  let query := now.read nodes initial clock none goal
-  return ⟨days,⟨target,.tTrue,[query]⟩,nodes.map (equation nodes initial clock has days)⟩
-
-def run (laws : List StatutePackage) (raw : Case) (needs : List Need) (target : String)
-    (initial : State) (clock : Clock := {}) (layer := EvalLayer.adjudicative) :=
-  evaluate laws raw layer target initial clock
-    (fun ids => needs.all (fun e => ids.contains e.consumer && ids.contains e.source))
-    needs.contains
+private theorem forget (laws : List StatutePackage) (raw : Case) (needs : List Need)
+    (target : String) (initial : State) (clock : Clock) (layer : EvalLayer) :
+    (run laws raw needs target initial clock layer).map Result.toTrace =
+      compute laws raw needs target initial clock layer := by
+  unfold run
+  apply certifyResult_forget
+  intro a; rfl
 
 /-- Extensional equality includes permutations, duplicates and arbitrary
     reordering of dependent edges. Diagnostics and the full WFS agree. -/
 theorem same_edges (laws : List StatutePackage) (raw : Case) {a b : List Need}
     (same : ∀ e, e ∈ a ↔ e ∈ b) (target : String) (initial : State) (clock : Clock)
     (layer : EvalLayer) :
-    run laws raw a target initial clock layer = run laws raw b target initial clock layer := by
+    (run laws raw a target initial clock layer).map Result.toTrace =
+      (run laws raw b target initial clock layer).map Result.toTrace := by
   have mem : a.contains = b.contains := by
     funext e
     apply Bool.eq_iff_iff.mpr
@@ -500,11 +499,12 @@ theorem same_edges (laws : List StatutePackage) (raw : Case) {a b : List Need}
     intro p
     apply Bool.eq_iff_iff.mpr
     simp only [List.all_eq_true,same]
-  simp only [run,mem,checks]
+  simp only [forget,compute,mem,checks]
 
 theorem order_independent (laws : List StatutePackage) (raw : Case) {a b : List Need}
     (h : a.Perm b) (target : String) (initial : State) (clock : Clock) (layer : EvalLayer) :
-    run laws raw a target initial clock layer = run laws raw b target initial clock layer :=
+    (run laws raw a target initial clock layer).map Result.toTrace =
+      (run laws raw b target initial clock layer).map Result.toTrace :=
   same_edges laws raw (fun _ => h.mem_iff) target initial clock layer
 
 end LexKernel.CausalComposition

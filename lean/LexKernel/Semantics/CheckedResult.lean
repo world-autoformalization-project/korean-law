@@ -19,4 +19,9 @@ theorem certifyResult_forget {ε α β : Type} (x : Except ε α)
   | error => rfl
   | ok a => exact congrArg Except.ok (inverse ⟨a,rfl⟩)
 
+theorem certifyResult_ok {ε α : Type} {x : Except ε α} {v : α} (h : x = .ok v) :
+    certifyResult x = .ok ⟨v,h⟩ := by
+  subst x
+  rfl
+
 end LexKernel

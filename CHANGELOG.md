@@ -225,6 +225,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Validate dated selections and transition projections in both effect interpreters and tie every result to the complete request and its successful execution.
 - Bind statutory argument results to the selected laws, record and warrants, and prove agreement with the history evaluator at procedural closure.
 - Resolve declared public argument premises consistently across missing editions and external questions without granting authority to supply or attack an inactive rule.
 - Validate argument evidence against the original record and the complete statutory observation vocabulary before applying disclosure dates.
