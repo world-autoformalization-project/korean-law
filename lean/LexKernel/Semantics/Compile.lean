@@ -82,14 +82,22 @@ structure Program where
 def Program.declarationRules (p : Program) : List StatutoryRule :=
   if p.editions.isEmpty then p.rules else p.editions
 
+/-- Expanded rules and the exact schema derived from those rules.
+    This record alone does not certify that the public links are closed. -/
+structure DeclarationSet where
+  private mk ::
+  rules : List StatutoryRule
+  observations : ObservationKeys
+  schema : observations = ObservationKeys.ofRules rules
+
 /-- Check the complete, expanded vocabulary of stages reading one case.
     The identity of an observation survives module and edition boundaries. -/
-private def checkedObservations (rules : List StatutoryRule) : Except String ObservationKeys := do
+private def checkedObservations (rules : List StatutoryRule) : Except String DeclarationSet := do
   checkRosterSchema rules
   let observations := ObservationKeys.ofRules rules
   observations.check
   checkObservationSchema (rules.flatMap StatutoryRule.leaves) (rules.flatMap StatutoryRule.inputs)
-  return observations
+  return ⟨rules,observations,rfl⟩
 
 def checkSharedObservations (rules : List StatutoryRule) : Except String Unit :=
   discard (checkedObservations rules)
@@ -273,7 +281,7 @@ theorem checkJudgmentLinks_iff (rules : List StatutoryRule) (declared : List Jud
 
 /-- Structural checks shared by ordinary compilation and enactment replay.
     Public links still need the vocabulary of the respective declaration set. -/
-def checkRuleStructure (packages : List StatutePackage) : Except String (List StatutoryRule) := do
+def checkRuleStructure (packages : List StatutePackage) : Except String DeclarationSet := do
   let rules ← expandMutatis (packages.flatMap (·.rules))
   let ids := rules.map (·.id)
   if ids.any isBlankString then throw "blank rule identifier"
@@ -291,12 +299,12 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
   for k in targets ++ rules.flatMap (fun r => r.conclusions ++ r.rebuts) ++
       packages.flatMap (·.stipulable) do
     k.checkIdentity
-  let observations ← checkedObservations rules
+  let declarations ← checkedObservations rules
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)
   let caps := packages.flatMap (·.aggregateCaps)
   ObservationKeys.checkReservedUses leaves inputs tables
-  QuantitySchema.check rules observations.tableReads tables inputs caps
+  QuantitySchema.check rules declarations.observations.tableReads tables inputs caps
   let mut paymentEvents : List String := []
   for r in rules do
     unless r.claims.eraseDups == r.claims do throw (r.id ++ ": duplicate conclusion")
@@ -383,7 +391,7 @@ def checkRuleStructure (packages : List StatutePackage) : Except String (List St
           throw ("unknown support path: " ++ id)
       | .normValid id => unless ids.contains id do throw ("unknown norm: " ++ id)
       | _ => pure ()
-  return rules
+  return declarations
 
 /-- Both direct attacks require authority at least equal to the target.
     A superior text may instead condition its own exception on a lower
@@ -433,11 +441,14 @@ theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
 
 /-- Ordinary evaluation and export resolve public links exclusively
     from the supplied packages, including explicitly stipulable judgments. -/
-def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) := do
-  let rules ← checkRuleStructure packages
-  checkJudgmentLinks rules (packages.flatMap (·.stipulable))
-  checkOverrides rules []
-  return rules
+def linkDeclarations (packages : List StatutePackage) : Except String DeclarationSet := do
+  let declarations ← checkRuleStructure packages
+  checkJudgmentLinks declarations.rules (packages.flatMap (·.stipulable))
+  checkOverrides declarations.rules []
+  return declarations
+
+def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) :=
+  (linkDeclarations packages).map (·.rules)
 
 /-- With no static assignment, input may name a party in the rule or a procedural role. -/
 def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
@@ -571,20 +582,27 @@ theorem selectionKeys_retains (editions rules : List StatutoryRule)
     (selectionKeys editions rules external retained)[i]? = retained[i]? := by
   simp only [selectionKeys, List.getElem?_append_left h]
 
-/-- Raw temporal selection shared by independent linkers. Like the Program
-    constructor, this operates on expanded rules and provides no evidence
-    of admissibility. Use buildProgram or a validated enactment replay
-    for a checked assessment. -/
-def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List StatutoryRule)
-    (c : Case) (slice : List String) : Except String Program := do
-  let names := ObservationKeys.ofRules allRules
-  names.checkRecord c
-  let c := c.atRecord
+/-- A temporal selection and its own diagnostics. The visibility proof
+    ties this particular observation to the caller's raw record. -/
+structure SelectedInput (raw : Case) where
+  private mk ::
+  program : Program
+  input : Case
+  diagnostics : List String
+  visible : input = raw.atRecord
+
+/-- This operation does not validate public links. The ordinary catalog
+    and validated enactment plans supply their own link checks. -/
+def Internal.selectUnlinked (packages : List StatutePackage) (declarations : DeclarationSet)
+    (raw : Case) (slice : List String) : Except String (SelectedInput raw) := do
+  let allRules := declarations.rules
+  declarations.observations.checkRecord raw
+  let c := raw.atRecord
   let editions := allRules.filter fun r => slice.isEmpty || slice.contains r.id
   let rules := bindNorms editions (editions.filter (·.activeAt c))
   checkRosters rules c.rosters
   checkNumericFacts rules c
-  let _ ← inputDiagnostics packages c
+  let diagnostics ← inputDiagnostics packages c
   for r in rules do
     for leaf in r.leaves do
       if let .fact key _ _ bearer role policy := leaf then
@@ -601,12 +619,19 @@ def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List St
     fun k => !allRules.any (fun r => r.claims.contains k)
   let keys := selectionKeys editions rules externalPremises []
   let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
-  return ⟨rules,keys,tables,uncovered,editions,
+  let program : Program := ⟨rules,keys,tables,uncovered,editions,
     !slice.isEmpty,externalPremises,[],Inquiry.groups packages⟩
+  return ⟨program,c,diagnostics,rfl⟩
+
+/-- The reference computation, including diagnostics and the particular
+    visible record. Its projection is the public mathematical builder. -/
+def selectInput (packages : List StatutePackage) (raw : Case)
+    (slice : List String := []) : Except String (SelectedInput raw) := do
+  Internal.selectUnlinked packages (← linkDeclarations packages) raw slice
 
 def buildProgram (packages : List StatutePackage) (c : Case)
-    (slice : List String := []) : Except String Program := do
-  Internal.selectUnlinked packages (← checkedRules packages) c slice
+    (slice : List String := []) : Except String Program :=
+  (selectInput packages c slice).map (·.program)
 
 theorem Case.stipulation_correlative (c : Case) (p : Position) :
     c.stipulation (.position p.correlative) = c.stipulation (.position p) := by

@@ -122,10 +122,11 @@ private def Plan.validate (p : Plan) : Except String Unit := do
     stipulation or named path. Keep this operation local to the replay. -/
 private def Plan.compile (plan : Plan) (_valid : plan.validate = .ok ())
     (packages : List StatutePackage) (raw : Case) : Except String Program := do
-  let rules ← checkRuleStructure packages
+  let declarations ← checkRuleStructure packages
+  let rules := declarations.rules
   checkJudgmentLinks rules (packages.flatMap (·.stipulable) ++ plan.candidates.flatMap (·.claims))
   checkOverrides rules plan.candidates
-  Internal.selectUnlinked packages rules raw []
+  return (← Internal.selectUnlinked packages declarations raw []).program
 
 /-- An ordinary assessment uses the public builder. A replay must instead
     certify its exact plan and the original record before normalization. -/

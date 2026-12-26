@@ -1,4 +1,5 @@
-import LexKernel.Application.Evaluate
+import LexKernel.Application.Justification
+import LexKernel.Semantics.Catalog
 import LexKernel.Semantics.Grouping
 
 namespace LexKernel.Application
@@ -68,7 +69,7 @@ private def supportedRule (p : Program) [p.OriginTable] (trace : DependencyTrace
 
 /-- Run the same statutory program as a single case, substituting the group
     total before threshold comparison. Never substitute a partial sum. -/
-private def assess (laws : List StatutePackage) (cap : AggregateCap)
+private def assess {laws : List StatutePackage} (catalog : Catalog laws) (cap : AggregateCap)
     (includeOrdinary : Bool) (plan : Option Grouping) (group : ClaimGroup)
     (row : RelationRow) : Except String Assessment := do
   let c ← match plan with
@@ -82,7 +83,9 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
           else Fact.wonInterval ⟨interval,h⟩
         pure {row.input with fact := fun k => if k == g.sumKey then some total else row.input.fact k}
       else throw "inconsistent group interval"
-  let p ← buildProgram laws c
+  let selected ← catalog.select c
+  let p := selected.program
+  let c := selected.input
   let execution ← checkedEffects p c
   let d := execution.layers.decision
   let matchesCap := p.rules.filter fun r => (r.outputs.lookup cap.amountKey).isSome
@@ -132,8 +135,9 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
   let trace := dependencyTrace execution
   let substituted := group.uncertain || group.members.length > 1
   let context ← if includeOrdinary && substituted then do
-      let original ← buildProgram laws row.input
-      let originalRun ← checkedEffects original row.input
+      let selected ← catalog.select row.input
+      let original := selected.program
+      let originalRun ← checkedEffects original selected.input
       pure (EvaluatedInput.mk original (dependencyTrace originalRun))
     else pure (EvaluatedInput.mk p trace)
   let ⟨individual,originalTrace⟩ := context
@@ -159,11 +163,11 @@ private def assess (laws : List StatutePackage) (cap : AggregateCap)
     else none
   return ⟨status,claim,limit,ordinary,active,r.id,(row.id,slots)⟩
 
-private def participant (laws : List StatutePackage) (cap : AggregateCap)
+private def participant {laws : List StatutePackage} (catalog : Catalog laws) (cap : AggregateCap)
     (includeOrdinary : Bool) (plan : Option Grouping) (groups : List ClaimGroup) (group : ClaimGroup) :
     Except String Contribution := do
   let some first := group.members.head? | throw "empty group"
-  let rows ← group.members.mapM (assess laws cap includeOrdinary plan group)
+  let rows ← group.members.mapM (assess catalog cap includeOrdinary plan group)
   let some base := rows.head? | throw "empty assessment"
   if rows.any (·.limit != base.limit) then throw "inconsistent group caps"
   let certain := !group.uncertain && rows.all (·.status == .tTrue)
@@ -175,7 +179,7 @@ private def participant (laws : List StatutePackage) (cap : AggregateCap)
       if other.subject != group.subject && other.members.any (·.scope == first.scope) then
         let merged := {other with possible := {group.possible with
           lo := group.possible.lo + other.possible.lo}}
-        candidates := candidates ++ (← other.members.mapM (assess laws cap false plan merged))
+        candidates := candidates ++ (← other.members.mapM (assess catalog cap false plan merged))
   let excluded := candidates.all (·.status == .tFalse)
   -- Mixed qualifications are not a license to pick a favorable representative.
   let claim := (candidates.foldl (fun acc a => joinApproxInt acc (some a.claim)) none).getD .top
@@ -217,9 +221,10 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     (openWorld : Bool) : Except String Json := do
   let caps := laws.flatMap (·.aggregateCaps)
   let some first := caps.head? | throw "missing aggregate scheme"
-  let rules ← checkedRules laws
+  let catalog ← prepareCatalog laws
+  let rules := catalog.rules
   let plans ← schemes rules first.scopeRole caps
-  let names := ObservationKeys.ofRules rules
+  let names := catalog.observations
   let multiple := caps.length > 1
   checkRelationRoles (rules.flatMap StatutoryRule.boundRoles) (plans.filterMap (·.plan))
     first.scopeRole rows
@@ -234,7 +239,7 @@ def distribution (laws : List StatutePackage) (rows : List RelationRow)
     let schemeRows := rows.map fun row => { row with
       unresolved := row.unresolved.filter fun k => s.plan.any (·.groupRole == k) }
     let units ← claimGroups s.plan schemeRows openWorld
-    let parts ← units.mapM (participant laws s.cap (s.cap.amountKey == first.amountKey) s.plan units)
+    let parts ← units.mapM (participant catalog s.cap (s.cap.amountKey == first.amountKey) s.plan units)
     let shares ← allocate (parts.map (·.participant)) openWorld
     let tag := fun (j : Json) => if multiple then j.setObjVal! "amount" (.str s.cap.amountKey) else j
     groups := groups ++ parts.map (fun p => tag p.group)

@@ -1,4 +1,5 @@
 import LexKernel.Application.Allocation
+import LexKernel.Ports.InputFields
 
 /-! Synthetic programs only. No registered law or source is amended for this test. -/
 namespace LexKernel.AllocationTests
