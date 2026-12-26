@@ -85,6 +85,12 @@ If you use the Python [`pre-commit`](https://pre-commit.com/) framework, `.pre-c
 
 ---
 
+### Running the CI suites locally
+
+`npm test` still builds both engines and runs the full Rust and Node test inventory. The hook runs that command in full. CI partitions the same Node files once per workflow. [The test plan](scripts/verification.mjs) assigns toolchain users to the native job, independent scenarios to workers, and kernel and adversarial tests to the final harness. It checks that all files occur exactly once before dispatch. Keep tests that invoke a compiler or rebuild the CLI in the native group.
+
+After a successful local build, use `node scripts/run.mjs test-suites` to list the scenario groups and `npm test -- --scenario-suite suite-1` to reproduce a single group. `npm run harness` builds locally and checks projections and integration tests. The CI jobs consume only the two tested binaries by artifact ID from the same run. The required harness job fails if the build or any group did not succeed. Lean proofs, TLC and repository hygiene keep separate required checks.
+
 ## 5. Changelog & Documentation Updates
 
 * Every PR that changes code, laws, proofs, tooling, or documentation **must add a concise 1-line bullet under `## [Unreleased]` in `CHANGELOG.md`** (unless explicitly labeled `skip-changelog` for trivial typo/CI-only fixes).

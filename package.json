@@ -13,7 +13,7 @@
     "hooks:install": "node scripts/setup-hooks.mjs",
     "build": "node scripts/run.mjs build",
     "eval": "node scripts/run.mjs eval",
-    "harness": "node scripts/run.mjs check && node --test tests/kernel.test.mjs tests/adversarial-semantics.test.mjs",
+    "harness": "node scripts/run.mjs harness",
     "harness:strict": "npm run check:changelog && npm test && node scripts/run.mjs check && npm run tla:check",
     "port-law": "node scripts/run.mjs port-law",
     "sync-projections": "node scripts/run.mjs sync",

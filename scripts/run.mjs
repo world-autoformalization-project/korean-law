@@ -1,3 +1,4 @@
+import { scenarioFiles, testPlan } from "./verification.mjs";
 import { replay } from "./authority-replay.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
@@ -83,16 +84,36 @@ const build = () => {
   run("lake",["build"],{cwd:"lean",stdio:["ignore",2,2]});
   run("cargo",["build",...manifest],{stdio:["ignore",2,2]});
 };
+const inventory = () => testPlan(readdirSync("tests"));
+const runFiles = files => run(process.execPath, ["--test", ...files.map(file => join("tests",file))]);
+
 switch (mode) {
   case "port-law": run("cargo",["build",...manifest]); run(ctrl,[mode,...args]); break;
-  case "arch": build(); run(process.execPath,["--test","tests/architecture.test.mjs"]); break;
+  case "arch": build(); runFiles(inventory().architecture); break;
   case "build": build(); break;
   case "review": case "sync": case "compare": case "enact": case "eval": case "check": build(); run(ctrl,[mode,...args]); break;
   case "tlc": tlc(); break;
-  case "test":
+  case "test-suites":
+    console.log(JSON.stringify(inventory().workers.map(w => w.id)));
+    break;
+  case "test": {
+    const plan = inventory();
+    if (args.length === 2 && args[0] === "--scenario-suite") {
+      runFiles(scenarioFiles(plan,args[1]));
+      break;
+    }
+    const native = args.length === 1 && args[0] === "--native-suite";
+    if (args.length && !native) throw Error("invalid test suite arguments");
     build();
     run("cargo",["test",...manifest]);
-    run(process.execPath,["--test",...readdirSync("tests").filter(f=>f.endsWith(".test.mjs")).map(f=>join("tests",f))]);
+    runFiles(native ? plan.native : plan.all);
+    break;
+  }
+  case "harness":
+    if (!args.length) build();
+    else if (args.length !== 1 || args[0] !== "--prebuilt") throw Error("invalid harness arguments");
+    run(ctrl,["check"]);
+    runFiles(inventory().harness);
     break;
   default: throw Error("unknown command");
 }
