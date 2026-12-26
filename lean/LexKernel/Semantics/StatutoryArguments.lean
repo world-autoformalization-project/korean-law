@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Justification
+import LexKernel.Semantics.ArgumentMethod
 import LexKernel.Semantics.UnstipulatedProgram
 
 /-! Authoring API for a selected program. No case input can declare a warrant. -/
@@ -12,6 +12,7 @@ inductive Permission where
   | read
   | supply (target : Judgment) (op : InterpretiveOp) (direction : EffectDirection)
   | challenge (rule : String) (op : InterpretiveOp) (direction : EffectDirection)
+      (basis : Option Contrast := none)
   deriving DecidableEq
 
 structure Warrant where
@@ -128,24 +129,23 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
     unless source.claims.contains w.key.canonical do throw "unbound warrant path"
     match w.permission with
     | .read => pure ()
-    | .challenge id op direction =>
+    | .challenge id op direction basis =>
       let some target := p.rules.find? (·.id == id) | throw "unknown challenge target"
-      unless allowInterpretiveOp target.regime op direction do
+      unless admitsChallenge target a op direction basis w.producer w.key do
         throw ("interpretation not permitted at " ++ target.id)
       unless target.rank.level ≤ source.rank.level &&
           d.attacks.any (fun e => e.attacker == a.id && Target.ruleName e.target == some id) do
         throw "insufficient or unused challenge warrant"
     | .supply target op direction =>
       let k := target.canonical
-      unless k == a.conclusion.canonical && p.rules.any (·.claims.contains k) &&
-          p.rules.all (fun r =>
-        !r.claims.contains k || decide (r.rank.level ≤ source.rank.level)) do
+      let targets := p.rules.filter (·.claims.contains k)
+      unless k == a.conclusion.canonical && !targets.isEmpty &&
+          targets.all (fun r => decide (r.rank.level ≤ source.rank.level)) do
         throw "insufficient or unused supply warrant"
       -- The permission adds a public route. A more permissive producer of
       -- the same judgment must not mask a restriction on another route.
-      for r in p.rules do
-        if r.claims.contains k && !allowInterpretiveOp r.regime op direction then
-          throw ("interpretation not permitted at " ++ r.id)
+      for r in targets do
+        unless admitsSupply r op direction do throw ("interpretation not permitted at " ++ r.id)
   let pathsFor := fun id =>
     ((ws.filter (·.argument == id)).map fun w => (w.producer,w.key.canonical)).eraseDups
   let targets := fun (a : Argument) (t : Justification.Target) =>

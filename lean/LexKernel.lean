@@ -64,6 +64,7 @@ import LexKernel.LawVocabularyTests
 import LexKernel.ExternalPremiseTests
 import LexKernel.ObservationTests
 import LexKernel.InterpretationTests
+import LexKernel.ContrastTests
 import LexKernel.OfficeTests
 import LexKernel.SourcePeriodTests
 import LexKernel.ObligationTests
