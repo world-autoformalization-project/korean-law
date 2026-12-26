@@ -27,13 +27,16 @@
 ```lean
 -- before와 after는 StatutePackage 목록이며 record는 같은 원시 사건이다.
 let report ← RulePartition.audit before after record [("one", ["left", "right"])] 7
-have preserved := report.certificate.preserved
+have preserved := report.preserved
 ```
+
+`Report before after record cuts`는 두 법령 묶음과 사건, 분할 지정을 인자로 받는다. `old`와 `revised`는 각각 원본 사건을 선택하고 이력 검사를 통과한 `Assessment`다. `report.preserved`는 두 결과의 `decision`에 직접 적용된다.
 
 [검사기](../../lean/LexKernel/Application/RulePartition.lean)는 양쪽 프로그램을 구성하고 합의와 이력 입력을 검증한다. 명시하지 않은 규칙은 같은 ID를 유지한다. 분할 경로는 겹치거나 빠질 수 없다. 공적 판단은 정규화된 키로, 내부 지지는 생산자와 판단의 쌍으로 대응시킨다. 이름이 붙은 규범의 소비자는 분할된 각 경로의 지지를 읽는다.
 
 | 반례 또는 변경 | 판정 근거 |
 | --- | --- |
+| 원문 판본·해석 체제·모형화 선택만 변경 | 경로마다 `sameAuthority`에서 거부 |
 | 제출 증거가 같고 부담자만 바뀜 | 사실과 슬롯의 선언 비교에서 거부 |
 | 단서 X를 요건 ¬X로 이동 | 극성이 같아도 절차상 위치가 달라 거부 |
 | 단서가 거짓인 사건에서 한 분기의 단서를 삭제 | 각 분기의 단서 구조가 달라 거부 |
@@ -45,6 +48,8 @@ have preserved := report.certificate.preserved
 `sameBurdens_iff`는 주장자와 발생 위치의 집합을 비교한다. 위치에는 질문, 본문·단서, 부정 극성, 조건부 입력의 분기가 포함된다. 같은 위치의 반복 횟수는 세지 않는다. `sameRoutes`는 본문의 최상위 논리합을 나눈 각 대안과 단서의 질문 구조도 비교한다. `exception_on_every_path`는 분할 경로마다 단서의 질문 구조가 보존되는 성질이다. 증명이나 해석 질문을 포함하지 않는 지지식의 내부 연결은 고정점 검사에서 다룬다. 한 사건에서 같은 판단에 합의를 두 번 주는 입력은 두 순서 모두 거부한다. [단서의 일부를 독립된 규칙으로 옮기는 경우](burden-of-proof.md#단서와-다른-규칙의-미결-판단)에는 주의가 필요하다.
 
 `Projection.check_iff`는 지정한 사영에 대해 한 단계 모의 관계가 성립할 필요충분조건이다. 실패해도 그 사건의 최종 판단이 다르다고 추론할 수 없다. 검사 폭 n은 새 프로그램의 규칙과 내부 지지를 포함한 판단 수의 합이다. 각 층에서 최대 4ⁿ쌍을 검사하므로 작은 모듈에 사용한다. 요청한 폭을 넘으면 검사를 중단한다. 일반 정리는 전수 검사를 요구하지 않는다.
+
+규칙 ID는 분할 지정에 따라 바꿀 수 있고 표제도 바꿀 수 있다. 같은 법령을 여러 묶음으로 나눠도 된다. 각 활성 경로의 소속 법령 ID와 근거 원문 ID·조문·시행 기간·해시, 위계, 수권·준용 선언, 강행 여부, 해석 체제와 해석 기록은 유지해야 한다. 해석 기록의 근거나 상태, 목록 순서도 같은지 확인한다. `Report.owner`는 소속 법령을, `Certificate.authority`와 `sameAuthority.preserves`는 근거와 해석의 일치를 보인다. 개정이나 새로운 해석을 반영하는 변경은 이 분할 검사의 대상에서 제외한다.
 
 ## 보장의 범위
 

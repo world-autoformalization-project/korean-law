@@ -113,14 +113,14 @@ inductive NormCategory where
 
 inductive CommitmentStatus where
   | settledStatutory | modelingAssumption | openForPlane2
-  deriving Repr, ToJson
+  deriving Repr, DecidableEq, ToJson
 
 structure Commitment where
   phrase : String
   choice : String
   rationale : String
   status : CommitmentStatus := .modelingAssumption
-  deriving Repr, ToJson
+  deriving Repr, DecidableEq, ToJson
 
 structure Source where
   id : String
@@ -128,7 +128,7 @@ structure Source where
   startDate : Date
   endDate : Option Date
   sha256 : String
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- A record names one text. A span also carries the statute to which it
     belongs. The owning statute and the repository record have distinct IDs. -/
@@ -152,7 +152,7 @@ structure MutatisMutandis where
   derivedRuleId : String
   replaceClause : String
   newOverrideTarget : Option String := none
-  deriving Repr, ToJson
+  deriving Repr, DecidableEq, ToJson
 
 inductive Defeat where
   | exclude | invalidate

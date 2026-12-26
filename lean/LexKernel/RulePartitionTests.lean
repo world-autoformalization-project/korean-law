@@ -37,7 +37,7 @@ private def raw : Case where
 private def inspect (c : Case) (family := [right,left]) (budget := 3) :
     Except String (Projection × List Truth3) := do
   let r ← audit [pack [original]] [pack family] c cuts budget
-  let d := r.old.historyDecision c
+  let d := r.old.decision
   return (r.certificate.projection,[d.epistemic.ruleTruth 0,d.adjudicative.ruleTruth 0,
     d.closure.ruleTruth 0])
 
@@ -103,7 +103,7 @@ private def consume : StatutoryRule := {original with
 
 private def named : Except String (List (List Nat) × Truth3) := do
   let r ← audit [pack [original,consume]] [pack [consume,right,left]] shown cuts 7
-  return (r.certificate.projection.blocks,(r.revised.historyDecision shown).closure.ruleTruth 0)
+  return (r.certificate.projection.blocks,r.revised.decision.closure.ruleTruth 0)
 
 #guard named.toOption == some ([[2,1],[0],[4],[3],[6,5]],.tTrue)
 
@@ -134,5 +134,24 @@ private def invalidRule := {attacker with overrides := [⟨"one",.invalidate,.le
 private def double := {raw with stipulations := [(grant.key,.tTrue),(grant.key,.tFalse)]}
 #guard (inspect double).toOption.isNone
 #guard (inspect {double with stipulations := double.stipulations.reverse}).toOption.isNone
+
+-- None of these changes affects the truth of delivery on this file.
+#guard (audit [pack [original]] [{pack [left,right] with statuteId := "other"}] shown cuts 3).toOption.isNone
+#guard (audit [pack [original]] [pack [{left with title := "left"}],pack [right]] shown cuts 3).toOption.isSome
+#guard (inspect shown [{left with source := {left.source with sha256 := "changed"}},right]).toOption.isNone
+#guard (inspect shown [left,{right with regime := .literalOnly}]).toOption.isNone
+#guard (inspect shown [{left with mandatory := false},right]).toOption.isNone
+private def baselineChoice : Commitment := {phrase := "송달",choice := "기록일",rationale := "사례"}
+#guard (inspect shown [{left with interpretiveCommitments := [baselineChoice]},right]).toOption.isNone
+#guard !sameAuthority {left with interpretiveCommitments := [baselineChoice]}
+    {left with interpretiveCommitments := [{baselineChoice with status := .settledStatutory}]}
+
+example {before after c cuts} (r : Report before after c cuts) (_other : Case)
+    (_foreign : List StatutePackage) :
+    sameDecision r.certificate.projection r.old.decision r.revised.decision := by
+  fail_if_success have _ : Report before after _other cuts := r
+  fail_if_success have _ : Report _foreign after c cuts := r
+  fail_if_success have _ : Report before _foreign c cuts := r
+  exact r.preserved
 
 end LexKernel.RulePartition.Tests
