@@ -72,4 +72,35 @@ private def shown := {raw with disclosed := atKey "paid" leap}
 #guard (shown.atRecord.atExercise leap.previous).present "paid"
 #guard !(later.atRecord.atExercise leap.previous).present "delivery"
 
+-- A past or future reader cannot admit a value that would have been
+-- malformed at the reader's own date. Untyped presence stays flexible.
+private def older (pre : ConditionExpr) := {declaration with
+  pre, source := {declaration.source with endDate := some leap}}
+private def before (pre : ConditionExpr) (x : Fact) (hidden := false) :=
+  let pack : StatutePackage := {lawPath := "test",title := "test",statuteId := "test",rules := [older pre]}
+  let c := {raw with fact := atKey "k" x, disclosed := if hidden then atKey "k" leap.next else fun _ => none}
+  (buildProgram [pack] c).toOption.isSome
+private def flag : ConditionExpr := .fact "k" "entered"
+private def quantity : ConditionExpr := .cmp (u := .scalar) .eq (.input "k") (.const 1)
+#guard !before flag (.number 7)
+#guard !before flag (.text "true") true
+#guard before flag (.flag false) true
+#guard !before quantity (.flag true)
+#guard !before quantity (.text "1") true
+#guard before quantity (.number 0)
+#guard before quantity .absent
+#guard before (.absent "k") (.text "unknown")
+#guard before (.absent "k") (.number 1)
+private def selector := {ObservationKeys.ofRules [] with
+  tableReads := [⟨"table","limit","region","asOf"⟩]}
+#guard (selector.checkRecord {raw with fact := atKey "region" (.text "A")}).toOption.isSome
+#guard (selector.checkRecord {raw with fact := atKey "region" (.flag true)}).toOption.isNone
+
+private def stateChannel : TransitionSpec :=
+  ⟨"p","A","B","agreement","J","cancel","exercise","receipt",0,"state",some "permitted"⟩
+private def transitionInputs := ObservationKeys.ofRules [{declaration with transition := some stateChannel}]
+#guard (transitionInputs.checkRecord {raw with fact := atKey "state" (.number 4)}).toOption.isNone
+#guard (transitionInputs.checkRecord {raw with fact := atKey "permitted" (.text "yes")}).toOption.isNone
+#guard (transitionInputs.checkRecord {raw with fact := atKey "state" (.flag false)}).toOption.isSome
+
 end LexKernel.RecordBoundaryTests

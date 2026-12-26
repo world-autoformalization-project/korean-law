@@ -132,3 +132,16 @@ test("a grounded state keeps its ordered participants without changing either st
     assert.deepEqual(plain.stateIdentity,{actor:"tenant",recipient:"landlord",objectId:"house"});
   }
 });
+
+test("invalid observations cannot change an earlier grant or a restricted transition", () => {
+  const events = {terminationNoticeReceiptDate:"2019-01-31"};
+  for (const asOf of ["2019-08-01","2026-08-01"]) {
+    const bad = request(asOf,{landlordNotifiedIn6To1Months:7},events);
+    assert.match(evaluate(bad).error,/expected boolean evidence: landlordNotifiedIn6To1Months/);
+  }
+  const slice = {...request("2026-08-01",{leaseEnded:4}),ruleIds:["RULE-HL-6_2-NOTICE",implied]};
+  const out = JSON.parse(execFileSync(kernel,["--fixture"],{
+    input:JSON.stringify(slice)+"\n",encoding:"utf8"
+  }));
+  assert.match(out.error,/expected boolean evidence: leaseEnded/);
+});
