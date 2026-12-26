@@ -4,6 +4,8 @@
 
 증거 입력의 `proved`와 `disproved`는 `kind`와 `std`만 받는다. `unproven`에만 미증명 보고의 `burdenBearer`가 필요하다. [증명책임 규칙](../docs/semantics/burden-of-proof.md)이 그 보고를 채택할 조건을 정한다.
 
+[판단의 동일성](LexKernel/NormativeIR/Judgment.lean)은 선언과 실행 양쪽에서 같은 타입을 쓴다. `Judgment.ir`는 정규화된 판단을 보존한다. `Judgment.ir_eq_iff_mem_views`는 실행 키가 일치할 필요충분조건이 공개된 관점 중 하나에 속하는 것임을 증명한다. JSON은 내보낼 때만 구성한다.
+
 | 경계 | 책임 |
 |---|---|
 | [Core](LexKernel/Core.lean), [NormativeIR](LexKernel/NormativeIR/Rule.lean) | 호펠드 관계, 단위가 있는 산식, 절차와 수권 |

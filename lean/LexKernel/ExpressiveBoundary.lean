@@ -314,7 +314,7 @@ theorem no_unbounded_forall (p : CoreProgram) (l : EvalLayer) (read : RefEvalRes
 
 private def excludedMiddle : CoreProgram :=
   let x := CoreCond.atom (.fact "x")
-  ⟨[⟨"r", 0, "", x.cOr x.cNot, none, [0], [], [], []⟩], [.institutionalFact "j" []]⟩
+  ⟨[⟨"r", 0, "", x.cOr x.cNot, none, [0], [], [], []⟩], [(Judgment.institution "j" []).ir]⟩
 
 private def outcome (v : Truth3) : Truth3 :=
   let e : CaseEnv := { factVal := fun k => .ok (if k = "x" then v else .tUnknown) }
@@ -330,7 +330,7 @@ theorem partial_not_exact :
     grounds for the WFS result. The first two share a truth value. -/
 private def cycleResult (pre : Option CoreCond) : Truth3 :=
   let rs := pre.toList.map fun c => CoreRule.mk "r" 0 "" c none [0] [] [] []
-  let p : CoreProgram := ⟨rs, [.institutionalFact "j" []]⟩
+  let p : CoreProgram := ⟨rs, [(Judgment.institution "j" []).ir]⟩
   let e : CaseEnv := { factVal := fun _ => .ok .tUnknown }
   (refEvalProgram p e .epistemic).judgmentTruth p 0
 

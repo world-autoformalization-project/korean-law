@@ -1622,8 +1622,8 @@ theorem conflict_safety_rebut_domination
     - Rule 4 (rank 30, statute Art. 3-3(6)): `rebuts` Judgment 1 when `postRegistrationTenant` holds! -/
 private def smokeMultiPathProg : CoreProgram :=
   { judgments := [
-      .institutionalFact "opposing_power" ["tenant", "house"],
-      .institutionalFact "super_priority" ["tenant", "house"]
+      (Judgment.institution "opposing_power" ["tenant", "house"]).ir,
+      (Judgment.institution "super_priority" ["tenant", "house"]).ir
     ]
     rules := [
       { id := "R0-STAT-OP", rankLevel := 30, proponent := "tenant",
@@ -1666,7 +1666,7 @@ theorem smoke_multipath_preserved_and_rebutted :
     When `excFact` is explicitly unproven, L1 (`epistemic`) stays `.tUnknown`, while L2 (`adjudicative`)
     and L3 (`pleadingClosure`) resolve the opponent's exception to `.tFalse` so `R` becomes `.tTrue`! -/
 private def smokeBurdenProg : CoreProgram :=
-  { judgments := [.institutionalFact "claim_ok" ["tenant"]]
+  { judgments := [(Judgment.institution "claim_ok" ["tenant"]).ir]
     rules := [
       { id := "R-TENANT-CLAIM", rankLevel := 30, proponent := "tenant",
         pre := .cConst (ApproxResult.ok .tTrue),

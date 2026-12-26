@@ -3,25 +3,7 @@ import LexKernel.Semantics.QuantitySchema
 import LexKernel.Semantics.RefEvaluator
 
 namespace LexKernel
-open Lean Semantics
-
-theorem correlative_satisfaction (w : Judgment → Truth3) (p : Position) :
-    w (Judgment.position p.correlative).canonical = w (Judgment.position p).canonical := by
-  simp [Judgment.canonical, correlative_identity]
-
-def ActionScope.json (s : ActionScope) : Json :=
-  .mkObj [("office",.str s.office),("context",.str s.context),
-    ("parameter",toJson s.parameter),("instance",toJson s.instanceKey)]
-
-def Judgment.ir : Judgment → JudgmentKeyIR
-  | .position p =>
-    let (kind,a,b,act) := positionParts (canonicalPosition p)
-    let key := toJson (act.id,act.refrain,act.qualifiers)
-    let scopedKey := Json.arr #[key,toJson (act.scopes.map ActionScope.json)]
-    .juralPosition kind a b (if act.scopes.isEmpty then key else scopedKey).compress
-  | .institution id args => .institutionalFact id args
-  | .finding act q yes => .actFinding act q yes
-  | .validity a k => .actValidity (toJson (a,reprStr k)).compress
+open Semantics
 
 def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
     ConditionExpr → ConditionExpr
