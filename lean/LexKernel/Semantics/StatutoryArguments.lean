@@ -29,7 +29,19 @@ private structure Plan where
   paths : List (String × Judgment)
   findings : List (EvidenceRef × Finding)
   defeats : List String
-  supplies : Bool
+  /-- None is a non-supplying argument. Each ID in a supply permission
+      identifies a producer within the requested scope of the hearing. -/
+  permittedTargets : Option (List String)
+
+private def Plan.inScope (x : Plan) (p : Program) : Bool :=
+  x.permittedTargets.all fun ids =>
+    p.rules.any fun r => ids.contains r.id && r.claims.contains x.argument.conclusion.canonical
+
+private theorem Plan.inScope_iff (x : Plan) (p : Program) (ids : List String)
+    (restricted : x.permittedTargets = some ids) :
+    x.inScope p = true ↔ ∃ r ∈ p.rules, ids.contains r.id = true ∧
+      r.claims.contains x.argument.conclusion.canonical = true := by
+  simp [Plan.inScope,restricted]
 
 private def Target.ruleName : Justification.Target → Option String
   | .inference id | .undercut id => some id
@@ -127,6 +139,7 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
           | .supply target .. => target.canonical == a.conclusion.canonical
           | _ => false) then
       throw "statutory conclusion requires an explicit warrant"
+  let mut permitted : List (String × List String) := []
   for w in ws do
     let some a := d.arguments.find? (·.id == w.argument) | throw "unbound warrant"
     let some source := p.rules.find? (·.id == w.producer) | throw "unavailable warrant"
@@ -146,6 +159,9 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
       unless k == a.conclusion.canonical && !targets.isEmpty &&
           targets.all (fun r => decide (source.rank.atLeast r.rank)) do
         throw "insufficient or unused supply warrant"
+      let openRoutes := targets.filter (Inquiry.routeInScope p.inquiries c (Program.guardSelected c))
+      if openRoutes.isEmpty then throw "statutory supply requires an active inquiry"
+      permitted := (a.id, openRoutes.map (·.id)) :: permitted
       -- The permission adds a public route. A more permissive producer of
       -- the same judgment must not mask a restriction on another route.
       for r in targets do
@@ -168,10 +184,7 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
         | some b => targets b e
         | none => Target.ruleName e == some id
       d.attacksFrom ctx a.id id hits
-    let supplies := ws.any fun w => w.argument == a.id && match w.permission with
-      | .supply .. => true
-      | _ => false
-    return ⟨a, pathsFor a.id, findings, defeats, supplies⟩
+    return ⟨a, pathsFor a.id, findings, defeats, permitted.lookup a.id⟩
 
 /-- Extracting from the executable body gives exactly the result of
     lowering the named condition for this party, record and layer. -/
@@ -269,9 +282,8 @@ private def extend (p : Program) (base : CoreProgram) (plans : List Plan) (layer
     -- supply permission also requires a contemporaneous statutory target.
     let gap := fun (path : String × Judgment) => p.missingOrigin path.1 path.2
     let asserted := if x.paths.any gap then k3And2 asserted .tUnknown else asserted
-    let asserted := if x.supplies && !p.rules.any (·.claims.contains a.conclusion.canonical)
-      then .tFalse else asserted
-    let req := if x.supplies then selectedClause p a.conclusion else none
+    let asserted := if x.inScope p then asserted else .tFalse
+    let req := if x.permittedTargets.isSome then selectedClause p a.conclusion else none
     let who := (req.map (·.1.proponent)).getD a.id
 
     let premises := a.premises.map Judgment.ir ++

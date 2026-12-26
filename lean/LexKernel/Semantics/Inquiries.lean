@@ -45,6 +45,18 @@ theorem permits_iff (groups : List Inquiry) (c : Case) (k : String) :
     · exact Or.inr (h g hg hk)
     · exact Or.inl hk
 
+/-- An independent ground need not prove a particular statutory route.
+    The question itself must still be within the requested hearing when
+    every route requires an answer from that hearing. Tests on an exception
+    are read in the opposite direction. -/
+def routeInScope (groups : List Inquiry) (c : Case)
+    (select : List String → ConditionExpr → Bool) (r : StatutoryRule) : Bool :=
+  let closed : ConditionExpr → Bool := fun
+    | .slot s => !permits groups c s.id
+    | _ => false
+  let blocked := ConditionExpr.requiredOnPaths closed (fun ks a => some (select ks a)) true
+  !blocked false r.pre && !r.exc.any (blocked true)
+
 /-- Resolve the requested questions before interpreting any answers.
     Selecting the whole declared scope is an explicit operation. -/
 inductive Request where

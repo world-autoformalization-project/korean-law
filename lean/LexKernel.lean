@@ -1,3 +1,5 @@
+import LexKernel.InquiryOccurrenceTests
+import LexKernel.InquiryWarrantTests
 import LexKernel.DefeatReportTests
 import LexKernel.Semantics.AllocationSafety
 import LexKernel.UnmetRequirementTests
