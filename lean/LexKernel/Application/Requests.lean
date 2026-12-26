@@ -67,8 +67,8 @@ private def single (cfg : Configuration) (catalog : Catalog cfg.registry) (fixtu
       else
         let focus ← requestedEdition j
         discard (reviewBinding laws focus cfg.reviewPolicy binding)
-        let (revised,reviewRecord) ← normReview laws c.atRecord cfg.reviewPolicy.paths focus.target focus.fromDate
-        let result ← answer (← prepareCatalog revised) input c j
+        let ⟨_,selected,reviewRecord⟩ ← selectAfterReview laws c cfg.reviewPolicy.paths focus.target focus.fromDate
+        let result ← evaluateSelected selected none input.view
         pure (result.setObjVal! "normReview" reviewRecord, c)
   let result ← withRecordVisibility j record result
   return paths.map (result.setObjVal! "pathQuery") |>.getD result

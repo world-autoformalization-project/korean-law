@@ -83,6 +83,7 @@ example (f : ReviewedFinding laws paths (day 9)) (_other : ReviewRecord)
     (_outcome : Cessation.Finding) : ReviewedFinding laws paths (day 9) := by
   fail_if_success exact {f with record := _other}
   fail_if_success exact {f with finding := _outcome}
+  fail_if_success exact {f with authority := ruling}
   fail_if_success have : ReviewedFinding [replacement,proceedings] paths (day 9) := f
   fail_if_success have : ReviewedFinding laws [⟨left.id,.inception⟩] (day 9) := f
   fail_if_success have : ReviewedFinding laws paths (day 8) := f
@@ -124,6 +125,34 @@ private def borrowedReview : Bool :=
   | .ok _ => false
 
 #guard borrowedReview
+
+-- A permitted independent authority may itself be an expanded path. The
+-- audit must retain that path and the invoking source, not the model text.
+private def independentAuthority : Bool :=
+  let basis := {ruling with pre := .clause "basis" ruling.pre}
+  let borrowing := {row "borrow" ruling.pre with
+    mutatis := some ⟨ruling.id,"adapted","basis",none⟩}
+  let corpus := [subject,{proceedings with rules := [borrowing,basis]}]
+  match reviewFinding corpus [⟨"adapted",.inception⟩] (day 9) (review whole) with
+  | .error _ => false
+  | .ok f => f.authority.id == "adapted" && f.authority.derivedFrom == some ruling.id &&
+      f.authority.source.id == borrowing.source.id && f.finding.outcome.producer == f.authority.id
+
+#guard independentAuthority
+
+-- The full assessment has already admitted both expressions of this
+-- stipulated position. Review must not impose a second literal check.
+private def correlativeAdmission : Bool :=
+  match left.primary with
+  | .position power =>
+    let allowed := [{subject with stipulable := [left.primary]},proceedings]
+    let c := {cut.input with stipulations := [(.position power.correlative,.tTrue)]}
+    match assess allowed c with
+    | .error _ => false
+    | .ok a => (a.resolveReview paths whole).toOption.isSome
+  | _ => false
+
+#guard correlativeAdmission
 
 -- The full-source default cannot express this distinction.
 #guard (effects [review whole] 5).toOption ==

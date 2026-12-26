@@ -55,6 +55,20 @@ test("only a supported cutoff crosses from a disclosed record into the separate 
   const later={...dispute,timeline:{...dispute.timeline,events:{criminalActDate:"2026-09-30"}}};
   assert.equal(ok({...batch(row),dispute:later}).dispute.rules["RULE-CA-9"],undefined);
   assert.ok(ok(later).rules["RULE-CA-9"]);
+  const [early]=effect.evaluationPaths;
+  assert.equal(early.rule,"RULE-CA-9");
+  assert.equal(early.selected,true);
+  assert.equal(early.anchorKey,"criminalActDate");
+  assert.equal(early.anchor,result.dispute.rules[early.rule].anchor);
+  for(const day of [effect.boundary,undefined]){
+    const events=day?{criminalActDate:day}:{};
+    const trial=ok({...batch(row),dispute:{...dispute,timeline:{...dispute.timeline,events}}},kernel);
+    const [path]=trial.normReviews[0].evaluationPaths;
+    assert.equal(path.selected,false);
+    assert.equal(path.anchorDefaulted,!day);
+    assert.equal(path.anchor,day??dispute.timeline.asOf);
+    assert.equal(trial.dispute.rules[path.rule],undefined);
+  }
 });
 
 test("a review and its dispute bind independently over the same statutory text",()=>{
@@ -96,6 +110,54 @@ test("a dispute publishes the decision without adapter-only observations or slot
   const ordinary=ok(request.dispute,kernel);
   assert.deepEqual(ordinary.admittedObservations,["completedAgeAtActYears"]);
   assert.ok(Array.isArray(ordinary.proofSlotIds));
+});
+
+test("the reviewed edition and its generated paths share the invoking anchor",()=>{
+  const source="HL-ART-6_3-4", grant="RULE-HL-6_3-4", adapted=grant+"-DERIVED";
+  const row=entry("lease",ordinary,source);
+  row.record.normReview.statuteId="KR-LAW-HOUSING-LEASE";
+  const facts={renewedByDemand:true,renewedByImpliedRenewal:false,tenantSentTerminationNotice:true};
+  const request=day=>({...batch(row),dispute:{facts,timeline:{asOf:"2026-10-15",
+    events:day?{terminationNoticeReceiptDate:day}:{}}}});
+  const check=(review,decision)=>{
+    const paths=review.evaluationPaths;
+    assert.deepEqual(paths.map(p=>p.rule).sort(),[grant,adapted]);
+    for (const path of paths) {
+      assert.equal(path.sourceId,source);
+      const rule=decision.rules[path.rule];
+      assert.equal(path.selected,Boolean(rule));
+      if (rule) {
+        assert.equal(path.anchor,rule.anchor);
+        assert.equal(path.anchorDefaulted,rule.anchorDefaulted);
+      }
+    }
+    assert.equal(paths.find(p=>p.rule===adapted).derivedFrom,"RULE-HL-6_2-1");
+    return paths.find(p=>p.rule===adapted);
+  };
+  const early="2026-02-01";
+  const result=ok(request(early));
+  assert.deepEqual(result,ok(request(early),kernel));
+  const [review]=result.normReviews;
+  for (const records of [review.original,review.projected]) {
+    assert.deepEqual(records.map(r=>r.rule),[grant]);
+  }
+  assert.equal(review.projected[0].untilExclusive,"2026-09-30");
+  const path=check(review,result.dispute);
+  assert.equal(path.anchorKey,"asOf");
+  assert.equal(path.anchor,request(early).dispute.timeline.asOf);
+  assert.equal(path.selected,false);
+  // The model's edition still depends on receipt. It cannot supply the
+  // invoking provision's edition, even with a pre-cutoff receipt.
+  assert.equal(result.dispute.rules[path.derivedFrom].anchor,early);
+  for (const day of [review.boundary,undefined]) {
+    const after=ok(request(day),kernel);
+    assert.deepEqual(check(after.normReviews[0],after.dispute),path);
+    assert.equal(after.dispute.rules[path.derivedFrom].anchorDefaulted,!day);
+  }
+  const one=ok({...row.record,facts:{...row.record.facts,...facts},
+    timeline:{...row.record.timeline,events:{...row.record.timeline.events,terminationNoticeReceiptDate:early}}});
+  assert.deepEqual(one.normReview.editions.map(r=>r.rule),[grant]);
+  assert.deepEqual(check(one.normReview,one),{...path,anchor:row.record.timeline.asOf});
 });
 
 test("independent effects commute, identical copies collapse and original reasons stay distinct",()=>{
