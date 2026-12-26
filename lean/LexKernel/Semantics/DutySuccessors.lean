@@ -198,7 +198,8 @@ private def inject (s : Snapshot) (raw : Case) (amount : { i : ApproxInt // i.wf
       else c.fact k
     evidenceFrom := fun k => if reserved k then some p.knownAt else c.evidenceFrom k}
 
-structure Result where
+structure Trace where
+  private mk ::
   stage : Snapshot
   producer : Program
   source : HistoryEffects
@@ -212,37 +213,8 @@ structure Result where
   amount : { i : ApproxInt // i.wf }
   balanceValue : input.fact (stage.plan.key "balance") = some (.wonInterval amount)
   supplied : amount.val = balanceRange stage.record
+  dated : ∀ key, reserved key = true → input.evidenceFrom key = some stage.plan.knownAt
   decided : result = (consumer.effectsAt input source.layer).result
-
-theorem Result.balance_read (r : Result) :
-    r.stage.plan.balance.eval r.input r.consumer.tables = .ok (balanceRange r.stage.record) := by
-  simp only [Plan.balance,ValueExpr.eval,r.balanceValue]
-  change ApproxResult.ok r.amount.val = _
-  rw [r.supplied]
-
-theorem Result.balance_derived (r : Result) :
-    r.stage.plan.balance.readsDerived r.input = true := r.derived.2
-
-theorem Result.balance_comparison (r : Result) (layer : EvalLayer) (who : String)
-    (negative : Bool) (op : CmpOp) (other : Money) :
-    r.consumer.lower r.input layer who negative (.cmp op r.stage.plan.balance other) =
-      .observation true (compareAmounts op (.ok (balanceRange r.stage.record))
-        (other.eval r.input r.consumer.tables)) := by
-  have marked := r.derived.2
-  have present : r.input.derivedKeys.isEmpty = false := by
-    cases h : r.input.derivedKeys
-    · simp [h] at marked
-    · rfl
-  simp [Program.lower,Case.derivedComparison,present,r.balance_derived,r.balance_read]
-
-theorem Result.owed_read (r : Result) (layer : EvalLayer) (who : String) (negative : Bool) :
-    r.consumer.lower r.input layer who negative r.stage.plan.owed =
-      .atom (.fixedJudgment r.stage.owed) := by
-  simp only [Plan.owed,Program.lower,evidence,r.owedValue,r.derived.1]
-  cases r.stage.owed <;> cases layer <;> rfl
-
-def Result.support (r : Result) (id : String) (key : Judgment) :=
-  DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
 
 private def validate (p : Plan) (raw : Case) (before after : List StatutoryRule) :
     Except String Unit := do
@@ -285,7 +257,7 @@ private def validate (p : Plan) (raw : Case) (before after : List StatutoryRule)
         throw "wrong receipt support path"
 
 private def stageResult (p : Plan) (raw c : Case) (q : Program) (after : List StatutePackage)
-    (layer : EvalLayer) : Except String Result := do
+    (layer : EvalLayer) : Except String Trace := do
   let source := q.effectsAt c layer
   let _ ← source.transitions
   let some original := source.obligations.find? (·.rule == p.origin) | throw "missing accrued obligation"
@@ -302,14 +274,13 @@ private def stageResult (p : Plan) (raw c : Case) (q : Program) (after : List St
       if owed : input.fact (stage.plan.key "owed") = flag stage.owed then
         if paid : input.fact (stage.plan.key "balance") = some (.wonInterval amount) then
           let fixed := (consumer.effectsAt input source.layer).result
-          return ⟨stage,q,source,consumer,input,fixed,order,by simp [input,inject],owed,amount,paid,rfl,rfl⟩
+          return ⟨stage,q,source,consumer,input,fixed,order,by simp [input,inject],owed,amount,paid,rfl,
+            by intro key hk; simp [input,inject,hk],rfl⟩
     throw "invalid successor input"
   else throw "inconsistent balance interval"
 
-/-- One acyclic step at the requested layer. A missing or ambiguous receipt
-    is not an admission. The successor uses the normal WFS closure policy. -/
-def run (p : Plan) (before after : List StatutePackage) (raw : Case)
-    (layer := EvalLayer.pleadingClosure) : Except String Result := do
+private def compute (p : Plan) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String Trace := do
   let first ← checkedRules before
   let last ← checkedRules after
   validate p raw first last
@@ -321,5 +292,59 @@ def run (p : Plan) (before after : List StatutePackage) (raw : Case)
   let result ← stageResult p next c q after layer
   checkRosters (q.rules ++ result.consumer.rules) raw.rosters
   return result
+
+/-- Both the historic duty and the successor decision belong to this
+    plan, pair of programs, original record and requested layer. -/
+structure Result (p : Plan) (before after : List StatutePackage) (raw : Case) (layer : EvalLayer)
+    extends Trace where
+  private mk ::
+  computed : compute p before after raw layer = .ok toTrace
+
+/-- One acyclic step at the requested layer. A missing or ambiguous receipt
+    is not an admission. The successor uses the normal WFS closure policy. -/
+def run (p : Plan) (before after : List StatutePackage) (raw : Case)
+    (layer := EvalLayer.pleadingClosure) : Except String (Result p before after raw layer) :=
+  (certifyResult (compute p before after raw layer)).map fun r => ⟨r.val,r.property⟩
+
+variable {p : Plan} {before after : List StatutePackage} {raw : Case} {requestedLayer : EvalLayer}
+
+theorem Result.replay (r : Result p before after raw requestedLayer) :
+    run p before after raw requestedLayer = .ok r := by
+  unfold run
+  rw [certifyResult_ok r.computed]
+  rfl
+
+instance : Subsingleton (Result p before after raw requestedLayer) where
+  allEq x y := Except.ok.inj (x.replay.symm.trans y.replay)
+
+theorem Result.balance_read (r : Result p before after raw requestedLayer) :
+    r.stage.plan.balance.eval r.input r.consumer.tables = .ok (balanceRange r.stage.record) := by
+  simp only [Plan.balance,ValueExpr.eval,r.balanceValue]
+  change ApproxResult.ok r.amount.val = _
+  rw [r.supplied]
+
+theorem Result.balance_derived (r : Result p before after raw requestedLayer) :
+    r.stage.plan.balance.readsDerived r.input = true := r.derived.2
+
+theorem Result.balance_comparison (r : Result p before after raw requestedLayer) (layer : EvalLayer) (who : String)
+    (negative : Bool) (op : CmpOp) (other : Money) :
+    r.consumer.lower r.input layer who negative (.cmp op r.stage.plan.balance other) =
+      .observation true (compareAmounts op (.ok (balanceRange r.stage.record))
+        (other.eval r.input r.consumer.tables)) := by
+  have marked := r.derived.2
+  have present : r.input.derivedKeys.isEmpty = false := by
+    cases h : r.input.derivedKeys
+    · simp [h] at marked
+    · rfl
+  simp [Program.lower,Case.derivedComparison,present,r.balance_derived,r.balance_read]
+
+theorem Result.owed_read (r : Result p before after raw requestedLayer) (layer : EvalLayer) (who : String) (negative : Bool) :
+    r.consumer.lower r.input layer who negative r.stage.plan.owed =
+      .atom (.fixedJudgment r.stage.owed) := by
+  simp only [Plan.owed,Program.lower,evidence,r.owedValue,r.derived.1]
+  cases r.stage.owed <;> cases layer <;> rfl
+
+def Result.support (r : Result p before after raw requestedLayer) (id : String) (key : Judgment) :=
+  DutyDay.support ⟨r.consumer,r.input,r.result⟩ id key
 
 end LexKernel.DutySuccessors

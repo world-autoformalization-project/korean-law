@@ -243,6 +243,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Certify stage transfers and duty successors against the requested laws, original case, dates and plan.
 - Bind judicial and civil review results to their original requests and dedicated review procedures.
 - Reject indirect reads of a constrained exercise through either side of a correlative norm.
 - Keep proposal metadata out of published case reports and embedded disputes while preserving the Lean adapter interface.
