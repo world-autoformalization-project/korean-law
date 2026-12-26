@@ -183,6 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Share the successful computation witness for composed decisions, slot evidence and authority checks. Prove that erasing it preserves the exact result or error.
+- Give the case record sole ownership of cutoff and exercise projections. Replaying an earlier exercise twice cannot clear a deferred observation and enable a fallback.
 - Bind transitions, obligations, historical support and justification to one replay per effective layer. Remove projections accepting an external fixed point.
 - Preserve typed legal judgments in the evaluator and prove key equality agrees exactly with their declared perspectives. Lean clients use Judgment.ir for declared keys.
 - Derive correlative position identities and graph dependencies in Lean and reject missing, ambiguous or altered uses in the Rust audit.

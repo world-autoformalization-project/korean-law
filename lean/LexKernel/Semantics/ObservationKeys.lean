@@ -84,27 +84,6 @@ structure ObservationKeys where
   otherFacts : List String
   guards : List String
 
-/-- Shared by the direct evaluator and the transport decoder. The decoder
-    also enumerates optional observations outside the statutory vocabulary. -/
-def Case.checkCutoff (c : Case) : Except String Unit := do
-  unless c.timeline.asOf.isValid do throw "invalid cutoff"
-  if (c.timeline.event "asOf").isSome then throw "asOf is reserved"
-
-def Case.checkEvidenceDates (c : Case) (k : String) : Except String Unit := do
-  let onset := c.evidenceFrom k
-  let disclosed := c.disclosed k
-  if !onset.all Date.isValid || !disclosed.all Date.isValid then throw ("invalid observation date: " ++ k)
-  if (onset.isSome || disclosed.isSome) && (c.fact k).isNone && !c.hasSlot k && !c.derivedKeys.contains k then
-    throw ("date without evidence: " ++ k)
-
-def Case.checkEventDates (c : Case) (k : String) : Except String Unit := do
-  let event := c.timeline.event k
-  let recorded := c.recorded k
-  unless event.all Date.isValid && recorded.all Date.isValid do throw ("invalid event date: " ++ k)
-  if let some known := recorded then
-    let some date := event | throw ("record without event: " ++ k)
-    unless date.le known do throw ("record before event: " ++ k)
-
 namespace ObservationKeys
 
 def ofRules (rules : List StatutoryRule) : ObservationKeys :=

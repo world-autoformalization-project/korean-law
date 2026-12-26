@@ -45,21 +45,20 @@ def Plan.balance (p : Plan) : Money := .input (p.key "balance")
 /-- The first cutoff limits disclosure. Strip recording dates only after
     filtering. The second cutoff limits legal onset, not retrospective proof. -/
 def Plan.record (p : Plan) (raw : Case) : Case :=
-  let visible := {raw with timeline := {raw.timeline with asOf := p.knownAt}}.atRecord
-  {visible with timeline := {visible.timeline with asOf := p.through}
-                disclosed := fun _ => none
-                recorded := fun _ => none}.atRecord
+  let visible := (raw.withCutoff p.knownAt).atRecord
+  {visible.withCutoff p.through with
+    disclosed := fun _ => none, recorded := fun _ => none}.atRecord
 
 theorem hidden_fact (p : Plan) (raw : Case) (k : String) (d : Date)
     (recorded : raw.disclosed k = some d) (late : p.knownAt.lt d = true) :
     (p.record raw).fact k = none ∧ (p.record raw).slot k = none ∧
       (p.record raw).assessment k = none := by
-  simp [Plan.record,Case.atRecord,Case.visibleAtRecord,recorded,late]
+  simp [Plan.record,Case.withCutoff,Case.atRecord,Case.visibleAtRecord,recorded,late]
 
 theorem hidden_event (p : Plan) (raw : Case) (k : String) (d : Date)
     (recorded : raw.recorded k = some d) (late : p.knownAt.lt d = true) :
     (p.record raw).timeline.event k = none := by
-  simp [Plan.record,Case.atRecord,recorded,late]
+  simp [Plan.record,Case.withCutoff,Case.atRecord,recorded,late]
 
 /-- At payment, a co-dated assignment might have been later that day.
     At the close of the snapshot day all confirmed assignments count. -/

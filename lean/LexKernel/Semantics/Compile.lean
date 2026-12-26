@@ -1,5 +1,6 @@
 import LexKernel.Semantics.Inquiries
 import LexKernel.Semantics.Norms
+import LexKernel.Semantics.Quantity
 import LexKernel.Semantics.QuantitySchema
 import LexKernel.Semantics.RefEvaluator
 import LexKernel.Semantics.Relations
@@ -606,16 +607,6 @@ def Internal.selectUnlinked (packages : List StatutePackage) (allRules : List St
 def buildProgram (packages : List StatutePackage) (c : Case)
     (slice : List String := []) : Except String Program := do
   Internal.selectUnlinked packages (← checkedRules packages) c slice
-
-/-- At a past exercise, a current record may identify the relevant details
-    without establishing their values on that earlier date. -/
-def Case.deferred (c : Case) (k : String) : Bool :=
-  (c.evidenceFrom k).any (c.timeline.asOf.lt ·)
-
-/-- The guard, evaluator and trace must all see the same public judgment,
-    including a stipulation written from its counterparty's perspective. -/
-def Case.stipulation (c : Case) (k : Judgment) : Option Truth3 :=
-  (c.stipulations.find? (fun s => s.1.canonical == k.canonical)).map Prod.snd
 
 theorem Case.stipulation_correlative (c : Case) (p : Position) :
     c.stipulation (.position p.correlative) = c.stipulation (.position p) := by

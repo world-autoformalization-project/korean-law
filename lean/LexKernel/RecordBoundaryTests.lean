@@ -58,4 +58,17 @@ private def later := {raw with
 -- An observation can already be in the record while taking effect later.
 #guard accepts {raw with disclosed := atKey "paid" leap,evidenceFrom := atKey "paid" leap.next}
 
+-- A second projection to the same exercise cannot enable a fallback.
+private def due := {raw with evidenceFrom := atKey "paid" leap}
+private def first := due.atRecord.atExercise leap.previous
+private def second := first.atExercise leap.previous
+#guard first.deferred "paid" && !first.present "paid"
+#guard second.deferred "paid" && !second.present "paid"
+#guard Program.guardSelected second ["paid"] (.fact "paid" "paid")
+-- An earlier legal date and an earlier record answer different questions.
+private def shown := {raw with disclosed := atKey "paid" leap}
+#guard !(shown.withCutoff leap.previous).atRecord.present "paid"
+#guard (shown.atRecord.atExercise leap.previous).present "paid"
+#guard !(later.atRecord.atExercise leap.previous).present "delivery"
+
 end LexKernel.RecordBoundaryTests

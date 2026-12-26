@@ -264,7 +264,7 @@ private def address (rules : List StatutoryRule) (id : String) : Except String R
 /-- A record obtained by the actual evaluator on the step's own day. -/
 def Step.projected (s : Step) (laws : List StatutePackage) (raw : Case)
     (layer : Semantics.EvalLayer) : Prop :=
-  let c := {raw with timeline := {raw.timeline with asOf := s.asOf}}
+  let c := raw.withCutoff s.asOf
   ∃ p rows, buildProgram laws c = .ok p ∧ (p.effectsAt c layer).transitions = .ok rows ∧
     s.record ∈ rows
 
@@ -275,7 +275,7 @@ private def project (laws : List StatutePackage) (raw : Case) (layer : Semantics
     Except String {s : Step // s.projected laws raw layer} := do
   let day := target.2
   if raw.timeline.asOf.lt day || !day.isValid then throw "invalid local date"
-  let c := {raw with timeline := {raw.timeline with asOf := day}}
+  let c := raw.withCutoff day
   let p ← certifyResult (buildProgram laws c)
   let rows ← certifyResult (p.val.effectsAt c layer).transitions
   let [r] := rows.val.attach.filter (·.val.rule == id) | throw ("missing or ambiguous transition: " ++ id)

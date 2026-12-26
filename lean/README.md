@@ -307,3 +307,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [계산 결과의 증명](LexKernel/Semantics/CheckedResult.lean)은 결과를 원래 계산에 묶습니다. 단계별 조합·상태 전이·증거 비교가 같은 도구를 사용합니다. 증명을 제거해도 성공값과 오류가 그대로 보존된다는 정리가 있습니다.
 
 [민감도 분석](LexKernel/Semantics/Analysis.lean)에서 `Program.openSlots`는 답이 미정인 질문입니다. `Program.analysisSlots`는 그중 기록일에 가정할 수 있는 질문입니다. `Program.sensitivity`는 지정한 열의 자격을 확인하여 `Except String Impact`를 반환합니다. `Program.analyze`는 가정 가능한 질문을 자동으로 고릅니다.
+
+[사건 기록](LexKernel/Semantics/Case.lean)은 관측값과 법적 평가, 기록일, 발효일을 관리합니다. `withCutoff`은 원자료를 보존한 채 조회 기준일을 바꿉니다. `atRecord`는 당시 알 수 없던 내용을 제외합니다. `atExercise`는 그렇게 선별한 기록으로 과거 행사 당시의 요건을 평가하기 위해 값을 가립니다. 발효 전이라는 표지를 유지하므로 같은 과거 시점에 다시 투영해도 차선의 요건이 선택되지 않습니다. [수량식](LexKernel/Semantics/Quantity.lean)과 [입력 스키마](LexKernel/Semantics/InputSchema.lean)는 이 기록을 따로 소비하며 서로를 가져오지 않습니다.
