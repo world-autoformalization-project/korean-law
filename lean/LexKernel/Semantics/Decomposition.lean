@@ -62,7 +62,13 @@ theorem arguments (c : Case) (ctx : Justification.Context) (d : Justification.Di
     (ws : List StatutoryArguments.Warrant) :
     StatutoryArguments.resolveCase a c ctx d ws =
     StatutoryArguments.resolveCase b c ctx d ws := by
-  simp only [StatutoryArguments.resolveCase,h.build]
+  unfold StatutoryArguments.resolveCase selectUnstipulated
+  split
+  · split <;> rename_i x hx <;> split <;> rename_i y hy
+    all_goals
+      have same := hx.symm.trans ((h.build c).trans hy)
+      cases same <;> rfl
+  · rfl
 
 /-- A boundary may move *inside* either stage without moving any rule
     across the allocation or state transfer itself. -/

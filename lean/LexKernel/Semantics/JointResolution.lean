@@ -40,9 +40,9 @@ private theorem success {α β : Type} (x : Except String α) (f : α → β) (y
 def operativeLayer (c : Case) : EvalLayer :=
   if c.atRecord.procedure == .civilPleading then .pleadingClosure else .adjudicative
 
-theorem closure_eq (p : Program) (c : Case) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve p c ctx d ws = .ok r) :
-    r.decision.closure = refEvalProgram r.program (p.environment c.atRecord) (operativeLayer c) := by
+theorem closure_eq {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
+    r.decision.closure = refEvalProgram r.program (s.program.environment c.atRecord) (operativeLayer c) := by
   unfold resolve at h
   obtain ⟨z,rfl⟩ := success _ _ _ h
   obtain ⟨_,_,_,_,procedure,_⟩ := c
@@ -63,12 +63,12 @@ def Resolution.Sound (r : Resolution) (p : Program) (c : Case) : Prop :=
       stateLe f.size r.decision.closure.lower other.lower ∧
       stateLe f.size other.upper r.decision.closure.upper
 
-theorem resolve_sound (p : Program) (c : Case) (ctx : Context) (d : Dispute)
-    (ws : List Warrant) (r : Resolution) (h : resolve p c ctx d ws = .ok r) :
-    r.Sound p c := by
-  have hw := resolution_wf p c ctx d ws r h (p.historyLayer_wf c.atRecord)
-  let f := r.operative p c hw
-  have same : r.decision.closure = f.eval := closure_eq p c ctx d ws r h
+theorem resolve_sound {laws c slice} (s : UnstipulatedProgram laws c slice) (ctx : Context) (d : Dispute)
+    (ws : List Warrant) (r : Resolution) (h : resolve s ctx d ws = .ok r) :
+    r.Sound s.program c := by
+  have hw := resolution_wf s ctx d ws r h (s.program.historyLayer_wf c.atRecord)
+  let f := r.operative s.program c hw
+  have same : r.decision.closure = f.eval := closure_eq s ctx d ws r h
   refine ⟨hw, ?_⟩
   rw [same]
   exact ⟨f.stable,fun _ => f.encloses⟩
@@ -104,17 +104,11 @@ theorem resolveCase_sound (laws : List StatutePackage) (c : Case) (ctx : Context
     (h : resolveCase laws c ctx d ws = .ok r) :
     ∃ p, buildProgram laws c = .ok p ∧ r.Sound p c := by
   unfold resolveCase at h
-  cases hs : c.stipulations.isEmpty with
-  | false =>
-    simp only [hs,Bool.not_false,↓reduceIte] at h
-    contradiction
-  | true =>
-    simp only [hs,Bool.not_true, Bool.false_eq_true,↓reduceIte] at h
-    cases hp : buildProgram laws c with
-    | error e => rw [hp] at h; contradiction
-    | ok p =>
-      rw [hp] at h
-      exact ⟨p,rfl,resolve_sound p c ctx d ws r h⟩
+  cases hs : selectUnstipulated laws c with
+  | error _ => rw [hs] at h; contradiction
+  | ok s =>
+    rw [hs] at h
+    exact ⟨s.program,s.built,resolve_sound s ctx d ws r h⟩
 
 end LexKernel.Semantics.StatutoryArguments
 
@@ -128,10 +122,10 @@ variable {packages : List StatutePackage} {raw : Case} (j : Joint packages raw)
     replaced by a second selection or a different case during resolution. -/
 def resolveArguments (ctx : Context) (d : Dispute) (ws : List Warrant := []) :
     Except String Resolution :=
-  resolve j.program raw ctx d ws
+  resolve j.toUnstipulatedProgram ctx d ws
 
 theorem arguments_sound (ctx : Context) (d : Dispute) (ws : List Warrant) (r : Resolution)
     (h : j.resolveArguments ctx d ws = .ok r) : r.Sound j.program raw :=
-  resolve_sound j.program raw ctx d ws r h
+  resolve_sound j.toUnstipulatedProgram ctx d ws r h
 
 end LexKernel.CyclicComposition.Joint

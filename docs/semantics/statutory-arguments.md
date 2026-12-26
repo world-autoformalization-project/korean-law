@@ -2,7 +2,7 @@
 
 [StatutoryArguments.resolve](../../lean/LexKernel/Semantics/StatutoryArguments.lean)는 Lean 작성자가 `buildProgram`으로 사건에 맞춰 선택한 법령과 같은 사건, 쟁점·단계, [논증망](justification.md), 선택적 `Warrant` 목록을 받는다. 일반 사건 평가와 독립 비교 명령의 입력에서는 이 목록을 받을 수 없다. 규범의 위계와 원문은 선택한 법령에만 있다. 논증에 기재한 출처나 설명이 권위를 부여하지 않는다.
 
-일반적으로 `resolveCase laws c ctx d warrants`를 쓴다. 같은 사건으로 규칙을 선택하고 검증하며 합의 명제의 직접 입력을 거부한다. 하위 API인 `resolve`는 논증을 붙일 때 사건의 적용일과 선택 판본, 판단과 규범 참조를 다시 검사한다. 법령을 선택한 사건과 평가 사건의 일치 및 합의 입력의 적법성은 호출자가 보장해야 한다.
+일반적으로 `resolveCase laws c ctx d warrants`를 쓴다. 같은 사건으로 규칙을 선택하고 검증하며 합의 명제의 직접 입력을 거부한다. 하위 API인 `resolve`는 `selectUnstipulated`가 반환하는 `UnstipulatedProgram`을 받는다. 법령 목록, 원래 사건, 선택 범위가 같은 컴파일의 성공 증명과 합의 입력이 없다는 증명이 필요하다. 순환 연결과 논증 감사도 이 계약을 공유한다.
 
 ## 연결 방법
 

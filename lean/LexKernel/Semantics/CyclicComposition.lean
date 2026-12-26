@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Completion
+import LexKernel.Semantics.UnstipulatedProgram
 import LexKernel.Semantics.CompiledSafety
 import LexKernel.Semantics.Composition
 
@@ -109,11 +110,9 @@ end Frame
 
 /-- Judgment recursion can cross any number of package boundaries. Keep
     source selection, path allocation, validation and lowering global. -/
-structure Joint (packages : List StatutePackage) (raw : Case) where
-  program : Program
-  built : buildProgram packages raw = .ok program
+structure Joint (packages : List StatutePackage) (raw : Case)
+    extends UnstipulatedProgram packages raw where
   ordinary : program.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) = true
-  unstipulated : raw.stipulations.isEmpty = true
 
 private def checked {α : Type} (x : Except String α) : Except String {y // x = .ok y} :=
   match x with
@@ -126,14 +125,12 @@ private def invalidChannel (reserved : String → Bool) (allowed : List String)
     r.leaves.any (·.invalidPort reserved allowed)
 
 def link (packages : List StatutePackage) (raw : Case) : Except String (Joint packages raw) := do
-  if h : raw.stipulations.isEmpty then
-    let p ← checked (buildProgram packages raw)
-    let reserved := fun (k : String) => k.startsWith "@stage/" || k.startsWith "@cycle/"
-    if p.val.editions.any (invalidChannel reserved []) then throw "unlinked channel"
-    if hh : p.val.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) then
-      return ⟨p.val,p.property,hh,h⟩
-    else throw "historical acts require the history evaluator"
-  else throw "external judgment input in recursive link"
+  let s ← selectUnstipulated packages raw
+  let reserved := fun (k : String) => k.startsWith "@stage/" || k.startsWith "@cycle/"
+  if s.program.editions.any (invalidChannel reserved []) then throw "unlinked channel"
+  if hh : s.program.editions.all (fun r => r.transition.isNone && r.premiseDate.isNone) then
+    return ⟨s,hh⟩
+  else throw "historical acts require the history evaluator"
 
 namespace Joint
 variable {packages : List StatutePackage} {raw : Case} (j : Joint packages raw)
