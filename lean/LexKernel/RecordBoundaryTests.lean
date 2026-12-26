@@ -1,4 +1,5 @@
 import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Selection
 
 /-! Exercise the Lean entry point without relying on the JSON parser. -/
 namespace LexKernel.RecordBoundaryTests

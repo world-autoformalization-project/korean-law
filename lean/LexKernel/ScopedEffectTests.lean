@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Selection
+import LexKernel.Semantics.Compile
 import LexKernel.Application.Evaluate
 import LexKernel.NormativeIR.Profile
 import LexKernel.Semantics.Composition

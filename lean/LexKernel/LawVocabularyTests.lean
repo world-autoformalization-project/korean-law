@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Selection
 import LexKernel.Laws.Registry
 import LexKernel.Semantics.Grounding
 

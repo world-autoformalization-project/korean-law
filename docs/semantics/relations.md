@@ -48,7 +48,7 @@
 
 ## 개체 식별과 유한 양화
 
-[Grounding](../../lean/LexKernel/Semantics/Grounding.lean)은 계약, 당사자, 행위, 물건 등 개체 종류와 역할을 서명으로 정한다. 계약의 두 당사자와 물건이 모두 같아도 계약 식별자를 포함하면 별개의 판단이다. typed/v1은 이 인코딩에 사용하는 술어다. 임의의 문자열을 손으로 조립하는 선언과 혼용하지 않는다. ground_eq와 compiled_identity는 이 경로에서 서로 다른 원자가 같은 판단으로 합쳐지지 않음을 보인다. lowered_identity는 두 판단이 모두 선택된 프로그램의 키에 있다는 조건에서 성립한다.
+[Grounding](../../lean/LexKernel/Semantics/Grounding.lean)은 계약, 당사자, 행위, 물건 등 개체 종류와 역할을 서명으로 정한다. 계약의 두 당사자와 물건이 모두 같아도 계약 식별자를 포함하면 별개의 판단이다. typed/v1은 이 인코딩에 사용하는 술어다. 임의의 문자열을 손으로 조립하는 선언과 혼용하지 않는다. ground_eq와 [compiled_identity](../../lean/LexKernel/Semantics/GroundingProofs.lean)는 이 경로에서 서로 다른 원자가 같은 판단으로 합쳐지지 않음을 보인다. lowered_identity는 두 판단이 모두 선택된 프로그램의 키에 있다는 조건에서 성립한다.
 
 keyed는 행의 값과 별개인 식별자를 검사한다. 빈 키와 중복 키를 거부한다. 폐쇄되고 소속이 확정된 명단에 대해서만 전칭과 존재 양화를 전개한다. expansion_preserves가 전개한 식의 평가를 각 원소에 대한 식의 조합과 연결한다. 명단의 실제 완전성은 외부 가정이다.
 

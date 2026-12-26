@@ -1,3 +1,5 @@
+import LexKernel.Semantics.Selection
+import LexKernel.Semantics.Compile
 import LexKernel.Semantics.Specialize
 import LexKernel.NormativeIR.Office
 import LexKernel.Semantics.Transitions

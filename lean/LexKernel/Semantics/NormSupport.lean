@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Norms
 import LexKernel.Semantics.Compile
 
 namespace LexKernel

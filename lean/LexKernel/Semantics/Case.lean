@@ -173,4 +173,15 @@ theorem Case.onset_deferred (c : Case) (d : Date) (k : String)
     (c.atExercise d).assessment k = none := by
   simp [Case.deferred,Case.atExercise,later]
 
+def evidence (c : Case) (k : String) : Option (EpistemicStatus String) :=
+  match c.fact k with
+  | some (.evidence e) => some e
+  | some (.flag true) => some (.proved .beyondReasonableDoubt)
+  | some (.flag false) => some (.disproved .beyondReasonableDoubt)
+  | _ => none
+
+theorem Case.stipulation_correlative (c : Case) (p : Position) :
+    c.stipulation (.position p.correlative) = c.stipulation (.position p) := by
+  simp [stipulation,Judgment.canonical,correlative_identity]
+
 end LexKernel

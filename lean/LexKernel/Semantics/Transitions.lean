@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Selection
 import LexKernel.Semantics.Dependencies
 import LexKernel.Semantics.Obligations
 

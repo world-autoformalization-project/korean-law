@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Compile
+import LexKernel.Semantics.Selection
 
 namespace LexKernel
 
