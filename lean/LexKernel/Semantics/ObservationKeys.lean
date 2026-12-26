@@ -1,18 +1,10 @@
+import LexKernel.Semantics.Premises
 import LexKernel.Semantics.InputSchema
 
 /-! One declaration of where an observation may enter a statutory program.
     The vocabulary describes channels, not the truth of their contents. -/
 
 namespace LexKernel
-
-def ConditionExpr.leaves : ConditionExpr → List ConditionExpr
-  | .both a b | .either a b | .guarded _ a b => a.leaves ++ b.leaves
-  | .neg a => a.leaves
-  | .clause k a => .clause k a :: a.leaves
-  | a => [a]
-
-def StatutoryRule.leaves (r : StatutoryRule) :=
-  r.pre.leaves ++ (r.exc.map ConditionExpr.leaves).getD []
 
 /-- A question occurs at a specific precondition or exception of a rule.
     Read label and proof policy from the very same OpenSlot that is evaluated.

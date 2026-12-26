@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Premises
 import LexKernel.Semantics.ObservationKeys
 
 /-! Expansion and interpretation of provisions applied by reference. -/
@@ -47,15 +48,6 @@ def ConditionExpr.replaceClause (key : String) (replacement : ConditionExpr) :
   | .clause k b => if k == key then replacement else .clause k (replaceClause key replacement b)
   | a => a
 
-/-- A mandatory positive premise cannot be bypassed by choosing another
-    branch. Negation never establishes the presence of such a premise. -/
-def ConditionExpr.requiresPositive (matchesPremise : ConditionExpr → Bool) : ConditionExpr → Bool
-  | .both a b => requiresPositive matchesPremise a || requiresPositive matchesPremise b
-  | .either a b | .guarded _ a b => requiresPositive matchesPremise a && requiresPositive matchesPremise b
-  | .neg _ => false
-  | clause@(.clause _ body) => matchesPremise clause || requiresPositive matchesPremise body
-  | leaf => matchesPremise leaf
-
 def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRule) := do
   let mut expanded := rules
   for r in rules do
@@ -69,8 +61,7 @@ def expandMutatis (rules : List StatutoryRule) : Except String (List StatutoryRu
       if target.mutatis.isSome || target.derivedFrom.isSome ||
           expanded.any (·.id == spec.derivedRuleId) then
         throw s!"{r.id}: cyclic, nested or duplicate reference"
-      unless !isBlankString spec.replaceClause &&
-          (target.leaves.filter (fun | .clause k _ => k == spec.replaceClause | _ => false)).length == 1 do
+      unless target.uniqueClause spec.replaceClause do
         throw s!"{r.id}: missing or ambiguous clause"
       unless ConditionExpr.requiresPositive (fun | .clause k _ => k == spec.replaceClause | _ => false) target.pre do
         throw s!"{r.id}: adaptation requires a mandatory positive clause"

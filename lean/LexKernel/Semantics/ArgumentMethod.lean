@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Premises
 import LexKernel.Semantics.Justification
 
 /-! Admissibility of a method is distinct from evaluation of the support
@@ -23,19 +24,17 @@ private def contrary (key : Judgment) : ConditionExpr → Bool
     (Judgment.position p.opposite).canonical == key.canonical
   | _ => false
 
-/-- A required conjunct, not a disjunct, an exception, a negated group or
-    an unselected fallback. Labels are scoped to this particular rule. -/
-private def mandatory (label : String) (key : Judgment) : ConditionExpr → Bool
-  | .both a b => mandatory label key a || mandatory label key b
-  | .clause name body =>
-    if name == label then contrary key body else mandatory label key body
-  | _ => false
+/-- Demand the labelled contrary on every positive path in the
+    precondition. The label is checked for uniqueness in the entire rule. -/
+private def mandatory (label : String) (key : Judgment) : ConditionExpr → Bool :=
+  ConditionExpr.requiresPositive fun
+    | .clause name body => name == label && contrary key body
+    | _ => false
 
 def Contrast.applies (x : Contrast) (r : StatutoryRule) (a : Argument)
     (source : String) (key : Judgment) : Bool :=
   source != r.id && !r.claims.contains key.canonical &&
-    !isBlankString x.clause && !isBlankString x.rationale &&
-    (r.leaves.filter fun | .clause k _ => k == x.clause | _ => false).length == 1 &&
+    r.uniqueClause x.clause && !isBlankString x.rationale &&
     mandatory x.clause key r.pre &&
     a.premises.any (fun k => k.canonical == key.canonical)
 
