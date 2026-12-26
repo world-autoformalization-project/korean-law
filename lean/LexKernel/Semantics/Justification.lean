@@ -20,6 +20,18 @@ structure Burden where
   standard : Option ProofStandard
   deriving DecidableEq, Repr
 
+private def Context.checkIdentity (ctx : Context) : Except String Unit := do
+  if isBlankString ctx.issue || isBlankString ctx.stage then throw "empty argument context"
+
+private def EvidenceRef.checkIdentity (ref : EvidenceRef) : Except String Unit := do
+  let key := match ref with | .fact k | .slot k => k
+  if isBlankString key then throw "empty evidence reference"
+
+private def Burden.checkIdentity (b : Burden) : Except String Unit := do
+  b.context.checkIdentity
+  b.proposition.checkIdentity
+  if isBlankString b.party then throw "empty burden bearer"
+
 structure Finding where
   epistemic : Truth3
   riskFallsOn : Option String
@@ -45,7 +57,7 @@ def assess (schedule : List Burden) (ctx : Context) (key : EvidenceRef)
     (e : Option (EpistemicStatus String)) : Except String Finding := do
   let [b] := schedule.filter (fun b => b.context == ctx && b.proposition == key)
     | throw "missing or ambiguous burden"
-  if isBlankString b.party then throw "empty burden bearer"
+  b.checkIdentity
   if let some value := e then value.checkObservation
   return b.assess e
 
@@ -71,6 +83,16 @@ inductive Target where
   | inference (name : String)
   | undercut (name : String)
   deriving Repr, DecidableEq
+
+/-- Validate the attack's own description before checking whether it
+    reaches an argument or a separately authorized statutory inference. -/
+private def Target.checkIdentity : Target → Except String Unit
+  | .premise k | .conclusion k => k.checkIdentity
+  | .path id k => do
+    if isBlankString id then throw "empty path producer"
+    k.checkIdentity
+  | .inference id | .undercut id =>
+    if isBlankString id then throw "empty inference" else pure ()
 
 /-- A public challenge follows the judgment through every warrant.
     A path challenge reaches only consumers of that named witness. -/
@@ -122,21 +144,40 @@ structure Dispute where
   burdens : List Burden := []
   evidence : List (EvidenceRef × EpistemicStatus String) := []
 
+/-- Both ways to compile an argument use the statutory judgment identity.
+    An authored network can share an inference between several arguments.
+    The statutory producer IDs are available for preferences only. -/
+def Dispute.checkedIds (d : Dispute) (ctx : Context) (statutory : List String := []) :
+    Except String (List String) := do
+  let ids := d.arguments.map (·.id)
+  unless ids.eraseDups == ids && !ids.any isBlankString do throw "ambiguous argument"
+  if !ids.isEmpty then ctx.checkIdentity
+  for a in d.arguments do
+    if isBlankString a.inference then throw "empty inference"
+    if a.sourceReferences.any isBlankString then throw "empty source reference"
+    a.conclusion.checkIdentity
+    for k in a.premises do k.checkIdentity
+    for ref in a.evidenceReferences do ref.checkIdentity
+  for edge in d.attacks do edge.target.checkIdentity
+  let parties := statutory ++ ids
+  for p in d.preferences do
+    p.context.checkIdentity
+    unless parties.contains p.stronger && parties.contains p.weaker && p.stronger != p.weaker &&
+        !isBlankString p.ground do throw "invalid preference"
+  for b in d.burdens do b.checkIdentity
+  for (ref,_) in d.evidence do ref.checkIdentity
+  return ids
+
 /-- Conjunctive argument network. An attack only operates if its own
     argument survives. A preference can block an attack, never add support. -/
 def Dispute.compile (d : Dispute) (ctx : Context) (layer := EvalLayer.adjudicative) :
     Except String CoreProgram := do
-  let ids := d.arguments.map (·.id)
-  unless ids.eraseDups == ids && !ids.any isBlankString do throw "ambiguous argument"
+  let ids ← d.checkedIds ctx
   let keys := (d.arguments.map (·.conclusion.canonical)).eraseDups
   for a in d.arguments do
     unless a.premises.all (fun k => keys.contains k.canonical) do throw "missing premise"
-    if isBlankString a.inference then throw "empty inference"
   for edge in d.attacks do
     unless ids.contains edge.attacker && d.arguments.any (edge.target.hits ·) do throw "unbound attack"
-  for pref in d.preferences do
-    unless ids.contains pref.stronger && ids.contains pref.weaker && pref.stronger != pref.weaker &&
-      !isBlankString pref.ground do throw "invalid preference"
   let indexed := d.arguments.zip (List.range ids.length)
   let inputs := d.evidence.map Prod.fst
   unless inputs.eraseDups == inputs do throw "ambiguous evidence"

@@ -28,6 +28,8 @@ private def accepts (k : Judgment) := (checkedRules [{law with rules := [{rule w
 #guard !accepts (.position (.liability "Q" "P" {id := "k", qualifiers := [("x","\u200B")]}))
 #guard !accepts (.position (.privilege "P" "Q" {id := "k",scopes := [⟨"role","\u115F",false,none⟩]}))
 #guard !accepts (.validity "" .valid)
+#guard !accepts (.validity "act" (.pendingVoid "\u200B"))
+#guard accepts (.validity "act" (.pendingVoid "approval"))
 #guard !accepts (.finding "x" (.enforceability "\u3164") true)
 #guard (checkedRules [{law with rules := [{rule with proponent := "\u200B"}]}]).toOption.isNone
 #guard (checkedRules [{law with stipulable := [.institution "\u180E" []]}]).toOption.isNone

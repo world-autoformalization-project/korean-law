@@ -42,8 +42,10 @@ def Judgment.checkIdentity (k : Judgment) : Except String Unit := do
   match k.canonical with
   | .institution name args =>
     if (name :: args).any isBlankString then throw "invalid institutional fact"
-  | .validity act _ =>
+  | .validity act status =>
     if isBlankString act then throw "invalid act identity"
+    if let .pendingVoid condition := status then
+      if isBlankString condition then throw "invalid cure condition"
   | .finding act question _ =>
     if isBlankString act || isBlankString question.parts.2 then throw "invalid act finding"
   | .position p =>

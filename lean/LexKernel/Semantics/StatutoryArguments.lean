@@ -110,13 +110,12 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
   let laws := p.rules.map (·.id)
   let reserved := laws ++ p.editions.map (·.id) ++ p.origins.map Prod.fst
   let statutory := p.keys ++ declared p
-  let args := d.arguments.map (·.id)
+  let args ← d.checkedIds ctx laws
   let ids := laws ++ args
-  unless args.eraseDups == args && !args.any isBlankString do throw "ambiguous argument"
   let keys := statutory ++ d.arguments.map (·.conclusion.canonical)
   for a in d.arguments do
-    if reserved.contains a.id || reserved.contains a.inference || isBlankString a.inference then
-      throw "reserved or empty inference"
+    if reserved.contains a.id || reserved.contains a.inference then
+      throw "reserved inference"
     unless a.premises.all (fun k => keys.contains k.canonical) do throw "missing premise"
     if statutory.contains a.conclusion.canonical &&
         !ws.any (fun w => w.argument == a.id && match w.permission with
@@ -157,9 +156,6 @@ private def prepare {laws raw slice} (s : UnstipulatedProgram laws raw slice) (c
         w.argument == edge.attacker && match w.permission with
           | .challenge id .. => Target.ruleName edge.target == some id
           | _ => false) do throw "unbound or unwarranted attack"
-  for pref in d.preferences do
-    unless ids.contains pref.stronger && ids.contains pref.weaker &&
-        pref.stronger != pref.weaker && !isBlankString pref.ground do throw "invalid preference"
   let indexed := ids.zip (List.range ids.length)
   d.arguments.mapM fun a => do
     let findings ← a.evidenceReferences.mapM fun k => do

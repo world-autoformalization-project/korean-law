@@ -28,6 +28,8 @@
 
 [Judgment.checkIdentity](LexKernel/Semantics/InputSchema.lean)는 상관관계 양쪽의 이름을 같은 표준형에서 확인한다. 별도 범위가 없는 법률관계도 양 당사자와 행위가 필요하다. 기관 사실은 인수가 없을 수 있다. 선언한 인수를 빈 문자열로 채우는 것은 허용하지 않는다.
 
+유동적 무효의 해소 조건에도 식별자가 필요하다. [논증 식별 검사](LexKernel/ArgumentIdentityTests.lean)는 독립 비교와 성문법 결합에서 같은 판단을 읽고, 잘못된 결론을 내는 논증이 다른 근거를 공격할 수 없음을 확인한다.
+
 [hasVisibleText](LexKernel/Core.lean)는 공백, 제어 문자, 점자 공백, [Unicode 17의 Default_Ignorable_Code_Point](https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt)만 들어 있는 이름과 근거 문구를 거른다. 텍스트 중간의 문자를 지우거나 비슷해 보이는 두 이름을 같은 식별자로 바꾸지 않는다. 같은 표기가 다른 개념을 뜻할 수 있으므로 역할과 적용 범위는 명시적으로 선언한다.
 
 ## 개념과 실행 규칙
