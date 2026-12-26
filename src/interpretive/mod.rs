@@ -308,9 +308,49 @@ fn compare(out: &mut V, baseline: &V) {
     }
 }
 
+/// Compare whole Lean projections before adding any Rust annotations.
+/// A transition's shared state can change without a change to this rule's
+/// support. Neither membership nor the reason for a change is inferred here.
+fn preserve_projections(out: &mut V, strict: &V) -> Result<()> {
+    let before = strict.as_object().context("strict kernel response")?;
+    let after = out.as_object_mut().context("kernel response")?;
+    let mut changes = Vec::new();
+    for key in before
+        .keys()
+        .chain(after.keys().filter(|k| !before.contains_key(*k)))
+    {
+        // Rules and judgments keep the per-entry strictBaseline contract.
+        // The remaining exclusions are private inputs to the adapter.
+        if matches!(
+            key.as_str(),
+            "rules"
+                | "judgments"
+                | "admittedObservations"
+                | "jointSlots"
+                | "proofSlotIds"
+                | "relationSupport"
+        ) || before.get(key) == after.get(key)
+        {
+            continue;
+        }
+        let mut chars = key.chars();
+        let first = chars.next().context("empty kernel projection name")?;
+        let label = format!("strict{}{}", first.to_ascii_uppercase(), chars.as_str());
+        changes.push((key.clone(), label));
+    }
+    for (key, label) in changes {
+        ensure!(
+            !after.contains_key(&label),
+            "duplicate strict projection {label}"
+        );
+        after.insert(label, before.get(&key).cloned().unwrap_or(V::Null));
+    }
+    Ok(())
+}
+
 type Kernel<'a> = dyn FnMut(&V) -> Result<V> + 'a;
 
-pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+pub fn evaluate(case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     // A dossier has separate records and a separate dispute. Never pool
     // evidence or propose a slot across their independently grounded scopes.
     if case.get("normReviews").is_some() {
@@ -322,9 +362,32 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
         "slotAnalysis requires strict mode"
     );
     let strict = query(&case)?;
-    if strict.get("error").is_some() {
-        return Ok(strict);
+    if let Some(error) = strict.get("error") {
+        return Ok(json!({"error":error}));
     }
+    if mode != Mode::Exploratory {
+        return project(case, &strict, mode, query);
+    }
+    // An optional proposal can fail while constructing evidence, replaying
+    // the case or checking the response. Keep the original successful run.
+    let error = match project(case.clone(), &strict, mode, query) {
+        Ok(result) => match result.get("error") {
+            None => return Ok(result),
+            Some(message) => message.clone(),
+        },
+        Err(reason) => V::String(reason.to_string()),
+    };
+    // Reuse the public strict projection so no private kernel fields, partial
+    // proposals or exploratory annotations escape through the error branch.
+    let baseline = project(case, &strict, Mode::Strict, &mut |_| {
+        anyhow::bail!("unexpected replay during strict projection")
+    })?;
+    let mut failed = json!({"error":error});
+    failed["strictBaseline"] = baseline;
+    Ok(failed)
+}
+
+fn project(mut case: V, strict: &V, mode: Mode, query: &mut Kernel) -> Result<V> {
     if case.get("relations").is_some() {
         return distribution(case, strict, mode, query);
     }
@@ -334,7 +397,7 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     if case.get("joint").is_some() {
         case = json!({"slotInputs":strict["jointSlots"],"facts":{}});
     }
-    let provenance = evidence.apply(&mut case, &strict, mode)?;
+    let provenance = evidence.apply(&mut case, strict, mode)?;
     let mut out = if evidence.applied.is_empty() {
         strict.clone()
     } else {
@@ -342,6 +405,16 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     };
     if out.get("error").is_some() {
         return Ok(out);
+    }
+    if !evidence.applied.is_empty() {
+        preserve_projections(&mut out, strict)?;
+        let rules = strict["rules"].as_object().context("strict rules")?;
+        let current = out["rules"].as_object().context("rules")?;
+        ensure!(rules.keys().eq(current.keys()), "rule key drift");
+        ensure!(
+            array(&strict["judgments"])?.len() == array(&out["judgments"])?.len(),
+            "judgment key drift"
+        );
     }
     for (id, r) in out["rules"].as_object_mut().context("rules")? {
         if mode == Mode::Exploratory {
@@ -361,9 +434,6 @@ pub fn evaluate(mut case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
             compare(j, baseline);
         }
         evidence.annotate_judgment(j)?;
-    }
-    if out["sensitivity"] != strict["sensitivity"] {
-        out["strictSensitivity"] = strict["sensitivity"].clone();
     }
     out.as_object_mut()
         .context("kernel response")?
@@ -420,7 +490,7 @@ fn annotate_bound(effect: &mut V, by_id: &BTreeMap<String, Evidence>) -> Result<
     combined.annotate(effect)
 }
 
-fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+fn distribution(mut case: V, strict: &V, mode: Mode, query: &mut Kernel) -> Result<V> {
     let mut relations = vec![];
     let mut by_id = BTreeMap::new();
     let mut changed = false;
@@ -444,18 +514,8 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
     if out.get("error").is_some() {
         return Ok(out);
     }
-    for (field, baseline) in [
-        ("allocations", "strictAllocations"),
-        ("groups", "strictGroups"),
-        ("boundEffects", "strictBoundEffects"),
-        ("boundFindings", "strictBoundFindings"),
-        ("boundValidities", "strictBoundValidities"),
-        ("conflicts", "strictConflicts"),
-        ("mutexViolations", "strictMutexViolations"),
-    ] {
-        if out[field] != strict[field] {
-            out[baseline] = strict[field].clone();
-        }
+    if changed {
+        preserve_projections(&mut out, strict)?;
     }
     for key in ["boundEffects", "boundFindings", "boundValidities"] {
         for effect in out[key].as_array_mut().context("bound conclusions")? {
@@ -477,6 +537,77 @@ fn distribution(mut case: V, strict: V, mode: Mode, query: &mut Kernel) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failed_exploration_never_replays_or_exposes_the_original_kernel_response() -> Result<()> {
+        let slot = housing_lease::Method::ResidenceScorecard.slot();
+        let case = json!({"facts":{"landlordConcreteResidencePlan":true}});
+        let strict = json!({"proofSlotIds":[slot],"admittedObservations":["private"],
+            "jointSlots":{"private":1},"rules":{},"judgments":[],"transitions":[{"state":"false"}]});
+        let expected = evaluate(case.clone(), Mode::Strict, &mut |_| Ok(strict.clone()))?;
+        for field in ["proofSlotIds", "admittedObservations", "jointSlots"] {
+            assert!(expected.get(field).is_none());
+        }
+        for problem in ["kernel", "transport", "drift"] {
+            let mut calls = 0;
+            let out = evaluate(case.clone(), Mode::Exploratory, &mut |_| {
+                calls += 1;
+                if calls == 1 {
+                    return Ok(strict.clone());
+                }
+                match problem {
+                    "kernel" => Ok(json!({"error":"rejected","proofSlotIds":[slot]})),
+                    "transport" => anyhow::bail!("no response"),
+                    _ => Ok(json!({"rules":{"new":{}},"judgments":[]})),
+                }
+            })?;
+            assert_eq!(calls, 2);
+            assert!(out["error"].is_string());
+            assert_eq!(out["strictBaseline"], expected);
+            assert_eq!(out.as_object().unwrap().len(), 2);
+        }
+        let invalid = evaluate(case, Mode::Exploratory, &mut |_| {
+            Ok(json!({"error":"invalid record","proofSlotIds":[slot]}))
+        })?;
+        assert_eq!(invalid, json!({"error":"invalid record"}));
+        Ok(())
+    }
+
+    #[test]
+    fn compare_raw_projections_without_losing_removed_or_optional_results() -> Result<()> {
+        let strict = json!({
+            "rules":{"rule": 1}, "judgments":[1], "proofSlotIds":["private"],
+            "jointSlots":{}, "relationSupport":[{}], "admittedObservations":["private"],
+            "transitions":[{"state":"unknown"}],
+            "obligations":[{"layers":{"pleadingClosure":{"created":"true"}}}],
+            "normativeConflicts":[{"sameScope":"true"}],
+            "norms":[{"supported":"true"}], "sensitivity":null, "supportGaps":[1]
+        });
+        let mut out = json!({
+            "rules":{}, "judgments":[], "transitions":[{"state":"unknown"}],
+            "obligations":[{"layers":{"pleadingClosure":{"created":"false"}}}],
+            "normativeConflicts":[], "sensitivity":{"current":"false"},
+            "supportGaps":[1], "coverageGaps":[2]
+        });
+        preserve_projections(&mut out, &strict)?;
+        assert_eq!(
+            out["strictObligations"][0]["layers"]["pleadingClosure"]["created"],
+            "true"
+        );
+        assert_eq!(out["strictNormativeConflicts"][0]["sameScope"], "true");
+        assert_eq!(out["strictNorms"][0]["supported"], "true");
+        assert_eq!(out.get("strictSensitivity"), Some(&V::Null));
+        assert_eq!(out.get("strictCoverageGaps"), Some(&V::Null));
+        assert_eq!(
+            out.as_object()
+                .unwrap()
+                .keys()
+                .filter(|k| k.starts_with("strict"))
+                .count(),
+            5
+        );
+        Ok(())
+    }
 
     #[test]
     fn legal_answers_remain_caller_assertions_and_cannot_be_proposed() -> Result<()> {
@@ -538,7 +669,7 @@ mod tests {
             "boundValidities":[], "conflicts":[[first,second]]
         });
         let mut query = |_: &V| panic!("strict distribution cannot query another case");
-        let out = distribution(case, strict, Mode::Strict, &mut query)?;
+        let out = distribution(case, &strict, Mode::Strict, &mut query)?;
         assert_eq!(out["boundEffects"][0]["callerSlotDependent"], true);
         assert_eq!(out["boundEffects"][0]["slotDependencies"], json!(["s"]));
         assert_eq!(out["boundFindings"][0]["callerSlotDependent"], false);
@@ -570,7 +701,7 @@ mod tests {
             assert_eq!(request["relations"][1]["slotInputs"], json!({}));
             Ok(json!({"boundEffects":[],"boundFindings":[],"boundValidities":[],"conflicts":[]}))
         };
-        let out = distribution(case, strict, Mode::Exploratory, &mut query)?;
+        let out = distribution(case, &strict, Mode::Exploratory, &mut query)?;
         assert_eq!(calls, 1);
         assert_eq!(out["strictBoundFindings"][0]["rule"], "first");
         Ok(())

@@ -12,7 +12,7 @@
 
 `--mode strict`, `--mode interpretive`, `--mode exploratory`로도 선택합니다. 모드는 프로세스 단위입니다. JSONL 입력의 모드·플러그인·해석 오버레이와 증거에 붙인 출처·권위 주장은 거부합니다. `slotInputs`의 명시적 `"undecided"`도 모든 모드에서 우선합니다.
 
-사건 필드와 증거·합의 형식은 [Lean 입력 경계](../../lean/LexKernel/Ports/Evaluation.lean)에서 검사합니다. 어댑터는 실행 모드를 확인하고, 커널이 거부한 사건에는 제안이나 권위 정보를 덧붙이지 않습니다.
+사건 필드와 증거·합의 형식은 [Lean 입력 경계](../../lean/LexKernel/Ports/Evaluation.lean)에서 검사합니다. 원래 사건이 거부되면 `error`만 반환합니다. 엄격 평가가 성공한 뒤 탐색용 증거를 만들거나 적용하는 과정에서 실패하면 최상위 `error`와 함께 `strictBaseline`에 같은 입력의 공개 엄격 응답을 보존합니다. 예를 들어 새로 제안한 증거로 임대차 종료가 성립하지만 기존 기록이 종료를 부정하면 그 모순은 탐색에만 해당합니다. 이때 원래의 엄격 평가를 다시 실행하거나 적용에 실패한 제안을 그 결과에 섞지 않습니다.
 
 ## 제안과 근거
 
@@ -29,7 +29,11 @@
 
 `heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. 판단의 `conservativeAuthorityCeiling`은 전체 의존 경로를, `effectiveAuthorityCeiling`은 [실제로 성립한 지지 경로](../../docs/semantics/justification.md)를 기준으로 합니다. `justifiedBy`에는 살아남은 근거 규칙이 들어갑니다. 이 표시는 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
 
-탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundFindings`, `strictBoundValidities`, `strictConflicts`, `strictGroups`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
+탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 두 목록 전체를 중복해서 내보내지 않습니다.
+
+그 밖의 결과는 Rust가 출처 설명을 붙이기 전에 Lean의 두 응답에서 각 필드를 직접 비교합니다. 바뀐 필드만 `strictTransitions`, `strictObligations`, `strictNormativeConflicts`, `strictSensitivity`처럼 이름 앞에 `strict`를 붙여 이전 값을 함께 반환합니다. 새 필드의 이전 값은 `null`입니다. 예를 들어 같은 임대차의 종료를 판단하는 두 규칙 중 하나만 지지를 얻어도 두 번째 전이의 공유 상태가 달라질 수 있습니다. 이 경우 두 번째 규칙 자체의 변경 표시와 별개로 `strictTransitions`에서 원래 상태를 확인합니다.
+
+관계별 요청은 `interpretation.relations`에 근거를 분리하고, 변동이 있는 결과에만 `strictBoundEffects`, `strictBoundFindings`, `strictBoundValidities`, `strictConflicts`, `strictGroups`, `strictAllocations`, `strictMutexViolations`를 함께 반환합니다.
 
 공동 배분의 `groups[].sharedSupport`는 구성원별 공동 판단의 의존성을 담습니다. 해석 어댑터는 슬롯 제안과 사용자 주장을 각 구성원의 근거에 먼저 대응시킨 뒤 공동 효과의 권위 상한을 계산합니다.
 

@@ -241,6 +241,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Preserve changed Lean projections during exploration. Return the public strict result alongside errors from optional proposals or their replay.
 - Validate dated selections and transition projections in both effect interpreters and tie every result to the complete request and its successful execution.
 - Reject missing or duplicate joint producers, fabricated imports and unbound outputs, and retain interpretation records from every joined branch.
 - Check source and interpretation identity on each split path and prove preservation of both accepted assessments in a rule partition report.

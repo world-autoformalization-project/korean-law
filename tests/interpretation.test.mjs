@@ -97,6 +97,45 @@ test("authority follows the weakest factor and aggregation, with transitive depe
   assert.deepEqual(expired.interpretation.proposals,[]);
 });
 
+test("a shared state can change while the second producer stays unsupported", () => {
+  const request = scenario({
+    landlordNotifiedIn6To2Months:false,tenantNotifiedBefore2Months:false,
+    rentPeriodsInArrearsAtExpiry:0,tenantSentTerminationNotice:true,
+    depositUnreturned:true,renewedByImpliedRenewal:false,
+  });
+  request.timeline.events = {terminationNoticeReceiptDate:"2026-01-31"};
+  const [strict] = batch([], [request]);
+  const [out,unchanged] = batch(["--explore"], [request,{...request,slotInputs:{[residence]:"undecided"}}]);
+  assert.equal(out.error,undefined);
+  assert.deepEqual(out.strictTransitions,strict.transitions);
+  const first = "RULE-HL-6_2-1", second = "RULE-HL-6_3-4-DERIVED";
+  const transition = (rows,id) => rows.find(t=>t.rule===id);
+  assert.equal(transition(strict.transitions,first).effective,"false");
+  assert.equal(transition(out.transitions,first).effective,"true");
+  assert.equal(transition(strict.transitions,second).state,"unknown");
+  assert.equal(transition(out.transitions,second).state,"true");
+  assert.equal(out.rules[second].primarySupport,"false");
+  assert.equal(out.rules[second].changedByExploration,false);
+  assert.equal(out.rules[first].strictBaseline.primarySupport,"false");
+  assert.equal(out.rules[first].primarySupport,"true");
+  assert.equal(out.strictObligations,undefined);
+  assert.equal(out.strictRules,undefined);
+  assert.equal(out.strictJudgments,undefined);
+  assert.equal(strict.strictTransitions,undefined);
+  assert.equal(unchanged.error,undefined);
+  assert.equal(unchanged.strictTransitions,undefined);
+  const conflict = {...request,facts:{...request.facts,leaseEnded:false}};
+  const [rejected] = batch(["--explore"], [conflict]);
+  assert.match(rejected.error,/contradicts established transition/);
+  assert.deepEqual(Object.keys(rejected).sort(),["error","strictBaseline"]);
+  assert.deepEqual(rejected.strictBaseline,batch([], [conflict])[0]);
+  for (const result of [out,strict,rejected.strictBaseline]) {
+    for (const key of ["admittedObservations","proofSlotIds","jointSlots"]) assert.ok(!(key in result));
+  }
+  assert.equal(out.strictBaseline,undefined);
+  assert.equal(strict.strictBaseline,undefined);
+});
+
 test("withheld proposal factors and caller slots match omission in every mode", () => {
   for (const args of [[], ["--interpretive"], ["--explore"]]) {
     const hidden = scenario({ priorFalseRefusalHistory: true, cpiOrTaxChangePct: 9, depositWon: 12000000 });
@@ -168,6 +207,7 @@ test("exploration validates only actionable factors and never replaces a caller'
   assert.deepEqual(manual.interpretation.callerAssertions,[residence]);
   assert.deepEqual(undecided.interpretation.callerAssertions,[]);
   assert.match(active.error,/expected boolean factor/);
+  assert.deepEqual(active.strictBaseline,batch([], [invalid])[0]);
   assert.equal(hidden.interpretation.invalidFactors,undefined);
 });
 
@@ -201,6 +241,14 @@ test("a malformed proposal stays with its own relation", () => {
   assert.deepEqual(left.proposals,[]);
   assert.equal(right.invalidFactors,undefined);
   assert.equal(right.proposals[0].id,residence);
+  const [failed,invalid] = batch(["--explore"], [
+    {relations:[b,a]}, {relations:[{...a,plugin:{}}]},
+  ]);
+  assert.match(failed.error,/expected boolean factor/);
+  assert.deepEqual(Object.keys(failed).sort(),["error","strictBaseline"]);
+  assert.deepEqual(failed.strictBaseline,batch([], [{relations:[b,a]}])[0]);
+  assert.equal(failed.strictBaseline.relationSupport,undefined);
+  assert.deepEqual(Object.keys(invalid),["error"]);
 });
 
 test("reject authority injection, slot spoofing and ill-typed factors per JSONL request",()=>{
