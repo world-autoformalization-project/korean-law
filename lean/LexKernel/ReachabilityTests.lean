@@ -66,7 +66,6 @@ private def links : Projection := ⟨"test"⟩
   some (.tUnknown,.tUnknown)
 private def emptyQuery := Lean.Json.mkObj [("name",.str "test"),("from",.str "a"),
   ("to",.str "b"),("edges",.arr #[])]
-#guard (Application.withPathQuery (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])
-    {timeline := ⟨⟨2026,1,1⟩,fun _ => none⟩, fact := fun _ => none, slot := fun _ => none}).toOption.isNone
+#guard (parsePath (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])).toOption.isNone
 
 end LexKernel.Reachability.Tests

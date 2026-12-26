@@ -1,3 +1,4 @@
+import LexKernel.NormativeIR.Profile
 import LexKernel.Ports.PathQuery
 import LexKernel.Semantics.Reachability
 
@@ -6,18 +7,17 @@ namespace LexKernel.Application
 open Lean Grounding Reachability Ports
 
 /-- One party-to-party relation per request. No caller-supplied derived facts. -/
-def withPathQuery (j : Json) (c : Case) (policies : List PathBinding := [])
-    (binding : Option (String × List Argument) := none) : Except String (Case × Option Json) := do
-  let bound ← match j.getObjVal? "grounding", binding with
-    | .ok g, some (scope,args) => do
-      let profile ← string g "profile"
-      match policies.filter (·.profile == profile) with
+def withPathQuery {profiles} (path : Option (Projection × Query .party))
+    (c : Case) (policies : List PathBinding) (binding : Option (Binding profiles)) :
+    Except String (Case × Option Json) := do
+  let bound ← match binding with
+    | some row => do
+      match policies.filter (·.profile == row.profile) with
       | [] => pure none
-      | [b] => pure (some (scope,b.projection.name,← b.endpoints args c))
+      | [b] => pure (some (row.scope,b.projection.name,← b.endpoints row.bindings c))
       | _ => throw "ambiguous path binding"
-    | .error _, none => pure none
-    | _, _ => throw "unverified grounding"
-  let some (projection,query) ← parsePath j | return (c,none)
+    | none => pure none
+  let some (projection,query) := path | return (c,none)
   if binding.isSome then
     let some (_,expected,x,y) := bound | throw "grounding profile has no path binding"
     unless projection.name == expected && query.source == x && query.target == y do

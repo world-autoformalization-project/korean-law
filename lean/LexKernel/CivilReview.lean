@@ -56,9 +56,10 @@ private def prepareScope (r : Candidate) (person : String) (raw : Case) (layer :
   let args : List Grounding.Argument := [⟨"decision",.action,r.producer⟩,
     ⟨"claim",.right,r.issue.objectId⟩,⟨"affected",.party,person⟩]
   let row := r.issue.address
-  let pairs ← Concepts.profile.bind row args
-  let some bound := pairs.lookup Concepts.binding.template | throw "missing civil binding"
-  let (laws,c) ← Grounding.specialize pairs [statute] c (some (row,args))
+  let request : Grounding.ProfileInput := ⟨Concepts.profile.name,row,args⟩
+  let binding ← request.certify [Concepts.profile]
+  let some bound := binding.keys.lookup Concepts.binding.template | throw "missing civil binding"
+  let (laws,c) ← Grounding.specialize (some binding) [statute] c
   let p ← buildProgram laws c
   return fun portion =>
     -- 216-2-FULL asks whether the prefix through this endpoint is covered.

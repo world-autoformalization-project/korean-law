@@ -352,4 +352,20 @@ theorem Covers.producer_iff {input packages rows} (h : Covers input packages row
   rw [← perm.mem_iff]
   simp only [expected,List.mem_flatMap,List.mem_map]
 
+/-- A successful expansion binds both the producer packages and the
+    complete instances to their submitted rows and registered joins. -/
+structure Expansion (registry : List StatutePackage) (profiles : List Profile)
+    (families : List Family) (join : Join) (input : List Row) where
+  private mk ::
+  laws : List StatutePackage
+  rows : List Instance
+  replay : instantiate registry profiles families join input = .ok (laws,rows)
+
+def expand (registry : List StatutePackage) (profiles : List Profile)
+    (families : List Family) (join : Join) (input : List Row) :
+    Except String (Expansion registry profiles families join input) :=
+  match checked : instantiate registry profiles families join input with
+  | .ok (laws,rows) => .ok ⟨laws,rows,checked⟩
+  | .error msg => .error msg
+
 end LexKernel.Grounding.Joint

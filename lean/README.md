@@ -48,7 +48,7 @@
 
 ## JSONL
 
-[요청 해석](LexKernel/Ports/Evaluation.lean)에서 단건, 배분, 공동 심사, 규범 심사 기록을 구분하고 [응용 계층](LexKernel/Application/Requests.lean)이 주입받은 법령과 정책을 적용합니다. 단건의 당사자 연결은 `grounding`으로 지정합니다. `id`, `scope`, `roleBindings`는 배분의 각 행에서만 사용합니다. 배분 전체에는 `relations`와 `openWorld`만 허용합니다. 분석 질의나 다른 심사 요청을 행에 중첩할 수 없습니다.
+[요청 해석](LexKernel/Ports/Evaluation.lean)에서 단건, 배분, 공동 심사, 규범 심사 기록을 구분하고 [응용 계층](LexKernel/Application/Requests.lean)이 주입받은 법령과 정책을 적용합니다. [역할 선언](LexKernel/NormativeIR/Profile.lean)으로 `grounding`을 한 번 검증하고 [경로 및 규범 심사](LexKernel/Application/Binding.lean)와 [구체화](LexKernel/Semantics/Specialize.lean)에 같은 결과를 넘깁니다. [공동 심사](LexKernel/Application/JointInput.lean)는 제출한 행 전체에서 산출한 법령과 생산자 목록을 함께 받습니다. `id`, `scope`, `roleBindings`는 배분의 각 행에서만 사용합니다. 배분 전체에는 `relations`와 `openWorld`만 허용합니다. 분석 질의나 다른 심사 요청을 행에 중첩할 수 없습니다.
 
 등록되지 않은 최상위 필드와 증거·합의에 덧붙인 권위 표시는 입력 오류입니다. `facts` 안에는 해석 어댑터가 관찰할 부가 자료도 입력할 수 있습니다. [공통 입력 검사](../tests/request-contract.test.mjs)는 같은 요청을 직접 실행과 CLI로 대조합니다.
 
