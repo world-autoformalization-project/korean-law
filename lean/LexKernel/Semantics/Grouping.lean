@@ -1,5 +1,5 @@
 import LexKernel.Semantics.FiniteRelation
-import LexKernel.Semantics.Case
+import LexKernel.Semantics.RelationInput
 import LexKernel.Semantics.Norms
 import LexKernel.Semantics.Relations
 import LexKernel.Semantics.Reachability
@@ -85,8 +85,7 @@ def checkRelationRoles (actors : List String) (plans : List Grouping) (scopeRole
   let identities := plans.map (·.identityRole)
   let known := (actors ++ groups ++ identities ++ [scopeRole]).eraseDups
   for row in rows do
-    let keys := row.bindings.map Prod.fst ++ row.unresolved
-    unless keys.eraseDups == keys do throw ("duplicate role in relation: " ++ row.id)
+    row.checkIdentifiers
     for (role,id) in row.bindings do
       unless known.contains role do throw ("unknown relation role: " ++ role)
       if role == scopeRole && id != row.scope then throw ("inconsistent scope role: " ++ role)
@@ -161,7 +160,7 @@ def claimGroups (plan : Option Grouping) (rows : List RelationRow) (openWorld : 
   if rows.isEmpty then throw "empty relations"
   if (rows.map (·.id)).eraseDups.length != rows.length then throw "duplicate participant"
   for row in rows do
-    if row.id.trim.isEmpty || row.scope.trim.isEmpty then throw "missing participant or scope"
+    row.checkIdentifiers
     if row.unresolved.any (fun k => plan.map (·.groupRole) != some k) then
       throw "unknown entity ID outside grouping role"
   let rows := rows.map fun row => {row with input := row.input.atRecord}

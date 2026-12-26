@@ -387,4 +387,35 @@ private def funded (amount limit : Int) := {one with
 #guard (run [ordinary,funded (-1) 20] [x]).toOption.isNone
 #guard (run [ordinary,funded 20 (-1)] [x]).toOption.isNone
 
+-- Actor A is synthesized from a missing binding. Naming the same JSON
+-- array in B used to create a conflict between unrelated parties.
+private def collision (who : String) := do
+  let a := {row "A" with bindings := [("payor","org")]}
+  let b := {row "B" with
+    bindings := [("owner",who),("payor","org")]
+    input := {(row "B").input with fact := fun k => if k == "value" then some (.number 60) else none}}
+  let denial := {ordinary with
+    id := "deny", pre := .cmp .gt value (.const 50)
+    primary := .position (.noRight "owner" "payor" {id := "individual"})}
+  let json ← distribution [program [ordinary,denial,one] [x]] [a,b] false
+  size json "conflicts"
+
+#guard (collision "other").toOption == some 0
+#guard (collision (toJson ("A","owner")).compress).toOption.isNone
+#guard (collision (toJson ("team","S","family")).compress).toOption.isNone
+#guard (collision "　").toOption.isNone
+#guard (claimGroups none [{row "A" with bindings := [("owner","[1]")]}] false).toOption.isNone
+#guard (claimGroups (some unitPlan) [{row "A" with
+    bindings := [("team","family")], unresolved := ["team"]}] false).toOption.isNone
+#guard (claimGroups none [{row "A" with scope := "　"}] false).toOption.isNone
+
+private def family := ["A","B"].map fun id =>
+  {row id with bindings := [("owner",id),("team","family"),("payor","org")]}
+private def familyActors : Except String (List String) := do
+  let j ← distribution [program [one,two] [x,y]] family false
+  let effects ← (← j.getObjVal? "boundEffects").getArr?
+  effects.toList.mapM fun e => do string (← e.getObjVal? "effect") "actor"
+
+#guard familyActors.toOption == some (List.replicate 2 (toJson ("team","S","family")).compress)
+
 end LexKernel.AllocationTests
