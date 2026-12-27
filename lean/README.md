@@ -441,3 +441,7 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [RecordAdmission](LexKernel/Semantics/RecordAdmission.lean)은 [ObservationKeys](LexKernel/Semantics/ObservationKeys.lean)가 판본 전체에서 모은 참거짓·수량·표 선택자에 같은 형식 검사를 적용합니다. 조건문에 따로 쓰지 않은 상태 관측과 적법성 보고도 포함합니다. 시점상 보이지 않는 자료도 제출 형식을 지켜야 합니다. 가시성을 계산한 뒤에는 공개 전의 값이 추론이나 진단에 쓰이지 않습니다. 존재 여부만 묻는 조건은 자료형을 새로 정하지 않습니다. 수량의 명시적 부재와 누락된 사실은 구별합니다.
 
 표의 선택자에 제출된 문자열은 공개된 뒤 해당 키를 읽는 표 중 적어도 한 곳에 등록되어야 합니다. `tableKey`를 명시하면 그 표의 값으로 더 좁힙니다. 이미 등록된 값이어도 특정 날짜의 행이 없을 수 있습니다. 해당 시점에 금액을 계산할 수 있는지는 [수량 의미론](LexKernel/Semantics/Quantity.lean)이 판단합니다.
+
+#### 증명책임과 판본
+
+[ReplaySchedule](LexKernel/Semantics/ReplaySchedule.lean)이 행사·지위 성립, [채무 발생과 연체 확인](LexKernel/Semantics/AccrualDates.lean), 종료된 판본의 전이 확인에 필요한 날짜들을 정합니다. [입력 심사](LexKernel/Semantics/BurdenAdmission.lean)와 [과거 평가](LexKernel/Semantics/Transitions.lean)는 이 날짜와 같은 판본 선택 함수를 사용합니다. 각 날짜에 같은 관측을 읽는 규칙마다 부담 주체나 역할이 고정돼 있는지, 보고된 주체를 인식할 수 있는지 검사합니다. 다른 판본의 당사자는 그 자격만으로 현재 보고를 뒷받침하지 못합니다.

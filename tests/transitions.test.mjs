@@ -145,3 +145,14 @@ test("invalid observations cannot change an earlier grant or a restricted transi
   }));
   assert.match(out.error,/expected boolean evidence: leaseEnded/);
 });
+
+test("the report of a failed proof is checked on the original and replayed exercise", () => {
+  const events = {terminationNoticeReceiptDate:"2019-01-31"};
+  for (const asOf of ["2019-08-01","2026-08-01"]) {
+    const report = {kind:"unproven",std:"highProbability",burdenBearer:"intruder"};
+    const bad = request(asOf,{landlordNotifiedIn6To1Months:report},events);
+    assert.match(evaluate(bad).error,/unknown burden bearer: landlordNotifiedIn6To1Months/);
+    const good = {...report,burdenBearer:"$opponent"};
+    assert.equal(evaluate(request(asOf,{landlordNotifiedIn6To1Months:good},events)).error,undefined);
+  }
+});

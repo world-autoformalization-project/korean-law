@@ -1,3 +1,4 @@
+import LexKernel.Semantics.ReplaySchedule
 import LexKernel.Semantics.Editions
 import LexKernel.Semantics.GuardTrace
 import LexKernel.Semantics.EffectQuery
@@ -186,11 +187,6 @@ private def Replay.inherited (h : Replay) (record input : Case)
 private def Replay.read (h : Replay) (nodes : List SignedNode) : HistoricalInputs :=
   .merge (nodes.filterMap fun (i,_) => h.reads[i]?.map Thunk.get)
 
-private def Program.dutyRules (p : Program) :=
-  p.declarationRules.filterMap fun r => do
-    let s ← r.obligation
-    return (r,s,← s.accrual)
-
 /-- Earlier exercises cannot draw on future accruals. Same-day events are
     decided together. A frozen duty never grants other powers of the rule. -/
 private def Program.withAccruals (p : Program) (t : EventTimeline) (h : Replay) : Program :=
@@ -250,65 +246,15 @@ private def Program.pastInputs (p : Program) (c : Case) (compiled : CoreProgram)
     return k.canonical
   .merge [{slots,stipulations := stips},earlier]
 
-/-- Only an already arisen contribution of an expired record-date edition
-    is a candidate. A missing date or a still pending delay creates none.
-    Other anchors retain the selection made by the statutory declaration. -/
-def StatutoryRule.pastTransition (r : StatutoryRule) (t : EventTimeline) :
-    Option (Date × Date) := do
-  let s ← r.transition
-  let stop ← r.source.endDate
-  guard (r.anchor == "asOf" && stop.le t.asOf)
-  let event ← t.event s.event
-  let onset := event.elapsed s.afterMonths
-  guard (r.source.startDate.le event && event.lt stop && onset.lt stop)
-  return (onset,stop)
-
-theorem StatutoryRule.pastTransition_before_end (r : StatutoryRule) (t : EventTimeline)
-    (onset stop : Date) (h : r.pastTransition t = some (onset,stop)) :
-    r.source.endDate = some stop ∧ onset.lt stop = true ∧ stop.le t.asOf = true := by
-  unfold pastTransition at h
-  cases tr : r.transition <;> simp [tr] at h
-  rename_i s
-  cases ed : r.source.endDate <;> simp [ed] at h
-  rename_i endDate
-  cases day : t.event s.event <;> simp [day] at h
-  simp [guard] at h
-  split at h <;> simp_all <;> try contradiction
-  split at h <;> simp_all <;> contradiction
-
-private def Program.pastTransitions (p : Program) (t : EventTimeline) :=
-  p.editions.filterMap fun r => do
-    let (onset,stop) ← r.pastTransition t
-    return (r,onset,stop)
-
 /-- One WFS per distinct earlier date. Each batch sees exactly the same
     previously fixed premises. Same-day immediate exercises share their
     WFS. Future exercises cannot supply an earlier prerequisite. -/
 private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : Replay := Id.run do
-  let source := p.declarationRules
-  -- A program without dated premises, transitions or accruals has no
-  -- batches at any layer. Avoid sorting the empty schedule even in proofs.
-  unless source.any (fun r => r.premiseDate.isSome || r.transition.isSome ||
-      r.obligation.any (·.accrual.isSome)) do return {}
-  let events := source.filterMap fun r =>
-    (r.premiseDate.orElse fun _ => r.transition.map (·.event)).map (r,·)
-  -- Normally today's fixed point already evaluates today's exercises.
-  -- A future-anchored edition in it requires the same filtered batch as a
-  -- past day. All exercises in that batch still see one common fixed point.
-  let projected := p.rules.any (fun r => c.timeline.asOf.lt r.source.startDate)
-  let mut prior : List (String × AtExercise) := []
-  let mut dated := []
-  for (r,k) in events do
-    if (c.timeline.event k).any (c.timeline.asOf.lt ·) then
-      prior := (r.id,{power := .tFalse, exercise := .tUnknown}) :: prior
-    else if let some date := c.timeline.event k then
-      if date.lt c.timeline.asOf || projected then dated := (date,r) :: dated
-  let extra := (p.dutyRules.flatMap fun (_,_,a) =>
-    (a.date c.timeline).toList ++ (a.checkpoint c.timeline).toList)
-    |>.filter fun d => d.lt c.timeline.asOf || (projected && d == c.timeline.asOf)
+  let schedule := p.replaySchedule c
+  let mut prior : List (String × AtExercise) := schedule.future.map fun id =>
+    (id,{power := .tFalse, exercise := .tUnknown})
   let mut history : Replay := {}
-  let boundaryDays := (p.pastTransitions c.timeline).flatMap fun (_,onset,stop) => [onset,stop.previous]
-  for date in (dated.map Prod.fst ++ extra ++ boundaryDays).eraseDups.mergeSort Date.le do
+  for date in schedule.days do
     let (edition,input) := p.atOccurrence c date
     let old := edition.withAccruals input.timeline history
     let (compiled,previous) := old.compileAt c input layer {history with prior}
@@ -326,7 +272,7 @@ private def Program.authorities (p : Program) (c : Case) (layer : EvalLayer) : R
           else (old.rules.map (·.id)).indexOf r.id
         old.pastInputs input compiled previous (reachable graph.get (fun _ => true) (node,false))
       history := {history with dependencies := ((r.id,k),deps) :: history.dependencies}
-    for (day,r) in dated do
+    for (day,r) in schedule.dated do
       if day != date then continue
       let r := if r.normPremises.isEmpty then r else (old.rules.find? (·.id == r.id)).getD r
       let some (power,exercise) := (match r.premiseDate, r.pre with

@@ -44,6 +44,40 @@ private def second : StatutoryRule := {first with
 #guard !second.readsProofReport [{first with primary := second.primary}] "arrears" "applicant"
 #guard !second.readsProofReport [{first with id := "unrelated"}] "arrears" "applicant"
 
+-- An exercise makes the expired reader relevant, but cannot reactivate
+-- its proponent for a different reader at the record date.
+private def exercise : Date := ⟨2026,2,1⟩
+private def expires : Date := ⟨2026,3,1⟩
+private def closing : Date := ⟨2026,4,1⟩
+private def oldReader := {first with
+  source := {first.source with endDate := some expires}
+  pre := .fact "arrears" "unpaid at expiry" none none none .fromRecord}
+private def historicalPower := {oldReader with primary := .position (.power "applicant" "reviewer" {id := "file"})}
+private def exercised := {second with
+  anchor := "filing", exerciseAt := some "filing", pre := .supportedBy historicalPower.id historicalPower.primary}
+private def submission (asOf : Date) (who : String) (filed := true) : Case where
+  timeline := ⟨asOf,fun k => if k == "filing" && filed then some exercise else none⟩
+  fact := fun k => if k == "arrears" then some (.evidence (.unproven who .highProbability)) else none
+  slot _ := none
+private def received (c : Case) (rs := [historicalPower,exercised]) :=
+  let m : StatutePackage := {lawPath := "time",title := "time",statuteId := "time",rules := rs}
+  (buildProgram [m] c).toOption.isSome
+
+#guard received (submission exercise "applicant")
+#guard received (submission closing "applicant")
+#guard !received (submission exercise "intruder")
+#guard !received (submission closing "intruder")
+#guard received (submission closing "intruder" false)
+#guard received {submission closing "intruder" with
+  evidenceFrom := fun k => if k == "arrears" then some expires else none}
+#guard !received {submission closing "intruder" with
+  disclosed := fun k => if k == "arrears" then some expires else none}
+#guard received {submission closing "intruder" with
+  disclosed := fun k => if k == "arrears" then some closing.next else none}
+#guard received (submission exercise "applicant") [oldReader,second]
+#guard !received (submission closing "applicant") [oldReader,second]
+#guard received (submission closing "$opponent") [oldReader,second]
+
 private def guarded : ConditionExpr := .guarded ["detail"]
   (.cmp (u := .won) .le (.input "key") (.const 20))
   (.cmp (u := .months) .le (.input "key") (.const 2))

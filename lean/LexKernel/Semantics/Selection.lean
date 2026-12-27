@@ -1,31 +1,10 @@
+import LexKernel.Semantics.BurdenAdmission
 import LexKernel.Semantics.RecordAdmission
 import LexKernel.Semantics.Editions
 import LexKernel.Semantics.Declarations
 
 /-! Select an edition and check the record without lowering or evaluating any conditions. -/
 namespace LexKernel
-
-/-- With no static assignment, input may name a party in the rule or a procedural role. -/
-def StatutoryRule.acceptsBearer (r : StatutoryRule) (who : String) : Bool :=
-  ["$proponent","$opponent",r.proponent].contains who ||
-  r.conclusions.any (fun
-    | .position p =>
-      let (_,a,b,_) := positionParts p
-      a == who || b == who
-    | _ => false) ||
-  r.leaves.any (fun | .slot (.proof s) => s.bearer == who | _ => false)
-
-/-- A second inquiry can read a proof report made by the proponent of
-    its active source. Require the exact judgment path and shared fact.
-    This never assigns risk or imports a party into a fromRecord policy. -/
-def StatutoryRule.readsProofReport (r : StatutoryRule) (active : List StatutoryRule)
-    (key who : String) : Bool :=
-  r.leaves.any fun
-    | .supportedBy id conclusion => active.any fun source =>
-      source.id == id && source.proponent == who &&
-      source.claims.contains conclusion.canonical &&
-      source.leaves.any (fun | .fact k _ _ _ _ _ => k == key | _ => false)
-    | _ => false
 
 private def checkInquiryFlags (inputs : List InputConstraint) (c : Case) : Except String Unit := do
   for check in inputs do
@@ -133,13 +112,7 @@ def DeclarationSet.select {candidates : List StatutoryRule}
   checkRosters rules c.rosters
   checkSelectors declarations.observations declarations.tables c
   let diagnostics ← diagnose declarations.inputs declarations.tables c
-  for r in rules do
-    for leaf in r.leaves do
-      if let .fact key _ _ bearer role policy := leaf then
-        if let some (.unproven who _) := evidence c key then
-          if bearer.isNone && role.isNone && !r.acceptsBearer who &&
-              !(policy == .leaveOpen && r.readsProofReport rules key who) then
-            throw ("unknown burden bearer: " ++ key)
+  program.checkReports declarations.observations c
   let ids := rules.map (·.id)
   unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
     throw "duplicate or unavailable rule"
