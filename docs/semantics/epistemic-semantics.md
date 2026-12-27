@@ -8,7 +8,28 @@
 - 논리곱은 거짓이 하나라도 있으면 거짓, 모두 참이면 참, 그 밖에는 미정입니다.
 - 논리합은 참이 하나라도 있으면 참, 모두 거짓이면 거짓, 그 밖에는 미정입니다.
 
-[근사 결과](../../lean/LexKernel/Semantics/Approx.lean)는 가능한 정상값과 오류 가능성을 분리합니다. `.ok .tUnknown`은 정상적인 미정입니다. 정상값이 전혀 없는 경우는 항상 오류입니다. 부정의 이중 적용과 드모르간 법칙은 [오류 가능성까지 포함한 동치](../../lean/LexKernel/Semantics/RefEvaluator.lean)로 확인합니다.
+부정의 이중 적용과 드모르간 법칙은 [오류 가능성까지 포함한 동치](../../lean/LexKernel/Semantics/RefEvaluator.lean)로 확인합니다.
+
+## 근사 결과와 가능한 값
+
+[근사 결과](../../lean/LexKernel/Semantics/Approx.lean) `r`의 구체화 `γ(r)`는 `val`이 나타내는 정상값에 `canErr`가 참일 때만 오류를 더한 집합입니다. `ApproxResult.inGamma_of_val_none`은 정상값이 없는 두 경우를 구별합니다.
+
+| 불리언 근사 결과 | 가능한 결과 |
+|---|---|
+| `.ok .tUnknown` | 참, 거짓 |
+| `.mayErr .tTrue` | 참, 오류 |
+| `.definitelyErr` | 오류만 가능 |
+| `⟨none, false⟩` | 공집합 |
+
+위 네 경우 모두 `approxBoolToTruth3`로 바꾸면 미정입니다. `approxBoolToTruth3_definite_iff`에 따라 참 또는 거짓으로 확정되는 경우는 그 정상값 하나만 가능할 때와 정확히 일치합니다.
+
+건전성은 모든 구체적 연산 결과가 근사 결과에 포함된다는 뜻입니다. 역방향까지 성립하는 범위는 연산마다 다릅니다.
+
+- `abNot_gamma_iff`는 부정의 결과가 가능한 각 값에 부정을 적용한 집합과 같음을 보입니다.
+- `abAnd_gamma_iff`와 `abOr_gamma_iff`는 양쪽 집합이 모두 비어 있지 않을 때 독립적으로 고른 모든 쌍의 연산 결과와 일치함을 보입니다. 한쪽이 공집합이면 쌍을 만들 수 없습니다. 그래도 `abAnd(∅, {거짓})`은 거짓을, `abOr(∅, {참})`은 참을 냅니다. [조건식과 사건 환경의 적합성 요건](../../lean/LexKernel/Semantics/JudgmentIR.lean)는 이런 공집합 입력을 제외합니다.
+- `aiIf_unknown_exact_gamma_iff`에서 미정 조건의 두 분기가 각각 정수 x, y로 확정되면 정상값의 범위는 [min(x, y), max(x, y)]입니다. 두 분기가 0과 2이면 구간에 포함된 1은 어느 분기에서도 나오지 않습니다.
+
+정보 순서 `a ⊑ b`와 역포함 `γ(b) ⊆ γ(a)`는 불리언에서 동치입니다. 정수에서는 b에 담긴 구간이 하한 ≤ 상한을 만족할 때 동치입니다. 두 증명은 각각 `ApproxBool.infoLe_iff_gamma_subset`과 `ApproxInt.infoLe_iff_gamma_subset`입니다. 거꾸로 된 구간 [1, 0]에는 정수가 하나도 없지만 `val`은 여전히 구간을 담고 있어 공집합 표현 `⟨none, false⟩`과 정보 순서에서 같지 않습니다.
 
 ## 증명도
 
