@@ -308,6 +308,15 @@ fn compare(out: &mut V, baseline: &V) {
     }
 }
 
+/// Private record data read by the adapter. The same list controls both
+/// baseline comparison and final publication.
+const ADAPTER_FIELDS: [&str; 4] = [
+    "admittedObservations",
+    "jointSlots",
+    "proofSlotIds",
+    "relationSupport",
+];
+
 /// Compare whole Lean projections before adding any Rust annotations.
 /// A transition's shared state can change without a change to this rule's
 /// support. Neither membership nor the reason for a change is inferred here.
@@ -320,16 +329,9 @@ fn preserve_projections(out: &mut V, strict: &V) -> Result<()> {
         .chain(after.keys().filter(|k| !before.contains_key(*k)))
     {
         // Rules and judgments keep the per-entry strictBaseline contract.
-        // The remaining exclusions are private inputs to the adapter.
-        if matches!(
-            key.as_str(),
-            "rules"
-                | "judgments"
-                | "admittedObservations"
-                | "jointSlots"
-                | "proofSlotIds"
-                | "relationSupport"
-        ) || before.get(key) == after.get(key)
+        if matches!(key.as_str(), "rules" | "judgments")
+            || ADAPTER_FIELDS.contains(&key.as_str())
+            || before.get(key) == after.get(key)
         {
             continue;
         }
@@ -351,6 +353,27 @@ fn preserve_projections(out: &mut V, strict: &V) -> Result<()> {
 type Kernel<'a> = dyn FnMut(&V) -> Result<V> + 'a;
 
 pub fn evaluate(case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
+    let mut result = run(case, mode, query)?;
+    publish(&mut result)?;
+    Ok(result)
+}
+
+fn publish(result: &mut V) -> Result<()> {
+    let fields = result.as_object_mut().context("kernel response")?;
+    for key in ADAPTER_FIELDS {
+        fields.remove(key);
+    }
+    // Descend only into complete evaluation responses. Filtering every
+    // object would corrupt legitimate rule IDs and user-supplied names.
+    for field in ["dispute", "strictBaseline"] {
+        if let Some(nested) = fields.get_mut(field) {
+            publish(nested)?;
+        }
+    }
+    Ok(())
+}
+
+fn run(case: V, mode: Mode, query: &mut Kernel) -> Result<V> {
     // A dossier has separate records and a separate dispute. Never pool
     // evidence or propose a slot across their independently grounded scopes.
     if case.get("normReviews").is_some() {
@@ -435,15 +458,6 @@ fn project(mut case: V, strict: &V, mode: Mode, query: &mut Kernel) -> Result<V>
         }
         evidence.annotate_judgment(j)?;
     }
-    out.as_object_mut()
-        .context("kernel response")?
-        .remove("admittedObservations");
-    out.as_object_mut()
-        .context("kernel response")?
-        .remove("jointSlots");
-    out.as_object_mut()
-        .context("kernel response")?
-        .remove("proofSlotIds");
     out["interpretation"] = provenance;
     Ok(out)
 }
@@ -527,9 +541,6 @@ fn distribution(mut case: V, strict: &V, mode: Mode, query: &mut Kernel) -> Resu
             annotate_bound(effect, &by_id)?;
         }
     }
-    out.as_object_mut()
-        .context("kernel response")?
-        .remove("relationSupport");
     out["interpretation"] = json!({"mode":mode.name(),"relations":relations});
     Ok(out)
 }
@@ -537,6 +548,30 @@ fn distribution(mut case: V, strict: &V, mode: Mode, query: &mut Kernel) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn publication_filters_only_evaluation_boundaries() -> Result<()> {
+        let mut report = json!({"normReviews":[{"id":"proofSlotIds"}],
+            "dispute":{"rules":{"jointSlots":{"primarySupport":"true"}},
+                       "legalSlotIds":["relationSupport"]}});
+        for key in ADAPTER_FIELDS {
+            report[key] = json!(["private"]);
+            report["dispute"][key] = json!(["private"]);
+        }
+        let output = evaluate(json!({"normReviews":[]}), Mode::Strict, &mut |_| {
+            Ok(report.clone())
+        })?;
+        for key in ADAPTER_FIELDS {
+            assert!(output.get(key).is_none() && output["dispute"].get(key).is_none());
+        }
+        assert_eq!(output["normReviews"], report["normReviews"]);
+        assert_eq!(output["dispute"]["rules"], report["dispute"]["rules"]);
+        assert_eq!(
+            output["dispute"]["legalSlotIds"],
+            report["dispute"]["legalSlotIds"]
+        );
+        Ok(())
+    }
 
     #[test]
     fn failed_exploration_never_replays_or_exposes_the_original_kernel_response() -> Result<()> {

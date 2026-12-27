@@ -27,6 +27,15 @@
 
 ## 결과 읽기
 
+`lexctl eval`의 [공개 변환](mod.rs)은 해석을 마친 뒤 결과의 최상위, 일괄 심사의 `dispute`, 실패한 탐색의 `strictBaseline`에서 아래 네 필드를 제거합니다. 변경 전 결과를 비교할 때도 같은 목록을 제외합니다. 사용자 식별자와 근거 경로 안에 등장하는 같은 이름은 유지합니다.
+
+| Lean 전달 필드 | 해석 어댑터의 용도 |
+| --- | --- |
+| `proofSlotIds` | 실제 증거 경로에서 제안을 받을 수 있는 슬롯을 고릅니다. |
+| `admittedObservations` | 기준일에 보이지 않는 요소를 제외하고 제안에 쓰인 가장 늦은 적용일을 찾습니다. |
+| `jointSlots` | 공동 사건에서 이미 구체화한 슬롯을 각 입력자의 주장에 대응시킵니다. |
+| `relationSupport` | 배분의 각 행에서 보이는 관찰과 제안 가능한 슬롯을 해당 관계에 연결합니다. |
+
 `heuristicDependent`와 `callerSlotDependent`는 규칙, 판단, 관계별 지위 및 충돌에 대해 도달 가능한 슬롯을 표시합니다. 준용, 반박, 배제와 판단의 간접 경로도 포함합니다. 판단의 `conservativeAuthorityCeiling`은 전체 의존 경로를, `effectiveAuthorityCeiling`은 [실제로 성립한 지지 경로](../../docs/semantics/justification.md)를 기준으로 합니다. `justifiedBy`에는 살아남은 근거 규칙이 들어갑니다. 이 표시는 사건 사실이나 증거의 신뢰도를 뜻하지 않습니다.
 
 탐색 모드의 `changedByExploration`은 규칙과 판단의 전체 Lean 응답이 기본 응답과 달라졌는지 표시합니다. 변경된 항목에는 `strictBaseline`이 있습니다. 두 목록 전체를 중복해서 내보내지 않습니다.

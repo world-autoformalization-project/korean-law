@@ -275,6 +275,8 @@ test("relation-bound effects retain isolated provenance and removed strict effec
     {...row("C",{}),slotInputs:{[residence]:"undecided"}},
   ]}]);
   assert.ok(out.strictBoundEffects.some(e=>e.relation==="A" && e.rule===renewal));
+  assert.equal(out.relationSupport,undefined);
+  assert.equal(out.strictRelationSupport,undefined);
   const affected = out.boundEffects.filter(e=>e.rule===renewal);
   assert.deepEqual(affected.map(e=>[e.relation,e.heuristicDependent]),[["B",true],["C",false]]);
   assert.deepEqual(out.interpretation.relations[2].interpretation.applied,[]);
