@@ -1,6 +1,6 @@
 import LexKernel.Semantics.SupportTrace
 import LexKernel.Ports.Export
-import LexKernel.Application.CheckedDecision
+import LexKernel.Application.Assessment
 import LexKernel.Semantics.Justification
 
 namespace LexKernel.Application
@@ -162,9 +162,9 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
 
 /-- Attach the producer to its public proposition, never to every conclusion
     of the rule at once. Support status is read from the finished WFS result. -/
-@[nospecialize] def justificationPath (p : Program) [p.OriginTable]
+@[nospecialize] private def justificationPath (p : Program) [p.OriginTable]
     (trace : DependencyTrace p) (k : Judgment) (r : StatutoryRule) (i : Nat)
-    (declarations : List StatutoryRule := p.declarationRules) : Json :=
+    (declarations : List StatutoryRule) : Json :=
   let c := trace.execution.input
   let d := trace.decision
   let path := supportNode p i r k
@@ -214,5 +214,32 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("normReferences",toJson (leaves.filterMap fun (leaf,_) => match leaf with
       | .normValid id => some id | _ => none))] ++
     (adaptationContext declarations r).toList ++ trace.fields [path])
+
+variable {laws : List StatutePackage} {raw : Case} {slice : List String}
+
+/-- One checked execution can explain many judgments. Two records may
+    select the same program while supplying different evidence. -/
+structure Explanation (a : Assessment laws raw slice) where
+  private mk ::
+  trace : DependencyTrace a.program
+  sameExecution : trace.execution = a.execution
+  indexed : List (StatutoryRule × Nat)
+  sameOrder : indexed = a.program.rules.zip (List.range a.program.rules.length)
+
+def Assessment.explanation (a : Assessment laws raw slice) [a.program.OriginTable] :
+    Explanation a :=
+  ⟨dependencyTrace a.execution,rfl,a.program.rules.zip (List.range a.program.rules.length),rfl⟩
+
+/-- Look up a canonical judgment in the selected rows. In a fixture an
+    adapted path may be selected alone. Its model and invoking text still
+    come from the same assessment's original declarations. -/
+def Explanation.paths {a : Assessment laws raw slice} [a.program.OriginTable]
+    (e : Explanation a) : Judgment → List Json :=
+  let declarations := laws.flatMap (·.rules)
+  fun key =>
+    let k := key.canonical
+    e.indexed.filterMap fun (r,i) => do
+      guard (r.claims.contains k)
+      return justificationPath a.program e.trace k r i declarations
 
 end LexKernel.Application

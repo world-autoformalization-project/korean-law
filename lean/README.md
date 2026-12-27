@@ -92,6 +92,10 @@
 
 [미정 상태 진단](../docs/semantics/well-founded-semantics.md#진단)은 최종 판단층의 미정 간선에 한해 [한 단계 변화](LexKernel/Semantics/CycleDiagnostics.lean)를 검사합니다. 의존성 감사에는 원래 그래프를 씁니다. `eval`과 `compare`에 공통으로 쓰는 [출력 변환](LexKernel/Application/CycleDiagnostics.lean)은 이 결과를 규칙 ID 및 판단과 연결합니다. 동일 프로그램의 그래프와 고정점만 받을 수 있도록 두 등식을 요구합니다. 독립 논증을 읽는 Lean 코드에서는 `Justification.Resolution d ctx layer`로 논증망·맥락·평가 층을 지정합니다.
 
+[사건 설명 조회](../docs/semantics/justification.md#lean에서-사건-설명-조회하기)는 승인된 `Assessment`의 `explanation.paths`와 `obligationRows`를 사용합니다. [회귀 검사](LexKernel/AssessmentExplanationTests.lean)는 원문, 결론, 순번 및 실행 기록을 서로 다른 심사에서 가져와 조합하는 호출을 확인합니다.
+
+[미정 상태 진단](../docs/semantics/well-founded-semantics.md#진단)은 최종 판단층의 미정 간선에 한해 [한 단계 변화](LexKernel/Semantics/CycleDiagnostics.lean)를 검사합니다. 의존성 감사에는 원래 그래프를 씁니다. `eval`과 `compare`에 공통으로 쓰는 [출력 변환](LexKernel/Ports/CycleDiagnostics.lean)은 이 결과를 규칙 ID 및 판단과 연결합니다.
+
 [등록 규칙 조합 검사](LexKernel/RegisteredCompositionTests.lean)는 제768조 혈족 관계의 선택지 분할, 헌법재판소법 제47조 제2항의 양립 가능한 분류, 민법 제142조 착오 취소에 적용한 가정적 순환을 빌드마다 실행합니다. 등록 규칙에서 가져온 국소 집합에 대한 검사입니다. 민사판결의 구속 범위는 법률 어댑터인 CivilReview에서 따로 검사하며, 일반 평가 요청에 가정적 의존성을 부과하지 않습니다.
 
 `Semantics/CompiledSafety.lean`은 수치식의 부분정보 평가가 관측값을 보존하는 구체화 결과를 포함함을 증명합니다. `Program.compiled_convergence`는 컴파일된 두 층의 고정점 일관성을, `compiled_partiality`는 같은 프로그램과 분기 선택에서 입력 환경을 구체화할 때 확정된 인식적 판단이 유지됨을 증명합니다. 법령 버전이나 분기가 달라지는 재컴파일에는 이 정리를 적용할 수 없습니다.

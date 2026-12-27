@@ -1,5 +1,13 @@
 # 명제별 정당화와 증명책임
 
+## Lean에서 사건 설명 조회하기
+
+`Application.assess laws raw slice`가 반환한 심사 결과 `a`에서 `let explanation := a.explanation`을 한 번 만들고 `explanation.paths key`로 판단별 근거를 조회합니다. 조회 키를 정규화한 뒤 선택된 생산자가 없으면 빈 목록을 반환합니다. 규칙 순번과 의존성 추적은 이 심사의 실행에 고정됩니다. 준용 규칙만 선택한 경우에도 원 규칙과 준용 지시는 같은 심사의 전체 선언에서 가져옵니다.
+
+기존 Lean 함수 `Application.justificationPath`와 `Application.obligationRows`의 호출자는 각각 `explanation.paths key`와 `a.obligationRows`로 이전합니다. 별도 선언, 규칙, 순번, 다른 사건의 추적 기록이나 가상 실행의 효과를 이 조회에 전달할 수 없습니다. 증명과 가설 검토에 쓰는 저수준 `Program.effectLayers`는 계속 사용할 수 있습니다.
+
+공개 CLI는 기존의 `judgments[].paths`와 `obligations`를 그대로 반환합니다. Rust의 해석 출처 표시는 Lean이 확정한 각 경로를 바탕으로 추가됩니다.
+
 ## 판정 근거 읽기
 
 [Lean 판정](../../lean/LexKernel/Application/Justification.lean)은 각 `judgments[].key`에 도달하는 규칙마다 `paths[]` 항목을 만듭니다. 지지 경로의 식별자는 판단 키와 규칙 ID의 쌍입니다. 같은 규칙의 다른 결론은 별개로 반박될 수 있습니다.

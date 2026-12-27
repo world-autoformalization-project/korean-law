@@ -73,11 +73,12 @@ private def obligationJson (layers : EffectLayers) (r : ObligationRecord) : Json
     ("violation",toJson (r.spec.violation.map fun (id,k) =>
       Json.mkObj [("rule",.str id),("key",judgment k)]))] ++ layered layers (obligationFields r) view)
 
-/-- Rows always come from the closure represented by their own layers. -/
-def obligationRows (layers : EffectLayers) : List Json :=
-  layers.closure.obligations.map (obligationJson layers)
-
 variable {laws : List StatutePackage} {raw : Case} {slice : List String}
+
+/-- Render only the layers admitted with this record and selection. -/
+def Assessment.obligationRows (a : Assessment laws raw slice) : List Json :=
+  let layers := a.execution.layers
+  layers.closure.obligations.map (obligationJson layers)
 
 def Assessment.transitionRows (a : Assessment laws raw slice) : Except String (List Json) := do
   let layers := a.execution.layers

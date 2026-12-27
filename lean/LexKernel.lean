@@ -64,6 +64,7 @@ import LexKernel.ArgumentPremiseTests
 import LexKernel.ReachabilityTests
 import LexKernel.CyclicCompositionTests
 import LexKernel.CycleDiagnosticsTests
+import LexKernel.AssessmentExplanationTests
 import LexKernel.Semantics.JointResolution
 import LexKernel.CapacityArgumentTests
 import LexKernel.DistanceTests
