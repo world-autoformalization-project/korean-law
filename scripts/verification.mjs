@@ -1,3 +1,21 @@
+// Relative scheduling hints from full test logs. Unknown files start at one.
+// These numbers affect placement only and never determine membership.
+const weights = new Map([
+  ["relational-refinement.test.mjs", 8],
+  ["slot-analysis.test.mjs", 6],
+  ["constitutional-review.test.mjs", 5],
+  ["civil-cancellation.test.mjs", 4],
+  ["relations.test.mjs", 4],
+  ["constitutional-institutions.test.mjs", 4],
+  ["administrative-prior-review.test.mjs", 3],
+  ["civil-procedure.test.mjs", 3],
+  ["constitutional-legislation.test.mjs", 3],
+  ["constitutional-office-suspension.test.mjs", 3],
+  ["interpretation.test.mjs", 3]
+]);
+const weight = file => weights.get(file) ?? 1;
+const heavierFirst = (a, b) => weight(b) - weight(a);
+
 // The local run and the CI matrix take their file inventory from one place.
 // A new scenario belongs to a worker as soon as it is discovered.
 export function testPlan(entries) {
@@ -11,14 +29,19 @@ export function testPlan(entries) {
     id: "suite-" + (i + 1), files: []
   }));
   if (!workers.length) throw Error("no scenario files");
-  other.forEach((file, i) => workers[i % workers.length].files.push(file));
+  const loads = workers.map(() => 0);
+  for (const file of other.sort(heavierFirst)) {
+    const index = loads.indexOf(Math.min(...loads));
+    workers[index].files.push(file);
+    loads[index] += weight(file);
+  }
 
   // Require equality as multisets too. A missing fixed suite, a repeated
   // assignment or a silently unassigned file must fail before dispatch.
   const assigned = [...architecture,...native,...harness,...workers.flatMap(w => w.files)].sort();
   if (new Set(all).size !== all.length || all.length !== assigned.length ||
       all.some((file,i) => file !== assigned[i])) throw Error("invalid test partition");
-  return {all, architecture, native, harness, workers};
+  return {all: all.sort(heavierFirst), architecture, native, harness, workers};
 }
 
 export function scenarioFiles(plan, id) {

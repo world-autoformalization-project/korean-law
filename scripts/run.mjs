@@ -94,7 +94,9 @@ const buildSuite = () => {
   return native;
 };
 const inventory = () => testPlan(readdirSync("tests"));
-const runFiles = files => run(process.execPath, ["--test", ...files.map(file => join("tests",file))]);
+const runFiles = (files, ordered = false) => run(process.execPath, [
+  ordered ? "scripts/ordered-tests.mjs" : "--test", ...files.map(file => join("tests",file))
+]);
 
 switch (mode) {
   case "port-law": run("cargo",["build",...manifest]); run(ctrl,[mode,...args]); break;
@@ -112,12 +114,12 @@ switch (mode) {
   case "test": {
     const plan = inventory();
     if (args.length === 2 && args[0] === "--scenario-suite") {
-      runFiles(scenarioFiles(plan,args[1]));
+      runFiles(scenarioFiles(plan,args[1]), true);
       break;
     }
     const native = buildSuite();
     run("cargo",["test",...manifest]);
-    runFiles(native ? plan.native : plan.all);
+    runFiles(native ? plan.native : plan.all, !native);
     break;
   }
   case "harness":

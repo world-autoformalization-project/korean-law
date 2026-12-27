@@ -183,6 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ArchRule 10 enforcing module README coverage, hook presence, and changelog hygiene in `tests/architecture.test.ts` and CI.
 
 ### Changed
+- Distribute expensive scenario files across CI groups and start them early in each full run. Keep one inventory and process isolation.
 - Determine rule effects from typed support, monetary outcomes and roster shares before JSON projection.
 - Build the runtime closure for evaluation and native CI. Keep the complete Lean library in required proof verification and local checks.
 - Declare conditional changes on the original rule. Generate all branches at linkage, keep admission exclusions separate from counterproof, and require a complete disposition when changing conclusions.
