@@ -170,8 +170,8 @@ def prepareTrials (laws : List StatutePackage) (raw : Case) (id : String) (slots
     | .ok trial =>
       let sample := observe trial.decision
       accepted := (← profile q.slots.length a,sample) :: accepted
-      rows := rows.push (Json.mkObj [values,("decision",layers reading sample),
-        ("inputContradictions",toJson trial.diagnostics)])
+      rows := rows.push (Json.mkObj ([values,("decision",layers reading sample)] ++
+        inputDiagnosticFields trial.diagnostics))
   let result := Json.mkObj ([("rule",.str q.rule),("primary",judgment r.primary.canonical),
     ("scope",.str (if q.explicit.isSome then "listed" else "independent")),
     ("slots",toJson columns),

@@ -55,7 +55,7 @@ test("the housing API keeps its premise until evidence puts formation in issue",
     expect(evaluate({...direct,[key]:undefined}),"unknown");
     const existing=evaluate({...denied,existingHousingLease:true});
     expect(existing,"true");
-    assert.ok(existing.out.inputContradictions.includes("HL-IC-ART2-CHECK-LEASE-BASIS"));
+    assert.ok(existing.out.inputDiagnostics.some(d=>d.kind==="redundant"&&d.id==="HL-IC-ART2-CHECK-LEASE-BASIS"));
   }
   expect(evaluate({existingHousingLease:false}),"false");
 });

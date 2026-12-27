@@ -51,12 +51,12 @@ private def raw : Case where
   slot := fun _ => none
   disclosed := fun k => if k == "paid" then some day.next else none
 
-private def result (input : Case) : Except String (Truth3 × List String) := do
+private def result (input : Case) : Except String (Truth3 × List InputDiagnostic) := do
   let a ← Application.assess laws input
   return (a.decision.epistemic.ruleTruth 0, a.diagnostics)
 
 #guard (result raw).toOption == some (.tUnknown,[])
-#guard (result {raw with disclosed := fun _ => none}).toOption == some (.tTrue,["duplicate"])
+#guard (result {raw with disclosed := fun _ => none}).toOption == some (.tTrue,[.redundant "duplicate"])
 #guard (result {raw with fact := fun _ => none,disclosed := fun _ => none}).toOption ==
   some (.tUnknown,[])
 

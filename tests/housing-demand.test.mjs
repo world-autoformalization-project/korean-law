@@ -15,7 +15,7 @@ function evaluate(facts, events) {
   const result = JSON.parse(execFileSync(exe, [], {input:JSON.stringify(request)+"\n", maxBuffer:8e6}));
   assert.equal(result.error,undefined);
   return { status:[power,exercise,term,notice].map(id=>result.rules[id].pleadingClosure),
-    diagnostics:result.inputContradictions };
+    diagnostics:result.inputDiagnostics.filter(d=>d.kind==="redundant").map(d=>d.id) };
 }
 
 test("authority can precede exercise and does not renew a lease by itself", () => {
