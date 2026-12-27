@@ -247,6 +247,8 @@ const full = q => status(q,"inventory-CC","RULE-KR-111-2");
 const bounds = (q,id = "CC") => {
   assert.equal(q.error,undefined);
   const x = q.courtOccupancy.find(g => g.group === id);
+  assert.equal(x.linkedLower,x.claims.filter(entry => entry.membership === "true").length);
+  assert.ok(x.linkedLower <= x.linkedUpper);
   return [x.linkedLower,x.linkedUpper];
 };
 test("only an explicit inventory connects the named cohort to the registered composition rule", () => {

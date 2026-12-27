@@ -96,12 +96,21 @@ theorem no_competing_member (s : Occupancy) (xs : List Claim) (x y : Claim)
   simp [competes,distinct,possible] at no
   exact no
 
+/-- Decide each membership once under the same quota used to bound
+    this cohort. The observer and the report read that same decision. -/
 structure Inventory where
+  private mk ::
   group : String
   observer : Option String
-  claims : List Claim
-  linkedLower : Nat
+  assessed : List (Claim × Truth3)
   linkedUpper : Nat
+
+def Inventory.claims (v : Inventory) := v.assessed.map Prod.fst
+
+def Inventory.confirmed (v : Inventory) :=
+  v.assessed.filterMap fun (x,status) => if status == .tTrue then some x else none
+
+def Inventory.linkedLower (v : Inventory) := v.confirmed.length
 
 private def summarize (s : Occupancy) (group : String) (observer : Option String)
     (claims : List Claim) : Inventory :=
@@ -112,8 +121,7 @@ private def summarize (s : Occupancy) (group : String) (observer : Option String
     min s.routeCapacity (possible.filter (·.route == some k)).length
   let unclassified := (possible.filter (·.route.isNone)).length
   let upper := min (min seats people) (known.sum + unclassified)
-  let lower := (claims.filter fun x => membership s claims x == .tTrue).length
-  ⟨group,observer,claims,lower,upper⟩
+  ⟨group,observer,claims.map (fun x => (x,membership s claims x)),upper⟩
 
 /-- Encode the uncertain part as anonymous count witnesses. Assigning
     names to them would pick a winner among competing claims. Only the
@@ -123,8 +131,7 @@ private def observe (s : Occupancy) (consumer : StatutoryRule) (c : Case) (v : I
   let some spec := consumer.roster | throw "missing inventory roster"
   unless consumer.pre.rosterReads == [(spec.id,spec.classes)] && consumer.outputs.isEmpty &&
       consumer.exc.isNone && spec.classes.contains s.memberClass do throw "observer must read total size only"
-  let definite := v.claims.filter fun x => membership s v.claims x == .tTrue
-  let known := definite.map fun x => Member.mk (address "known" x.person) s.memberClass .tTrue
+  let known := v.confirmed.map fun x => Member.mk (address "known" x.person) s.memberClass .tTrue
   unless known.length ≤ v.linkedUpper do throw "inconsistent inventory bounds"
   let uncertain := (List.range (v.linkedUpper - known.length)).map fun i =>
     Member.mk (address "possible" (toString i)) s.memberClass .tUnknown
