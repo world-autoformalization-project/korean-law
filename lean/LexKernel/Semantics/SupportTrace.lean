@@ -27,10 +27,10 @@ namespace LexKernel.Semantics.Justification
       if d.closure.ruleTruth j == .tTrue && indexed.any (fun (r,i) =>
         let path := supportNode p i r k
         p.supportTruth d.closure r k == .tTrue && (reaches path).isEmpty &&
-          (prior path).stipulations.isEmpty &&
-          !(slotDependencies compiled graph path ++ (prior path).slots).any c.hasSlot)
+          (prior path).allStipulations.isEmpty &&
+          !(slotDependencies compiled graph path ++ (prior path).allSlots).any c.hasSlot)
       then some k else none
     fun node => ((reaches node).filter (fun k => !independent.contains k) ++
-      (prior node).stipulations).eraseDups
+      (prior node).allStipulations).eraseDups
 
 end LexKernel.Semantics.Justification

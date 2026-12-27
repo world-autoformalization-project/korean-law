@@ -38,6 +38,44 @@ test("independent successful notice survives a heuristic-dependent alternative",
   assert.deepEqual(alternative.heuristicSlots, [slot]);
 });
 
+test("a guard can read a proof slot even when the detailed edition is unavailable", () => {
+  const key = "HL-SLOT-6-3-MATERIAL-BREACH-FACTS";
+  const id = "RULE-HL-6-2";
+  const facts = {renewedByImpliedRenewal:true, tenantSentTerminationNotice:false};
+  const dates = {asOf:"2026-06-01", events:{leaseAgreementOrRenewalDate:"2015-01-01"}};
+  const proof = {kind:"proved",std:"highProbability"};
+  const cases = [
+    [{}, {}, "civilPleading", false],
+    [{[key]:proof}, {}, "civilPleading", true],
+    [{[key]:{...proof,kind:"disproved"}}, {}, "openRecord", true],
+    [{[key]:proof}, {disclosed:{[key]:"2026-06-02"}}, "openRecord", false],
+  ];
+  const input = cases.map(([slotInputs,datesExtra,procedure]) =>
+    JSON.stringify({facts,timeline:{...dates,...datesExtra},slotInputs,procedure})).join("\n")+"\n";
+  const kernel = "lean/.lake/build/bin/lexkernel" + (process.platform === "win32" ? ".exe" : "");
+  for (const [command,args] of [[kernel,[]],[exe,["eval"]]]) {
+    const lines = execFileSync(command,args,{input,encoding:"utf8",maxBuffer:16e6}).trim().split("\n");
+    assert.equal(lines.length,cases.length);
+    for (const [index,line] of lines.entries()) {
+      const active = cases[index][3], out = JSON.parse(line);
+      const rule = out.rules[id], path = producer(out,id);
+      const j = out.judgments.find(j => j.paths.includes(path));
+      assert.equal(rule.primarySupport,active?"unknown":"true");
+      const guard = path.guardSelections.find(g => g.keys.includes(key));
+      assert.equal(guard.branch,active?"detailed":"fallback");
+      assert.deepEqual(guard.present,active?[key]:[]);
+      for (const row of [rule,path,j]) {
+        assert.deepEqual(row.slotDependencies,active?[key]:[]);
+        if (command === exe) {
+          assert.equal(row.callerSlotDependent,active);
+          assert.equal(row.effectiveAuthorityCeiling,active?null:"statutoryText");
+        }
+      }
+      if (command === kernel) assert.ok(!out.proofSlotIds.includes(key));
+    }
+  }
+});
+
 test("an unused statutory route cannot lend its authority to the only successful path", () => {
   const out = evaluate({...renewal, renewedByDemand:false, landlordNotifiedIn6To2Months:false,
     tenantNotifiedBefore2Months:false});

@@ -241,6 +241,31 @@ private def selectedSlots : Except String Unit := do
       keys "B" == some (toJson ["ownFull","groupFull"]) do
     throw "wrong detail branch"
 
+-- The proof slot only selects the branch. An assertion made in A
+-- cannot authorize proposals or change the dependencies of B.
+private def guardedMembers : Except String Unit := do
+  let proof := ConditionExpr.slot (.proof ⟨"pick","detail","owner",.highProbability⟩)
+  let pre := ConditionExpr.guarded ["value"] (.guarded ["pick"] ordinary.pre (.neg ordinary.pre)) proof
+  let own := {ordinary with pre}
+  let a := row "A"
+  let a := {a with input := {a.input with
+    slot := fun k => if k == "pick" then some (.disproved .highProbability) else none}}
+  let result ← distribution [program [own,one] [x]] [a,row "B"] false
+  for record in ← (← result.getObjVal? "relationSupport").getArr? do
+    unless optional record "proofSlotIds" == .arr #[] do throw "selector admitted as proof"
+  let effects ← (← result.getObjVal? "boundEffects").getArr?
+  let individual := effects.filter (fun e => optional e "rule" == .str own.id)
+  unless individual.size == 1 do throw "wrong individual choice"
+  for e in effects do
+    let records ← (← (← e.getObjVal? "support").getObjVal? "records").getArr?
+    let ownEffect := optional e "rule" == .str own.id
+    for r in records do
+      let expected := if ownEffect then ["pick"] else []
+      unless optional r "slotDependencies" == toJson expected &&
+          (!ownEffect || optional r "relation" == .str "A") do throw "wrong selector origin"
+
+#guard guardedMembers.toOption.isSome
+
 -- A misplaced proof in a later row is invalid even before disclosure.
 private def rawRows (pre : ConditionExpr) (hidden submitted : Bool) : Bool :=
   let r := row "B"

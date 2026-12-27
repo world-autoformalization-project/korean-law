@@ -15,11 +15,11 @@ theorem Program.historyLayer_wf (p : Program) (c : Case) (l : EvalLayer) :
     (p.historyLayer c l).wf := by
   let q := p.historyPremises c l
   intro row member
-  change row ∈ (if _ then q.compile c.atRecord l else _ : CoreProgram).rules at member
+  change row ∈ ((if _ then (q.compile c.atRecord l,_) else _).1 : CoreProgram).rules at member
   split at member
   · exact q.compile_wf _ _ row member
   simp only [List.mem_map] at member
-  obtain ⟨⟨base,r⟩,inZip,rfl⟩ := member
+  obtain ⟨_,⟨⟨base,r⟩,inZip,rfl⟩,rfl⟩ := member
   have hw := q.compile_wf c.atRecord l base (List.of_mem_zip inZip).1
   simp only
   split

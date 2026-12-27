@@ -26,15 +26,16 @@ def DependencyTrace.decision {p} (trace : DependencyTrace p) := trace.execution.
   ⟨execution,graph,stipulationDependencies p execution.input execution.layers.decision
     run.compiled graph run.prior⟩
 
-private def DependencyTrace.slots {p : Program} (t : DependencyTrace p) (nodes : List Nat) : List String :=
-  nodes.flatMap fun i => slotDependencies t.compiled t.graph i ++ (t.prior i).slots
-
 def DependencyTrace.inputs {p : Program} (t : DependencyTrace p) (nodes : List Nat) : HistoricalInputs :=
-  ⟨t.slots nodes,nodes.flatMap t.stipulated⟩
+  .merge (nodes.map fun i =>
+    let prior := t.prior i
+    {prior with
+      slots := slotDependencies t.compiled t.graph i ++ prior.slots
+      stipulations := t.stipulated i})
 
 def dependencyFields (inputs : HistoricalInputs) : List (String × Json) :=
-  [("slotDependencies",toJson inputs.slots.eraseDups),
-   ("stipulationDependencies",toJson (inputs.stipulations.eraseDups.map judgment))]
+  [("slotDependencies",toJson inputs.allSlots),
+   ("stipulationDependencies",toJson (inputs.allStipulations.map judgment))]
 
 def DependencyTrace.fields {p : Program} (t : DependencyTrace p) (nodes : List Nat) :=
   dependencyFields (t.inputs nodes)
@@ -45,8 +46,8 @@ def DependencyTrace.proofSlotIds {p : Program} (t : DependencyTrace p)
     (roots : Option (String → Bool)) : List String :=
   let slots := match roots with
     | some includeId =>
-      t.slots ((p.rules.zip (List.range p.rules.length)).filterMap fun pair : StatutoryRule × Nat =>
-        if includeId pair.1.id then some pair.2 else none)
+      (t.inputs ((p.rules.zip (List.range p.rules.length)).filterMap fun pair : StatutoryRule × Nat =>
+        if includeId pair.1.id then some pair.2 else none)).slots
     | none =>
       let direct := t.compiled.rules.flatMap fun r => r.pre.slots ++ (r.exc.map CoreCond.slots).getD []
       let past := (List.range p.rules.length).flatMap fun i => (t.prior i).slots
@@ -56,31 +57,10 @@ def DependencyTrace.proofSlotIds {p : Program} (t : DependencyTrace p)
     | .proof s => if reads.contains s.id then some s.id else none
     | .legal .. => none).eraseDups
 
-/-- Keep the input-selected branch and both operands of each Boolean connective.
-    These are dependency references, not a minimal proof of an OR. -/
-private def occurrences (c : Case) (negative : Bool) : ConditionExpr → List (ConditionExpr × Bool)
-  | .both a b | .either a b => occurrences c negative a ++ occurrences c negative b
-  | .guarded keys a b =>
-    if Program.guardSelected c keys a then occurrences c negative a else occurrences c negative b
-  | .neg a => occurrences c (!negative) a
-  | .clause _ a => occurrences c negative a
-  | atom => [(atom,negative)]
-
-/-- Report only reachable switches. The selected branch is part of the
-    comparison context when checking information growth across cases. -/
-private def switches (c : Case) : ConditionExpr → List Json
-  | .both a b | .either a b => switches c a ++ switches c b
-  | .neg a | .clause _ a => switches c a
-  | .guarded keys a b =>
-    let selected := Program.guardSelected c keys a
-    let stipulated := a.leaves.filterMap fun
-      | .judgment k => if (c.stipulation k).isSome then some (judgment k.canonical) else none
-      | _ => none
-    Json.mkObj [("branch",.str (if selected then "detailed" else "fallback")),
-      ("keys",toJson keys), ("present",toJson (keys.filter c.present)),
-      ("deferred",toJson (keys.filter c.deferred)),
-      ("stipulations",toJson stipulated)] :: (if selected then switches c a else switches c b)
-  | _ => []
+private def guardReport (g : GuardSelection) : Json :=
+  .mkObj [("branch",.str (if g.detailed then "detailed" else "fallback")),
+    ("keys",toJson g.keys), ("present",toJson g.present), ("deferred",toJson g.deferred),
+    ("stipulations",toJson (g.stipulations.map judgment))]
 
 private def proof (ctx : Justification.Context) (key : EvidenceRef) (v : Option (EpistemicStatus String))
     (required : Option ProofStandard) (party : Option String) : Json :=
@@ -173,8 +153,10 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
   let atAct := match date with
     | some d => if d.lt c.timeline.asOf then c.atExercise d else c
     | none => c
-  let required := occurrences atAct false (p.premiseAt c r)
-  let exceptions := (r.exc.map (occurrences c true)).getD []
+  let pre := (p.premiseAt c r).selection atAct false
+  let exc := (r.exc.map (ConditionExpr.selection c true)).getD {}
+  let required := pre.leaves
+  let exceptions := exc.leaves
   let leaves := required ++ exceptions
   let premises := leaves.filterMap fun (leaf,neg) =>
     match leaf with
@@ -203,7 +185,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
     ("sourceReferences",toJson a.sourceReferences), ("inferenceRule",.str a.inference),
     ("interpretiveAssumptions",toJson a.assumptions), ("attacks",toJson (attacks.map Prod.fst)),
     ("evidenceReferences",toJson evidenceRefs),
-    ("guardSelections",toJson (switches atAct r.pre ++ (r.exc.map (switches c)).getD [])),
+    ("guardSelections",toJson ((pre.guards ++ exc.guards).map guardReport)),
     ("applicableContext",.mkObj ([("issue",.str ctx.issue),("stage",.str ctx.stage),
       ("anchor",.str (c.anchor r.anchor).iso), ("regime",label r.regime)] ++
       (r.establishedAt.toList.map fun _ => ("establishedAt",toJson (date.map Date.iso))) ++

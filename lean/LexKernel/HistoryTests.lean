@@ -142,6 +142,75 @@ private def historicalConditions : Except String (List Judgment) := do
 
 #guard historicalConditions.toOption == some [.institution "premise" []]
 
+-- Only a dormant branch declares the two proof questions. Their
+-- presence can select a result without reading either proof value.
+private def proof (id : String) : ConditionExpr := .slot (.proof ⟨id,id,"A",.highProbability⟩)
+private def detail : ConditionExpr :=
+  .guarded ["authorized"]
+    (.guarded ["x","y","event"] grant.pre (.neg grant.pre))
+    (.guarded ["z"] (proof "z")
+      (.both (.both (proof "x") (proof "y")) (.temporal (.onOrBefore "event" "receipt"))))
+
+private def selectorCase (given : List String) (event := false) : Case :=
+  let c := input mar
+  {c with
+    slot := fun k => if given.contains k then some (.disproved .highProbability) else none
+    timeline := {c.timeline with event := fun k =>
+      if k == "event" && event then some jan else c.timeline.event k}}
+
+private def selectionTest (c : Case) (expected : List String) (truth : Truth3)
+    (past : Bool) : Except String Unit := do
+  let source := if past then expired else grant
+  let rule := {source with pre := detail}
+  let rules := if past then [rule,start] else [rule]
+  let a ← Application.assess [{lawPath := "test", title := "test", statuteId := "sample", rules}] c
+  let some i := a.program.rules.findIdx? (·.id == (if past then start.id else rule.id))
+    | throw "missing rule"
+  let layers := a.execution.layers
+  for h in [layers.epistemic,layers.adjudicative,layers.closure] do
+    let reads := h.prior i
+    unless h.result.ruleTruth i == truth && reads.guardSlots == expected && reads.slots.isEmpty do
+      throw "incorrect selector or frozen evidence"
+  let t := a.explanation.trace
+  unless (t.inputs [i]).allSlots == expected && (t.proofSlotIds none).isEmpty &&
+      (t.proofSlotIds (some fun _ => true)).isEmpty do throw "selector licensed a proof"
+
+private def guardExamples : Except String Unit := do
+  for past in [false,true] do
+    for proc in [Procedure.civilPleading,.openRecord] do
+      let sample := fun keys => {selectorCase keys with procedure := proc}
+      selectionTest (sample []) [] .tFalse past
+      selectionTest (sample ["z"]) [] .tFalse past
+      selectionTest (sample ["x","z"]) ["x"] .tTrue past
+      for keys in [["x"],["y"],["x","y"]] do selectionTest (sample keys) keys .tTrue past
+      let dated := fun d k => if k == "x" then some d else none
+      selectionTest {sample ["x"] with evidenceFrom := dated mar} ["x"] .tTrue past
+      selectionTest {sample ["x"] with disclosed := dated ⟨2026,5,1⟩} [] .tFalse past
+      selectionTest {selectorCase ["x","y"] true with procedure := proc} [] .tTrue past
+
+#guard guardExamples.toOption.isSome
+
+-- Independent support can discharge the value of a stipulation. It
+-- cannot show that the detailed branch would have been selected.
+private def stipulatedGuard (other : Bool) (keys : List String) : Except String Bool := do
+  let k := grant.primary
+  let selectors := if other then ["authorized","x"] else ["x"]
+  let consumer := {grant with
+    id := "consumer", primary := .institution "decision" []
+    pre := .guarded selectors (.judgment k) (.both (proof "x") (.neg grant.pre))}
+  let c := {selectorCase keys with stipulations := [(k,.tTrue)]}
+  let a ← Application.assess [{
+    lawPath := "test",title := "test",statuteId := "sample"
+    rules := [grant,consumer],stipulable := [k]}] c
+  let t := a.explanation.trace
+  let reads := t.inputs [1]
+  return t.decision.closure.ruleTruth 1 == .tTrue && reads.slots.isEmpty &&
+    reads.allSlots == (if other then [] else keys) &&
+    reads.allStipulations == (if other then [] else [k.canonical])
+
+#guard [[],["x"]].all fun keys =>
+  [false,true].all fun other => (stipulatedGuard other keys).toOption == some true
+
 private def coverage : Except String Truth3 := do
   let tabled := {incomplete with
     id := "tabled", source := {late.source with id := "T"}, primary := .institution "present" []}
