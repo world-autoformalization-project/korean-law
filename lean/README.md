@@ -139,6 +139,10 @@
 
 같은 배분 범위에서는 기록 기준일과 절차, Grouping의 공통 사실과 사건이 일치해야 합니다. 각 행을 기록 시점에 투영한 후 이 조건을 검사하고 가구별로 묶습니다. 공개 전 슬롯을 가정하려는 요청은 투영 전에 검사합니다.
 
+[공격 대상 주소](LexKernel/Semantics/JudgmentIR.lean)는 성문법의 적용 배제·효력 상실, 독립 논증 및 통합 논증에서 같은 방식으로 정합니다. `CoreProgram.targetIndices_sound`와 `targetIndices_complete`는 선택된 목록에서 각 주소가 지목한 이름에 대응하고 요청한 이름이 존재하면 주소를 얻음을 보입니다. 어떤 판본을 선택해야 하는가는 별도의 문제입니다.
+
+[행사일 논증 검사](LexKernel/ArgumentOccurrenceTests.lean)는 당일 이의를 기준일에 시행된 규칙과 함께 평가합니다. 미래 판본 때문에 별도 고정점을 계산해도 원래 규칙의 순번과 그날의 순번을 혼동하지 않습니다. [의존 관계 감사](LexKernel/Semantics/ArgumentAudit.lean)는 전제가 확정되기 전의 이의도 추적합니다.
+
 [논증 결합](../docs/semantics/statutory-arguments.md)은 판단 전체를 읽는 전제 공격과 지정 경로에 대한 공격을 구별합니다. 독립 논증의 층별 조회는 [논증 비교](../docs/semantics/justification.md)를 참고하세요.
 
 [증명책임](../docs/semantics/burden-of-proof.md)의 양극성 반복은 경로별 `oppositeBurdenPolarities`에 표시됩니다. 부담자 없는 증거의 미정은 Core와 컴파일러가 동일하게 처리합니다. [고정점 평가](../docs/semantics/well-founded-semantics.md)는 `refEvalProgram`을 사용합니다.
