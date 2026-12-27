@@ -329,6 +329,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validate allocation scopes on admitted records and keep withheld observations out of grouping, trials and exploratory resubmission.
 - Reject unknown party and grouping roles and inconsistent asset identifiers before assigning allocation groups.
 - Use Lean’s selected individual and grouped paths for evidence proposals and source attribution on bound positions, findings, validities and conflicts.
+- Pin the TLC source revision and verify its archive before building the model checker so upstream replacement of a versioned binary cannot change CI.
 
 ### Removed
 - Retired the TypeScript API, duplicated evaluators, generated Lean law copies and hand-maintained duplicate protocol files. See the backend migration guide for compatibility limits.

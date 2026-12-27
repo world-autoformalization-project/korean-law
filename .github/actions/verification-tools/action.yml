@@ -2,7 +2,7 @@ name: Prepare verification tools
 description: Install the repository's Lean version and optionally the checked TLC release
 inputs:
   tlc:
-    description: Download the model checker for statutory replay
+    description: Build the model checker for statutory replay
     required: false
     default: "false"
 runs:
@@ -28,10 +28,19 @@ runs:
         "$dir/elan-init" -y --default-toolchain none --no-modify-path
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
         if [[ "$WITH_TLC" == true ]]; then
-          download_verified "$dir/tla2tools.jar" \
-            9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1 \
-            https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
-          echo "TLA_JAR=$dir/tla2tools.jar" >> "$GITHUB_ENV"
+          # The release service replaces the binary at the versioned URL.
+          # Keep the exact revision recorded in the last verified JAR.
+          rev="cc8aa015febd8504d74f19b475da489848af9de9"
+          download_verified "$dir/tlc.tar.gz" \
+            e1afbdca0ae38370493543c80ad83fe2090854bfa3099a4bfbf6aab93dcfb0b2 \
+            "https://codeload.github.com/tlaplus/tlaplus/tar.gz/$rev"
+          module="tlaplus-$rev/tlatools/org.lamport.tlatools"
+          tar -xzf "$dir/tlc.tar.gz" -C "$dir" "$module"
+          ant -noinput -f "$dir/$module/customBuild.xml" \
+            -Dgit.revision="$rev" -Dgit.shortRevision="${rev:0:8}" compile compile-test dist
+          jar="$dir/$module/dist/tla2tools.jar"
+          test -s "$jar"
+          echo "TLA_JAR=$jar" >> "$GITHUB_ENV"
         fi
     - name: Install the declared Lean release
       shell: bash
