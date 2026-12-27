@@ -172,4 +172,24 @@ private def badUse (rule : StatutoryRule) :=
 #guard badUse {base with id := "bad",primary := collectible,pre := allowed.owed,establishedAt := some "wire"}
 #guard badUse {base with id := "bad",primary := collectible,pre := .judgment payment.primary}
 
+-- Replacing the source with an earlier payment cannot carry the
+-- later balance or its resulting permission into that history.
+private def paymentDates := do
+  let late ← runCase (plan buyer) (input 9)
+  let paid ← runCase (plan buyer) (input 5)
+  return (paid.support "collection" enforce,late.support "collection" enforce)
+#guard paymentDates.toOption == some (.tFalse,.tTrue)
+
+example {p a b raw layer} (r : DutySuccessors.Result p a b raw layer)
+    (_other : Case) (_laws : List StatutePackage) (_plan : Plan) (_layer : EvalLayer)
+    (_source : HistoryEffects) : DutySuccessors.run p a b raw layer = .ok r := by
+  fail_if_success have : DutySuccessors.Result p a b raw layer :=
+    {r with source := _source,result := (r.consumer.effectsAt r.input _source.layer).result,decided := rfl}
+  fail_if_success have : DutySuccessors.Result p a b _other layer := r
+  fail_if_success have : DutySuccessors.Result p _laws b raw layer := r
+  fail_if_success have : DutySuccessors.Result p a _laws raw layer := r
+  fail_if_success have : DutySuccessors.Result _plan a b raw layer := r
+  fail_if_success have : DutySuccessors.Result p a b raw _layer := r
+  exact r.replay
+
 end LexKernel.DutySuccessorTests

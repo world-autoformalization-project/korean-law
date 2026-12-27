@@ -2,6 +2,8 @@
 
 [DutySuccessors.run](../../lean/LexKernel/Semantics/DutySuccessors.lean)은 하나의 금전 의무에서 특정 당사자 사이의 존속 여부와 잔액을 후속 규칙으로 전달하는 선택형 Lean API다. 등록 법령, JSONL 입력, 기존 [의무 이력](transitions.md#의무의-이력)의 판정은 그대로 둔다. [예제](../../lean/LexKernel/DutySuccessorTests.lean)의 양도와 지급 근거는 모두 합성 규칙이다.
 
+후속 판단의 `Result`는 원기록, 두 법령 목록, 전달 계획과 요청한 평가 층을 고정한다. `Result.replay`에 따라 변제 이력과 잔액은 같은 실행에서 나와야 하며, 금액과 존속 여부는 계획의 기록일인 `knownAt`부터 읽는다.
+
 ## 날짜와 자료의 범위
 
 | 날짜 | 역할 |

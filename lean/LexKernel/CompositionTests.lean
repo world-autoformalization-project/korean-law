@@ -317,4 +317,30 @@ private def approved := consumer "approved" producer.pre
   classes := ["member","guest"],unique := [],weights := []}) (sample none)).toOption.isNone
 #guard (checkedRules (pkg [elect producer,elect approved {roll with unique := []}])).toOption.isNone
 
+-- The state is negative today, but a previous filing cannot rely on it.
+private def historicalNegation := do
+  let filing := {grant with
+    id := "filing-grant",rank := .constitution
+    primary := .position (.power "C" "D" {id := "file"})}
+  let valid := {effect with
+    rank := .constitution,exerciseAt := some "receipt"
+    pre := .both (.supportedBy filing.id filing.primary) (.neg port.premise)}
+  let r ← Composition.run (pkg [grant,act]) (pkg [filing,valid]) (stateCase false (some false)) {states := [port]}
+  let changed := {r.input with evidenceFrom := fun _ => none}
+  return (r.closure.ruleTruth 1,(r.consumer.historyDecision changed).closure.ruleTruth 1)
+
+#guard historicalNegation.toOption == some (.tUnknown,.tTrue)
+
+example {a b raw plan} (r : Composition.Result a b raw plan) (_other : Case)
+    (_laws : List StatutePackage) (_plan : Plan) :
+    Composition.run a b raw plan = .ok r := by
+  let changed := {r.input with evidenceFrom := fun _ => none}
+  fail_if_success have : Composition.Result a b raw plan :=
+    {r with input := changed,closure := (r.consumer.historyDecision changed).closure,concluded := rfl}
+  fail_if_success have : Composition.Result a b _other plan := r
+  fail_if_success have : Composition.Result _laws b raw plan := r
+  fail_if_success have : Composition.Result a _laws raw plan := r
+  fail_if_success have : Composition.Result a b raw _plan := r
+  exact r.replay
+
 end LexKernel.CompositionTests
