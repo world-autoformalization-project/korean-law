@@ -52,13 +52,14 @@ test("adapted interpretations retain separate source contexts in declarations an
   const request={timeline:{asOf:"2026-06-01"},facts:{}};
   const out=JSON.parse(execFileSync(exe,[],{input:JSON.stringify(request)+"\n",maxBuffer:8e6}));
   const paths=out.judgments.flatMap(row=>row.paths);
-  const origin=({id,source,regime,enumeration})=>({id,source,regime,enumeration});
+  const origin=({id,source,anchor,regime,enumeration})=>({id,source,anchor,regime,enumeration});
   for(const owner of rules.filter(r=>r.mutatis)){
     const {targetRuleId,derivedRuleId,replaceClause}=owner.mutatis;
     const model=table.get(targetRuleId), child=table.get(derivedRuleId);
     const context={invoking:origin(owner),replacedClause:replaceClause,
       model:{...origin(model),commitments:model.commitments}};
     assert.deepEqual(child.adaptationContext,context,child.id);
+    assert.equal(child.anchor,owner.anchor,child.id);
     assert.deepEqual(child.commitments,owner.commitments,child.id);
     assert.equal(owner.adaptationContext,undefined);
     for (const path of paths.filter(p=>p.rule===child.id)){
@@ -66,6 +67,12 @@ test("adapted interpretations retain separate source contexts in declarations an
       assert.deepEqual(path.interpretiveAssumptions,owner.commitments);
       assert.equal(path.applicableContext.regime,child.regime);
     }
+  }
+  for(const [id,event] of [["RULE-CCA-47-5-REPEAT-APPLIED","retrialDismissalDate"],
+      ["RULE-HL-6_3-4-DERIVED","terminationNoticeReceiptDate"]]){
+    const {invoking,model}=table.get(id).adaptationContext;
+    assert.equal(invoking.anchor,"asOf");
+    assert.equal(model.anchor,event);
   }
   const forum="RULE-CCA-47-5-FORUM";
   const path=paths.find(p=>p.rule===forum);

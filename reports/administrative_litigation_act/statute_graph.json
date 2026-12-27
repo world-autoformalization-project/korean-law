@@ -14951,12 +14951,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-STAY-2017",
           "regime": "literalOnly",
           "source": "AL-ART-29-2-2017"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1-2017",
@@ -15081,12 +15083,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-LIFT-2017",
           "regime": "literalOnly",
           "source": "AL-ART-29-2-2017"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1-2017",
@@ -15211,12 +15215,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-STAY",
           "regime": "literalOnly",
           "source": "AL-ART-29-2"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1",
@@ -15341,12 +15347,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-LIFT",
           "regime": "literalOnly",
           "source": "AL-ART-29-2"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1",
@@ -15471,12 +15479,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-23-6",
           "regime": "literalOnly",
           "source": "AL-ART-23-6"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "이 사건과 행정청의 관계를 별도 심사함",
@@ -15620,12 +15630,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-30-3",
           "regime": "literalOnly",
           "source": "AL-ART-30-3"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
@@ -15808,12 +15820,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "cureObstacleEndedDate",
           "enumeration": null,
           "id": "RULE-AL-8-2-CURE",
           "regime": "literalOnly",
           "source": "AL-ART-8-2"
         },
         "model": {
+          "anchor": "cureObstacleEndedDate",
           "commitments": [
             {
               "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
@@ -16019,12 +16033,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "cureObstacleEndedDate",
           "enumeration": null,
           "id": "RULE-AL-8-2-EXCLUSION",
           "regime": "literalOnly",
           "source": "AL-ART-8-2"
         },
         "model": {
+          "anchor": "cureObstacleEndedDate",
           "commitments": [
             {
               "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",

@@ -382,7 +382,15 @@ fn rejected_evidence_is_never_annotated() {
 fn rejects_detached_adaptation_contexts() {
     let ir = registry();
     audit::validate(&ir).unwrap();
-    for key in ["source", "regime", "commitments", "missing", "invoking"] {
+    for key in [
+        "source",
+        "regime",
+        "commitments",
+        "missing",
+        "invoking",
+        "anchor",
+        "selection",
+    ] {
         let mut copy = ir.clone();
         let child = copy["modules"]
             .as_array_mut()
@@ -396,6 +404,7 @@ fn rejects_detached_adaptation_contexts() {
                 child.as_object_mut().unwrap().remove("adaptationContext");
             }
             "invoking" => child["adaptationContext"]["invoking"]["id"] = json!("unrelated"),
+            "selection" => child["anchor"] = json!("unrelated"),
             _ => child["adaptationContext"]["model"][key] = json!("unrelated"),
         }
         assert!(audit::validate(&copy).is_err());

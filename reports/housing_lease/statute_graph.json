@@ -14831,12 +14831,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-HL-6_3-4",
           "regime": "protectiveTeleological",
           "source": "HL-ART-6_3-4"
         },
         "model": {
+          "anchor": "terminationNoticeReceiptDate",
           "commitments": [
             {
               "choice": "해지 효력 규칙은 도달일에 시행 중인 조문을 적용",
@@ -14870,7 +14872,7 @@
         },
         "replacedClause": "renewal"
       },
-      "anchor": "terminationNoticeReceiptDate",
+      "anchor": "asOf",
       "article": "제6조의3 제4항",
       "authorizes": [],
       "canonical": null,

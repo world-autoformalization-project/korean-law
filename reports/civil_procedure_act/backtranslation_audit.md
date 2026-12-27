@@ -321,9 +321,9 @@
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing_for_person(decision, claim, affected) · 도출 후보 RULE-CIVPROC-218-4-1 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-1
-- 준용을 정한 규칙 RULE-CIVPROC-218-4-1 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-1 · 원문 CIVPROC-ART-218-4 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
-- 준용한 원규칙 RULE-CIVPROC-218-1 · 원문 CIVPROC-ART-218-1 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-CIVPROC-218-1 · 원문 CIVPROC-ART-218-1 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [modelingAssumption] 종결한 뒤 → 변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음 (승계일이 기준일과 같으면 시각의 선후를 추가 확인함)
 - 원형 해석 참고 [openForPlane2] 승계인 → 승계인 해당성은 법률 판단으로 받고 승계사실 및 발생 시기와 구분함 (승계의 발생이나 시기의 추정이 곧 효력 대상자 자격을 정하지 않음)
@@ -345,9 +345,9 @@
 - 도출 제도적 사실 civil_succession_presumed_later(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_timing(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-2 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-2
-- 준용을 정한 규칙 RULE-CIVPROC-218-4-2 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-2 · 원문 CIVPROC-ART-218-4 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
-- 준용한 원규칙 RULE-CIVPROC-218-2 · 원문 CIVPROC-ART-218-2 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-CIVPROC-218-2 · 원문 CIVPROC-ART-218-2 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [modelingAssumption] 진술하지 아니한 때 → 진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함 (예정된 진술이나 당일의 불명확한 선후로 미진술을 확정하지 않음)
 - 원형 해석 참고 [modelingAssumption] 추정한다 → 승계 자체와 미진술을 먼저 확인하고 승계 시기에 대한 반증을 허용함 (이미 확정된 승계일을 추정으로 바꾸지 않으며 무자료를 진술 부재로 읽지 않음)
@@ -368,9 +368,9 @@
 - 도출 제도적 사실 civil_effect_reaches_person(decision, claim, affected)
 - 지지 경로 참조 /pre/args/0 (긍정) · 제도적 사실 civil_provisional_beneficiary(decision, claim) · 도출 후보 RULE-CIVPROC-218-4-3 · 외부 전제 불허
 - 원규칙 RULE-CIVPROC-218-3
-- 준용을 정한 규칙 RULE-CIVPROC-218-4-3 · 원문 CIVPROC-ART-218-4 · 문언 한정 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-CIVPROC-218-4-3 · 원문 CIVPROC-ART-218-4 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 가집행의 선고 → 확정판결 요건을 현존하는 가집행 선고로 바꾸어 인적 범위만 확인함 (가집행으로 확정판결의 기판력이 생긴다고 보지 않음)
-- 준용한 원규칙 RULE-CIVPROC-218-3 · 원문 CIVPROC-ART-218-3 · 문언 한정 · 열거 방식 미분류
+- 준용한 원규칙 RULE-CIVPROC-218-3 · 원문 CIVPROC-ART-218-3 · 판본 기준 asOf · 문언 한정 · 열거 방식 미분류
 - 원형 요건 instrument은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [openForPlane2] 다른 사람을 위하여 → 소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함 (일반적 이해관계만으로 타인의 소송에 구속되지 않도록 함)
 - 대조 항목 ‘제1항 내지 제3항’ → `/derivedFrom` = `RULE-CIVPROC-218-3` · 검토 대기

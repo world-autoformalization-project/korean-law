@@ -251,6 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reject indirect reads of a constrained exercise through either side of a correlative norm.
 - Keep proposal metadata out of published case reports and embedded disputes while preserving the Lean adapter interface.
 - Preserve changed Lean projections during exploration. Return the public strict result alongside errors from optional proposals or their replay.
+- Select an adapted provision's edition at the invoking rule's anchor, preserve event and counterproof dates in retained conditions, and audit both source anchors.
 - Validate dated selections and transition projections in both effect interpreters and tie every result to the complete request and its successful execution.
 - Reject missing or duplicate joint producers, fabricated imports and unbound outputs, and retain interpretation records from every joined branch.
 - Check source and interpretation identity on each split path and prove preservation of both accepted assessments in a rule partition report.

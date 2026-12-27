@@ -25864,12 +25864,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-HL-6_3-4",
           "regime": "protectiveTeleological",
           "source": "HL-ART-6_3-4"
         },
         "model": {
+          "anchor": "terminationNoticeReceiptDate",
           "commitments": [
             {
               "choice": "해지 효력 규칙은 도달일에 시행 중인 조문을 적용",
@@ -25903,7 +25905,7 @@
         },
         "replacedClause": "renewal"
       },
-      "anchor": "terminationNoticeReceiptDate",
+      "anchor": "asOf",
       "article": "제6조의3 제4항",
       "authorizes": [],
       "canonical": null,
@@ -30114,12 +30116,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "retrialRequestDate",
           "enumeration": null,
           "id": "RULE-CCA-47-5",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "retrialRequestDate",
           "commitments": [
             {
               "choice": "해당 청구일을 기준으로 대상 판결과 심사할 법원의 일치 여부를 확인함",
@@ -30269,12 +30273,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CCA-47-5-DISMISS",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "해당 청구 전체에 대한 법원의 판단을 별도 기록으로 확인함",
@@ -30494,12 +30500,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CCA-47-5-REPEAT",
           "regime": "literalOnly",
           "source": "CCA-ART-47-5"
         },
         "model": {
+          "anchor": "retrialDismissalDate",
           "commitments": [
             {
               "choice": "이유 없다는 실제 기각결정의 존재·효력을 확인함",
@@ -30521,7 +30529,7 @@
         },
         "replacedClause": "forum"
       },
-      "anchor": "retrialDismissalDate",
+      "anchor": "asOf",
       "article": "제47조 제5항",
       "authorizes": [],
       "canonical": null,
@@ -51477,12 +51485,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-1",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "변론 종결 뒤인지 확인하고 변론 없는 판결은 선고 시각을 기준으로 삼음",
@@ -51703,12 +51713,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-2",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "진술 날짜를 제시하면 최초 진술의 실제 일시로 확인함",
@@ -52417,12 +52429,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-CIVPROC-218-4-3",
           "regime": "literalOnly",
           "source": "CIVPROC-ART-218-4"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "소송수행 사실과 그 소송이 해당 타인을 위한 것인지에 관한 법률 판단을 구분함",
@@ -70214,12 +70228,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-STAY-2017",
           "regime": "literalOnly",
           "source": "AL-ART-29-2-2017"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1-2017",
@@ -70344,12 +70360,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-LIFT-2017",
           "regime": "literalOnly",
           "source": "AL-ART-29-2-2017"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1-2017",
@@ -70474,12 +70492,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-STAY",
           "regime": "literalOnly",
           "source": "AL-ART-29-2"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1",
@@ -70604,12 +70624,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-29-2-LIFT",
           "regime": "literalOnly",
           "source": "AL-ART-29-2"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [],
           "enumeration": null,
           "id": "RULE-AL-29-1",
@@ -70734,12 +70756,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-23-6",
           "regime": "literalOnly",
           "source": "AL-ART-23-6"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "이 사건과 행정청의 관계를 별도 심사함",
@@ -70883,12 +70907,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "asOf",
           "enumeration": null,
           "id": "RULE-AL-30-3",
           "regime": "literalOnly",
           "source": "AL-ART-30-3"
         },
         "model": {
+          "anchor": "asOf",
           "commitments": [
             {
               "choice": "확정일에 해당 부분의 신청과 취소 사유를 함께 확인함",
@@ -71071,12 +71097,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "cureObstacleEndedDate",
           "enumeration": null,
           "id": "RULE-AL-8-2-CURE",
           "regime": "literalOnly",
           "source": "AL-ART-8-2"
         },
         "model": {
+          "anchor": "cureObstacleEndedDate",
           "commitments": [
             {
               "choice": "해당 장애로 기간을 지킬 수 없었던 사실과 그 사유의 귀책에 관한 법률 판단을 구분함",
@@ -71282,12 +71310,14 @@
     {
       "adaptationContext": {
         "invoking": {
+          "anchor": "cureObstacleEndedDate",
           "enumeration": null,
           "id": "RULE-AL-8-2-EXCLUSION",
           "regime": "literalOnly",
           "source": "AL-ART-8-2"
         },
         "model": {
+          "anchor": "cureObstacleEndedDate",
           "commitments": [
             {
               "choice": "추후보완 기간에 한해 신축 및 부가기간 규정의 적용 배제를 표시함",

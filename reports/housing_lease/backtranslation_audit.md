@@ -679,7 +679,7 @@
 
 - 법률(위계 5) · 구성 규범 · 강행성 있음 · 보호 목적 해석 · 주장자 tenant
 - 참조 RULE-HL-6_2-1, RULE-HL-6_3-4
-- 적용 기준 terminationNoticeReceiptDate · 2020-07-31부터 (종료일 미정)
+- 적용 기준 asOf · 2020-07-31부터 (종료일 미정)
 - 요건 (주 분기 선택 조건 [관찰(renewalDemandDate) 중 하나라도 기록에 있음]에 해당하면 [(RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination) 그리고 renewalDemandDate이(가) terminationNoticeReceiptDate 당일 또는 그 이전)], 그 밖에는 [RULE-HL-6_3-4의 지지 경로로 성립한 판단 (지위 권능 · tenant → landlord · 작위 notify_lease_termination)] 그리고 (임차인의 계약해지 통지 임대인 도달 (tenantSentTerminationNotice) 그리고 terminationNoticeReceiptDate부터 3개월 경과 (초일 불산입)))
 - 예외 없음
 - 상태 전이 RULE-HL-6_3-4의 권능으로 tenant → landlord · 대상 house · 관할 KR · 행위 notify_lease_termination (tenantSentTerminationNotice) · terminationNoticeReceiptDate부터 3개월 · 관찰 leaseEnded · 적법성 미지정
@@ -688,10 +688,10 @@
 - 지지 경로 참조 /pre/args/0/args/2 (긍정) · 지위 권능 · tenant → landlord · 작위 notify_lease_termination · 도출 후보 RULE-HL-6_3-4 · 외부 전제 불허
 - 원규칙 RULE-HL-6_2-1
 - 적용 배제 RULE-HL-6_3-2 · notwithstandingClause
-- 준용을 정한 규칙 RULE-HL-6_3-4 · 원문 HL-ART-6_3-4 · 보호 목적 해석 · 열거 방식 미분류
+- 준용을 정한 규칙 RULE-HL-6_3-4 · 원문 HL-ART-6_3-4 · 판본 기준 asOf · 보호 목적 해석 · 열거 방식 미분류
 - 준용 조문의 해석 선택 [modelingAssumption] 갱신되는 임대차 → 갱신 성립의 독립 관찰이 있으면 그 기록과 도달·횟수·기간 자료의 양립 여부를 확인함. 없으면 거절 사유 없는 적법한 요구의 도달로 갱신을 인정함 (행사 전 권능과 행사 결과를 분리하고 갱신의 명시적 부인을 추론으로 덮지 않음)
 - 준용 조문의 해석 선택 [modelingAssumption] 제1항에 따라 갱신되는 임대차 → 갱신요구일이 명시되면 그날부터 도달한 해지 통지만 허용하고, 없으면 갱신 관찰에 의존 (일 단위 입력에서 후발 요구를 앞선 통지의 근거로 삼지 않음)
-- 준용한 원규칙 RULE-HL-6_2-1 · 원문 HL-ART-6_2-1-2 · 보호 목적 해석 · 열거 방식 미분류
+- 준용한 원규칙 RULE-HL-6_2-1 · 원문 HL-ART-6_2-1-2 · 판본 기준 terminationNoticeReceiptDate · 보호 목적 해석 · 열거 방식 미분류
 - 원형 요건 renewal은 교체되었습니다. 원형의 해석은 남은 요건과 대조할 때 참고합니다.
 - 원형 해석 참고 [modelingAssumption] 통지를 받은 날부터 → 해지 효력 규칙은 도달일에 시행 중인 조문을 적용 (도달 후 시행된 권능을 앞선 통지에 소급 적용하지 않음)
 - 원형 해석 참고 [modelingAssumption] 해지 → 당사자와 목적 주택이 같은 임대차의 종료 근거로만 사용 (같은 사건의 종료 요건을 연결하고 별도 원인으로 끝난 경우도 보존)
