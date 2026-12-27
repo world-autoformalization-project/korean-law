@@ -114,6 +114,39 @@ private def cutoff (c : Case) : Option Date := do
   paths whole.target).toOption.isNone
 #guard (reviewFinding laws [⟨"missing",.inception⟩] (day 9) cut).toOption.isNone
 
+-- Both routes must project the same text on an ordinary full-source review.
+private def oneReview : Option Bool := do
+  let row := review whole
+  let (single,_) ← (normReview laws row.input paths whole.target whole.fromDate).toOption
+  let (batch,[checked]) ← (normReviews laws paths (day 9) [row]).toOption | none
+  let direct ← (assess laws row.input).toOption
+  let ⟨o,_⟩ ← (direct.resolveReview paths whole).toOption
+  let text := fun (ls : List StatutePackage) => ls.map fun m =>
+    m.rules.map fun r => (r.id,r.source.endDate,r.closedHistory)
+  return o.endDate == some (day 5) && o == checked.finding.outcome && text single == text batch
+
+#guard oneReview == some true
+
+-- The ordinary assessment admits the declared premise in either orientation.
+-- Neither a decisive assumption nor an unused one can certify loss of force.
+private def assumed : Position := .power "court" "state" {id := "review"}
+private def rejectsAssumption (key : Judgment) (relevant : Bool) : Bool := Id.run do
+  let reason := if relevant then {ruling with pre := .judgment (.position assumed)} else ruling
+  let other := row "independent" (.judgment (.position assumed))
+  let corpus := [subject,{proceedings with rules := [reason,other], stipulable := [.position assumed]}]
+  let c := {cut.input with stipulations := [(key,.tTrue)]}
+  let .ok a := assess corpus c | return false
+  let rejected := fun {α : Type} (r : Except String α) => match r with
+    | .error msg => msg == "stipulated review judgment"
+    | .ok _ => false
+  return rejected (a.resolveReview paths whole) &&
+    rejected (normReview corpus c paths whole.target whole.fromDate) &&
+    rejected (normReviews corpus paths (day 9) [{review whole with input := c}])
+
+#guard rejectsAssumption (.position assumed) true
+#guard rejectsAssumption (.position assumed.correlative) true
+#guard rejectsAssumption (.position assumed) false
+
 -- A borrowed authority still derives from the text under review.
 private def borrowedReview : Bool :=
   let basis := {ruling with pre := .clause "basis" ruling.pre}
@@ -140,8 +173,8 @@ private def independentAuthority : Bool :=
 
 #guard independentAuthority
 
--- The full assessment has already admitted both expressions of this
--- stipulated position. Review must not impose a second literal check.
+-- The ordinary assessment accepts a correlative stipulation. A review
+-- cannot then use that record, even when the stipulated position is produced.
 private def correlativeAdmission : Bool :=
   match left.primary with
   | .position power =>
@@ -149,7 +182,10 @@ private def correlativeAdmission : Bool :=
     let c := {cut.input with stipulations := [(.position power.correlative,.tTrue)]}
     match assess allowed c with
     | .error _ => false
-    | .ok a => (a.resolveReview paths whole).toOption.isSome
+    | .ok a =>
+      match a.resolveReview paths whole with
+      | .error msg => msg == "stipulated review judgment"
+      | .ok _ => false
   | _ => false
 
 #guard correlativeAdmission

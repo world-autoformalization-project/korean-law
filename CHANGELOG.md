@@ -251,6 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Certify stage transfers and duty successors against the requested laws, original case, dates and plan.
+- Require a stipulation-free review record for both individual and batch determinations of loss of force.
 - Bind judicial and civil review results to their original requests and dedicated review procedures.
 - Reject indirect reads of a constrained exercise through either side of a correlative norm.
 - Share one cohort membership result across the observer roster, occupancy bounds and public report.

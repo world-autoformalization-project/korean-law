@@ -4,6 +4,8 @@
 
 한 기록의 판정과 다른 기록의 종료일을 섞지 않도록 `Assessment.resolveReview`는 전체 법령과 사건 자료를 검증한 실행 한 건에서 두 값을 읽는다. 예를 들어 5일의 결정만 지지를 얻었다면 2일의 다른 기록으로 그 결정을 소급할 수 없다. `Application.reviewFinding`이 돌려주는 `ReviewedFinding laws paths asOf`는 원래 기록과 검증 결과를 함께 보존한다. `Application.projectReviewed`에 별도의 법령 목록을 넘길 수 없다. 동일한 조문 번호와 시행일을 유지해도 원문 해시나 규칙 본문이 바뀌면 새 목록으로 다시 심사한다.
 
+[심사 기록 검사](../../lean/LexKernel/Application/NormReview.lean)는 심사 사유와 무관한 판단을 포함해 합의로 가정한 판단이 하나라도 있는 기록을 거부한다. `Assessment.resolveReview_unstipulated`는 심사에 성공한 원기록의 합의 목록이 비어 있음을 보인다. 일반 사건은 등록한 판단을 합의로 입력할 수 있으므로, 합의가 필요한 후속 사건은 심사 기록과 분리해 제출한다. `projectReviewed_singleton`은 판본 전체에 대한 한 건의 검증된 종료 효과를 일괄 적용했을 때 같은 종료 효과의 단건 투영과 법령 목록 전체가 일치함을 보인다.
+
 ## 대상의 동일성
 
 - 법률 ID와 선택적 원문 ID에 `editionFrom`을 더해 이식한 판본의 시작일을 지정한다. 종료일은 이후에 바뀌어도 대상의 동일성에 영향을 주지 않는다. 문언과 해시가 같아도 시행일이 다르면 별개다.

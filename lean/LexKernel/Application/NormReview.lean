@@ -11,14 +11,14 @@ private def reviewedRuleIds (laws : List StatutePackage) (e : Cessation.Edition)
   laws.flatMap fun m => ({m with rules := m.rules.filter (e.matches m)} : StatutePackage).declaredRuleIds
 
 /-- The producer, support and boundary event belong to one accepted full
-    assessment. An isolated fixture cannot establish cessation authority. -/
+    assessment. The entire review record must be free of stipulations,
+    including judgments permitted in an ordinary dispute. -/
 private def Assessment.reviewAuthority {laws : List StatutePackage} {c : Case}
     (result : Assessment laws c []) (paths : List Cessation.Path) (e : Cessation.Edition) :
     Except String ({ o : Cessation.Outcome // o.endDate.all Date.isValid = true } × StatutoryRule) := do
+  unless c.stipulations.isEmpty do throw "stipulated review judgment"
   unless c.timeline.asOf.isValid && (c.timeline.event "asOf").isNone do
     throw "invalid or shadowed review cutoff"
-  -- The selection already certifies c.checkSubmission, including canonical
-  -- stipulation identity. A second literal check would reject correlatives.
   e.validate laws
   let ids := reviewedRuleIds laws {e with norm := none}
   if paths.any (fun p => ids.contains p.producer) then throw "self-review requires independent authority"
@@ -43,6 +43,16 @@ def Assessment.resolveReview {laws : List StatutePackage} {c : Case}
     Except String { o : Cessation.Outcome // o.endDate.all Date.isValid = true } :=
   Prod.fst <$> result.reviewAuthority paths e
 
+theorem Assessment.resolveReview_unstipulated {laws c paths e o}
+    (a : Assessment laws c []) (h : a.resolveReview paths e = .ok o) :
+    c.stipulations = [] := by
+  cases hs : c.stipulations with
+  | nil => rfl
+  | cons =>
+    unfold resolveReview reviewAuthority at h
+    rw [hs] at h
+    cases h
+
 /-- The author identifies the effect and the reviewed edition. Each record
     must independently establish a ground on the same unmodified corpus. -/
 structure ReviewRecord where
@@ -56,7 +66,6 @@ private def checkFinding (laws : List StatutePackage) (paths : List Cessation.Pa
   if isBlankString row.id then throw "empty review record ID"
   unless asOf.isValid && recorded.isValid do throw "invalid review cutoff"
   unless recorded.le asOf do throw "future review record"
-  unless row.input.stipulations.isEmpty do throw "stipulated review judgment"
   let (⟨o,h⟩,r) ← (← assess laws row.input).reviewAuthority paths row.edition
   return (⟨row.id,row.edition,recorded,o,h⟩,r)
 
@@ -86,6 +95,26 @@ def projectReviewed {laws : List StatutePackage} {paths : List Cessation.Path}
     {asOf : Date} (fs : List (ReviewedFinding laws paths asOf)) :
     Except String (List StatutePackage) :=
   Cessation.Hypothetical.projectMany laws (fs.map (·.finding))
+
+/-- For one verified finding covering the full text, the single-record
+    projection agrees on the entire corpus, including support histories. -/
+theorem projectReviewed_singleton {laws paths asOf} (f : ReviewedFinding laws paths asOf)
+    (whole : f.finding.edition.norm = none)
+    {out} (ok : projectReviewed [f] = .ok out) :
+    Cessation.Hypothetical.project laws f.finding.edition.target (some f.finding.outcome)
+      f.finding.edition.fromDate = .ok out := by
+  unfold projectReviewed Cessation.Hypothetical.projectMany at ok
+  simp only [List.map_singleton] at ok
+  split at ok
+  · rename_i accepted
+    have e : Cessation.Edition.mk f.finding.edition.target f.finding.edition.fromDate none =
+        f.finding.edition := by rw [← whole]
+    unfold Cessation.Hypothetical.project
+    simp only [e]
+    cases result : f.finding.edition.validate laws with
+    | error => simp [Cessation.admissible, result, Except.isOk, Except.toBool] at accepted
+    | ok _ => exact ok
+  · contradiction
 
 def normReviews (laws : List StatutePackage) (paths : List Cessation.Path) (asOf : Date)
     (records : List ReviewRecord) :

@@ -186,6 +186,13 @@ function review(req,source="CA-ART-9",statute="KR-LAW-CRIMINAL-ACT",bound=source
       ["originalCourt","party","C"],["conviction","action","V"],["retrial","action","R"]
     ].map(([role,kind,id])=>({role,kind,id}))}};
 }
+test("an ordinary stipulation unrelated to the decision still excludes a review record",()=>{
+  const req = {...ordinary, stipulatedJudgments:[{key:{kind:"institutionalFact",
+    predicateId:"cpa_325_case_not_criminal",args:["defendant","chargedFacts"]}, value:"false"}]};
+  assert.equal(evaluate(req).error,undefined);
+  assert.equal(evaluate(review(req)).error,"stipulated review judgment");
+});
+
 test("a single process keeps authority, source and commencement tied to each review",()=>{
   const first = review(ordinary);
   const earlier = review(dates(ordinary,{unconstitutionalityDate:"2026-09-02"}));
