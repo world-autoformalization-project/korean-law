@@ -287,4 +287,11 @@ private def roleBindings : Except String Unit := do
 #guard (run [one,two] []).toOption.isNone
 #guard (run [one,two,{two with id := "extra"}]).toOption.isNone
 
+-- A value outside the allocation domain is different from an actual zero.
+private def funded (amount limit : Int) := {one with
+  outputs := [("x",.const amount),("xLimit",.const limit)]}
+#guard (run [ordinary,funded 0 0] [x]).toOption.isSome
+#guard (run [ordinary,funded (-1) 20] [x]).toOption.isNone
+#guard (run [ordinary,funded 20 (-1)] [x]).toOption.isNone
+
 end LexKernel.AllocationTests

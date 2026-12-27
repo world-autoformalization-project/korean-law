@@ -39,8 +39,8 @@ private def addSupport (active : List SupportedRule) (a : SupportedRule) : List 
 
 private structure ClaimAssessment where
   status : Truth3
-  claim : ApproxInt
-  limit : ApproxInt
+  claim : Relation.Bounds
+  limit : Relation.Bounds
   ordinary : List SupportedRule
   shared : List SupportedRule
   amountId : String
@@ -106,7 +106,7 @@ private def assessClaim {laws : List StatutePackage} (catalog : Catalog laws) (c
     let result := expr.eval c p.tables
     if result.canErr then throw "invalid aggregate input"
     let some interval := result.val | throw "invalid amount"
-    pure interval
+    Relation.Bounds.allocatable interval
   let limit ← value cap.capKey
   let claim ← if status == .tFalse then pure (.exact 0) else value cap.amountKey
   let actor := fun role => (row.bindings.lookup role).getD (toJson (row.id,role)).compress
@@ -181,7 +181,9 @@ private def participant {laws : List StatutePackage} (catalog : Catalog laws) (c
         candidates := candidates ++ (← other.members.mapM (assessClaim catalog cap false plan merged))
   let excluded := candidates.all (·.status == .tFalse)
   -- Mixed qualifications are not a license to pick a favorable representative.
-  let claim := (candidates.foldl (fun acc a => joinApproxInt acc (some a.claim)) none).getD .top
+  let some hull := candidates.foldl (fun acc a => joinApproxInt acc (some a.claim.interval)) none
+    | throw "empty claim range"
+  let claim ← Relation.Bounds.allocatable hull
   -- An underlying entitlement can survive uncertainty about the amount.
   let agreed := base.shared.filterMap fun a => do
     guard (!group.uncertain && (a.bound.rule != base.amountId || certain))

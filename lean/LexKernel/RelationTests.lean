@@ -52,3 +52,19 @@ theorem quantified_membership :
     {meetings .tFalse with openWorld := true}.existsWhere (·.present) = .tTrue := by decide
 
 end LexKernel.RelationTests
+
+namespace LexKernel.AllocationRangeTests
+open Relation
+
+#guard (Bounds.ofInterval (.exact (-1))).isNone
+#guard (Bounds.ofInterval ⟨some 20,some 10⟩).isNone
+#guard (Bounds.ofInterval ⟨some (-20),some 10⟩) == some ⟨0,some 10⟩
+#guard (Bounds.ofInterval .top) == some ⟨0,none⟩
+#guard (Bounds.ofInterval ⟨some 10,none⟩) == some ⟨10,none⟩
+private def item : Participant := ⟨"one","scope",true,.exact 7,.exact 6⟩
+#guard ((allocate [item] false).toOption.bind (·.head?)).any (fun a => a.toBounds == .exact 6)
+#guard (allocate [{item with cap := ⟨10,some 2⟩}] true).toOption.isNone
+#guard (allocate [{item with claim := ⟨9,some 1⟩}] false).toOption.isNone
+#guard (allocate [{item with id := " "}] false).toOption.isNone
+
+end LexKernel.AllocationRangeTests

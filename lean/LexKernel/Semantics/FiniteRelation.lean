@@ -43,12 +43,19 @@ def Bounds.exact (x : Nat) : Bounds := ⟨x,some x⟩
 def Bounds.interval (b : Bounds) : ApproxInt :=
   ⟨some b.lo,b.hi.map Int.ofNat⟩
 
-def Bounds.ofInterval (x : ApproxInt) : Bounds :=
-  ⟨(x.lo.getD 0).toNat,x.hi.map Int.toNat⟩
+/-- Restrict an integer range to realizable nonnegative quantities.
+    In particular a negative upper bound must not become a zero award. -/
+def Bounds.ofInterval (x : ApproxInt) : Option Bounds :=
+  let lo := (x.lo.getD 0).toNat
+  if x.hi.all (fun h => decide (Int.ofNat lo ≤ h)) then
+    some ⟨lo,x.hi.map Int.toNat⟩
+  else none
 
-@[simp] theorem Bounds.of_interval (b : Bounds) : ofInterval b.interval = b := by
+@[simp] theorem Bounds.of_interval (b : Bounds) (valid : b.interval.wf) :
+    ofInterval b.interval = some b := by
   rcases b with ⟨lo,hi⟩
-  cases hi <;> rfl
+  cases hi <;> simp [interval,ofInterval,ApproxInt.wf] at valid ⊢
+  exact valid
 
 def Bounds.includeIf (w : Bounds) : Truth3 → Bounds
   | .tTrue => w
@@ -76,6 +83,35 @@ def quorum (r : Relation α) (eligible : α → Truth3) (weight : α → Nat)
     with the corresponding row. Extra unobserved members can only add mass. -/
 def Bounds.contains (b : Bounds) (x : Nat) : Prop :=
   b.lo ≤ x ∧ ∀ hi, b.hi = some hi → x ≤ hi
+
+theorem Bounds.ofInterval_exact {x : ApproxInt} {b : Bounds} (ok : ofInterval x = some b) :
+    b.interval.wf ∧ ∀ n, b.contains n ↔ ApproxInt.mem (Int.ofNat n) x := by
+  simp only [ofInterval] at ok
+  split at ok
+  · rename_i h
+    cases ok
+    rcases x with ⟨lo,hi⟩
+    cases lo <;> cases hi <;>
+      simp [interval,contains,ApproxInt.wf,ApproxInt.mem,leLo,leHi] at h ⊢ <;>
+      first | (constructor <;> first | omega | (intro n; omega)) | (intro n; omega) | omega
+  · contradiction
+
+theorem Bounds.ofInterval_none {x : ApproxInt} :
+    ofInterval x = none ↔ ¬ ∃ n, ApproxInt.mem (Int.ofNat n) x := by
+  constructor
+  · rintro h ⟨n,hn⟩
+    rcases x with ⟨lo,hi⟩
+    cases lo <;> cases hi <;> simp [ofInterval,ApproxInt.mem,leLo,leHi] at h hn <;> omega
+  · intro empty
+    cases h : ofInterval x with
+    | none => rfl
+    | some b =>
+      have valid := (ofInterval_exact h).1
+      apply False.elim
+      refine empty ⟨b.lo,((ofInterval_exact h).2 _).mp ?_⟩
+      refine ⟨Nat.le_refl _,?_⟩
+      intro hi eq
+      simpa [interval,ApproxInt.wf,eq] using valid
 
 theorem Bounds.interval_mem (b : Bounds) (n : Nat) :
     ApproxInt.mem (Int.ofNat n) b.interval ↔ b.contains n := by
