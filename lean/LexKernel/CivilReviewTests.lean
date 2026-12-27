@@ -277,4 +277,29 @@ private def incomplete (coverage : Coverage) (xs : List Candidate) (gs : List St
 #guard incomplete ⟨true,false⟩ [a,b] [prefer a b] == some unknown
 #guard incomplete ⟨false,false⟩ [a,b] [prefer a b] == some yes
 
+-- A custom callback can return a previous closed review. The official
+-- open question cannot use that answer even with identical observations.
+private def reopened := do
+  let xs := [a,b]
+  let before := law (xs.map disposition ++ [prefer a b])
+  let after := law [grant,unlessGranted]
+  let closed ← CivilReview.run ⟨false,false⟩ issue xs before after raw
+  let custom ← JudicialConflict.runWith issue xs before after raw .pleadingClosure
+    (fun _ => true) (fun _ _ _ => pure closed.paths) Review.answer
+  let actual ← CivilReview.run ⟨true,false⟩ issue xs before after raw
+  return (custom.support grant.id grant.primary,actual.paths.answer,actual.support grant.id grant.primary)
+
+#guard reopened.toOption == some (.tTrue,.tUnknown,.tUnknown)
+
+example {coverage i rs ps qs c layer limits} (r : CivilReview.Result coverage i rs ps qs c layer limits)
+    (_custom : Reviewed Review Review.answer) (_coverage : Coverage) (_limits : Limits)
+    (_entries : List Candidate) (_other : Case) :
+    CivilReview.run coverage i rs ps qs c layer limits = .ok r := by
+  fail_if_success have : CivilReview.Result coverage i rs ps qs c layer limits := _custom
+  fail_if_success have : CivilReview.Result _coverage i rs ps qs c layer limits := r
+  fail_if_success have : CivilReview.Result coverage i rs ps qs c layer _limits := r
+  fail_if_success have : CivilReview.Result coverage i _entries ps qs c layer limits := r
+  fail_if_success have : CivilReview.Result coverage i rs ps qs _other layer limits := r
+  exact r.replay
+
 end LexKernel.CivilReviewTests

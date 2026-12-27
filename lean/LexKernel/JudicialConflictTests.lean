@@ -157,4 +157,33 @@ private def evidence (recorded : Date) := {raw with
 #guard evaluate [yes,{no with issuedOn := day.next, finalOn := day.next, recorded := day.next}]
     {raw with evidenceFrom := dateOf day.next} == some (false,2,openAnswer)
 
+-- A custom callback can assert a ruling before finality. The dedicated
+-- review must leave both its conclusion and the successor open.
+private def premature := do
+  let entry := {yes with finalOn := day.next.next}
+  let before := law [rule entry]
+  let after := law [grant]
+  let custom ← runWith issue [entry.candidate] before after raw .pleadingClosure
+    (fun _ => false) (fun _ _ _ => pure [Path.mk entry .tTrue]) resolve
+  let actual ← JudicialConflict.run issue [entry] before after raw
+  let later ← JudicialConflict.run issue [entry] before after (raw.withCutoff entry.finalOn)
+  return (custom.support grant.id grant.primary,resolve actual.paths,
+    actual.support grant.id grant.primary,later.support grant.id grant.primary)
+
+#guard premature.toOption == some (.tTrue,.tUnknown,.tUnknown,.tTrue)
+
+example {i rs ps qs c layer} (r : JudicialConflict.Result i rs ps qs c layer)
+    (_custom : Reviewed (List Path) resolve) (_other : Case) (_scope : Issue)
+    (_entries : List Ruling) (_laws : List StatutePackage) (_layer : Semantics.EvalLayer) :
+    JudicialConflict.run i rs ps qs c layer = .ok r := by
+  fail_if_success have : JudicialConflict.Result i rs ps qs c layer := _custom
+  fail_if_success have : JudicialConflict.Result i rs ps qs c layer := {r with toReviewed := _custom}
+  fail_if_success have : JudicialConflict.Result i rs ps qs _other layer := r
+  fail_if_success have : JudicialConflict.Result _scope rs ps qs c layer := r
+  fail_if_success have : JudicialConflict.Result i _entries ps qs c layer := r
+  fail_if_success have : JudicialConflict.Result i rs _laws qs c layer := r
+  fail_if_success have : JudicialConflict.Result i rs ps _laws c layer := r
+  fail_if_success have : JudicialConflict.Result i rs ps qs c _layer := r
+  exact r.replay
+
 end LexKernel.JudicialConflictTests

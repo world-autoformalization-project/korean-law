@@ -7,6 +7,8 @@
 그 판결의 `.supportedBy`만 요구하면 참이 된다. 두 값은 각각 결론의 지지와
 지정 근거의 지지를 묻는다. 그 범위에서 어느 결론을 채택할지는 별도의 질문이다.
 
+공용 계산기 `runWith`는 작성자가 지정한 방식으로 심사한 `Reviewed`를 돌려준다. 예를 들어 실험 함수는 확정일 이전에 긍정 결론을 반환할 수 있다. `JudicialConflict.run`의 `Result`는 쟁점, 판결 목록과 두 법령 집합, 원기록, 요청한 평가 층을 인덱스로 삼고 지정된 절차에서 계산한 값임을 증명한다. `Result.replay`는 같은 입력으로 다시 실행하면 같은 결과가 나옴을 보인다.
+
 ## 한 질문을 다음 규칙의 전제로 사용하기
 
 [JudicialConflict.run](../../lean/LexKernel/Semantics/JudicialConflict.lean)에
