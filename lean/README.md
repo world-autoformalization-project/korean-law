@@ -387,3 +387,5 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 실행 경로에서는 [Case.tableCell](LexKernel/Semantics/Quantity.lean)이 날짜와 선택값에 해당하는 셀을 읽습니다. 선택값 또는 필요한 시점이 없으면 값은 열려 있습니다. 좌표가 정해졌는데 행이나 열이 없으면 오류입니다. [구체적인 값 보완](LexKernel/Semantics/CompiledSafety.lean)은 열린 관측만 채웁니다. 같은 표 원자료를 읽고 구간 계산이 그 값을 포함하는지 증명합니다.
 
 구버전의 누락값·문자열·진위·슬롯 입력 모형으로 정리를 작성하는 경우 [ReferenceInputs](LexKernel/ReferenceInputs.lean)를 직접 가져옵니다. 이 모듈은 라이브러리 빌드에서 검증하며 실행 파일은 가져오지 않습니다. `lookupTableApproxInt_known`은 확정된 선택값과 기본값 없는 조회에서 참조 모형과 실행 경로가 행·열 누락까지 일치함을 보입니다.
+
+[단계 간 전달](LexKernel/Semantics/Composition.lean)은 원자료에 파생 주소가 직접 지정되면 거부합니다. 순환 계산의 가정값은 해당 시험의 반환 경로에서만 사용합니다.

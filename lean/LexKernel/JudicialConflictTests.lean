@@ -108,6 +108,7 @@ private def rejected (entries : List Ruling) (c := raw) (target := grant) :=
 #guard rejected [yes,no] raw {grant with pre := {issue with objectId := "other"}.premise}
 #guard rejected [yes,no] {raw with fact := fun _ => some (.flag true)}
 #guard rejected [yes,no] {raw with derivedKeys := [issue.address]}
+#guard rejected [yes,no] {raw with derivedKeys := ["unrelated"]}
 #guard rejected [yes,no] {raw with recorded := fun _ => some day.next.next}
 #guard rejected [yes,no] raw {grant with pre := .fact issue.address "forged" (some .highProbability)}
 

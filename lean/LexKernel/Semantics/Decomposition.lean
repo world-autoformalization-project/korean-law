@@ -84,8 +84,8 @@ theorem trial {u v : List StatutePackage} (second : Repartition u v)
     (c : Case) (plan : Composition.Plan) (sources : List String)
     (x : Fin sources.length → Truth3) :
     (Feedback.mk a u plan sources).trial c x = (Feedback.mk b v plan sources).trial c x := by
-  simp only [Feedback.trial,h.transfer second]
-  rfl
+  exact Feedback.trial_congr (fun y => h.build y) (fun y => second.build y)
+    h.rules second.rules c plan sources x
 
 theorem feedback {u v : List StatutePackage} (second : Repartition u v)
     {c : Case} {plan : Composition.Plan} {sources : List String}

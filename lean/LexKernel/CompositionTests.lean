@@ -62,6 +62,18 @@ private def shadow : Case :=
     | .input key => if k == key then some (.number 100) else (sample none).fact k
     | _ => none }
 
+-- Classifying an unanswered exception as a delivered judgment changes
+-- civil closure. Only an actual link may reserve that uncertainty.
+private def uncertain := {producer with exc := some (.fact "stopped" "stopped")}
+private def original := sample (some false)
+private def tagged := {original with derivedKeys := ["stopped"]}
+private def sourceValue (c : Case) := do
+  let r ← Composition.run (pkg [uncertain,rival]) (pkg [zeroBalance]) c plan
+  return r.sourceDecision.closure.ruleTruth 0
+
+#guard (sourceValue original).toOption == some .tTrue
+#guard (sourceValue tagged).toOption.isNone
+#guard reject zeroBalance tagged
 #guard reject zeroBalance shadow
 #guard reject {zeroBalance with anchor := "@stage/alternate"}
 #guard reject {zeroBalance with exc := some (.temporal (.dayLE (.event "@stage/aux") .asOf))}

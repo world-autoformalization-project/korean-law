@@ -263,7 +263,6 @@ def isolated (a b : List StatutoryRule) : Except String Unit := do
 private def runStages (producer consumer : Case → Except String Program)
     (before after : List StatutoryRule) (c : Case) (plan : Plan) :
     Except String Result := do
-  unless c.stipulations.isEmpty do throw "composition does not admit stipulations"
   -- Visibility is established before edition selection or expression evaluation.
   -- Keep raw metadata only for rejecting attempts to shadow stage bindings.
   let raw := c
@@ -290,13 +289,37 @@ private def runStages (producer consumer : Case → Except String Program)
     target.closure.result,p.effectLayers_decision c,records.property,awards.property,states.property,
     congrArg Decision.closure (q.effectLayers_decision input.val)⟩
 
+def invalidChannel (reserved : String → Bool) (allowed : List String)
+    (r : StatutoryRule) : Bool :=
+  r.indirectRead reserved || r.inputs.any (fun (k,_) => reserved k) ||
+    r.leaves.any (·.invalidPort reserved allowed)
+
+/-- Only the feedback trial below can pass return addresses here.
+    An ordinary pass has no permission to read even a correctly named
+    return value as a fact. -/
+private def forward (producers consumers : List StatutePackage) (c : Case) (plan : Plan)
+    (allowed : List String) : Except String Result := do
+  let r ← runStages (fun x => buildProgram producers x) (fun y => buildProgram consumers y)
+    (producers.flatMap StatutePackage.rules) (consumers.flatMap StatutePackage.rules) c plan
+  let cycle := fun (k : String) => k.startsWith "@cycle/"
+  if r.producer.editions.any (invalidChannel cycle allowed) ||
+      r.consumer.editions.any (invalidChannel cycle []) then
+    throw "indirect or reclassified feedback"
+  return r
+
 /-- A single pass. Both rule programs use the case's timeline and procedure.
     The intermediate case is derived internally from checked producer results.
     The published consumer answer is conditional on source procedural closure. -/
 def run (producers consumers : List StatutePackage) (c : Case) (plan : Plan) :
-    Except String Result :=
-  runStages (fun x => buildProgram producers x) (fun y => buildProgram consumers y)
-    (producers.flatMap StatutePackage.rules) (consumers.flatMap StatutePackage.rules) c plan
+    Except String Result := do
+  c.checkSubmission []
+  forward producers consumers c plan []
+
+theorem run_original {a b c p r} (h : run a b c p = .ok r) :
+    c.checkSubmission [] = .ok () := by
+  cases hc : c.checkSubmission [] with
+  | error msg => simp [run,hc,bind,Except.bind] at h
+  | ok u => rfl
 
 theorem run_congr {a b u v : List StatutePackage}
     (first : ∀ x, buildProgram a x = buildProgram b x)
@@ -304,6 +327,111 @@ theorem run_congr {a b u v : List StatutePackage}
     (before : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
     (after : u.flatMap StatutePackage.rules = v.flatMap StatutePackage.rules)
     (c : Case) (plan : Plan) : run a u c plan = run b v c plan := by
-  simp only [run,first,second,before,after]
+  simp only [run,forward,first,second,before,after]
 
 end LexKernel.Composition
+
+/-! Only a vector of support values leaves a trial. Guessed return edges
+    cannot be used to obtain an ordinary one-way composition result. -/
+namespace LexKernel.CyclicComposition
+open Semantics
+
+/-- One coordinate per consumer rule, read at its own primary support.
+    Forward links remain the original typed monetary and historical ports. -/
+structure Feedback where
+  producers : List StatutePackage
+  consumers : List StatutePackage
+  plan : Composition.Plan
+  sources : List String
+
+namespace Feedback
+
+abbrev Values (f : Feedback) := Fin f.sources.length → Truth3
+def key (source : String) := "@cycle/support/" ++ source
+def premise (source : String) : ConditionExpr := .fact (key source) "operative support"
+
+private def flag : Truth3 → Option Fact
+  | .tTrue => some (.flag true)
+  | .tFalse => some (.flag false)
+  | .tUnknown => none
+
+variable (f : Feedback) (c : Case)
+
+/-- Return edges have no force at an earlier exercise date. -/
+def bind (v : f.Values) : Case :=
+  let keys := f.sources.map key
+  {c with
+    derivedKeys := keys ++ c.derivedKeys
+    fact := fun k =>
+      let i := keys.indexOf k
+      if h : i < f.sources.length then flag (v ⟨i,h⟩) else c.fact k
+    evidenceFrom := fun k => if keys.contains k then some c.timeline.asOf else c.evidenceFrom k}
+
+private def delivered (v : f.Values) : Bool :=
+  decide (∀ i, (f.bind c v).fact (key (f.sources.get i)) = flag (v i))
+
+private theorem premise_read (p : Program) (v : f.Values) (h : f.delivered c v)
+    (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
+    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
+  have hv : ∀ i, (f.bind c v).fact (key (f.sources.get i)) = flag (v i) := of_decide_eq_true h
+  have derived : (f.bind c v).derivedKeys.contains (key (f.sources.get i)) = true := by
+    simp [bind]
+    exact Or.inl ⟨_,List.get_mem f.sources i.val i.isLt,rfl⟩
+  simp only [premise,Program.lower,evidence,hv i,derived]
+  cases v i <;> cases l <;> rfl
+
+/-- One synchronous trial. The forward program is run once for the entire
+    assignment, including when several coordinates compete for the same cap. -/
+def trial (v : f.Values) : Except String f.Values := do
+  if !f.delivered c v then throw "incomplete feedback"
+  c.checkSubmission []
+  let keys := f.sources.map key
+  if keys.isEmpty || f.sources.any isBlankString || keys.eraseDups != keys then
+    throw "empty or ambiguous feedback"
+  if keys.any (fun k => c.present k ||
+      (c.recorded k).isSome || (c.evidenceFrom k).isSome ||
+      (c.disclosed k).isSome || (c.rosters.lookup k).isSome) then
+    throw "feedback input collision"
+  let r ← Composition.forward f.producers f.consumers (f.bind c v) f.plan keys
+  let readings ← f.sources.mapM fun source => do
+    let some rule := r.consumer.rules.find? (·.id == source) | throw "missing feedback source"
+    return r.consumer.supportTruth r.closure rule rule.primary
+  if h : readings.length = f.sources.length then
+    return fun i => readings.get (Fin.cast h.symm i)
+  else throw "incomplete support vector"
+
+theorem trial_read {v y : f.Values} (h : f.trial c v = .ok y)
+    (p : Program) (i : Fin f.sources.length) (l : EvalLayer) (who : String) (negative : Bool) :
+    p.lower (f.bind c v) l who negative (premise (f.sources.get i)) = .atom (.fixedJudgment (v i)) := by
+  apply f.premise_read c p v _ i l who negative
+  cases he : f.delivered c v with
+  | true => rfl
+  | false =>
+    simp only [trial,he,Bool.not_false,↓reduceIte] at h
+    contradiction
+
+theorem trial_original {v y : f.Values} (h : f.trial c v = .ok y) :
+    c.checkSubmission [] = .ok () := by
+  cases hc : c.checkSubmission [] with
+  | error msg =>
+    cases hd : f.delivered c v <;> simp [trial,hc,hd,Bind.bind,Except.bind,pure,Except.pure,throw,Except.error] at h
+  | ok u => rfl
+
+theorem trial_keys {v y : f.Values} (h : f.trial c v = .ok y) :
+    (f.bind c v).derivedKeys = f.sources.map key := by
+  have original := ((c.checkSubmission_iff []).mp (f.trial_original c h)).1
+  simp [bind,original]
+
+theorem trial_congr {a b u v : List StatutePackage}
+    (first : ∀ x, buildProgram a x = buildProgram b x)
+    (second : ∀ x, buildProgram u x = buildProgram v x)
+    (before : a.flatMap StatutePackage.rules = b.flatMap StatutePackage.rules)
+    (after : u.flatMap StatutePackage.rules = v.flatMap StatutePackage.rules)
+    (raw : Case) (plan : Composition.Plan) (sources : List String)
+    (x : Fin sources.length → Truth3) :
+    (Feedback.mk a u plan sources).trial raw x = (Feedback.mk b v plan sources).trial raw x := by
+  simp only [trial,Composition.forward,first,second,before,after]
+  rfl
+
+end Feedback
+end LexKernel.CyclicComposition

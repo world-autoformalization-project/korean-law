@@ -154,6 +154,7 @@ private def spoof (p : Plan) (c : Case) : Case :=
   | _ => c
 
 #guard rejected allowed (spoof allowed (input 5))
+#guard rejected allowed {input 5 with derivedKeys := ["unrelated"]}
 private def marked (p : Plan) (c : Case) : Case :=
   match p.owed with
   | .fact key .. => {c with derivedKeys := [key]}

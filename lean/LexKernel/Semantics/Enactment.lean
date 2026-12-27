@@ -138,8 +138,8 @@ structure Assessment (packages : List StatutePackage) (plan : Option Plan := non
 
 private def assess (plan : Plan) (valid : plan.validate = .ok ())
     (packages : List StatutePackage) (raw : Case) : Except String (Assessment packages (some plan)) := do
+  raw.checkSubmission []
   let c := raw.atRecord
-  unless c.stipulations.isEmpty do throw "stipulated judgment in enactment"
   match h : plan.compile valid packages raw with
   | .error msg => throw msg
   | .ok p =>
