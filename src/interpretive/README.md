@@ -27,6 +27,8 @@
 
 ## 결과 읽기
 
+[미정 상태와 순환](../../docs/semantics/well-founded-semantics.md#진단)은 Lean에서 판정합니다. Rust는 `convergence`와 `cycleDiagnostics`를 그대로 전달하고, 탐색으로 해당 결과가 달라졌을 때만 `strictConvergence`와 `strictCycleDiagnostics`에 각각 기존 값을 둡니다. `compare`의 `status`와 순환 진단은 논증망 자체의 결과입니다.
+
 `lexctl eval`의 [공개 변환](mod.rs)은 해석을 마친 뒤 결과의 최상위, 일괄 심사의 `dispute`, 실패한 탐색의 `strictBaseline`에서 아래 네 필드를 제거합니다. 변경 전 결과를 비교할 때도 같은 목록을 제외합니다. 사용자 식별자와 근거 경로 안에 등장하는 같은 이름은 유지합니다.
 
 | Lean 전달 필드 | 해석 어댑터의 용도 |

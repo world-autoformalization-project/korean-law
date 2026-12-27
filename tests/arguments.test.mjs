@@ -52,6 +52,29 @@ test("contextual preference blocks an attack only in its own issue and stage", (
   }
 });
 
+test("only locally witnessed residual cycles receive a cycle status at either port",()=>{
+  const one={...network,preferences:[],attacks:[{attacker:"narrow",target:"narrow"}]};
+  const two={...network,preferences:[]};
+  const requests=[network,one,two];
+  const direct=lines(requests);
+  const cli="rust/target/debug/lexctl"+(process.platform==="win32"?".exe":"");
+  const publicRows=execFileSync(cli,["compare"],{
+    input:requests.map(x=>JSON.stringify(x)).join("\n")+"\n",encoding:"utf8"
+  }).trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  assert.deepEqual(publicRows,direct);
+  const [decided,self,mutual]=direct;
+  assert.equal(decided.cycleDiagnostics,undefined);
+  assert.equal(self.status,"ODD_CYCLE_UNDECIDED");
+  assert.deepEqual(self.cycleDiagnostics.oneStep.witnesses,[
+    {source:{rule:"narrow"},target:{rule:"narrow"},negative:true,lower:true,upper:true}
+  ]);
+  assert.equal(mutual.status,"WELL_FOUNDED_UNDECIDED");
+  assert.equal(mutual.cycleDiagnostics.structural.cyclicEdges,2);
+  assert.equal(mutual.cycleDiagnostics.oneStep.positiveRecursion,false);
+  assert.deepEqual(mutual.cycleDiagnostics.oneStep.witnesses.map(w=>[w.source.rule,w.target.rule]),
+    [["narrow","broad"],["broad","narrow"]]);
+});
+
 test("an indirect reverse path defeats a preference without licensing indirect preference", () => {
   const third = {...network.arguments[0], id: "third", inference: "context", conclusion: "other"};
   const chain = [preference, {...preference, stronger: "narrow", weaker: "third"}];
