@@ -12,6 +12,14 @@
 
 `eval`에서 `reviewedNorm` 역할의 ID는 `JSON.stringify([statuteId, sourceId ?? null, editionFrom ?? null])`이다. 시행일이 없고 이름이 법령이나 원문 하나를 분명히 가리키면 종전처럼 원문 ID나 법령 전체의 ID만 쓸 수 있다. 법령 ID와 원문 ID가 겹치거나 서로 다른 법령이 같은 원문 ID를 쓰면 배열 형식을 쓴다. [CLI 검사](../../tests/constitutional-review.test.mjs)는 법률 전체·조항 각각의 지정과 바인딩 불일치를 검증한다. 등록된 법령 이외의 판본과 외부에서 제공한 종료일은 입력할 수 없다.
 
+## 원문 판본과 본안의 선택 경로
+
+단건 심사의 `normReview.editions`와 [일괄 심사](review-batch.md)의 `original`·`projected`는 원문에 직접 선언한 규칙의 판본을 기록한다. 이 목록에서 `anchor`는 선언한 기준일 키다. 준용으로 생성된 규칙을 별도의 원문으로 세지 않는다.
+
+두 응답의 `evaluationPaths`에는 심사 대상의 원문 규칙과 그 선언에서 전개한 경로가 함께 들어간다. 각 경로의 `rule`과 `sourceId`는 실행 규칙과 원문을 가리킨다. `derivedFrom`은 빌려온 규칙의 ID다. `anchorKey`는 경로의 기준일 키, `anchor`는 본안에 적용한 날짜, `anchorDefaulted`는 사건일이 없어 기준일로 대체했는지를 나타낸다.
+
+`selected`는 모든 종료 효과를 반영한 본안에서 해당 경로를 선택했는지 나타낸다. 선택된 경로의 성립 여부는 본안의 `rules[rule]`에서 확인한다. [준용 경로](normative-semantics.md)는 준용을 선언한 조문의 판본 기준일을 따른다. [회귀 검사](../../tests/review-batch.test.mjs)는 통지 도달일을 바꾸어 원형 규칙의 판본 기준일만 바뀌는지 확인한다. 별도의 행위일 기준 조문에서는 종료일 직전, 당일, 행위일 누락을 비교한다.
+
 ## 같은 판본에서 특정 규범만 지정하기
 
 Lean의 [Application.normReviews](../../lean/LexKernel/Application/NormReview.lean)에서 작성자는 `ReviewRecord.edition`의 `norm`에 기존 `NormId`를 지정할 수 있다. 예를 들어 `{ target := ⟨"permit",some "shared"⟩, fromDate := some start, norm := some ⟨"power-A"⟩ }`는 해당 원문과 시행일에서 `power-A`를 지지하는 모든 규칙을 선택한다. 규칙 ID만 일치하면 선택되지 않는다. `norm`의 기본값은 `none`이며 기존 JSON 입력과 단건 평가는 판본 단위 선택을 유지한다. Lean의 위치 인자 생성자에는 마지막 인자로 `none`을 더한다.

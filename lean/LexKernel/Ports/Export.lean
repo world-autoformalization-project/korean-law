@@ -66,6 +66,10 @@ def condition : ConditionExpr → Json
       (toJson (a.stipulationKeys.eraseDups.map judgment))
   | .clause k a => node "clause" [.str k,condition a]
 
+def ruleAnchorFields (c : Case) (r : StatutoryRule) : List (String × Json) :=
+  [("anchor",.str (c.anchor r.anchor).iso),
+   ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone))]
+
 def normRef (n : NormRef) : Json :=
   .mkObj [("id",.str n.id.name),("key",judgment n.key.canonical)]
 

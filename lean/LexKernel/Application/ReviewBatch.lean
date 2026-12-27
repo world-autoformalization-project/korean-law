@@ -72,21 +72,21 @@ private def prepare {registry} (catalog : Catalog registry) (profiles : List Gro
     rows := ⟨id,disclosed,scope,act.id,decided,edition,laws,input⟩ :: rows
   return rows.mergeSort (fun a b => a.id ≤ b.id)
 
-private def audit (policy : Policy) (revised : List StatutePackage) (row : Row)
-    {asOf : Date} (result : ReviewedFinding row.laws policy.paths asOf) : Except String Json := do
+private def audit {laws c} (policy : Policy) (selected : Selection laws c []) (row : Row)
+    {asOf : Date} (result : ReviewedFinding row.laws policy.paths asOf) : Json :=
   let f := result.finding
   let o := f.outcome
-  let some r := (row.laws.flatMap (·.rules)).find? (·.id == o.producer)
-    | throw "missing decision source"
+  let r := result.authority
   let authority := Json.mkObj [("rule",.str r.id),("groundedJudgment",judgment r.primary),
     ("sourceId",.str r.source.id),("sha256",.str r.source.sha256),("fromInclusive",.str r.source.startDate.iso)]
-  return .mkObj [("id",.str row.id),("profile",.str policy.profile),("scope",.str row.scope),
+  .mkObj [("id",.str row.id),("profile",.str policy.profile),("scope",.str row.scope),
     ("decision",.str row.decision),("decisionDate",.str row.decided.iso),
     ("recordDate",.str f.recorded.iso),("disclosed",.str row.disclosed.iso),
     ("statuteId",.str f.edition.target.statute),("sourceId",toJson f.edition.target.source),
     ("authority",authority),("boundary",toJson (o.endDate.map Date.iso)),
     ("original",toJson (reviewedEditions row.laws f.edition)),
-    ("projected",toJson (reviewedEditions revised f.edition))]
+    ("projected",toJson (reviewedEditions laws f.edition)),
+    ("evaluationPaths",evaluationPaths selected f.edition)]
 
 /-- A batch has one registry. Each record is checked and grounded from that
     registry, never from an injected row or preparation function. Apply only
@@ -106,9 +106,10 @@ def execute {registry} (catalog : Catalog registry) (profiles : List Grounding.P
       | .error msg => throw ("review " ++ row.id ++ ": " ++ msg)
       | .ok f => return ⟨row,f⟩
   let revised ← Hypothetical.projectMany registry (judgments.map (·.2.finding))
-  let records ← judgments.mapM fun ⟨row,f⟩ => audit policy revised row f
   let (laws,c,_) ← ground revised profiles constraints dispute raw
-  let result ← evaluate laws c [] none (← parseEffectQuery dispute) (audience := .publicResult)
+  let selected ← selectProgram laws c
+  let result ← evaluateSelected selected none (← parseEffectQuery dispute) (audience := .publicResult)
+  let records := judgments.map fun ⟨row,f⟩ => audit policy selected row f
   return .mkObj [("asOf",.str asOf.iso),("normReviews",toJson records),
     ("dispute",result)]
 

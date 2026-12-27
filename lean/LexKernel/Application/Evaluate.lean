@@ -146,8 +146,7 @@ inductive ReportAudience where
       ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
       ("defeatedBy",toJson defeated),
-      ("anchor",.str (c.anchor r.anchor).iso),
-      ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values)] ++
+      ("computedValues",.mkObj values)] ++ ruleAnchorFields c r ++
       attributionFields (if attributed then r.attribution else .ordinary) ++
       conclusionFields accepted)
     results := (r.id,outcome) :: results

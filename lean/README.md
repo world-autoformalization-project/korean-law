@@ -48,6 +48,8 @@
 
 정적 그래프의 judgmentLinks는 전제·예외의 위치, 극성, 정규 판단과 생산 후보를 기록합니다. 개별 지지는 지정 경로만, 공적 판단은 전 판본의 후보를 가리킵니다. 실제 사건의 선택은 paths의 premises와 guardSelections에서 확인합니다.
 
+[규범 심사](LexKernel/Application/NormReview.lean)는 심사 근거가 된 규칙을 `ReviewedFinding.authority`에 함께 보관합니다. 단건과 일괄 심사 모두 [`evaluationPaths`](../docs/semantics/edition-review.md#원문-판본과-본안의-선택-경로)를 만들 때 본안의 `Selection`을 그대로 사용합니다. 원문에 속하는 규칙 ID를 준용 전개까지 모은 뒤 본안에 적용한 판본에서 선택 여부와 기준일을 읽습니다.
+
 ## JSONL
 
 [요청 해석](LexKernel/Ports/Evaluation.lean)에서 단건, 배분, 공동 심사, 규범 심사 기록을 구분하고 [응용 계층](LexKernel/Application/Requests.lean)이 주입받은 법령과 정책을 적용합니다. [역할 선언](LexKernel/NormativeIR/Profile.lean)으로 `grounding`을 한 번 검증하고 [경로 및 규범 심사](LexKernel/Application/Binding.lean)와 [구체화](LexKernel/Semantics/Specialize.lean)에 같은 결과를 넘깁니다. [공동 심사](LexKernel/Application/JointInput.lean)는 제출한 행 전체에서 산출한 법령과 생산자 목록을 함께 받습니다. `id`, `scope`, `roleBindings`는 배분의 각 행에서만 사용합니다. 배분 전체에는 `relations`와 `openWorld`만 허용합니다. 분석 질의나 다른 심사 요청을 행에 중첩할 수 없습니다.
