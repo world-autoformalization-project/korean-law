@@ -483,6 +483,20 @@ def StatutoryRule.addressesRebuttal (attacker : StatutoryRule) (rebutted : Judgm
 
 def StatutoryRule.conclusions (r : StatutoryRule) := r.primary :: r.additional
 
+/-- A negative finding requires a valid standard, failure of the supplied
+    criterion and no support for the selected conclusion from any producer.
+    The caller chooses the test, not necessarily the whole antecedent.
+    It is evaluated negatively with the consuming rule's proponent.
+    This is neither a general rule of contraposition nor a test for an
+    absent record. It does not assert an explicit denial. -/
+def StatutoryRule.unmetRequirementFor (r : StatutoryRule) (criterion : ConditionExpr)
+    (key : Judgment) (_owned : key ∈ r.conclusions) : ConditionExpr :=
+  .both (.normValid r.id) (.both (.neg criterion) (.neg (.judgment key)))
+
+def StatutoryRule.unmetRequirement (r : StatutoryRule) (criterion : ConditionExpr) :
+    ConditionExpr :=
+  r.unmetRequirementFor criterion r.primary (.head _)
+
 def Judgment.firstPosition (xs : List Judgment) : Option Position :=
   xs.findSome? (fun | .position p => some p | _ => none)
 

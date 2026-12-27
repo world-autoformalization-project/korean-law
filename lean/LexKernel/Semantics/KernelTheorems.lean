@@ -129,14 +129,14 @@ def truthLe (r1 r2 : ApproxResult ApproxBool) : Prop :=
 private theorem truthLe_refl (r : ApproxResult ApproxBool) : truthLe r r :=
   ⟨id, id, id, id⟩
 
-private theorem isDefTrue_abNot (a : ApproxResult ApproxBool) :
+theorem isDefTrue_abNot (a : ApproxResult ApproxBool) :
     isDefTrue (abNot a) = isDefFalse a := by
   rcases a with ⟨va, ea⟩
   cases va with
   | none => cases ea <;> rfl
   | some v => cases v <;> cases ea <;> rfl
 
-private theorem canBeTrue_abNot (a : ApproxResult ApproxBool) :
+theorem canBeTrue_abNot (a : ApproxResult ApproxBool) :
     canBeTrue (abNot a) = canBeFalse a := by
   rcases a with ⟨va, ea⟩
   cases va with

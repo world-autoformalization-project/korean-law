@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Derive unmet requirements from validity, an unsuccessful criterion and lack of support for the public finding. Prove both evaluation bounds.
 - Prove when Boolean and interval approximations are exact, with checked counterexamples for empty inputs, reversed bounds and gaps between branches.
 - Discover contrary conclusion pairs without named norms or attacks and report their common scope and joint support at each evaluation layer.
 - Select optional inquiries by legal question and report the unanswered members of each requested group.
