@@ -1,3 +1,4 @@
+import LexKernel.Semantics.RecordAdmission
 import LexKernel.Semantics.Program
 import LexKernel.Semantics.Declarations
 

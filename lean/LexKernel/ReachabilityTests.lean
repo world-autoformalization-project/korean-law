@@ -49,7 +49,7 @@ private def snapshot (pre : ConditionExpr) (q := query [("x","y")]) : Except Str
     timeline := ⟨⟨2026,3,1⟩,fun k => if k == "event" then some ⟨2026,2,1⟩ else none⟩
     fact := fun k => if k == "exercise" then some (.flag true) else none
     slot := fun _ => none }
-  let c := Projection.attach ⟨"test"⟩ raw (← q.evaluate)
+  let (c,_) ← Projection.attach ⟨"test"⟩ raw q
   let p ← buildProgram [{lawPath := "test", title := "test", statuteId := "test", rules := [grant,act]}] c
   let operative := p.effectsAt c .pleadingClosure
   let d := operative.result
@@ -67,5 +67,51 @@ private def links : Projection := ⟨"test"⟩
 private def emptyQuery := Lean.Json.mkObj [("name",.str "test"),("from",.str "a"),
   ("to",.str "b"),("edges",.arr #[])]
 #guard (parsePath (Lean.Json.mkObj [("pathQuery",emptyQuery),("roleBindings",.mkObj [])])).toOption.isNone
+
+private def day : Date := ⟨2026,3,1⟩
+private def blank : Case :=
+  { timeline := ⟨day,fun _ => none⟩, fact := fun _ => none, slot := fun _ => none }
+private def pathKey := links.flagKey .forward
+private def lengthKey := links.lengthKey .forwardDistance
+private def pathRule : StatutoryRule := {
+  id := "grant", title := "path", proponent := "x"
+  pre := .both (links.test .forward "link") (.cmp .eq (links.distance .forwardDistance) (.const 1))
+  source := ⟨"example","test",⟨2025,1,1⟩,none,"test"⟩
+  primary := .institution "linked" [] }
+private def rules (r : StatutoryRule := pathRule) : List StatutePackage :=
+  [{ lawPath := "test", title := "test", statuteId := "test", rules := [r] }]
+private def accepts (c : Case) := (buildProgram (rules pathRule) c).toOption.isSome
+private def fake (key : String) (value : Fact) (c : Case := blank) :=
+  { c with fact := fun k => if k == key then some value else c.fact k }
+private def direct := query [("x","y")]
+#guard accepts blank
+#guard !accepts (fake pathKey (.flag true))
+#guard !accepts (fake lengthKey (.number 1))
+#guard !accepts {fake pathKey (.flag true) with disclosed := fun _ => some day.next}
+#guard (buildProgram (rules {pathRule with pre := .fact lengthKey "wrong channel"}) blank).toOption.isNone
+#guard (buildProgram (rules {pathRule with pre := .cmp .eq (.input (u := .won) lengthKey) (.const 1)}) blank).toOption.isNone
+#guard !((links.attach (fake lengthKey (.number 1)) direct).toOption.isSome)
+#guard !(Projection.attach ⟨"a/b"⟩ blank direct).toOption.isSome
+#guard ((ObservationKeys.ofRules []).checkEvidence (fake pathKey (.flag true)) [pathKey] [] [] []).toOption.isNone
+
+private def replay : Except String Bool := do
+  let (c,_) ← links.attach blank direct
+  let (uncertain,_) ← links.attach blank shortcut
+  let earlier := c.withCutoff day.previous
+  let visible := earlier.atRecord
+  return accepts c && accepts uncertain && accepts earlier && accepts visible &&
+    visible.pathQuery.isNone && (visible.fact lengthKey).isNone && (visible.fact pathKey).isNone &&
+    (c.atExercise day.previous).pathQuery.isNone &&
+    !accepts (fake lengthKey (.number 1) uncertain) &&
+    !accepts (fake pathKey (.flag false) c) &&
+    !accepts {c with pathQuery := none} &&
+    !accepts {c with evidenceFrom := fun _ => none} &&
+    !accepts {c with pathQuery := some ⟨day,links,query []⟩} &&
+    !accepts {c with pathQuery := some ⟨day,⟨"different"⟩,direct⟩} &&
+    !accepts {c with pathQuery := some ⟨day.previous,links,direct⟩
+                     evidenceFrom := fun k => (c.fact k).map fun _ => day.previous} &&
+    (links.attach c direct).toOption.isNone
+
+#guard replay.toOption == some true
 
 end LexKernel.Reachability.Tests

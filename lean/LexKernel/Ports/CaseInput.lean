@@ -141,6 +141,7 @@ private def checkRecordNames (j timeline : Json) : Except String Unit := do
   for channel in [optional timeline "events" (.mkObj []),optional j "facts" (.mkObj []),
       optional j "slotInputs" (.mkObj []),optional j "rosters" (.mkObj [])] do
     for (key,_) in ← fields channel do
+      if Reachability.Projection.reserved key then throw ("reserved pathQuery input: " ++ key)
       if key == "asOf" then throw "asOf is reserved"
       if isBlankString key || used.contains key then throw ("ambiguous observation name: " ++ key)
       used := key :: used

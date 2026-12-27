@@ -83,4 +83,18 @@ for (const [exe,args] of endpoints) {
         args:["self","relative"]},value:"true"}]}];
     for (const r of run(...bad)) assert.ok(r.error);
   });
+
+  test(exe+" reserves graph observations even outside a selected rule or visible record", () => {
+    const key = "pathQuery/civilParent/forward";
+    const early = {asOf:"2026-03-16", disclosed:{[key]:"2026-07-01"}};
+    const extra = "pathQuery/unbound/private";
+    const rows = run(
+      {timeline:early, facts:{[key]:true}},
+      {timeline:{asOf:early.asOf}, facts:{[extra]:false}},
+      {timeline:{asOf:early.asOf}, facts:{}, rosters:{[extra]:{rows:[]}}},
+      input()
+    );
+    for (const row of rows.slice(0,3)) assert.match(row.error,/reserved pathQuery/);
+    assert.equal(rows[3].pathQuery.forward,true);
+  });
 }

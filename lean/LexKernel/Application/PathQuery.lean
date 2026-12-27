@@ -1,6 +1,6 @@
 import LexKernel.NormativeIR.Profile
 import LexKernel.Ports.PathQuery
-import LexKernel.Semantics.Reachability
+import LexKernel.Semantics.PathRecord
 
 /-! Bind the asserted endpoints to the active profile before deriving any path observations. -/
 namespace LexKernel.Application
@@ -10,6 +10,7 @@ open Lean Grounding Reachability Ports
 def withPathQuery {profiles} (path : Option (Projection × Query .party))
     (c : Case) (policies : List PathBinding) (binding : Option (Binding profiles)) :
     Except String (Case × Option Json) := do
+  if c.pathQuery.isSome then throw "unexpected attached pathQuery"
   let bound ← match binding with
     | some row => do
       match policies.filter (·.profile == row.profile) with
@@ -22,7 +23,7 @@ def withPathQuery {profiles} (path : Option (Projection × Query .party))
     let some (_,expected,x,y) := bound | throw "grounding profile has no path binding"
     unless projection.name == expected && query.source == x && query.target == y do
       throw "pathQuery and grounding disagree"
-  let answer ← query.evaluate
-  return (projection.attach c answer, some (pathAnswer projection query answer (bound.map Prod.fst)))
+  let (record,answer) ← projection.attach c query
+  return (record, some (pathAnswer projection query answer (bound.map Prod.fst)))
 
 end LexKernel.Application

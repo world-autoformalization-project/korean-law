@@ -15,7 +15,6 @@ structure RecordSchema where
   stipulable : List Judgment
 
 private def submittedCase (schema : RecordSchema) (fixture : Bool) (j : Json) : Except String Case := do
-  guardPathInputs j
   checkEvidenceKeys schema.observations j (!fixture)
   checkRequestedUnits schema.observations j
   let c ← submittedRecord j schema.inquiries

@@ -251,6 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bind statutory argument results to the selected laws, record and warrants, and prove agreement with the history evaluator at procedural closure.
 - Bind each conditional revision to its registered authority, declared target and local priority. Preserve the original edition’s validity and unresolved history.
 - Keep attacks active when contextual argument preferences form a cycle. Require a direct reason to block each attack.
+- Require a dated graph query for every projected path fact in Lean and check its complete output before selecting rules or admitting argument evidence.
 - Resolve declared public argument premises consistently across missing editions and external questions without granting authority to supply or attack an inactive rule.
 - Validate argument evidence against the original record and the complete statutory observation vocabulary before applying disclosure dates.
 

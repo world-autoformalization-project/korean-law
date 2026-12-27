@@ -5,12 +5,6 @@ import LexKernel.Semantics.PathInput
 namespace LexKernel.Ports
 open Lean Grounding Reachability
 
-def guardPathInputs (j : Json) : Except String Unit := do
-  let timeline := optional j "timeline"
-  for (obj,field) in [(j,"facts"),(j,"slotInputs"),(timeline,"events")] do
-    for (key,_) in ← fields (optional obj field (.mkObj [])) do
-      if key.startsWith "pathQuery/" then throw ("reserved pathQuery input: " ++ field)
-
 private abbrev checkFields := onlyFields "unsupported pathQuery field: "
 
 private def parseEdge (row : Json) : Except String ((Entity .party × Entity .party) × Truth3) := do
@@ -33,7 +27,7 @@ def parsePath (j : Json) : Except String (Option (Projection × Query .party)) :
   if (j.getObjVal? "scope").isOk then throw "pathQuery cannot use relation scope"
   checkFields q ["name","from","to","edges","openWorld"]
   let name ← string q "name"
-  if isBlankString name || name.contains '/' then throw "invalid pathQuery name"
+  if !(Projection.mk name).valid then throw "invalid pathQuery name"
   let rows ← (← (← q.getObjVal? "edges").getArr?).toList.mapM parseEdge
   let query : Query .party := {
     source := ⟨← string q "from"⟩
