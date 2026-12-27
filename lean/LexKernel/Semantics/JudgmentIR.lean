@@ -1,5 +1,5 @@
 import LexKernel.NormativeIR.Judgment
-import LexKernel.Semantics.Approx
+import LexKernel.Semantics.AbstractTruth
 
 /-!
 # LexKernel.Semantics.JudgmentIR — Universal Law-Agnostic CoreProgram IR (v0.7 S6)
@@ -92,12 +92,6 @@ structure CaseEnv where
   slotVal              : String → ApproxResult ApproxBool := fun _ => ApproxResult.ok .tUnknown
   slotExplicitUnproven : String → Bool := fun _ => false
   stipulated           : Nat → Option (ApproxResult ApproxBool) := fun _ => none
-
-/-- Non-emptiness well-formedness invariant on `ApproxResult`: excludes the uninhabited `∅`
-    (`val = none ∧ canErr = false`). Every concrete/approximate constructor (`ok`, `mayErr`,
-    `definitelyErr`) satisfies `nonEmpty`. -/
-def ApproxResult.nonEmpty {α : Type} (r : ApproxResult α) : Prop :=
-  r.val.isSome = true ∨ r.canErr = true
 
 /-- All embedded `cConst` leaves in a `CoreCond` are non-empty `ApproxResult`s. -/
 def CoreCond.wf : CoreCond → Prop

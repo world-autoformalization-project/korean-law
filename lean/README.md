@@ -418,3 +418,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 [Editions](LexKernel/Semantics/Editions.lean)에서 두 시계가 같은 전개 규칙과 규범 연결, 공백 처리, 공개 질문 배열을 사용합니다. 사건에서는 선언한 기준일을 사용합니다. 과거 행사의 판단은 그 시점까지 시행이 시작된 판본으로 제한하고, 이미 참조한 질문의 인덱스를 유지합니다. 두 판본의 규칙 ID와 순서가 각각 그 날짜 필터와 정확히 일치한다는 점을 `programAtRecord_ids`와 `Program.atOccurrence_ids`가 보입니다.
 
 기록의 적격성과 출처는 [Selection](LexKernel/Semantics/Selection.lean)이 검사합니다. 재생기는 검사를 마친 프로그램으로 과거 판본을 구성합니다. 검증 코드를 작성할 때 `buildProgram`은 `Semantics.Selection`에서, 선언 검사는 `Semantics.Declarations`에서 직접 가져옵니다. 프로그램의 슬롯 목록과 법적 질문은 민감도 탐색을 불러오지 않고도 조회할 수 있습니다.
+
+### 부분 정보의 연산
+
+[판단의 진릿값과 오류](LexKernel/Semantics/AbstractTruth.lean), [정수 구간](LexKernel/Semantics/IntervalArithmetic.lean), [배분](LexKernel/Semantics/ProRata.lean)은 각각 필요한 연산만 가져온다. 기존 [Approx](LexKernel/Semantics/Approx.lean)는 날짜·집합 모형과 [배분 정리](LexKernel/Semantics/ProRataSafety.lean)까지 제공하는 참조용 진입점이다.
+
+덧셈·뺄셈·최솟값·최댓값·곱셈은 `ApproxResult.combine`을 사용한다. `combine_sound`와 `combine_infoLe`가 정상값의 포함과 정밀도 보존을 각 연산의 구간 성질로 환원한다. 이 보장은 가능한 값을 빠뜨리지 않는다는 뜻이다. 구간 안의 모든 값이 가능하다는 보장은 아니다. 분모가 0일 수 있는 나눗셈이나 선택되지 않은 분기의 오류를 전파하지 않는 조건문은 각자의 오류 규칙을 유지한다.
