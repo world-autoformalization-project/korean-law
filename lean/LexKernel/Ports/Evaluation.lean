@@ -1,5 +1,6 @@
 import LexKernel.Ports.CaseInput
 import LexKernel.Ports.PathQuery
+import LexKernel.Semantics.RelationInput
 
 /-! Route the input once, before scope information can be discarded.
     Each envelope admits only the channels consumed by that evaluation.
@@ -43,17 +44,14 @@ private def relationRow (schema : RecordSchema) (j : Json) : Except String Relat
   onlyFields "unsupported relation row field: " j (["id","scope","roleBindings"] ++ recordFields)
   let roles ← fields (optional j "roleBindings" (.mkObj []))
   let bindings ← roles.filterMapM fun (role,v) => do
-    if isBlankString role then throw "empty relation role"
     if v == .null then return none
-    let actor ← v.getStr?
-    if isBlankString actor then throw "empty entity ID"
-    if actor.startsWith "[" then throw "reserved entity ID prefix"
-    return some (role,actor)
+    return some (role,← v.getStr?)
   let unresolved := roles.filterMap fun (k,v) => if v == .null then some k else none
   let id ← string j "id"
   let scope ← string j "scope"
-  if isBlankString id || isBlankString scope then throw "missing participant or scope"
-  return ⟨id,scope,bindings,← checkedCase schema false j,unresolved⟩
+  let row : RelationRow := ⟨id,scope,bindings,← checkedCase schema false j,unresolved⟩
+  row.checkIdentifiers
+  return row
 
 private def rosterQuery (j : Json) : Except String (Option (String × String)) := do
   let .ok query := j.getObjVal? "rosterAnalysis" | return none

@@ -251,6 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AGENTS.md` and `.github/pull_request_template.md` to reference `CONTRIBUTING.md`, `docs/DOCUMENTATION_GUIDELINES.md`, functional PR splitting, and pre-commit hooks.
 
 ### Fixed
+- Validate relation identifiers in Lean and JSON before allocation so submitted parties cannot impersonate row-local or collective actors.
 - Reject distribution paths that reuse a grouped entitlement or amount in another grouping, including through intermediate rules, ordinary effects or mutex counts.
 - Check the bearer of a failed proof within each replayed edition using the same exercise, accrual and expiry dates as evaluation.
 - Check truth values, amounts and selector types against the whole declaration set before slicing, disclosure or historical replay.

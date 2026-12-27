@@ -119,6 +119,8 @@
 
 `FiniteRelation`은 부분적으로 알려진 명단의 소속 여부와 합계 구간을 다룹니다. `Grouping`은 배분 규칙에 선언하며 같은 범위와 같은 배분 단위에서 금액을 먼저 합산합니다. 배분과 무관한 법적 효과에는 원래 사건 입력을 사용합니다.
 
+[관계 식별자 검사](LexKernel/Semantics/RelationInput.lean)는 JSON 해석과 Lean의 직접 배분에서 같은 입력 규칙을 적용합니다. `RelationRow.external_actor`는 입력에 명시한 당사자가 계약별 역할과 집단에 쓰는 내부 식별자의 접두사를 갖지 않음을 보입니다.
+
 [결합 검증](LexKernel/CrossDomainTests.lean)은 쟁점별 증거 판단, 명단의 정족수, 권능과 효력 범위를 한 의결 사례에서 함께 검사합니다. [배분 구체화 검사](../tests/relational-refinement.test.mjs)는 세 계약의 모든 분할을 양쪽 실행 경로로 대조합니다.
 
 [공동 추론](../docs/semantics/relations.md#여러-법적-객체의-공동-추론)은 `joint`로 여러 표결·의안·소추·대행·임명을 한 프로그램에 전개한다. 각 행의 증거와 이력은 독립적인 주소를 사용하고, 법령이 지정한 생산자와 행사일만 공유한다.
