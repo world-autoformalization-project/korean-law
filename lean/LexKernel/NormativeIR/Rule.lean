@@ -335,18 +335,13 @@ inductive Attribution where
   | presumption
   deriving DecidableEq, Repr
 
-structure StatutoryRule where
-  id : String
-  title : String
-  source : Source
-  rank : NormRank := .statute
-  regime : InterpretationRegime := .protectiveTeleological
-  category : NormCategory := .conduct
-  mandatory : Bool := true
-  proponent : String
-  pre : ConditionExpr
-  exc : Option ConditionExpr := none
+/-- A complete disposition. Its amounts, mode of attribution, timelines,
+    and effects on other rules belong to these conclusions together. -/
+structure RuleOutcome where
   primary : Judgment
+  additional : List Judgment := []
+  attribution : Attribution := .ordinary
+  outputs : List (String × Money) := []
   obligation : Option ObligationSpec := none
   transition : Option TransitionSpec := none
   /-- For asOf editions only. No presumption of survival or extinction. -/
@@ -368,22 +363,33 @@ structure StatutoryRule where
   grouping : Option Grouping := none
   roster : Option RosterSpec := none
   temporal : Option TemporalEffect := none
+  rebuts : List Judgment := []
+  overrides : List Edge := []
+
+/-- Evidence, applicability and institutional authority remain on the
+    producer. Replacing its disposition is a single record operation. -/
+structure StatutoryRule extends RuleOutcome where
+  id : String
+  title : String
+  source : Source
+  rank : NormRank := .statute
+  regime : InterpretationRegime := .protectiveTeleological
+  category : NormCategory := .conduct
+  mandatory : Bool := true
+  proponent : String
+  pre : ConditionExpr
+  exc : Option ConditionExpr := none
   /-- Explicit certification that this path does not exist outside the declared interval. -/
   closedHistory : Bool := false
   anchor : String := "asOf"
-  additional : List Judgment := []
-  rebuts : List Judgment := []
-  overrides : List Edge := []
   references : List String := []
   delegatedFrom : Option Delegation := none
   authorizes : List String := []
-  outputs : List (String × Money) := []
   mutatis : Option MutatisMutandis := none
   /-- Optional evidence of when the substituted grant arose. -/
   adaptedGrantEvent : Option String := none
   interpretiveCommitments : List Commitment := []
   coupledArticleJustification : Option String := none
-  attribution : Attribution := .ordinary
   protectedParty : Option String := none
   enumeration : Option ListNature := none
   derivedFrom : Option String := none
@@ -393,6 +399,30 @@ structure StatutoryRule where
   normPremises : List NormRef := []
   /-- Explicit assignments to the generated path, never copied from its model. -/
   adaptedNorms : List NormRef := []
+
+/-- A change of disposition supplies every conclusion-dependent effect
+    together. State the new path's exception explicitly, including its
+    counterproof when it makes a presumption. No independent permission
+    to authorize, adapt or support another norm is granted by this operation. -/
+def StatutoryRule.replaceOutcome (r : StatutoryRule) (fresh : RuleOutcome)
+    (exception : Option ConditionExpr) : StatutoryRule :=
+  { r with
+    toRuleOutcome := fresh, exc := exception, authorizes := [], norms := []
+    mutatis := none, adaptedGrantEvent := none, adaptedNorms := [] }
+
+/-- Quantifies over the complete outcome, including any future fields. -/
+theorem StatutoryRule.replaceOutcome_exact (r : StatutoryRule) (fresh : RuleOutcome)
+    (exception : Option ConditionExpr) :
+    let path := r.replaceOutcome fresh exception
+    path.toRuleOutcome = fresh ∧ path.exc = exception ∧
+    path.authorizes = [] ∧ path.norms = [] ∧ path.mutatis = none ∧
+    path.pre = r.pre ∧ path.normPremises = r.normPremises ∧
+    path.source = r.source ∧ path.rank = r.rank ∧ path.anchor = r.anchor :=
+  ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+theorem StatutoryRule.replaceOutcome_last (r : StatutoryRule) (x y : RuleOutcome)
+    (a b : Option ConditionExpr) :
+    (r.replaceOutcome x a).replaceOutcome y b = r.replaceOutcome y b := rfl
 
 /-- The original source, judgment and proof policies remain on the
     producing rule. There is no default reassignment of a burden. -/

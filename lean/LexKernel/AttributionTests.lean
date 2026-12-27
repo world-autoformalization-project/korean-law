@@ -47,4 +47,25 @@ private def observed (mode : Attribution) (ground contrary rebut : Bool) :
   (observed mode true true false).toOption == some (.str "false",.null,.null) &&
   (observed mode true false true).toOption == some (.str "true",.null,.null)
 
+-- A different primary cannot silently retain a former amount, attribution,
+-- direction of attack, or effective date. An explicitly stated effect survives.
+private def changed : StatutoryRule :=
+  let old := {base with
+    attribution := .legalFiction "only for the original conclusion"
+    additional := [.institution "related" []]
+    outputs := [("cap",.const 100)], establishedAt := some "created"
+    scopedEffect := some ⟨["a"],"thing","local","start","act"⟩
+    rebuts := [.institution "contrary" []], authorizes := ["scope"] }
+  old.replaceOutcome {primary := .institution "new" []} none
+
+#guard changed.outputs.isEmpty && changed.additional.isEmpty &&
+  changed.establishedAt.isNone && changed.rebuts.isEmpty &&
+  changed.scopedEffect.isNone && changed.attribution == .ordinary &&
+  changed.exc.isNone && changed.authorizes.isEmpty
+#guard (changed.replaceOutcome {
+    primary := base.primary, attribution := .presumption
+    outputs := [("newLimit",.const 40)] } base.exc).counterproof.isSome
+#guard (changed.replaceOutcome {
+    primary := base.primary, attribution := .presumption } none).checkAttribution.toOption.isNone
+
 end LexKernel.AttributionTests
