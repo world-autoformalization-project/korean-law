@@ -61,6 +61,7 @@ import LexKernel.CausalCompositionTests
 import LexKernel.CompositionTests
 import LexKernel.StatutoryArgumentsTests
 import LexKernel.ArgumentOccurrenceTests
+import LexKernel.JoinedConflictTests
 import LexKernel.ArgumentEvidenceTests
 import LexKernel.ArgumentPremiseTests
 import LexKernel.ReachabilityTests
