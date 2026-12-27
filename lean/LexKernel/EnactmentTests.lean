@@ -78,6 +78,26 @@ private def second := record replace (sample replace.date)
 private def third := record repeal (sample repeal.date)
 private def records := [third,second,first]
 
+-- The prospective date is available in both records. A separate rule
+-- scheduled for that date cannot confer authority or block a valid change.
+private def prospective (required : Bool) := do
+  let future := {grant with
+    id := "future", anchor := "scheduled", primary := .institution "later" []
+    source := {grant.source with startDate := day 2}}
+  let commencement := if required then
+      {start with pre := .both start.pre (.supportedBy future.id future.primary)}
+    else start
+  let p := {plan with
+    standing := [], measures := [enact]
+    authorities := [package "authority" [grant,exercise,commencement,future]]}
+  let c := {first.2 with timeline := ⟨enact.date,fun k =>
+    if k == "scheduled" then some (day 2) else first.2.timeline.event k⟩}
+  let r ← run p [record enact c] c
+  return (r.steps.map Step.effective,r.downstream.isSome)
+
+#guard (prospective false).toOption == some ([.tTrue],true)
+#guard (prospective true).toOption == some ([.tUnknown],false)
+
 private def observe (d : Date) (application := day 1) (inputs := records) (p := plan) := do
   let r ← run p inputs (sample d "application" application)
   let some a := r.downstream | throw "unresolved"

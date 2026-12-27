@@ -190,6 +190,29 @@ private def correlativeAdmission : Bool :=
 
 #guard correlativeAdmission
 
+-- An ordinary forecast may consult tomorrow's law. A decision on the
+-- ninth may neither rely on it nor be defeated by it.
+private def scheduled (r : StatutoryRule) :=
+  {r with anchor := "scheduled", source := {r.source with startDate := day 10}}
+private def trigger := scheduled (row "future" ruling.pre)
+private def atDecision (rules : List StatutoryRule) : Option (Truth3 × Bool × Bool × Bool) := do
+  let corpus := [subject,{proceedings with rules}]
+  let c := {cut.input with timeline := ⟨day 9,fun k =>
+    if k == "scheduled" then some (day 10) else cut.input.timeline.event k⟩}
+  let a ← (assess corpus c).toOption
+  let some r := a.program.rules.find? (·.id == ruling.id) | none
+  let direct := (a.resolveReview paths whole).isOk
+  let single := (normReview corpus c paths whole.target whole.fromDate).isOk
+  let batch := (normReviews corpus paths (day 9) [{review whole with input := c}]).isOk
+  return (a.program.sharedSupport a.decision r r.primary,direct,single,batch)
+
+#guard atDecision [scheduled ruling] == some (.tTrue,false,false,false)
+#guard atDecision [trigger,{ruling with pre := .supportedBy trigger.id trigger.primary}] ==
+  some (.tTrue,false,false,false)
+#guard atDecision [trigger,ruling] == some (.tTrue,true,true,true)
+#guard atDecision [{trigger with rebuts := [ruling.primary]},ruling] ==
+  some (.tFalse,true,true,true)
+
 -- The full-source default cannot express this distinction.
 #guard (effects [review whole] 5).toOption ==
   some ([some (day 5),some (day 5),some (day 5)],List.replicate 5 .tUnknown)
