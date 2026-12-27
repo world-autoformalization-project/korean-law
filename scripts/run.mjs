@@ -1,4 +1,4 @@
-import { scenarioFiles, testPlan } from "./verification.mjs";
+import { nativeSuite, scenarioFiles, testPlan } from "./verification.mjs";
 import { replay } from "./authority-replay.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
@@ -80,18 +80,31 @@ const [mode,...args] = process.argv.slice(2);
 const ctrl = resolve("rust/target/debug/lexctl"+(win?".exe":""));
 // The CLI and the integration tests both launch the checkout's debug binary.
 const manifest = ["--locked","--manifest-path","rust/Cargo.toml","--target-dir",resolve("rust/target")];
-const build = () => {
-  run("lake",["build"],{cwd:"lean",stdio:["ignore",2,2]});
+const build = (...targets) => {
+  run("lake",["build",...targets],{cwd:"lean",stdio:["ignore",2,2]});
   run("cargo",["build",...manifest],{stdio:["ignore",2,2]});
+};
+// The executable imports the production closure rooted at Main. Only the
+// default Lake build includes the independent proof and regression library.
+const buildEngines = () => build("lexkernel");
+const buildSuite = () => {
+  const native = nativeSuite(args);
+  if (native) buildEngines();
+  else build();
+  return native;
 };
 const inventory = () => testPlan(readdirSync("tests"));
 const runFiles = files => run(process.execPath, ["--test", ...files.map(file => join("tests",file))]);
 
 switch (mode) {
   case "port-law": run("cargo",["build",...manifest]); run(ctrl,[mode,...args]); break;
-  case "arch": build(); runFiles(inventory().architecture); break;
+  case "arch":
+    buildSuite();
+    runFiles(inventory().architecture);
+    break;
   case "build": build(); break;
-  case "review": case "sync": case "compare": case "enact": case "eval": case "check": build(); run(ctrl,[mode,...args]); break;
+  case "review": case "sync": case "compare": case "check": build(); run(ctrl,[mode,...args]); break;
+  case "enact": case "eval": buildEngines(); run(ctrl,[mode,...args]); break;
   case "tlc": tlc(); break;
   case "test-suites":
     console.log(JSON.stringify(inventory().workers.map(w => w.id)));
@@ -102,9 +115,7 @@ switch (mode) {
       runFiles(scenarioFiles(plan,args[1]));
       break;
     }
-    const native = args.length === 1 && args[0] === "--native-suite";
-    if (args.length && !native) throw Error("invalid test suite arguments");
-    build();
+    const native = buildSuite();
     run("cargo",["test",...manifest]);
     runFiles(native ? plan.native : plan.all);
     break;

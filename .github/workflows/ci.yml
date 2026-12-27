@@ -29,7 +29,7 @@ jobs:
         run: |
           cargo fmt --manifest-path rust/Cargo.toml --check
           cargo check --locked --manifest-path rust/Cargo.toml --all-targets
-      - run: npm run test:arch
+      - run: npm run test:arch -- --native-suite
       - run: npm test -- --native-suite
       - name: Verify the partition and stage the tested binaries
         id: plan

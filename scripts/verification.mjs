@@ -26,3 +26,9 @@ export function scenarioFiles(plan, id) {
   if (!suite?.files.length) throw Error("unknown or empty scenario suite");
   return suite.files;
 }
+
+export function nativeSuite(args) {
+  if (!args.length) return false;
+  if (args.length === 1 && args[0] === "--native-suite") return true;
+  throw Error("invalid test suite arguments");
+}
