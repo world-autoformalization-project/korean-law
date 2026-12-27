@@ -163,6 +163,38 @@ private def bypass := {exercise "b" with pre := .both (spec "b" "b").authorizati
 #guard runCase alternate {data with
   fact := fun k => if k == "permit" then some (.flag true) else data.fact k} [blocked] "first" == none
 
+-- A private exercise may grant another power. The correlative liability
+-- is the same normative ground and may not bypass an unmet causal need.
+private def delegated : Position := .power "B" "C" {id := "collect"}
+private def mandate : NormRef := ⟨⟨"delegated"⟩,.position delegated⟩
+private def viaFamily (producer consumer : Position) : Except String (Truth3 × Truth3) := do
+  let a := {exercise "a" with
+    primary := .position delegated,
+    norms := [{mandate with key := .position producer}]}
+  let b := {exercise "b" with normPremises := [{mandate with key := .position consumer}]}
+  let c := input [("a",2),("b",3),("c",4)]
+  let r ← run [law [a,b,exercise "c"]] c [⟨"a","c",true⟩] "b" (fun _ => .tFalse)
+  return (r.network.eval.ruleTruth 1,r.answer)
+
+private def rejectsFamily (producer consumer : Position) :=
+  match viaFamily producer consumer with
+  | .error msg => msg == "unconstrained exercise dependency: b"
+  | .ok _ => false
+#guard rejectsFamily delegated delegated
+#guard rejectsFamily delegated delegated.correlative
+#guard rejectsFamily delegated.correlative delegated
+
+-- The same conclusion from an independent family remains available.
+private def independent :=
+  let a := {exercise "a" with primary := .position delegated,norms := [mandate]}
+  let extra := {grant with
+    id := "other",primary := .position delegated,
+    norms := [{mandate with id := ⟨"independent"⟩}]}
+  let b := {exercise "b" with normPremises := [⟨⟨"independent"⟩,.position delegated.correlative⟩]}
+  let c := input [("a",2),("b",3),("c",4)]
+  runCase [a,b,exercise "c",extra] c [⟨"a","c",true⟩] "b"
+#guard independent == some .tTrue
+
 -- A stand-alone truth equation is no longer a certified computation.
 example {laws c layer needs target initial clock}
     (r : Result laws c layer needs target initial clock) (_other : Case) (_goal : String) :

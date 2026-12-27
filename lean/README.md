@@ -362,6 +362,8 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [PositiveSupport](LexKernel/Semantics/PositiveSupport.lean)의 `Program.active_requiresPositive`는 각 평가 층위와 고정점의 양쪽 경계에서 규칙이 활성화되면 그 경계에서 인정되는 전제의 출현이 하나 이상 있음을 증명합니다. 상한의 가능성은 그 전제를 확정하지 않습니다. 이 검사는 충분조건이며 이중 부정을 포함한 모든 논리적 필연성을 탐색하지 않습니다.
 
+인과 합성에서 행사 경로를 직접 읽는 규범 전제는 권능을 상대방의 입장에서 표현해도 거부합니다. [규범의 근거 판별](LexKernel/Semantics/Norms.lean)에 쓰는 규범 식별자와 정규화한 판단을 그대로 대조합니다.
+
 [DatedEffects](LexKernel/Semantics/DatedEffects.lean)는 전이 합성에 쓰이는 날짜마다 원본 기록을 다시 선택하고 이력 계산과 전이 검사를 수행합니다. [행사의 선행 요건](../docs/semantics/causal-composition.md)과 [지역 효과](../docs/semantics/local-effects.md)는 이 계산을 공유합니다.
 
 [우선관계의 성립 조건](../docs/semantics/normative-semantics.md#우선-근거의-선언과-검증)은 선언할 때 검사합니다. `NormRank.atLeast`와 `NormRank.above`는 각각 동급 이상과 엄격한 상위를 뜻합니다. `NormRank.coversLevel`은 평가기가 수치로 표현한 같은 비교입니다. 반박은 생산자별 등급과 표준화한 판단을 함께 확인합니다.
