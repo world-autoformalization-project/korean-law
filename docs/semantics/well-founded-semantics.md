@@ -29,7 +29,11 @@ Lean에서 고정점 판정은 `refEvalProgram`을 사용합니다. 상하한에
 
 ### 같은 판본 안의 조건부 변경
 
-예를 들어 원규칙 `main`의 금액을 별도 규칙 `special`에 따라 조정한다고 합시다. `special`의 결론 중 하나를 `Judgment.revision "main" "adjusted"`로 선언합니다. [변경 선언](../../lean/LexKernel/NormativeIR/Revision.lean)은 `authority := "special"`, `id := "adjusted"`, `priority := 10`을 지정합니다. `revisions`가 반환하는 원경로와 변경 경로를 모두 등록해야 합니다. 기준일이나 시험용 부분 집합을 고르기 전에 실제 수권 규칙의 위계, 변경 대상 및 결과 경로, 원본과 변경 경로의 판본 일치를 검사합니다.
+예를 들어 원규칙 `main`의 금액을 별도 규칙 `special`에 따라 조정한다고 합시다. `special`의 결론 중 하나를 `Judgment.revision "main" "adjusted"`로 선언합니다. [변경 선언](../../lean/LexKernel/NormativeIR/Rule.lean)은 `authority := "special"`, `id := "adjusted"`, `priority := 10`을 지정합니다. 원규칙의 `revisions`에 변경 선언을 넣습니다. [전개기](../../lean/LexKernel/Semantics/Expansion.lean)가 원경로와 모든 변경 경로를 생성합니다. 전개 결과를 다시 선언으로 받아들이지 않습니다. 기준일이나 시험용 부분 집합을 고르기 전에 실제 수권 규칙의 위계, 변경 대상 및 결과 경로, 원본과 변경 경로의 판본 일치를 검사합니다.
+
+금액만 바꿀 때는 `.amend [("limit", .const 80)]`처럼 기존 금액 키를 지정합니다. 원래 판단과 반증 요건은 유지됩니다. 결론 자체가 달라지면 `.replace 새결과 새예외`로 부수 효과와 예외까지 명시합니다. 예를 들어 지급의무를 신분에 관한 판단으로 교체해도 이전 지급액이나 지급기일이 자동으로 남지 않습니다. 이전 금액이나 효과를 유지할 근거가 있으면 새 결과에 그 내용을 명시합니다.
+
+추정 규칙에서 반증과 적용 범위는 독립적입니다. `AdmissionChange.exception`은 변경 경로의 전제에 부정 조건을 추가합니다. 적용 범위를 벗어났다는 사실은 추정된 사실의 반대가 증명됐다는 뜻이 아닙니다. `ConsequenceChange.amend_same`과 `StatutoryRule.replaceOutcome_exact`가 각 연산에서 유지하는 항목을 명시합니다.
 
 변경의 최소 요건은 원규칙 이상의 위계와 그 변경에 대한 명시적 결론입니다. `Revision.grant`가 이 조건을 증명합니다. 권능의 존재만으로 변경의 성립을 추론하지 않습니다. 지정한 규칙이 해당 결론을 지지해야 하며, 다른 생산자나 사건 당사자의 합의가 그 지지를 대신할 수 없습니다. 이 구조 검사가 수권의 실질적 범위와 변경 내용의 정당성까지 판정하지는 않습니다.
 

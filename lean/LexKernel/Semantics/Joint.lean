@@ -211,7 +211,7 @@ private def validateLinks (row : Instance) (r : StatutoryRule) (contexts : List 
     Except String Unit := do
   if contexts.isEmpty then throw "empty joint precondition"
   if r.transition.isSome || r.scopedEffect.isSome || r.grouping.isSome || r.mutatis.isSome ||
-      r.delegatedFrom.isSome || r.derivedFrom.isSome then throw ("unsupported joint effect: " ++ r.id)
+      r.delegatedFrom.isSome || r.derivedFrom.isSome || !r.revisions.isEmpty then throw ("unsupported joint effect: " ++ r.id)
   for ctx in contexts do
     let keys := ((row :: ctx.imports).flatMap (·.keys)).map Prod.fst ++ ctx.absent
     unless keys.Nodup && (ctx.owners.map Prod.fst).Nodup && (ctx.fixed.map Prod.fst).Nodup do

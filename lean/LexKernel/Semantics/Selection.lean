@@ -85,24 +85,27 @@ def coverageAt (allRules rules : List StatutoryRule)
 def StatutoryRule.activeAt (r : StatutoryRule) (c : Case) : Bool :=
   r.source.isEffectiveOn (c.anchor r.anchor)
 
-/-- Restrict an already visible case to the rosters read by one stage.
-    No unused roster is silently discarded: callers separately validate
-    the whole record against the union of active declarations. An expansion
-    error remains an error at buildProgram, which checks the complete stage. -/
+/-- A checked stage already has all of its paths. Expanding those paths
+    again would mistake generated rows for declarations. -/
+def Case.rostersFor (c : Case) (editions : List StatutoryRule) : List (String × Roster) :=
+  let active := (editions.filter (·.activeAt c)).filterMap (·.roster)
+  c.rosters.filter (fun (k,_) => active.any (·.id == k))
+
+/-- Raw declarations are expanded only for callers without a checked set.
+    Failure to expand cannot authorize a stage. Validation checks the entire
+    program separately, including any unused roster in the submission. -/
 def Case.stageRosters (c : Case) (declarations : List StatutoryRule) :
     List (String × Roster) :=
   if c.rosters.isEmpty then [] else
-  match expandMutatis declarations with
+  match expandDeclarations declarations with
   | .error _ => c.rosters
-  | .ok rules =>
-    let active := (rules.filter (·.activeAt c)).filterMap (·.roster)
-    c.rosters.filter (fun (k,_) => active.any (·.id == k))
+  | .ok rules => c.rostersFor rules
 
 theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRule)
-    (expanded : expandMutatis declarations = .ok rules) (row : String × Roster) :
+    (expanded : expandDeclarations declarations = .ok rules) (row : String × Roster) :
     row ∈ c.stageRosters declarations ↔ row ∈ c.rosters ∧
       ((rules.filter (·.activeAt c)).filterMap (·.roster)).any (·.id == row.1) = true := by
-  cases h : c.rosters <;> simp [stageRosters, h, expanded, List.mem_filter]
+  cases h : c.rosters <;> simp [stageRosters,rostersFor,h,expanded,List.mem_filter]
 
 def Judgment.assessesAct : Judgment → Bool
   | .finding .. | .validity _ .valid | .validity _ .void => true

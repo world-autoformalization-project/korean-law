@@ -1,9 +1,8 @@
 import LexKernel.Semantics.Inquiries
-import LexKernel.NormativeIR.Revision
 import LexKernel.Semantics.JudgmentLinks
 import LexKernel.Semantics.Norms
 import LexKernel.Semantics.QuantitySchema
-import LexKernel.Semantics.Adaptation
+import LexKernel.Semantics.Expansion
 import LexKernel.Semantics.Relations
 
 /-! Structural checks, private witnesses and public links for a corpus of declarations. -/
@@ -177,8 +176,7 @@ theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
 def linkDeclarations (packages : List StatutePackage) (candidates : List StatutoryRule := []) :
     Except String (DeclarationSet candidates) := do
   let declared := packages.flatMap (·.rules)
-  checkRevisions declared
-  let rules ← expandMutatis declared
+  let rules ← expandDeclarations declared
   let ids := rules.map (·.id)
   if ids.any isBlankString then throw "blank rule identifier"
   unless ids.eraseDups == ids do throw "duplicate rule"

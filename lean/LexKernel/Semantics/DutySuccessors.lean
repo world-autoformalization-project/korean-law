@@ -314,10 +314,10 @@ def run (p : Plan) (before after : List StatutePackage) (raw : Case)
   let last ← checkedRules after
   validate p raw first last
   let old := p.record raw
-  let c := {old with rosters := old.stageRosters first}
+  let c := {old with rosters := old.rostersFor first}
   let q ← buildProgram before c
   let now := raw.atRecord
-  let next := {raw with rosters := now.stageRosters last}
+  let next := {raw with rosters := now.rostersFor last}
   let result ← stageResult p next c q after layer
   checkRosters (q.rules ++ result.consumer.rules) raw.rosters
   return result

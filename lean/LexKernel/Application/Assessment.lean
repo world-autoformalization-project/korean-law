@@ -13,7 +13,7 @@ def fixtureLaws (laws : List StatutePackage) (c : Case) : List StatutePackage :=
   if c.stipulations.isEmpty then laws else
   laws.map fun m =>
     let added := (c.stipulations.map (·.1.canonical)).filter fun j =>
-      m.rules.any (fun r => r.claims.contains j)
+      m.rules.any (fun r => r.declaredConclusions.any (·.canonical == j))
     {m with stipulable := (m.stipulable ++ added).eraseDups}
 
 structure Assessment (laws : List StatutePackage) (raw : Case) (slice : List String := [])

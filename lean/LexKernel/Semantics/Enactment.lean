@@ -42,7 +42,7 @@ private def paths (rules : List StatutoryRule) (m : Measure) (rank : NormRank) :
 private def checkText (t : StatutePackage) (m : Measure) (rank : NormRank) : Except String Unit := do
   unless !isBlankString t.statuteId && !t.rules.isEmpty && t.inputs.isEmpty && t.tables.isEmpty &&
       t.stipulable.isEmpty && t.aggregateCaps.isEmpty && t.mutexes.isEmpty &&
-      t.rules.all (fun r => r.rank == rank && r.anchor == "asOf" && r.mutatis.isNone &&
+      t.rules.all (fun r => r.rank == rank && r.anchor == "asOf" && r.mutatis.isNone && r.revisions.isEmpty &&
         !isBlankString r.id && !isBlankString r.source.id && !isBlankString r.source.sha256 &&
         r.source.startDate == m.date && r.source.endDate.isNone) do
     throw ("expected a single prospective edition: " ++ t.statuteId)
@@ -80,8 +80,9 @@ private def Plan.validate (p : Plan) : Except String Unit := do
   let roots ← checkedRules p.authorities
   let texts := p.measures.filterMap (·.change.text)
   let catalog ← checkedRules (p.authorities ++ texts)
-  let _ ← checkedRules (p.standing ++ texts ++ p.authorities)
-  Composition.independentOf roots ((p.standing ++ texts).flatMap (·.rules))
+  let complete ← checkedRules (p.standing ++ texts ++ p.authorities)
+  let owners := (p.standing ++ texts).flatMap StatutePackage.declaredRuleIds
+  Composition.independentOf roots (complete.filter fun r => owners.contains r.id)
   let reserved := (p.authorities ++ p.standing).map StatutePackage.statuteId
   let mut creations := []
   let mut days := []
@@ -402,12 +403,15 @@ structure Trace (p : Plan) (records : Records) (dispute : Case) where
 /-- An explicit producer named by standing law cannot be replaced by
     a public proposition. A rejected or not-yet-reached measure can leave
     this dependency unavailable even after a determinate replay. -/
-def unavailable (steps : List (Step plan records)) : List String :=
-  let catalog := (plan.standing ++ editions steps ++ plan.authorities).flatMap (·.rules)
-  let dependencies := ((plan.standing.flatMap (·.rules)).flatMap StatutoryRule.leaves).filterMap fun
+def unavailable (steps : List (Step plan records)) : Except String (List String) := do
+  let active := (plan.standing ++ editions steps ++ plan.authorities).flatMap StatutePackage.declaredRuleIds
+  let standing := plan.standing.flatMap StatutePackage.declaredRuleIds
+  let texts := plan.measures.filterMap (·.change.text)
+  let paths ← expandDeclarations ((plan.standing ++ texts ++ plan.authorities).flatMap StatutePackage.rules)
+  let dependencies := ((paths.filter fun r => standing.contains r.id).flatMap StatutoryRule.leaves).filterMap fun
     | .supportedBy id _ | .normValid id => some id
     | _ => none
-  dependencies.eraseDups.filter fun id => !catalog.any (fun r => r.id == id || r.mutatis.any (·.derivedRuleId == id))
+  return dependencies.eraseDups.filter fun id => !active.contains id
 
 private def instrument (m : Measure) (records : Records) :
     Except String { c : Case // (∃ k, m.key = .ok k ∧ records.lookup k = some c) ∧
@@ -451,7 +455,7 @@ private def replayPlan (plan : Plan) (records : Records) (dispute : Case) :
       throw "already in force before declared date"
     trace := next
   if trace.val.any (·.effective == .tUnknown) then return ⟨trace.val,trace.property,none⟩
-  unless (unavailable trace.val).isEmpty do return ⟨trace.val,trace.property,none⟩
+  unless (← unavailable trace.val).isEmpty do return ⟨trace.val,trace.property,none⟩
   let result ← assess plan valid (plan.standing ++ editions trace.val ++ plan.authorities) dispute
   return ⟨trace.val,trace.property,some result⟩
 
