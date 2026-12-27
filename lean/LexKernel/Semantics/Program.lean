@@ -26,6 +26,24 @@ structure Program where
 def Program.declarationRules (p : Program) : List StatutoryRule :=
   if p.editions.isEmpty then p.rules else p.editions
 
+def Program.slotDeclarations (p : Program) : List OpenSlot :=
+  slotOccurrences (p.declarationRules.flatMap StatutoryRule.leaves)
+
+def Program.slotSites (p : Program) : List StatutorySlot :=
+  p.declarationRules.flatMap StatutoryRule.slotSites
+
+theorem Program.slotSites_questions (p : Program) :
+    p.slotSites.map StatutorySlot.question = p.slotDeclarations := by
+  unfold slotSites slotDeclarations
+  induction p.declarationRules with
+  | nil => rfl
+  | cons r rest ih =>
+    simp only [List.flatMap_cons,List.map_append,StatutoryRule.slotSites_questions,ih]
+    simp [slotOccurrences,List.filterMap_append]
+
+def Program.legalSlotIds (p : Program) : List String :=
+  (legalQuestions p.slotDeclarations).eraseDups
+
 /-- Private witnesses are ordinary judgment rows. Public stipulations cannot write them. -/
 def Program.origins (p : Program) : List (String × Judgment) :=
   let queried := (p.rules.flatMap StatutoryRule.leaves).filterMap (fun

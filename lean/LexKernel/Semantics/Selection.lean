@@ -1,5 +1,5 @@
 import LexKernel.Semantics.RecordAdmission
-import LexKernel.Semantics.Program
+import LexKernel.Semantics.Editions
 import LexKernel.Semantics.Declarations
 
 /-! Select an edition and check the record without lowering or evaluating any conditions. -/
@@ -72,19 +72,6 @@ private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTa
 def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List InputDiagnostic) :=
   diagnose (packages.flatMap (·.inputs)) (packages.flatMap (·.tables)) c
 
-/-- A partial historical series is an evidence gap. Explicit test slices
-    intentionally close their boundary. Both selections use the same policy. -/
-def coverageAt (allRules rules : List StatutoryRule)
-    (keys : List Judgment) (closedSlice : Bool) : List (Judgment × List String) :=
-  if closedSlice then [] else keys.filterMap fun k => do
-    guard (!rules.any (fun r => r.claims.contains k))
-    let missing := allRules.filter fun r => !r.closedHistory && r.claims.contains k
-    guard (!missing.isEmpty)
-    return (k, (missing.map (·.source.id)).eraseDups)
-
-def StatutoryRule.activeAt (r : StatutoryRule) (c : Case) : Bool :=
-  r.source.isEffectiveOn (c.anchor r.anchor)
-
 /-- A checked stage already has all of its paths. Expanding those paths
     again would mistake generated rows for declarations. -/
 def Case.rostersFor (c : Case) (editions : List StatutoryRule) : List (String × Roster) :=
@@ -107,37 +94,6 @@ theorem Case.stageRosters_mem (c : Case) (declarations rules : List StatutoryRul
       ((rules.filter (·.activeAt c)).filterMap (·.roster)).any (·.id == row.1) = true := by
   cases h : c.rosters <;> simp [stageRosters,rostersFor,h,expanded,List.mem_filter]
 
-def Judgment.assessesAct : Judgment → Bool
-  | .finding .. | .validity _ .valid | .validity _ .void => true
-  | _ => false
-
-/-- Complete the public vocabulary for the implicit two-sided reads made
-    by act assessments. Undeclared alternatives remain unsupported. -/
-def opposingActKeys (keys : List Judgment) (editions : List StatutoryRule) : List Judgment :=
-  let questions := keys.filter Judgment.assessesAct
-  (editions.flatMap StatutoryRule.claims).filter fun k =>
-    k.assessesAct && questions.any (k.conflicts ·)
-
-theorem opposingActKeys_iff (keys : List Judgment) (editions : List StatutoryRule) (k : Judgment) :
-    k ∈ opposingActKeys keys editions ↔
-      (∃ r ∈ editions, k ∈ r.claims) ∧ k.assessesAct = true ∧
-      ∃ q, (q ∈ keys ∧ q.assessesAct = true) ∧ k.conflicts q = true := by
-  simp only [opposingActKeys, List.mem_filter, List.mem_flatMap, Bool.and_eq_true, List.any_eq_true]
-
-/-- Keep the earlier indices when selecting rules at an occurrence. -/
-def selectionKeys (editions rules : List StatutoryRule)
-    (external retained : List Judgment) : List Judgment :=
-  let reads := rules.flatMap fun r => r.claims ++ r.rebuts.map Judgment.canonical ++
-    r.leaves.filterMap (fun | .judgment k | .supportedBy _ k => some k.canonical | _ => none)
-  let current := reads ++ external.filter Judgment.assessesAct
-  let opponents := opposingActKeys (retained ++ current) editions
-  retained ++ ((current ++ opponents).filter (!retained.contains ·)).eraseDups
-
-theorem selectionKeys_retains (editions rules : List StatutoryRule)
-    (external retained : List Judgment) (i : Nat) (h : i < retained.length) :
-    (selectionKeys editions rules external retained)[i]? = retained[i]? := by
-  simp only [selectionKeys, List.getElem?_append_left h]
-
 /-- A temporal selection and its own diagnostics. The visibility proof
     ties this particular observation to the caller's raw record. -/
 structure SelectedInput (raw : Case) (candidates : List StatutoryRule := []) where
@@ -156,7 +112,9 @@ def DeclarationSet.select {candidates : List StatutoryRule}
   declarations.observations.checkRecord raw
   let c := raw.atRecord
   let editions := allRules.filter fun r => slice.isEmpty || slice.contains r.id
-  let rules := bindNorms editions (editions.filter (·.activeAt c))
+  let program := programAtRecord editions declarations.tables declarations.externalPremises
+    declarations.inquiries (!slice.isEmpty) c
+  let rules := program.rules
   checkRosters rules c.rosters
   checkNumericFacts rules c
   let diagnostics ← diagnose declarations.inputs declarations.tables c
@@ -171,11 +129,6 @@ def DeclarationSet.select {candidates : List StatutoryRule}
   let ids := rules.map (·.id)
   unless ids.eraseDups.length == ids.length && slice.all (ids.contains ·) do
     throw "duplicate or unavailable rule"
-  let externalPremises := declarations.externalPremises
-  let keys := selectionKeys editions rules externalPremises []
-  let uncovered := coverageAt allRules rules keys (!slice.isEmpty)
-  let program : Program := ⟨rules,keys,declarations.tables,uncovered,editions,
-    !slice.isEmpty,externalPremises,[],declarations.inquiries⟩
   return ⟨program,c,diagnostics,rfl⟩
 
 def Case.checkSubmission (c : Case) (laws : List StatutePackage) : Except String Unit :=

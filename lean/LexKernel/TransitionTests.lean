@@ -1,3 +1,4 @@
+import LexKernel.Semantics.Declarations
 import LexKernel.Semantics.Transitions
 
 /-! Synthetic examples, independent of the statute registry. The voting

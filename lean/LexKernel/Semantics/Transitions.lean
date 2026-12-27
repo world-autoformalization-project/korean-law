@@ -1,4 +1,4 @@
-import LexKernel.Semantics.Selection
+import LexKernel.Semantics.Editions
 import LexKernel.Semantics.EffectQuery
 import LexKernel.Semantics.Dependencies
 import LexKernel.Semantics.Obligations
@@ -107,27 +107,6 @@ private def Program.preTruth (p : Program) (c : Case) (l : EvalLayer) (result : 
   let eval := fun x y => evalCondPolarity (p.compile c l) (p.environment c) l who false x y cond
   if isDefTrue (eval result.lower result.upper) then .tTrue
   else if canBeTrue (eval result.upper result.lower) then .tUnknown else .tFalse
-
-/-- The declared anchor selects the edition. Even a scheduled anchor
-    cannot make that edition available before its commencement. -/
-def StatutoryRule.availableAtOccurrence (r : StatutoryRule) (atCase : Case) : Bool :=
-  r.source.startDate.le atCase.timeline.asOf && r.activeAt atCase
-
-theorem StatutoryRule.explicit_anchor_preserved (r : StatutoryRule) (c : Case)
-    (anchor occurrence : Date) (named : r.anchor ≠ "asOf")
-    (chosen : c.timeline.event r.anchor = some anchor)
-    (begun : r.source.startDate.le occurrence = true) :
-    r.availableAtOccurrence (c.atExercise occurrence) = r.activeAt c := by
-  simp [availableAtOccurrence, activeAt, Case.atExercise, Case.anchor, named, chosen, begun]
-
-private def Program.atOccurrence (p : Program) (c : Case) (date : Date) : Program × Case :=
-  let atCase := c.atExercise date
-  let source := p.declarationRules
-  let rules := source.filter (·.availableAtOccurrence atCase)
-  let rules := bindNorms source rules
-  let keys := selectionKeys source rules p.externalPremises p.keys
-  let uncovered := coverageAt source rules keys p.closedSlice
-  ({p with rules,keys,uncovered},atCase)
 
 /-- The provenance of a dated norm premise belongs to the historical
     selection. Today's selected producer need not even have existed then. -/
