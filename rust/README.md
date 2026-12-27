@@ -103,3 +103,5 @@ Lean emits judgmentLinks per occurrence. The graph projects their producer IDs f
 개별 검토표도 채택한 입력 정책과 기준표를 함께 표시합니다. 각 규칙의 검토문과 공통 선언은 같은 모듈 대조표에서 가져옵니다. 자동 계산한 규범 효력 참조 목록의 정확성은 원 표현식과 대조하며 원문 구절의 직접 연결 대상에서는 제외합니다.
 
 The static rule projection uses `fiction` for a deeming statement and `presumption: "exception"` to identify the declared rebuttal route. The latter requires an exception on the same producer. The adapter preserves that distinction and never synthesizes proof evidence from either label.
+
+`requiredClauses` links each protected conclusion to a unique marker in the precondition. The audit checks those links and identifies the marker in the rendered rule. Lean checks mandatory occurrence and agreement between producers and applies the selected clause to supplemental arguments.

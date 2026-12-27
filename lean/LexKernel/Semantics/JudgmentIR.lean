@@ -122,6 +122,33 @@ def CoreCond.wf : CoreCond → Prop
   | .atom _     => True
   | .nand a b => a.wf ∧ b.wf
 
+namespace CoreCond
+
+/-- A failed read cannot support an additional path. Full frozen
+    premises have an empty path and retain their recorded truth. -/
+def readConjunct : List Bool → CoreCond → CoreCond
+  | [],c => c
+  | side :: rest,.nand (.nand a b) (.cConst (.ok .tTrue)) =>
+    readConjunct rest (if side then b else a)
+  | _ :: _,_ => .cConst (.ok .tUnknown)
+
+theorem readConjunct_wf (path : List Bool) (e : CoreCond) (h : e.wf) :
+    (readConjunct path e).wf := by
+  induction path generalizing e with
+  | nil => exact h
+  | cons side tail ih =>
+    unfold readConjunct
+    split
+    · contradiction
+    · rename_i s t a b eq
+      cases eq
+      cases side
+      · exact ih _ h.1.1
+      · exact ih _ h.1.2
+    · exact .inl rfl
+
+end CoreCond
+
 def CoreRule.wf (r : CoreRule) : Prop :=
   r.pre.wf ∧ (match r.exc with | none => True | some e => e.wf)
 

@@ -11,7 +11,8 @@ def StatutoryRule.localKeys (r : StatutoryRule) : List Judgment :=
   let events := r.obligation.toList.flatMap fun s =>
     [.position s.duty] ++ (s.performances ++ s.releases ++ s.transfers.map (·.path)).map (·.result) ++
       s.violation.toList.map Prod.snd
-  r.conclusions ++ r.rebuts ++ (r.norms ++ r.normPremises ++ r.adaptedNorms).map NormRef.key ++ events
+  r.conclusions ++ r.rebuts ++ r.requiredClauses.map Prod.fst ++
+    (r.norms ++ r.normPremises ++ r.adaptedNorms).map NormRef.key ++ events
 
 /-- A role-specific specification can bind either declaration of the
     underlying relation without changing the actor assigned to that role. -/

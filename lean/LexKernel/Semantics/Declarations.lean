@@ -170,6 +170,44 @@ theorem checkOverrides_iff (rules candidates : List StatutoryRule) :
       obtain ⟨hr,he⟩ := (mem r e).mp he
       exact (ok r e).mpr (h r hr e he)
 
+/-- Different event keys may simultaneously select disjoint periods.
+    For the same anchor, a later edition can change the shared condition. -/
+def StatutoryRule.canCoincide (r q : StatutoryRule) : Bool :=
+  r.anchor != q.anchor || r.source.isEffectiveOn q.source.startDate ||
+    q.source.isEffectiveOn r.source.startDate
+
+theorem StatutoryRule.canCoincide_of_active {r q : StatutoryRule} (atDate : String → Date)
+    (left : r.source.isEffectiveOn (atDate r.anchor))
+    (right : q.source.isEffectiveOn (atDate q.anchor)) : r.canCoincide q := by
+  by_cases h : r.anchor = q.anchor
+  · rw [h] at left
+    cases hr : r.source.endDate <;> cases hq : q.source.endDate <;>
+      simp [canCoincide,h,Source.isEffectiveOn,Date.inPeriod,Date.le,Date.lt,hr,hq] at left right ⊢ <;>
+      omega
+  · simp [canCoincide, h]
+
+private def checkRequiredClauses (rules : List StatutoryRule) (allowed : List Judgment) :
+    Except String Unit := do
+  for r in rules do
+    let keys := r.requiredClauses.map (·.1.canonical)
+    unless keys.eraseDups == keys do throw ("duplicate required clause: " ++ r.id)
+    for (key,label) in r.requiredClauses do
+      let invalid := "invalid required clause: " ++ r.id
+      unless r.claims.contains key.canonical && r.uniqueClause label do throw invalid
+      let some (path,body) := r.pre.conjunct label | throw invalid
+      -- An occurrence can freeze the entire body as one truth value.
+      -- It is then impossible to recover a proper part of that body.
+      if r.transition.isSome ||
+          (r.premiseDate.isSome && (!path.isEmpty || !r.normPremises.isEmpty)) then throw invalid
+      if allowed.any (·.canonical == key.canonical) then
+        throw ("required clause cannot be stipulated: " ++ r.id)
+      for q in rules do
+        if q.id != r.id && q.claims.contains key.canonical && r.canCoincide q then
+          -- Frozen values can differ by producer even for identical texts.
+          unless r.premiseDate.isNone && q.premiseDate.isNone &&
+              r.proponent == q.proponent && q.requiredCondition key == some body do
+            throw ("inconsistent required clause: " ++ r.id ++ " / " ++ q.id)
+
 /-- A prospective edition may supply a reference target. Only the
     packages supply operative rules, observations, tables or stipulations.
     Ordinary selection and export use the empty candidate list. -/
@@ -287,6 +325,7 @@ def linkDeclarations (packages : List StatutePackage) (candidates : List Statuto
       | .normValid id => unless ids.contains id do throw ("unknown norm: " ++ id)
       | _ => pure ()
   let stipulable := packages.flatMap (·.stipulable)
+  checkRequiredClauses rules stipulable
   checkJudgmentLinks rules (stipulable ++ candidates.flatMap (·.claims))
   checkOverrides rules candidates
   let externalPremises := (stipulable.map Judgment.canonical).eraseDups.filter

@@ -54,6 +54,7 @@ pub(super) fn traceable(key: &str) -> Result<bool> {
         | "category"
         | "commitments"
         | "norms"
+        | "requiredClauses"
         | "normPremises"
         | "adaptedNorms"
         | "rank"

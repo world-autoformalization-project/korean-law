@@ -5,6 +5,38 @@ use crate::{array, text, V};
 use anyhow::{ensure, Context, Result};
 use std::collections::{BTreeMap, BTreeSet};
 
+// Keep each marker bound to one precondition in the exported text.
+// Lean checks positive occurrence and agreement between producers.
+fn marker_count(node: &V, marker: &str) -> usize {
+    usize::from(node["op"] == "clause" && node["args"][0] == marker)
+        + node["args"].as_array().map_or(0, |args| {
+            args.iter().map(|arg| marker_count(arg, marker)).sum()
+        })
+}
+
+pub(super) fn check_required_clauses(rule: &V, views: &Views) -> Result<()> {
+    let Some(items) = rule.get("requiredClauses") else {
+        return Ok(());
+    };
+    let mut seen = Vec::new();
+    let conclusions = array(&rule["conclusions"])?;
+    for item in array(items)? {
+        let key = &item["key"];
+        let marker = nonblank(&item["clause"])?;
+        judgment(key)?;
+        ensure!(
+            views.claims(conclusions, key) && !views.claims(&seen, key),
+            "unbound or repeated required clause"
+        );
+        seen.push(key.clone());
+        ensure!(
+            marker_count(&rule["pre"], marker) == 1 && marker_count(&rule["exc"], marker) == 0,
+            "unbound or ambiguous marker"
+        );
+    }
+    Ok(())
+}
+
 // The exported key is already canonical. Lean checks correlative positions
 // and the scope of every assignment before the dated selection.
 pub(super) fn check_norms(rules: &Index, views: &Views) -> Result<()> {
@@ -259,6 +291,24 @@ mod tests {
         assert!(!valid(&privilege, &other));
         other["args"][0]["polarity"] = json!("refrain");
         assert!(valid(&privilege, &other));
+    }
+
+    #[test]
+    fn required_clause_binds_the_specific_conclusion_and_one_marker() {
+        let key = json!({"op":"institution","args":["proved",["act"]]});
+        let pre = json!({"op":"clause","args":["proof",{"op":"slot","args":["s","facts","A","beyondReasonableDoubt"]}]});
+        let mut r = json!({"conclusions":[key],"pre":pre,
+            "requiredClauses":[{"key":key,"clause":"proof"}]});
+        let check = |r: &V| check_required_clauses(r, &Views::default());
+        assert!(check(&r).is_ok());
+        r["exc"] = pre;
+        assert!(check(&r).is_err());
+        r["exc"] = V::Null;
+        r["requiredClauses"][0]["clause"] = json!("missing");
+        assert!(check(&r).is_err());
+        r["requiredClauses"][0]["clause"] = json!("proof");
+        r["requiredClauses"][0]["key"]["args"][1][0] = json!("other");
+        assert!(check(&r).is_err());
     }
 
     #[test]

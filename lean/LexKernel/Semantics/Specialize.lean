@@ -163,6 +163,7 @@ def specialize {profiles : List Profile} (binding : Option (Binding profiles))
       boundTransition
       norms := r.norms.map norm, normPremises := r.normPremises.map norm
       adaptedNorms := r.adaptedNorms.map norm
+      requiredClauses := r.requiredClauses.map fun (k,s) => (key k,s)
       scopedEffect
       primary := key r.primary, additional := r.additional.map key, rebuts := r.rebuts.map key}
   let change := fun (r : StatutoryRule) (edit : Revision) => do

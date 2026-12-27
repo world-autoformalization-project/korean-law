@@ -162,6 +162,7 @@ pub(crate) fn validate(ir: &V) -> Result<Registry<'_>> {
     for module in &modules {
         references::check_inputs(module.raw, &rules, &tables)?;
         for rule in &module.rules {
+            references::check_required_clauses(rule.raw, &views)?;
             references::check_rule(rule, &rules, derived.contains(rule.id))?;
         }
     }
