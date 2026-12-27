@@ -1,5 +1,6 @@
 import LexKernel.Semantics.Quantity
 import LexKernel.Semantics.Selection
+import LexKernel.Semantics.CompiledSafety
 import LexKernel.Ports.Export
 
 namespace LexKernel.QuantitySchemaTests
@@ -31,6 +32,21 @@ private def record (date : Date) : Case where
   timeline := ⟨date,fun _ => none⟩
   fact := fun k => if k == "area" then some (.text "A") else none
   slot := fun _ => none
+
+-- A completed world supplies only missing observations. It cannot fill
+-- a gap on resolved coordinates or override a known cell.
+private def alternative : NumericWorld := { lookup := fun _ _ _ _ => 99 }
+private def noArea : Case := {record day with fact := fun _ => none}
+private def anchored : Money := .lookup "limits" "limit" "area" "filing"
+#guard alternative.evaluate (record day.previous) law.tables fee == some 10
+#guard alternative.evaluate (record day) law.tables fee == some 20
+#guard alternative.evaluate noArea law.tables fee == some 99
+#guard alternative.evaluate (record day) law.tables anchored == some 99
+#guard (alternative.evaluate (record day) [table [old]] fee).isNone
+#guard (alternative.evaluate (record day) [table [{current with values := []}]] fee).isNone
+#guard (fee.eval (record day) [table [old]]).canErr
+#guard (fee.eval noArea law.tables).val == some .top
+#guard (anchored.eval (record day) law.tables).val == some .top
 
 private def rejected (laws : List StatutePackage) : Bool :=
   (buildProgram laws (record day)).toOption.isNone && (exportRegistry laws).toOption.isNone

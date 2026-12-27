@@ -24,6 +24,21 @@ def ValueExpr.readsDerived (c : Case) : {u : Dimension} → ValueExpr u → Bool
 def Case.derivedComparison {u : Dimension} (c : Case) (a b : ValueExpr u) : Bool :=
   !c.derivedKeys.isEmpty && (a.readsDerived c || b.readsDerived c)
 
+/-- Read a statutory cell. An unavailable selector or anchor is an open
+    observation. Malformed inputs and a missing cell on known coordinates
+    are errors and cannot be supplied by a numeric completion. -/
+def Case.tableCell (c : Case) (tables : List BiTemporalTable)
+    (id col region anchor : String) : Except Unit (Option Int) := do
+  let some table := tables.find? (·.id == id) | throw ()
+  match c.fact region with
+  | none => return none
+  | some (.text v) =>
+    if anchor != "asOf" && (c.timeline.event anchor).isNone then return none
+    let row := BiTemporalRow.select? table.rows (c.anchor anchor) [(region,v)]
+    let some value := row.bind (·.cell? col) | throw ()
+    return some value
+  | _ => throw ()
+
 def ValueExpr.eval (c : Case) (tables : List BiTemporalTable) :
     {u : Dimension} → ValueExpr u → Amount
   | _, .const v => amount v
@@ -43,12 +58,10 @@ def ValueExpr.eval (c : Case) (tables : List BiTemporalTable) :
   | _, .percentToBps a => aiMul (eval c tables a) (amount 100)
   | _, .ifAbsent k a b => aiIf (.ok (c.absent k)) (eval c tables a) (eval c tables b)
   | _, .lookup id col region anchor =>
-    match tables.find? (·.id == id), c.fact region with
-    | some t, some (.text v) =>
-      if anchor != "asOf" && (c.timeline.event anchor).isNone then .ok .top
-      else lookupTableApproxInt t.rows (c.anchor anchor) [(region, .strVal v)] col none
-    | some _, none => .ok .top
-    | _, _ => .definitelyErr
+    match c.tableCell tables id col region anchor with
+    | .ok (some value) => amount value
+    | .ok none => .ok .top
+    | .error _ => .definitelyErr
 
 def compareAmounts : CmpOp → Amount → Amount → ApproxResult ApproxBool
   | .lt => aiLt

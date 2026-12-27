@@ -14,9 +14,6 @@ structure NumericWorld where
   lookup : String → String → String → String → Int := fun _ _ _ _ => 0
 
 namespace NumericWorld
-private def choose (fallback : Int) (a : Amount) : Option Int :=
-  a.val.map fun i => i.lo.getD fallback
-
 private def resolve (fallback : Bool) : Truth3 → Option Bool
   | .tTrue => some true
   | .tFalse => some false
@@ -63,7 +60,10 @@ def evaluate (w : NumericWorld) (c : Case) (ts : List BiTemporalTable) :
   | _, .percentToBps a => cIntMul (evaluate w c ts a) (some 100)
   | _, .ifAbsent k a b =>
       cIntIf (resolve (w.absent k) (c.absent k)) (evaluate w c ts a) (evaluate w c ts b)
-  | _, e@(.lookup id col reg anchor) => choose (w.lookup id col reg anchor) (e.eval c ts)
+  | _, .lookup id col reg anchor =>
+    match c.tableCell ts id col reg anchor with
+    | .error _ => none
+    | .ok observed => some (observed.getD (w.lookup id col reg anchor))
 
 theorem evaluation_sound (w : NumericWorld) (c : Case) (ts : List BiTemporalTable)
     {u : Dimension} (e : ValueExpr u) :
@@ -93,14 +93,12 @@ theorem evaluation_sound (w : NumericWorld) (c : Case) (ts : List BiTemporalTabl
     exact aiIf_gamma_sound _ _ _ _ _ _ (resolve_mem (w.absent k) (c.absent k)) a b
   | lookup id col reg anchor =>
     simp only [evaluate, ValueExpr.eval]
-    split
-    · split
-      · exact choose_top _
-      · unfold lookupTableApproxInt
-        simp only
-        repeat' first | exact choose_top _ | exact amount_mem _ | rfl | split
-    · exact choose_top _
-    · rfl
+    cases c.tableCell ts id col reg anchor with
+    | error => rfl
+    | ok value =>
+      cases value with
+      | none => exact choose_top _
+      | some n => exact amount_mem n
 
 end NumericWorld
 
