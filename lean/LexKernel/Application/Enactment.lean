@@ -25,7 +25,7 @@ private def edition (t : StatutePackage) : Json :=
     Json.mkObj [("id",.str r.source.id),("sha256",.str r.source.sha256),
       ("from",.str r.source.startDate.iso),("until",toJson (r.source.endDate.map Date.iso))]).eraseDups))]
 
-private def step {p} (s : Step p) : Except String Json := do
+private def step {p records} (s : Step p records) : Except String Json := do
   let m := s.measure
   let op := match m.change with
     | .enact _ => "enact"

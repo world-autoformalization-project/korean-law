@@ -200,6 +200,8 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [규범 변경](../docs/semantics/enactment.md)은 검토된 판본과 제도적 행위의 근거 경로를 연결한다. `Enactment.run`은 앞서 시행된 상위 판본을 다음 입법의 수권 근거로 삼아 시행·교체·폐지 이력을 계산하고, 판본이 확정되면 별개 사건을 다시 컴파일해 판단한다.
 
+입법 단계는 해당 법안의 키로 찾은 한 원기록에서 당일과 전날을 따로 평가한다. 같은 법령 목록을 쓰는 별개 사건의 평가를 대입할 수 없다. `Result.rerun`은 같은 계획과 입법 기록, 후속 사건을 다시 평가하면 이력과 판정이 모두 일치함을 보인다.
+
 입법의 행사·시행 규칙이 그 날짜의 판본 목록에서 빠진 경우에도 같은 규칙의 이력 공백을 확인한다. [검증 사례](LexKernel/EnactmentTests.lean)는 열린 공백이 후속 부정 판단을 성립시키지 않는지 검사한다.
 
 [출력별 순환 의존성](../docs/semantics/cyclic-composition.md)을 증명하면 Feedback.solveLocal로 출력별 검증 표를 사용할 수 있다.
