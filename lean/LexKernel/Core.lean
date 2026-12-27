@@ -175,16 +175,22 @@ inductive HohfeldPosition (Actor : Type) where
   | disability (bearer : Actor) (counterparty : Actor) (effect : ActionTerm)
   deriving Repr, DecidableEq
 
+/-- The unique traversal of participants and actions in a jural position.
+    A joint instance and a single relation choose different substitutions. -/
+def HohfeldPosition.mapTerms {α β : Type} (actor : α → β) (action : ActionTerm → ActionTerm) :
+    HohfeldPosition α → HohfeldPosition β
+  | .claim a b t => .claim (actor a) (actor b) (action t)
+  | .duty a b t => .duty (actor a) (actor b) (action t)
+  | .privilege a b t => .privilege (actor a) (actor b) (action t)
+  | .noRight a b t => .noRight (actor a) (actor b) (action t)
+  | .power a b t => .power (actor a) (actor b) (action t)
+  | .liability a b t => .liability (actor a) (actor b) (action t)
+  | .immunity a b t => .immunity (actor a) (actor b) (action t)
+  | .disability a b t => .disability (actor a) (actor b) (action t)
+
 def HohfeldPosition.mapAction {Actor : Type} (f : ActionTerm → ActionTerm) :
-    HohfeldPosition Actor → HohfeldPosition Actor
-  | .claim a b t => .claim a b (f t)
-  | .duty a b t => .duty a b (f t)
-  | .privilege a b t => .privilege a b (f t)
-  | .noRight a b t => .noRight a b (f t)
-  | .power a b t => .power a b (f t)
-  | .liability a b t => .liability a b (f t)
-  | .immunity a b t => .immunity a b (f t)
-  | .disability a b t => .disability a b (f t)
+    HohfeldPosition Actor → HohfeldPosition Actor :=
+  HohfeldPosition.mapTerms id f
 
 /-- 호펠드 상관관계 (Correlative): Claim ↔ Duty, Privilege ↔ NoRight, Power ↔ Liability, Immunity ↔ Disability -/
 def HohfeldPosition.correlative {Actor : Type} :
@@ -209,6 +215,31 @@ def HohfeldPosition.opposite {Actor : Type} :
   | .disability h s e => .power h s e
   | .liability b a e  => .immunity b a e
   | .immunity b a e   => .liability b a e
+
+namespace HohfeldPosition
+
+variable {α β γ : Type}
+
+@[simp] theorem mapTerms_id (p : HohfeldPosition α) :
+    p.mapTerms id id = p := by cases p <;> rfl
+
+theorem mapTerms_comp (f : α → β) (g : β → γ)
+    (t u : ActionTerm → ActionTerm) (p : HohfeldPosition α) :
+    (p.mapTerms f t).mapTerms g u = p.mapTerms (g ∘ f) (u ∘ t) := by
+  cases p <;> rfl
+
+/-- Commuting with reversal is essential for duty and privilege. -/
+theorem mapTerms_correlative (f : α → β) (t : ActionTerm → ActionTerm)
+    (polarity : ∀ a, t a.flip = (t a).flip) (p : HohfeldPosition α) :
+    p.correlative.mapTerms f t = (p.mapTerms f t).correlative := by
+  cases p <;> simp [correlative, mapTerms, polarity]
+
+theorem mapTerms_opposite (f : α → β) (t : ActionTerm → ActionTerm)
+    (polarity : ∀ a, t a.flip = (t a).flip) (p : HohfeldPosition α) :
+    p.opposite.mapTerms f t = (p.mapTerms f t).opposite := by
+  cases p <;> simp [opposite, mapTerms, polarity]
+
+end HohfeldPosition
 
 /-- C5: 켈젠 규범 단계구조 (NormRank) -/
 inductive NormRank where

@@ -2,19 +2,12 @@ import LexKernel.NormativeIR.Rule
 
 namespace LexKernel
 
-def bindPosition (f : String → String) : Position → Position
-  | .claim a b t => .claim (f a) (f b) t
-  | .duty a b t => .duty (f a) (f b) t
-  | .noRight a b t => .noRight (f a) (f b) t
-  | .privilege a b t => .privilege (f a) (f b) t
-  | .power a b t => .power (f a) (f b) t
-  | .liability a b t => .liability (f a) (f b) t
-  | .disability a b t => .disability (f a) (f b) t
-  | .immunity a b t => .immunity (f a) (f b) t
+def bindPosition (f : String → String) : Position → Position :=
+  HohfeldPosition.mapTerms f id
 
 theorem bind_correlative (f : String → String) (p : Position) :
-    bindPosition f p.correlative = (bindPosition f p).correlative := by
-  cases p <;> rfl
+    bindPosition f p.correlative = (bindPosition f p).correlative :=
+  HohfeldPosition.mapTerms_correlative f id (fun _ => rfl) p
 
 def Position.conflicts (a b : Position) : Bool :=
   let x := canonicalPosition a
@@ -23,6 +16,32 @@ def Position.conflicts (a b : Position) : Bool :=
   match x, y with
   | .claim h c t, .claim i d u => h == i && c == d && t == u.flip
   | _, _ => false
+
+/-- Identifying parties may introduce a conflict. Existing conflicts
+    survive any common substitution preserving action polarity. -/
+theorem Position.conflicts_mapTerms (f : String → String) (t : ActionTerm → ActionTerm)
+    (polarity : ∀ a, t a.flip = (t a).flip) (p q : Position)
+    (conflict : p.conflicts q = true) :
+    Position.conflicts (p.mapTerms f t) (q.mapTerms f t) = true := by
+  simp only [Position.conflicts, Bool.or_eq_true, beq_iff_eq] at conflict ⊢
+  rw [canonicalPosition_mapTerms f t polarity p, canonicalPosition_mapTerms f t polarity q]
+  rcases conflict with h | h
+  · left
+    rw [← HohfeldPosition.mapTerms_opposite f t polarity,
+      canonicalPosition_mapTerms f t polarity, h]
+  · right
+    generalize canonicalPosition p = x at h ⊢
+    generalize canonicalPosition q = y at h ⊢
+    cases x <;> cases y <;> simp [HohfeldPosition.mapTerms] at h ⊢
+    obtain ⟨⟨rfl,rfl⟩,rfl⟩ := h
+    simp [polarity]
+
+example :
+    let p : Position := .claim "a" "b" {id := "pay"}
+    let q : Position := .noRight "a" "c" {id := "pay"}
+    let identify := fun a => if a == "c" then "b" else a
+    p.conflicts q = false ∧
+      Position.conflicts (p.mapTerms identify id) (q.mapTerms identify id) = true := by decide
 
 /-- A validity conflict concerns the same act. Findings additionally
     require the same issue and target. Arbitrary institutional predicates
@@ -76,7 +95,7 @@ theorem bindEffects_agree (f g : String → String) (cs : List Judgment)
       cases c with
       | position p =>
         cases p <;> simp [Judgment.boundRoles,positionParts] at head <;>
-          simp [bindEffect,bindPosition,head]
+          simp [bindEffect,bindPosition,HohfeldPosition.mapTerms,head]
       | finding act q yes =>
         cases q <;> simp [Judgment.boundRoles] at head <;> simp [bindEffect,ActQuestion.bindParty,head]
       | _ => rfl

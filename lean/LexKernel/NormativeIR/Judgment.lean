@@ -10,6 +10,11 @@ def canonicalPosition : Position → Position
   | p@(.duty ..) | p@(.noRight ..) | p@(.liability ..) | p@(.disability ..) => p.correlative
   | p => p
 
+theorem canonicalPosition_mapTerms (f : String → String) (t : ActionTerm → ActionTerm)
+    (polarity : ∀ a, t a.flip = (t a).flip) (p : Position) :
+    canonicalPosition (p.mapTerms f t) = (canonicalPosition p).mapTerms f t := by
+  cases p <;> simp [canonicalPosition, HohfeldPosition.correlative, HohfeldPosition.mapTerms, polarity]
+
 theorem correlative_identity (p : Position) :
     canonicalPosition p.correlative = canonicalPosition p := by
   cases p <;> simp [canonicalPosition, HohfeldPosition.correlative]

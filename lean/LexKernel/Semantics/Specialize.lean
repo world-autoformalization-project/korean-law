@@ -66,11 +66,13 @@ def dutyObject (pairs : List (Judgment × Judgment)) (args : List Argument)
 
 theorem bind_correlative (scope : String) (args : List Argument) (p : Position) :
     p.correlative.mapAction (bindAction scope args) =
-      (p.mapAction (bindAction scope args)).correlative := by cases p <;> rfl
+      (p.mapAction (bindAction scope args)).correlative :=
+  HohfeldPosition.mapTerms_correlative id (bindAction scope args) (fun _ => rfl) p
 
 theorem bind_opposite (scope : String) (args : List Argument) (p : Position) :
     p.opposite.mapAction (bindAction scope args) =
-      (p.mapAction (bindAction scope args)).opposite := by cases p <;> rfl
+      (p.mapAction (bindAction scope args)).opposite :=
+  HohfeldPosition.mapTerms_opposite id (bindAction scope args) (fun _ => rfl) p
 
 private def transform (subst : Judgment → Judgment) : ConditionExpr → ConditionExpr
   | .judgment k => .judgment (subst k)

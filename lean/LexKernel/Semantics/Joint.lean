@@ -36,15 +36,16 @@ private def Instance.action (row : Instance) (t : ActionTerm) : ActionTerm :=
   let matter := row.matter.map fun (role,id) => ("binding." ++ role,id)
   {bindAction row.scope row.bindings t with qualifiers := ("caseScope",row.scope) :: (matter ++ t.qualifiers)}
 
-private def Instance.position (row : Instance) : Position → Position
-  | .claim a b t => .claim (row.actor a) (row.actor b) (row.action t)
-  | .duty a b t => .duty (row.actor a) (row.actor b) (row.action t)
-  | .privilege a b t => .privilege (row.actor a) (row.actor b) (row.action t)
-  | .noRight a b t => .noRight (row.actor a) (row.actor b) (row.action t)
-  | .power a b t => .power (row.actor a) (row.actor b) (row.action t)
-  | .liability a b t => .liability (row.actor a) (row.actor b) (row.action t)
-  | .immunity a b t => .immunity (row.actor a) (row.actor b) (row.action t)
-  | .disability a b t => .disability (row.actor a) (row.actor b) (row.action t)
+private def Instance.position (row : Instance) : Position → Position :=
+  HohfeldPosition.mapTerms row.actor row.action
+
+theorem Instance.position_correlative (r : Instance) (p : Position) :
+    r.position p.correlative = (r.position p).correlative :=
+  HohfeldPosition.mapTerms_correlative r.actor r.action (fun _ => rfl) p
+
+theorem Instance.position_opposite (r : Instance) (p : Position) :
+    r.position p.opposite = (r.position p).opposite :=
+  HohfeldPosition.mapTerms_opposite r.actor r.action (fun _ => rfl) p
 
 theorem position_scope (a b : Instance) (x y : Position)
     (h : canonicalPosition (a.position x) = canonicalPosition (b.position y)) :
