@@ -45,6 +45,7 @@ pub(super) fn traceable(key: &str) -> Result<bool> {
         | "rebuts"
         | "anchor"
         | "fiction"
+        | "presumption"
         | "mandatory"
         | "protectedParty"
         | "enumeration"
@@ -291,6 +292,13 @@ pub(super) fn rule(r: &V) -> Result<String> {
         label(r, "regime")?,
         nonblank(&r["proponent"])?
     );
+    if let Some(route) = r.get("presumption") {
+        ensure!(
+            route == "exception" && r["fiction"].is_null() && r["exc"].is_object(),
+            "invalid presumption declaration"
+        );
+        out += "- 법정 추정의 반증 경로는 이 규칙의 예외 조건입니다.\n";
+    }
     if !r["protectedParty"].is_null() {
         out += &format!("- 보호 대상 {}\n", nonblank(&r["protectedParty"])?);
     }
@@ -369,6 +377,24 @@ mod tests {
         assert!(table_row(&row).unwrap().contains("종료일 미정"));
         row["keys"] = json!([["area", "A", "extra"]]);
         assert!(table_row(&row).is_err());
+    }
+
+    #[test]
+    fn a_presumption_points_to_an_existing_rebuttal_and_excludes_fiction() {
+        let mut r = json!({
+            "rank":"statute", "level":5, "category":"evidentiary", "mandatory":true,
+            "proponent":"holder", "regime":"literalOnly", "references":[], "authorizes":[],
+            "presumption":"exception"
+        });
+        assert!(rule(&r).is_err());
+        r["exc"] = json!({"op":"fact","args":["contrary"]});
+        assert!(rule(&r).unwrap().contains("추정"));
+        assert!(traceable("presumption").unwrap());
+        r["fiction"] = json!("fiction");
+        assert!(rule(&r).is_err());
+        r["fiction"] = V::Null;
+        r["presumption"] = json!("unspecified");
+        assert!(rule(&r).is_err());
     }
 
     #[test]

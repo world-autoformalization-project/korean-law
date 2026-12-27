@@ -79,8 +79,11 @@ private def later (c : Case) :=
 #guard (trial [.slot "fresh"] (proof "fresh" (.unproven "party" .primaFacie))).toOption ==
   some [.tFalse,.tUnknown,.tUnknown,.tFalse]
 #guard (trial [.fact "fresh"] (later fresh)).toOption.isNone
-private def source : SourceSpan := ⟨"test","1",day,none,"fixture"⟩
-#guard [EpistemicStatus.legalFiction source,.presumed "A" source,.unproven "" .primaFacie].all fun e =>
+example (_mode : Attribution) : Case := by
+  fail_if_success exact proof "fresh" _mode
+  exact raw
+
+#guard [EpistemicStatus.unproven "" .primaFacie].all fun e =>
   (trial [.slot "fresh"] (later (proof "fresh" e))).toOption.isNone &&
   (trial [.fact "fresh"] (later {raw with
     fact := fun k => if k == "fresh" then some (.evidence e) else raw.fact k})).toOption.isNone

@@ -252,9 +252,12 @@ private def reported := {record with fact := fun _ => some (.evidence failure)}
 #guard risks reported (test (.fact "f" "observation" none none none .fromRecord)) == some [.str "f"]
 #guard risks reported (test (.fact "f" "observation")) == some []
 
--- Domain clients can construct a derived status directly. It is not
--- admissible raw evidence, even if disclosure falls after the cutoff.
-private def claimedSource : SourceSpan := ⟨"asserted","1",⟨2050,1,1⟩,none,"unverified"⟩
+-- Even an unchecked program cannot take a statutory effect as evidence.
+example (_effect : Attribution) : Case := by
+  fail_if_success exact {record with fact := fun _ => some (.evidence _effect)}
+  fail_if_success exact {record with slot := fun _ => some _effect}
+  exact record
+
 private def submittedAs (e : EpistemicStatus String) (asSlot future : Bool) : Bool :=
   let k := if asSlot then factual.id else "f"
   let c := {record with
@@ -268,9 +271,7 @@ private def submittedAs (e : EpistemicStatus String) (asSlot future : Bool) : Bo
   submittedAs (.proved .highProbability) s later &&
   submittedAs (.disproved .highProbability) s later &&
   submittedAs (.unproven "A" .highProbability) s later &&
-  !submittedAs (.unproven " " .highProbability) s later &&
-  !submittedAs (.legalFiction claimedSource) s later &&
-  !submittedAs (.presumed "A" claimedSource) s later
+  !submittedAs (.unproven " " .highProbability) s later
 
 -- All four legal roles have one direction at each polarity. A reported
 -- opponent cannot change the risk that the declaration assigns.

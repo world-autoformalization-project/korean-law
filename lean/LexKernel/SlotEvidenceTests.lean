@@ -84,7 +84,9 @@ private def opponent := stage "other" {high with bearer := "$opponent"} .openRec
 #guard (results {proof with fact := fun k => if k == evidenceKey then some (.flag false) else none}).toOption.isNone
 #guard (results {proof with timeline := ⟨day 10,date high.id 8⟩}).toOption.isNone
 #guard (results {proof with stipulations := [(act.primary,.tTrue)]}).toOption.isNone
-#guard (results (raw (some (.legalFiction ⟨"test","1",day 1,none,"fixture"⟩)))).toOption.isNone
+example (_effect : Attribution) : Case := by
+  fail_if_success exact raw (some _effect)
+  exact raw none
 
 -- Different destinations cannot hide a conflicting reuse of an ID in
 -- an inactive edition of the other proceeding.

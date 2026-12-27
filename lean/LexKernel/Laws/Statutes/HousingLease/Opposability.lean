@@ -23,7 +23,7 @@ def RULE_HL_3_1 : 규범 where
   primary := .position (.immunity "tenant" "thirdParty"
     { id := "opposing_power_against_third_party" })
   references := ["RULE-CIVIL-618"]
-  fiction := some "전입신고를 한 때에 주민등록이 된 것으로 본다"
+  attribution := .legalFiction "전입신고를 한 때에 주민등록이 된 것으로 본다"
   additional := [Concepts.opposingPower.template]
   interpretiveCommitments := [
     { phrase := "그 다음 날부터 제삼자에 대하여 효력이 생긴다"
@@ -47,7 +47,7 @@ def RULE_HL_3_4 : 규범 where
   primary := .position (.duty "transferee" "tenant"
     { id := "assume_landlord_position_and_return_deposit" })
   references := ["RULE-HL-3-1"]
-  fiction := some "임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다"
+  attribution := .legalFiction "임차주택의 양수인은 임대인의 지위를 승계한 것으로 본다"
 
 def RULE_HL_3_2_2 : 규범 where
   id := "RULE-HL-3_2-2"

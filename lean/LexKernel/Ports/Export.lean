@@ -4,6 +4,14 @@ import LexKernel.Semantics.Declarations
 namespace LexKernel.Ports
 open Lean
 
+/-- A presumption designates the producer's exception as the rebuttal
+    route. A fiction carries its own stated scope. The producer itself
+    already supplies the article and the primary judgment. -/
+def attributionFields : Attribution → List (String × Json)
+  | .ordinary => [("fiction",.null)]
+  | .legalFiction text => [("fiction",.str text)]
+  | .presumption => [("fiction",.null),("presumption",.str "exception")]
+
 def quantity : {u : Dimension} → ValueExpr u → Json
   | u, .const v => node "const" [toJson v,toJson u]
   | _, .count id ks => node "count" [.str id,toJson ks]
@@ -110,7 +118,7 @@ private def ruleIdentity (allRules : List StatutoryRule) (r : StatutoryRule) : L
     ("anchor",.str r.anchor), ("rank",label r.rank), ("level",toJson r.rank.level),
     ("proponent",.str r.proponent), ("category",toJson r.category),
     ("mandatory",toJson r.mandatory), ("protectedParty",toJson r.protectedParty),
-    ("fiction",toJson r.fiction), ("coupled",toJson r.coupledArticleJustification)] ++ interpretationFields r
+    ("coupled",toJson r.coupledArticleJustification)] ++ interpretationFields r ++ attributionFields r.attribution
 
 /-- Static use sites include both guard arms. At runtime justification paths
     expose only the selected arm. A public read can have several producers

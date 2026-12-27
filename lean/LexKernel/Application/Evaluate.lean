@@ -140,9 +140,10 @@ private def normativeConflicts (p : Program) [p.OriginTable] (c : Case) (d : Dec
       ("primarySupport",truth primary), ("effectFullyDetermined",truth effectStatus),
       ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
-      ("fiction",if attributed then toJson r.fiction else .null), ("defeatedBy",toJson defeated),
+      ("defeatedBy",toJson defeated),
       ("anchor",.str (c.anchor r.anchor).iso),
       ("anchorDefaulted",toJson (r.anchor != "asOf" && (c.timeline.event r.anchor).isNone)), ("computedValues",.mkObj values)] ++
+      attributionFields (if attributed then r.attribution else .ordinary) ++
       conclusionFields accepted)
     results := (r.id,outcome) :: results
   -- A fixture can select an adapted path alone. Its sources still belong

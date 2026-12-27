@@ -185,6 +185,7 @@ def linkDeclarations (packages : List StatutePackage) (candidates : List Statuto
   for r in rules do
     if [r.id,r.title,r.anchor,r.proponent].any isBlankString then
       throw ("invalid rule identity: " ++ r.id)
+    r.checkAttribution
     unless r.source.specified do throw ("invalid statutory source: " ++ r.id)
   checkNorms rules
   checkEffects rules

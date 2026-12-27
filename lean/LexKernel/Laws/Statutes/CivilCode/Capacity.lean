@@ -47,7 +47,7 @@ def RULE_CIVIL_826_2 : 규범 where
   proponent := "counterparty"
   pre := actDated 그리고 .fact "validMarriageAsMinorByAct" "행위 당시까지 미성년자로서 유효한 혼인을 함" none (some "counterparty")
   primary := Concepts.deemedMajority.template
-  fiction := some "미성년자의 혼인에 의한 민사상 성년의제"
+  attribution := .legalFiction "미성년자의 혼인에 의한 민사상 성년의제"
   interpretiveCommitments := [
     { phrase := "혼인을 한 때", choice := "혼인의 성립과 시점은 별도 확인"
       rationale := "혼인의 유효성이나 같은 날의 선후를 날짜만으로 추론하지 않음" }]
