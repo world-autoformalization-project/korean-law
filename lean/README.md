@@ -213,7 +213,7 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 
 [Office](LexKernel/NormativeIR/Office.lean) matches an actor, institution, office, action and matter at the exercise event. List the applicable holders, substitutes and suspensions explicitly. Each matching mandate supplies its own evidence and optional inclusive start and exclusive end. A missing named date remains unknown. [Company signing tests](LexKernel/OfficeTests.lean) combine these conditions with an independent grant and `exerciseAt`.
 
-[사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다.
+[사건별 결합](../docs/semantics/relations.md)은 법령의 서명을 컴파일 전에 실제 식별자에 연결한다. 규범의 근거와 전제가 같은 관계를 청구권과 의무로 나누어 적은 경우에도 원래 표기를 유지하면서 같은 행위 범위를 결합한다.
 
 [논증 증거](../docs/semantics/statutory-arguments.md)는 공개일을 적용하기 전에 원기록과 전체 법령 판본의 관찰 경로를 검사한다. 새 증거 이름은 허용하며 사실과 증명 슬롯의 동명 입력은 거부한다.
 

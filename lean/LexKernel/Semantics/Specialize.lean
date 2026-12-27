@@ -74,6 +74,15 @@ theorem bind_opposite (scope : String) (args : List Argument) (p : Position) :
       (p.mapAction (bindAction scope args)).opposite :=
   HohfeldPosition.mapTerms_opposite id (bindAction scope args) (fun _ => rfl) p
 
+/-- A declaration authorizes substitution in either description of the
+    same relation. Keep each occurrence in its original orientation. -/
+def bindingDomain (used : List Judgment) : List Judgment :=
+  used.flatMap Judgment.views
+
+theorem mem_bindingDomain (used : List Judgment) (k : Judgment) :
+    k ∈ bindingDomain used ↔ ∃ j ∈ used, k.canonical = j.canonical := by
+  simp [bindingDomain, Judgment.mem_views_iff]
+
 private def transform (subst : Judgment → Judgment) : ConditionExpr → ConditionExpr
   | .judgment k => .judgment (subst k)
   | .supportedBy id k => .supportedBy id (subst k)
@@ -111,8 +120,8 @@ def specialize {profiles : List Profile} (binding : Option (Binding profiles))
   checkPartyFacts links pairs args c
   -- A template occurring only in a changed disposition must also be bound.
   let rows ← expandDeclarations (laws.flatMap StatutePackage.rules)
-  let used := (laws.flatMap StatutePackage.stipulable) ++ rows.flatMap fun r =>
-    r.conclusions ++ r.rebuts ++ r.leaves.filterMap fun
+  let used := bindingDomain <| (laws.flatMap StatutePackage.stipulable) ++ rows.flatMap fun r =>
+    r.localKeys ++ r.leaves.filterMap fun
       | .judgment k | .supportedBy _ k => some k
       | _ => none
   let bind := bindAction row.scope args
