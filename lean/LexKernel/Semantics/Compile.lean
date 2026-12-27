@@ -62,14 +62,45 @@ theorem Program.support_has_producer (p : Program) [p.OriginTable] (result : Ref
     obtain ⟨h,ok,_⟩ := List.findIdx?_eq_some_iff_getElem.mp found
     exact ⟨i,h,by simpa using ok⟩
 
-@[nospecialize] def Program.established (p : Program) [p.OriginTable] (result : RefEvalResult) (r : StatutoryRule) :=
-  r.conclusions.filter (fun k => p.supportTruth result r k == .tTrue)
-
 /-- Rule-level effects belong to this producer's primary conclusion.
     Adoption of the rule and support for the same key elsewhere do not suffice. -/
 def Program.primarySupport (p : Program) [p.OriginTable] (result : RefEvalResult)
     (r : StatutoryRule) : Truth3 :=
   p.supportTruth result r r.primary
+
+/-- Assess each conclusion once. The producer's primary conclusion governs
+    attribution, while an additional conclusion can survive independently. -/
+structure RuleSupport where
+  private mk ::
+  primary : Judgment
+  primarySupport : Truth3
+  additional : List (Judgment × Truth3)
+
+@[nospecialize] def Program.ruleSupport (p : Program) [p.OriginTable] (result : RefEvalResult)
+    (r : StatutoryRule) : RuleSupport :=
+  ⟨r.primary,p.primarySupport result r,r.additional.map fun k => (k,p.supportTruth result r k)⟩
+
+def RuleSupport.established (s : RuleSupport) : List Judgment :=
+  ((s.primary,s.primarySupport) :: s.additional).filterMap fun (k,v) =>
+    if v == .tTrue then some k else none
+
+def Program.established (p : Program) [p.OriginTable] (result : RefEvalResult) (r : StatutoryRule) :=
+  (p.ruleSupport result r).established
+
+/-- Keep the original declaration order and per-key support criterion. -/
+theorem Program.established_eq (p : Program) [p.OriginTable] (v : RefEvalResult)
+    (r : StatutoryRule) :
+    p.established v r = r.conclusions.filter (fun k => p.supportTruth v r k == .tTrue) := by
+  let f := fun k => p.supportTruth v r k
+  have filter (xs : List Judgment) :
+      ((xs.map fun k => (k,f k)).filterMap fun (k,t) => if t == .tTrue then some k else none) =
+        xs.filter (fun k => f k == .tTrue) := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      simp [List.filter_cons,ih]
+      split <;> simp_all
+  exact filter r.conclusions
 
 /-- A fallback is provisional. A dated but not yet applicable detail
     remains unknown instead of silently selecting a different actor. -/

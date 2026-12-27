@@ -4,7 +4,7 @@ import LexKernel.Ports.Export
 import LexKernel.Application.CycleDiagnostics
 import LexKernel.Ports.CaseInput
 import LexKernel.Semantics.Analysis
-import LexKernel.Semantics.Transitions
+import LexKernel.Semantics.RuleEffects
 import LexKernel.Application.Effects
 import LexKernel.Semantics.NormSupport
 import LexKernel.Semantics.ConflictDiscovery
@@ -12,14 +12,15 @@ import LexKernel.Semantics.ConflictDiscovery
 namespace LexKernel.Application
 open Lean Semantics Ports
 
-def resultAmount (v : Amount) : Json :=
-  match v.val with
-  | none => .mkObj [("status",.str "error")]
-  | some i =>
-    let known := !v.canErr && i.lo.isSome && i.lo == i.hi
-    .mkObj [("status",.str (if known then "known" else "unknown")),
-      ("value",if known then toJson i.lo else .null), ("lo",toJson i.lo), ("hi",toJson i.hi),
-      ("canErr",toJson v.canErr)]
+private def amountJson : AmountReading → Json
+  | .noValue _ => .mkObj [("status",.str "error")]
+  | .known n => .mkObj [("status",.str "known"),("value",toJson n),
+      ("lo",toJson n),("hi",toJson n),("canErr",.bool false)]
+  | .uncertain b canErr => .mkObj [("status",.str "unknown"),("value",.null),
+      ("lo",toJson b.lo),("hi",toJson b.hi),("canErr",toJson canErr)]
+
+/-- Standalone projection of a single amount. -/
+def resultAmount (v : Amount) : Json := amountJson (AmountReading.read v)
 
 private def layerValues (d : Decision) (i : Nat) : List (String × Json) :=
   [("epistemic",truth (d.epistemic.ruleTruth i)),
@@ -100,7 +101,6 @@ inductive ReportAudience where
   let p := base.program
   let c := base.input
   let explanation := base.explanation
-  let indexed := explanation.indexed
   let execution := base.execution
   let layers := execution.layers
   let d := base.decision
@@ -112,44 +112,28 @@ inductive ReportAudience where
   let epistemic := layers.epistemic.compiled
   let attacks := compiled.defeatIndex d.closure
   let mut results := []
-  for (r,i) in indexed do
-    let primary := p.primarySupport d.closure r
-    let attributed := primary == .tTrue
-    let accepted := p.established d.closure r
-    let values := if attributed then r.outputs.map (fun (k,v) => (k,resultAmount (v.eval c p.tables))) else []
+  let effects := execution.ruleEffects
+  for effect in effects, i in [:effects.length] do
+    let r := effect.rule
+    let values := effect.amounts.map fun (k,v) => (k,amountJson v)
     let some ⟨defeated,unresolved,normValid⟩ := attacks.lookup i | throw "invalid defeat target"
     let some er := epistemic.rules[i]? | throw "invalid epistemic index"
     let some pr := compiled.rules[i]? | throw "invalid procedural index"
-    let ratios := do
-      let spec ← r.roster
-      guard (!spec.weights.isEmpty && attributed)
-      let roster ← c.rosters.lookup spec.id
-      return spec.shares roster
-    let uncertainShare := ratios.any (fun xs => xs.any (fun x =>
-      x.lower.numerator * x.upper.denominator != x.upper.numerator * x.lower.denominator))
-    let unboundedRoster := r.roster.any fun spec =>
-      !spec.weights.isEmpty && attributed &&
-        ((c.rosters.lookup spec.id).map (·.openWorld)).getD true
-    let incomplete := unboundedRoster || uncertainShare || values.any (fun (_,v) => optional v "status" != .str "known")
-    -- A surviving additional conclusion stays visible even if the complete
-    -- set of declared effects cannot be attributed to this producer.
-    let effectStatus := k3And (primary :: (if incomplete then .tUnknown else .tTrue) ::
-      r.additional.map (p.supportTruth d.closure r))
     let view := query.bind (base.scopedEffectAt i)
     let outcome := Json.mkObj (layerValues d i ++ trace.fields [i] ++
       (if r.normPremises.isEmpty then [] else [("normPremises",toJson (r.normPremises.map normRef))]) ++
       (view.toList.map fun v => ("scopedEffect",v)) ++
-      (ratios.toList.map fun xs => ("shares",toJson xs)) ++ [
+      (effect.shares.rows?.toList.map fun xs => ("shares",toJson xs)) ++ [
       ("normValid",truth normValid),
       ("conditionsSatisfied",truth (bodyStatus epistemic env .epistemic er d.epistemic)),
       ("procedurallyEstablished",truth (bodyStatus compiled env procedural pr d.closure)),
-      ("primarySupport",truth primary), ("effectFullyDetermined",truth effectStatus),
+      ("primarySupport",truth effect.support.primarySupport), ("effectFullyDetermined",truth effect.fullyDetermined),
       ("possibleDefeaters",toJson unresolved),
       ("source",.str r.source.id), ("derivedFrom",toJson r.derivedFrom),
       ("defeatedBy",toJson defeated),
       ("computedValues",.mkObj values)] ++ ruleAnchorFields c r ++
-      attributionFields (if attributed then r.attribution else .ordinary) ++
-      conclusionFields accepted)
+      attributionFields effect.attribution ++
+      conclusionFields effect.support.established)
     results := (r.id,outcome) :: results
   let pathsFor := explanation.paths
   let judgments := (p.keys.zip (List.range p.keys.length)).map fun (k,j) =>

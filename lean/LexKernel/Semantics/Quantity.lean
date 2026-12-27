@@ -7,6 +7,37 @@ open Semantics
 abbrev Amount := ApproxResult ApproxInt
 def amount (v : Int) : Amount := .ok (.exact v)
 
+/-- A singleton interval is not an exact amount if evaluation can also fail.
+    Preserve that alternative and both endpoints for the report. -/
+inductive AmountReading where
+  | noValue (canErr : Bool)
+  | known (value : Int)
+  | uncertain (bounds : ApproxInt) (canErr : Bool)
+  deriving DecidableEq, Repr
+
+namespace AmountReading
+
+def read (a : Amount) : AmountReading :=
+  match a.val with
+  | none => .noValue a.canErr
+  | some b =>
+    match b.lo with
+    | some n => if !a.canErr && b.hi == some n then .known n else .uncertain b a.canErr
+    | none => .uncertain b a.canErr
+
+def determined : AmountReading → Bool
+  | .known _ => true
+  | _ => false
+
+theorem known_iff (a : Amount) (n : Int) : read a = .known n ↔ a = amount n := by
+  rcases a with ⟨_|⟨_|l,h⟩,e⟩ <;> cases e <;>
+    simp [read,amount,ApproxResult.ok,ApproxInt.exact]
+  split <;> simp_all
+  rintro rfl
+  assumption
+
+end AmountReading
+
 /-- Follow the same absence branches as evaluation. A known branch that
     ignores an award must not change the treatment of ordinary evidence. -/
 def ValueExpr.readsDerived (c : Case) : {u : Dimension} → ValueExpr u → Bool

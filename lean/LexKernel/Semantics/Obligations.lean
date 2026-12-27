@@ -57,10 +57,8 @@ theorem creation_at_trigger (s : ObligationSpec) (id : String) (current original
 def DutyDay.won (day : DutyDay) (id : String) (key : Option String) : Option Nat := do
   let r ← day.program.rules.find? (·.id == id)
   let expr ← r.outputs.lookup (← key)
-  let amount := expr.eval day.input day.program.tables
-  let i ← amount.val
-  let n ← i.lo
-  guard (!amount.canErr && some n == i.hi && n > 0)
+  let .known n := AmountReading.read (expr.eval day.input day.program.tables) | none
+  guard (n > 0)
   return n.toNat
 
 /-- Each contribution points back to an independently rebuttable judgment. -/
