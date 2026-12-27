@@ -27,16 +27,20 @@ def StatutoryRule.readsProofReport (r : StatutoryRule) (active : List StatutoryR
       source.leaves.any (fun | .fact k _ _ _ _ _ => k == key | _ => false)
     | _ => false
 
+private def checkInquiryFlags (inputs : List InputConstraint) (c : Case) : Except String Unit := do
+  for check in inputs do
+    if let .assessmentContext _ flag := check then
+      -- This switch selects a hearing. It never has a proof grade or burden.
+      match c.fact flag with
+      | none | some (.flag _) => pure ()
+      | _ => throw ("expected boolean inquiry context: " ++ flag)
+
 private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTable)
     (c : Case) : Except String (List InputDiagnostic) := do
   let mut warnings : List InputDiagnostic := []
   for check in inputs do
     match check with
     | .assessmentContext key flag =>
-      -- This switch selects a hearing. It never has a proof grade or burden.
-      match c.fact flag with
-      | none | some (.flag _) => pure ()
-      | _ => throw ("expected boolean inquiry context: " ++ flag)
       if (c.assessment key).isSome && !Inquiry.enabled c flag then
         throw ("assessment " ++ key ++ " requires explicit context: " ++ flag)
     | .retired key replacements =>
@@ -45,10 +49,7 @@ private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTa
     | .tableKey id k =>
       let some t := tables.find? (·.id == id)
         | throw ("unknown table " ++ id)
-      if let some value := c.fact k then
-        let .text token := value | throw ("invalid table key " ++ k)
-        unless t.rows.any (fun row => row.matchKeys.contains (k,token)) do
-          throw ("unknown table key " ++ k)
+      c.checkSelector k (fun token => t.rows.any (·.matchKeys.contains (k,token)))
     | .nonnegative id keys =>
       for k in keys do
         match c.fact k with
@@ -69,8 +70,21 @@ private def diagnose (inputs : List InputConstraint) (tables : List BiTemporalTa
       | _,_,_ => pure ()
   return warnings
 
-def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List InputDiagnostic) :=
-  diagnose (packages.flatMap (·.inputs)) (packages.flatMap (·.tables)) c
+def inputDiagnostics (packages : List StatutePackage) (c : Case) : Except String (List InputDiagnostic) := do
+  let inputs := packages.flatMap (·.inputs)
+  checkInquiryFlags inputs c
+  diagnose inputs (packages.flatMap (·.tables)) c
+
+/-- A lookup declares the selector vocabulary even without a separate
+    package constraint. Each token belongs to at least one possible reader.
+    An explicit tableKey can further narrow it to one particular table.
+    Row availability at a given date remains a quantity question. -/
+private def checkSelectors (v : ObservationKeys) (tables : List BiTemporalTable)
+    (c : Case) : Except String Unit := do
+  for k in v.selectors do
+    let readers := v.tableReads.filter (·.selector == k) |>.map (·.table)
+    c.checkSelector k (fun token => tables.any fun t =>
+      readers.contains t.id && t.rows.any (·.matchKeys.contains (k,token)))
 
 /-- A checked stage already has all of its paths. Expanding those paths
     again would mistake generated rows for declarations. -/
@@ -109,6 +123,7 @@ def DeclarationSet.select {candidates : List StatutoryRule}
     (declarations : DeclarationSet candidates) (raw : Case) (slice : List String) :
     Except String (SelectedInput raw candidates) := do
   let allRules := declarations.rules
+  checkInquiryFlags declarations.inputs raw
   declarations.observations.checkRecord raw
   let c := raw.atRecord
   let editions := allRules.filter fun r => slice.isEmpty || slice.contains r.id
@@ -116,12 +131,11 @@ def DeclarationSet.select {candidates : List StatutoryRule}
     declarations.inquiries (!slice.isEmpty) c
   let rules := program.rules
   checkRosters rules c.rosters
-  checkNumericFacts rules c
+  checkSelectors declarations.observations declarations.tables c
   let diagnostics ← diagnose declarations.inputs declarations.tables c
   for r in rules do
     for leaf in r.leaves do
       if let .fact key _ _ bearer role policy := leaf then
-        if (c.fact key).isSome && (evidence c key).isNone then throw ("expected boolean evidence: " ++ key)
         if let some (.unproven who _) := evidence c key then
           if bearer.isNone && role.isNone && !r.acceptsBearer who &&
               !(policy == .leaveOpen && r.readsProofReport rules key who) then

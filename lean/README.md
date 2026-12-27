@@ -435,3 +435,9 @@ A statutory `Warrant` that supplies a judgment or challenges an inference must d
 덧셈·뺄셈·최솟값·최댓값·곱셈은 `ApproxResult.combine`을 사용한다. `combine_sound`와 `combine_infoLe`가 정상값의 포함과 정밀도 보존을 각 연산의 구간 성질로 환원한다. 이 보장은 가능한 값을 빠뜨리지 않는다는 뜻이다. 구간 안의 모든 값이 가능하다는 보장은 아니다. 분모가 0일 수 있는 나눗셈이나 선택되지 않은 분기의 오류를 전파하지 않는 조건문은 각자의 오류 규칙을 유지한다.
 
 배분의 `Participant.claim`과 `cap`은 [Relation.Bounds](LexKernel/Semantics/FiniteRelation.lean)를 사용한다. 정수 범위는 `Relation.Bounds.ofInterval`로 변환한다. 결과가 `none`이면 배분 가능한 금액이 없고, `some (.exact 0)`은 0원이 확정됐다는 뜻이다. [배분 건전성](LexKernel/Semantics/AllocationSafety.lean)은 각 행의 기여와 한도가 허용한 집합 안에 있다는 가정에서 성립한다.
+
+#### 제출값의 형식과 관측 시점
+
+[RecordAdmission](LexKernel/Semantics/RecordAdmission.lean)은 [ObservationKeys](LexKernel/Semantics/ObservationKeys.lean)가 판본 전체에서 모은 참거짓·수량·표 선택자에 같은 형식 검사를 적용합니다. 조건문에 따로 쓰지 않은 상태 관측과 적법성 보고도 포함합니다. 시점상 보이지 않는 자료도 제출 형식을 지켜야 합니다. 가시성을 계산한 뒤에는 공개 전의 값이 추론이나 진단에 쓰이지 않습니다. 존재 여부만 묻는 조건은 자료형을 새로 정하지 않습니다. 수량의 명시적 부재와 누락된 사실은 구별합니다.
+
+표의 선택자에 제출된 문자열은 공개된 뒤 해당 키를 읽는 표 중 적어도 한 곳에 등록되어야 합니다. `tableKey`를 명시하면 그 표의 값으로 더 좁힙니다. 이미 등록된 값이어도 특정 날짜의 행이 없을 수 있습니다. 해당 시점에 금액을 계산할 수 있는지는 [수량 의미론](LexKernel/Semantics/Quantity.lean)이 판단합니다.

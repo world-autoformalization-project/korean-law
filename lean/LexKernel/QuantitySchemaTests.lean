@@ -48,6 +48,26 @@ private def anchored : Money := .lookup "limits" "limit" "area" "filing"
 #guard (fee.eval noArea law.tables).val == some .top
 #guard (anchored.eval (record day) law.tables).val == some .top
 
+-- Contract from the lookup, without a manually repeated table key.
+private def implicitLaw := {law with inputs := []}
+private def selectorCase (v : Fact) := {record day with fact := fun k => if k == "area" then some v else none}
+#guard (buildProgram [implicitLaw] (record day)).toOption.isSome
+#guard (buildProgram [implicitLaw] noArea).toOption.isSome
+#guard (buildProgram [implicitLaw] (selectorCase (.text "unlisted"))).toOption.isNone
+#guard (buildProgram [implicitLaw] (selectorCase (.number 1))).toOption.isNone
+#guard (buildProgram [implicitLaw] {(selectorCase (.text "unlisted")) with
+  disclosed := fun k => if k == "area" then some day.next else none}).toOption.isSome
+#guard (buildProgram [implicitLaw] {(selectorCase (.number 1)) with
+  disclosed := fun k => if k == "area" then some day.next else none}).toOption.isNone
+-- The vocabulary can span several tables, regions and historical rows.
+private def other : BiTemporalTable := ⟨"other",[{current with matchKeys := [("area","B")]}]⟩
+private def combined := {implicitLaw with
+  tables := other :: law.tables
+  rules := [{rule with outputs := ("second",.lookup "other" "limit" "area" "asOf") :: rule.outputs}]}
+#guard (buildProgram [combined] (selectorCase (.text "B"))).toOption.isSome
+#guard (buildProgram [{combined with inputs := law.inputs}] (selectorCase (.text "B"))).toOption.isNone
+#guard (buildProgram [implicitLaw] (record ⟨2024,1,5⟩)).toOption.isSome
+
 private def rejected (laws : List StatutePackage) : Bool :=
   (buildProgram laws (record day)).toOption.isNone && (exportRegistry laws).toOption.isNone
 

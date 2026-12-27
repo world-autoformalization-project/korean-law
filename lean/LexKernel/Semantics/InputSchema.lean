@@ -109,13 +109,6 @@ def checkObservationSchema (leaves : List ConditionExpr)
     if (facts.lookup s.id).isSome || (inputs.lookup s.id).isSome then
       throw ("slot also used as fact: " ++ s.id)
 
-def checkNumericFacts (rules : List StatutoryRule) (c : Case) : Except String Unit := do
-  for (k,u) in (rules.flatMap StatutoryRule.inputs).eraseDups do
-    match c.fact k with
-    | none | some .absent | some (.number _) => pure ()
-    | some (.wonInterval _) => unless u == .won do throw ("expected won input: " ++ k)
-    | _ => throw ("expected integer input: " ++ k)
-
 /-- Coexistence of detailed and summary observations says nothing about
     their agreement. A ratio test also needs a nonzero denominator. -/
 inductive InputDiagnostic where
