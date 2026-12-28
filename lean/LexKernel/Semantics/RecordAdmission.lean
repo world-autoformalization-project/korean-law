@@ -1,4 +1,4 @@
-import LexKernel.Semantics.ObservationKeys
+import LexKernel.Semantics.Inquiries
 import LexKernel.Semantics.PathRecord
 
 /-! Admit facts and evidence against the entire static vocabulary before applying the record cutoff. -/
@@ -76,6 +76,7 @@ def checkValues (v : ObservationKeys) (c : Case) : Except String Unit := do
 
 def checkEvidence (v : ObservationKeys) (raw : Case) (flags proofs : List String)
     (constraints : List InputConstraint) (tables : List BiTemporalTable) : Except String Unit := do
+  Inquiry.checkEvidence (Inquiry.fromInputs constraints) (flags ++ proofs)
   v.checkEvidenceChannels raw flags proofs constraints tables
   raw.checkGraph flags
   for k in flags do

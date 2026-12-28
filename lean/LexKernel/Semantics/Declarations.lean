@@ -235,8 +235,10 @@ def linkDeclarations (packages : List StatutePackage) (candidates : List Statuto
   let observations ← checkedObservations rules
   let tables := packages.flatMap (·.tables)
   let inputs := packages.flatMap (·.inputs)
+  let inquiries := Inquiry.fromInputs inputs
   let caps := packages.flatMap (·.aggregateCaps)
   ObservationKeys.checkReservedUses leaves inputs tables observations.val.facts
+  Inquiry.checkUses inquiries rules
   QuantitySchema.check rules observations.val.tableReads tables inputs caps
   let mut paymentEvents : List String := []
   for r in rules do
@@ -330,8 +332,7 @@ def linkDeclarations (packages : List StatutePackage) (candidates : List Statuto
   checkOverrides rules candidates
   let externalPremises := (stipulable.map Judgment.canonical).eraseDups.filter
     fun k => !rules.any (fun r => r.claims.contains k)
-  return ⟨rules,observations.val,observations.property,inputs,tables,externalPremises,
-    Inquiry.fromInputs inputs⟩
+  return ⟨rules,observations.val,observations.property,inputs,tables,externalPremises,inquiries⟩
 
 def checkedRules (packages : List StatutePackage) : Except String (List StatutoryRule) :=
   (linkDeclarations packages).map (·.rules)

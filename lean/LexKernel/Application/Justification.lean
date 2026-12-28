@@ -111,18 +111,25 @@ private def oppositePolarities (xs : List ((EvidenceRef × Date) × Bool)) : Lis
       | .slot k => ("slot",k)
     Json.mkObj [("kind",.str kind),("key",.str k),("asOf",.str day.iso)]
 
-private def evidenceRef (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
+private def evidenceRef (groups : List Inquiry) (c : Case) (ctx : Justification.Context) (r : StatutoryRule) :
     ConditionExpr → Option Json
   | .slot (.legal k question) =>
-    let answer := c.assessment k
+    let answer := Inquiry.answer groups c k
     let detail := answer.toList.flatMap fun a => [
       ("value",toJson a.value),("basis",Json.str a.basis),("reason",Json.str a.reason),
       ("evidenceFrom",toJson ((c.evidenceFrom k).map Date.iso)),
       ("disclosed",toJson ((c.disclosed k).map Date.iso))]
     some (.mkObj ([("kind",.str "assessment"),("key",.str k),("label",.str question),
-      ("present",toJson answer.isSome),("epistemic",truth (c.legalTruth k))] ++ detail))
+      ("present",toJson answer.isSome),
+      ("epistemic",truth (optBoolToTruth3 (answer.map LegalAssessment.value)))] ++ detail))
   | e@(.temporal _) | e@(.cmp ..) | e@(.absent ..) => some (condition e)
-  | atom => (proofSite c r atom).map fun s => proof ctx s.key s.value s.standard s.party
+  | atom => do
+    if let .fact k .. := atom then
+      if groups.any (·.flag == k) then
+        return .mkObj [("kind",.str "inquiry"),("key",.str k),("present",toJson (c.fact k).isSome),
+          ("requested",toJson (Inquiry.enabled c k))]
+    let s ← proofSite c r atom
+    return proof ctx s.key s.value s.standard s.party
 
 private def objections (p : Program) (d : Decision) (a : Argument) (r : StatutoryRule) : List (Json × Option String) :=
   (p.rules.zip (List.range p.rules.length)).flatMap fun (attacker,i) =>
@@ -172,7 +179,7 @@ private def objections (p : Program) (d : Decision) (a : Argument) (r : Statutor
   let attacks := objections p d a r
   let rebutted := attacks.filterMap Prod.snd
   let refs := fun (input : Case) (xs : List (ConditionExpr × Bool)) => xs.filterMap fun (leaf,neg) => do
-    let ref ← evidenceRef input ctx r leaf
+    let ref ← evidenceRef p.inquiries input ctx r leaf
     return Json.mkObj [("negative",toJson neg),("reference",ref)]
   let evidenceRefs := refs atAct required ++ refs c exceptions
   let risks := oppositePolarities (exposed r atAct required ++ exposed r c exceptions)

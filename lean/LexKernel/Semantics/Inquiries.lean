@@ -34,6 +34,26 @@ def selected (g : Inquiry) (c : Case) : Bool := enabled c g.flag
 def permits (groups : List Inquiry) (c : Case) (k : String) : Bool :=
   groups.all fun g => !g.questions.contains k || g.selected c
 
+/-- The switch only authorizes a read in this particular observation.
+    It cannot supply the answer, nor count as evidence for an argument. -/
+def answer (groups : List Inquiry) (c : Case) (k : String) : Option LegalAssessment :=
+  if permits groups c k then c.assessment k else none
+
+def checkEvidence (groups : List Inquiry) (refs : List String) : Except String Unit :=
+  if groups.any (fun g => refs.contains g.flag) then .error "inquiry context is not evidence"
+  else .ok ()
+
+/-- A rule may inspect the switch. It cannot assign a proof policy to
+    the request or treat it as the exercise, state or lawfulness of an act. -/
+def checkUses (groups : List Inquiry) (rules : List StatutoryRule) : Except String Unit := do
+  if groups.isEmpty then return
+  let flags := groups.map (·.flag)
+  for r in rules do
+    if r.leaves.any (·.invalidPort flags.contains flags) then
+      throw ("proof policy on inquiry context: " ++ r.id)
+    if let some s := r.transition then
+      checkEvidence groups ([s.exercise,s.observed] ++ s.lawful.toList)
+
 theorem permits_iff (groups : List Inquiry) (c : Case) (k : String) :
     permits groups c k = true ↔
       ∀ g ∈ groups, k ∈ g.questions → g.selected c = true := by
@@ -56,6 +76,16 @@ def routeInScope (groups : List Inquiry) (c : Case)
     | _ => false
   let blocked := ConditionExpr.requiredOnPaths closed (fun ks a => some (select ks a)) true
   !blocked false r.pre && !r.exc.any (blocked true)
+
+theorem answer_iff (groups : List Inquiry) (c : Case) (k : String) (a : LegalAssessment) :
+    answer groups c k = some a ↔ c.assessment k = some a ∧
+      ∀ g ∈ groups, k ∈ g.questions → g.selected c = true := by
+  rw [← permits_iff]
+  cases h : permits groups c k <;> simp [answer,h]
+
+theorem checkEvidence_iff (groups : List Inquiry) (refs : List String) :
+    checkEvidence groups refs = .ok () ↔ ∀ g ∈ groups, g.flag ∉ refs := by
+  simp [checkEvidence]
 
 /-- Resolve the requested questions before interpreting any answers.
     Selecting the whole declared scope is an explicit operation. -/

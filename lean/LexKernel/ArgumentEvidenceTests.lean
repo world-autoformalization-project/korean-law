@@ -24,13 +24,15 @@ private def target := {basis with
   id := "target", pre := .fact "flag" "flag", primary := .validity "act" .valid}
 private def inactive := {basis with
   id := "older", source := {basis.source with endDate := some day}
-  pre := .both (.fact "former" "former") (.slot (.legal "assessment" "question"))}
+  pre := .both (.fact "hearing" "request")
+    (.both (.fact "former" "former") (.slot (.legal "assessment" "question")))}
+private def contexts : List InputConstraint := [.assessmentContext "assessment" "hearing"]
 private def trial (refs : List EvidenceRef) (c := raw) (challenge := false) (slice := false)
     : Except String (List Truth3) := do
   let selected := if challenge then {target with pre := .neg target.pre} else target
   let laws : List StatutePackage := [{
     lawPath := "test", title := "trial", statuteId := "trial",
-    rules := [basis,selected,inactive], inputs := [.nonnegative "amounts" ["amount"]]}]
+    rules := [basis,selected,inactive], inputs := .nonnegative "amounts" ["amount"] :: contexts}]
   let a := {objection with
     evidenceReferences := refs
     conclusion := if challenge then .validity "act" .void else target.primary}
@@ -66,6 +68,18 @@ private def proof (key : String) (e : EpistemicStatus String := .proved .highPro
       (trial [ref] raw false slice).toOption.isNone
 #guard (trial [.fact "claim",.slot "claim"]).toOption.isNone
 #guard (trial [.slot "claim"] {raw with derivedKeys := ["claim"]}).toOption.isNone
+
+-- A request cannot prove an allegation or defeat an unrelated rule.
+-- The reservation survives slicing even when the question has expired.
+private def hearing (challenge slice : Bool) : Bool :=
+  match raw.withInquiries (Inquiry.fromInputs contexts) (.only ["assessment"]) with
+  | .error _ => false
+  | .ok c =>
+    (trial [.fact "flag"] c challenge slice).toOption.isSome &&
+    match trial [.fact "hearing"] c challenge slice with
+    | .error message => message == "inquiry context is not evidence"
+    | .ok _ => false
+#guard [true,false].all fun challenge => [true,false].all (hearing challenge)
 
 -- Fresh, disjoint evidence is permitted. Visibility and the argument's
 -- burden are still assessed independently after validating the raw record.

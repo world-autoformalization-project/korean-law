@@ -139,6 +139,8 @@
 
 [선택 심사](LexKernel/Semantics/Inquiries.lean)는 법령이 함께 심사하도록 선언한 질문들을 묶습니다. `inquiries`로 질문을 선택하면 같은 심사에 속한 질문도 열리고, 답변과 증거의 제출 시점은 그대로 유지됩니다.
 
+[법률 판단 읽기](LexKernel/Semantics/Compile.lean)는 각 시점의 `Inquiry.answer`를 사용합니다. 당시 심사할 수 없는 질문은 긍정과 부정 모두 미정으로 둡니다. [논증 자료 검사](LexKernel/Semantics/RecordAdmission.lean)는 전체 선언에서 심사 개시용으로 지정된 키를 증거로 읽는 요청을 거부합니다. [해지 통지 검사](../tests/inquiries.test.mjs)는 접수 이후에 열린 심사와 접수 당시의 심사를 나중에 공개한 경우를 구별합니다.
+
 같은 배분 범위에서는 기록 기준일과 절차, Grouping의 공통 사실과 사건이 일치해야 합니다. 각 행을 기록 시점에 투영한 후 이 조건을 검사하고 가구별로 묶습니다. 공개 전 슬롯을 가정하려는 요청은 투영 전에 검사합니다.
 
 [공격 대상 주소](LexKernel/Semantics/JudgmentIR.lean)는 성문법의 적용 배제·효력 상실, 독립 논증 및 통합 논증에서 같은 방식으로 정합니다. `CoreProgram.targetIndices_sound`와 `targetIndices_complete`는 선택된 목록에서 각 주소가 지목한 이름에 대응하고 요청한 이름이 존재하면 주소를 얻음을 보입니다. 어떤 판본을 선택해야 하는가는 별도의 문제입니다.
